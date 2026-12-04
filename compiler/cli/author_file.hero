@@ -285,7 +285,13 @@ test "a new text that cannot be written leaves the author's file byte for byte, 
     # process's to remove.
     assert !process.mkdir_all(dir + "/taken").is_err()
     said = failure_of(
-        staged_through(path: dir + "/p.hero", at: dir + "/p.hero", staged: dir + "/taken", text: "NEW", like: dir + "/p.hero")
+        staged_through(
+            path: dir + "/p.hero",
+            at: dir + "/p.hero",
+            staged: dir + "/taken",
+            text: "NEW",
+            like: dir + "/p.hero"
+        )
     )
     assert strings.holds(
         text: said,

@@ -60,7 +60,11 @@ function unique_directives(t: tree.Tree lent, m: model.Model lent, @run: vcontex
             match seen[name]
                 .ok first => vcontext.report(
                     @run,
-                    e: tree.err_at(t, message: f"The directive \"@{name}\" can only be used once at this location.", nodes: [first, d])
+                    e: tree.err_at(
+                        t,
+                        message: f"The directive \"@{name}\" can only be used once at this location.",
+                        nodes: [first, d]
+                    )
                 )
                 .err _ => seen[name] @ d
 
@@ -149,7 +153,11 @@ function required_arguments(t: tree.Tree lent, m: model.Model lent, info: typein
             if model.is_non_null(a.type) && !a.has_default && !schema_check.has_word(given, word: a.name)
                 vcontext.report(
                     @run,
-                    e: tree.err_at(t, message: f"Field \"{node.name}\" argument \"{a.name}\" of type \"{a.type}\" is required, but it was not provided.", nodes: [n])
+                    e: tree.err_at(
+                        t,
+                        message: f"Field \"{node.name}\" argument \"{a.name}\" of type \"{a.type}\" is required, but it was not provided.",
+                        nodes: [n]
+                    )
                 )
 
         return
@@ -162,7 +170,11 @@ function required_arguments(t: tree.Tree lent, m: model.Model lent, info: typein
         if model.is_non_null(a.type) && !a.has_default && !schema_check.has_word(given, word: a.name)
             vcontext.report(
                 @run,
-                e: tree.err_at(t, message: f"Directive \"@{node.name}\" argument \"{a.name}\" of type \"{a.type}\" is required, but it was not provided.", nodes: [n])
+                e: tree.err_at(
+                    t,
+                    message: f"Directive \"@{node.name}\" argument \"{a.name}\" of type \"{a.type}\" is required, but it was not provided.",
+                    nodes: [n]
+                )
             )
 
 # Opens a level of input field names for the object value at `n`.
@@ -187,7 +199,11 @@ function unique_input_field(t: tree.Tree lent, @run: vcontext.Run, n: i64)
     match run.object_fields[level][node.name]
         .ok first => vcontext.report(
             @run,
-            e: tree.err_bytes(t, message: f"There can be only one input field named \"{node.name}\".", offsets: [first, node.at])
+            e: tree.err_bytes(
+                t,
+                message: f"There can be only one input field named \"{node.name}\".",
+                offsets: [first, node.at]
+            )
         )
         .err _ => run.object_fields[level][node.name] @ node.at
 
@@ -235,14 +251,22 @@ function value_of_correct_type(t: tree.Tree lent, m: model.Model lent, info: typ
             if model.is_non_null(f.type) && !f.has_default && !schema_check.has_word(given, word: f.name)
                 vcontext.report(
                     @run,
-                    e: tree.err_at(t, message: f"Field \"{named}.{f.name}\" of required type \"{f.type}\" was not provided.", nodes: [n])
+                    e: tree.err_at(
+                        t,
+                        message: f"Field \"{named}.{f.name}\" of required type \"{f.type}\" was not provided.",
+                        nodes: [n]
+                    )
                 )
 
         if ty.one_of
             if given.len() != 1
                 vcontext.report(
                     @run,
-                    e: tree.err_at(t, message: f"OneOf Input Object \"{named}\" must specify exactly one key.", nodes: [n])
+                    e: tree.err_at(
+                        t,
+                        message: f"OneOf Input Object \"{named}\" must specify exactly one key.",
+                        nodes: [n]
+                    )
                 )
             else
                 v = first_value[given[0]].must()
@@ -269,7 +293,11 @@ function value_of_correct_type(t: tree.Tree lent, m: model.Model lent, info: typ
                 ""
             vcontext.report(
                 @run,
-                e: tree.err_at(t, message: f"Field \"{node.name}\" is not defined by type \"{parent}\".{hint}", nodes: [n])
+                e: tree.err_at(
+                    t,
+                    message: f"Field \"{node.name}\" is not defined by type \"{parent}\".{hint}",
+                    nodes: [n]
+                )
             )
         return
 
@@ -333,7 +361,11 @@ function variables_in_allowed_position(t: tree.Tree lent, m: model.Model lent, i
         if !is_allowed(m, declared: declared, has_variable_default: has_variable_default, location: location, has_location_default: info.has_default[usage])
             vcontext.report(
                 @run,
-                e: tree.err_at(t, message: f"Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{location}\".", nodes: [d, usage])
+                e: tree.err_at(
+                    t,
+                    message: f"Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{location}\".",
+                    nodes: [d, usage]
+                )
             )
             continue
         parent = model.named_of(info.parent_input[usage])
@@ -341,7 +373,11 @@ function variables_in_allowed_position(t: tree.Tree lent, m: model.Model lent, i
         if t.nodes[t.nodes[usage].parent].kind == tree.OBJECT_FIELD && model.kind_of(m, name: parent) == model.INPUT_OBJECT && m.types[parent].must().one_of && !model.is_non_null(declared)
             vcontext.report(
                 @run,
-                e: tree.err_at(t, message: f"Variable \"${name}\" is of type \"{declared}\" but must be non-nullable to be used for OneOf Input Object \"{parent}\".", nodes: [d, usage])
+                e: tree.err_at(
+                    t,
+                    message: f"Variable \"${name}\" is of type \"{declared}\" but must be non-nullable to be used for OneOf Input Object \"{parent}\".",
+                    nodes: [d, usage]
+                )
             )
 
 # Whether a variable of `declared` may stand where `location` is asked: a
@@ -393,7 +429,11 @@ function no_deprecated(t: tree.Tree lent, m: model.Model lent, info: typeinfo.In
         if f.deprecated
             vcontext.report(
                 @run,
-                e: tree.err_at(t, message: f"The field {info.parent[n]}.{node.name} is deprecated. {f.reason}", nodes: [n])
+                e: tree.err_at(
+                    t,
+                    message: f"The field {info.parent[n]}.{node.name} is deprecated. {f.reason}",
+                    nodes: [n]
+                )
             )
         return
 
@@ -403,12 +443,20 @@ function no_deprecated(t: tree.Tree lent, m: model.Model lent, info: typeinfo.In
                 if info.owner[n][0] == '@'
                     vcontext.report(
                         @run,
-                        e: tree.err_at(t, message: f"Directive \"{info.owner[n]}\" argument \"{a.name}\" is deprecated. {a.reason}", nodes: [n])
+                        e: tree.err_at(
+                            t,
+                            message: f"Directive \"{info.owner[n]}\" argument \"{a.name}\" is deprecated. {a.reason}",
+                            nodes: [n]
+                        )
                     )
                 else
                     vcontext.report(
                         @run,
-                        e: tree.err_at(t, message: f"Field \"{info.owner[n]}\" argument \"{a.name}\" is deprecated. {a.reason}", nodes: [n])
+                        e: tree.err_at(
+                            t,
+                            message: f"Field \"{info.owner[n]}\" argument \"{a.name}\" is deprecated. {a.reason}",
+                            nodes: [n]
+                        )
                     )
 
         return
@@ -421,7 +469,11 @@ function no_deprecated(t: tree.Tree lent, m: model.Model lent, info: typeinfo.In
                 if f.name == node.name && f.deprecated
                     vcontext.report(
                         @run,
-                        e: tree.err_at(t, message: f"The input field {parent}.{f.name} is deprecated. {f.reason}", nodes: [n])
+                        e: tree.err_at(
+                            t,
+                            message: f"The input field {parent}.{f.name} is deprecated. {f.reason}",
+                            nodes: [n]
+                        )
                     )
         return
 
@@ -433,7 +485,11 @@ function no_deprecated(t: tree.Tree lent, m: model.Model lent, info: typeinfo.In
                 if v.name == node.text && v.deprecated
                     vcontext.report(
                         @run,
-                        e: tree.err_at(t, message: f"The enum value \"{named}.{v.name}\" is deprecated. {v.reason}", nodes: [n])
+                        e: tree.err_at(
+                            t,
+                            message: f"The enum value \"{named}.{v.name}\" is deprecated. {v.reason}",
+                            nodes: [n]
+                        )
                     )
 
 # Reports a field whose type is an introspection type: graphql-js's
@@ -444,7 +500,11 @@ function no_introspection(t: tree.Tree lent, info: typeinfo.Info lent, @run: vco
     if named.len() >= 2 && named[0] == '_' && named[1] == '_'
         vcontext.report(
             @run,
-            e: tree.err_at(t, message: f"GraphQL introspection has been disabled, but the requested query contained the field \"{t.nodes[n].name}\".", nodes: [n])
+            e: tree.err_at(
+                t,
+                message: f"GraphQL introspection has been disabled, but the requested query contained the field \"{t.nodes[n].name}\".",
+                nodes: [n]
+            )
         )
 
 test "is_allowed: a nullable variable where a non-null is asked, with and without a default"

@@ -196,7 +196,13 @@ function walk(scratch: str, compiler: str, lists: Walks, only: str) -> report.Re
         report.keep_failure(
             @r,
             label: "warnings",
-            detail: cases.starved_words(skipped: skipped, count: judged, noun: "programs", only: only, whole: "testing the warnings")
+            detail: cases.starved_words(
+                skipped: skipped,
+                count: judged,
+                noun: "programs",
+                only: only,
+                whole: "testing the warnings"
+            )
         )
     return ok(r)
 

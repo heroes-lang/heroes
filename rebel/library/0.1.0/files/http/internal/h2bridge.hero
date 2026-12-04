@@ -34,7 +34,11 @@ function fields_for(fields: [wire.Field]) -> [http2.Field]
 
         if !is_dropped(f.name) && (lower != "te" || strings.to_lower_ascii(f.value) == "trailers")
             out @ out.push(
-                http2.Field(name: lower, value: f.value, sensitive: lower == "authorization" || lower == "cookie" || lower == "proxy-authorization")
+                http2.Field(
+                    name: lower,
+                    value: f.value,
+                    sensitive: lower == "authorization" || lower == "cookie" || lower == "proxy-authorization"
+                )
             )
 
     return out
@@ -83,7 +87,11 @@ function exchange(@stream: io.Stream, method: str, scheme: str, authority: str, 
         head @ head.push(wire.Field(name: f.name, value: f.value))
 
     return ok(
-        read.Message(head: wire.Head(method: "", target: "", status: got.status, reason: "", major: 2, minor: 0, fields: head), content: got.body, closing: true)
+        read.Message(
+            head: wire.Head(method: "", target: "", status: got.status, reason: "", major: 2, minor: 0, fields: head),
+            content: got.body,
+            closing: true
+        )
     )
 
 ## For tests
@@ -177,7 +185,17 @@ function over_h2(text: str, r: http.Request) -> http.Response
 function ask_on(@c: http2.Conn) -> str
     answer = http2.round_trip(
         @c,
-        r: http2.Request(method: "GET", scheme: "https", authority: "localhost", path: "/x", protocol: "", headers: [], body: [], trailers: [], stream: 0)
+        r: http2.Request(
+            method: "GET",
+            scheme: "https",
+            authority: "localhost",
+            path: "/x",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 0
+        )
     )
 
     match http2.close(@c)
@@ -212,7 +230,14 @@ function ask_h2_plain(arg: str) -> str
 
 test "fields_for: names in lower case, the connection's and Host left out, te kept as trailers"
     got = fields_for(
-        [wire.Field(name: "Accept", value: "*/*"), wire.Field(name: "Connection", value: "close"), wire.Field(name: "Host", value: "h"), wire.Field(name: "TE", value: "trailers"), wire.Field(name: "te", value: "gzip"), wire.Field(name: "Cookie", value: "a=b")]
+        [
+            wire.Field(name: "Accept", value: "*/*")
+            wire.Field(name: "Connection", value: "close")
+            wire.Field(name: "Host", value: "h")
+            wire.Field(name: "TE", value: "trailers")
+            wire.Field(name: "te", value: "gzip")
+            wire.Field(name: "Cookie", value: "a=b")
+        ]
     )
     assert got == [http2.Field(name: "accept", value: "*/*", sensitive: false), http2.Field(name: "te", value: "trailers", sensitive: false), http2.Field(name: "cookie", value: "a=b", sensitive: true)]
     assert fields_for([]) == []

@@ -96,7 +96,11 @@ function judge(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl
             return
         state.push_diagnostic(
             @c,
-            data_errors.needs_parameter_names(shared: shown(c, a, s, decls, ty: lowered[missing.must()], at: at), shown: shown(c, a, s, decls, ty: whole.must(), at: at), span: a.types[at].span)
+            data_errors.needs_parameter_names(
+                shared: shown(c, a, s, decls, ty: lowered[missing.must()], at: at),
+                shown: shown(c, a, s, decls, ty: whole.must(), at: at),
+                span: a.types[at].span
+            )
         )
         return
     twice = repeated(s, labels)

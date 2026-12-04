@@ -51,7 +51,10 @@ function run_child(role: str, words: [str]) -> str
         arguments @ arguments.push(w)
 
     c = process.with_output(
-        process.with_time_limit(process.command(program, arguments: arguments), limit: time.nanoseconds(CHILD_LIMIT_NS)),
+        process.with_time_limit(
+            process.command(program, arguments: arguments),
+            limit: time.nanoseconds(CHILD_LIMIT_NS)
+        ),
         to: .pipe
     )
 

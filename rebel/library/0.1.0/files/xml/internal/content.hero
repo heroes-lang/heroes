@@ -46,7 +46,11 @@ function read_element(text: str, at: i64, max_depth: i64, @events: [event.Event]
             top = depth - 1
             return fail(
                 code: scan.INVALID,
-                msg: scan.expected(text: text, at: i, what: f"`</{raws[top]}>`, which closes the <{raws[top]}> opened at {scan.position(text: text, at: opened[top])}")
+                msg: scan.expected(
+                    text: text,
+                    at: i,
+                    what: f"`</{raws[top]}>`, which closes the <{raws[top]}> opened at {scan.position(text: text, at: opened[top])}"
+                )
             )
         b = text[i]
 
@@ -84,13 +88,21 @@ function read_element(text: str, at: i64, max_depth: i64, @events: [event.Event]
             else if strings.has_prefix_at(s: text, prefix: "<!", at: i)
                 return fail(
                     code: scan.INVALID,
-                    msg: scan.said(text: text, at: i, what: "`<!` opens no comment and no CDATA section here, and a document type declaration stands only before the root")
+                    msg: scan.said(
+                        text: text,
+                        at: i,
+                        what: "`<!` opens no comment and no CDATA section here, and a document type declaration stands only before the root"
+                    )
                 )
             else
                 if depth >= max_depth
                     return fail(
                         code: scan.LIMIT,
-                        msg: scan.said(text: text, at: i, what: f"nested deeper than {max_depth} levels, the most this reading allows")
+                        msg: scan.said(
+                            text: text,
+                            at: i,
+                            what: f"nested deeper than {max_depth} levels, the most this reading allows"
+                        )
                     )
                 tag = tags.read_start_tag(text: text, at: i)?
                 stack.put(items: @marks, top: depth, item: count)
@@ -136,7 +148,11 @@ function text_run(text: str, at: i64, @pieces: [str]) -> i64?
         if text[j] == ']' && strings.has_prefix_at(s: text, prefix: "]]>", at: j)
             return fail(
                 code: scan.INVALID,
-                msg: scan.said(text: text, at: j, what: "`]]>` stands in text, where XML allows it only to end a CDATA section: write it `]]&gt;`")
+                msg: scan.said(
+                    text: text,
+                    at: j,
+                    what: "`]]>` stands in text, where XML allows it only to end a CDATA section: write it `]]&gt;`"
+                )
             )
         j @ j + 1
 
@@ -160,7 +176,11 @@ function end_tag_end(text: str, at: i64, raw: str, opened: i64) -> i64?
     if closed != raw
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: at, what: f"`</{closed}>` closes <{raw}>, opened at {scan.position(text: text, at: opened)}: expected `</{raw}>`")
+            msg: scan.said(
+                text: text,
+                at: at,
+                what: f"`</{closed}>` closes <{raw}>, opened at {scan.position(text: text, at: opened)}: expected `</{raw}>`"
+            )
         )
     close = markup.skip_space(text: text, at: end)
 
@@ -207,7 +227,11 @@ function opened_element(text: str, at: i64, tag: tags.StartTag, @prefixes: [str]
     if prefix == "xmlns"
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: at + 1, what: f"<{tag.raw}> has the prefix `xmlns`, which names declarations alone")
+            msg: scan.said(
+                text: text,
+                at: at + 1,
+                what: f"<{tag.raw}> has the prefix `xmlns`, which names declarations alone"
+            )
         )
 
     space = match scope.space_of(spaces: spaces, innermost: innermost, prefix: prefix)
@@ -215,7 +239,11 @@ function opened_element(text: str, at: i64, tag: tags.StartTag, @prefixes: [str]
         .err _ =>
             return fail(
                 code: scan.INVALID,
-                msg: scan.said(text: text, at: at + 1, what: f"the prefix `{prefix}` of <{tag.raw}> is not declared where it stands")
+                msg: scan.said(
+                    text: text,
+                    at: at + 1,
+                    what: f"the prefix `{prefix}` of <{tag.raw}> is not declared where it stands"
+                )
             )
 
     attributes: [event.Attr] @= []
@@ -245,7 +273,11 @@ function opened_element(text: str, at: i64, tag: tags.StartTag, @prefixes: [str]
                     .err _ =>
                         return fail(
                             code: scan.INVALID,
-                            msg: scan.said(text: text, at: tag.places[k], what: f"the prefix `{own_prefix}` of the attribute `{name}` is not declared where it stands")
+                            msg: scan.said(
+                                text: text,
+                                at: tag.places[k],
+                                what: f"the prefix `{own_prefix}` of the attribute `{name}` is not declared where it stands"
+                            )
                         )
 
                 key = f"{own_space.len()}:{own_space}{own_local}"
@@ -254,7 +286,11 @@ function opened_element(text: str, at: i64, tag: tags.StartTag, @prefixes: [str]
                     .ok first =>
                         return fail(
                             code: scan.INVALID,
-                            msg: scan.said(text: text, at: tag.places[k], what: f"the attributes `{tag.names[first]}` and `{name}` of <{tag.raw}> are one name: `{own_local}` in the namespace \"{own_space}\"")
+                            msg: scan.said(
+                                text: text,
+                                at: tag.places[k],
+                                what: f"the attributes `{tag.names[first]}` and `{name}` of <{tag.raw}> are one name: `{own_local}` in the namespace \"{own_space}\""
+                            )
                         )
                     .err _ => expanded[key] @ k
 

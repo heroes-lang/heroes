@@ -246,7 +246,13 @@ function read_sheet(part_text: str, name: str, state: str, given: Given, rels: [
                                     .ok r  => target @ r.target
                                     .err _ => _ = 0
                             links @ links.push(
-                                model.Link(box: box, target: target, location: text.decoded(xml.attribute(h, name: "location").default("")), tooltip: text.decoded(xml.attribute(h, name: "tooltip").default("")), display: text.decoded(xml.attribute(h, name: "display").default("")))
+                                model.Link(
+                                    box: box,
+                                    target: target,
+                                    location: text.decoded(xml.attribute(h, name: "location").default("")),
+                                    tooltip: text.decoded(xml.attribute(h, name: "tooltip").default("")),
+                                    display: text.decoded(xml.attribute(h, name: "display").default(""))
+                                )
                             )
                         .err e => return fail(code: INVALID, msg: f"the sheet \"{name}\" links {e.msg}")
         else if local == "cols"
@@ -260,7 +266,12 @@ function read_sheet(part_text: str, name: str, state: str, given: Given, rels: [
 
                     if first >= 0 && first <= last
                         columns @ columns.push(
-                            model.Column(first: first, last: last, width: float_attribute(col, name: "width", fallback: 0.0), hidden: flag(col, name: "hidden"))
+                            model.Column(
+                                first: first,
+                                last: last,
+                                width: float_attribute(col, name: "width", fallback: 0.0),
+                                hidden: flag(col, name: "hidden")
+                            )
                         )
         else if local == "sheetViews"
             for view in xml.child_elements(part)
@@ -276,7 +287,17 @@ function read_sheet(part_text: str, name: str, state: str, given: Given, rels: [
     if !in_order
         cells @ in_place_order(cells)
     return ok(
-        model.Sheet(name: name, state: state, cells: cells, merged: merged, columns: columns, rows: rows, frozen_rows: frozen_rows, frozen_columns: frozen_columns, links: links)
+        model.Sheet(
+            name: name,
+            state: state,
+            cells: cells,
+            merged: merged,
+            columns: columns,
+            rows: rows,
+            frozen_rows: frozen_rows,
+            frozen_columns: frozen_columns,
+            links: links
+        )
     )
 
 # `cells` in order by row and column, the last of two at one place kept.

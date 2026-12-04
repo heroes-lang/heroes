@@ -159,7 +159,11 @@ function private_inner(key: jose.Key) -> [u8]?
     if key.key_type == "EC"
         point = point_of(key)?
         ec: asn1.Value = .sequence(
-            items: [.integer(v: 1), .octet_string(v: d), asn1.tagged(.bit_string(v: asn1.BitString(bytes: point, bit_len: point.len() * 8)), number: 1)]
+            items: [
+                .integer(v: 1)
+                .octet_string(v: d)
+                asn1.tagged(.bit_string(v: asn1.BitString(bytes: point, bit_len: point.len() * 8)), number: 1)
+            ]
         )
         return within(r: asn1.encode_der(ec), what: "an ECPrivateKey")
     return within(r: asn1.encode_der(.octet_string(v: d)), what: "a CurvePrivateKey")

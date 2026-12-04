@@ -6366,7 +6366,12 @@ test "a list at a tag is its directory where the tag has one, and DEFECTS.md whe
     assert !single.directory
     assert single.files == ["docs/work/DEFECTS.md"]
     filed = shape_listed(
-        ["docs/work/DEFECTS.md", "docs/work/defects/.gitkeep", "docs/work/defects/177-a.md", "docs/work/defects/178-b.md"]
+        [
+            "docs/work/DEFECTS.md"
+            "docs/work/defects/.gitkeep"
+            "docs/work/defects/177-a.md"
+            "docs/work/defects/178-b.md"
+        ]
     )
     assert filed.directory
     assert filed.files == ["docs/work/defects/177-a.md", "docs/work/defects/178-b.md"]
@@ -6690,7 +6695,11 @@ test "a list at a tag is its issues where the tag has them, and the older shapes
 
 test "a milestone's page stands directly in its tree, and the chain says which milestones are open"
     pages = milestone_pages(
-        ["docs/roadmap/milestones/M-x.md", "docs/roadmap/milestones/M-x/2026-10-04-0000-a.md", "docs/roadmap/milestones/README.txt"]
+        [
+            "docs/roadmap/milestones/M-x.md"
+            "docs/roadmap/milestones/M-x/2026-10-04-0000-a.md"
+            "docs/roadmap/milestones/README.txt"
+        ]
     )
     assert pages == ["docs/roadmap/milestones/M-x.md"]
     states = cards.chain_states(

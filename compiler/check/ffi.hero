@@ -200,7 +200,11 @@ function result_may_stand(@c: state.Checker, a: ast.Ast, s: source.Source, decls
     shown = state.show(c, s, decls, result)
     state.push_diagnostic(
         @c,
-        ffi_errors.ffi_result_position(function_name: source.span_text(s, declared_name), name: shown, span: a.types[f.result].span)
+        ffi_errors.ffi_result_position(
+            function_name: source.span_text(s, declared_name),
+            name: shown,
+            span: a.types[f.result].span
+        )
     )
 
 # Refuse every parameter whose declared type cannot stand in a C argument
@@ -234,7 +238,13 @@ function arguments_may_stand(@c: state.Checker, a: ast.Ast, s: source.Source, de
         shown = state.show(c, s, decls, written.must())
         state.push_diagnostic(
             @c,
-            ffi_errors.ffi_parameter_position(parameter: source.span_text(s, param.name), function_name: function_name, name: shown, why: why, span: a.types[param.ty].span)
+            ffi_errors.ffi_parameter_position(
+                parameter: source.span_text(s, param.name),
+                function_name: function_name,
+                name: shown,
+                why: why,
+                span: a.types[param.ty].span
+            )
         )
 
 ## Tests

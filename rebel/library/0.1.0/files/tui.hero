@@ -404,7 +404,15 @@ function read_event_within(@terminal: Terminal, limit: time.Duration) -> Event?
                             ]
                             buttons: [MouseButton] = [.none, .left, .middle, .right]
                             ok(
-                                .mouse(action: actions[d.action], button: buttons[d.button], x: d.x, y: d.y, shift: d.shift, alt: d.alt, control: d.control)
+                                .mouse(
+                                    action: actions[d.action],
+                                    button: buttons[d.button],
+                                    x: d.x,
+                                    y: d.y,
+                                    shift: d.shift,
+                                    alt: d.alt,
+                                    control: d.control
+                                )
                             )
                         else if d.kind == events.FOCUS_IN
                             ok(.focus_gained)
@@ -1540,7 +1548,11 @@ function draw_block(@buffer: Buffer, area: Rect, block: Block)
             .right  => runs.RIGHT
 
         titles @ titles.push(
-            borders.Title(pieces: runs.pieces_of(parts, line_style: t.line.style), bottom: t.position == .bottom, align: align)
+            borders.Title(
+                pieces: runs.pieces_of(parts, line_style: t.line.style),
+                bottom: t.position == .bottom,
+                align: align
+            )
         )
 
     borders.draw_titles(
@@ -2142,7 +2154,14 @@ function draw_table(@buffer: Buffer, area: Rect, table: Table, @state: Selection
                 cell_styles @ cell_styles.push(packed.of(c.style))
 
             made @ made.push(
-                tabular.Row(cells: cells, cell_styles: cell_styles, height: r.height, top: r.top_margin, bottom: r.bottom_margin, style: packed.of(r.style))
+                tabular.Row(
+                    cells: cells,
+                    cell_styles: cell_styles,
+                    height: r.height,
+                    top: r.top_margin,
+                    bottom: r.bottom_margin,
+                    style: packed.of(r.style)
+                )
             )
 
         converted @ converted.push(made)
@@ -2725,14 +2744,28 @@ test "draw_paragraph: centred with the odd cell before, right, each line's own a
     draw_paragraph(
         @a,
         area: a.area,
-        paragraph: Paragraph(lines: with_alignment(new_lines("ab\ncde\nf"), alignment: .center), style: term.plain(), wrap: false, trim: true, scroll_x: 0, scroll_y: 0)
+        paragraph: Paragraph(
+            lines: with_alignment(new_lines("ab\ncde\nf"), alignment: .center),
+            style: term.plain(),
+            wrap: false,
+            trim: true,
+            scroll_x: 0,
+            scroll_y: 0
+        )
     )
     assert to_lines(a) == ["  ab  ", "  cde ", "   f  "]
     b @= blank(Rect(x: 0, y: 0, width: 6, height: 2))
     draw_paragraph(
         @b,
         area: b.area,
-        paragraph: Paragraph(lines: with_alignment(new_lines("ab\ncde"), alignment: .right), style: term.plain(), wrap: false, trim: true, scroll_x: 0, scroll_y: 0)
+        paragraph: Paragraph(
+            lines: with_alignment(new_lines("ab\ncde"), alignment: .right),
+            style: term.plain(),
+            wrap: false,
+            trim: true,
+            scroll_x: 0,
+            scroll_y: 0
+        )
     )
     assert to_lines(b) == ["    ab", "   cde"]
     mixed = [
@@ -2750,7 +2783,14 @@ test "draw_paragraph: centred with the odd cell before, right, each line's own a
     draw_paragraph(
         @d,
         area: d.area,
-        paragraph: Paragraph(lines: with_alignment(new_lines("abcdefgh"), alignment: .right), style: term.plain(), wrap: false, trim: true, scroll_x: 0, scroll_y: 0)
+        paragraph: Paragraph(
+            lines: with_alignment(new_lines("abcdefgh"), alignment: .right),
+            style: term.plain(),
+            wrap: false,
+            trim: true,
+            scroll_x: 0,
+            scroll_y: 0
+        )
     )
     assert to_lines(d) == ["abcde"]
     centered_wrap = Paragraph(
@@ -2804,7 +2844,13 @@ test "draw_paragraph: the paragraph's style under the spans', an area of no cell
     red = term.with_foreground(term.plain(), color: .red)
     blue = term.with_background(term.plain(), color: .blue)
     p = Paragraph(
-        lines: [Line(spans: [Span(text: "ab", style: red), Span(text: "cd", style: term.plain())], style: term.plain(), alignment: .left)],
+        lines: [
+            Line(
+                spans: [Span(text: "ab", style: red), Span(text: "cd", style: term.plain())],
+                style: term.plain(),
+                alignment: .left
+            )
+        ],
         style: blue,
         wrap: false,
         trim: true,
@@ -2860,7 +2906,13 @@ test "draw_table: widths cut a column apart, no widths, a cell to the right, a s
     )
     aligned @= new_table([], widths: [.length(n: 4), .length(n: 4)])
     aligned.rows @ [
-        Row(cells: [right_cell, TableCell(lines: new_lines("x"), style: term.plain())], height: 1, top_margin: 0, bottom_margin: 0, style: term.plain())
+        Row(
+            cells: [right_cell, TableCell(lines: new_lines("x"), style: term.plain())],
+            height: 1,
+            top_margin: 0,
+            bottom_margin: 0,
+            style: term.plain()
+        )
     ]
     h @= blank(Rect(x: 0, y: 0, width: 10, height: 2))
     draw_table(@h, area: h.area, table: aligned, @state)
@@ -2937,7 +2989,17 @@ test "flush: a frame of another size written whole, a cursor outside the screen 
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
     frame @= blank(Rect(x: 0, y: 0, width: 3, height: 1))
     _ = draw_text(@frame, x: 0, y: 0, text: "abc", style: term.plain(), width: 3)
@@ -2956,7 +3018,17 @@ test "read_event_within: a time below zero refused, no terminal or no event"
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
 
     match read_event_within(@t, limit: time.nanoseconds(-1))
@@ -3107,7 +3179,10 @@ test "draw_text: cut at three cells"
 test "draw_line: a line of two spans"
     b @= blank(Rect(x: 0, y: 0, width: 6, height: 1))
     l = Line(
-        spans: [Span(text: "ab", style: term.with_foreground(term.plain(), color: .red)), Span(text: "cd", style: term.plain())],
+        spans: [
+            Span(text: "ab", style: term.with_foreground(term.plain(), color: .red))
+            Span(text: "cd", style: term.plain())
+        ],
         style: term.plain(),
         alignment: .left
     )
@@ -3178,7 +3253,10 @@ test "draw_block: rounded, titled in the middle"
     b @= bordered()
     b.border_type @ .rounded
     b.titles @ [
-        Title(line: Line(spans: [Span(text: "Ab", style: term.plain())], style: term.plain(), alignment: .center), position: .top)
+        Title(
+            line: Line(spans: [Span(text: "Ab", style: term.plain())], style: term.plain(), alignment: .center),
+            position: .top
+        )
     ]
     frame @= blank(Rect(x: 0, y: 0, width: 8, height: 3))
     draw_block(@frame, area: frame.area, block: b)
@@ -3427,7 +3505,17 @@ test "stop: the terminal given back, then nothing"
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: true, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: true,
+            focus: false,
+            active: true
+        )
     )
     stop(@t).must()
     stop(@t).must()
@@ -3440,7 +3528,17 @@ test "area_of: a screen of 80 by 24"
     p @= io.pipe().must()
     t = Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 80, height: 24), whole: false, columns: 80, rows: 24, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 80, height: 24),
+            whole: false,
+            columns: 80,
+            rows: 24,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
     assert area_of(t) == Rect(x: 0, y: 0, width: 80, height: 24)
     io.close(@p.writer).must()
@@ -3451,7 +3549,17 @@ test "frame_of: a blank frame"
     p @= io.pipe().must()
     t = Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 3, height: 1), whole: false, columns: 3, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 3, height: 1),
+            whole: false,
+            columns: 3,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
     assert to_lines(frame_of(t)) == ["   "]
     io.close(@p.writer).must()
@@ -3462,7 +3570,17 @@ test "flush: two frames, the second writing one cell"
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 4, height: 1), whole: false, columns: 4, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 4, height: 1),
+            whole: false,
+            columns: 4,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
     first @= frame_of(t)
     _ = draw_text(@first, x: 0, y: 0, text: "hi", style: term.plain(), width: 4)
@@ -3479,7 +3597,17 @@ test "redraw: the next flush whole"
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
     frame @= frame_of(t)
     _ = draw_text(@frame, x: 0, y: 0, text: "a", style: term.plain(), width: 2)
@@ -3498,7 +3626,17 @@ test "read_event: an event or no terminal"
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
 
     match term.enter_raw()
@@ -3516,7 +3654,17 @@ test "read_event_within: a tenth of a second"
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
 
     match read_event_within(@t, limit: time.milliseconds(100))
@@ -3531,7 +3679,17 @@ test "suspend: the terminal given back for a while"
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
     suspend(@t).must()
     assert flush(@t, frame: frame_of(t), cursor: .hidden).is_err()
@@ -3545,7 +3703,17 @@ test "resume: taken again, or no terminal"
     p @= io.pipe().must()
     t @= Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: false)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: false
+        )
     )
 
     match resume(@t)
@@ -3560,7 +3728,17 @@ test "set_title: the window named"
     p @= io.pipe().must()
     t = Terminal(
         output: p.writer,
-        screen: screen.Screen(shown: grid.new(x: 0, y: 0, width: 2, height: 1), whole: false, columns: 2, rows: 1, mouse: false, motion: false, paste: false, focus: false, active: true)
+        screen: screen.Screen(
+            shown: grid.new(x: 0, y: 0, width: 2, height: 1),
+            whole: false,
+            columns: 2,
+            rows: 1,
+            mouse: false,
+            motion: false,
+            paste: false,
+            focus: false,
+            active: true
+        )
     )
     set_title(t, title: "Files").must()
     io.close(@p.writer).must()

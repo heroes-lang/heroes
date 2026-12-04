@@ -80,11 +80,45 @@ function single(at: judged.Place, one: plan.Single, original: str, corpus: {str:
         full @ printed.flags
     judged.uproot(at, rel: rel)?
     row: json_read.Json = .fields(
-        names: ["path_used", "stage", "normal", "control", "class_normal", "class_control", "internal", "key", "op", "file", "site", "flags", "apply", "apply_flags"],
-        values: [json_fields.string(rel), json_fields.string(one.stage), judged.arm_json(normal), judged.arm_json(control), json_fields.string(judged.class_of(normal, internal: internal, site: site, legal: one.normal_legal)), json_fields.string(judged.class_of(control, internal: internal, site: site, legal: one.control_legal)), .truth(v: internal), json_fields.string(one.key), json_fields.string(one.op), json_fields.string(one.file), json_fields.wholes(site), json_fields.strings(flags), apply, json_fields.strings(full)]
+        names: [
+            "path_used"
+            "stage"
+            "normal"
+            "control"
+            "class_normal"
+            "class_control"
+            "internal"
+            "key"
+            "op"
+            "file"
+            "site"
+            "flags"
+            "apply"
+            "apply_flags"
+        ],
+        values: [
+            json_fields.string(rel)
+            json_fields.string(one.stage)
+            judged.arm_json(normal)
+            judged.arm_json(control)
+            json_fields.string(judged.class_of(normal, internal: internal, site: site, legal: one.normal_legal))
+            json_fields.string(judged.class_of(control, internal: internal, site: site, legal: one.control_legal))
+            .truth(v: internal)
+            json_fields.string(one.key)
+            json_fields.string(one.op)
+            json_fields.string(one.file)
+            json_fields.wholes(site)
+            json_fields.strings(flags)
+            apply
+            json_fields.strings(full)
+        ]
     )
     return ok(
-        Single(row: row, normal_codes: judged.codes_within(normal, site: site), control_codes: judged.codes_within(control, site: site))
+        Single(
+            row: row,
+            normal_codes: judged.codes_within(normal, site: site),
+            control_codes: judged.codes_within(control, site: site)
+        )
     )
 
 # Two mutants in one program, `b` after `a`; `alone` holds each single's
@@ -159,7 +193,15 @@ function unmutated(at: judged.Place, file: str, index: i64, original: str) -> js
     control = judged.checked(at, rel: rel, permissive: true)?
     judged.uproot(at, rel: rel)?
     return ok(
-        .fields(names: ["file", "path_used", "normal", "control"], values: [json_fields.string(file), json_fields.string(rel), judged.arm_json(normal), judged.arm_json(control)])
+        .fields(
+            names: ["file", "path_used", "normal", "control"],
+            values: [
+                json_fields.string(file)
+                json_fields.string(rel)
+                judged.arm_json(normal)
+                judged.arm_json(control)
+            ]
+        )
     )
 
 ## Tests

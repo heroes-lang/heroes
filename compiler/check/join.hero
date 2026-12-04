@@ -268,7 +268,11 @@ test "a jump refused where it stands leaves, and no claim rests on it"
     s = source.new_source(name: "t.hero", text: "x\n")
     d: [ast.Decl] = []
     refused: [Branch] = [
-        Branch(value: fail(code: "jumps", msg: "a break outside a loop"), leaves: .refused, span: token.Span(start: 0, end: 1))
+        Branch(
+            value: fail(code: "jumps", msg: "a break outside a loop"),
+            leaves: .refused,
+            span: token.Span(start: 0, end: 1)
+        )
         Branch(value: fail(code: "jumps", msg: "a return"), leaves: .jumps, span: token.Span(start: 2, end: 3))
     ]
     assert every_branch(refused) == .refused

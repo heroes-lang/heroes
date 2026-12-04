@@ -272,7 +272,17 @@ function settings_of(port: io.Stream) -> Settings?
     else if stop_number == hero_serial.HERO_SERIAL_STOP_ONE_AND_HALF
         stop_bits @ .one_and_half
     return ok(
-        Settings(baud: baud, data_bits: data_bits, parity: parity, stop_bits: stop_bits, flow: Flow(rts_cts: flow & hero_serial.HERO_SERIAL_FLOW_RTS_CTS != 0, xon_xoff: flow & hero_serial.HERO_SERIAL_FLOW_XON_XOFF != 0, dsr_dtr: flow & hero_serial.HERO_SERIAL_FLOW_DSR_DTR != 0))
+        Settings(
+            baud: baud,
+            data_bits: data_bits,
+            parity: parity,
+            stop_bits: stop_bits,
+            flow: Flow(
+                rts_cts: flow & hero_serial.HERO_SERIAL_FLOW_RTS_CTS != 0,
+                xon_xoff: flow & hero_serial.HERO_SERIAL_FLOW_XON_XOFF != 0,
+                dsr_dtr: flow & hero_serial.HERO_SERIAL_FLOW_DSR_DTR != 0
+            )
+        )
     )
 
 ## Timeouts
@@ -349,7 +359,14 @@ record ModemLines
 function modem_lines_of(port: io.Stream) -> ModemLines?
     bits = calls.lines(port)?
     return ok(
-        ModemLines(dtr: bits & hero_serial.HERO_SERIAL_LINE_DTR != 0, rts: bits & hero_serial.HERO_SERIAL_LINE_RTS != 0, cts: bits & hero_serial.HERO_SERIAL_LINE_CTS != 0, dsr: bits & hero_serial.HERO_SERIAL_LINE_DSR != 0, cd: bits & hero_serial.HERO_SERIAL_LINE_CD != 0, ri: bits & hero_serial.HERO_SERIAL_LINE_RI != 0)
+        ModemLines(
+            dtr: bits & hero_serial.HERO_SERIAL_LINE_DTR != 0,
+            rts: bits & hero_serial.HERO_SERIAL_LINE_RTS != 0,
+            cts: bits & hero_serial.HERO_SERIAL_LINE_CTS != 0,
+            dsr: bits & hero_serial.HERO_SERIAL_LINE_DSR != 0,
+            cd: bits & hero_serial.HERO_SERIAL_LINE_CD != 0,
+            ri: bits & hero_serial.HERO_SERIAL_LINE_RI != 0
+        )
     )
 
 # Raises the DTR line of `port`, or drops it.

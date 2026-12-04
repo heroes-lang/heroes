@@ -146,12 +146,20 @@ function scan(data: [u8], at: i64, most: i64) -> Scanned?
     if verb == "-ERR"
         rest = strings.trim(text_of(line.slice(from: 4, to: line.len()), what: "an error")?)
         return ok(
-            Scanned(complete: true, op: .err(text: strings.trim_suffix(s: strings.trim_prefix(s: rest, prefix: "'"), suffix: "'")), next: after)
+            Scanned(
+                complete: true,
+                op: .err(text: strings.trim_suffix(s: strings.trim_prefix(s: rest, prefix: "'"), suffix: "'")),
+                next: after
+            )
         )
 
     if verb == "INFO" && parts.len() >= 2
         return ok(
-            Scanned(complete: true, op: .info(text: strings.trim(text_of(line.slice(from: 4, to: line.len()), what: "an INFO")?)), next: after)
+            Scanned(
+                complete: true,
+                op: .info(text: strings.trim(text_of(line.slice(from: 4, to: line.len()), what: "an INFO")?)),
+                next: after
+            )
         )
 
     if verb == "MSG" || verb == "HMSG"

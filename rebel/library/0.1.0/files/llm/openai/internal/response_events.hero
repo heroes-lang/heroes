@@ -50,7 +50,20 @@ record Step
 function begin(o: transport.Opened, limits: http.Limits, idle_ms: i64) -> State?
     events = http.event_reader(o.head, limits: limits)?
     return ok(
-        State(opened: o, events: events, idle_ms: idle_ms, ended: false, finished: false, response: .object(members: {}), items: [], done: [], text: [], text_owner: [], arguments: [], argument_owner: [])
+        State(
+            opened: o,
+            events: events,
+            idle_ms: idle_ms,
+            ended: false,
+            finished: false,
+            response: .object(members: {}),
+            items: [],
+            done: [],
+            text: [],
+            text_owner: [],
+            arguments: [],
+            argument_owner: []
+        )
     )
 
 # Adds `s` to `xs`, the caller's own.
@@ -195,7 +208,11 @@ function response_json(st: State lent) -> json.Value
                 items @ items.push(fields.with_member(v: item, key: "content", value: .list(items: [part])))
             else if kind == "function_call"
                 items @ items.push(
-                    fields.with_member(v: item, key: "arguments", value: fields.text(joined(st.arguments, owners: st.argument_owner, owner: at)))
+                    fields.with_member(
+                        v: item,
+                        key: "arguments",
+                        value: fields.text(joined(st.arguments, owners: st.argument_owner, owner: at))
+                    )
                 )
             else
                 items @ items.push(item)

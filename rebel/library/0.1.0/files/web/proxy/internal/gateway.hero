@@ -318,7 +318,32 @@ function names_of(headers: [http.Header]) -> [str]
 
 test "hop_by_hop_removed: the nine fields Go removes and those Connection names, any case"
     h = fields(
-        ["Connection", "keep-alive, X-Secret , close", "Keep-Alive", "timeout=5", "x-secret", "1", "TE", "trailers", "Trailer", "Expires", "Transfer-Encoding", "chunked", "Upgrade", "websocket", "Proxy-Connection", "keep-alive", "Proxy-Authorization", "Basic eDp5", "Proxy-Authenticate", "Basic", "Accept", "*/*", "Close", "kept? no"]
+        [
+            "Connection"
+            "keep-alive, X-Secret , close"
+            "Keep-Alive"
+            "timeout=5"
+            "x-secret"
+            "1"
+            "TE"
+            "trailers"
+            "Trailer"
+            "Expires"
+            "Transfer-Encoding"
+            "chunked"
+            "Upgrade"
+            "websocket"
+            "Proxy-Connection"
+            "keep-alive"
+            "Proxy-Authorization"
+            "Basic eDp5"
+            "Proxy-Authenticate"
+            "Basic"
+            "Accept"
+            "*/*"
+            "Close"
+            "kept? no"
+        ]
     )
     assert names_of(hop_by_hop_removed(h)) == ["Accept"]
     assert names_of(hop_by_hop_removed(fields(["Accept", "a", "Cookie", "c=1"]))) == ["Accept", "Cookie"]
@@ -331,7 +356,18 @@ test "upgrade_asked: Connection must list upgrade, and the protocol must be visi
 
 test "forwarded: an untrusted client's own fields replaced, as Go's Rewrite and SetXForwarded write them"
     h = fields(
-        ["Accept", "*/*", "X-Forwarded-For", "6.6.6.6", "x-forwarded-host", "evil", "Forwarded", "for=6.6.6.6", "X-Forwarded-Proto", "https"]
+        [
+            "Accept"
+            "*/*"
+            "X-Forwarded-For"
+            "6.6.6.6"
+            "x-forwarded-host"
+            "evil"
+            "Forwarded"
+            "for=6.6.6.6"
+            "X-Forwarded-Proto"
+            "https"
+        ]
     )
     got = forwarded(h, client: "192.0.2.7", host: "example.com:8080", scheme: "http", trusted: false)
     assert http.value_of(got, name: "X-Forwarded-For").must() == "192.0.2.7"
@@ -342,7 +378,16 @@ test "forwarded: an untrusted client's own fields replaced, as Go's Rewrite and 
 
 test "forwarded: a trusted proxy's chain added to, its host and scheme kept, as nginx adds"
     h = fields(
-        ["X-Forwarded-For", "203.0.113.1, 10.0.0.2", "X-Forwarded-Proto", "https", "X-Forwarded-Host", "shop.example", "Forwarded", "for=203.0.113.1;proto=https"]
+        [
+            "X-Forwarded-For"
+            "203.0.113.1, 10.0.0.2"
+            "X-Forwarded-Proto"
+            "https"
+            "X-Forwarded-Host"
+            "shop.example"
+            "Forwarded"
+            "for=203.0.113.1;proto=https"
+        ]
     )
     got = forwarded(h, client: "10.0.0.3", host: "inner", scheme: "http", trusted: true)
     assert http.value_of(got, name: "X-Forwarded-For").must() == "203.0.113.1, 10.0.0.2, 10.0.0.3"

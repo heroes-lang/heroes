@@ -223,7 +223,10 @@ function asked_of(body: str) -> Asked?
 
     for one in json_fields.items_of(json_fields.field(of: doc, name: "messages")?)?
         said @ said.push(
-            Said(role: json_fields.text_at(of: one, name: "role")?, text: text_of(json_fields.field(of: one, name: "content")?)?)
+            Said(
+                role: json_fields.text_at(of: one, name: "role")?,
+                text: text_of(json_fields.field(of: one, name: "content")?)?
+            )
         )
 
     if said.len() == 0 || said[said.len() - 1].role != "user"
@@ -349,7 +352,10 @@ function harness_sent(world: issue_wire.World, request: issue_wire.Request, harn
         if found.is_err()
             return issue_wire.Answered(
                 world: w,
-                reply: issue_wire.failed(why: "no harness session answered the history this turn continues (" + key.slice(from: 0, to: 12) + ")", sent: false)
+                reply: issue_wire.failed(
+                    why: "no harness session answered the history this turn continues (" + key.slice(from: 0, to: 12) + ")",
+                    sent: false
+                )
             )
         resume @ strings.trimmed(found.must())
     ran = spawned(scratch: w.scratch, harness: harness, asked: asked, resume: resume, n: w.requests.len())
@@ -450,7 +456,16 @@ function heard_claude(ran: shell.Run) -> Heard?
     if stop == ""
         stop @ "end_turn"
     return ok(
-        Heard(text: json_fields.text_at(of: result, name: "result").default(""), session: session, model: answering(result), stop: stop, input: count(of: usage, name: "input_tokens"), output: count(of: usage, name: "output_tokens"), cache_read: count(of: usage, name: "cache_read_input_tokens"), cache_write: count(of: usage, name: "cache_creation_input_tokens"))
+        Heard(
+            text: json_fields.text_at(of: result, name: "result").default(""),
+            session: session,
+            model: answering(result),
+            stop: stop,
+            input: count(of: usage, name: "input_tokens"),
+            output: count(of: usage, name: "output_tokens"),
+            cache_read: count(of: usage, name: "cache_read_input_tokens"),
+            cache_write: count(of: usage, name: "cache_creation_input_tokens")
+        )
     )
 
 # `codex exec --json`'s events read: the thread it started, its last agent
@@ -506,7 +521,16 @@ function heard_codex(ran: shell.Run) -> Heard?
     if uncached < 0
         uncached @ 0
     return ok(
-        Heard(text: text, session: session, model: "", stop: "end_turn", input: uncached, output: count(of: usage, name: "output_tokens"), cache_read: cached, cache_write: 0)
+        Heard(
+            text: text,
+            session: session,
+            model: "",
+            stop: "end_turn",
+            input: uncached,
+            output: count(of: usage, name: "output_tokens"),
+            cache_read: cached,
+            cache_write: 0
+        )
     )
 
 # What a failure event says: its `message`, else its error's, else its kind.
@@ -570,10 +594,21 @@ function api_body(h: Heard) -> str
         [thesis_json.member(key: "type", value: "text"), thesis_json.member(key: "text", value: h.text)]
     )
     counts = thesis_json.object(
-        [thesis_json.number(key: "input_tokens", value: h.input), thesis_json.number(key: "output_tokens", value: h.output), thesis_json.number(key: "cache_read_input_tokens", value: h.cache_read), thesis_json.number(key: "cache_creation_input_tokens", value: h.cache_write)]
+        [
+            thesis_json.number(key: "input_tokens", value: h.input)
+            thesis_json.number(key: "output_tokens", value: h.output)
+            thesis_json.number(key: "cache_read_input_tokens", value: h.cache_read)
+            thesis_json.number(key: "cache_creation_input_tokens", value: h.cache_write)
+        ]
     )
     return thesis_json.object(
-        [thesis_json.member(key: "id", value: h.session), thesis_json.member(key: "model", value: h.model), thesis_json.raw(key: "content", json: thesis_json.list([block])), thesis_json.member(key: "stop_reason", value: h.stop), thesis_json.raw(key: "usage", json: counts)]
+        [
+            thesis_json.member(key: "id", value: h.session)
+            thesis_json.member(key: "model", value: h.model)
+            thesis_json.raw(key: "content", json: thesis_json.list([block]))
+            thesis_json.member(key: "stop_reason", value: h.stop)
+            thesis_json.raw(key: "usage", json: counts)
+        ]
     )
 
 function count(of: json_read.Json, name: str) -> i64
@@ -683,12 +718,18 @@ test "a stand-in harness answers two arms over three turns: the first from the p
     # Two arms continue one history: each resumes the first session, forked.
     a = harness_sent(
         world: first.world,
-        request: request_of(system: "SPEC", messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK A")]),
+        request: request_of(
+            system: "SPEC",
+            messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK A")]
+        ),
         harness: stand_in_harness
     )
     b = harness_sent(
         world: a.world,
-        request: request_of(system: "SPEC", messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK B")]),
+        request: request_of(
+            system: "SPEC",
+            messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK B")]
+        ),
         harness: stand_in_harness
     )
     assert read_file(path: state + "/stdin-2").must() == "FEEDBACK A"
@@ -699,7 +740,16 @@ test "a stand-in harness answers two arms over three turns: the first from the p
     # The first arm's third turn resumes its own second session.
     c = harness_sent(
         world: b.world,
-        request: request_of(system: "SPEC", messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK A"), two.turn, thesis_answer.user_turn("AGAIN")]),
+        request: request_of(
+            system: "SPEC",
+            messages: [
+                thesis_answer.user_turn("TASK")
+                one.turn
+                thesis_answer.user_turn("FEEDBACK A")
+                two.turn
+                thesis_answer.user_turn("AGAIN")
+            ]
+        ),
         harness: stand_in_harness
     )
     assert c.reply.status == 200
@@ -709,7 +759,10 @@ test "a stand-in harness answers two arms over three turns: the first from the p
     never = "{\"role\":\"assistant\",\"content\":[{\"type\":\"text\",\"text\":\"never said\"}]}"
     lost = harness_sent(
         world: c.world,
-        request: request_of(system: "SPEC", messages: [thesis_answer.user_turn("TASK"), never, thesis_answer.user_turn("X")]),
+        request: request_of(
+            system: "SPEC",
+            messages: [thesis_answer.user_turn("TASK"), never, thesis_answer.user_turn("X")]
+        ),
         harness: stand_in_harness
     )
     assert lost.reply.status == 0
@@ -760,7 +813,13 @@ test "codex's events are read to their thread, last message and usage, its uncac
     assert heard.cache_read == 24448
     assert heard.output == 122
     failed = heard_codex(
-        ran: shell.Run(code: 1, out: "{\"type\":\"thread.started\",\"thread_id\":\"t\"}\n{\"type\":\"turn.failed\",\"error\":{\"message\":\"usage limit reached\"}}\n", err: "", started: true, why: 0)
+        ran: shell.Run(
+            code: 1,
+            out: "{\"type\":\"thread.started\",\"thread_id\":\"t\"}\n{\"type\":\"turn.failed\",\"error\":{\"message\":\"usage limit reached\"}}\n",
+            err: "",
+            started: true,
+            why: 0
+        )
     )
     assert strings.contains(s: refusal_said(failed), substr: "usage limit reached")
     assert strings.contains(
@@ -768,7 +827,9 @@ test "codex's events are read to their thread, last message and usage, its uncac
         substr: "no JSON"
     )
     assert strings.contains(
-        s: refusal_said(heard_codex(ran: shell.Run(code: 0, out: "{\"type\":\"turn.started\"}\n", err: "", started: true, why: 0))),
+        s: refusal_said(
+            heard_codex(ran: shell.Run(code: 0, out: "{\"type\":\"turn.started\"}\n", err: "", started: true, why: 0))
+        ),
         substr: "name no thread"
     )
 
@@ -802,12 +863,18 @@ test "a stand-in codex answers a first turn and two forks of it, in the tree's c
     assert strings.trimmed(read_file(path: state + "/home-1").must()) == here + "/out/harness-home"
     a = harness_sent(
         world: first.world,
-        request: request_of(system: "SPEC", messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK A")]),
+        request: request_of(
+            system: "SPEC",
+            messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK A")]
+        ),
         harness: harness
     )
     b = harness_sent(
         world: a.world,
-        request: request_of(system: "SPEC", messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK B")]),
+        request: request_of(
+            system: "SPEC",
+            messages: [thesis_answer.user_turn("TASK"), one.turn, thesis_answer.user_turn("FEEDBACK B")]
+        ),
         harness: harness
     )
     assert b.reply.status == 200
@@ -831,7 +898,13 @@ function request_of(system: str, messages: [str]) -> issue_wire.Request
         method: "POST",
         path: "harness",
         accept: "",
-        body: thesis_answer.anthropic_request(model: "m", max_tokens: 32000, effort: "low", system: system, messages: messages)
+        body: thesis_answer.anthropic_request(
+            model: "m",
+            max_tokens: 32000,
+            effort: "low",
+            system: system,
+            messages: messages
+        )
     )
 
 # A `claude` that counts its calls, keeps each one's arguments, folder, home

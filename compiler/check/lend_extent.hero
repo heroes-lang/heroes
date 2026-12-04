@@ -232,7 +232,14 @@ function declared_lends(@c: state.Checker, s: source.Source, decls: [ast.Decl], 
         if why != ""
             state.push_diagnostic(
                 @c,
-                ffi_errors.lent_shape(parameter: param_name, function_name: source.span_text(s, declared_name), why: why, text: s.text, word: deleted, span: param.name)
+                ffi_errors.lent_shape(
+                    parameter: param_name,
+                    function_name: source.span_text(s, declared_name),
+                    why: why,
+                    text: s.text,
+                    word: deleted,
+                    span: param.name
+                )
             )
 
 # A group's record lent whole: an `@` parameter whose type is a record of a
@@ -378,7 +385,11 @@ test "lent on a handle is deleted by a certain fix, and nowhere else is"
         ["    function f(db: Db lent) -> i32\n", "    function f(db: Db) -> i32\n", "1"]
         ["    function f(db: Db lent consumes)\n", "    function f(db: Db consumes)\n", "1"]
         ["    function f(db: Db consumes\tlent, o: Op lent)\n", "    function f(db: Db consumes, o: Op)\n", "2"]
-        ["    function f(\n        db: Db lent,\n        n: i32\n    )\n", "    function f(\n        db: Db,\n        n: i32\n    )\n", "1"]
+        [
+            "    function f(\n        db: Db lent,\n        n: i32\n    )\n"
+            "    function f(\n        db: Db,\n        n: i32\n    )\n"
+            "1"
+        ]
         ["    function f(n: i64 lent)\n", "    function f(n: i64 lent)\n", "1"]
         ["    function f(p: ptr lent)\n", "    function f(p: ptr lent)\n", "1"]
         ["    function f(@db: Db lent)\n", "    function f(@db: Db lent)\n", "0"]

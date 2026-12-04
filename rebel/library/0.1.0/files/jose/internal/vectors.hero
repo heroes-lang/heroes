@@ -174,7 +174,9 @@ test "RFC 8037 Appendix A.4: Ed25519 signed byte for byte, where the platform ha
 
 test "RFC 7517 Appendix A.2's EC private key read and its public half: the members, the curve, the use"
     key = jwk.read(
-        value_of("{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4\",\"y\":\"4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM\",\"d\":\"870MB6gfuTJ4HtUnUvYMyJpr5eUZNP4Bk43bVdj3eAE\",\"use\":\"enc\",\"kid\":\"1\"}")
+        value_of(
+            "{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"MKBCTNIcKUSDii11ySs3526iDZ8AiTo7Tu6KPAqv7D4\",\"y\":\"4Etl6SRW2YiLUrN5vfvVHuhp7x8PxltmWWlbbM4IFyM\",\"d\":\"870MB6gfuTJ4HtUnUvYMyJpr5eUZNP4Bk43bVdj3eAE\",\"use\":\"enc\",\"kid\":\"1\"}"
+        )
     ).must()
     assert key.usage == "enc" && key.material["d"].must().len() == 32
     assert !jwk.is_private(jwk.public_of(key).must())

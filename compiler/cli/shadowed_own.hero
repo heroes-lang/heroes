@@ -174,7 +174,13 @@ function folders(under: compiling.Compiling, owns: {str: shadowed_words.Origin},
         if seen[dir].is_err()
             seen[dir] @ true
             out @ out.push(
-                Folder(dir: dir, shown: shown, own: owns[dir].default(shadowed_words.Origin(kind: "", name: "")), included: !includes[dir].is_err(), library: answers[dir].default(""))
+                Folder(
+                    dir: dir,
+                    shown: shown,
+                    own: owns[dir].default(shadowed_words.Origin(kind: "", name: "")),
+                    included: !includes[dir].is_err(),
+                    library: answers[dir].default("")
+                )
             )
 
     return out
@@ -255,14 +261,30 @@ function pairs_of(search: [Folder], header: str) -> [shadowed_own_words.Read]
                 for one in out
                     if !one_file(a: one.read, b: path)
                         kept @ kept.push(
-                            shadowed_own_words.Read(header: one.header, read: one.read, folder: one.folder, library: one.library, own: path, home: folder.shown, owner: folder.own)
+                            shadowed_own_words.Read(
+                                header: one.header,
+                                read: one.read,
+                                folder: one.folder,
+                                library: one.library,
+                                own: path,
+                                home: folder.shown,
+                                owner: folder.own
+                            )
                         )
 
                 return kept
 
             if !folder.included && folder.library.len() > 0
                 out @ out.push(
-                    shadowed_own_words.Read(header: header, read: path, folder: folder.dir, library: folder.library, own: "", home: "", owner: folder.own)
+                    shadowed_own_words.Read(
+                        header: header,
+                        read: path,
+                        folder: folder.dir,
+                        library: folder.library,
+                        own: "",
+                        home: "",
+                        owner: folder.own
+                    )
                 )
 
     return []
@@ -332,7 +354,14 @@ test "a unit's folders are read in its order, once each, each told by who named 
     assert got[2].dir == "lib" && got[2].shown == "pc/../lib" && got[2].library == "a"
     assert got[3].dir == "src" && got[3].shown == "./src" && got[3].own.kind == shadowed_words.PROGRAM
     last = folders(
-        compiling.Compiling(level: "-O0", sanitize: false, search_include: [], pkgconfig_flags: [], runtime: "rt", source_dir: "case/"),
+        compiling.Compiling(
+            level: "-O0",
+            sanitize: false,
+            search_include: [],
+            pkgconfig_flags: [],
+            runtime: "rt",
+            source_dir: "case/"
+        ),
         owns: owns,
         answers: {}
     )
@@ -386,7 +415,13 @@ test "a library's folder naming the program's own by another spelling holds one 
     no_one = shadowed_words.Origin(kind: "", name: "")
     search = [
         Folder(dir: whole.must(), shown: whole.must(), own: no_one, included: false, library: "lb")
-        Folder(dir: dir, shown: dir, own: shadowed_words.Origin(kind: shadowed_words.PROGRAM, name: ""), included: false, library: "")
+        Folder(
+            dir: dir,
+            shown: dir,
+            own: shadowed_words.Origin(kind: shadowed_words.PROGRAM, name: ""),
+            included: false,
+            library: ""
+        )
     ]
     assert pairs_of(search, header: "x.h").len() == 0
     assert joined(dir: ".", name: "x.h") == "./x.h" && joined(dir: "a", name: "x.h") == "a/x.h"

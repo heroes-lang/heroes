@@ -133,7 +133,13 @@ function stood_in(t: toolchain.Toolchain, one: probing.Probing, places: {str: sh
                         compilers[folder].default(shadowed_words.Origin(kind: "", name: ""))
                     )
                     out @ out.push(
-                        shadowed_words.package_header(path: path, folder: folder, wanted: reach.header, package: reach.place.alias, origin: origin)
+                        shadowed_words.package_header(
+                            path: path,
+                            folder: folder,
+                            wanted: reach.header,
+                            package: reach.place.alias,
+                            origin: origin
+                        )
                     )
 
     return out
@@ -215,7 +221,12 @@ test "a reach ships its header where the package's folder holds a file of that n
     assert !write_file(path: dir + "/pk/sub/deep.h", text: "#define DEEP 1\n").is_err()
     place = package_units.Place(folder: dir + "/pk", alias: "pk", fetched: false)
     shipped = shipping(
-        [package_units.Reach(place: place, header: "pk.h"), package_units.Reach(place: place, header: "sub/folder.h"), package_units.Reach(place: place, header: "sub/deep.h"), package_units.Reach(place: place, header: "sqlite3.h")]
+        [
+            package_units.Reach(place: place, header: "pk.h")
+            package_units.Reach(place: place, header: "sub/folder.h")
+            package_units.Reach(place: place, header: "sub/deep.h")
+            package_units.Reach(place: place, header: "sqlite3.h")
+        ]
     )
     assert shipped.len() == 2 && shipped[0].header == "pk.h" && shipped[1].header == "sub/deep.h"
     assert !process.remove_tree(dir).is_err()

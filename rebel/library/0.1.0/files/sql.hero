@@ -194,7 +194,11 @@ function boolean_at(row: Row, index: i64) -> bool?
         .null_value | .integer _ | .float _ | .text _ | .blob _ | .instant _ =>
             return fail(
                 code: INVALID,
-                msg: columns.wrong_kind(column: columns.at_words(index: index, name: row.names[index]), found: kind_of(v), wanted: "boolean")
+                msg: columns.wrong_kind(
+                    column: columns.at_words(index: index, name: row.names[index]),
+                    found: kind_of(v),
+                    wanted: "boolean"
+                )
             )
 
 # The truth value of the first column of `row` named `name`.
@@ -231,7 +235,11 @@ function integer_at(row: Row, index: i64) -> i64?
         .null_value | .boolean _ | .float _ | .text _ | .blob _ | .instant _ =>
             return fail(
                 code: INVALID,
-                msg: columns.wrong_kind(column: columns.at_words(index: index, name: row.names[index]), found: kind_of(v), wanted: "integer")
+                msg: columns.wrong_kind(
+                    column: columns.at_words(index: index, name: row.names[index]),
+                    found: kind_of(v),
+                    wanted: "integer"
+                )
             )
 
 # The whole number in the first column of `row` named `name`.
@@ -268,7 +276,11 @@ function float_at(row: Row, index: i64) -> f64?
         .null_value | .boolean _ | .integer _ | .text _ | .blob _ | .instant _ =>
             return fail(
                 code: INVALID,
-                msg: columns.wrong_kind(column: columns.at_words(index: index, name: row.names[index]), found: kind_of(v), wanted: "float")
+                msg: columns.wrong_kind(
+                    column: columns.at_words(index: index, name: row.names[index]),
+                    found: kind_of(v),
+                    wanted: "float"
+                )
             )
 
 # The floating-point number in the first column of `row` named `name`.
@@ -304,7 +316,11 @@ function text_at(row: Row, index: i64) -> str?
         .null_value | .boolean _ | .integer _ | .float _ | .blob _ | .instant _ =>
             return fail(
                 code: INVALID,
-                msg: columns.wrong_kind(column: columns.at_words(index: index, name: row.names[index]), found: kind_of(v), wanted: "text")
+                msg: columns.wrong_kind(
+                    column: columns.at_words(index: index, name: row.names[index]),
+                    found: kind_of(v),
+                    wanted: "text"
+                )
             )
 
 # The text in the first column of `row` named `name`.
@@ -340,7 +356,11 @@ function blob_at(row: Row, index: i64) -> [u8]?
         .null_value | .boolean _ | .integer _ | .float _ | .text _ | .instant _ =>
             return fail(
                 code: INVALID,
-                msg: columns.wrong_kind(column: columns.at_words(index: index, name: row.names[index]), found: kind_of(v), wanted: "blob")
+                msg: columns.wrong_kind(
+                    column: columns.at_words(index: index, name: row.names[index]),
+                    found: kind_of(v),
+                    wanted: "blob"
+                )
             )
 
 # The bytes in the first column of `row` named `name`.
@@ -376,7 +396,11 @@ function instant_at(row: Row, index: i64) -> time.Instant?
         .null_value | .boolean _ | .integer _ | .float _ | .text _ | .blob _ =>
             return fail(
                 code: INVALID,
-                msg: columns.wrong_kind(column: columns.at_words(index: index, name: row.names[index]), found: kind_of(v), wanted: "instant")
+                msg: columns.wrong_kind(
+                    column: columns.at_words(index: index, name: row.names[index]),
+                    found: kind_of(v),
+                    wanted: "instant"
+                )
             )
 
 # The moment in the first column of `row` named `name`.
@@ -547,7 +571,14 @@ test "typed reads: each kind read as itself, by place and by name"
     t = time.from_unix(whole_seconds: 1136214245, extra_nanoseconds: 0).must()
     row = Row(
         names: ["b", "i", "f", "s", "x", "t"],
-        values: [.boolean(v: false), .integer(v: -9223372036854775808), .float(v: -0.0), .text(v: ""), .blob(v: []), .instant(v: t)]
+        values: [
+            .boolean(v: false)
+            .integer(v: -9223372036854775808)
+            .float(v: -0.0)
+            .text(v: "")
+            .blob(v: [])
+            .instant(v: t)
+        ]
     )
     assert !boolean_at(row, 0).must() && !boolean_named(row, "b").must()
     assert integer_at(row, 1).must() == -9223372036854775808 && integer_named(row, "i").must() == -9223372036854775808

@@ -72,7 +72,18 @@ function envelope(@s: wire.Session) -> imap.Envelope?
     message_id = ntext(@s)?
     lex.expect(@s, b: ')', what: "envelope's end")?
     return ok(
-        imap.Envelope(date: date, subject: subject, from: lists[0], sender: lists[1], reply_to: lists[2], to: lists[3], cc: lists[4], bcc: lists[5], in_reply_to: in_reply_to, message_id: message_id)
+        imap.Envelope(
+            date: date,
+            subject: subject,
+            from: lists[0],
+            sender: lists[1],
+            reply_to: lists[2],
+            to: lists[3],
+            cc: lists[4],
+            bcc: lists[5],
+            in_reply_to: in_reply_to,
+            message_id: message_id
+        )
     )
 
 # The addresses of a list where the parser stands, NIL for none; a group's

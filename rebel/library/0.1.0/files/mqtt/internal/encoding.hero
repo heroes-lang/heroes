@@ -429,7 +429,15 @@ function sample_publish_5() -> model.Packet
         model.Property(id: 38, value: .pair(name: "k", value: "v"))
     ]
     return .publish(
-        message: model.Message(topic: "t", payload: [120], qos: 2, retain: false, dup: false, packet_id: 7, properties: list)
+        message: model.Message(
+            topic: "t",
+            payload: [120],
+            qos: 2,
+            retain: false,
+            dup: false,
+            packet_id: 7,
+            properties: list
+        )
     )
 
 test "encode: the bytes Go's paho.mqtt.golang writes for 3.1.1, every kind of packet"
@@ -469,7 +477,18 @@ test "encode: what each version refuses: a level of 3, properties and reason cod
     ).is_err()
     assert encode(.auth(reason: 0, properties: []), version: 4).is_err()
     assert encode(
-        .connect(version: 4, client_id: "", clean_start: true, keep_alive: 0, username: "", has_username: false, password: [1], has_password: true, will: .none, properties: []),
+        .connect(
+            version: 4,
+            client_id: "",
+            clean_start: true,
+            keep_alive: 0,
+            username: "",
+            has_username: false,
+            password: [1],
+            has_password: true,
+            will: .none,
+            properties: []
+        ),
         version: 4
     ).is_err()
 
@@ -486,7 +505,18 @@ test "encode: an identifier of 0 and of 65,536, a QoS of 3, DUP at QoS 0, an emp
     local = model.Subscription(filter: "a", qos: 0, no_local: true, retain_as_published: false, retain_handling: 0)
     assert encode(.subscribe(packet_id: 1, subscriptions: [local], properties: []), version: 4).is_err()
     assert encode(
-        .connect(version: 5, client_id: "", clean_start: true, keep_alive: 65536, username: "", has_username: false, password: [], has_password: false, will: .none, properties: []),
+        .connect(
+            version: 5,
+            client_id: "",
+            clean_start: true,
+            keep_alive: 65536,
+            username: "",
+            has_username: false,
+            password: [],
+            has_password: false,
+            will: .none,
+            properties: []
+        ),
         version: 5
     ).is_err()
 

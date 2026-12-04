@@ -129,7 +129,12 @@ function single(row: json_read.Json, base: {str: json_read.Json}) -> Single?
 
     for h in json_fields.items_field(row, name: "hunks")?
         found @ found.push(
-            hunks.Hunk(start: json_fields.whole_field(h, name: "start")?, end: json_fields.whole_field(h, name: "end")?, lines: json_fields.texts_field(h, name: "new")?, site: json_fields.wholes_field(h, name: "site")?)
+            hunks.Hunk(
+                start: json_fields.whole_field(h, name: "start")?,
+                end: json_fields.whole_field(h, name: "end")?,
+                lines: json_fields.texts_field(h, name: "new")?,
+                site: json_fields.wholes_field(h, name: "site")?
+            )
         )
 
     statements: [hunks.Lines] @= []
@@ -144,12 +149,27 @@ function single(row: json_read.Json, base: {str: json_read.Json}) -> Single?
         )
 
     return ok(
-        Single(key: key, op: json_fields.text_field(row, name: "op")?, file: json_fields.text_field(row, name: "file")?, hunks: found, statements: statements, stage: json_fields.text_field(measured.must(), name: "stage")?, normal_legal: json_fields.text_field(measured.must(), name: "class_normal")? == "LEGAL", control_legal: json_fields.text_field(measured.must(), name: "class_control")? == "LEGAL")
+        Single(
+            key: key,
+            op: json_fields.text_field(row, name: "op")?,
+            file: json_fields.text_field(row, name: "file")?,
+            hunks: found,
+            statements: statements,
+            stage: json_fields.text_field(measured.must(), name: "stage")?,
+            normal_legal: json_fields.text_field(measured.must(), name: "class_normal")? == "LEGAL",
+            control_legal: json_fields.text_field(measured.must(), name: "class_control")? == "LEGAL"
+        )
     )
 
 function pair(row: json_read.Json) -> Pair?
     return ok(
-        Pair(a: json_fields.text_field(row, name: "a")?, b: json_fields.text_field(row, name: "b")?, a_op: json_fields.text_field(row, name: "a_op")?, b_op: json_fields.text_field(row, name: "b_op")?, file: json_fields.text_field(row, name: "file")?)
+        Pair(
+            a: json_fields.text_field(row, name: "a")?,
+            b: json_fields.text_field(row, name: "b")?,
+            a_op: json_fields.text_field(row, name: "a_op")?,
+            b_op: json_fields.text_field(row, name: "b_op")?,
+            file: json_fields.text_field(row, name: "file")?
+        )
     )
 
 # Each file of the plan in `dir` with its digest, as `PINNED` writes them.

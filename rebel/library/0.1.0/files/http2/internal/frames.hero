@@ -210,7 +210,12 @@ function decode(head: Head, payload: [u8] lent, max_size: i64) -> Decoded
         if b.why != ""
             return refused(error: PROTOCOL_ERROR, stream_only: false, why: b.why)
         return read(
-            .data(stream: s, data: payload.slice(from: b.from, to: b.to), end_stream: head.flags & 0x1 != 0, padding: b.padding)
+            .data(
+                stream: s,
+                data: payload.slice(from: b.from, to: b.to),
+                end_stream: head.flags & 0x1 != 0,
+                padding: b.padding
+            )
         )
 
     if head.kind == 1
@@ -239,7 +244,14 @@ function decode(head: Head, payload: [u8] lent, max_size: i64) -> Decoded
             .err _ => _ = 0
 
         return read(
-            .headers(stream: s, block: payload.slice(from: b.from, to: b.to), end_stream: head.flags & 0x1 != 0, end_headers: head.flags & 0x4 != 0, padding: b.padding, priority: p)
+            .headers(
+                stream: s,
+                block: payload.slice(from: b.from, to: b.to),
+                end_stream: head.flags & 0x1 != 0,
+                end_headers: head.flags & 0x4 != 0,
+                padding: b.padding,
+                priority: p
+            )
         )
 
     if head.kind == 2
@@ -310,7 +322,13 @@ function decode(head: Head, payload: [u8] lent, max_size: i64) -> Decoded
         if promised == 0
             return refused(error: PROTOCOL_ERROR, stream_only: false, why: "a PUSH_PROMISE of stream 0")
         return read(
-            .push_promise(stream: s, promised: promised, block: payload.slice(from: b.from, to: b.to), end_headers: head.flags & 0x4 != 0, padding: b.padding)
+            .push_promise(
+                stream: s,
+                promised: promised,
+                block: payload.slice(from: b.from, to: b.to),
+                end_headers: head.flags & 0x4 != 0,
+                padding: b.padding
+            )
         )
 
     if head.kind == 6
@@ -336,7 +354,11 @@ function decode(head: Head, payload: [u8] lent, max_size: i64) -> Decoded
                 why: f"a GOAWAY frame of {payload.len()} bytes, fewer than 8"
             )
         return read(
-            .goaway(last_stream: u32_at(payload, at: 0) & MOST_31, error: u32_at(payload, at: 4), debug: payload.slice(from: 8, to: payload.len()))
+            .goaway(
+                last_stream: u32_at(payload, at: 0) & MOST_31,
+                error: u32_at(payload, at: 4),
+                debug: payload.slice(from: 8, to: payload.len())
+            )
         )
 
     if head.kind == 8

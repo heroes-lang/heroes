@@ -332,13 +332,25 @@ function measure<T, R>(work: (function(T) -> R), input: T, settings: Settings) -
 
     for t in settled.tries
         rounds @ rounds.push(
-            Round(calls: t.calls, wall_ns: t.wall_ns, processor_ns: t.processor_ns, kept: false, reason: "discarded, settling the calls")
+            Round(
+                calls: t.calls,
+                wall_ns: t.wall_ns,
+                processor_ns: t.processor_ns,
+                kept: false,
+                reason: "discarded, settling the calls"
+            )
         )
 
     for _ in range(from: 0, to: settings.warmups)
         t = clock.timed(work: work, input: input, calls: calls)?
         rounds @ rounds.push(
-            Round(calls: calls, wall_ns: t.wall_ns, processor_ns: t.processor_ns, kept: false, reason: "discarded, a warm-up")
+            Round(
+                calls: calls,
+                wall_ns: t.wall_ns,
+                processor_ns: t.processor_ns,
+                kept: false,
+                reason: "discarded, a warm-up"
+            )
         )
 
     kept: [f64] @= []
@@ -348,7 +360,13 @@ function measure<T, R>(work: (function(T) -> R), input: T, settings: Settings) -
 
         if clock.waited(t: t, share: settings.waiting)
             rounds @ rounds.push(
-                Round(calls: calls, wall_ns: t.wall_ns, processor_ns: t.processor_ns, kept: false, reason: clock.waiting_reason(t))
+                Round(
+                    calls: calls,
+                    wall_ns: t.wall_ns,
+                    processor_ns: t.processor_ns,
+                    kept: false,
+                    reason: clock.waiting_reason(t)
+                )
             )
         else
             rounds @ rounds.push(
@@ -428,7 +446,24 @@ function compare_versions<T, R>(before: (function(T) -> R), after: (function(T) 
 function summarize(times: [f64]) -> Summary?
     f = figures.of(times)?
     return ok(
-        Summary(count: f.count, best: f.best, worst: f.worst, median: f.median, mean: f.mean, spread: f.spread, deviation: f.deviation, median_deviation: f.median_deviation, lower_quartile: f.lower_quartile, upper_quartile: f.upper_quartile, outliers: Outliers(low_severe: f.low_severe, low_mild: f.low_mild, high_mild: f.high_mild, high_severe: f.high_severe))
+        Summary(
+            count: f.count,
+            best: f.best,
+            worst: f.worst,
+            median: f.median,
+            mean: f.mean,
+            spread: f.spread,
+            deviation: f.deviation,
+            median_deviation: f.median_deviation,
+            lower_quartile: f.lower_quartile,
+            upper_quartile: f.upper_quartile,
+            outliers: Outliers(
+                low_severe: f.low_severe,
+                low_mild: f.low_mild,
+                high_mild: f.high_mild,
+                high_severe: f.high_severe
+            )
+        )
     )
 
 # Whether the second version is slower or faster, read from pairs of times
@@ -461,7 +496,19 @@ function compare_pairs(before: [f64], after: [f64], floor: f64) -> Comparison?
     else if read.verdict == paired.SAME
         change @ .same
     return ok(
-        Comparison(change: change, pairs: read.pairs, slower: read.slower, faster: read.faster, median_change: read.median_change, share: read.share, tail: read.tail, floor: floor, before: first, after: second, text: read.text)
+        Comparison(
+            change: change,
+            pairs: read.pairs,
+            slower: read.slower,
+            faster: read.faster,
+            median_change: read.median_change,
+            share: read.share,
+            tail: read.tail,
+            floor: floor,
+            before: first,
+            after: second,
+            text: read.text
+        )
     )
 
 ## Text

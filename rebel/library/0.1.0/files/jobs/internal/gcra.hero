@@ -104,7 +104,13 @@ function reserve(limit: jobs.Bucket, at: time.Instant, n: i64) -> jobs.Reservati
     else
         time.Duration(nanoseconds: 0)
     return ok(
-        jobs.Reservation(bucket: jobs.Bucket(every: limit.every, burst: limit.burst, empty_at: finish, seen: t), tokens: n, delay: delay, ready: time.add(t: t, d: delay)?, finish: finish)
+        jobs.Reservation(
+            bucket: jobs.Bucket(every: limit.every, burst: limit.burst, empty_at: finish, seen: t),
+            tokens: n,
+            delay: delay,
+            ready: time.add(t: t, d: delay)?,
+            finish: finish
+        )
     )
 
 # Whether the tokens are there at once; the bucket answers in either case.
@@ -260,7 +266,16 @@ function sample(state: jobs.Sometimes, at: time.Instant) -> jobs.Sampled?
     if due
         kept @ ok(at)
     return ok(
-        jobs.Sampled(due: due, state: jobs.Sometimes(first: state.first, every: state.every, interval: state.interval, count: state.count + 1, last: kept))
+        jobs.Sampled(
+            due: due,
+            state: jobs.Sometimes(
+                first: state.first,
+                every: state.every,
+                interval: state.interval,
+                count: state.count + 1,
+                last: kept
+            )
+        )
     )
 
 # The instant the tests count from, 2026-11-23T12:00:00Z, the one of the Go program that gave their answers.
@@ -604,11 +619,35 @@ function change_rows() -> [[i64]]
         [1, 1_000_000, 2_000_000, 1_000_000, 1, 1_000_000, 1_000_000]
         [1, 2_305_843_009_213_693_952, 0, 0, 1, 2_305_843_009_213_693_952, -2_305_843_009_213_693_952]
         [1, 2_305_843_009_213_693_952, 0, 1_000_000, 1, 1, 999_999]
-        [1, 2_305_843_009_213_693_952, 1_152_921_504_606_846_976, 0, 9_007_199_254_740_993, 200, -1_801_439_850_948_198_600]
-        [1, 2_305_843_009_213_693_952, 1_152_921_504_606_846_976, 1_000_000, 2_305_843_009_213_693_952, 1, -2_305_843_009_212_693_952]
+        [
+            1
+            2_305_843_009_213_693_952
+            1_152_921_504_606_846_976
+            0
+            9_007_199_254_740_993
+            200
+            -1_801_439_850_948_198_600
+        ]
+        [
+            1
+            2_305_843_009_213_693_952
+            1_152_921_504_606_846_976
+            1_000_000
+            2_305_843_009_213_693_952
+            1
+            -2_305_843_009_212_693_952
+        ]
         [1, 2_305_843_009_213_693_952, 2_305_843_009_213_693_952, 0, 1, 2_305_843_009_213_693_952, 0]
         [1, 2_305_843_009_213_693_952, 2_305_843_009_213_693_952, 1_000_000, 4, 576_460_752_303_423_488, -3_000_000]
-        [1, 2_305_843_009_213_693_952, 4_611_686_018_427_387_904, 0, 1, 2_305_843_009_213_693_952, 2_305_843_009_213_693_952]
+        [
+            1
+            2_305_843_009_213_693_952
+            4_611_686_018_427_387_904
+            0
+            1
+            2_305_843_009_213_693_952
+            2_305_843_009_213_693_952
+        ]
         [1, 2_305_843_009_213_693_952, 4_611_686_018_427_387_904, 1_000_000, 1, 1, 2_305_843_009_213_693_952]
         [333, 50, 0, 0, 111, 50, -5_550]
         [333, 50, 0, 1_000_000, 1, 1, 999_999]

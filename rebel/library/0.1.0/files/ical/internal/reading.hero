@@ -227,7 +227,16 @@ function alarm_from(c: ical.Component) -> ical.Alarm?
         .err _ => return fail(code: ical.INVALID, msg: "a VALARM has no TRIGGER")
 
     return ok(
-        ical.Alarm(action: act, trigger: trig, description: description, summary: summary, repeat: repeats, duration: duration, attendees: attendees, extra: extra)
+        ical.Alarm(
+            action: act,
+            trigger: trig,
+            description: description,
+            summary: summary,
+            repeat: repeats,
+            duration: duration,
+            attendees: attendees,
+            extra: extra
+        )
     )
 
 # The alarms and the other components inside `c`.
@@ -290,7 +299,34 @@ function event_from(c: ical.Component, zones: [time.Zone]) -> ical.Event?
     inside = inside_of(c)?
     k = shared.common
     return ok(
-        ical.Event(uid: k.uid, stamp: k.stamp, created: k.created, modified: k.modified, sequence: k.sequence, start: k.start, end: end, duration: duration, summary: k.summary, description: k.description, location: k.location, url: k.url, status: k.status, access: k.access, transparency: transparency, priority: k.priority, categories: k.categories, organizer: k.organizer, attendees: k.attendees, rules: k.rules, rdates: k.rdates, exdates: k.exdates, recurrence_id: k.recurrence_id, alarms: inside.alarms, extra: extra, children: inside.others)
+        ical.Event(
+            uid: k.uid,
+            stamp: k.stamp,
+            created: k.created,
+            modified: k.modified,
+            sequence: k.sequence,
+            start: k.start,
+            end: end,
+            duration: duration,
+            summary: k.summary,
+            description: k.description,
+            location: k.location,
+            url: k.url,
+            status: k.status,
+            access: k.access,
+            transparency: transparency,
+            priority: k.priority,
+            categories: k.categories,
+            organizer: k.organizer,
+            attendees: k.attendees,
+            rules: k.rules,
+            rdates: k.rdates,
+            exdates: k.exdates,
+            recurrence_id: k.recurrence_id,
+            alarms: inside.alarms,
+            extra: extra,
+            children: inside.others
+        )
     )
 
 # The to-do a `VTODO` holds.
@@ -323,7 +359,35 @@ function todo_from(c: ical.Component, zones: [time.Zone]) -> ical.Todo?
     inside = inside_of(c)?
     k = shared.common
     return ok(
-        ical.Todo(uid: k.uid, stamp: k.stamp, created: k.created, modified: k.modified, sequence: k.sequence, start: k.start, due: due, duration: duration, completed: completed, percent: percent, summary: k.summary, description: k.description, location: k.location, url: k.url, status: k.status, access: k.access, priority: k.priority, categories: k.categories, organizer: k.organizer, attendees: k.attendees, rules: k.rules, rdates: k.rdates, exdates: k.exdates, recurrence_id: k.recurrence_id, alarms: inside.alarms, extra: extra, children: inside.others)
+        ical.Todo(
+            uid: k.uid,
+            stamp: k.stamp,
+            created: k.created,
+            modified: k.modified,
+            sequence: k.sequence,
+            start: k.start,
+            due: due,
+            duration: duration,
+            completed: completed,
+            percent: percent,
+            summary: k.summary,
+            description: k.description,
+            location: k.location,
+            url: k.url,
+            status: k.status,
+            access: k.access,
+            priority: k.priority,
+            categories: k.categories,
+            organizer: k.organizer,
+            attendees: k.attendees,
+            rules: k.rules,
+            rdates: k.rdates,
+            exdates: k.exdates,
+            recurrence_id: k.recurrence_id,
+            alarms: inside.alarms,
+            extra: extra,
+            children: inside.others
+        )
     )
 
 # The journal entry a `VJOURNAL` holds.
@@ -334,7 +398,27 @@ function journal_from(c: ical.Component, zones: [time.Zone]) -> ical.Journal?
     shared = read_shared(kind: "VJOURNAL", lines: c.lines, zones: zones)?
     k = shared.common
     return ok(
-        ical.Journal(uid: k.uid, stamp: k.stamp, created: k.created, modified: k.modified, sequence: k.sequence, start: k.start, summary: k.summary, description: k.description, status: k.status, access: k.access, categories: k.categories, organizer: k.organizer, attendees: k.attendees, rules: k.rules, rdates: k.rdates, exdates: k.exdates, recurrence_id: k.recurrence_id, extra: shared.rest, children: c.children)
+        ical.Journal(
+            uid: k.uid,
+            stamp: k.stamp,
+            created: k.created,
+            modified: k.modified,
+            sequence: k.sequence,
+            start: k.start,
+            summary: k.summary,
+            description: k.description,
+            status: k.status,
+            access: k.access,
+            categories: k.categories,
+            organizer: k.organizer,
+            attendees: k.attendees,
+            rules: k.rules,
+            rdates: k.rdates,
+            exdates: k.exdates,
+            recurrence_id: k.recurrence_id,
+            extra: shared.rest,
+            children: c.children
+        )
     )
 
 # The calendar a `VCALENDAR` holds.
@@ -392,7 +476,18 @@ function calendar_from(c: ical.Component) -> ical.Calendar?
         .err _ => return fail(code: ical.INVALID, msg: "the VCALENDAR has no VERSION")
 
     return ok(
-        ical.Calendar(product_id: prod, version: ver, scale: scale, method: method, events: events, todos: todos, journals: journals, zones: zones, extra: extra, others: others)
+        ical.Calendar(
+            product_id: prod,
+            version: ver,
+            scale: scale,
+            method: method,
+            events: events,
+            todos: todos,
+            journals: journals,
+            zones: zones,
+            extra: extra,
+            others: others
+        )
     )
 
 test "calendar_from: the fields of the sample calendar as python-icalendar reads them, the lines it does not model kept, and the zone its VTIMEZONE defines"
@@ -433,7 +528,15 @@ test "event_from: both ends, a status the component cannot have, a malformed mom
             .err e => assert e.code == ical.INVALID || e.code == ical.NOT_FOUND
 
     twice = event_from(
-        c: ical.Component(name: "VEVENT", lines: [props.line_of(name: "SUMMARY", params: [], value: "one"), props.line_of(name: "SUMMARY", params: [], value: "two"), stamp], children: []),
+        c: ical.Component(
+            name: "VEVENT",
+            lines: [
+                props.line_of(name: "SUMMARY", params: [], value: "one")
+                props.line_of(name: "SUMMARY", params: [], value: "two")
+                stamp
+            ],
+            children: []
+        ),
         zones: []
     ).must()
     assert twice.summary == ok("one") && twice.extra.len() == 1 && twice.extra[0].value == "two" && twice.uid.is_err()

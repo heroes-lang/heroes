@@ -326,7 +326,11 @@ test "a pointer is held as itself, a struct's pointer as its HANDLE too; the res
 
 test "a tag naming a typedef of a number is told so; one of a struct, or unanswered, is not"
     assert ffi_lookup.has(
-        text: tag_note(answered(word: "sigset_t", canonical: "unsigned int", width: 34), word: "sigset_t", word_bits: 64).must(),
+        text: tag_note(
+            answered(word: "sigset_t", canonical: "unsigned int", width: 34),
+            word: "sigset_t",
+            word_bits: 64
+        ).must(),
         needle: "`sigset_t` is the name of a typedef in the header, of `unsigned int`, and no struct: a program holds a `sigset_t` as the number it is, `u32`"
     )
     assert tag_note(answered(word: "re_t", canonical: "struct re_s", width: 1024), word: "re_t", word_bits: 64).is_err()

@@ -454,7 +454,12 @@ test "an element lent through @ by anything but a call is refused before the emi
     steps: [ir.PathStep] = [.index_step(value: 0)]
     arguments: [ir.Arg] = [.inout_arg(place: ir.Place(root: 0, path: ir.Run(start: 0, length: 1)), read_only: false)]
     insts: [ir.Inst] = [
-        ir.Inst(dest: fail(code: "none", msg: "void"), op: .construct(shape: .array_shape, arguments: ir.Run(start: 0, length: 1)), ty: 1, span: span)
+        ir.Inst(
+            dest: fail(code: "none", msg: "void"),
+            op: .construct(shape: .array_shape, arguments: ir.Run(start: 0, length: 1)),
+            ty: 1,
+            span: span
+        )
     ]
     preds: [i64] = []
     blk = containers.Block(
@@ -500,7 +505,12 @@ test "a call and a value naming no function of the program are refused once mono
     void: i64? = fail(code: "none", msg: "void")
     insts: [ir.Inst] = [
         ir.Inst(dest: void, op: .func_ref(callee: .heroes_fn(decl: 1)), ty: unit, span: token.Span(start: 30, end: 34))
-        ir.Inst(dest: void, op: .call(callee: .heroes_fn(decl: 1), arguments: ir.Run(start: 0, length: 0), variadic: false), ty: unit, span: token.Span(start: 40, end: 46))
+        ir.Inst(
+            dest: void,
+            op: .call(callee: .heroes_fn(decl: 1), arguments: ir.Run(start: 0, length: 0), variadic: false),
+            ty: unit,
+            span: token.Span(start: 40, end: 46)
+        )
     ]
     blk = containers.Block(
         preds: [],
@@ -539,7 +549,12 @@ test "a call and a value naming no function of the program are refused once mono
     gone_fn.name @ "gone"
     gone_fn.decl @ 1
     gone_fn.blocks @ [
-        containers.Block(preds: [], insts: [], term: .return_term(value: fail(code: "none", msg: "no value")), note: "t")
+        containers.Block(
+            preds: [],
+            insts: [],
+            term: .return_term(value: fail(code: "none", msg: "no value")),
+            note: "t"
+        )
     ]
     held = containers.Program(phase: .mono, functions: [f, gone_fn], strings: [])
     assert verify(held, c, parsed.decls).len() == 0

@@ -256,7 +256,14 @@ test "apply: a message held, one of no subscription dropped, the reply of a requ
     assert apply(@s, op: .msg(subject: "z", sid: 9, reply: "", has_headers: false, block: [], data: [1])).must() == .other
     got = apply(
         @s,
-        op: .msg(subject: "r", sid: 50, reply: "", has_headers: true, block: bytes.from_text("NATS/1.0 503\r\n\r\n"), data: [])
+        op: .msg(
+            subject: "r",
+            sid: 50,
+            reply: "",
+            has_headers: true,
+            block: bytes.from_text("NATS/1.0 503\r\n\r\n"),
+            data: []
+        )
     ).must()
 
     match got

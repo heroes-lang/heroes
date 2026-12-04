@@ -185,7 +185,16 @@ test "format: a name holding a line feed, and settings outside their values, ref
     s = printing.default_settings("a\nb")
     assert format(s).is_err()
     assert format(
-        printing.Settings(printer: "p", copies: 0, paper: "", orientation: .portrait, sides: .one_sided, color: .printer_default, pages: [], collate: true)
+        printing.Settings(
+            printer: "p",
+            copies: 0,
+            paper: "",
+            orientation: .portrait,
+            sides: .one_sided,
+            color: .printer_default,
+            pages: [],
+            collate: true
+        )
     ).is_err()
 
 test "parse: none, the fallback printer, a line with no ending line feed, and every key's edges"

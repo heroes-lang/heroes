@@ -104,12 +104,30 @@ function read(before: [f64], after: [f64], floor: f64) -> Reading?
 
     if pairs < LEAST_PAIRS
         return ok(
-            Reading(verdict: UNKNOWN, pairs: pairs, slower: slower, faster: faster, median_change: change, share: share, tail: 1.0, text: f"{pairs} pairs, fewer than {LEAST_PAIRS}: no verdict, the machine was not still")
+            Reading(
+                verdict: UNKNOWN,
+                pairs: pairs,
+                slower: slower,
+                faster: faster,
+                median_change: change,
+                share: share,
+                tail: 1.0,
+                text: f"{pairs} pairs, fewer than {LEAST_PAIRS}: no verdict, the machine was not still"
+            )
         )
 
     if untied < LEAST_PAIRS
         return ok(
-            Reading(verdict: SAME, pairs: pairs, slower: slower, faster: faster, median_change: change, share: share, tail: 1.0, text: f"{pairs} pairs, {pairs - untied} tied and {untied} untied, fewer than {LEAST_PAIRS}: the two read the same")
+            Reading(
+                verdict: SAME,
+                pairs: pairs,
+                slower: slower,
+                faster: faster,
+                median_change: change,
+                share: share,
+                tail: 1.0,
+                text: f"{pairs} pairs, {pairs - untied} tied and {untied} untied, fewer than {LEAST_PAIRS}: the two read the same"
+            )
         )
     most: i64 @= slower
 
@@ -134,7 +152,16 @@ function read(before: [f64], after: [f64], floor: f64) -> Reading?
             said @ "the second is faster, within the floor of effect: no change"
     line = f"{said}: slower in {slower} of {pairs} pairs and faster in {faster}, a chance of {tail} were they the same; the median change {change} ns a call, {share * 100.0} % of the first's median, against a floor of {floor * 100.0} %"
     return ok(
-        Reading(verdict: verdict, pairs: pairs, slower: slower, faster: faster, median_change: change, share: share, tail: tail, text: line)
+        Reading(
+            verdict: verdict,
+            pairs: pairs,
+            slower: slower,
+            faster: faster,
+            median_change: change,
+            share: share,
+            tail: tail,
+            text: line
+        )
     )
 
 # Whether `a` and `b` agree to twelve figures.

@@ -234,7 +234,12 @@ function classify(members: {str: json.Value}, name: str, pointer: str) -> event.
     if !members["$oid"].is_err()
         v = only(members, key: "$oid", pointer: pointer)?
         return ok(
-            event.of_data(kind: event.OBJECT_ID, name: name, data: oid_bytes(s: text_in(v, pointer: pointer, what: "$oid")?, pointer: pointer)?, subtype: 0)
+            event.of_data(
+                kind: event.OBJECT_ID,
+                name: name,
+                data: oid_bytes(s: text_in(v, pointer: pointer, what: "$oid")?, pointer: pointer)?,
+                subtype: 0
+            )
         )
     else if !members["$symbol"].is_err()
         v = only(members, key: "$symbol", pointer: pointer)?
@@ -305,7 +310,12 @@ function classify(members: {str: json.Value}, name: str, pointer: str) -> event.
 
         return match members["$scope"].must()
             .object scope => ok(
-                event.of_container(kind: event.JAVASCRIPT_WITH_SCOPE, name: name, count: keys(scope.members).len(), code: code)
+                event.of_container(
+                    kind: event.JAVASCRIPT_WITH_SCOPE,
+                    name: name,
+                    count: keys(scope.members).len(),
+                    code: code
+                )
             )
             .null_value | .boolean _ | .number _ | .text _ | .list _ => refused(
                 pointer: pointer,
@@ -320,7 +330,11 @@ function classify(members: {str: json.Value}, name: str, pointer: str) -> event.
         inner = two_members(only(members, key: "$regularExpression", pointer: pointer)?, first: "pattern", second: "options", pointer: pointer, what: "$regularExpression")?
         pattern = text_in(inner["pattern"].must(), pointer: pointer, what: "a regex's pattern")?
         return ok(
-            event.of_regex(name: name, pattern: pattern, options: text_in(inner["options"].must(), pointer: pointer, what: "a regex's options")?)
+            event.of_regex(
+                name: name,
+                pattern: pattern,
+                options: text_in(inner["options"].must(), pointer: pointer, what: "a regex's options")?
+            )
         )
     else if !members["$dbPointer"].is_err()
         inner = two_members(only(members, key: "$dbPointer", pointer: pointer)?, first: "$ref", second: "$id", pointer: pointer, what: "$dbPointer")?
@@ -392,7 +406,11 @@ function classify(members: {str: json.Value}, name: str, pointer: str) -> event.
         match regex
             .text p =>
                 return ok(
-                    event.of_regex(name: name, pattern: p.v, options: text_in(options, pointer: pointer, what: "$options")?)
+                    event.of_regex(
+                        name: name,
+                        pattern: p.v,
+                        options: text_in(options, pointer: pointer, what: "$options")?
+                    )
                 )
             .null_value | .boolean _ | .number _ | .list _ | .object _ => _ = 0
     return ok(event.of_container(kind: event.DOCUMENT, name: name, count: keys(members).len(), code: ""))
@@ -473,7 +491,11 @@ function events_of(v: json.Value) -> [event.Event]?
             put(
                 waiting: @waiting,
                 top: top,
-                p: Pending(name: names[at], value: children[names[at]].must(), pointer: p.pointer + json.pointer_of([names[at]]))
+                p: Pending(
+                    name: names[at],
+                    value: children[names[at]].must(),
+                    pointer: p.pointer + json.pointer_of([names[at]])
+                )
             )
             top @ top + 1
 

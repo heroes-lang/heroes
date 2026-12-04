@@ -70,7 +70,11 @@ function read(text: str, at: i64, indent: i64, in_flow: bool) -> token.Lexeme?
                 name = source.code_name(unicode.code_point_at(text, i))
                 return fail(
                     code: INVALID,
-                    msg: source.said(text: text, at: i, what: f"{name} stands in a plain scalar, and YAML allows it only between double quotes, as an escape")
+                    msg: source.said(
+                        text: text,
+                        at: i,
+                        what: f"{name} stands in a plain scalar, and YAML allows it only between double quotes, as an escape"
+                    )
                 )
             i @ i + unicode.len_at(text, i)
 

@@ -184,7 +184,15 @@ function text_of(data: [u8]) -> str?
 
 test "login: a cleartext password asked for and given, the key and a parameter kept"
     t @= script.scripted(
-        script.joined([script.auth_msg(code: 3, data: []), script.auth_msg(code: 0, data: []), script.msg(kind: 'S', body: script.cstrs(["server_version", "16.1"])), script.msg(kind: 'K', body: [0, 0, 0, 7, 1, 2, 3, 4]), script.msg(kind: 'Z', body: ['I'])])
+        script.joined(
+            [
+                script.auth_msg(code: 3, data: [])
+                script.auth_msg(code: 0, data: [])
+                script.msg(kind: 'S', body: script.cstrs(["server_version", "16.1"]))
+                script.msg(kind: 'K', body: [0, 0, 0, 7, 1, 2, 3, 4])
+                script.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
     assert login(@t.session, user: "ana", database: "db", application_name: "", password: "pw", nonce: "n").is_err() == false
     assert t.session.process_id == 7 && t.session.secret_key == [1, 2, 3, 4] && t.session.status == 'I'
@@ -196,19 +204,40 @@ test "login: SCRAM-SHA-256 with RFC 7677's nonce and the user PostgreSQL leaves 
     final = "c=biws,r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,p=qvT2SWdEH5Q06albL+hjSYuUhCG7VndFyzIb7CK4n9k="
     mechanisms = script.joined([bytes.from_text("SCRAM-SHA-256-PLUS"), [0], bytes.from_text("SCRAM-SHA-256"), [0, 0]])
     t @= script.scripted(
-        script.joined([script.auth_msg(code: 10, data: mechanisms), script.auth_msg(code: 11, data: bytes.from_text(server_first)), script.auth_msg(code: 12, data: bytes.from_text("v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg=")), script.auth_msg(code: 0, data: []), script.msg(kind: 'Z', body: ['I'])])
+        script.joined(
+            [
+                script.auth_msg(code: 10, data: mechanisms)
+                script.auth_msg(code: 11, data: bytes.from_text(server_first))
+                script.auth_msg(code: 12, data: bytes.from_text("v=3HO6Qt1M4MKJrmlKaoOqLAI0/0TV0HZe7J9H3MBtSOg="))
+                script.auth_msg(code: 0, data: [])
+                script.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
     assert login(@t.session, user: "ana", database: "", application_name: "app", password: "pencil", nonce: "rOprNGfwEbeRWgbNEkqO").is_err() == false
     written = script.finish(@t)
     want = script.joined(
-        [frontend.startup(startup_pairs(user: "ana", database: "", application_name: "app")), frontend.sasl_initial(mechanism: "SCRAM-SHA-256", data: bytes.from_text("n,,n=,r=rOprNGfwEbeRWgbNEkqO")), frontend.sasl_response(bytes.from_text(final)), frontend.terminate()]
+        [
+            frontend.startup(startup_pairs(user: "ana", database: "", application_name: "app"))
+            frontend.sasl_initial(mechanism: "SCRAM-SHA-256", data: bytes.from_text("n,,n=,r=rOprNGfwEbeRWgbNEkqO"))
+            frontend.sasl_response(bytes.from_text(final))
+            frontend.terminate()
+        ]
     )
     assert written == want
 
 test "login: a server signature the password does not make is refused with permission"
     server_first = "r=rOprNGfwEbeRWgbNEkqO%hvYDpWUa2RaTCAfuxFIlj)hNlF$k0,s=W22ZaJ0SNY7soEsUEjb6gQ==,i=4096"
     t @= script.scripted(
-        script.joined([script.auth_msg(code: 10, data: script.joined([bytes.from_text("SCRAM-SHA-256"), [0, 0]])), script.auth_msg(code: 11, data: bytes.from_text(server_first)), script.auth_msg(code: 12, data: bytes.from_text("v=6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4=")), script.auth_msg(code: 0, data: []), script.msg(kind: 'Z', body: ['I'])])
+        script.joined(
+            [
+                script.auth_msg(code: 10, data: script.joined([bytes.from_text("SCRAM-SHA-256"), [0, 0]]))
+                script.auth_msg(code: 11, data: bytes.from_text(server_first))
+                script.auth_msg(code: 12, data: bytes.from_text("v=6rriTRBi23WpRR/wtup+mMhUZUn/dB5nLTJRsjl95G4="))
+                script.auth_msg(code: 0, data: [])
+                script.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
 
     match login(@t.session, user: "ana", database: "", application_name: "", password: "pencil", nonce: "rOprNGfwEbeRWgbNEkqO")
@@ -219,7 +248,13 @@ test "login: a server signature the password does not make is refused with permi
 
 test "login: an MD5 password, as Python's hashlib computes it"
     t @= script.scripted(
-        script.joined([script.auth_msg(code: 5, data: [1, 2, 3, 4]), script.auth_msg(code: 0, data: []), script.msg(kind: 'Z', body: ['I'])])
+        script.joined(
+            [
+                script.auth_msg(code: 5, data: [1, 2, 3, 4])
+                script.auth_msg(code: 0, data: [])
+                script.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
     assert !login(@t.session, user: "ana", database: "", application_name: "", password: "pw", nonce: "n").is_err()
     written = script.finish(@t)
@@ -228,7 +263,9 @@ test "login: an MD5 password, as Python's hashlib computes it"
 test "login: a password refused by a FATAL, none given, GSSAPI, SCRAM with channel binding alone, an empty user"
     refused = script.msg(
         kind: 'E',
-        body: script.report_body([["S", "FATAL"], ["V", "FATAL"], ["C", "28P01"], ["M", "password authentication failed for user \"ana\""]])
+        body: script.report_body(
+            [["S", "FATAL"], ["V", "FATAL"], ["C", "28P01"], ["M", "password authentication failed for user \"ana\""]]
+        )
     )
     t @= script.scripted(script.joined([script.auth_msg(code: 3, data: []), refused]))
 

@@ -181,7 +181,15 @@ function parse_request(head: [u8], most_fields: i64) -> Head?
     version = version_of(parts[2], where: where)?
     fields = fields_of(lines, from: 1, most: most_fields)?
     return ok(
-        Head(method: method, target: text_of(parts[1]), status: 0, reason: "", major: version / 10, minor: version % 10, fields: fields)
+        Head(
+            method: method,
+            target: text_of(parts[1]),
+            status: 0,
+            reason: "",
+            major: version / 10,
+            minor: version % 10,
+            fields: fields
+        )
     )
 
 # The head of a response, `head` its bytes as `read_bytes` answers them.
@@ -221,7 +229,15 @@ function parse_response(head: [u8], most_fields: i64) -> Head?
 
     fields = fields_of(lines, from: 1, most: most_fields)?
     return ok(
-        Head(method: "", target: "", status: status, reason: text_of(reason), major: version / 10, minor: version % 10, fields: fields)
+        Head(
+            method: "",
+            target: "",
+            status: status,
+            reason: text_of(reason),
+            major: version / 10,
+            minor: version % 10,
+            fields: fields
+        )
     )
 
 # The fields of `lines` from the one at `from`, each `name: value`. Fails

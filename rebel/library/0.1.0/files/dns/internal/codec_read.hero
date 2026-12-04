@@ -95,7 +95,13 @@ function decode(data: [u8]) -> model.Frame?
         else
             slots = slots_at(data, type_code: type_code, class_code: class_code, from: from, to: to)?
             items @ items.push(
-                model.Item(section: section, name: names.to_text(n.labels), class_code: class_code, ttl: ttl, data: slots)
+                model.Item(
+                    section: section,
+                    name: names.to_text(n.labels),
+                    class_code: class_code,
+                    ttl: ttl,
+                    data: slots
+                )
             )
         at @ to
         j @ j + 1
@@ -103,7 +109,18 @@ function decode(data: [u8]) -> model.Frame?
     if at != data.len()
         return failure.at_byte(at: at, what: f"{data.len() - at} bytes stand past the message's last record")
     return ok(
-        model.Frame(id: id, flags: flags, rcode: rcode, questions: questions, items: items, has_edns: has_edns, udp_size: udp_size, version: version, dnssec_ok: dnssec_ok, options: options)
+        model.Frame(
+            id: id,
+            flags: flags,
+            rcode: rcode,
+            questions: questions,
+            items: items,
+            has_edns: has_edns,
+            udp_size: udp_size,
+            version: version,
+            dnssec_ok: dnssec_ok,
+            options: options
+        )
     )
 
 # Reads the options of an OPT record's data, from `from` to `to`, into

@@ -697,7 +697,10 @@ function counted(held: github_issues.Listing, judged: Tag, tags: [Tag], at_tag: 
 
         if read.is_err()
             out @ out.push(
-                Counted(number: issue.number, said: told(issue) + "\n      the class it held at " + judged.name + " was never read (`classed_at` asked nothing of it), and a defect this check did not read is never passed")
+                Counted(
+                    number: issue.number,
+                    said: told(issue) + "\n      the class it held at " + judged.name + " was never read (`classed_at` asked nothing of it), and a defect this check did not read is never passed"
+                )
             )
             continue
         at_labels = read.must()
@@ -709,7 +712,10 @@ function counted(held: github_issues.Listing, judged: Tag, tags: [Tag], at_tag: 
 
         if classed == ""
             out @ out.push(
-                Counted(number: issue.number, said: told(issue) + "\n      no `class:` label" + moved + ", and a defect without one counts as `blocking`")
+                Counted(
+                    number: issue.number,
+                    said: told(issue) + "\n      no `class:` label" + moved + ", and a defect without one counts as `blocking`"
+                )
             )
             continue
 
@@ -724,7 +730,10 @@ function counted(held: github_issues.Listing, judged: Tag, tags: [Tag], at_tag: 
 
         if since.len() >= AGED_AT
             out @ out.push(
-                Counted(number: issue.number, said: told(issue) + "\n      `adjacent`" + moved + ", open at " + since.len().to_str() + " tags (" + since.join(" ") + "), the tag judged among them, and an `adjacent` defect counts as `blocking` once " + AGED_AT.to_str() + " have been")
+                Counted(
+                    number: issue.number,
+                    said: told(issue) + "\n      `adjacent`" + moved + ", open at " + since.len().to_str() + " tags (" + since.join(" ") + "), the tag judged among them, and an `adjacent` defect counts as `blocking` once " + AGED_AT.to_str() + " have been"
+                )
             )
 
     return out
@@ -1060,7 +1069,12 @@ function labelled(first: i64, filed: str, given: [str], after: str, later: [str]
     for label in later
         if strings.has_prefix(s: label, prefix: "-")
             events @ events.push(
-                github_labels.event_json(id: id, event: "unlabeled", instant: after, label: strings.without_prefix(text: label, prefix: "-"))
+                github_labels.event_json(
+                    id: id,
+                    event: "unlabeled",
+                    instant: after,
+                    label: strings.without_prefix(text: label, prefix: "-")
+                )
             )
         else
             events @ events.push(github_labels.event_json(id: id, event: "labeled", instant: after, label: label))
@@ -1095,7 +1109,58 @@ test "a defect's names are its title's numbers and its body's later items, and a
     assert title_numbers("Defective").len() == 0
     assert body_numbers("Filed x\n\n- **034 — the counter** | a\n- **035 — b**\n- [x] **036 — c**\n- **2031 — no**\n- a plain line\n") == [34, 35, 36]
     held = github_issues.held_of(
-        [fixture(number: 1215, title: "Defect 033: one", kind: "defect", extra: [], body: "- **034 — two**", state: "closed", created: "2026-09-15T12:00:00Z", closed: "2026-09-15T12:00:00Z"), fixture(number: 2031, title: "Def" + "ect 2031: new", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-13T08:00:00Z", closed: ""), fixture(number: 2032, title: "Def" + "ect 2040: wrong", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-13T08:00:00Z", closed: ""), fixture(number: 2033, title: "a title with no number", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-13T08:00:00Z", closed: ""), fixture(number: 9, title: "Defect 500: a decision's title", kind: "decision", extra: [], body: "b", state: "open", created: "2026-10-13T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 1215,
+                title: "Defect 033: one",
+                kind: "defect",
+                extra: [],
+                body: "- **034 — two**",
+                state: "closed",
+                created: "2026-09-15T12:00:00Z",
+                closed: "2026-09-15T12:00:00Z"
+            )
+            fixture(
+                number: 2031,
+                title: "Def" + "ect 2031: new",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-13T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2032,
+                title: "Def" + "ect 2040: wrong",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-13T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2033,
+                title: "a title with no number",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-13T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 9,
+                title: "Defect 500: a decision's title",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-13T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     register = register_of(held)
     assert register.old[33].must() == [1215]
@@ -1116,14 +1181,86 @@ test "a defect's names are its title's numbers and its body's later items, and a
 
 test "numbering refuses an old number two issues name, a new number not the issue's own and an open defect with none"
     clean = github_issues.held_of(
-        [fixture(number: 1, title: "Defect 014: one", kind: "defect", extra: [], body: "b", state: "closed", created: "2026-09-05T12:00:00Z", closed: "2026-09-05T12:00:00Z"), fixture(number: 2, title: "Defect 014: two", kind: "defect", extra: [], body: "b", state: "closed", created: "2026-09-06T12:00:00Z", closed: "2026-09-06T12:00:00Z"), fixture(number: 3, title: "Defect 235: x", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-04T12:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 1,
+                title: "Defect 014: one",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "closed",
+                created: "2026-09-05T12:00:00Z",
+                closed: "2026-09-05T12:00:00Z"
+            )
+            fixture(
+                number: 2,
+                title: "Defect 014: two",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "closed",
+                created: "2026-09-06T12:00:00Z",
+                closed: "2026-09-06T12:00:00Z"
+            )
+            fixture(
+                number: 3,
+                title: "Defect 235: x",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     r: report.Report @= report.empty()
     numbering(@r, held: clean)
     assert r.passed == 1
     assert r.failed == 0
     twice = github_issues.held_of(
-        [fixture(number: 3, title: "Defect 235: x", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-04T12:00:00Z", closed: ""), fixture(number: 4, title: "Defect 235: y", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-04T12:00:00Z", closed: ""), fixture(number: 2040, title: "Def" + "ect 2041: z", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-13T08:00:00Z", closed: ""), fixture(number: 2041, title: "no number", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-13T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 3,
+                title: "Defect 235: x",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 4,
+                title: "Defect 235: y",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2040,
+                title: "Def" + "ect 2041: z",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-13T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2041,
+                title: "no number",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-13T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     t: report.Report @= report.empty()
     numbering(@t, held: twice)
@@ -1148,21 +1285,65 @@ test "numbering refuses an old number two issues name, a new number not the issu
 
 test "a sitting is queued by an open decision whose title opens with its number, padded or bare"
     asking = github_issues.held_of(
-        [fixture(number: 5, title: "Panel 099: ratify", kind: "decision", extra: [], body: "b", state: "open", created: "2026-10-04T12:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 5,
+                title: "Panel 099: ratify",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     assert queued(digits: "099", held: asking)
     bare = github_issues.held_of(
-        [fixture(number: 5, title: "Panel 99: ratify", kind: "decision", extra: [], body: "b", state: "open", created: "2026-10-04T12:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 5,
+                title: "Panel 99: ratify",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     assert queued(digits: "099", held: bare)
     assert !queued(digits: "999", held: asking)
     assert !queued(digits: "09", held: asking)
     tasked = github_issues.held_of(
-        [fixture(number: 5, title: "Panel 099: ratify", kind: "task", extra: [], body: "b", state: "open", created: "2026-10-04T12:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 5,
+                title: "Panel 099: ratify",
+                kind: "task",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     assert !queued(digits: "099", held: tasked)
     answered = github_issues.held_of(
-        [fixture(number: 5, title: "Panel 099: ratify", kind: "decision", extra: [], body: "b", state: "closed", created: "2026-10-04T12:00:00Z", closed: "2026-10-05T12:00:00Z")]
+        [
+            fixture(
+                number: 5,
+                title: "Panel 099: ratify",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "closed",
+                created: "2026-10-04T12:00:00Z",
+                closed: "2026-10-05T12:00:00Z"
+            )
+        ]
     )
     assert !queued(digits: "099", held: answered)
     assert names_panel(title: "PANEL 212 sits", digits: "212")
@@ -1173,11 +1354,73 @@ test "an open feature or task names a milestone open in the chain and on GitHub"
     chain["M-issue-files"] @ true
     chain["M-ir-lowering"] @ false
     homed = github_issues.held_of(
-        [github_issues.json_of(number: 1, title: "t", body: "Filed 2026-10-04\\n\\nb", state: "open", labels: ["kind:task"], milestone: "M-issue-files", created: "2026-10-04T12:00:00Z", closed: ""), github_issues.json_of(number: 2, title: "d", body: "Filed 2026-10-04\\n\\nb", state: "open", labels: ["kind:defect"], milestone: "", created: "2026-10-04T12:00:00Z", closed: ""), github_issues.json_of(number: 3, title: "done", body: "Filed 2026-10-04\\n\\nb", state: "closed", labels: ["kind:feature"], milestone: "M-ir-lowering", created: "2026-10-04T12:00:00Z", closed: "2026-10-05T12:00:00Z")]
+        [
+            github_issues.json_of(
+                number: 1,
+                title: "t",
+                body: "Filed 2026-10-04\\n\\nb",
+                state: "open",
+                labels: ["kind:task"],
+                milestone: "M-issue-files",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+            github_issues.json_of(
+                number: 2,
+                title: "d",
+                body: "Filed 2026-10-04\\n\\nb",
+                state: "open",
+                labels: ["kind:defect"],
+                milestone: "",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+            github_issues.json_of(
+                number: 3,
+                title: "done",
+                body: "Filed 2026-10-04\\n\\nb",
+                state: "closed",
+                labels: ["kind:feature"],
+                milestone: "M-ir-lowering",
+                created: "2026-10-04T12:00:00Z",
+                closed: "2026-10-05T12:00:00Z"
+            )
+        ]
     )
     assert unhomed(held: homed, chain: chain).len() == 0
     stray = github_issues.held_of(
-        [github_issues.json_of(number: 4, title: "a", body: "Filed 2026-10-04\\n\\nb", state: "open", labels: ["kind:task"], milestone: "", created: "2026-10-04T12:00:00Z", closed: ""), github_issues.json_of(number: 5, title: "b", body: "Filed 2026-10-04\\n\\nb", state: "open", labels: ["kind:feature"], milestone: "M-ir-lowering", created: "2026-10-04T12:00:00Z", closed: ""), github_issues.json_of(number: 6, title: "c", body: "Filed 2026-10-04\\n\\nb", state: "open", labels: ["kind:task"], milestone: "M-guide-book", created: "2026-10-04T12:00:00Z", closed: "")]
+        [
+            github_issues.json_of(
+                number: 4,
+                title: "a",
+                body: "Filed 2026-10-04\\n\\nb",
+                state: "open",
+                labels: ["kind:task"],
+                milestone: "",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+            github_issues.json_of(
+                number: 5,
+                title: "b",
+                body: "Filed 2026-10-04\\n\\nb",
+                state: "open",
+                labels: ["kind:feature"],
+                milestone: "M-ir-lowering",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+            github_issues.json_of(
+                number: 6,
+                title: "c",
+                body: "Filed 2026-10-04\\n\\nb",
+                state: "open",
+                labels: ["kind:task"],
+                milestone: "M-guide-book",
+                created: "2026-10-04T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     said = unhomed(held: stray, chain: chain)
     assert said.len() == 3
@@ -1189,7 +1432,18 @@ test "a decision's prior art on GitHub keeps its opener and its two forms, and s
     known["docs/panel/196-reports/historian.md"] @ true
     good = "Filed 2026-10-11\\n\\n### Prior art\\n\\nPanel 196 (`docs/panel/196-a-sitting.md`), every link read 2026-10-11.\\n\\n- **Taken from Ada**: [AI05](https://example.org/ai): the refusal\\n\\n### Recommendation\\n\\nratify\\n\\nRecord: x"
     held = github_issues.held_of(
-        [fixture(number: 7, title: "Panel 196: ratify", kind: "decision", extra: [], body: good, state: "open", created: "2026-10-11T12:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 7,
+                title: "Panel 196: ratify",
+                kind: "decision",
+                extra: [],
+                body: good,
+                state: "open",
+                created: "2026-10-11T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     r: report.Report @= report.empty()
     prior_art(@r, held: held, known: known)
@@ -1198,7 +1452,28 @@ test "a decision's prior art on GitHub keeps its opener and its two forms, and s
     assert prior_art_rows(held.issues[0].body).rows.len() == 5
     wrong = "### Prior art\\n\\nPanel 196, read on the day.\\n\\n- not searched\\n"
     bad = github_issues.held_of(
-        [fixture(number: 8, title: "Defect 300: x", kind: "defect", extra: [], body: wrong, state: "open", created: "2026-10-11T12:00:00Z", closed: ""), fixture(number: 9, title: "y", kind: "decision", extra: [], body: "#### Prior Art\\n\\nx", state: "open", created: "2026-10-11T12:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 8,
+                title: "Defect 300: x",
+                kind: "defect",
+                extra: [],
+                body: wrong,
+                state: "open",
+                created: "2026-10-11T12:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 9,
+                title: "y",
+                kind: "decision",
+                extra: [],
+                body: "#### Prior Art\\n\\nx",
+                state: "open",
+                created: "2026-10-11T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     t: report.Report @= report.empty()
     prior_art(@t, held: bad, known: known)
@@ -1213,7 +1488,18 @@ test "a decision's prior art on GitHub keeps its opener and its two forms, and s
 function ahead_of_tree(sitting: str, created: str) -> github_issues.Listing
     body = "Filed 2026-10-13\\n\\n### Prior art\\n\\nPanel 213 (`" + sitting + "`, `docs/panel/213-reports/historian.md`), read 2026-10-13.\\n\\n- **Reached first by Nim**: [nimlldb.py](https://example.org/nim): one module registers the summaries\\n"
     return github_issues.held_of(
-        [fixture(number: 2037, title: "Panel 213: x", kind: "decision", extra: [], body: body, state: "open", created: created, closed: "")]
+        [
+            fixture(
+                number: 2037,
+                title: "Panel 213: x",
+                kind: "decision",
+                extra: [],
+                body: body,
+                state: "open",
+                created: created,
+                closed: ""
+            )
+        ]
     )
 
 test "a sitting the tree has not received yet is not held against it, whatever the issue's age, and a number the tree has passed is (defect 2039)"
@@ -1279,7 +1565,41 @@ function ratified(number: i64, sitting: str, created: str, closed: str) -> str
 
 test "a ratification GitHub closed after every answer the tree holds is not held against it, and one closed before is (defect 2041)"
     held = github_issues.held_of(
-        [ratified(number: 2037, sitting: "213", created: "2026-10-12T23:07:58Z", closed: "2026-10-14T02:56:48Z"), ratified(number: 2057, sitting: "214", created: "2026-10-14T03:10:46Z", closed: "2026-10-14T07:59:37Z"), fixture(number: 1500, title: "Panel 150: an old one", kind: "decision", extra: [], body: RECORDED, state: "closed", created: "2026-09-20T12:00:00Z", closed: "2026-09-21T12:00:00Z"), ratified(number: 1501, sitting: "150", created: "2026-10-01T08:00:00Z", closed: "2026-10-01T09:00:00Z"), fixture(number: 2058, title: "Panel 150 finding: later", kind: "decision", extra: [], body: "b", state: "closed", created: "2026-10-14T08:00:00Z", closed: "2026-10-14T09:00:00Z"), fixture(number: 2059, title: "Panel 215: asked", kind: "decision", extra: [], body: "b", state: "open", created: "2026-10-14T08:00:00Z", closed: "")]
+        [
+            ratified(number: 2037, sitting: "213", created: "2026-10-12T23:07:58Z", closed: "2026-10-14T02:56:48Z")
+            ratified(number: 2057, sitting: "214", created: "2026-10-14T03:10:46Z", closed: "2026-10-14T07:59:37Z")
+            fixture(
+                number: 1500,
+                title: "Panel 150: an old one",
+                kind: "decision",
+                extra: [],
+                body: RECORDED,
+                state: "closed",
+                created: "2026-09-20T12:00:00Z",
+                closed: "2026-09-21T12:00:00Z"
+            )
+            ratified(number: 1501, sitting: "150", created: "2026-10-01T08:00:00Z", closed: "2026-10-01T09:00:00Z")
+            fixture(
+                number: 2058,
+                title: "Panel 150 finding: later",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "closed",
+                created: "2026-10-14T08:00:00Z",
+                closed: "2026-10-14T09:00:00Z"
+            )
+            fixture(
+                number: 2059,
+                title: "Panel 215: asked",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-14T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     first = first_answers(held)
 
@@ -1321,7 +1641,24 @@ test "a ratification GitHub closed after every answer the tree holds is not held
         asked: true,
         broken: false,
         why: "",
-        issues: [first[213].must(), github_issues.Listed(number: dropped.number, title: dropped.title, body: dropped.body, association: dropped.association, open: false, reason: "not_planned", labels: dropped.labels, milestone: "", milestone_open: false, milestone_number: 0, created: dropped.created, closed: dropped.closed, pull: false)]
+        issues: [
+            first[213].must()
+            github_issues.Listed(
+                number: dropped.number,
+                title: dropped.title,
+                body: dropped.body,
+                association: dropped.association,
+                open: false,
+                reason: "not_planned",
+                labels: dropped.labels,
+                milestone: "",
+                milestone_open: false,
+                milestone_number: 0,
+                created: dropped.created,
+                closed: dropped.closed,
+                pull: false
+            )
+        ]
     )
     assert keys(first_answers(planned)) == [213]
 
@@ -1357,7 +1694,11 @@ test "a milestone GitHub numbered above every one whose row the tree holds is no
         closed: "2026-10-12T21:00:00Z"
     )
     ahead = github_issues.held_of(
-        [done, owed(number: 3, kind: "feature", milestone: "M-typed-inspection", numbered: 69), owed(number: 4, kind: "task", milestone: "M-web-framework", numbered: 85)]
+        [
+            done
+            owed(number: 3, kind: "feature", milestone: "M-typed-inspection", numbered: 69)
+            owed(number: 4, kind: "task", milestone: "M-web-framework", numbered: 85)
+        ]
     )
     assert milestones_received(held: ahead, chain: chain) == 83
     assert unhomed(held: ahead, chain: chain).len() == 0
@@ -1385,7 +1726,10 @@ test "a milestone GitHub numbered above every one whose row the tree holds is no
     passed: {str: bool} @= {}
     passed["M-online-compiler"] @ true
     beyond = github_issues.held_of(
-        [owed(number: 4, kind: "task", milestone: "M-web-framework", numbered: 85), owed(number: 6, kind: "task", milestone: "M-online-compiler", numbered: 86)]
+        [
+            owed(number: 4, kind: "task", milestone: "M-web-framework", numbered: 85)
+            owed(number: 6, kind: "task", milestone: "M-online-compiler", numbered: 86)
+        ]
     )
     stray = unhomed(held: beyond, chain: passed)
     assert stray.len() == 1
@@ -1400,7 +1744,44 @@ constant FORM: str
 
 test "a stranger's defect names nothing but itself and is no offence of the project's numbering (defect 2042)"
     held = github_issues.held_of(
-        [fixture(number: 1, title: "Defect 014: one", kind: "defect", extra: [], body: "b", state: "closed", created: "2026-09-05T12:00:00Z", closed: "2026-09-05T12:00:00Z"), fixture(number: 3, title: "Defect 235: x", kind: "defect", extra: [], body: "b", state: "closed", created: "2026-10-04T12:00:00Z", closed: "2026-10-05T12:00:00Z"), foreign(number: 2100, title: "A wrong program compiles", kind: "defect", body: FORM, milestone: ""), foreign(number: 2101, title: "Defect 235: it is back", kind: "defect", body: FORM + "\\n- **236 — and this**", milestone: ""), foreign(number: 2102, title: "Def" + "ect 3000: mine", kind: "defect", body: FORM, milestone: ""), foreign(number: 2103, title: "Def" + "ect 2103: named as the program would", kind: "defect", body: FORM, milestone: "")]
+        [
+            fixture(
+                number: 1,
+                title: "Defect 014: one",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "closed",
+                created: "2026-09-05T12:00:00Z",
+                closed: "2026-09-05T12:00:00Z"
+            )
+            fixture(
+                number: 3,
+                title: "Defect 235: x",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "closed",
+                created: "2026-10-04T12:00:00Z",
+                closed: "2026-10-05T12:00:00Z"
+            )
+            foreign(number: 2100, title: "A wrong program compiles", kind: "defect", body: FORM, milestone: "")
+            foreign(
+                number: 2101,
+                title: "Defect 235: it is back",
+                kind: "defect",
+                body: FORM + "\\n- **236 — and this**",
+                milestone: ""
+            )
+            foreign(number: 2102, title: "Def" + "ect 3000: mine", kind: "defect", body: FORM, milestone: "")
+            foreign(
+                number: 2103,
+                title: "Def" + "ect 2103: named as the program would",
+                kind: "defect",
+                body: FORM,
+                milestone: ""
+            )
+        ]
     )
     r: report.Report @= report.empty()
     numbering(@r, held: held)
@@ -1415,7 +1796,38 @@ test "a stranger's defect names nothing but itself and is no offence of the proj
 
     # The same titles from the project's own hand stay offences.
     own = github_issues.held_of(
-        [fixture(number: 3, title: "Defect 235: x", kind: "defect", extra: [], body: "b", state: "closed", created: "2026-10-04T12:00:00Z", closed: "2026-10-05T12:00:00Z"), fixture(number: 2101, title: "Defect 235: it is back", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-14T08:00:00Z", closed: ""), fixture(number: 2100, title: "A wrong program compiles", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-14T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 3,
+                title: "Defect 235: x",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "closed",
+                created: "2026-10-04T12:00:00Z",
+                closed: "2026-10-05T12:00:00Z"
+            )
+            fixture(
+                number: 2101,
+                title: "Defect 235: it is back",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-14T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2100,
+                title: "A wrong program compiles",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-14T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     t: report.Report @= report.empty()
     numbering(@t, held: own)
@@ -1430,7 +1842,9 @@ test "a stranger's defect names nothing but itself and is no offence of the proj
     alone: report.Report @= report.empty()
     numbering(
         @alone,
-        held: github_issues.held_of([foreign(number: 2100, title: "Defect 014: x", kind: "defect", body: FORM, milestone: "")])
+        held: github_issues.held_of(
+            [foreign(number: 2100, title: "Defect 014: x", kind: "defect", body: FORM, milestone: "")]
+        )
     )
     assert alone.failed == 1
     assert strings.contains(
@@ -1459,7 +1873,20 @@ test "fixedbugs: a span past a thousand numbers in a defect's title is read as i
     assert keys(stranger.new).len() == 0
     assert stranger.misnamed.len() == 0
     own = register_of(
-        github_issues.held_of([fixture(number: 2201, title: wide, kind: "defect", extra: [], body: "b", state: "open", created: "2026-11-15T08:00:00Z", closed: "")])
+        github_issues.held_of(
+            [
+                fixture(
+                    number: 2201,
+                    title: wide,
+                    kind: "defect",
+                    extra: [],
+                    body: "b",
+                    state: "open",
+                    created: "2026-11-15T08:00:00Z",
+                    closed: ""
+                )
+            ]
+        )
     )
     assert own.old[1].must() == [2201]
     assert own.misnamed.len() == 1
@@ -1479,7 +1906,16 @@ test "a stranger's prior art, wish and decision are none of the project's, and a
         closed: ""
     )
     stranger = github_issues.held_of(
-        [mine, foreign(number: 2104, title: "Use Rust's traits", kind: "decision", body: "Hello\\n\\n## Prior Art\\n\\nRust does it\\n\\n### Prior art\\n\\n- not a form", milestone: "")]
+        [
+            mine
+            foreign(
+                number: 2104,
+                title: "Use Rust's traits",
+                kind: "decision",
+                body: "Hello\\n\\n## Prior Art\\n\\nRust does it\\n\\n### Prior art\\n\\n- not a form",
+                milestone: ""
+            )
+        ]
     )
     r: report.Report @= report.empty()
     prior_art(@r, held: stranger, known: known)
@@ -1497,11 +1933,22 @@ test "a stranger's prior art, wish and decision are none of the project's, and a
     chain: {str: bool} @= {}
     chain["M-typed-inspection"] @ true
     wish = github_issues.held_of(
-        [mine, foreign(number: 2105, title: "Add closures", kind: "feature", body: "### What it delivers\\n\\nclosures", milestone: "")]
+        [
+            mine
+            foreign(
+                number: 2105,
+                title: "Add closures",
+                kind: "feature",
+                body: "### What it delivers\\n\\nclosures",
+                milestone: ""
+            )
+        ]
     )
     assert unhomed(held: wish, chain: chain).len() == 0
     lonely = unhomed(
-        held: github_issues.held_of([foreign(number: 2105, title: "Add closures", kind: "feature", body: "x", milestone: "")]),
+        held: github_issues.held_of(
+            [foreign(number: 2105, title: "Add closures", kind: "feature", body: "x", milestone: "")]
+        ),
         chain: chain
     )
     assert lonely.len() == 1
@@ -1509,7 +1956,10 @@ test "a stranger's prior art, wish and decision are none of the project's, and a
 
     # A stranger's `Panel NNN:` asks for no sitting and answers none.
     asking = github_issues.held_of(
-        [mine, foreign(number: 2106, title: "Panel 215: please merge my idea", kind: "decision", body: "hi", milestone: "")]
+        [
+            mine
+            foreign(number: 2106, title: "Panel 215: please merge my idea", kind: "decision", body: "hi", milestone: "")
+        ]
     )
     assert !queued(digits: "215", held: asking)
     assert queued(digits: "196", held: asking)
@@ -1534,17 +1984,90 @@ test "a tag stands over improvements and young adjacent defects, and over no blo
     earlier = Tag(name: "m-earlier", at: epoch_of("2026-10-15T10:00:00Z").must())
     tags = [judged, earlier]
     young = github_issues.held_of(
-        [fixture(number: 2030, title: "Def" + "ect 2030: a", kind: "defect", extra: ["class:adjacent"], body: "b", state: "open", created: "2026-10-16T08:00:00Z", closed: ""), fixture(number: 2031, title: "Def" + "ect 2031: b", kind: "defect", extra: ["class:improvement"], body: "b", state: "open", created: "2026-10-01T08:00:00Z", closed: ""), fixture(number: 2032, title: "Def" + "ect 2032: c", kind: "defect", extra: ["class:blocking"], body: "b", state: "closed", created: "2026-10-01T08:00:00Z", closed: "2026-10-19T08:00:00Z"), fixture(number: 2033, title: "Def" + "ect 2033: d", kind: "defect", extra: ["class:blocking"], body: "b", state: "open", created: "2026-10-21T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 2030,
+                title: "Def" + "ect 2030: a",
+                kind: "defect",
+                extra: ["class:adjacent"],
+                body: "b",
+                state: "open",
+                created: "2026-10-16T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2031,
+                title: "Def" + "ect 2031: b",
+                kind: "defect",
+                extra: ["class:improvement"],
+                body: "b",
+                state: "open",
+                created: "2026-10-01T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2032,
+                title: "Def" + "ect 2032: c",
+                kind: "defect",
+                extra: ["class:blocking"],
+                body: "b",
+                state: "closed",
+                created: "2026-10-01T08:00:00Z",
+                closed: "2026-10-19T08:00:00Z"
+            )
+            fixture(
+                number: 2033,
+                title: "Def" + "ect 2033: d",
+                kind: "defect",
+                extra: ["class:blocking"],
+                body: "b",
+                state: "open",
+                created: "2026-10-21T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     assert standing(held: young, judged: judged, tags: tags, at_tag: unmoved(young)).len() == 0
     aged = github_issues.held_of(
-        [fixture(number: 2030, title: "Def" + "ect 2030: a", kind: "defect", extra: ["class:adjacent"], body: "b", state: "open", created: "2026-10-14T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 2030,
+                title: "Def" + "ect 2030: a",
+                kind: "defect",
+                extra: ["class:adjacent"],
+                body: "b",
+                state: "open",
+                created: "2026-10-14T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     said = standing(held: aged, judged: judged, tags: tags, at_tag: unmoved(aged))
     assert said.len() == 1
     assert strings.contains(s: said[0], substr: "open at 2 tags (m-judged m-earlier)")
     hard = github_issues.held_of(
-        [fixture(number: 2034, title: "Def" + "ect 2034: e", kind: "defect", extra: ["class:systemic"], body: "b", state: "open", created: "2026-10-01T08:00:00Z", closed: ""), fixture(number: 2035, title: "Def" + "ect 2035: f", kind: "defect", extra: [], body: "b", state: "open", created: "2026-10-01T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 2034,
+                title: "Def" + "ect 2034: e",
+                kind: "defect",
+                extra: ["class:systemic"],
+                body: "b",
+                state: "open",
+                created: "2026-10-01T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2035,
+                title: "Def" + "ect 2035: f",
+                kind: "defect",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-01T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     held = standing(held: hard, judged: judged, tags: tags, at_tag: unmoved(hard))
     assert held.len() == 2
@@ -1565,10 +2088,105 @@ test "a tag is judged by the class each defect held at it, whatever the label sa
     # classed otherwise today than at the tag; a sixth filed after the tag and
     # a seventh closed before it, neither asked.
     held = github_issues.held_of(
-        [fixture(number: 101, title: d + "101: adjacent then, systemic since", kind: "defect", extra: ["class:systemic"], body: "b", state: "open", created: filed, closed: ""), fixture(number: 102, title: d + "102: systemic then, adjacent since", kind: "defect", extra: ["class:adjacent"], body: "b", state: "open", created: filed, closed: ""), fixture(number: 103, title: d + "103: blocking then, closed since", kind: "defect", extra: ["class:blocking"], body: "b", state: "closed", created: filed, closed: "2026-10-21T08:00:00Z"), fixture(number: 104, title: d + "104: classed only after the tag", kind: "defect", extra: ["class:improvement"], body: "b", state: "open", created: filed, closed: ""), fixture(number: 105, title: d + "105: blocking then, an improvement since", kind: "defect", extra: ["class:improvement"], body: "b", state: "open", created: filed, closed: ""), fixture(number: 106, title: d + "106: filed after the tag", kind: "defect", extra: ["class:blocking"], body: "b", state: "open", created: "2026-10-21T08:00:00Z", closed: ""), fixture(number: 107, title: d + "107: closed before the tag", kind: "defect", extra: ["class:blocking"], body: "b", state: "closed", created: filed, closed: "2026-10-19T08:00:00Z")]
+        [
+            fixture(
+                number: 101,
+                title: d + "101: adjacent then, systemic since",
+                kind: "defect",
+                extra: ["class:systemic"],
+                body: "b",
+                state: "open",
+                created: filed,
+                closed: ""
+            )
+            fixture(
+                number: 102,
+                title: d + "102: systemic then, adjacent since",
+                kind: "defect",
+                extra: ["class:adjacent"],
+                body: "b",
+                state: "open",
+                created: filed,
+                closed: ""
+            )
+            fixture(
+                number: 103,
+                title: d + "103: blocking then, closed since",
+                kind: "defect",
+                extra: ["class:blocking"],
+                body: "b",
+                state: "closed",
+                created: filed,
+                closed: "2026-10-21T08:00:00Z"
+            )
+            fixture(
+                number: 104,
+                title: d + "104: classed only after the tag",
+                kind: "defect",
+                extra: ["class:improvement"],
+                body: "b",
+                state: "open",
+                created: filed,
+                closed: ""
+            )
+            fixture(
+                number: 105,
+                title: d + "105: blocking then, an improvement since",
+                kind: "defect",
+                extra: ["class:improvement"],
+                body: "b",
+                state: "open",
+                created: filed,
+                closed: ""
+            )
+            fixture(
+                number: 106,
+                title: d + "106: filed after the tag",
+                kind: "defect",
+                extra: ["class:blocking"],
+                body: "b",
+                state: "open",
+                created: "2026-10-21T08:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 107,
+                title: d + "107: closed before the tag",
+                kind: "defect",
+                extra: ["class:blocking"],
+                body: "b",
+                state: "closed",
+                created: filed,
+                closed: "2026-10-19T08:00:00Z"
+            )
+        ]
     )
     s: issue_pace.Session @= issue_pace.scripted(
-        [labelled(first: 10, filed: filed, given: ["kind:defect", "class:adjacent"], after: after, later: ["-class:adjacent", "class:systemic"]), labelled(first: 20, filed: filed, given: ["kind:defect", "class:systemic"], after: after, later: ["-class:systemic", "class:adjacent"]), labelled(first: 30, filed: filed, given: ["kind:defect", "class:blocking"], after: after, later: []), labelled(first: 40, filed: filed, given: ["kind:defect"], after: after, later: ["class:improvement"]), labelled(first: 50, filed: filed, given: ["kind:defect", "class:blocking"], after: after, later: ["-class:blocking", "class:improvement"])]
+        [
+            labelled(
+                first: 10,
+                filed: filed,
+                given: ["kind:defect", "class:adjacent"],
+                after: after,
+                later: ["-class:adjacent", "class:systemic"]
+            )
+            labelled(
+                first: 20,
+                filed: filed,
+                given: ["kind:defect", "class:systemic"],
+                after: after,
+                later: ["-class:systemic", "class:adjacent"]
+            )
+            labelled(first: 30, filed: filed, given: ["kind:defect", "class:blocking"], after: after, later: [])
+            labelled(first: 40, filed: filed, given: ["kind:defect"], after: after, later: ["class:improvement"])
+            labelled(
+                first: 50,
+                filed: filed,
+                given: ["kind:defect", "class:blocking"],
+                after: after,
+                later: ["-class:blocking", "class:improvement"]
+            )
+        ]
     )
     classes = classed_at(@s, held: held, judged: judged)
     assert classes.asked
@@ -1596,10 +2214,29 @@ test "a tag is judged by the class each defect held at it, whatever the label sa
     # The same `adjacent` at the tag, open at two tags, is aged, and says
     # what it is today.
     aged = github_issues.held_of(
-        [fixture(number: 101, title: d + "101: aged", kind: "defect", extra: ["class:systemic"], body: "b", state: "open", created: "2026-10-14T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 101,
+                title: d + "101: aged",
+                kind: "defect",
+                extra: ["class:systemic"],
+                body: "b",
+                state: "open",
+                created: "2026-10-14T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     old: issue_pace.Session @= issue_pace.scripted(
-        [labelled(first: 1, filed: "2026-10-14T08:00:00Z", given: ["class:adjacent"], after: after, later: ["-class:adjacent", "class:systemic"])]
+        [
+            labelled(
+                first: 1,
+                filed: "2026-10-14T08:00:00Z",
+                given: ["class:adjacent"],
+                after: after,
+                later: ["-class:adjacent", "class:systemic"]
+            )
+        ]
     )
     told_aged = standing(
         held: aged,
@@ -1616,10 +2253,29 @@ test "a tag is judged by the class each defect held at it, whatever the label sa
     # A change at the tag's own second stands at it, as an issue created then
     # is open at it.
     second = github_issues.held_of(
-        [fixture(number: 108, title: d + "108: t", kind: "defect", extra: ["class:improvement"], body: "b", state: "open", created: filed, closed: "")]
+        [
+            fixture(
+                number: 108,
+                title: d + "108: t",
+                kind: "defect",
+                extra: ["class:improvement"],
+                body: "b",
+                state: "open",
+                created: filed,
+                closed: ""
+            )
+        ]
     )
     exact: issue_pace.Session @= issue_pace.scripted(
-        [labelled(first: 1, filed: filed, given: ["class:blocking"], after: "2026-10-20T10:00:00Z", later: ["-class:blocking", "class:improvement"])]
+        [
+            labelled(
+                first: 1,
+                filed: filed,
+                given: ["class:blocking"],
+                after: "2026-10-20T10:00:00Z",
+                later: ["-class:blocking", "class:improvement"]
+            )
+        ]
     )
     assert classed_at(@exact, held: second, judged: judged).at_tag[108].must() == ["class:improvement"]
 
@@ -1641,7 +2297,18 @@ test "two class labels are read as the most severe, at the tag and today, and to
     tags = [judged, earlier]
     d = "Def" + "ect "
     both = github_issues.held_of(
-        [fixture(number: 2030, title: d + "2030: a", kind: "defect", extra: ["class:adjacent", "class:blocking"], body: "b", state: "open", created: "2026-10-16T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 2030,
+                title: d + "2030: a",
+                kind: "defect",
+                extra: ["class:adjacent", "class:blocking"],
+                body: "b",
+                state: "open",
+                created: "2026-10-16T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     said = standing(held: both, judged: judged, tags: tags, at_tag: unmoved(both))
     assert said.len() == 1
@@ -1650,11 +2317,33 @@ test "two class labels are read as the most severe, at the tag and today, and to
         substr: "`blocking`, the most severe of the 2 `class:` labels it carried at m-judged, `class:adjacent` `class:blocking`, where `file` writes one"
     )
     mild = github_issues.held_of(
-        [fixture(number: 2031, title: d + "2031: b", kind: "defect", extra: ["class:improvement", "class:adjacent"], body: "b", state: "open", created: "2026-10-16T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 2031,
+                title: d + "2031: b",
+                kind: "defect",
+                extra: ["class:improvement", "class:adjacent"],
+                body: "b",
+                state: "open",
+                created: "2026-10-16T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     assert standing(held: mild, judged: judged, tags: tags, at_tag: unmoved(mild)).len() == 0
     aged = github_issues.held_of(
-        [fixture(number: 2032, title: d + "2032: c", kind: "defect", extra: ["class:improvement", "class:adjacent"], body: "b", state: "open", created: "2026-10-14T08:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 2032,
+                title: d + "2032: c",
+                kind: "defect",
+                extra: ["class:improvement", "class:adjacent"],
+                body: "b",
+                state: "open",
+                created: "2026-10-14T08:00:00Z",
+                closed: ""
+            )
+        ]
     )
     told_aged = standing(held: aged, judged: judged, tags: tags, at_tag: unmoved(aged))
     assert told_aged.len() == 1
@@ -1663,10 +2352,29 @@ test "two class labels are read as the most severe, at the tag and today, and to
     # At the tag, from the label events: two stood then and one today.
     filed = "2026-10-16T08:00:00Z"
     then = github_issues.held_of(
-        [fixture(number: 109, title: d + "109: t", kind: "defect", extra: ["class:adjacent"], body: "b", state: "open", created: filed, closed: "")]
+        [
+            fixture(
+                number: 109,
+                title: d + "109: t",
+                kind: "defect",
+                extra: ["class:adjacent"],
+                body: "b",
+                state: "open",
+                created: filed,
+                closed: ""
+            )
+        ]
     )
     s: issue_pace.Session @= issue_pace.scripted(
-        [labelled(first: 1, filed: filed, given: ["class:adjacent", "class:blocking"], after: "2026-10-22T13:49:47Z", later: ["-class:blocking"])]
+        [
+            labelled(
+                first: 1,
+                filed: filed,
+                given: ["class:adjacent", "class:blocking"],
+                after: "2026-10-22T13:49:47Z",
+                later: ["-class:blocking"]
+            )
+        ]
     )
     classes = classed_at(@s, held: then, judged: judged)
     assert classes.at_tag[109].must() == ["class:adjacent", "class:blocking"]
@@ -1681,7 +2389,18 @@ test "a defect whose label events cannot be read, or are not whole, is a skip na
     judged = Tag(name: "m-judged", at: epoch_of("2026-10-20T10:00:00Z").must())
     filed = "2026-10-16T08:00:00Z"
     held = github_issues.held_of(
-        [fixture(number: 110, title: "Def" + "ect 110: t", kind: "defect", extra: ["class:adjacent"], body: "b", state: "open", created: filed, closed: "")]
+        [
+            fixture(
+                number: 110,
+                title: "Def" + "ect 110: t",
+                kind: "defect",
+                extra: ["class:adjacent"],
+                body: "b",
+                state: "open",
+                created: filed,
+                closed: ""
+            )
+        ]
     )
 
     # GitHub not asked: a skip, which names the defect and its label today.
@@ -1713,7 +2432,15 @@ test "a defect whose label events cannot be read, or are not whole, is a skip na
         substr: "end with `class:blocking` where it holds `class:adjacent` today"
     )
     lost: issue_pace.Session @= issue_pace.scripted(
-        [labelled(first: 1, filed: filed, given: [], after: "2026-10-22T13:49:47Z", later: ["-class:blocking", "class:adjacent"])]
+        [
+            labelled(
+                first: 1,
+                filed: filed,
+                given: [],
+                after: "2026-10-22T13:49:47Z",
+                later: ["-class:blocking", "class:adjacent"]
+            )
+        ]
     )
     missing = classed_at(@lost, held: held, judged: judged)
     assert !missing.asked
@@ -1787,28 +2514,72 @@ test "the author's waiver excuses a tag over exactly the defects a closed decisi
         substr: "which GitHub does not list"
     )
     still = github_issues.held_of(
-        [fixture(number: 9, title: "t", kind: "decision", extra: [], body: "m-judged " + d + "2030 " + d + "2031", state: "open", created: "2026-10-20T11:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 9,
+                title: "t",
+                kind: "decision",
+                extra: [],
+                body: "m-judged " + d + "2030 " + d + "2031",
+                state: "open",
+                created: "2026-10-20T11:00:00Z",
+                closed: ""
+            )
+        ]
     )
     assert strings.contains(
         s: carried(held: still, judged: judged, against: against, rows: row),
         substr: "which is still open"
     )
     short = github_issues.held_of(
-        [fixture(number: 9, title: "t", kind: "decision", extra: [], body: "m-judged " + d + "2030 " + d + "20310", state: "closed", created: "2026-10-20T11:00:00Z", closed: "2026-10-20T11:00:00Z")]
+        [
+            fixture(
+                number: 9,
+                title: "t",
+                kind: "decision",
+                extra: [],
+                body: "m-judged " + d + "2030 " + d + "20310",
+                state: "closed",
+                created: "2026-10-20T11:00:00Z",
+                closed: "2026-10-20T11:00:00Z"
+            )
+        ]
     )
     assert strings.contains(
         s: carried(held: short, judged: judged, against: against, rows: row),
         substr: "does not name " + d + "2031"
     )
     untagged = github_issues.held_of(
-        [fixture(number: 9, title: "t", kind: "decision", extra: [], body: "" + d + "2030 " + d + "2031", state: "closed", created: "2026-10-20T11:00:00Z", closed: "2026-10-20T11:00:00Z")]
+        [
+            fixture(
+                number: 9,
+                title: "t",
+                kind: "decision",
+                extra: [],
+                body: "" + d + "2030 " + d + "2031",
+                state: "closed",
+                created: "2026-10-20T11:00:00Z",
+                closed: "2026-10-20T11:00:00Z"
+            )
+        ]
     )
     assert strings.contains(
         s: carried(held: untagged, judged: judged, against: against, rows: row),
         substr: "does not name m-judged"
     )
     filed = github_issues.held_of(
-        [fixture(number: 9, title: "Def" + "ect 9: t", kind: "defect", extra: ["class:blocking"], body: "m-judged " + d + "2030 " + d + "2031", state: "closed", created: "2026-10-20T11:00:00Z", closed: "2026-10-20T11:00:00Z")]
+        [
+            fixture(
+                number: 9,
+                title: "Def" + "ect 9: t",
+                kind: "defect",
+                extra: ["class:blocking"],
+                body: "m-judged " + d + "2030 " + d + "2031",
+                state: "closed",
+                created: "2026-10-20T11:00:00Z",
+                closed: "2026-10-20T11:00:00Z"
+            )
+        ]
     )
     assert strings.contains(
         s: carried(held: filed, judged: judged, against: against, rows: row),
@@ -1830,7 +2601,38 @@ test "the author's waiver excuses a tag over exactly the defects a closed decisi
 test "the open decisions at a tag are its ratifications, and any other counts"
     judged = Tag(name: "m-judged", at: epoch_of("2026-10-20T10:00:00Z").must())
     held = github_issues.held_of(
-        [fixture(number: 1, title: "Panel 212: ratify", kind: "decision", extra: [], body: "b", state: "open", created: "2026-10-11T12:00:00Z", closed: ""), fixture(number: 2, title: "Which shape the chain takes", kind: "decision", extra: [], body: "b", state: "open", created: "2026-10-11T12:00:00Z", closed: ""), fixture(number: 3, title: "Panel 118 finding: x", kind: "decision", extra: [], body: "b", state: "open", created: "2026-10-11T12:00:00Z", closed: "")]
+        [
+            fixture(
+                number: 1,
+                title: "Panel 212: ratify",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-11T12:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 2,
+                title: "Which shape the chain takes",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-11T12:00:00Z",
+                closed: ""
+            )
+            fixture(
+                number: 3,
+                title: "Panel 118 finding: x",
+                kind: "decision",
+                extra: [],
+                body: "b",
+                state: "open",
+                created: "2026-10-11T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     said = unqueued(held: held, judged: judged)
     assert said.len() == 2

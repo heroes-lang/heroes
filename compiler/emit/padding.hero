@@ -248,7 +248,10 @@ function members(c: state.Checked, names: ctype.Names, s: source.Source, decls: 
         else if entry[0] == 'f'
             added(
                 list: @spans,
-                more: ["__builtin_offsetof(" + t + ", " + prefix + rest + ")", "sizeof(" + d + ") - __builtin_offsetof(" + d + ", " + rest + ")"]
+                more: [
+                    "__builtin_offsetof(" + t + ", " + prefix + rest + ")"
+                    "sizeof(" + d + ") - __builtin_offsetof(" + d + ", " + rest + ")"
+                ]
             )
         else if entry[0] == 'c'
             return fail(code: "none", msg: "a const bit-field, whose bytes C names no way to ask")

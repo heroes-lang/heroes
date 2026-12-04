@@ -220,7 +220,15 @@ function new_group(parent: Router, name: str, prefix: str) -> Router?
     groups @= parent.groups
     groups @ groups.push(name)
     return ok(
-        Router(prefix: whole, groups: groups, routes: [], redirect_slash: parent.redirect_slash, errors: parent.errors, index: routing.empty(), steps: [])
+        Router(
+            prefix: whole,
+            groups: groups,
+            routes: [],
+            redirect_slash: parent.redirect_slash,
+            errors: parent.errors,
+            index: routing.empty(),
+            steps: []
+        )
     )
 
 # Adds to `router` the route `name` for `method` and `pattern`.
@@ -714,7 +722,11 @@ function limit_body(r: http.Request, most_bytes: i64) -> Step
 
     if r.body.len() > most_bytes
         return .answer(
-            response: error_response(.text, status: http.STATUS_CONTENT_TOO_LARGE, message: f"the body holds {r.body.len()} bytes, past {most_bytes}")
+            response: error_response(
+                .text,
+                status: http.STATUS_CONTENT_TOO_LARGE,
+                message: f"the body holds {r.body.len()} bytes, past {most_bytes}"
+            )
         )
     return .go_on(request: r)
 
@@ -1086,10 +1098,18 @@ function gunzip_body(r: http.Request, most_bytes: i64) -> Step
         .err e =>
             if e.code == compress.LIMIT
                 return .answer(
-                    response: error_response(.text, status: http.STATUS_CONTENT_TOO_LARGE, message: f"the body holds more than {most_bytes} bytes once decompressed")
+                    response: error_response(
+                        .text,
+                        status: http.STATUS_CONTENT_TOO_LARGE,
+                        message: f"the body holds more than {most_bytes} bytes once decompressed"
+                    )
                 )
             return .answer(
-                response: error_response(.text, status: http.STATUS_BAD_REQUEST, message: "the body is no gzip: " + e.msg)
+                response: error_response(
+                    .text,
+                    status: http.STATUS_BAD_REQUEST,
+                    message: "the body is no gzip: " + e.msg
+                )
             )
 
 # Refuses 403 a request of a method that changes something, sent by a page of
@@ -1148,7 +1168,11 @@ function require_type(r: http.Request, types: [str]) -> Step
             return .go_on(request: r)
 
     return .answer(
-        response: error_response(.text, status: http.STATUS_UNSUPPORTED_MEDIA_TYPE, message: f"the body is typed \"{kind}\", which this route does not read")
+        response: error_response(
+            .text,
+            status: http.STATUS_UNSUPPORTED_MEDIA_TYPE,
+            message: f"the body is typed \"{kind}\", which this route does not read"
+        )
     )
 
 # The form field in which a `POST` names the method it stands for:
@@ -1193,12 +1217,20 @@ function override_method(r: http.Request) -> Step
 
     if said.len() == 2 && strings.to_upper_ascii(strings.trim(said[1])) != wanted
         return .answer(
-            response: error_response(.text, status: http.STATUS_BAD_REQUEST, message: f"a POST names two methods, \"{said[0]}\" in X-HTTP-Method-Override and \"{said[1]}\" in its form's {METHOD_FIELD}")
+            response: error_response(
+                .text,
+                status: http.STATUS_BAD_REQUEST,
+                message: f"a POST names two methods, \"{said[0]}\" in X-HTTP-Method-Override and \"{said[1]}\" in its form's {METHOD_FIELD}"
+            )
         )
 
     if wanted != http.METHOD_PUT && wanted != http.METHOD_PATCH && wanted != http.METHOD_DELETE
         return .answer(
-            response: error_response(.text, status: http.STATUS_BAD_REQUEST, message: f"a POST may stand for PUT, PATCH or DELETE, not \"{said[0]}\"")
+            response: error_response(
+                .text,
+                status: http.STATUS_BAD_REQUEST,
+                message: f"a POST may stand for PUT, PATCH or DELETE, not \"{said[0]}\""
+            )
         )
     out @= r
     out.method @ wanted
@@ -1903,7 +1935,12 @@ function default_security_headers() -> SecurityHeaders
         opener_policy: "same-origin",
         resource_policy: "same-origin",
         origin_agent_cluster: "?1",
-        others: [http.Header(name: "X-DNS-Prefetch-Control", value: "off"), http.Header(name: "X-Download-Options", value: "noopen"), http.Header(name: "X-Permitted-Cross-Domain-Policies", value: "none"), http.Header(name: "X-XSS-Protection", value: "0")]
+        others: [
+            http.Header(name: "X-DNS-Prefetch-Control", value: "off")
+            http.Header(name: "X-Download-Options", value: "noopen")
+            http.Header(name: "X-Permitted-Cross-Domain-Policies", value: "none")
+            http.Header(name: "X-XSS-Protection", value: "0")
+        ]
     )
 
 # Three fields that cost no page anything, each written where a response has
@@ -2130,7 +2167,11 @@ function require_acceptable(r: http.Request, offered: [str]) -> Step
         .ok _ => return .go_on(request: r)
         .err _ =>
             return .answer(
-                response: error_response(.text, status: http.STATUS_NOT_ACCEPTABLE, message: f"this route answers {offered.join(", ")}, none of which the request accepts")
+                response: error_response(
+                    .text,
+                    status: http.STATUS_NOT_ACCEPTABLE,
+                    message: f"this route answers {offered.join(", ")}, none of which the request accepts"
+                )
             )
 
 ## Handlers tried without a network
@@ -2291,7 +2332,11 @@ function sign_webhook(secret: str, id: str, sent: time.Instant, payload: [u8]) -
     seconds = time.unix_seconds(sent)
     signed = webhook_signature(secret: secret, id: id, sent: sent, payload: payload)?
     return ok(
-        [http.Header(name: "webhook-id", value: id), http.Header(name: "webhook-timestamp", value: to_str(seconds)), http.Header(name: "webhook-signature", value: signed)]
+        [
+            http.Header(name: "webhook-id", value: id)
+            http.Header(name: "webhook-timestamp", value: to_str(seconds))
+            http.Header(name: "webhook-signature", value: signed)
+        ]
     )
 
 # The id of the webhook `headers` and `payload` carry, where one of
@@ -2514,7 +2559,11 @@ test "json_of: a +json type, another type, no type, a body that is no JSON"
             .err e => assert e.code == INVALID
 
     assert json_of(
-        http.with_body(fixture.request_of(method: "POST", target: "/", headers: []), content_type: "application/json", body: bytes.from_text("{"))
+        http.with_body(
+            fixture.request_of(method: "POST", target: "/", headers: []),
+            content_type: "application/json",
+            body: bytes.from_text("{")
+        )
     ).is_err()
 
 test "error_response: text with its line end, JSON with a quote escaped"
@@ -2579,7 +2628,11 @@ test "serve_file: If-Modified-Since, If-Unmodified-Since, If-Range and If-None-M
     same = "Sun, 06 Nov 1994 08:49:37 GMT"
     older = "Sat, 05 Nov 1994 08:49:37 GMT"
     fresh = serve_file(
-        fixture.request_of(method: "GET", target: "/a.txt", headers: [http.Header(name: "If-Modified-Since", value: same)]),
+        fixture.request_of(
+            method: "GET",
+            target: "/a.txt",
+            headers: [http.Header(name: "If-Modified-Since", value: same)]
+        ),
         file: file
     )
     assert fresh.status == 304 && fresh.body.len() == 0 && http.value_of(fresh.headers, name: "Last-Modified").must() == same
@@ -3050,7 +3103,11 @@ test "override_method: a form's field, in a urlencoded body and a multipart one,
         .answer _ => assert false
 
     agreeing = http.with_form(
-        fixture.request_of(method: "POST", target: "/", headers: [http.Header(name: "X-HTTP-Method-Override", value: "PUT")]),
+        fixture.request_of(
+            method: "POST",
+            target: "/",
+            headers: [http.Header(name: "X-HTTP-Method-Override", value: "PUT")]
+        ),
         pairs: [url.Pair(key: METHOD_FIELD, value: "put")]
     )
 
@@ -3059,7 +3116,11 @@ test "override_method: a form's field, in a urlencoded body and a multipart one,
         .answer _ => assert false
 
     two = http.with_form(
-        fixture.request_of(method: "POST", target: "/", headers: [http.Header(name: "X-HTTP-Method-Override", value: "PUT")]),
+        fixture.request_of(
+            method: "POST",
+            target: "/",
+            headers: [http.Header(name: "X-HTTP-Method-Override", value: "PUT")]
+        ),
         pairs: [url.Pair(key: METHOD_FIELD, value: "DELETE")]
     )
 
@@ -3290,7 +3351,9 @@ test "check_csrf: safe methods go on; a POST with no token, a wrong one and a ri
     assert check_csrf(by_header, secret: secret) == .go_on(request: by_header)
     by_part = http.with_multipart(
         bare,
-        parts: [http.Part(name: CSRF_FIELD, filename: "", content_type: "", data: bytes.from_text(mask_csrf(secret).must()))]
+        parts: [
+            http.Part(name: CSRF_FIELD, filename: "", content_type: "", data: bytes.from_text(mask_csrf(secret).must()))
+        ]
     )
     assert check_csrf(by_part, secret: secret) == .go_on(request: by_part)
 
@@ -3332,7 +3395,12 @@ test "forwarded_of: no remote, an untrusted peer's fields ignored, X-Forwarded-F
     r @= fixture.request_of(
         method: "GET",
         target: "/",
-        headers: [http.Header(name: "Host", value: "inner"), http.Header(name: "X-Forwarded-For", value: "1.1.1.1, 203.0.113.7, 10.0.0.5"), http.Header(name: "X-Forwarded-Proto", value: "HTTPS"), http.Header(name: "X-Forwarded-Host", value: "a.test, example.com")]
+        headers: [
+            http.Header(name: "Host", value: "inner")
+            http.Header(name: "X-Forwarded-For", value: "1.1.1.1, 203.0.113.7, 10.0.0.5")
+            http.Header(name: "X-Forwarded-Proto", value: "HTTPS")
+            http.Header(name: "X-Forwarded-Host", value: "a.test, example.com")
+        ]
     )
     assert forwarded_of(r, trusted: trusted) == Forwarded(address: "", scheme: "", host: "inner", proxies: 0)
     r.remote @ "198.51.100.9:4000"
@@ -3342,7 +3410,10 @@ test "forwarded_of: no remote, an untrusted peer's fields ignored, X-Forwarded-F
     assert forwarded_of(r, trusted: []).address == "10.0.0.2"
     both @= r
     both.headers @ both.headers.push(
-        http.Header(name: "Forwarded", value: "for=192.0.2.43;proto=http;host=f.test, for=\"[2001:db8::7]:99\";proto=https")
+        http.Header(
+            name: "Forwarded",
+            value: "for=192.0.2.43;proto=http;host=f.test, for=\"[2001:db8::7]:99\";proto=https"
+        )
     )
     assert forwarded_of(both, trusted: trusted) == Forwarded(address: "2001:db8::7", scheme: "https", host: "inner", proxies: 1)
     every @= r
@@ -3390,7 +3461,10 @@ test "with_etag: a tag added and a 304 for its copy, a tag of the handler's kept
     both = fixture.request_of(
         method: "GET",
         target: "/",
-        headers: [http.Header(name: "If-None-Match", value: "\"other\""), http.Header(name: "If-Modified-Since", value: "Sun, 06 Nov 1994 08:49:37 GMT")]
+        headers: [
+            http.Header(name: "If-None-Match", value: "\"other\"")
+            http.Header(name: "If-Modified-Since", value: "Sun, 06 Nov 1994 08:49:37 GMT")
+        ]
     )
     assert with_etag(both, response: dated).status == http.STATUS_OK
 
@@ -3484,17 +3558,44 @@ test "verify_webhook: signed and verified, a rotated secret, the tolerance's edg
     two = [
         http.Header(name: "Webhook-Id", value: "msg_1")
         http.Header(name: "webhook-timestamp", value: "1614265330")
-        http.Header(name: "webhook-signature", value: "v1a,x v1,AAAA " + http.value_of(headers, name: "webhook-signature").must())
+        http.Header(
+            name: "webhook-signature",
+            value: "v1a,x v1,AAAA " + http.value_of(headers, name: "webhook-signature").must()
+        )
     ]
     assert verify_webhook(two, payload: payload, secrets: [old_secret], now: sent, tolerance: time.minutes(5)).must() == "msg_1"
     refused = [
         verify_webhook(headers, payload: payload, secrets: [old_secret], now: too_late, tolerance: time.minutes(5))
         verify_webhook(headers, payload: payload, secrets: [old_secret], now: too_early, tolerance: time.minutes(5))
-        verify_webhook(headers, payload: bytes.from_text("{\"a\":2}"), secrets: [old_secret], now: sent, tolerance: time.minutes(5))
+        verify_webhook(
+            headers,
+            payload: bytes.from_text("{\"a\":2}"),
+            secrets: [old_secret],
+            now: sent,
+            tolerance: time.minutes(5)
+        )
         verify_webhook(headers, payload: payload, secrets: [new_secret], now: sent, tolerance: time.minutes(5))
-        verify_webhook([headers[0], headers[1]], payload: payload, secrets: [old_secret], now: sent, tolerance: time.minutes(5))
-        verify_webhook([headers[0], headers[1], http.Header(name: "webhook-signature", value: "v1a,abc")], payload: payload, secrets: [old_secret], now: sent, tolerance: time.minutes(5))
-        verify_webhook([headers[0], http.Header(name: "webhook-timestamp", value: "+1614265330"), headers[2]], payload: payload, secrets: [old_secret], now: sent, tolerance: time.minutes(5))
+        verify_webhook(
+            [headers[0], headers[1]],
+            payload: payload,
+            secrets: [old_secret],
+            now: sent,
+            tolerance: time.minutes(5)
+        )
+        verify_webhook(
+            [headers[0], headers[1], http.Header(name: "webhook-signature", value: "v1a,abc")],
+            payload: payload,
+            secrets: [old_secret],
+            now: sent,
+            tolerance: time.minutes(5)
+        )
+        verify_webhook(
+            [headers[0], http.Header(name: "webhook-timestamp", value: "+1614265330"), headers[2]],
+            payload: payload,
+            secrets: [old_secret],
+            now: sent,
+            tolerance: time.minutes(5)
+        )
         verify_webhook(headers, payload: payload, secrets: ["whsec_"], now: sent, tolerance: time.minutes(5))
     ]
 
@@ -3736,7 +3837,10 @@ test "preflight: an allowed origin's preflight"
     r = fixture.request_of(
         method: "OPTIONS",
         target: "/x",
-        headers: [http.Header(name: "Origin", value: "https://app.example"), http.Header(name: "Access-Control-Request-Method", value: "PUT")]
+        headers: [
+            http.Header(name: "Origin", value: "https://app.example")
+            http.Header(name: "Access-Control-Request-Method", value: "PUT")
+        ]
     )
 
     match preflight(r, cors: default_cors(["https://app.example"]))
@@ -4240,7 +4344,10 @@ test "forwarded_of: the client a load balancer names"
     r @= fixture.request_of(
         method: "GET",
         target: "/",
-        headers: [http.Header(name: "X-Forwarded-For", value: "203.0.113.7"), http.Header(name: "X-Forwarded-Proto", value: "https")]
+        headers: [
+            http.Header(name: "X-Forwarded-For", value: "203.0.113.7")
+            http.Header(name: "X-Forwarded-Proto", value: "https")
+        ]
     )
     r.remote @ "10.0.0.1:51000"
     got = forwarded_of(r, trusted: trusted_networks(["10.0.0.1"]).must())

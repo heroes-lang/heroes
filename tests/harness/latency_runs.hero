@@ -30,7 +30,17 @@ function check_clock(compiler: str) -> Clock
 function seed_clock(scratch: str) -> Clock
     return Clock(
         name: "seed",
-        words: [TIMER, "-p", "clang", "-I", "runtime", "seed/heroes.c", "runtime/runtime.c", "-o", scratch + "/heroes-from-seed-timed"]
+        words: [
+            TIMER
+            "-p"
+            "clang"
+            "-I"
+            "runtime"
+            "seed/heroes.c"
+            "runtime/runtime.c"
+            "-o"
+            scratch + "/heroes-from-seed-timed"
+        ]
     )
 
 function build_clock(compiler: str, scratch: str) -> Clock

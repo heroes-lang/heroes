@@ -299,10 +299,18 @@ function percent_text(part: i64, whole: i64) -> str
 
 test "a comparison reads the two bests against the larger spread, and only slower beyond it is a breach"
     before = judged(
-        [Reading(real_ms: 7000, user_ms: 6900, sys_ms: 50), Reading(real_ms: 6890, user_ms: 6850, sys_ms: 30), Reading(real_ms: 6940, user_ms: 6900, sys_ms: 30)]
+        [
+            Reading(real_ms: 7000, user_ms: 6900, sys_ms: 50)
+            Reading(real_ms: 6890, user_ms: 6850, sys_ms: 30)
+            Reading(real_ms: 6940, user_ms: 6900, sys_ms: 30)
+        ]
     )
     after = judged(
-        [Reading(real_ms: 7100, user_ms: 7000, sys_ms: 50), Reading(real_ms: 7030, user_ms: 6990, sys_ms: 30), Reading(real_ms: 7050, user_ms: 7010, sys_ms: 30)]
+        [
+            Reading(real_ms: 7100, user_ms: 7000, sys_ms: 50)
+            Reading(real_ms: 7030, user_ms: 6990, sys_ms: 30)
+            Reading(real_ms: 7050, user_ms: 7010, sys_ms: 30)
+        ]
     )
     got = compared(before: before, after: after)
     assert got.slower
@@ -316,10 +324,18 @@ test "a comparison reads the two bests against the larger spread, and only slowe
 
 test "a difference inside the floor is within it, whichever side is slower, and a side with no run gives no verdict"
     wide = judged(
-        [Reading(real_ms: 7000, user_ms: 6900, sys_ms: 50), Reading(real_ms: 6900, user_ms: 6850, sys_ms: 30), Reading(real_ms: 7050, user_ms: 7000, sys_ms: 30)]
+        [
+            Reading(real_ms: 7000, user_ms: 6900, sys_ms: 50)
+            Reading(real_ms: 6900, user_ms: 6850, sys_ms: 30)
+            Reading(real_ms: 7050, user_ms: 7000, sys_ms: 30)
+        ]
     )
     near = judged(
-        [Reading(real_ms: 7000, user_ms: 6900, sys_ms: 50), Reading(real_ms: 6950, user_ms: 6900, sys_ms: 30), Reading(real_ms: 6960, user_ms: 6910, sys_ms: 30)]
+        [
+            Reading(real_ms: 7000, user_ms: 6900, sys_ms: 50)
+            Reading(real_ms: 6950, user_ms: 6900, sys_ms: 30)
+            Reading(real_ms: 6960, user_ms: 6910, sys_ms: 30)
+        ]
     )
     got = compared(before: wide, after: near)
     assert !got.slower
@@ -558,7 +574,17 @@ test "mixed signs are no verdict, a faster after is none, and too few untied pai
     # 2026-10-31 read: the same, and not slower.
     tied = paired(
         before: [base, base, base, base, base, base, base, base, base],
-        after: [base, base, base, base, base, Reading(real_ms: 7010, user_ms: 6960, sys_ms: 30), Reading(real_ms: 6990, user_ms: 6940, sys_ms: 30), Reading(real_ms: 7010, user_ms: 6960, sys_ms: 30), Reading(real_ms: 6990, user_ms: 6940, sys_ms: 30)]
+        after: [
+            base
+            base
+            base
+            base
+            base
+            Reading(real_ms: 7010, user_ms: 6960, sys_ms: 30)
+            Reading(real_ms: 6990, user_ms: 6940, sys_ms: 30)
+            Reading(real_ms: 7010, user_ms: 6960, sys_ms: 30)
+            Reading(real_ms: 6990, user_ms: 6940, sys_ms: 30)
+        ]
     )
     assert !tied.slower_verdict
     assert tied.text == "8 pairs kept, 4 of them tied and 4 untied, fewer than 5: the two read the same, no verdict of slower"

@@ -91,7 +91,22 @@ function of(times: [f64]) -> Figures?
             high_mild @ high_mild + 1
 
     return ok(
-        Figures(count: times.len(), best: best, worst: worst, median: middle, mean: mean, spread: worst - best, deviation: deviation, median_deviation: stats.median(distances)?, lower_quartile: lower, upper_quartile: upper, low_severe: low_severe, low_mild: low_mild, high_mild: high_mild, high_severe: high_severe)
+        Figures(
+            count: times.len(),
+            best: best,
+            worst: worst,
+            median: middle,
+            mean: mean,
+            spread: worst - best,
+            deviation: deviation,
+            median_deviation: stats.median(distances)?,
+            lower_quartile: lower,
+            upper_quartile: upper,
+            low_severe: low_severe,
+            low_mild: low_mild,
+            high_mild: high_mild,
+            high_severe: high_severe
+        )
     )
 
 test "of: ten times with an outlier at each end, as Python's statistics answers"

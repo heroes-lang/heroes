@@ -72,7 +72,27 @@ function read(text: str) -> model.ServerInfo?
     if most < 1
         return fail(code: model.INVALID, msg: f"the server's INFO gives a max_payload of {most}")
     return ok(
-        model.ServerInfo(server_id: text_member(v, key: "server_id", fallback: ""), server_name: text_member(v, key: "server_name", fallback: ""), version: text_member(v, key: "version", fallback: ""), host: text_member(v, key: "host", fallback: ""), port: int_member(v, key: "port", fallback: 0), max_payload: most, protocol: int_member(v, key: "proto", fallback: 0), headers: bool_member(v, key: "headers"), auth_required: bool_member(v, key: "auth_required"), tls_required: bool_member(v, key: "tls_required"), tls_available: bool_member(v, key: "tls_available"), jetstream: bool_member(v, key: "jetstream"), lame_duck: bool_member(v, key: "ldm"), cluster: text_member(v, key: "cluster", fallback: ""), domain: text_member(v, key: "domain", fallback: ""), connect_urls: texts_member(v, key: "connect_urls"), client_id: int_member(v, key: "client_id", fallback: 0), client_ip: text_member(v, key: "client_ip", fallback: ""), nonce: text_member(v, key: "nonce", fallback: ""))
+        model.ServerInfo(
+            server_id: text_member(v, key: "server_id", fallback: ""),
+            server_name: text_member(v, key: "server_name", fallback: ""),
+            version: text_member(v, key: "version", fallback: ""),
+            host: text_member(v, key: "host", fallback: ""),
+            port: int_member(v, key: "port", fallback: 0),
+            max_payload: most,
+            protocol: int_member(v, key: "proto", fallback: 0),
+            headers: bool_member(v, key: "headers"),
+            auth_required: bool_member(v, key: "auth_required"),
+            tls_required: bool_member(v, key: "tls_required"),
+            tls_available: bool_member(v, key: "tls_available"),
+            jetstream: bool_member(v, key: "jetstream"),
+            lame_duck: bool_member(v, key: "ldm"),
+            cluster: text_member(v, key: "cluster", fallback: ""),
+            domain: text_member(v, key: "domain", fallback: ""),
+            connect_urls: texts_member(v, key: "connect_urls"),
+            client_id: int_member(v, key: "client_id", fallback: 0),
+            client_ip: text_member(v, key: "client_ip", fallback: ""),
+            nonce: text_member(v, key: "nonce", fallback: "")
+        )
     )
 
 # The JSON of a `CONNECT`.

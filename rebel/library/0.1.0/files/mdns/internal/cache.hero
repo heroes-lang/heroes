@@ -86,7 +86,14 @@ function add(@cache: Cache, r: dns.Record, flush: bool, now_ms: i64)
 
     if !found
         entries @ entries.push(
-            Entry(key: key.must(), item: r, heard_ms: now_ms, expires_ms: now_ms + r.ttl * 1000, refreshed: 0, retired: false)
+            Entry(
+                key: key.must(),
+                item: r,
+                heard_ms: now_ms,
+                expires_ms: now_ms + r.ttl * 1000,
+                refreshed: 0,
+                retired: false
+            )
         )
     cache.entries @ entries
 
@@ -131,7 +138,12 @@ function known_for(cache: Cache, name: str, type_code: i64, now_ms: i64) -> [dns
 
         if e.key == key.must() && !e.retired && left_ms > 0 && left_ms * 2 >= e.item.ttl * 1000 && (type_code == dns.TYPE_ANY || dns.type_of(e.item) == type_code)
             out @ out.push(
-                dns.Record(name: e.item.name, class_code: e.item.class_code, ttl: (left_ms + 999) / 1000, data: e.item.data)
+                dns.Record(
+                    name: e.item.name,
+                    class_code: e.item.class_code,
+                    ttl: (left_ms + 999) / 1000,
+                    data: e.item.data
+                )
             )
 
     return out
@@ -226,7 +238,17 @@ function described(cache: Cache, name: str, now_ms: i64) -> model.Described?
 
     chosen = targets[best]
     return ok(
-        model.Described(instance: parts.instance, type: parts.type, subtypes: [], host: chosen.host, port: chosen.port, priority: chosen.priority, weight: chosen.weight, addresses: addresses_of(cache, host: chosen.host, now_ms: now_ms), texts: texts)
+        model.Described(
+            instance: parts.instance,
+            type: parts.type,
+            subtypes: [],
+            host: chosen.host,
+            port: chosen.port,
+            priority: chosen.priority,
+            weight: chosen.weight,
+            addresses: addresses_of(cache, host: chosen.host, now_ms: now_ms),
+            texts: texts
+        )
     )
 
 # The instances of `type_name` (a name as `names.type_name` writes it) held

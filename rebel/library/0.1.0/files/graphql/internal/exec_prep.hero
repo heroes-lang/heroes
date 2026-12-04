@@ -76,7 +76,11 @@ function coerce_variables(t: tree.Tree lent, m: model.Model lent, n: i64, given:
 
         if !model.is_input_name(m, name: model.named_of(type))
             errors @ errors.push(
-                tree.err_at(t, message: f"Variable \"${name}\" expected value of type \"{type}\" which cannot be used as an input type.", nodes: [v])
+                tree.err_at(
+                    t,
+                    message: f"Variable \"${name}\" expected value of type \"{type}\" which cannot be used as an input type.",
+                    nodes: [v]
+                )
             )
             continue
 
@@ -98,12 +102,20 @@ function coerce_variables(t: tree.Tree lent, m: model.Model lent, n: i64, given:
                         coerced[name] @ c.value
                 else if model.is_non_null(type)
                     errors @ errors.push(
-                        tree.err_at(t, message: f"Variable \"${name}\" of required type \"{type}\" was not provided.", nodes: [v])
+                        tree.err_at(
+                            t,
+                            message: f"Variable \"${name}\" of required type \"{type}\" was not provided.",
+                            nodes: [v]
+                        )
                     )
             .ok value =>
                 if value == .null_value && model.is_non_null(type)
                     errors @ errors.push(
-                        tree.err_at(t, message: f"Variable \"${name}\" of non-null type \"{type}\" must not be null.", nodes: [v])
+                        tree.err_at(
+                            t,
+                            message: f"Variable \"${name}\" of non-null type \"{type}\" must not be null.",
+                            nodes: [v]
+                        )
                     )
                 else
                     c = values.coerce(
@@ -124,7 +136,11 @@ function coerce_variables(t: tree.Tree lent, m: model.Model lent, n: i64, given:
                         else
                             ""
                         errors @ errors.push(
-                            tree.err_at(t, message: f"Variable \"${name}\" got invalid value {p.shown}{place}; {p.message}", nodes: [v])
+                            tree.err_at(
+                                t,
+                                message: f"Variable \"${name}\" got invalid value {p.shown}{place}; {p.message}",
+                                nodes: [v]
+                            )
                         )
 
     return Variables(values: coerced, errors: errors)
@@ -239,17 +255,47 @@ test "coerce_variables: graphql-js's message for each value it refuses"
         ["{}", "Variable \"$n\" of required type \"Int!\" was not provided."]
         ["{\"n\": null}", "Variable \"$n\" of non-null type \"Int!\" must not be null."]
         ["{\"n\": 1, \"i\": 1.5}", "Variable \"$i\" got invalid value 1.5; Int cannot represent non-integer value: 1.5"]
-        ["{\"n\": 1, \"i\": 2147483648}", "Variable \"$i\" got invalid value 2147483648; Int cannot represent non 32-bit signed integer value: 2147483648"]
-        ["{\"n\": 1, \"l\": [1, \"x\", 3]}", "Variable \"$l\" got invalid value \"x\" at \"l[1]\"; Int cannot represent non-integer value: \"x\""]
-        ["{\"n\": 1, \"o\": {\"a\": 1, \"z\": 2}}", "Variable \"$o\" got invalid value { a: 1, z: 2 }; Field \"z\" is not defined by type \"In\". Did you mean \"a\", \"b\", \"c\", or \"e\"?"]
-        ["{\"n\": 1, \"o\": {\"b\": \"x\"}}", "Variable \"$o\" got invalid value { b: \"x\" }; Field \"a\" of required type \"Int!\" was not provided."]
-        ["{\"n\": 1, \"o\": \"str\"}", "Variable \"$o\" got invalid value \"str\"; Expected type \"In\" to be an object."]
-        ["{\"n\": 1, \"c\": \"red\"}", "Variable \"$c\" got invalid value \"red\"; Value \"red\" does not exist in \"Color\" enum. Did you mean the enum value \"RED\"?"]
-        ["{\"n\": 1, \"c\": 1}", "Variable \"$c\" got invalid value 1; Enum \"Color\" cannot represent non-string value: 1."]
+        [
+            "{\"n\": 1, \"i\": 2147483648}"
+            "Variable \"$i\" got invalid value 2147483648; Int cannot represent non 32-bit signed integer value: 2147483648"
+        ]
+        [
+            "{\"n\": 1, \"l\": [1, \"x\", 3]}"
+            "Variable \"$l\" got invalid value \"x\" at \"l[1]\"; Int cannot represent non-integer value: \"x\""
+        ]
+        [
+            "{\"n\": 1, \"o\": {\"a\": 1, \"z\": 2}}"
+            "Variable \"$o\" got invalid value { a: 1, z: 2 }; Field \"z\" is not defined by type \"In\". Did you mean \"a\", \"b\", \"c\", or \"e\"?"
+        ]
+        [
+            "{\"n\": 1, \"o\": {\"b\": \"x\"}}"
+            "Variable \"$o\" got invalid value { b: \"x\" }; Field \"a\" of required type \"Int!\" was not provided."
+        ]
+        [
+            "{\"n\": 1, \"o\": \"str\"}"
+            "Variable \"$o\" got invalid value \"str\"; Expected type \"In\" to be an object."
+        ]
+        [
+            "{\"n\": 1, \"c\": \"red\"}"
+            "Variable \"$c\" got invalid value \"red\"; Value \"red\" does not exist in \"Color\" enum. Did you mean the enum value \"RED\"?"
+        ]
+        [
+            "{\"n\": 1, \"c\": 1}"
+            "Variable \"$c\" got invalid value 1; Enum \"Color\" cannot represent non-string value: 1."
+        ]
         ["{\"n\": 1, \"id\": 1.5}", "Variable \"$id\" got invalid value 1.5; ID cannot represent value: 1.5"]
-        ["{\"n\": 1, \"one\": {\"x\": 1, \"y\": \"a\"}}", "Variable \"$one\" got invalid value { x: 1, y: \"a\" }; Exactly one key must be specified for OneOf type \"One\"."]
-        ["{\"n\": 1, \"one\": {\"x\": null}}", "Variable \"$one\" got invalid value null at \"one.x\"; Field \"x\" must be non-null."]
-        ["{\"n\": 1, \"o\": {\"a\": 1, \"c\": [1, null]}}", "Variable \"$o\" got invalid value null at \"o.c[1]\"; Expected non-nullable type \"Int!\" not to be null."]
+        [
+            "{\"n\": 1, \"one\": {\"x\": 1, \"y\": \"a\"}}"
+            "Variable \"$one\" got invalid value { x: 1, y: \"a\" }; Exactly one key must be specified for OneOf type \"One\"."
+        ]
+        [
+            "{\"n\": 1, \"one\": {\"x\": null}}"
+            "Variable \"$one\" got invalid value null at \"one.x\"; Field \"x\" must be non-null."
+        ]
+        [
+            "{\"n\": 1, \"o\": {\"a\": 1, \"c\": [1, null]}}"
+            "Variable \"$o\" got invalid value null at \"o.c[1]\"; Expected non-nullable type \"Int!\" not to be null."
+        ]
     ]
 
     for c in cases

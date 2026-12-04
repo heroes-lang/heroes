@@ -147,7 +147,33 @@ test "vectors: RFC 4231's HMAC cases 1 to 4, 6 and 7, by SHA-224, SHA-256, SHA-3
         bytes.repeated([0x0b], 20)
         bytes.from_text("Jefe")
         bytes.repeated([0xaa], 20)
-        [0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18, 0x19]
+        [
+            0x01
+            0x02
+            0x03
+            0x04
+            0x05
+            0x06
+            0x07
+            0x08
+            0x09
+            0x0a
+            0x0b
+            0x0c
+            0x0d
+            0x0e
+            0x0f
+            0x10
+            0x11
+            0x12
+            0x13
+            0x14
+            0x15
+            0x16
+            0x17
+            0x18
+            0x19
+        ]
         bytes.repeated([0xaa], 131)
         bytes.repeated([0xaa], 131)
     ]
@@ -157,7 +183,9 @@ test "vectors: RFC 4231's HMAC cases 1 to 4, 6 and 7, by SHA-224, SHA-256, SHA-3
         bytes.repeated([0xdd], 50)
         bytes.repeated([0xcd], 50)
         bytes.from_text("Test Using Larger Than Block-Size Key - Hash Key First")
-        bytes.from_text("This is a test using a larger than block-size key and a larger than block-size data. The key needs to be hashed before being used by the HMAC algorithm.")
+        bytes.from_text(
+            "This is a test using a larger than block-size key and a larger than block-size data. The key needs to be hashed before being used by the HMAC algorithm."
+        )
     ]
     by224 = [
         "896fb1128abbdf196832107cd49df33f47b4b1169912ba4f53684b22"

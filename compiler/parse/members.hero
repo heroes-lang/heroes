@@ -124,7 +124,20 @@ function params(@c: cursor.Cursor, @a: ast.Ast, text: str, in_group: bool) -> [a
                     holder: "`" + cursor.slice_of(text, name) + "`"
                 )
                 out @ out.push(
-                    ast.Param(name: name, ty: ty, mutable: mutable, owned: m.owned, consumes: m.consumes, acquires: m.acquires, transfers: m.transfers, retains: m.retains, borrows: m.borrows, counted_by: m.counted_by, lent: !m.lent.is_err(), lent_word: m.lent)
+                    ast.Param(
+                        name: name,
+                        ty: ty,
+                        mutable: mutable,
+                        owned: m.owned,
+                        consumes: m.consumes,
+                        acquires: m.acquires,
+                        transfers: m.transfers,
+                        retains: m.retains,
+                        borrows: m.borrows,
+                        counted_by: m.counted_by,
+                        lent: !m.lent.is_err(),
+                        lent_word: m.lent
+                    )
                 )
 
                 if open_ended && unclosed.ends_at_the_line(c)
@@ -237,19 +250,37 @@ function read_marks(@c: cursor.Cursor, text: str, in_group: bool, on_result: boo
             again @ !m.transfers.is_err()
             m.transfers @ first_of(
                 slot: m.transfers,
-                got: parse_marks.named_marker(@c, text: text, in_group: true, word: word, example: "`val: Json transfers json_object_put`")
+                got: parse_marks.named_marker(
+                    @c,
+                    text: text,
+                    in_group: true,
+                    word: word,
+                    example: "`val: Json transfers json_object_put`"
+                )
             )
         else if word == keywords.WORD_ACQUIRES
             again @ !m.acquires.is_err()
             m.acquires @ first_of(
                 slot: m.acquires,
-                got: parse_marks.named_marker(@c, text: text, in_group: true, word: word, example: "`-> Curl acquires curl_easy_cleanup`")
+                got: parse_marks.named_marker(
+                    @c,
+                    text: text,
+                    in_group: true,
+                    word: word,
+                    example: "`-> Curl acquires curl_easy_cleanup`"
+                )
             )
         else if word == keywords.WORD_RETAINS
             again @ !m.retains.is_err()
             m.retains @ first_of(
                 slot: m.retains,
-                got: parse_marks.named_marker(@c, text: text, in_group: true, word: word, example: "`-> Json retains json_object_put`")
+                got: parse_marks.named_marker(
+                    @c,
+                    text: text,
+                    in_group: true,
+                    word: word,
+                    example: "`-> Json retains json_object_put`"
+                )
             )
         else if word == keywords.WORD_BORROWS
             again @ m.borrows

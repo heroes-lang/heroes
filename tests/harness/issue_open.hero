@@ -103,9 +103,36 @@ function opened(@s: issue_pace.Session, wanted: Narrowed, json: bool) -> i64
 
 function page() -> [str]
     return [
-        github_issues.json_of(number: 9, title: "Defect 235: t", body: "b", state: "open", labels: ["kind:defect", "class:blocking", "area:cli"], milestone: "", created: "2026-10-03T12:00:00Z", closed: "")
-        github_issues.json_of(number: 4, title: "a task", body: "b", state: "open", labels: ["kind:task"], milestone: "M-issue-files", created: "2026-10-04T12:00:00Z", closed: "")
-        github_issues.json_of(number: 5, title: "an improvement", body: "b", state: "open", labels: ["kind:defect", "class:improvement"], milestone: "", created: "2026-10-05T12:00:00Z", closed: "")
+        github_issues.json_of(
+            number: 9,
+            title: "Defect 235: t",
+            body: "b",
+            state: "open",
+            labels: ["kind:defect", "class:blocking", "area:cli"],
+            milestone: "",
+            created: "2026-10-03T12:00:00Z",
+            closed: ""
+        )
+        github_issues.json_of(
+            number: 4,
+            title: "a task",
+            body: "b",
+            state: "open",
+            labels: ["kind:task"],
+            milestone: "M-issue-files",
+            created: "2026-10-04T12:00:00Z",
+            closed: ""
+        )
+        github_issues.json_of(
+            number: 5,
+            title: "an improvement",
+            body: "b",
+            state: "open",
+            labels: ["kind:defect", "class:improvement"],
+            milestone: "",
+            created: "2026-10-05T12:00:00Z",
+            closed: ""
+        )
     ]
 
 constant DATE: str
@@ -133,7 +160,18 @@ test "open lists the open issues by number, one line each, narrowed by kind, mil
 # severe, as a tag counts it, and `--class` finds it there and only there.
 test "an issue carrying two class labels is listed as its most severe (defect 2326)"
     two = github_issues.held_of(
-        [github_issues.json_of(number: 12, title: "two", body: "b", state: "open", labels: ["kind:defect", "class:adjacent", "class:blocking"], milestone: "", created: "2026-10-06T12:00:00Z", closed: "")]
+        [
+            github_issues.json_of(
+                number: 12,
+                title: "two",
+                body: "b",
+                state: "open",
+                labels: ["kind:defect", "class:adjacent", "class:blocking"],
+                milestone: "",
+                created: "2026-10-06T12:00:00Z",
+                closed: ""
+            )
+        ]
     )
     assert line_of(two.issues[0]) == "12 defect blocking - two"
     assert strings.contains(s: json_of(two.issues[0]), substr: "\"class\":\"blocking\"")

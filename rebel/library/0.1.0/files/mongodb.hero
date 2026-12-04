@@ -352,7 +352,29 @@ function parse_url(text: str) -> Options?
     else
         .plain
     return ok(
-        Options(hosts: hosts, srv_name: s.srv_name, srv_service_name: s.srv_service_name, srv_max_hosts: s.srv_max_hosts, username: s.username, password: s.password, auth_source: s.auth_source, mechanism: mechanism, database: s.database, replica_set: s.replica_set, direct: s.direct, security: security, app_name: s.app_name, connect_timeout: conn.time_of(s.connect_timeout_ms), socket_timeout: conn.time_of(s.socket_timeout_ms), read_preference: preference, read_concern: s.read_concern, write_concern: WriteConcern(w: s.w, journal: journal, timeout: conn.time_of(s.wtimeout_ms)), retry_writes: s.retry_writes, retry_reads: s.retry_reads, server_api: s.server_api)
+        Options(
+            hosts: hosts,
+            srv_name: s.srv_name,
+            srv_service_name: s.srv_service_name,
+            srv_max_hosts: s.srv_max_hosts,
+            username: s.username,
+            password: s.password,
+            auth_source: s.auth_source,
+            mechanism: mechanism,
+            database: s.database,
+            replica_set: s.replica_set,
+            direct: s.direct,
+            security: security,
+            app_name: s.app_name,
+            connect_timeout: conn.time_of(s.connect_timeout_ms),
+            socket_timeout: conn.time_of(s.socket_timeout_ms),
+            read_preference: preference,
+            read_concern: s.read_concern,
+            write_concern: WriteConcern(w: s.w, journal: journal, timeout: conn.time_of(s.wtimeout_ms)),
+            retry_writes: s.retry_writes,
+            retry_reads: s.retry_reads,
+            server_api: s.server_api
+        )
     )
 
 # A connection to a MongoDB server, which `connect` makes and `close` ends.
@@ -576,7 +598,10 @@ function run_cursor_command(@client: Client, database: str, command: bson.Docume
 # Fails as `run_command` fails. See also `run_command`.
 function explain(@client: Client, database: str, command: bson.Document, verbosity: str) -> bson.Document?
     body = bson.Document(
-        fields: [bson.Field(name: "explain", value: .document(doc: command)), bson.Field(name: "verbosity", value: .text(v: verbosity))]
+        fields: [
+            bson.Field(name: "explain", value: .document(doc: command))
+            bson.Field(name: "verbosity", value: .text(v: verbosity))
+        ]
     )
     return run_command(@client, database: database, command: body)
 
@@ -650,7 +675,10 @@ function list_collection_names(@client: Client, database: str) -> [str]?
 # Fails as every read fails. See also `list_collection_names`.
 function list_collections(@client: Client, database: str, query: bson.Document) -> [bson.Document]?
     body = bson.Document(
-        fields: [bson.Field(name: "listCollections", value: bson.from_int(1)), bson.Field(name: "filter", value: .document(doc: query))]
+        fields: [
+            bson.Field(name: "listCollections", value: bson.from_int(1))
+            bson.Field(name: "filter", value: .document(doc: query))
+        ]
     )
     reply = ops.read(@client.state, database: database, body: body)?
     c @= cursors.of_reply(reply, database: database, batch_size: 0, max_await_ms: 0, is_stream: false)?
@@ -693,7 +721,11 @@ function create_view(@client: Client, database: str, view: str, source: str, pip
         stages @ stages.push(.document(doc: p))
 
     body = bson.Document(
-        fields: [bson.Field(name: "create", value: .text(v: view)), bson.Field(name: "viewOn", value: .text(v: source)), bson.Field(name: "pipeline", value: .array(items: stages))]
+        fields: [
+            bson.Field(name: "create", value: .text(v: view))
+            bson.Field(name: "viewOn", value: .text(v: source))
+            bson.Field(name: "pipeline", value: .array(items: stages))
+        ]
     )
     _ = ops.write(@client.state, database: database, body: body, sequences: [], retryable: false)?
     return ok()
@@ -729,7 +761,11 @@ function drop_collection(@client: Client, database: str, collection: str) -> ()?
 # and `drop_target` is false, and as every write fails.
 function rename_collection(@client: Client, database: str, from: str, to: str, drop_target: bool) -> ()?
     body = bson.Document(
-        fields: [bson.Field(name: "renameCollection", value: .text(v: database + "." + from)), bson.Field(name: "to", value: .text(v: database + "." + to)), bson.Field(name: "dropTarget", value: .boolean(v: drop_target))]
+        fields: [
+            bson.Field(name: "renameCollection", value: .text(v: database + "." + from))
+            bson.Field(name: "to", value: .text(v: database + "." + to))
+            bson.Field(name: "dropTarget", value: .boolean(v: drop_target))
+        ]
     )
     _ = ops.write(@client.state, database: "admin", body: body, sequences: [], retryable: false)?
     return ok()
@@ -829,7 +865,11 @@ function update_one(@client: Client, database: str, collection: str, query: bson
     statement = commands.checked_update(query: query, update: update, upsert: opts.upsert, many: false, array_filters: opts.array_filters, extra: opts.statement)?
     counts = writes.send(@client.state, database: database, command: "update", collection: collection, identifier: "updates", items: [statement], ordered: true, retryable: true, extra: opts.command)?
     return ok(
-        UpdateResult(matched: counts.n - counts.upserted.len(), modified: counts.modified, upserted_ids: counts.upserted)
+        UpdateResult(
+            matched: counts.n - counts.upserted.len(),
+            modified: counts.modified,
+            upserted_ids: counts.upserted
+        )
     )
 
 # Updates every document of `collection` that `query` matches.
@@ -847,7 +887,11 @@ function update_many(@client: Client, database: str, collection: str, query: bso
     statement = commands.checked_update(query: query, update: update, upsert: opts.upsert, many: true, array_filters: opts.array_filters, extra: opts.statement)?
     counts = writes.send(@client.state, database: database, command: "update", collection: collection, identifier: "updates", items: [statement], ordered: true, retryable: false, extra: opts.command)?
     return ok(
-        UpdateResult(matched: counts.n - counts.upserted.len(), modified: counts.modified, upserted_ids: counts.upserted)
+        UpdateResult(
+            matched: counts.n - counts.upserted.len(),
+            modified: counts.modified,
+            upserted_ids: counts.upserted
+        )
     )
 
 # Replaces the first document of `collection` that `query` matches by
@@ -884,7 +928,11 @@ function replace_one(@client: Client, database: str, collection: str, query: bso
     )
     counts = writes.send(@client.state, database: database, command: "update", collection: collection, identifier: "updates", items: [statement], ordered: true, retryable: true, extra: opts.command)?
     return ok(
-        UpdateResult(matched: counts.n - counts.upserted.len(), modified: counts.modified, upserted_ids: counts.upserted)
+        UpdateResult(
+            matched: counts.n - counts.upserted.len(),
+            modified: counts.modified,
+            upserted_ids: counts.upserted
+        )
     )
 
 # Deletes the first document of `collection` that `query` matches, and
@@ -1139,7 +1187,9 @@ function find_many(@client: Client, database: str, collection: str, query: bson.
     )
     reply = ops.read(@client.state, database: database, body: body)?
     return ok(
-        Cursor(state: cursors.of_reply(reply, database: database, batch_size: opts.batch_size, max_await_ms: 0, is_stream: false)?)
+        Cursor(
+            state: cursors.of_reply(reply, database: database, batch_size: opts.batch_size, max_await_ms: 0, is_stream: false)?
+        )
     )
 
 # The first document of `collection` that `query` matches, in `opts`'
@@ -1255,7 +1305,11 @@ function estimated_document_count(@client: Client, database: str, collection: st
 # also `aggregate`.
 function distinct(@client: Client, database: str, collection: str, field: str, query: bson.Document) -> [bson.Value]?
     body = bson.Document(
-        fields: [bson.Field(name: "distinct", value: .text(v: collection)), bson.Field(name: "key", value: .text(v: field)), bson.Field(name: "query", value: .document(doc: query))]
+        fields: [
+            bson.Field(name: "distinct", value: .text(v: collection))
+            bson.Field(name: "key", value: .text(v: field))
+            bson.Field(name: "query", value: .document(doc: query))
+        ]
     )
     reply = ops.read(@client.state, database: database, body: body)?
     return bson.items_of(bson.member(reply, name: "values")?)
@@ -1304,7 +1358,9 @@ function aggregate(@client: Client, database: str, collection: str, pipeline: [b
     else
         ops.read(@client.state, database: database, body: body)?
     return ok(
-        Cursor(state: cursors.of_reply(reply, database: database, batch_size: opts.batch_size, max_await_ms: 0, is_stream: false)?)
+        Cursor(
+            state: cursors.of_reply(reply, database: database, batch_size: opts.batch_size, max_await_ms: 0, is_stream: false)?
+        )
     )
 
 ## Find and modify
@@ -1491,7 +1547,12 @@ function create_indexes(@client: Client, database: str, collection: str, models:
 
         names @ names.push(name)
         spec = commands.merged(
-            base: bson.Document(fields: [bson.Field(name: "key", value: .document(doc: m.keys)), bson.Field(name: "name", value: .text(v: name))]),
+            base: bson.Document(
+                fields: [
+                    bson.Field(name: "key", value: .document(doc: m.keys))
+                    bson.Field(name: "name", value: .text(v: name))
+                ]
+            ),
             extra: m.options
         )
         specs @ specs.push(.document(doc: spec))
@@ -1499,7 +1560,10 @@ function create_indexes(@client: Client, database: str, collection: str, models:
     if specs.len() == 0
         return ok(names)
     body = bson.Document(
-        fields: [bson.Field(name: "createIndexes", value: .text(v: collection)), bson.Field(name: "indexes", value: .array(items: specs))]
+        fields: [
+            bson.Field(name: "createIndexes", value: .text(v: collection))
+            bson.Field(name: "indexes", value: .array(items: specs))
+        ]
     )
     _ = ops.write(@client.state, database: database, body: body, sequences: [], retryable: false)?
     return ok(names)
@@ -1530,7 +1594,10 @@ function list_indexes(@client: Client, database: str, collection: str) -> [bson.
 # See also `drop_indexes`.
 function drop_index(@client: Client, database: str, collection: str, name: str) -> ()?
     body = bson.Document(
-        fields: [bson.Field(name: "dropIndexes", value: .text(v: collection)), bson.Field(name: "index", value: .text(v: name))]
+        fields: [
+            bson.Field(name: "dropIndexes", value: .text(v: collection))
+            bson.Field(name: "index", value: .text(v: name))
+        ]
     )
     _ = ops.write(@client.state, database: database, body: body, sequences: [], retryable: false)?
     return ok()
@@ -1637,7 +1704,9 @@ function watch(@client: Client, database: str, collection: str, pipeline: [bson.
     else
         1000
     return ok(
-        Cursor(state: cursors.of_reply(reply, database: on, batch_size: opts.batch_size, max_await_ms: wait, is_stream: true)?)
+        Cursor(
+            state: cursors.of_reply(reply, database: on, batch_size: opts.batch_size, max_await_ms: wait, is_stream: true)?
+        )
     )
 
 # The token after the last change a stream gave out, to open another stream
@@ -1829,7 +1898,29 @@ test "options and parse_url: the defaults, a string of every option this client 
     assert srv.srv_name == "cluster0.example.com" && srv.security == .checked(roots: "") && srv.hosts.len() == 0
     assert parse_url("mongodb://h/?authMechanism=GSSAPI").is_err()
     assert connect(
-        Options(hosts: [], srv_name: "", srv_service_name: "mongodb", srv_max_hosts: 0, username: "", password: "", auth_source: "", mechanism: .negotiated, database: "", replica_set: "", direct: false, security: .plain, app_name: "", connect_timeout: time.milliseconds(1), socket_timeout: time.max_duration(), read_preference: .primary, read_concern: "", write_concern: WriteConcern(w: "", journal: .server_default, timeout: time.max_duration()), retry_writes: true, retry_reads: true, server_api: "")
+        Options(
+            hosts: [],
+            srv_name: "",
+            srv_service_name: "mongodb",
+            srv_max_hosts: 0,
+            username: "",
+            password: "",
+            auth_source: "",
+            mechanism: .negotiated,
+            database: "",
+            replica_set: "",
+            direct: false,
+            security: .plain,
+            app_name: "",
+            connect_timeout: time.milliseconds(1),
+            socket_timeout: time.max_duration(),
+            read_preference: .primary,
+            read_concern: "",
+            write_concern: WriteConcern(w: "", journal: .server_default, timeout: time.max_duration()),
+            retry_writes: true,
+            retry_reads: true,
+            server_api: ""
+        )
     ).is_err()
 
 test "connect: a port where nothing listens fails closed, and a port out of range invalid"
@@ -1937,7 +2028,15 @@ test "live: CRUD, cursors across batches, counts, distinct, aggregation, find-an
                         database: db,
                         collection: "people",
                         query: bson.parse_json("{\"name\": \"Alan\"}").must(),
-                        update: .array(items: [.document(doc: bson.parse_json("{\"$set\": {\"twice\": {\"$multiply\": [\"$age\", 2]}}}").must())]),
+                        update: .array(
+                            items: [
+                                .document(
+                                    doc: bson.parse_json(
+                                        "{\"$set\": {\"twice\": {\"$multiply\": [\"$age\", 2]}}}"
+                                    ).must()
+                                )
+                            ]
+                        ),
                         opts: default_write_options()
                     ).must()
                     assert piped.modified == 1
@@ -2024,8 +2123,16 @@ test "live: CRUD, cursors across batches, counts, distinct, aggregation, find-an
                     models: [WriteModel] = [
                         .insert_one(doc: bson.parse_json("{\"sku\": \"a\", \"n\": 1}").must())
                         .insert_one(doc: bson.parse_json("{\"sku\": \"b\", \"n\": 2}").must())
-                        .update_many(query: none, update: .document(doc: bson.parse_json("{\"$inc\": {\"n\": 10}}").must()), upsert: false)
-                        .replace_one(query: bson.parse_json("{\"sku\": \"c\"}").must(), replacement: bson.parse_json("{\"sku\": \"c\", \"n\": 0}").must(), upsert: true)
+                        .update_many(
+                            query: none,
+                            update: .document(doc: bson.parse_json("{\"$inc\": {\"n\": 10}}").must()),
+                            upsert: false
+                        )
+                        .replace_one(
+                            query: bson.parse_json("{\"sku\": \"c\"}").must(),
+                            replacement: bson.parse_json("{\"sku\": \"c\", \"n\": 0}").must(),
+                            upsert: true
+                        )
                         .delete_one(query: bson.parse_json("{\"sku\": \"a\"}").must())
                     ]
                     bulk = bulk_write(@c, database: db, collection: "items", models: models, ordered: true).must()
@@ -2750,7 +2857,11 @@ test "bulk_write: an insert, an update and a delete in order"
             c @= connect(parse_url(url).must()).must()
             models: [WriteModel] = [
                 .insert_one(doc: bson.parse_json("{\"sku\": \"a\", \"stock\": 1}").must())
-                .update_one(query: bson.parse_json("{\"sku\": \"a\"}").must(), update: .document(doc: bson.parse_json("{\"$inc\": {\"stock\": 4}}").must()), upsert: false)
+                .update_one(
+                    query: bson.parse_json("{\"sku\": \"a\"}").must(),
+                    update: .document(doc: bson.parse_json("{\"$inc\": {\"stock\": 4}}").must()),
+                    upsert: false
+                )
                 .delete_one(query: bson.parse_json("{\"sku\": \"a\"}").must())
             ]
             r = bulk_write(@c, database: "rebel_examples", collection: "items", models: models, ordered: true).must()
@@ -3021,7 +3132,10 @@ test "create_index: a unique index on email"
                 @c,
                 database: "rebel_examples",
                 collection: "users",
-                model: IndexModel(keys: bson.parse_json("{\"email\": 1}").must(), options: bson.parse_json("{\"unique\": true}").must())
+                model: IndexModel(
+                    keys: bson.parse_json("{\"email\": 1}").must(),
+                    options: bson.parse_json("{\"unique\": true}").must()
+                )
             ).must()
             assert name == "email_1"
             close(@c).must()

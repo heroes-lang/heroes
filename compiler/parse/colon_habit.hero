@@ -111,7 +111,12 @@ function read_below(@c: cursor.Cursor, text: str)
             span: c.tokens[colon].span
         )
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "write it on the line below, one level deeper", replacement: text_lines.line_break(text, at: rest.start) + margin + "    ", span: written, certainty: .certain)
+            diag.Fix(
+                title: "write it on the line below, one level deeper",
+                replacement: text_lines.line_break(text, at: rest.start) + margin + "    ",
+                span: written,
+                certainty: .certain
+            )
         )
         cursor.say(@c, d)
         stream_tables.relaid(@c.tokens, at: end, kind: .dedent, span: c.tokens[end].span)
@@ -127,7 +132,12 @@ function deeper(@said: [diag.Diagnostic], written: token.Span, at: i64) -> bool
         for fix in said[i].fixes
             if said[i].code == "trailing_colon" && fix.span.end == at
                 said[i].fixes @ said[i].fixes.push(
-                    diag.Fix(title: fix.title, replacement: fix.replacement + "    ", span: written, certainty: .certain)
+                    diag.Fix(
+                        title: fix.title,
+                        replacement: fix.replacement + "    ",
+                        span: written,
+                        certainty: .certain
+                    )
                 )
                 return true
 

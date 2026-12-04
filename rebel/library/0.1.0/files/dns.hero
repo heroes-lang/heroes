@@ -241,7 +241,18 @@ function resolver(servers: [str]) -> Resolver?
                     .err _ => return fail(code: INVALID, msg: f"\"{s}\" is no address, with or without a port")
 
     return ok(
-        Resolver(servers: out, search: [], ndots: 1, timeout: time.seconds(5), attempts: 2, rotate: false, tcp: false, udp_size: DEFAULT_UDP_SIZE, dnssec_ok: false, recursion: true)
+        Resolver(
+            servers: out,
+            search: [],
+            ndots: 1,
+            timeout: time.seconds(5),
+            attempts: 2,
+            rotate: false,
+            tcp: false,
+            udp_size: DEFAULT_UDP_SIZE,
+            dnssec_ok: false,
+            recursion: true
+        )
     )
 
 ## Asking
@@ -971,7 +982,23 @@ function new_query(name: str, type_code: i64) -> Message?
     p = names.from_text(name)?
     wire.in_range(value: type_code, low: 0, high: 65535, field: f"the type asked of \"{name}\"")?
     return ok(
-        Message(id: 0, response: false, opcode: OPCODE_QUERY, authoritative: false, truncated: false, recursion_desired: true, recursion_available: false, authenticated_data: false, checking_disabled: false, rcode: RCODE_NO_ERROR, questions: [Question(name: names.to_text(p.labels), type_code: type_code, class_code: CLASS_IN)], answers: [], authorities: [], additionals: [], edns: ok(Edns(udp_size: DEFAULT_UDP_SIZE, version: 0, dnssec_ok: false, options: [])))
+        Message(
+            id: 0,
+            response: false,
+            opcode: OPCODE_QUERY,
+            authoritative: false,
+            truncated: false,
+            recursion_desired: true,
+            recursion_available: false,
+            authenticated_data: false,
+            checking_disabled: false,
+            rcode: RCODE_NO_ERROR,
+            questions: [Question(name: names.to_text(p.labels), type_code: type_code, class_code: CLASS_IN)],
+            answers: [],
+            authorities: [],
+            additionals: [],
+            edns: ok(Edns(udp_size: DEFAULT_UDP_SIZE, version: 0, dnssec_ok: false, options: []))
+        )
     )
 
 # A response begun for `asked`: its ID, operation, questions and wish for
@@ -1132,7 +1159,23 @@ function decode(data: [u8]) -> Message?
         fail(code: NOT_FOUND, msg: "the message carries no EDNS(0) OPT record")
 
     return ok(
-        Message(id: f.id, response: flags & 0x8000 != 0, opcode: flags >> 11 & 15, authoritative: flags & 0x0400 != 0, truncated: flags & 0x0200 != 0, recursion_desired: flags & 0x0100 != 0, recursion_available: flags & 0x0080 != 0, authenticated_data: flags & 0x0020 != 0, checking_disabled: flags & 0x0010 != 0, rcode: f.rcode, questions: questions, answers: answers, authorities: authorities, additionals: additionals, edns: edns)
+        Message(
+            id: f.id,
+            response: flags & 0x8000 != 0,
+            opcode: flags >> 11 & 15,
+            authoritative: flags & 0x0400 != 0,
+            truncated: flags & 0x0200 != 0,
+            recursion_desired: flags & 0x0100 != 0,
+            recursion_available: flags & 0x0080 != 0,
+            authenticated_data: flags & 0x0020 != 0,
+            checking_disabled: flags & 0x0010 != 0,
+            rcode: f.rcode,
+            questions: questions,
+            answers: answers,
+            authorities: authorities,
+            additionals: additionals,
+            edns: edns
+        )
     )
 
 # The bytes of `m`, its names compressed where RFC 3597 § 4 allows it.
@@ -1242,7 +1285,15 @@ function encode(m: Message) -> [u8]?
                 )
                 .rrsig x => model.of(
                     TYPE_RRSIG,
-                    numbers: [x.type_covered, x.algorithm, x.labels, x.original_ttl, x.expiration, x.inception, x.key_tag],
+                    numbers: [
+                        x.type_covered
+                        x.algorithm
+                        x.labels
+                        x.original_ttl
+                        x.expiration
+                        x.inception
+                        x.key_tag
+                    ],
                     texts: [x.signer],
                     blobs: [x.signature]
                 )
@@ -1273,7 +1324,18 @@ function encode(m: Message) -> [u8]?
         options @ options.push(model.Option(code: o.code, data: o.data))
 
     return codec_write.encode(
-        model.Frame(id: m.id, flags: flags, rcode: m.rcode, questions: questions, items: items, has_edns: !m.edns.is_err(), udp_size: edns.udp_size, version: edns.version, dnssec_ok: edns.dnssec_ok, options: options)
+        model.Frame(
+            id: m.id,
+            flags: flags,
+            rcode: m.rcode,
+            questions: questions,
+            items: items,
+            has_edns: !m.edns.is_err(),
+            udp_size: edns.udp_size,
+            version: edns.version,
+            dnssec_ok: edns.dnssec_ok,
+            options: options
+        )
     )
 
 ## Names
@@ -1878,37 +1940,147 @@ test "encode and decode: a record of every kind, written and read back to the sa
     m.authoritative @ true
     m.recursion_available @ true
     m.edns @ ok(
-        Edns(udp_size: 4096, version: 0, dnssec_ok: true, options: [EdnsOption(code: EDNS_NSID, data: []), EdnsOption(code: EDNS_COOKIE, data: digest)])
+        Edns(
+            udp_size: 4096,
+            version: 0,
+            dnssec_ok: true,
+            options: [EdnsOption(code: EDNS_NSID, data: []), EdnsOption(code: EDNS_COOKIE, data: digest)]
+        )
     )
     m.answers @ [
         Record(name: "example.", class_code: CLASS_IN, ttl: 0, data: .a(address: net.parse_host("192.0.2.1").must()))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 4_294_967_295, data: .aaaa(address: net.parse_host("2001:db8::1").must()))
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 4_294_967_295,
+            data: .aaaa(address: net.parse_host("2001:db8::1").must())
+        )
         Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .ns(host: "ns.example."))
         Record(name: "www.example.", class_code: CLASS_IN, ttl: 1, data: .cname(target: "example."))
         Record(name: "old.example.", class_code: CLASS_IN, ttl: 1, data: .dname(target: "new.example."))
         Record(name: "1.2.0.192.in-addr.arpa.", class_code: CLASS_IN, ttl: 1, data: .ptr(target: "example."))
         Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .mx(preference: 65535, exchange: "mail.example."))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .txt(texts: [[], [0, 255], bytes.from_text("v=spf1 -all")]))
-        Record(name: "_sip._udp.example.", class_code: CLASS_IN, ttl: 1, data: .srv(priority: 0, weight: 5, port: 5060, target: "sip.example."))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .soa(primary: "ns.example.", mailbox: "admin.example.", serial: 4_294_967_295, refresh: 1, retry: 2, expire: 3, minimum: 4))
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .txt(texts: [[], [0, 255], bytes.from_text("v=spf1 -all")])
+        )
+        Record(
+            name: "_sip._udp.example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .srv(priority: 0, weight: 5, port: 5060, target: "sip.example.")
+        )
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .soa(
+                primary: "ns.example.",
+                mailbox: "admin.example.",
+                serial: 4_294_967_295,
+                refresh: 1,
+                retry: 2,
+                expire: 3,
+                minimum: 4
+            )
+        )
         Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .hinfo(cpu: [], system: bytes.from_text("é")))
         Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .caa(flags: 128, tag: "issuewild", value: []))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .naptr(order: 1, preference: 2, flags: bytes.from_text("S"), services: [], regexp: [], replacement: "_sip._tcp.example."))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .svcb(priority: 0, target: "svc.example.", params: []))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .https(priority: 1, target: ".", params: [SvcParam(key: SVC_MANDATORY, value: [0, 1]), alpn_param(["h3"]).must(), SvcParam(key: SVC_NO_DEFAULT_ALPN, value: []), port_param(8443).must(), SvcParam(key: 65535, value: [9])]))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .ds(key_tag: 65535, algorithm: 255, digest_type: 2, digest: digest))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .dnskey(flags: 256, protocol: 3, algorithm: 15, key: digest))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .rrsig(type_covered: TYPE_TXT, algorithm: 13, labels: 1, original_ttl: 3600, expiration: 4_294_967_295, inception: 0, key_tag: 1, signer: "example.", signature: digest))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .nsec(next: "\\000.example.", types: [0, 255, 256, 65535]))
-        Record(name: "_443._tcp.example.", class_code: CLASS_IN, ttl: 1, data: .tlsa(usage: 3, selector: 1, matching_type: 1, association: digest))
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .sshfp(algorithm: 4, fingerprint_type: 2, fingerprint: digest))
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .naptr(
+                order: 1,
+                preference: 2,
+                flags: bytes.from_text("S"),
+                services: [],
+                regexp: [],
+                replacement: "_sip._tcp.example."
+            )
+        )
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .svcb(priority: 0, target: "svc.example.", params: [])
+        )
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .https(
+                priority: 1,
+                target: ".",
+                params: [
+                    SvcParam(key: SVC_MANDATORY, value: [0, 1])
+                    alpn_param(["h3"]).must()
+                    SvcParam(key: SVC_NO_DEFAULT_ALPN, value: [])
+                    port_param(8443).must()
+                    SvcParam(key: 65535, value: [9])
+                ]
+            )
+        )
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .ds(key_tag: 65535, algorithm: 255, digest_type: 2, digest: digest)
+        )
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .dnskey(flags: 256, protocol: 3, algorithm: 15, key: digest)
+        )
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .rrsig(
+                type_covered: TYPE_TXT,
+                algorithm: 13,
+                labels: 1,
+                original_ttl: 3600,
+                expiration: 4_294_967_295,
+                inception: 0,
+                key_tag: 1,
+                signer: "example.",
+                signature: digest
+            )
+        )
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .nsec(next: "\\000.example.", types: [0, 255, 256, 65535])
+        )
+        Record(
+            name: "_443._tcp.example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .tlsa(usage: 3, selector: 1, matching_type: 1, association: digest)
+        )
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .sshfp(algorithm: 4, fingerprint_type: 2, fingerprint: digest)
+        )
         Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .unknown(type_code: 65280, data: [1, 2]))
         Record(name: "example.", class_code: CLASS_CH, ttl: 1, data: .unknown(type_code: TYPE_A, data: [10, 0, 0, 1]))
         Record(name: "version.bind.", class_code: CLASS_CH, ttl: 1, data: .txt(texts: [bytes.from_text("9.18")]))
     ]
     m.authorities @ [Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .ns(host: "ns2.example."))]
     m.additionals @ [
-        Record(name: "ns2.example.", class_code: CLASS_IN, ttl: 1, data: .a(address: net.parse_host("192.0.2.2").must()))
+        Record(
+            name: "ns2.example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .a(address: net.parse_host("192.0.2.2").must())
+        )
     ]
     data = encode(m).must()
     assert decode(data).must() == m
@@ -1932,17 +2104,118 @@ test "format_record: every kind dig 9.10.6 knows, as it printed the same bytes, 
 
     owner = "example."
     seen = [
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .txt(texts: [bytes.from_text("say \"hi\" \\ back"), [], [0, 127, 195, 169, 9, ';']]))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .soa(primary: "ns.example.com.", mailbox: "host\\.master.example.com.", serial: 2_024_010_101, refresh: 7200, retry: 3600, expire: 1_209_600, minimum: 300))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .caa(flags: 128, tag: "iodef", value: [109, 34, 1]))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .naptr(order: 100, preference: 10, flags: bytes.from_text("U"), services: bytes.from_text("E2U+sip"), regexp: bytes.from_text("!^.*$!sip:info@example.com!"), replacement: "."))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .ds(key_tag: 2371, algorithm: 13, digest_type: 2, digest: digest))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .dnskey(flags: 257, protocol: 3, algorithm: 13, key: key))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .rrsig(type_covered: TYPE_A, algorithm: 13, labels: 2, original_ttl: 300, expiration: 1_735_689_600, inception: 1_733_011_200, key_tag: 2371, signer: "example.com.", signature: signature))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .nsec(next: "next.example.com.", types: [1, 15, 46, 47, 257]))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .unknown(type_code: 65280, data: []))).must()
-        format_record(Record(name: "a\\.b.x\\032y.\\(.\\195\\169.example", class_code: CLASS_IN, ttl: 300, data: .a(address: net.parse_host("192.0.2.1").must()))).must()
-        format_record(Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .https(priority: 1, target: ".", params: [alpn_param(["h2", "h3"]).must(), port_param(443).must()]))).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .txt(texts: [bytes.from_text("say \"hi\" \\ back"), [], [0, 127, 195, 169, 9, ';']])
+            )
+        ).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .soa(
+                    primary: "ns.example.com.",
+                    mailbox: "host\\.master.example.com.",
+                    serial: 2_024_010_101,
+                    refresh: 7200,
+                    retry: 3600,
+                    expire: 1_209_600,
+                    minimum: 300
+                )
+            )
+        ).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .caa(flags: 128, tag: "iodef", value: [109, 34, 1])
+            )
+        ).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .naptr(
+                    order: 100,
+                    preference: 10,
+                    flags: bytes.from_text("U"),
+                    services: bytes.from_text("E2U+sip"),
+                    regexp: bytes.from_text("!^.*$!sip:info@example.com!"),
+                    replacement: "."
+                )
+            )
+        ).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .ds(key_tag: 2371, algorithm: 13, digest_type: 2, digest: digest)
+            )
+        ).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .dnskey(flags: 257, protocol: 3, algorithm: 13, key: key)
+            )
+        ).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .rrsig(
+                    type_covered: TYPE_A,
+                    algorithm: 13,
+                    labels: 2,
+                    original_ttl: 300,
+                    expiration: 1_735_689_600,
+                    inception: 1_733_011_200,
+                    key_tag: 2371,
+                    signer: "example.com.",
+                    signature: signature
+                )
+            )
+        ).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .nsec(next: "next.example.com.", types: [1, 15, 46, 47, 257])
+            )
+        ).must()
+        format_record(
+            Record(name: owner, class_code: CLASS_IN, ttl: 300, data: .unknown(type_code: 65280, data: []))
+        ).must()
+        format_record(
+            Record(
+                name: "a\\.b.x\\032y.\\(.\\195\\169.example",
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .a(address: net.parse_host("192.0.2.1").must())
+            )
+        ).must()
+        format_record(
+            Record(
+                name: owner,
+                class_code: CLASS_IN,
+                ttl: 300,
+                data: .https(
+                    priority: 1,
+                    target: ".",
+                    params: [alpn_param(["h2", "h3"]).must(), port_param(443).must()]
+                )
+            )
+        ).must()
     ]
     assert seen[0] == "example. 300 IN TXT \"say \\\"hi\\\" \\\\ back\" \"\" \"\\000\\127\\195\\169\\009;\""
     assert seen[1] == "example. 300 IN SOA ns.example.com. host\\.master.example.com. 2024010101 7200 3600 1209600 300"
@@ -2003,7 +2276,12 @@ test "encode: a name past 255 bytes, an address of the wrong kind, a parameter t
     ]
     assert encode(m).is_err()
     m.answers @ [
-        Record(name: "example.", class_code: CLASS_IN, ttl: 1, data: .https(priority: 1, target: ".", params: [port_param(1).must(), port_param(2).must()]))
+        Record(
+            name: "example.",
+            class_code: CLASS_IN,
+            ttl: 1,
+            data: .https(priority: 1, target: ".", params: [port_param(1).must(), port_param(2).must()])
+        )
     ]
     assert encode(m).is_err()
     m.answers @ [
@@ -2030,12 +2308,24 @@ test "exchange: a datagram answered, a truncated answer asked again over TCP, a 
     q = new_query("example.com", type_code: TYPE_A).must()
     full @= reply_to(q)
     full.answers @ [
-        Record(name: "example.com.", class_code: CLASS_IN, ttl: 60, data: .a(address: net.parse_host("192.0.2.7").must()))
+        Record(
+            name: "example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .a(address: net.parse_host("192.0.2.7").must())
+        )
     ]
     cut @= reply_to(q)
     cut.truncated @ true
     server @= canned.start(
-        [canned.udp(encode(full).must()), canned.udp(encode(cut).must()), canned.tcp(encode(full).must()), canned.dropped(), canned.udp(encode(full).must()), canned.spoofed(encode(full).must())]
+        [
+            canned.udp(encode(full).must())
+            canned.udp(encode(cut).must())
+            canned.tcp(encode(full).must())
+            canned.dropped()
+            canned.udp(encode(full).must())
+            canned.spoofed(encode(full).must())
+        ]
     )
     r @= resolver([f"127.0.0.1:{server.port}"]).must()
     r.timeout @ time.milliseconds(400)
@@ -2053,10 +2343,22 @@ test "exchange: SERVFAIL passed for the next server, every try lost, and a resol
     failed.rcode @ RCODE_SERVER_FAILURE
     full @= reply_to(q)
     full.answers @ [
-        Record(name: "example.com.", class_code: CLASS_IN, ttl: 60, data: .mx(preference: 1, exchange: "mx.example.com."))
+        Record(
+            name: "example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .mx(preference: 1, exchange: "mx.example.com.")
+        )
     ]
     server @= canned.start(
-        [canned.udp(encode(failed).must()), canned.udp(encode(full).must()), canned.udp(encode(failed).must()), canned.udp(encode(failed).must()), canned.dropped(), canned.dropped()]
+        [
+            canned.udp(encode(failed).must())
+            canned.udp(encode(full).must())
+            canned.udp(encode(failed).must())
+            canned.udp(encode(failed).must())
+            canned.dropped()
+            canned.dropped()
+        ]
     )
     two @= resolver([f"127.0.0.1:{server.port}", f"127.0.0.1:{server.port}"]).must()
     two.timeout @ time.milliseconds(300)
@@ -2080,13 +2382,23 @@ test "lookup: the search list tried in order past a name that names nothing, a n
     second = new_query("host.b.example.", type_code: TYPE_A).must()
     found @= reply_to(second)
     found.answers @ [
-        Record(name: "HOST.b.example.", class_code: CLASS_IN, ttl: 5, data: .a(address: net.parse_host("192.0.2.9").must()))
+        Record(
+            name: "HOST.b.example.",
+            class_code: CLASS_IN,
+            ttl: 5,
+            data: .a(address: net.parse_host("192.0.2.9").must())
+        )
     ]
     empty = reply_to(new_query("bare.example.", type_code: TYPE_A).must())
     refused @= reply_to(new_query("bare.example.", type_code: TYPE_A).must())
     refused.rcode @ RCODE_REFUSED
     server @= canned.start(
-        [canned.udp(encode(nothing).must()), canned.udp(encode(found).must()), canned.udp(encode(empty).must()), canned.udp(encode(refused).must())]
+        [
+            canned.udp(encode(nothing).must())
+            canned.udp(encode(found).must())
+            canned.udp(encode(empty).must())
+            canned.udp(encode(refused).must())
+        ]
     )
     r @= resolver([f"127.0.0.1:{server.port}"]).must()
     r.search @ ["a.example.", "b.example"]
@@ -2166,7 +2478,15 @@ test "transfer: a zone in two messages, a refusal, and a transfer that does not 
         name: "example.",
         class_code: CLASS_IN,
         ttl: 60,
-        data: .soa(primary: "ns.example.", mailbox: "admin.example.", serial: 1, refresh: 2, retry: 3, expire: 4, minimum: 5)
+        data: .soa(
+            primary: "ns.example.",
+            mailbox: "admin.example.",
+            serial: 1,
+            refresh: 2,
+            retry: 3,
+            expire: 4,
+            minimum: 5
+        )
     )
     host = Record(
         name: "www.example.",
@@ -2186,7 +2506,11 @@ test "transfer: a zone in two messages, a refusal, and a transfer that does not 
     wrong @= reply_to(q)
     wrong.answers @ [host, soa]
     server @= canned.start(
-        [canned.tcp_all([encode(first).must(), encode(last).must()]), canned.tcp(encode(refused).must()), canned.tcp(encode(wrong).must())]
+        [
+            canned.tcp_all([encode(first).must(), encode(last).must()])
+            canned.tcp(encode(refused).must())
+            canned.tcp(encode(wrong).must())
+        ]
     )
     r @= resolver([f"127.0.0.1:{server.port}"]).must()
     r.timeout @ time.seconds(2)
@@ -2334,7 +2658,12 @@ test "exchange: an address asked of a local server"
     q = new_query("example.com.", type_code: TYPE_A).must()
     a @= reply_to(q)
     a.answers @ [
-        Record(name: "example.com.", class_code: CLASS_IN, ttl: 60, data: .a(address: net.parse_host("192.0.2.7").must()))
+        Record(
+            name: "example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .a(address: net.parse_host("192.0.2.7").must())
+        )
     ]
     server @= canned.start([canned.udp(encode(a).must())])
     answer = exchange(resolver([f"127.0.0.1:{server.port}"]).must(), m: q).must()
@@ -2365,7 +2694,12 @@ test "query: an address asked of a local server"
 test "lookup: a host's address under the search list"
     a @= reply_to(new_query("www.example.com.", type_code: TYPE_A).must())
     a.answers @ [
-        Record(name: "www.example.com.", class_code: CLASS_IN, ttl: 60, data: .a(address: net.parse_host("192.0.2.7").must()))
+        Record(
+            name: "www.example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .a(address: net.parse_host("192.0.2.7").must())
+        )
     ]
     server @= canned.start([canned.udp(encode(a).must())])
     r @= resolver([f"127.0.0.1:{server.port}"]).must()
@@ -2377,11 +2711,21 @@ test "lookup: a host's address under the search list"
 test "lookup_addresses: one of each kind"
     four @= reply_to(new_query("example.com.", type_code: TYPE_A).must())
     four.answers @ [
-        Record(name: "example.com.", class_code: CLASS_IN, ttl: 60, data: .a(address: net.parse_host("192.0.2.7").must()))
+        Record(
+            name: "example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .a(address: net.parse_host("192.0.2.7").must())
+        )
     ]
     six @= reply_to(new_query("example.com.", type_code: TYPE_AAAA).must())
     six.answers @ [
-        Record(name: "example.com.", class_code: CLASS_IN, ttl: 60, data: .aaaa(address: net.parse_host("2001:db8::7").must()))
+        Record(
+            name: "example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .aaaa(address: net.parse_host("2001:db8::7").must())
+        )
     ]
     server @= canned.start([canned.udp(encode(four).must()), canned.udp(encode(six).must())])
     found = lookup_addresses(resolver([f"127.0.0.1:{server.port}"]).must(), name: "example.com.").must()
@@ -2392,8 +2736,18 @@ test "lookup_addresses: one of each kind"
 test "lookup_mx: two exchangers, the preferred first"
     a @= reply_to(new_query("example.com.", type_code: TYPE_MX).must())
     a.answers @ [
-        Record(name: "example.com.", class_code: CLASS_IN, ttl: 60, data: .mx(preference: 20, exchange: "b.example.com."))
-        Record(name: "example.com.", class_code: CLASS_IN, ttl: 60, data: .mx(preference: 10, exchange: "a.example.com."))
+        Record(
+            name: "example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .mx(preference: 20, exchange: "b.example.com.")
+        )
+        Record(
+            name: "example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .mx(preference: 10, exchange: "a.example.com.")
+        )
     ]
     server @= canned.start([canned.udp(encode(a).must())])
     assert lookup_mx(resolver([f"127.0.0.1:{server.port}"]).must(), name: "example.com.").must()[0].host == "a.example.com."
@@ -2403,7 +2757,12 @@ test "lookup_mx: two exchangers, the preferred first"
 test "lookup_txt: one record of two strings"
     a @= reply_to(new_query("example.com.", type_code: TYPE_TXT).must())
     a.answers @ [
-        Record(name: "example.com.", class_code: CLASS_IN, ttl: 60, data: .txt(texts: [bytes.from_text("v=spf1 "), bytes.from_text("-all")]))
+        Record(
+            name: "example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .txt(texts: [bytes.from_text("v=spf1 "), bytes.from_text("-all")])
+        )
     ]
     server @= canned.start([canned.udp(encode(a).must())])
     assert lookup_txt(resolver([f"127.0.0.1:{server.port}"]).must(), name: "example.com.").must() == ["v=spf1 -all"]
@@ -2413,8 +2772,18 @@ test "lookup_txt: one record of two strings"
 test "lookup_srv: the servers of a SIP service"
     a @= reply_to(new_query("_sip._udp.example.com.", type_code: TYPE_SRV).must())
     a.answers @ [
-        Record(name: "_sip._udp.example.com.", class_code: CLASS_IN, ttl: 60, data: .srv(priority: 10, weight: 5, port: 5060, target: "b.example.com."))
-        Record(name: "_sip._udp.example.com.", class_code: CLASS_IN, ttl: 60, data: .srv(priority: 10, weight: 50, port: 5060, target: "a.example.com."))
+        Record(
+            name: "_sip._udp.example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .srv(priority: 10, weight: 5, port: 5060, target: "b.example.com.")
+        )
+        Record(
+            name: "_sip._udp.example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .srv(priority: 10, weight: 50, port: 5060, target: "a.example.com.")
+        )
     ]
     server @= canned.start([canned.udp(encode(a).must())])
     found = lookup_srv(
@@ -2439,7 +2808,12 @@ test "lookup_cname: an alias followed to its canonical name"
     a @= reply_to(new_query("www.example.com.", type_code: TYPE_A).must())
     a.answers @ [
         Record(name: "www.example.com.", class_code: CLASS_IN, ttl: 60, data: .cname(target: "web.example.com."))
-        Record(name: "web.example.com.", class_code: CLASS_IN, ttl: 60, data: .a(address: net.parse_host("192.0.2.7").must()))
+        Record(
+            name: "web.example.com.",
+            class_code: CLASS_IN,
+            ttl: 60,
+            data: .a(address: net.parse_host("192.0.2.7").must())
+        )
     ]
     server @= canned.start([canned.udp(encode(a).must())])
     assert lookup_cname(resolver([f"127.0.0.1:{server.port}"]).must(), name: "www.example.com.").must() == "web.example.com."
@@ -2463,7 +2837,15 @@ test "transfer: a zone of its SOA alone"
         name: "example.",
         class_code: CLASS_IN,
         ttl: 60,
-        data: .soa(primary: "ns.example.", mailbox: "admin.example.", serial: 1, refresh: 2, retry: 3, expire: 4, minimum: 5)
+        data: .soa(
+            primary: "ns.example.",
+            mailbox: "admin.example.",
+            serial: 1,
+            refresh: 2,
+            retry: 3,
+            expire: 4,
+            minimum: 5
+        )
     )
     whole.answers @ [soa, soa]
     server @= canned.start([canned.tcp(encode(whole).must())])

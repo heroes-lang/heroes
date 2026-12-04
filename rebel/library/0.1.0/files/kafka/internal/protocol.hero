@@ -174,13 +174,20 @@ function assign_range(subscriptions: [model.Subscription], counts: {str: i64}) -
 
 test "assign_range: Java's example of two topics of three, uneven runs and a topic unknown, more members than partitions, as kafka-python's assignor answers"
     two = assign_range(
-        [model.Subscription(member_id: "C1", topics: ["t0", "t1"]), model.Subscription(member_id: "C0", topics: ["t0", "t1"])],
+        [
+            model.Subscription(member_id: "C1", topics: ["t0", "t1"])
+            model.Subscription(member_id: "C0", topics: ["t0", "t1"])
+        ],
         counts: {"t0": 3, "t1": 3}
     )
     assert two[0].member_id == "C0" && two[0].partitions == [model.TopicPartition(topic: "t0", partition: 0), model.TopicPartition(topic: "t0", partition: 1), model.TopicPartition(topic: "t1", partition: 0), model.TopicPartition(topic: "t1", partition: 1)]
     assert two[1].partitions == [model.TopicPartition(topic: "t0", partition: 2), model.TopicPartition(topic: "t1", partition: 2)]
     three = assign_range(
-        [model.Subscription(member_id: "m2", topics: ["a"]), model.Subscription(member_id: "m1", topics: ["a", "b"]), model.Subscription(member_id: "m3", topics: ["a", "b", "missing"])],
+        [
+            model.Subscription(member_id: "m2", topics: ["a"])
+            model.Subscription(member_id: "m1", topics: ["a", "b"])
+            model.Subscription(member_id: "m3", topics: ["a", "b", "missing"])
+        ],
         counts: {"a": 7, "b": 2}
     )
     assert three[0].partitions == [model.TopicPartition(topic: "a", partition: 0), model.TopicPartition(topic: "a", partition: 1), model.TopicPartition(topic: "a", partition: 2), model.TopicPartition(topic: "b", partition: 0)]

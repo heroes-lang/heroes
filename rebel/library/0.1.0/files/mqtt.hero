@@ -725,7 +725,12 @@ function connect(opts: Options) -> Client?
         most_packet_bytes: opts.most_packet_bytes,
         manual_acks: opts.manual_acks,
         most_held: opts.most_held,
-        reconnect: model.Reconnect(attempts: r.attempts, wait_ms: link.ms_of(r.wait), most_wait_ms: link.ms_of(r.most_wait), jitter_ms: link.ms_of(r.jitter))
+        reconnect: model.Reconnect(
+            attempts: r.attempts,
+            wait_ms: link.ms_of(r.wait),
+            most_wait_ms: link.ms_of(r.most_wait),
+            jitter_ms: link.ms_of(r.jitter)
+        )
     )
     return ok(Client(session: session.open(inner)?))
 
@@ -976,7 +981,13 @@ function subscribe_many(@c: Client, subscriptions: [Subscription], properties: [
 
     for one in subscriptions
         subs @ subs.push(
-            model.Subscription(filter: one.filter, qos: one.qos, no_local: one.no_local, retain_as_published: one.retain_as_published, retain_handling: one.retain_handling)
+            model.Subscription(
+                filter: one.filter,
+                qos: one.qos,
+                no_local: one.no_local,
+                retain_as_published: one.retain_as_published,
+                retain_handling: one.retain_handling
+            )
         )
 
     list: [model.Property] @= []
@@ -1116,7 +1127,15 @@ function read_ready(@c: Client) -> [Message]?
 function ack(@c: Client, m: Message) -> ()?
     return session.ack(
         @c.session,
-        m: model.Message(topic: m.topic, payload: [], qos: m.qos, retain: m.retain, dup: m.dup, packet_id: m.packet_id, properties: [])
+        m: model.Message(
+            topic: m.topic,
+            payload: [],
+            qos: m.qos,
+            retain: m.retain,
+            dup: m.dup,
+            packet_id: m.packet_id,
+            properties: []
+        )
     )
 
 # Sends a `PINGREQ` and waits for its `PINGRESP`.
@@ -1440,7 +1459,13 @@ function encode(p: Packet, version: i64) -> [u8]?
 
             for one in s.subscriptions
                 subs @ subs.push(
-                    model.Subscription(filter: one.filter, qos: one.qos, no_local: one.no_local, retain_as_published: one.retain_as_published, retain_handling: one.retain_handling)
+                    model.Subscription(
+                        filter: one.filter,
+                        qos: one.qos,
+                        no_local: one.no_local,
+                        retain_as_published: one.retain_as_published,
+                        retain_handling: one.retain_handling
+                    )
                 )
 
             list: [model.Property] @= []
@@ -1579,7 +1604,16 @@ function decode(data: [u8], version: i64) -> Packet?
                     .message(message: wm)
 
             return ok(
-                .connect(version: c.version, client_id: c.client_id, clean_start: c.clean_start, keep_alive: c.keep_alive, username: model.present(c.username, sent: c.has_username, what: "user's name"), password: model.present(c.password, sent: c.has_password, what: "password"), will: will, properties: list)
+                .connect(
+                    version: c.version,
+                    client_id: c.client_id,
+                    clean_start: c.clean_start,
+                    keep_alive: c.keep_alive,
+                    username: model.present(c.username, sent: c.has_username, what: "user's name"),
+                    password: model.present(c.password, sent: c.has_password, what: "password"),
+                    will: will,
+                    properties: list
+                )
             )
         .connack a =>
             list: [Property] @= []
@@ -1674,7 +1708,13 @@ function decode(data: [u8], version: i64) -> Packet?
 
             for one in s.subscriptions
                 subs @ subs.push(
-                    Subscription(filter: one.filter, qos: one.qos, no_local: one.no_local, retain_as_published: one.retain_as_published, retain_handling: one.retain_handling)
+                    Subscription(
+                        filter: one.filter,
+                        qos: one.qos,
+                        no_local: one.no_local,
+                        retain_as_published: one.retain_as_published,
+                        retain_handling: one.retain_handling
+                    )
                 )
 
             list: [Property] @= []
@@ -1816,29 +1856,71 @@ test "encode and decode through the face: every kind of packet written and read 
     sub = Subscription(filter: "t/#", qos: 1, no_local: true, retain_as_published: true, retain_handling: 2)
     reason = [Property(id: REASON_STRING, value: .text(v: "why"))]
     five: [Packet] = [
-        .connect(version: 5, client_id: "id", clean_start: false, keep_alive: 10, username: ok(""), password: ok([]), will: .message(message: will), properties: [Property(id: SESSION_EXPIRY_INTERVAL, value: .number(v: 60))])
-        .connack(session_present: true, reason: 0, properties: [Property(id: ASSIGNED_CLIENT_IDENTIFIER, value: .text(v: "a"))])
+        .connect(
+            version: 5,
+            client_id: "id",
+            clean_start: false,
+            keep_alive: 10,
+            username: ok(""),
+            password: ok([]),
+            will: .message(message: will),
+            properties: [Property(id: SESSION_EXPIRY_INTERVAL, value: .number(v: 60))]
+        )
+        .connack(
+            session_present: true,
+            reason: 0,
+            properties: [Property(id: ASSIGNED_CLIENT_IDENTIFIER, value: .text(v: "a"))]
+        )
         .publish(message: m)
         .puback(packet_id: 1, reason: 16, properties: reason)
         .pubrec(packet_id: 2, reason: 0, properties: [])
         .pubrel(packet_id: 3, reason: 146, properties: [])
         .pubcomp(packet_id: 4, reason: 0, properties: reason)
-        .subscribe(packet_id: 5, subscriptions: [sub], properties: [Property(id: SUBSCRIPTION_IDENTIFIER, value: .number(v: 268435455))])
+        .subscribe(
+            packet_id: 5,
+            subscriptions: [sub],
+            properties: [Property(id: SUBSCRIPTION_IDENTIFIER, value: .number(v: 268435455))]
+        )
         .suback(packet_id: 5, reasons: [1, 135], properties: reason)
         .unsubscribe(packet_id: 6, filters: ["a", "b/+"], properties: [])
         .unsuback(packet_id: 6, reasons: [0, 17], properties: [])
         .pingreq
         .pingresp
         .disconnect(reason: 4, properties: [Property(id: SESSION_EXPIRY_INTERVAL, value: .number(v: 0))])
-        .auth(reason: 24, properties: [Property(id: AUTHENTICATION_METHOD, value: .text(v: "SCRAM-SHA-1")), Property(id: AUTHENTICATION_DATA, value: .data(v: [0, 255]))])
+        .auth(
+            reason: 24,
+            properties: [
+                Property(id: AUTHENTICATION_METHOD, value: .text(v: "SCRAM-SHA-1"))
+                Property(id: AUTHENTICATION_DATA, value: .data(v: [0, 255]))
+            ]
+        )
     ]
 
     for p in five
         assert decode(encode(p, version: 5).must(), version: 5).must() == p
 
     four: [Packet] = [
-        .connect(version: 4, client_id: "id", clean_start: true, keep_alive: 0, username: ok("u"), password: ok([0]), will: .none, properties: [])
-        .publish(message: Message(topic: "a", payload: [], qos: 1, retain: true, dup: false, packet_id: 65535, properties: []))
+        .connect(
+            version: 4,
+            client_id: "id",
+            clean_start: true,
+            keep_alive: 0,
+            username: ok("u"),
+            password: ok([0]),
+            will: .none,
+            properties: []
+        )
+        .publish(
+            message: Message(
+                topic: "a",
+                payload: [],
+                qos: 1,
+                retain: true,
+                dup: false,
+                packet_id: 65535,
+                properties: []
+            )
+        )
         .subscribe(packet_id: 1, subscriptions: [subscription("a/+", qos: 2)], properties: [])
         .suback(packet_id: 1, reasons: [128], properties: [])
         .unsuback(packet_id: 2, reasons: [], properties: [])

@@ -239,7 +239,12 @@ function fold_negative(@b: build.Lowering, a: ast.Ast, s: source.Source, op: ast
                 return fail(code: "no", msg: "not a plain literal")
             lit = inner.must()
             return ok(
-                build.emit(@b, op: .lit(value: .int_const(value: contextual.LitValue(negative: true, magnitude: lit.magnitude))), ty: ty, span: span)
+                build.emit(
+                    @b,
+                    op: .lit(value: .int_const(value: contextual.LitValue(negative: true, magnitude: lit.magnitude))),
+                    ty: ty,
+                    span: span
+                )
             )
         .float_lit | .str_lit | .interp | .char_lit | .bool_lit | .null_ptr => return fail(
             code: "no",

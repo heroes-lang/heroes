@@ -54,7 +54,13 @@ function retell(@c: state.Checker, a: ast.Ast, s: source.Source, from: i64, valu
             replace(
                 @c.out.diagnostics,
                 at: k,
-                d: contextless_errors.annotated(d, name: source.span_text(s, name), written: written, literal: literal, cell: cell)
+                d: contextless_errors.annotated(
+                    d,
+                    name: source.span_text(s, name),
+                    written: written,
+                    literal: literal,
+                    cell: cell
+                )
             )
             told @ true
         k @ k + 1

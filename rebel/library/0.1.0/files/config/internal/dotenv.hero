@@ -286,7 +286,16 @@ function bindings(text: str) -> [Binding]?
         stop = at
         at @ past_break(text, at: at)
         out @ out.push(
-            Binding(name: name, pieces: pieces, open: open, line: first_line, start: start, stop: stop, end: at, exported: exported)
+            Binding(
+                name: name,
+                pieces: pieces,
+                open: open,
+                line: first_line,
+                start: start,
+                stop: stop,
+                end: at,
+                exported: exported
+            )
         )
         line @ line + 1
 

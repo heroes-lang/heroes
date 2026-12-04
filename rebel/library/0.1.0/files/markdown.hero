@@ -275,7 +275,13 @@ function parse_with(text: str, options: Options) -> Document
     assert options.max_depth >= 1
     got = pipeline.read(
         text,
-        pipeline.Rules(max_depth: options.max_depth, tables: options.tables, strikethrough: options.strikethrough, autolinks: options.autolinks, tasks: options.task_lists)
+        pipeline.Rules(
+            max_depth: options.max_depth,
+            tables: options.tables,
+            strikethrough: options.strikethrough,
+            autolinks: options.autolinks,
+            tasks: options.task_lists
+        )
     )
     return Document(nodes: got.nodes, refs: got.refs)
 

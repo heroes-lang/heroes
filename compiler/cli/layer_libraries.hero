@@ -230,7 +230,12 @@ function undeclared(s: source.Source, decls: [ast.Decl], spelled: str, span: tok
     if groups_naming(s, decls, library: call.library) > 1
         certainty @ .guess
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "say `" + keywords.WORD_LAYER + "` after the header", replacement: " " + keywords.WORD_LAYER, span: token.Span(start: span.end, end: span.end), certainty: certainty)
+        diag.Fix(
+            title: "say `" + keywords.WORD_LAYER + "` after the header",
+            replacement: " " + keywords.WORD_LAYER,
+            span: token.Span(start: span.end, end: span.end),
+            certainty: certainty
+        )
     )
     return d
 

@@ -370,7 +370,16 @@ function read_selector(@c: Cursor, @paths: [program.Path], @filters: [program.Fi
         c.depth @ c.depth - 1
         filters @ filters.push(program.Filter(code: code))
         return ok(
-            program.Selector(kind: program.FILTER, name: "", index: 0, start: 0, has_start: false, end: 0, has_end: false, filter: filters.len() - 1)
+            program.Selector(
+                kind: program.FILTER,
+                name: "",
+                index: 0,
+                start: 0,
+                has_start: false,
+                end: 0,
+                has_end: false,
+                filter: filters.len() - 1
+            )
         )
 
     if !at_int(c) && b != ':'
@@ -390,7 +399,16 @@ function read_selector(@c: Cursor, @paths: [program.Path], @filters: [program.Fi
         if !at_byte(c, b: ':')
             c.at @ save
             return ok(
-                program.Selector(kind: program.INDEX, name: "", index: start, start: 0, has_start: false, end: 0, has_end: false, filter: -1)
+                program.Selector(
+                    kind: program.INDEX,
+                    name: "",
+                    index: start,
+                    start: 0,
+                    has_start: false,
+                    end: 0,
+                    has_end: false,
+                    filter: -1
+                )
             )
     c.at @ c.at + 1
     skip_blank(@c)
@@ -414,7 +432,16 @@ function read_selector(@c: Cursor, @paths: [program.Path], @filters: [program.Fi
             c.at @ save
 
     return ok(
-        program.Selector(kind: program.SLICE, name: "", index: step, start: start, has_start: has_start, end: end, has_end: has_end, filter: -1)
+        program.Selector(
+            kind: program.SLICE,
+            name: "",
+            index: step,
+            start: start,
+            has_start: has_start,
+            end: end,
+            has_end: has_end,
+            filter: -1
+        )
     )
 
 # The selectors between brackets, the reading on the `[` and moved past the

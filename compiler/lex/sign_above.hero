@@ -147,11 +147,21 @@ function fixes(text: str, run: token.Span, readings: bool, arm: bool, below: i64
             line = word_place.line_start(text, at: below)
             sign = text.slice(from: line, to: below) + text.slice(from: run.start, to: run.end)
             out @ out.push(
-                join_fix.made(glue: sign, from: word_place.line_start(text, at: run.start), to: below, certainty: .guess)
+                join_fix.made(
+                    glue: sign,
+                    from: word_place.line_start(text, at: run.start),
+                    to: below,
+                    certainty: .guess
+                )
             )
     written = text.slice(from: run.start, to: run.end)
     out @ out.push(
-        diag.Fix(title: "delete the `" + written + "`", replacement: "", span: deleted(text, operator: run), certainty: certainty)
+        diag.Fix(
+            title: "delete the `" + written + "`",
+            replacement: "",
+            span: deleted(text, operator: run),
+            certainty: certainty
+        )
     )
     return out
 

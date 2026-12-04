@@ -202,7 +202,21 @@ function parse(data: [u8] lent, limits: image.Limits) -> Header?
     else
         2
     return ok(
-        Header(width: size[0], height: size[1], across: (size[0] + 15) / 16, down: (size[1] + 15) / 16, segment_map: segment_map, segment_probs: segment_probs, filter: kind, strengths: strengths, matrices: matrices, coeff: coeff, skip_prob: skip_prob, modes: r, parts: parts)
+        Header(
+            width: size[0],
+            height: size[1],
+            across: (size[0] + 15) / 16,
+            down: (size[1] + 15) / 16,
+            segment_map: segment_map,
+            segment_probs: segment_probs,
+            filter: kind,
+            strengths: strengths,
+            matrices: matrices,
+            coeff: coeff,
+            skip_prob: skip_prob,
+            modes: r,
+            parts: parts
+        )
     )
 
 # The strength of a filter `level` (before it is held to 0 to 63) at

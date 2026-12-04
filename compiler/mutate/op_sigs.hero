@@ -36,7 +36,14 @@ function result(op: str, spelled: str, p: model.Program, @out: [mutant.Mutant])
         else if spelled == "" && a.c1 < text.len() && text[a.c1] == ' '
             new @ op_base.splice(text: text, c0: a.c0, c1: a.c1 + 1, put: "")
         out @ out.push(
-            op_base.mk(op: op, p, anchor: tokens.anchor(a), hunks: [op_base.line_edit(no: a.line, text: new)], context: s.kind, stmts: [s.sid])
+            op_base.mk(
+                op: op,
+                p,
+                anchor: tokens.anchor(a),
+                hunks: [op_base.line_edit(no: a.line, text: new)],
+                context: s.kind,
+                stmts: [s.sid]
+            )
         )
 
 function result_void(p: model.Program, @out: [mutant.Mutant])
@@ -49,7 +56,19 @@ function result_void(p: model.Program, @out: [mutant.Mutant])
             continue
         text = model.line(p, no: last.line).text
         out @ out.push(
-            op_base.mk(op: "result-void", p, anchor: tokens.anchor(last), hunks: [op_base.line_edit(no: last.line, text: op_base.splice(text: text, c0: last.c1, c1: last.c1, put: " -> void"))], context: s.kind, stmts: [s.sid])
+            op_base.mk(
+                op: "result-void",
+                p,
+                anchor: tokens.anchor(last),
+                hunks: [
+                    op_base.line_edit(
+                        no: last.line,
+                        text: op_base.splice(text: text, c0: last.c1, c1: last.c1, put: " -> void")
+                    )
+                ],
+                context: s.kind,
+                stmts: [s.sid]
+            )
         )
 
 # The indices of simple parameters `a: T` in a declaration head: depth 1,
@@ -108,7 +127,14 @@ function param_no_colon(p: model.Program, @out: [mutant.Mutant])
             text = model.line(p, no: a.line).text
             new = op_base.splice(text: text, c0: a.c1, c1: s.toks[i + 2].c0, put: " ")
             out @ out.push(
-                op_base.mk(op: "param-no-colon", p, anchor: tokens.anchor(a), hunks: [op_base.line_edit(no: a.line, text: new)], context: s.kind, stmts: [s.sid])
+                op_base.mk(
+                    op: "param-no-colon",
+                    p,
+                    anchor: tokens.anchor(a),
+                    hunks: [op_base.line_edit(no: a.line, text: new)],
+                    context: s.kind,
+                    stmts: [s.sid]
+                )
             )
 
 function param_default(p: model.Program, @out: [mutant.Mutant])
@@ -126,7 +152,14 @@ function param_default(p: model.Program, @out: [mutant.Mutant])
             text = model.line(p, no: a.line).text
             new = op_base.splice(text: text, c0: ty.c1, c1: ty.c1, put: " = " + v)
             out @ out.push(
-                op_base.mk(op: "param-default", p, anchor: tokens.anchor(a), hunks: [op_base.line_edit(no: a.line, text: new)], context: ty.text, stmts: [s.sid])
+                op_base.mk(
+                    op: "param-default",
+                    p,
+                    anchor: tokens.anchor(a),
+                    hunks: [op_base.line_edit(no: a.line, text: new)],
+                    context: ty.text,
+                    stmts: [s.sid]
+                )
             )
 
 # The default a parameter of type `ty` is given, or "" for a type with none.
@@ -167,7 +200,16 @@ function named_arg_equals(p: model.Program, @out: [mutant.Mutant])
                 continue
             text = model.line(p, no: c.line).text
             out @ out.push(
-                op_base.mk(op: "named-arg-equals", p, anchor: tokens.anchor(a), hunks: [op_base.line_edit(no: c.line, text: op_base.splice(text: text, c0: c.c0, c1: next.c0, put: "="))], context: s.kind, stmts: [s.sid])
+                op_base.mk(
+                    op: "named-arg-equals",
+                    p,
+                    anchor: tokens.anchor(a),
+                    hunks: [
+                        op_base.line_edit(no: c.line, text: op_base.splice(text: text, c0: c.c0, c1: next.c0, put: "="))
+                    ],
+                    context: s.kind,
+                    stmts: [s.sid]
+                )
             )
 
 function amp_arg(p: model.Program, @out: [mutant.Mutant])
@@ -194,7 +236,14 @@ function at_prefix(p: model.Program, @out: [mutant.Mutant])
         rest = op_base.cut(text, from: s.toks[2].c0, to: text.len())
         new = op_base.cut(text, from: 0, to: a.c0) + "@" + a.text + " = " + rest
         out @ out.push(
-            op_base.mk(op: "at-prefix", p, anchor: tokens.anchor(a), hunks: [op_base.line_edit(no: a.line, text: new)], context: "mutate", stmts: [s.sid])
+            op_base.mk(
+                op: "at-prefix",
+                p,
+                anchor: tokens.anchor(a),
+                hunks: [op_base.line_edit(no: a.line, text: new)],
+                context: "mutate",
+                stmts: [s.sid]
+            )
         )
 
 ## The family's ids

@@ -103,7 +103,12 @@ function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], tr
     if !word.must().caveat.is_err()
         d.notes @ d.notes.push(word.must().caveat.must())
     d.fixes @ d.fixes.push(
-        diag.Fix(title: title + word.must().heroes + "`", replacement: word.must().heroes, span: at.must(), certainty: .guess)
+        diag.Fix(
+            title: title + word.must().heroes + "`",
+            replacement: word.must().heroes,
+            span: at.must(),
+            certainty: .guess
+        )
     )
     return d
 

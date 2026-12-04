@@ -160,7 +160,18 @@ function judged(t: toolchain.Toolchain, probe: compiling.Probe, s: source.Source
         if steps[headers.len()] != own
             later = changed(steps, from: b.place + 1, to: headers.len())
             out @ out.push(
-                bound_told.after(t, probe: probe, s, decls, text: text, b: b, by: headers[later - 1], place: later, before: own, then: steps[later])
+                bound_told.after(
+                    t,
+                    probe: probe,
+                    s,
+                    decls,
+                    text: text,
+                    b: b,
+                    by: headers[later - 1],
+                    place: later,
+                    before: own,
+                    then: steps[later]
+                )
             )
         else if steps[b.place - 1] == own && own != bound_said.folded(bound_said.asked(b.name, arity: b.arity)) && changed(steps, from: 1, to: b.place - 1) > 0
             doubted @ doubted.push(b)
@@ -269,7 +280,18 @@ function earlier(t: toolchain.Toolchain, probe: compiling.Probe, s: source.Sourc
                     if read != "" && read != steps[place] && !alone.must().named[b.name].is_err()
                         by = changed_last(steps, before: place)
                         out @ out.push(
-                            bound_told.before_told(t, probe: probe, s, decls, text: text, b: b, by: headers[by - 1], place: by, own: read, then: steps[place])
+                            bound_told.before_told(
+                                t,
+                                probe: probe,
+                                s,
+                                decls,
+                                text: text,
+                                b: b,
+                                by: headers[by - 1],
+                                place: by,
+                                own: read,
+                                then: steps[place]
+                            )
                         )
         place @ place + 1
 

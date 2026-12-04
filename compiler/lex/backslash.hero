@@ -73,7 +73,12 @@ function asked(@l: state.LexState, text: str)
     )
     before = l.tokens[last_token(l.tokens)].span.end
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "delete the `\\`", replacement: "", span: token.Span(start: before, end: at + 1), certainty: .certain)
+        diag.Fix(
+            title: "delete the `\\`",
+            replacement: "",
+            span: token.Span(start: before, end: at + 1),
+            certainty: .certain
+        )
     )
     state.push_diagnostic(@l.diagnostics, d)
     l.backslash @ l.diagnostics.len() - 1

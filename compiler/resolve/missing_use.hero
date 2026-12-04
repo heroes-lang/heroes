@@ -74,7 +74,12 @@ function named(r: state.Resolver, s: source.Source, name: str, span: token.Span)
 
     for module in found
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "add `use " + module + "` at the top of the file", replacement: "use " + module + "\n", span: token.Span(start: first, end: first), certainty: .guess)
+            diag.Fix(
+                title: "add `use " + module + "` at the top of the file",
+                replacement: "use " + module + "\n",
+                span: token.Span(start: first, end: first),
+                certainty: .guess
+            )
         )
 
     return ok(d)

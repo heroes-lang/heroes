@@ -281,7 +281,12 @@ test "two str sides are handed over by address and quoted by the runtime, an unm
 test "a .must() the library writes stops in the library's words at its caller's place, a program's in its own (defect 2260)"
     inputs: [source.InputFile] = [
         source.user_file(name: "main.hero", text: "function main()\n    print(1)\n")
-        source.InputFile(name: source.LIBRARY_FILE, module: source.LIBRARY_MODULE, text: "function exit(code: i64)\n", is_library: true)
+        source.InputFile(
+            name: source.LIBRARY_FILE,
+            module: source.LIBRARY_MODULE,
+            text: "function exit(code: i64)\n",
+            is_library: true
+        )
     ]
     s = source.from_files(inputs)
     w: writer.Writer @= writer.new_writer("t")

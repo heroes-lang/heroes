@@ -37,9 +37,26 @@ function reader_of(src: zip_read.Source) -> archive.ZipReader?
         if m.method == zip_read.STORED
             method @ .stored
         entries @ entries.push(
-            archive.ZipEntry(name: name, kind: kind, method: method, size: m.size, compressed_size: m.compressed, crc: to_u32(m.crc).must(), modified: m.modified, mode: mode, comment: m.comment, offset: m.offset)
+            archive.ZipEntry(
+                name: name,
+                kind: kind,
+                method: method,
+                size: m.size,
+                compressed_size: m.compressed,
+                crc: to_u32(m.crc).must(),
+                modified: m.modified,
+                mode: mode,
+                comment: m.comment,
+                offset: m.offset
+            )
         )
 
     return ok(
-        archive.ZipReader(source: src, size: zip_read.size_of(src)?, entries: entries, comment: dir.comment, members: dir.members)
+        archive.ZipReader(
+            source: src,
+            size: zip_read.size_of(src)?,
+            entries: entries,
+            comment: dir.comment,
+            members: dir.members
+        )
     )

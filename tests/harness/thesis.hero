@@ -243,7 +243,12 @@ function dry_word(scratch: str, asked: thesis_args.Asked) -> i64
 
         if tree == "" && (size < REFERENCE_LEAST || size > REFERENCE_MOST)
             print(
-                said(task: task, outcome: "reference_size", detail: "the reference holds " + size.to_str() + " lines of code, where a task's holds " + REFERENCE_LEAST.to_str() + " to " + REFERENCE_MOST.to_str() + " (`docs/metrics/tasks.md`)", mute: asked.mute)
+                said(
+                    task: task,
+                    outcome: "reference_size",
+                    detail: "the reference holds " + size.to_str() + " lines of code, where a task's holds " + REFERENCE_LEAST.to_str() + " to " + REFERENCE_MOST.to_str() + " (`docs/metrics/tasks.md`)",
+                    mute: asked.mute
+                )
             )
             red @ red + 1
 
@@ -264,7 +269,12 @@ function dry_word(scratch: str, asked: thesis_args.Asked) -> i64
         match got
             .ok g =>
                 print(
-                    said(task: task, outcome: g.outcome + " " + g.passed.to_str() + "/" + g.total.to_str(), detail: g.message, mute: asked.mute)
+                    said(
+                        task: task,
+                        outcome: g.outcome + " " + g.passed.to_str() + "/" + g.total.to_str(),
+                        detail: g.message,
+                        mute: asked.mute
+                    )
                 )
 
                 if g.outcome != "cases_pass"
@@ -559,7 +569,33 @@ function plan_of(asked: thesis_args.Asked, suite_sha: str, compiler: str, scratc
         if asked.transport != "api"
             out @ out + "-" + asked.transport
     return ok(
-        thesis_run.Plan(suite_dir: where_of(asked), models: asked.models, arms: asked.arms, contexts: asked.contexts, samples: asked.samples, turns: asked.turns, effort: asked.effort, max_tokens: asked.max_tokens, layout: asked.layout, dialect: asked.dialect, transport: asked.transport, harness: harness, instrument: thesis_prompt.instrument_digest(scratch: scratch, dir: "tests/harness").default(""), base: base, out: out, live: asked.live, max_requests: asked.max_requests, max_dollars: asked.max_dollars, seconds: 10, bytes: 1048576, date: date, head: head, sources: sources, compiler: compiler, quiet: false)
+        thesis_run.Plan(
+            suite_dir: where_of(asked),
+            models: asked.models,
+            arms: asked.arms,
+            contexts: asked.contexts,
+            samples: asked.samples,
+            turns: asked.turns,
+            effort: asked.effort,
+            max_tokens: asked.max_tokens,
+            layout: asked.layout,
+            dialect: asked.dialect,
+            transport: asked.transport,
+            harness: harness,
+            instrument: thesis_prompt.instrument_digest(scratch: scratch, dir: "tests/harness").default(""),
+            base: base,
+            out: out,
+            live: asked.live,
+            max_requests: asked.max_requests,
+            max_dollars: asked.max_dollars,
+            seconds: 10,
+            bytes: 1048576,
+            date: date,
+            head: head,
+            sources: sources,
+            compiler: compiler,
+            quiet: false
+        )
     )
 
 # A plan with nothing in it, the cell `plan_word` fills from `plan_of`.

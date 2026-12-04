@@ -154,7 +154,12 @@ function start_tls_answered(answer: wire.Message, id: i64, target: str) -> ()?
 
     return fail(
         code: code,
-        msg: codes.message_of(asked: f"StartTLS on {target}", code: result.code, said: result.message, matched: result.matched)
+        msg: codes.message_of(
+            asked: f"StartTLS on {target}",
+            code: result.code,
+            said: result.message,
+            matched: result.matched
+        )
     )
 
 # A session over TLS begun with StartTLS on a connection to `host` at

@@ -186,7 +186,13 @@ function run_dir(scratch: str, compiler: str, dir: str, least: i64, only: str) -
         report.keep_failure(
             @r,
             label: "run",
-            detail: cases.starved_words(skipped: skipped, count: found.len(), noun: "cases", only: only, whole: "running the corpus")
+            detail: cases.starved_words(
+                skipped: skipped,
+                count: found.len(),
+                noun: "cases",
+                only: only,
+                whole: "running the corpus"
+            )
         )
     return ok(r)
 

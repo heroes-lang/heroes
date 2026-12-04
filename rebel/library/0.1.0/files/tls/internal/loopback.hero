@@ -63,7 +63,14 @@ function named_client(mode: str, port: i64) -> str
         roots @ ""
         checks @ hero_tls.HERO_TLS_CHECK_NOTHING_FOR_TESTS
     return spoken(
-        connections.connect(host: host, port: port, deadline: time.seconds(10), roots: roots, protocols: ["http/1.1"], checks: checks)
+        connections.connect(
+            host: host,
+            port: port,
+            deadline: time.seconds(10),
+            roots: roots,
+            protocols: ["http/1.1"],
+            checks: checks
+        )
     )
 
 # The client of `over`: a TCP connection made by `net`, then TLS over it.
@@ -217,7 +224,15 @@ function after_client(mode: str, port: i64) -> str
     if mode == "silent"
         deadline @ time.milliseconds(500)
     return spoken(
-        connections.connect_after(host: host, port: port, deadline: deadline, roots: fixture.ROOT, protocols: ["http/1.1"], checks: hero_tls.HERO_TLS_CHECK_ALL, steps: steps)
+        connections.connect_after(
+            host: host,
+            port: port,
+            deadline: deadline,
+            roots: fixture.ROOT,
+            protocols: ["http/1.1"],
+            checks: hero_tls.HERO_TLS_CHECK_ALL,
+            steps: steps
+        )
     )
 
 # A step that sends `text`.

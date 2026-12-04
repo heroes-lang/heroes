@@ -661,7 +661,20 @@ test "a declaration owns its members directly, no arena"
     generics: [token.Span] = []
     unowned: token.Span? = fail(code: "none", msg: "not owned")
     ps: [Param] = [
-        Param(name: zero, ty: 0, mutable: false, owned: unowned, consumes: false, acquires: unowned, transfers: unowned, retains: unowned, borrows: false, counted_by: unowned, lent: false, lent_word: unowned)
+        Param(
+            name: zero,
+            ty: 0,
+            mutable: false,
+            owned: unowned,
+            consumes: false,
+            acquires: unowned,
+            transfers: unowned,
+            retains: unowned,
+            borrows: false,
+            counted_by: unowned,
+            lent: false,
+            lent_word: unowned
+        )
     ]
     doc: [token.Span] = []
     f = FunctionDecl(

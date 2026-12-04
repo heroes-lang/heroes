@@ -76,7 +76,11 @@ function scalar_value(e: event.Event, text: str) -> json.Value?
     if tag == CORE_PREFIX + "seq" || tag == CORE_PREFIX + "map"
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: e.at, what: f"the tag {shown(tag)} describes a collection, and tags a scalar")
+            msg: source.said(
+                text: text,
+                at: e.at,
+                what: f"the tag {shown(tag)} describes a collection, and tags a scalar"
+            )
         )
     return fail(code: UNSUPPORTED, msg: refused(tag: tag, at: e.at, text: text))
 
@@ -98,7 +102,11 @@ function check_collection(e: event.Event, text: str) -> ()?
     if is_core(tag)
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: e.at, what: f"the tag {shown(tag)} tags a {what}, which it cannot describe")
+            msg: source.said(
+                text: text,
+                at: e.at,
+                what: f"the tag {shown(tag)} tags a {what}, which it cannot describe"
+            )
         )
     return fail(code: UNSUPPORTED, msg: refused(tag: tag, at: e.at, text: text))
 

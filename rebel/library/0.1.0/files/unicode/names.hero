@@ -332,7 +332,11 @@ function numeric_value(c: str) -> NumericValue?
 
     match lookups.number_of(n)
         .ok found => return ok(
-            NumericValue(numerator: found.numerator, denominator: found.denominator, kind: property_tables.NUMERIC_KINDS[found.kind])
+            NumericValue(
+                numerator: found.numerator,
+                denominator: found.denominator,
+                kind: property_tables.NUMERIC_KINDS[found.kind]
+            )
         )
         .err _ => return fail(code: NOT_FOUND, msg: f"U+{naming.hex_of(n)} writes no number")
 

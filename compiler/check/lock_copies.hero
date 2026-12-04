@@ -125,8 +125,18 @@ function signatures(a: ast.Ast, s: source.Source, decls: [ast.Decl], c: state.Ch
                             one.notes @ notes(extra: "")
                             end = a.types[p.ty].span.end
                             one.fixes @ [
-                                diag.Fix(title: "read it in place, the caller's own cell and no copy: `" + name + ": " + source.span_text(s, a.types[p.ty].span) + " lent`", replacement: " lent", span: token.Span(start: end, end: end), certainty: .guess)
-                                diag.Fix(title: "or, where the function changes it, take it by place and lend it at each call with `@`", replacement: "@" + name, span: p.name, certainty: .guess)
+                                diag.Fix(
+                                    title: "read it in place, the caller's own cell and no copy: `" + name + ": " + source.span_text(s, a.types[p.ty].span) + " lent`",
+                                    replacement: " lent",
+                                    span: token.Span(start: end, end: end),
+                                    certainty: .guess
+                                )
+                                diag.Fix(
+                                    title: "or, where the function changes it, take it by place and lend it at each call with `@`",
+                                    replacement: "@" + name,
+                                    span: p.name,
+                                    certainty: .guess
+                                )
                             ]
                             out @ out.push(one)
 

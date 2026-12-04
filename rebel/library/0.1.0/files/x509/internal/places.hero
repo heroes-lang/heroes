@@ -25,7 +25,10 @@ constant INVALID: str
 # Fails `invalid` where `text` holds a character an IA5String lacks.
 function implicit_text(text: str, tag: i64, what: str) -> asn1.Value?
     return shapes.within(
-        r: asn1.with_tag(.text(kind: .ia5, v: text), tag: asn1.Tag(kind: .context_specific, number: tag, constructed: false)),
+        r: asn1.with_tag(
+            .text(kind: .ia5, v: text),
+            tag: asn1.Tag(kind: .context_specific, number: tag, constructed: false)
+        ),
         what: what
     )
 

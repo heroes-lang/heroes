@@ -91,7 +91,11 @@ function no_cstr_in_a_record(@c: state.Checker, a: ast.Ast, s: source.Source, de
                     if table.get(c.out.types, declared.must()) == .cstr
                         state.push_diagnostic(
                             @c,
-                            lend_errors.cstr_in_a_record(holder: source.span_text(s, decl.name), field: source.span_text(s, field.name), span: a.types[field.ty].span)
+                            lend_errors.cstr_in_a_record(
+                                holder: source.span_text(s, decl.name),
+                                field: source.span_text(s, field.name),
+                                span: a.types[field.ty].span
+                            )
                         )
             .function_decl | .constant_decl | .variant_decl | .test_decl => continue
 

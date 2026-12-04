@@ -117,7 +117,14 @@ function open(path: str, rotation: Rotation) -> Rotating?
         )
     found = rotating.opened(path)?
     return ok(
-        Rotating(path: path, rotation: rotation, stream: found.stream, is_open: true, size: found.size, last: found.written)
+        Rotating(
+            path: path,
+            rotation: rotation,
+            stream: found.stream,
+            is_open: true,
+            size: found.size,
+            last: found.written
+        )
     )
 
 # Writes one line at `level` to the file, rotating it first where the line

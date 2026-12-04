@@ -65,7 +65,10 @@ function read(@c: cursor.Cursor, @a: ast.Ast, text: str) -> ast.Pattern?
         if cursor.at(c, .ident)
             binding @ ok(cursor.bump(@c).span)
         return ok(
-            ast.Pattern(kind: .variant_case(name: name, binding: binding), span: token.Span(start: start.start, end: cursor.previous_significant_span(@c).end))
+            ast.Pattern(
+                kind: .variant_case(name: name, binding: binding),
+                span: token.Span(start: start.start, end: cursor.previous_significant_span(@c).end)
+            )
         )
 
     # `_` lexes as an identifier: it is the wildcard only here.
@@ -86,7 +89,10 @@ function read(@c: cursor.Cursor, @a: ast.Ast, text: str) -> ast.Pattern?
             )
             return fail(code: "no_pattern", msg: "the literal goes on as an expression")
         return ok(
-            ast.Pattern(kind: .literal(value: value.must()), span: token.Span(start: start.start, end: cursor.previous_significant_span(@c).end))
+            ast.Pattern(
+                kind: .literal(value: value.must()),
+                span: token.Span(start: start.start, end: cursor.previous_significant_span(@c).end)
+            )
         )
     refuse(@c, message: "expected a pattern, found " + cursor.found(c, text) + " — " + ALLOWED)
     return fail(code: "no_pattern", msg: "nothing here starts a pattern")
@@ -110,7 +116,12 @@ function literal(@c: cursor.Cursor, @a: ast.Ast, text: str) -> i64?
             span: sign
         )
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "delete the `-`", replacement: "", span: token.Span(start: sign.start, end: at.start), certainty: .certain)
+            diag.Fix(
+                title: "delete the `-`",
+                replacement: "",
+                span: token.Span(start: sign.start, end: at.start),
+                certainty: .certain
+            )
         )
         cursor.say(@c, d)
         return fail(code: "no_literal", msg: "a sign before a pattern no sign takes")
@@ -130,7 +141,10 @@ function literal(@c: cursor.Cursor, @a: ast.Ast, text: str) -> i64?
     if !signed
         return ok(value)
     return ok(
-        ast.push_expr(@a.exprs, ast.Expr(kind: .unary(op: .neg, operand: value), span: token.Span(start: sign.start, end: at.end)))
+        ast.push_expr(
+            @a.exprs,
+            ast.Expr(kind: .unary(op: .neg, operand: value), span: token.Span(start: sign.start, end: at.end))
+        )
     )
 
 # What the token in hand begins, where it is a pattern no `-` signs: a case

@@ -301,7 +301,16 @@ function frame_info(data: [u8]) -> FrameInfo?
     if found.kind == walk.SKIPPABLE
         most @ 0
     return ok(
-        FrameInfo(kind: kind, content_size: size, block_bytes: most, linked: h.linked, block_checksum: h.block_checksum, content_checksum: h.content_checksum, dictionary_id: to_u32(h.dictionary_id).must(), header_size: found.header_size)
+        FrameInfo(
+            kind: kind,
+            content_size: size,
+            block_bytes: most,
+            linked: h.linked,
+            block_checksum: h.block_checksum,
+            content_checksum: h.content_checksum,
+            dictionary_id: to_u32(h.dictionary_id).must(),
+            header_size: found.header_size
+        )
     )
 
 # How many bytes the frame at the start of `data` takes, its blocks walked

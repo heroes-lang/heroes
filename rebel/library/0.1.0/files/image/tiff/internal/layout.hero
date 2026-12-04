@@ -225,7 +225,30 @@ function layout_of(data: [u8] lent, h: ifd.Header, entries: [ifd.Entry] lent, li
             msg: f"{offsets.len()} strip or tile offsets and {counts.len()} counts, where {due} of each are due"
         )
     return ok(
-        Layout(width: width, height: height, bits: bits, spp: spp, photometric: photometric, compression: compression, planar: planar, predictor: predictor, fill_order: fill_order, rows_per_strip: rows_per_strip, tile_width: tile_width, tile_height: tile_height, offsets: offsets, counts: counts, extra: extra, palette: palette, refs: refs, sub_h: sub[0], sub_v: sub[1], jpeg_tables: tables, fax_options: fax_options, orientation: orientation)
+        Layout(
+            width: width,
+            height: height,
+            bits: bits,
+            spp: spp,
+            photometric: photometric,
+            compression: compression,
+            planar: planar,
+            predictor: predictor,
+            fill_order: fill_order,
+            rows_per_strip: rows_per_strip,
+            tile_width: tile_width,
+            tile_height: tile_height,
+            offsets: offsets,
+            counts: counts,
+            extra: extra,
+            palette: palette,
+            refs: refs,
+            sub_h: sub[0],
+            sub_v: sub[1],
+            jpeg_tables: tables,
+            fax_options: fax_options,
+            orientation: orientation
+        )
     )
 
 # How many strips or tiles one plane of a page holds.

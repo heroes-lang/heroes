@@ -215,7 +215,12 @@ function encode(events: [event.Event]) -> [u8]
 
     trailer: [u8] @= [0, 0, 0, 0, 0, 0, to_u8(offset_size).must(), to_u8(ref_size).must()]
     trailer @ bytes.concat(
-        [trailer, uint_bytes(to_u64(objects.len()).must(), 8), uint_bytes(to_u64(objects.len() - 1).must(), 8), uint_bytes(to_u64(place).must(), 8)]
+        [
+            trailer
+            uint_bytes(to_u64(objects.len()).must(), 8)
+            uint_bytes(to_u64(objects.len() - 1).must(), 8)
+            uint_bytes(to_u64(place).must(), 8)
+        ]
     )
     parts @ parts.push(trailer)
     return bytes.concat(parts)

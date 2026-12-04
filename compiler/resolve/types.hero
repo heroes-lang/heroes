@@ -245,7 +245,14 @@ function record_decl_named(name_start: i64, name_end: i64) -> ast.Decl
         name: span,
         doc: doc,
         span: span,
-        kind: .record_decl(fields: fields, header: fail(code: "absent", msg: "plain"), library: fail(code: "absent", msg: "plain"), layer: fail(code: "absent", msg: "plain"), partial: false, tag: fail(code: "absent", msg: "plain"))
+        kind: .record_decl(
+            fields: fields,
+            header: fail(code: "absent", msg: "plain"),
+            library: fail(code: "absent", msg: "plain"),
+            layer: fail(code: "absent", msg: "plain"),
+            partial: false,
+            tag: fail(code: "absent", msg: "plain")
+        )
     )
 
 test "the three namespaces answer in order: primitive, generic, declaration"

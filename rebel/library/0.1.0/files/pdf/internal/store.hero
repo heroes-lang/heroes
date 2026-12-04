@@ -263,7 +263,14 @@ function load(data: [u8], password: str, bounds: Bounds) -> Store?
         version @ later
     leaves = walk(found, root: root, bounds: bounds)?
     return ok(
-        Store(version: version, objects: found, trailer: table.trailer, leaves: leaves, encrypted: encrypted, bounds: bounds)
+        Store(
+            version: version,
+            objects: found,
+            trailer: table.trailer,
+            leaves: leaves,
+            encrypted: encrypted,
+            bounds: bounds
+        )
     )
 
 # A node of the page tree waiting to be read, with what it inherits.

@@ -863,7 +863,10 @@ test "a library that needs another links in every order its words are written in
         ["top", "int base_helper(void);\nint top_value(void);\nint top_value(void) { return base_helper() + 1; }\n"]
         ["base_helper", "int base_helper(void);\nint base_helper(void) { return 40; }\n"]
         ["base_other", "int base_other(void);\nint base_other(void) { return 2; }\n"]
-        ["main", "int top_value(void);\nint base_other(void);\nint main(void) { return top_value() == 41 && base_other() == 2 ? 0 : 1; }\n"]
+        [
+            "main"
+            "int top_value(void);\nint base_other(void);\nint main(void) { return top_value() == 41 && base_other() == 2 ? 0 : 1; }\n"
+        ]
     ]
 
     for one in sources

@@ -327,7 +327,12 @@ function field_of(m: Model lent, type_name: str, name: str) -> Field?
             type_at: -1
         )
         return ok(
-            meta(name: name, type: "__Type", text: "Request the type information of a single type.", arguments: [argument])
+            meta(
+                name: name,
+                type: "__Type",
+                text: "Request the type information of a single type.",
+                arguments: [argument]
+            )
         )
 
     for f in t.fields
@@ -370,7 +375,37 @@ test "is_non_null, nullable_of, is_list, item_of, named_of and list_depth: a nam
 
 test "field_of: a field, the meta-fields of the query root and of any type, and none"
     m = Model(
-        types: {"Q": Type(name: "Q", kind: OBJECT, description: "", described: false, fields: [Field(name: "a", description: "", described: false, arguments: [], type: "Int", deprecated: false, reason: "", at: -1, type_at: -1)], interfaces: [], members: [], values: [], inputs: [], specified_by: "", has_specified_by: false, one_of: false, builtin: false, at: -1, extended_at: [])},
+        types: {
+            "Q": Type(
+                name: "Q",
+                kind: OBJECT,
+                description: "",
+                described: false,
+                fields: [
+                    Field(
+                        name: "a",
+                        description: "",
+                        described: false,
+                        arguments: [],
+                        type: "Int",
+                        deprecated: false,
+                        reason: "",
+                        at: -1,
+                        type_at: -1
+                    )
+                ],
+                interfaces: [],
+                members: [],
+                values: [],
+                inputs: [],
+                specified_by: "",
+                has_specified_by: false,
+                one_of: false,
+                builtin: false,
+                at: -1,
+                extended_at: []
+            )
+        },
         query: "Q",
         mutation: "",
         subscription: "",

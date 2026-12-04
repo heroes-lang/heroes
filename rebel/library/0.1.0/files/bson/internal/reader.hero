@@ -95,7 +95,10 @@ function string_at(data: [u8] lent, at: i64, limit: i64, start: i64, lossy: bool
     if data[at + 3 + n] != 0
         return fail(code: INVALID, msg: f"byte {start}: a string of {n} bytes does not end with a zero byte")
     return ok(
-        Scanned(text: text_of(data, from: at + 4, to: at + 3 + n, start: start, what: "a string", lossy: lossy)?, next: at + 4 + n)
+        Scanned(
+            text: text_of(data, from: at + 4, to: at + 3 + n, start: start, what: "a string", lossy: lossy)?,
+            next: at + 4 + n
+        )
     )
 
 # Puts `f` on the stack of open documents, which holds `top` of them.
@@ -193,11 +196,21 @@ function read(data: [u8], from: i64, max_depth: i64, lossy: bool) -> Read?
                         msg: f"byte {start}: a binary of subtype 2 whose inner length is not its length less 4"
                     )
                 events @ events.push(
-                    event.of_data(kind: kind, name: name, data: data.slice(from: at + 9, to: at + 5 + n), subtype: subtype)
+                    event.of_data(
+                        kind: kind,
+                        name: name,
+                        data: data.slice(from: at + 9, to: at + 5 + n),
+                        subtype: subtype
+                    )
                 )
             else
                 events @ events.push(
-                    event.of_data(kind: kind, name: name, data: data.slice(from: at + 5, to: at + 5 + n), subtype: subtype)
+                    event.of_data(
+                        kind: kind,
+                        name: name,
+                        data: data.slice(from: at + 5, to: at + 5 + n),
+                        subtype: subtype
+                    )
                 )
             at @ at + 5 + n
         else if kind == event.UNDEFINED || kind == event.NULL_VALUE || kind == event.MIN_KEY || kind == event.MAX_KEY
@@ -228,7 +241,11 @@ function read(data: [u8], from: i64, max_depth: i64, lossy: bool) -> Read?
             namespace = string_at(data, at: at, limit: limit, start: start, lossy: lossy)?
             need(at: namespace.next, count: 12, limit: limit, start: start, what: "a pointer's ObjectId")?
             events @ events.push(
-                event.of_pointer(name: name, namespace: namespace.text, id: data.slice(from: namespace.next, to: namespace.next + 12))
+                event.of_pointer(
+                    name: name,
+                    namespace: namespace.text,
+                    id: data.slice(from: namespace.next, to: namespace.next + 12)
+                )
             )
             at @ namespace.next + 12
         else if kind == event.JAVASCRIPT_WITH_SCOPE

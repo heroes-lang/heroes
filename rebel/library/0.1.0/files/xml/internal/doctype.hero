@@ -54,7 +54,11 @@ function name_after(text: str, at: i64, what: str) -> i64?
     if !characters.is_qname(name)
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: at, what: f"`{name}` is not a name Namespaces in XML 1.0 reads: one colon at most, between two names")
+            msg: scan.said(
+                text: text,
+                at: at,
+                what: f"`{name}` is not a name Namespaces in XML 1.0 reads: one colon at most, between two names"
+            )
         )
     return ok(end)
 
@@ -152,17 +156,29 @@ function internal_subset(text: str, at: i64) -> i64?
         else if strings.has_prefix_at(s: text, prefix: "<!ENTITY", at: i)
             return fail(
                 code: scan.INVALID,
-                msg: scan.said(text: text, at: i, what: "the internal subset declares an entity, and no DTD is read: an entity is never expanded, so that no document can make the reader grow without end")
+                msg: scan.said(
+                    text: text,
+                    at: i,
+                    what: "the internal subset declares an entity, and no DTD is read: an entity is never expanded, so that no document can make the reader grow without end"
+                )
             )
         else if strings.has_prefix_at(s: text, prefix: "<!ATTLIST", at: i)
             return fail(
                 code: scan.INVALID,
-                msg: scan.said(text: text, at: i, what: "the internal subset declares an attribute list, and no DTD is read: its defaults and its types would change the attributes read")
+                msg: scan.said(
+                    text: text,
+                    at: i,
+                    what: "the internal subset declares an attribute list, and no DTD is read: its defaults and its types would change the attributes read"
+                )
             )
         else if text[i] == '%'
             return fail(
                 code: scan.INVALID,
-                msg: scan.said(text: text, at: i, what: "a parameter entity reference, and no DTD is read: no entity is ever expanded")
+                msg: scan.said(
+                    text: text,
+                    at: i,
+                    what: "a parameter entity reference, and no DTD is read: no entity is ever expanded"
+                )
             )
         else if strings.has_prefix_at(s: text, prefix: "<!ELEMENT", at: i)
             i @ element_declaration(text: text, at: i)?

@@ -677,7 +677,15 @@ function lay_out(c: Chart, f: font.Font) -> Layout?
             for b in bin(values: h.histogram.values, bins: h.histogram.bins)?
                 if b.count > 0
                     shapes @ shapes.push(
-                        .box(x0: b.low, x1: b.high, y0: 0.0, y1: to_f64(b.count), color: frame.palette[0], gap_x: true, gap_y: false)
+                        .box(
+                            x0: b.low,
+                            x1: b.high,
+                            y0: 0.0,
+                            y1: to_f64(b.count),
+                            color: frame.palette[0],
+                            gap_x: true,
+                            gap_y: false
+                        )
                     )
 
             figure.layout(look: inner_look, x: axes[0], y: axes[1], shapes: shapes, entries: [], f: f)?

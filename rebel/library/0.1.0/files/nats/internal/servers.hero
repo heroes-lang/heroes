@@ -75,7 +75,16 @@ function read(text: str) -> Server?
     else
         ""
     return ok(
-        Server(scheme: u.scheme, host: u.host, port: port, path: path, user: u.user, password: u.password, has_password: u.password != "" || u.empty_password, discovered: false)
+        Server(
+            scheme: u.scheme,
+            host: u.host,
+            port: port,
+            path: path,
+            user: u.user,
+            password: u.password,
+            has_password: u.password != "" || u.empty_password,
+            discovered: false
+        )
     )
 
 # The host and the port of `s` as an authority writes them.

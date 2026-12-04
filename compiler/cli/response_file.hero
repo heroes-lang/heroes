@@ -216,7 +216,18 @@ function hard_names(windows: bool) -> [str]
         return names.push("sub\\inner.o")
     return strings.with_all(
         list: names,
-        more: ["quo\"te.o", "<CFGDIR>x.o", "colon:x.o", "pipe|ask?.o", "star*.o", "back\\slash.o", "dbl\\\\back.o", "trail\\", "tab\tx.o", "line\nend.o"]
+        more: [
+            "quo\"te.o"
+            "<CFGDIR>x.o"
+            "colon:x.o"
+            "pipe|ask?.o"
+            "star*.o"
+            "back\\slash.o"
+            "dbl\\\\back.o"
+            "trail\\"
+            "tab\tx.o"
+            "line\nend.o"
+        ]
     )
 
 # Why Windows refuses `name` as a file's, or "" where it holds it. Each part

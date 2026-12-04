@@ -181,7 +181,17 @@ function source(target: str, client: http.Client, reading: Reading) -> Source?
             msg: "reading an event stream: a retry, a longest wait, an idle time or a count of failures below zero"
         )
     return ok(
-        Source(target: target, client: client, reading: reading, headers: [], last_id: "", retry: reading.retry, failures: 0, link: fail(code: NOT_FOUND, msg: "no connection is open"), finished: false)
+        Source(
+            target: target,
+            client: client,
+            reading: reading,
+            headers: [],
+            last_id: "",
+            retry: reading.retry,
+            failures: 0,
+            link: fail(code: NOT_FOUND, msg: "no connection is open"),
+            finished: false
+        )
     )
 
 # The next event of the stream `s` reads, waiting for it and connecting, or
@@ -561,7 +571,10 @@ test "source: a target that is no URL, no http, no host, or a reading below zero
 
 test "next: events across a stream that ends, the last id sent again, the stream's retry kept, and a source closed"
     t @= fixture.start(
-        [fixture.stream_head() + "retry: 10\nid: 1\ndata: a\n\n", fixture.stream_head() + "id: 2\nevent: tick\ndata: b\n\n"]
+        [
+            fixture.stream_head() + "retry: 10\nid: 1\ndata: a\n\n"
+            fixture.stream_head() + "id: 2\nevent: tick\ndata: b\n\n"
+        ]
     )
     s @= source(f"http://127.0.0.1:{t.port}/feed", client: http.default_client(), reading: fixture.quick()).must()
     assert next(@s).must() == http.Event(name: "message", data: "a", id: "1")
@@ -589,7 +602,10 @@ test "next: an answer that is no event stream ends the source at once, whatever 
 
 test "next: a status of `statuses` is waited out and the stream asked for again"
     t @= fixture.start(
-        ["HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", fixture.stream_head() + "data: up\n\n"]
+        [
+            "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            fixture.stream_head() + "data: up\n\n"
+        ]
     )
     r @= fixture.quick()
     r.statuses @ [502, 503, 504]
@@ -604,7 +620,11 @@ test "next: a status of `statuses` is waited out and the stream asked for again"
 
 test "next: a redirect is followed with the last id kept, and a stream that ends with no event is tried again"
     t @= fixture.start(
-        ["HTTP/1.1 302 Found\r\nLocation: /two\r\nContent-Length: 0\r\nConnection: close\r\n\r\n", fixture.stream_head() + ": nothing yet\n\n", fixture.stream_head() + "id: 5\ndata: late\n\n"]
+        [
+            "HTTP/1.1 302 Found\r\nLocation: /two\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            fixture.stream_head() + ": nothing yet\n\n"
+            fixture.stream_head() + "id: 5\ndata: late\n\n"
+        ]
     )
     s @= source(f"http://127.0.0.1:{t.port}/one", client: http.default_client(), reading: fixture.quick()).must()
     assert next(@s).must().id == "5"

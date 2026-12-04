@@ -236,7 +236,16 @@ record Tag
 function new_document(title: str, version: str) -> Document
     return Document(
         openapi: OPENAPI_VERSION,
-        info: Info(title: title, summary: "", description: "", terms_of_service: "", contact: new_contact(name: "", url: "", email: ""), license: new_license(name: "", identifier: ""), version: version, extensions: {}),
+        info: Info(
+            title: title,
+            summary: "",
+            description: "",
+            terms_of_service: "",
+            contact: new_contact(name: "", url: "", email: ""),
+            license: new_license(name: "", identifier: ""),
+            version: version,
+            extensions: {}
+        ),
         json_schema_dialect: "",
         servers: [],
         paths: {},
@@ -1830,7 +1839,20 @@ function document_of(v: json.Value) -> Document?
     if objects.has(v, key: "externalDocs")
         docs @ external_docs_of(objects.value_at(v, key: "externalDocs"))?
     return ok(
-        Document(openapi: version, info: info_of(objects.value_at(v, key: "info"))?, json_schema_dialect: objects.text_at(v, key: "jsonSchemaDialect"), servers: servers, paths: paths, paths_extensions: objects.extensions_of(objects.value_at(v, key: "paths")), webhooks: webhooks, components: components, security: security, tags: tags, external_docs: docs, extensions: objects.extensions_of(v))
+        Document(
+            openapi: version,
+            info: info_of(objects.value_at(v, key: "info"))?,
+            json_schema_dialect: objects.text_at(v, key: "jsonSchemaDialect"),
+            servers: servers,
+            paths: paths,
+            paths_extensions: objects.extensions_of(objects.value_at(v, key: "paths")),
+            webhooks: webhooks,
+            components: components,
+            security: security,
+            tags: tags,
+            external_docs: docs,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `doc` as JSON text, indented by two spaces.
@@ -2258,7 +2280,14 @@ function request_errors_of(v: Validator, r: http.Request) -> [Issue]
 
     for i in requests.check(v.code, r: r).issues
         out @ out.push(
-            Issue(status: i.status, location: i.location, name: i.name, pointer: i.pointer, keyword: i.keyword, message: i.message)
+            Issue(
+                status: i.status,
+                location: i.location,
+                name: i.name,
+                pointer: i.pointer,
+                keyword: i.keyword,
+                message: i.message
+            )
         )
 
     return out
@@ -2277,7 +2306,14 @@ function read_request(v: Validator, r: http.Request) -> Values?
     if outcome.issues.len() > 0
         i = outcome.issues[0]
         first = format_issue(
-            Issue(status: i.status, location: i.location, name: i.name, pointer: i.pointer, keyword: i.keyword, message: i.message)
+            Issue(
+                status: i.status,
+                location: i.location,
+                name: i.name,
+                pointer: i.pointer,
+                keyword: i.keyword,
+                message: i.message
+            )
         )
 
         if outcome.at < 0
@@ -2290,7 +2326,17 @@ function read_request(v: Validator, r: http.Request) -> Values?
         return fail(code: INVALID, msg: f"{first}; {more}")
     w = outcome.values
     return ok(
-        Values(operation_id: w.operation_id, method: w.method, template: w.template, path: w.path, query: w.query, headers: w.headers, cookies: w.cookies, body: w.body, media_type: w.media_type)
+        Values(
+            operation_id: w.operation_id,
+            method: w.method,
+            template: w.template,
+            path: w.path,
+            query: w.query,
+            headers: w.headers,
+            cookies: w.cookies,
+            body: w.body,
+            media_type: w.media_type
+        )
     )
 
 # Every issue of `response` as the answer to `r`.
@@ -2307,7 +2353,14 @@ function response_errors_of(v: Validator, r: http.Request, response: http.Respon
 
     for i in answers.check(v.code, r: r, response: response)
         out @ out.push(
-            Issue(status: i.status, location: i.location, name: i.name, pointer: i.pointer, keyword: i.keyword, message: i.message)
+            Issue(
+                status: i.status,
+                location: i.location,
+                name: i.name,
+                pointer: i.pointer,
+                keyword: i.keyword,
+                message: i.message
+            )
         )
 
     return out
@@ -2443,7 +2496,18 @@ record Site
 # Fails as `format_json` and `format_yaml` do.
 function new_site(doc: Document, title: str) -> Site?
     return ok(
-        Site(json_path: "/openapi.json", yaml_path: "/openapi.yaml", swagger_ui_path: "/docs", redoc_path: "/redoc", title: title, swagger_ui_script: "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js", swagger_ui_style: "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css", redoc_script: "https://cdn.jsdelivr.net/npm/redoc@2/bundles/redoc.standalone.js", document_json: format_json(doc)?, document_yaml: format_yaml(doc)?)
+        Site(
+            json_path: "/openapi.json",
+            yaml_path: "/openapi.yaml",
+            swagger_ui_path: "/docs",
+            redoc_path: "/redoc",
+            title: title,
+            swagger_ui_script: "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js",
+            swagger_ui_style: "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css",
+            redoc_script: "https://cdn.jsdelivr.net/npm/redoc@2/bundles/redoc.standalone.js",
+            document_json: format_json(doc)?,
+            document_yaml: format_yaml(doc)?
+        )
     )
 
 # Adds to `router` a `GET` route for each path of `site` that is not "",
@@ -2571,7 +2635,26 @@ function info_of(v: json.Value) -> Info?
     c = objects.value_at(v, key: "contact")
     l = objects.value_at(v, key: "license")
     return ok(
-        Info(title: objects.text_at(v, key: "title"), summary: objects.text_at(v, key: "summary"), description: objects.text_at(v, key: "description"), terms_of_service: objects.text_at(v, key: "termsOfService"), contact: Contact(name: objects.text_at(c, key: "name"), url: objects.text_at(c, key: "url"), email: objects.text_at(c, key: "email"), extensions: objects.extensions_of(c)), license: License(name: objects.text_at(l, key: "name"), identifier: objects.text_at(l, key: "identifier"), url: objects.text_at(l, key: "url"), extensions: objects.extensions_of(l)), version: objects.text_at(v, key: "version"), extensions: objects.extensions_of(v))
+        Info(
+            title: objects.text_at(v, key: "title"),
+            summary: objects.text_at(v, key: "summary"),
+            description: objects.text_at(v, key: "description"),
+            terms_of_service: objects.text_at(v, key: "termsOfService"),
+            contact: Contact(
+                name: objects.text_at(c, key: "name"),
+                url: objects.text_at(c, key: "url"),
+                email: objects.text_at(c, key: "email"),
+                extensions: objects.extensions_of(c)
+            ),
+            license: License(
+                name: objects.text_at(l, key: "name"),
+                identifier: objects.text_at(l, key: "identifier"),
+                url: objects.text_at(l, key: "url"),
+                extensions: objects.extensions_of(l)
+            ),
+            version: objects.text_at(v, key: "version"),
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `server` as JSON.
@@ -2616,7 +2699,12 @@ function server_of(v: json.Value) -> Server?
         )
 
     return ok(
-        Server(url: objects.text_at(v, key: "url"), description: objects.text_at(v, key: "description"), variables: variables, extensions: objects.extensions_of(v))
+        Server(
+            url: objects.text_at(v, key: "url"),
+            description: objects.text_at(v, key: "description"),
+            variables: variables,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `tag` as JSON.
@@ -2644,7 +2732,12 @@ function tag_of(v: json.Value) -> Tag?
     if objects.has(v, key: "externalDocs")
         docs @ external_docs_of(objects.value_at(v, key: "externalDocs"))?
     return ok(
-        Tag(name: objects.text_at(v, key: "name"), description: objects.text_at(v, key: "description"), external_docs: docs, extensions: objects.extensions_of(v))
+        Tag(
+            name: objects.text_at(v, key: "name"),
+            description: objects.text_at(v, key: "description"),
+            external_docs: docs,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `docs` as JSON.
@@ -2665,7 +2758,11 @@ function external_docs_json(docs: ExternalDocs) -> json.Value
 function external_docs_of(v: json.Value) -> ExternalDocs?
     shape.check(v, kind: shape.EXTERNAL_DOCS)?
     return ok(
-        ExternalDocs(description: objects.text_at(v, key: "description"), url: objects.text_at(v, key: "url"), extensions: objects.extensions_of(v))
+        ExternalDocs(
+            description: objects.text_at(v, key: "description"),
+            url: objects.text_at(v, key: "url"),
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `item` as JSON.
@@ -2725,7 +2822,15 @@ function path_item_of(v: json.Value) -> PathItem?
         parameters @ parameters.push(parameter_of(p)?)
 
     return ok(
-        PathItem(ref: objects.text_at(v, key: "$ref"), summary: objects.text_at(v, key: "summary"), description: objects.text_at(v, key: "description"), operations: operations, servers: servers, parameters: parameters, extensions: objects.extensions_of(v))
+        PathItem(
+            ref: objects.text_at(v, key: "$ref"),
+            summary: objects.text_at(v, key: "summary"),
+            description: objects.text_at(v, key: "description"),
+            operations: operations,
+            servers: servers,
+            parameters: parameters,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `operation` as JSON.
@@ -2824,7 +2929,23 @@ function operation_of(v: json.Value) -> Operation?
         servers @ servers.push(server_of(s)?)
 
     return ok(
-        Operation(tags: objects.texts_at(v, key: "tags"), summary: objects.text_at(v, key: "summary"), description: objects.text_at(v, key: "description"), external_docs: docs, operation_id: objects.text_at(v, key: "operationId"), parameters: parameters, request_body: body, responses: responses, responses_extensions: objects.extensions_of(objects.value_at(v, key: "responses")), callbacks: callbacks, deprecated: objects.bool_at(v, key: "deprecated", otherwise: false), own_security: objects.has(v, key: "security"), security: security, servers: servers, extensions: objects.extensions_of(v))
+        Operation(
+            tags: objects.texts_at(v, key: "tags"),
+            summary: objects.text_at(v, key: "summary"),
+            description: objects.text_at(v, key: "description"),
+            external_docs: docs,
+            operation_id: objects.text_at(v, key: "operationId"),
+            parameters: parameters,
+            request_body: body,
+            responses: responses,
+            responses_extensions: objects.extensions_of(objects.value_at(v, key: "responses")),
+            callbacks: callbacks,
+            deprecated: objects.bool_at(v, key: "deprecated", otherwise: false),
+            own_security: objects.has(v, key: "security"),
+            security: security,
+            servers: servers,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `p` as JSON.
@@ -2945,7 +3066,13 @@ function request_body_of(v: json.Value) -> RequestBody?
         content[t] @ media_type_of(types[t].must())?
 
     return ok(
-        RequestBody(ref: "", description: objects.text_at(v, key: "description"), content: content, required: objects.bool_at(v, key: "required", otherwise: false), extensions: objects.extensions_of(v))
+        RequestBody(
+            ref: "",
+            description: objects.text_at(v, key: "description"),
+            content: content,
+            required: objects.bool_at(v, key: "required", otherwise: false),
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `media` as JSON.
@@ -2990,7 +3117,13 @@ function media_type_of(v: json.Value) -> MediaType?
         encodings[name] @ encoding_of(given[name].must())?
 
     return ok(
-        MediaType(schema: objects.value_at(v, key: "schema"), example: objects.value_at(v, key: "example"), examples: examples, encoding: encodings, extensions: objects.extensions_of(v))
+        MediaType(
+            schema: objects.value_at(v, key: "schema"),
+            example: objects.value_at(v, key: "example"),
+            examples: examples,
+            encoding: encodings,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `encoding` as JSON.
@@ -3028,7 +3161,14 @@ function encoding_of(v: json.Value) -> Encoding?
 
     style = objects.text_at(v, key: "style")
     return ok(
-        Encoding(content_type: objects.text_at(v, key: "contentType"), headers: headers, style: style, explode: objects.bool_at(v, key: "explode", otherwise: style == "" || style == STYLE_FORM), allow_reserved: objects.bool_at(v, key: "allowReserved", otherwise: false), extensions: objects.extensions_of(v))
+        Encoding(
+            content_type: objects.text_at(v, key: "contentType"),
+            headers: headers,
+            style: style,
+            explode: objects.bool_at(v, key: "explode", otherwise: style == "" || style == STYLE_FORM),
+            allow_reserved: objects.bool_at(v, key: "allowReserved", otherwise: false),
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `response` as JSON.
@@ -3092,7 +3232,14 @@ function response_of(v: json.Value) -> Response?
         links[name] @ link_of(named[name].must())?
 
     return ok(
-        Response(ref: "", description: objects.text_at(v, key: "description"), headers: headers, content: content, links: links, extensions: objects.extensions_of(v))
+        Response(
+            ref: "",
+            description: objects.text_at(v, key: "description"),
+            headers: headers,
+            content: content,
+            links: links,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `header` as JSON.
@@ -3153,7 +3300,18 @@ function header_of(v: json.Value) -> Header?
         content[t] @ media_type_of(types[t].must())?
 
     return ok(
-        Header(ref: "", description: objects.text_at(v, key: "description"), required: objects.bool_at(v, key: "required", otherwise: false), deprecated: objects.bool_at(v, key: "deprecated", otherwise: false), explode: objects.bool_at(v, key: "explode", otherwise: false), schema: objects.value_at(v, key: "schema"), example: objects.value_at(v, key: "example"), examples: examples, content: content, extensions: objects.extensions_of(v))
+        Header(
+            ref: "",
+            description: objects.text_at(v, key: "description"),
+            required: objects.bool_at(v, key: "required", otherwise: false),
+            deprecated: objects.bool_at(v, key: "deprecated", otherwise: false),
+            explode: objects.bool_at(v, key: "explode", otherwise: false),
+            schema: objects.value_at(v, key: "schema"),
+            example: objects.value_at(v, key: "example"),
+            examples: examples,
+            content: content,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `example` as JSON.
@@ -3178,7 +3336,14 @@ function example_json(example: Example) -> json.Value
 function example_of(v: json.Value) -> Example?
     shape.check(v, kind: shape.EXAMPLE)?
     return ok(
-        Example(ref: objects.text_at(v, key: "$ref"), summary: objects.text_at(v, key: "summary"), description: objects.text_at(v, key: "description"), value: objects.value_at(v, key: "value"), external_value: objects.text_at(v, key: "externalValue"), extensions: objects.extensions_of(v))
+        Example(
+            ref: objects.text_at(v, key: "$ref"),
+            summary: objects.text_at(v, key: "summary"),
+            description: objects.text_at(v, key: "description"),
+            value: objects.value_at(v, key: "value"),
+            external_value: objects.text_at(v, key: "externalValue"),
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `link` as JSON.
@@ -3217,7 +3382,16 @@ function link_of(v: json.Value) -> Link?
     if objects.has(v, key: "server")
         server @ server_of(objects.value_at(v, key: "server"))?
     return ok(
-        Link(ref: "", operation_ref: objects.text_at(v, key: "operationRef"), operation_id: objects.text_at(v, key: "operationId"), parameters: objects.object_at(v, key: "parameters"), request_body: objects.value_at(v, key: "requestBody"), description: objects.text_at(v, key: "description"), server: server, extensions: objects.extensions_of(v))
+        Link(
+            ref: "",
+            operation_ref: objects.text_at(v, key: "operationRef"),
+            operation_id: objects.text_at(v, key: "operationId"),
+            parameters: objects.object_at(v, key: "parameters"),
+            request_body: objects.value_at(v, key: "requestBody"),
+            description: objects.text_at(v, key: "description"),
+            server: server,
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `callback` as JSON.
@@ -3443,7 +3617,19 @@ function security_scheme_of(v: json.Value) -> SecurityScheme?
             )
 
     return ok(
-        SecurityScheme(ref: "", kind: objects.text_at(v, key: "type"), description: objects.text_at(v, key: "description"), name: objects.text_at(v, key: "name"), location: location, scheme: objects.text_at(v, key: "scheme"), bearer_format: objects.text_at(v, key: "bearerFormat"), flows: flows, flows_extensions: objects.extensions_of(objects.value_at(v, key: "flows")), open_id_connect_url: objects.text_at(v, key: "openIdConnectUrl"), extensions: objects.extensions_of(v))
+        SecurityScheme(
+            ref: "",
+            kind: objects.text_at(v, key: "type"),
+            description: objects.text_at(v, key: "description"),
+            name: objects.text_at(v, key: "name"),
+            location: location,
+            scheme: objects.text_at(v, key: "scheme"),
+            bearer_format: objects.text_at(v, key: "bearerFormat"),
+            flows: flows,
+            flows_extensions: objects.extensions_of(objects.value_at(v, key: "flows")),
+            open_id_connect_url: objects.text_at(v, key: "openIdConnectUrl"),
+            extensions: objects.extensions_of(v)
+        )
     )
 
 # `alternative` as JSON: each scheme's name with the list of its scopes.
@@ -3519,7 +3705,9 @@ test "document_of: a version not of 3.1, a field unknown, a location unknown, an
             assert e.msg == "at /info/extra: `extra` is not a field of an Info object, nor an `x-` field"
 
     assert document_of(
-        json.parse("{\"openapi\": \"3.1.0\", \"info\": {\"title\": \"t\", \"version\": \"1\"}, \"paths\": {\"/a\": {\"get\": {\"parameters\": [{\"name\": \"a\", \"in\": \"body\"}]}}}}").must()
+        json.parse(
+            "{\"openapi\": \"3.1.0\", \"info\": {\"title\": \"t\", \"version\": \"1\"}, \"paths\": {\"/a\": {\"get\": {\"parameters\": [{\"name\": \"a\", \"in\": \"body\"}]}}}}"
+        ).must()
     ).is_err()
 
     match document_of(.null_value)
@@ -3553,16 +3741,44 @@ test "errors_of: the store of pets has none, as openapi-spec-validator says"
 
 test "errors_of: each rule broken alone, where openapi-spec-validator finds it too"
     cases = [
-        fixture.doc_of(paths: ["/a:", "  get:", "    parameters: [{name: x, in: path, required: true, schema: {type: string}}]", "    responses: {\"200\": {description: x}}"], components: [])
+        fixture.doc_of(
+            paths: [
+                "/a:"
+                "  get:"
+                "    parameters: [{name: x, in: path, required: true, schema: {type: string}}]"
+                "    responses: {\"200\": {description: x}}"
+            ],
+            components: []
+        )
         fixture.doc_of(paths: ["/a/{id}:", "  get:", "    responses: {\"200\": {description: x}}"], components: [])
         fixture.doc_of(paths: ["/a:", "  get: {operationId: one}", "/b:", "  get: {operationId: one}"], components: [])
         fixture.doc_of(paths: ["/a:", "  get:", "    responses: {\"2xx\": {description: x}}"], components: [])
         fixture.doc_of(paths: [], components: ["schemas: {\"Pet Store\": {type: object}}"])
-        fixture.doc_of(paths: ["/a/{id}:", "  get:", "    parameters: [{name: id, in: path, schema: {type: string}}]"], components: [])
+        fixture.doc_of(
+            paths: ["/a/{id}:", "  get:", "    parameters: [{name: id, in: path, schema: {type: string}}]"],
+            components: []
+        )
         fixture.doc_of(paths: [], components: ["schemas: {Pet: {minProperties: \"1\"}}"])
-        fixture.doc_of(paths: ["/a:", "  get:", "    parameters: [{name: x, in: query, style: matrix, schema: {type: string}}]"], components: [])
-        fixture.doc_of(paths: ["/a:", "  get:", "    parameters: [{name: x, in: query, schema: {type: string}}, {name: x, in: query, schema: {type: integer}}]"], components: [])
-        fixture.doc_of(paths: ["/a:", "  get:", "    parameters: [{name: x, in: query, schema: {type: string}, content: {application/json: {schema: {}}}}]"], components: [])
+        fixture.doc_of(
+            paths: ["/a:", "  get:", "    parameters: [{name: x, in: query, style: matrix, schema: {type: string}}]"],
+            components: []
+        )
+        fixture.doc_of(
+            paths: [
+                "/a:"
+                "  get:"
+                "    parameters: [{name: x, in: query, schema: {type: string}}, {name: x, in: query, schema: {type: integer}}]"
+            ],
+            components: []
+        )
+        fixture.doc_of(
+            paths: [
+                "/a:"
+                "  get:"
+                "    parameters: [{name: x, in: query, schema: {type: string}, content: {application/json: {schema: {}}}}]"
+            ],
+            components: []
+        )
     ]
     pointers = [
         "/paths/~1a/get"
@@ -3589,12 +3805,33 @@ test "errors_of: each rule broken alone, where openapi-spec-validator finds it t
 test "errors_of: the rules the specification states and openapi-spec-validator does not ask"
     cases = [
         fixture.doc_of(paths: ["/a:", "  get:", "    security: [{nobody: []}]"], components: [])
-        fixture.doc_of(paths: ["/a/{x}:", "  get: {parameters: [{name: x, in: path, required: true, schema: {}}]}", "/a/{y}:", "  get: {parameters: [{name: y, in: path, required: true, schema: {}}]}"], components: [])
-        fixture.doc_of(paths: ["/a:", "  get:", "    responses: {\"200\": {$ref: \"#/components/responses/none\"}}"], components: [])
-        fixture.doc_of(paths: ["/a:", "  get:", "    responses: {\"200\": {description: x, content: {application/json: {schema: {$ref: \"#/components/schemas/None\"}}}}}"], components: [])
+        fixture.doc_of(
+            paths: [
+                "/a/{x}:"
+                "  get: {parameters: [{name: x, in: path, required: true, schema: {}}]}"
+                "/a/{y}:"
+                "  get: {parameters: [{name: y, in: path, required: true, schema: {}}]}"
+            ],
+            components: []
+        )
+        fixture.doc_of(
+            paths: ["/a:", "  get:", "    responses: {\"200\": {$ref: \"#/components/responses/none\"}}"],
+            components: []
+        )
+        fixture.doc_of(
+            paths: [
+                "/a:"
+                "  get:"
+                "    responses: {\"200\": {description: x, content: {application/json: {schema: {$ref: \"#/components/schemas/None\"}}}}}"
+            ],
+            components: []
+        )
         fixture.doc_of(paths: [], components: ["securitySchemes: {k: {type: apiKey, in: path, name: k}}"])
         fixture.doc_of(paths: [], components: ["securitySchemes: {o: {type: oauth2, flows: {implicit: {scopes: {}}}}}"])
-        fixture.doc_of(paths: ["/a:", "  get:", "    responses: {\"200\": {description: x, links: {l: {operationId: nobody}}}}"], components: [])
+        fixture.doc_of(
+            paths: ["/a:", "  get:", "    responses: {\"200\": {description: x, links: {l: {operationId: nobody}}}}"],
+            components: []
+        )
     ]
     pointers = [
         "/paths/~1a/get/security/0/nobody"
@@ -3832,7 +4069,10 @@ test "response_errors_of: the store's responses, as openapi-core reads them"
 
 test "new_validator: a reference to nothing, another document, a dialect unknown"
     nothing = parse(
-        fixture.doc_of(paths: ["/a:", "  get:", "    parameters: [{$ref: \"#/components/parameters/none\"}]"], components: [])
+        fixture.doc_of(
+            paths: ["/a:", "  get:", "    parameters: [{$ref: \"#/components/parameters/none\"}]"],
+            components: []
+        )
     ).must()
 
     match new_validator(nothing)
@@ -3840,7 +4080,10 @@ test "new_validator: a reference to nothing, another document, a dialect unknown
         .err e => assert e.code == NOT_FOUND
 
     other = parse(
-        fixture.doc_of(paths: ["/a:", "  get:", "    parameters: [{$ref: \"other.yaml#/components/parameters/a\"}]"], components: [])
+        fixture.doc_of(
+            paths: ["/a:", "  get:", "    parameters: [{$ref: \"other.yaml#/components/parameters/a\"}]"],
+            components: []
+        )
     ).must()
 
     match new_validator(other)

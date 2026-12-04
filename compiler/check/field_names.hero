@@ -98,7 +98,12 @@ function field_name_type(@c: state.Checker, a: ast.Ast, s: source.Source, r: res
 
             state.push_diagnostic(
                 @c,
-                data_errors.no_such_field(holder: source.span_text(s, decls[at].name), field: name, known: known, span: field)
+                data_errors.no_such_field(
+                    holder: source.span_text(s, decls[at].name),
+                    field: name,
+                    known: known,
+                    span: field
+                )
             )
             return state.error_ty_of(c)
         .variant_decl | .constant_decl | .function_decl | .test_decl =>

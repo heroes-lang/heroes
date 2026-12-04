@@ -153,7 +153,13 @@ function binding(s: source.Source, decl: ast.Decl, index: i64) -> Binding?
 
                 if rec.tag.is_err()
                     return ok(
-                        Binding(decl: index, asked: ladder.Asked(name: name, sized: name), header: header, word: "record " + name, span: decl.name)
+                        Binding(
+                            decl: index,
+                            asked: ladder.Asked(name: name, sized: name),
+                            header: header,
+                            word: "record " + name,
+                            span: decl.name
+                        )
                     )
                 tag = source.span_text(s, rec.tag.must())
                 asked = ladder.Asked(name: tag, sized: "struct " + tag)
@@ -215,7 +221,14 @@ function list_told(t: toolchain.Toolchain, p: probing.Probing, bound: [Binding],
 
                 if !later.is_err()
                     out @ out.push(
-                        declared_told.after(b.decl, word: b.word, asked: b.asked, header: b.header, declarer: q.rungs[later.must()], span: b.span)
+                        declared_told.after(
+                            b.decl,
+                            word: b.word,
+                            asked: b.asked,
+                            header: b.header,
+                            declarer: q.rungs[later.must()],
+                            span: b.span
+                        )
                     )
             else if state == ladder.DECLARED && at > 0 && states.must()[(at - 1) * width + index] == ladder.DECLARED
                 first = first_declared(states.must(), width: width, index: index, from: 0, to: at).must()
@@ -230,7 +243,15 @@ function list_told(t: toolchain.Toolchain, p: probing.Probing, bound: [Binding],
         for r in again.refused(t, words: words, read: read, q: q, at: at, candidates: again_at[at].must())
             b = bound[r.index]
             out @ out.push(
-                declared_told.before(b.decl, word: b.word, asked: b.asked, header: b.header, declarer: q.rungs[r.declarer], read_first: r.after, span: b.span)
+                declared_told.before(
+                    b.decl,
+                    word: b.word,
+                    asked: b.asked,
+                    header: b.header,
+                    declarer: q.rungs[r.declarer],
+                    read_first: r.after,
+                    span: b.span
+                )
             )
 
     return out

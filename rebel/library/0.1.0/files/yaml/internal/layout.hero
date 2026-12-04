@@ -104,7 +104,11 @@ function skip_to_token(text: str, @s: State) -> ()?
                     name = source.code_name(unicode.code_point_at(text, i))
                     return fail(
                         code: INVALID,
-                        msg: source.said(text: text, at: i, what: f"{name} stands in a comment, and YAML allows it only between double quotes")
+                        msg: source.said(
+                            text: text,
+                            at: i,
+                            what: f"{name} stands in a comment, and YAML allows it only between double quotes"
+                        )
                     )
                 i @ i + unicode.len_at(text, i)
 

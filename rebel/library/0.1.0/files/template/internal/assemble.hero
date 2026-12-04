@@ -32,7 +32,13 @@ function compile(texts: {str: str}, left: str, right: str, html: bool) -> Compil
                     if !index[d.part.name].is_err()
                         return fail(
                             code: "invalid",
-                            msg: lex.of_text(source: source, msg: lex.located(d.place, f"the template {json.quote(d.part.name)} is defined twice in the set"))
+                            msg: lex.of_text(
+                                source: source,
+                                msg: lex.located(
+                                    d.place,
+                                    f"the template {json.quote(d.part.name)} is defined twice in the set"
+                                )
+                            )
                         )
                     index[d.part.name] @ parts.len()
                     parts @ parts.push(d.part)
@@ -49,7 +55,13 @@ function compile(texts: {str: str}, left: str, right: str, html: bool) -> Compil
                 place = lex.Place(line: s.line, column: s.column)
                 return fail(
                     code: "invalid",
-                    msg: lex.of_text(source: part.source, msg: lex.located(place, f"no template {json.quote(s.callee)} in the set, which holds {held.join(", ")}"))
+                    msg: lex.of_text(
+                        source: part.source,
+                        msg: lex.located(
+                            place,
+                            f"no template {json.quote(s.callee)} in the set, which holds {held.join(", ")}"
+                        )
+                    )
                 )
 
     return ok(Compiled(compiled: program.Program(parts: parts, index: index), names: names))

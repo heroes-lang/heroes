@@ -109,7 +109,14 @@ function scan(data: [u8] lent, at: i64, most: i64) -> Extent?
             msg: f"a frame of the type {kind} whose last byte is {data[at + 7 + size]}, not 206"
         )
     return ok(
-        Extent(complete: true, kind: kind, channel: channel, payload_at: at + 7, payload_end: at + 7 + size, next: at + 8 + size)
+        Extent(
+            complete: true,
+            kind: kind,
+            channel: channel,
+            payload_at: at + 7,
+            payload_end: at + 7 + size,
+            next: at + 8 + size
+        )
     )
 
 # The failure of bytes that begin as a protocol header: the server refused

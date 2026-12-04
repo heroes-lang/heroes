@@ -35,7 +35,14 @@ constant RESPONSE_VALUES: [[str]]
     [
         ["302", "private", "Mon, 21 Oct 2013 20:13:21 GMT", "https://www.example.com"]
         ["307", "private", "Mon, 21 Oct 2013 20:13:21 GMT", "https://www.example.com"]
-        ["200", "private", "Mon, 21 Oct 2013 20:13:22 GMT", "https://www.example.com", "gzip", "foo=ASDJKHQKBZXOQWEOPIUAXQWEOIU; max-age=3600; version=1"]
+        [
+            "200"
+            "private"
+            "Mon, 21 Oct 2013 20:13:22 GMT"
+            "https://www.example.com"
+            "gzip"
+            "foo=ASDJKHQKBZXOQWEOPIUAXQWEOIU; max-age=3600; version=1"
+        ]
     ]
 
 # The blocks of C.3, no string Huffman-coded, in hexadecimal.

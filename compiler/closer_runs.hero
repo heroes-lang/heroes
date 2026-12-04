@@ -138,7 +138,12 @@ test "closers told alike one after another are told once, at the first"
 test "closers told alike but for the opener each names are told once, each for the next opener out"
     text = "x = [[[[1))))\n"
     told = told_once(
-        [said_at(9, "the `[` at column 8"), said_at(10, "the `[` at column 7"), said_at(11, "the `[` at column 6"), said_at(12, "the `[` at column 5")],
+        [
+            said_at(9, "the `[` at column 8")
+            said_at(10, "the `[` at column 7")
+            said_at(11, "the `[` at column 6")
+            said_at(12, "the `[` at column 5")
+        ],
         text: text
     )
     assert told.len() == 1

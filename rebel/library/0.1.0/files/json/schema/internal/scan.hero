@@ -231,7 +231,14 @@ function compile_pattern(@compiled: {str: regex.Regex}, text: str, place: str) -
 # Adds to `work` the node `child` under `w`, at `suffix` past `w`'s pointer.
 function enqueue(@work: [Work], w: Work, child: i64, suffix: str)
     work @ work.push(
-        Work(node: child, base: w.base, dialect: w.dialect, vocab: w.vocab, resource: w.resource, pointer: w.pointer + suffix)
+        Work(
+            node: child,
+            base: w.base,
+            dialect: w.dialect,
+            vocab: w.vocab,
+            resource: w.resource,
+            pointer: w.pointer + suffix
+        )
     )
 
 # Adds to `work` the subschemas the schema `w` names, by its dialect.
@@ -497,7 +504,14 @@ function attempt(sources: [Source], settings: model.Settings, start: str) -> Att
             sources[at].uri
         s.resources[base] @ roots[at]
         work @ work.push(
-            Work(node: roots[at], base: base, dialect: settings.draft, vocab: model.ALL_VOCABULARIES, resource: roots[at], pointer: "")
+            Work(
+                node: roots[at],
+                base: base,
+                dialect: settings.draft,
+                vocab: model.ALL_VOCABULARIES,
+                resource: roots[at],
+                pointer: ""
+            )
         )
 
     missing: [str] @= []

@@ -90,7 +90,10 @@ test "cts 12: basic, name shorthand, object data, nested"
 test "cts 13: basic, wildcard shorthand, object data"
     assert is_one_of(
         answer(selector: "$.*", document: "{\"a\":\"A\",\"b\":\"B\"}"),
-        allowed: [canonical("[[\"A\",\"B\"],[\"$['a']\",\"$['b']\"]]"), canonical("[[\"B\",\"A\"],[\"$['b']\",\"$['a']\"]]")]
+        allowed: [
+            canonical("[[\"A\",\"B\"],[\"$['a']\",\"$['b']\"]]")
+            canonical("[[\"B\",\"A\"],[\"$['b']\",\"$['a']\"]]")
+        ]
     )
 
 test "cts 14: basic, wildcard shorthand, array data"
@@ -102,7 +105,10 @@ test "cts 15: basic, wildcard selector, array data"
 test "cts 16: basic, wildcard shorthand, then name shorthand"
     assert is_one_of(
         answer(selector: "$.*.a", document: "{\"x\":{\"a\":\"Ax\",\"b\":\"Bx\"},\"y\":{\"a\":\"Ay\",\"b\":\"By\"}}"),
-        allowed: [canonical("[[\"Ax\",\"Ay\"],[\"$['x']['a']\",\"$['y']['a']\"]]"), canonical("[[\"Ay\",\"Ax\"],[\"$['y']['a']\",\"$['x']['a']\"]]")]
+        allowed: [
+            canonical("[[\"Ax\",\"Ay\"],[\"$['x']['a']\",\"$['y']['a']\"]]")
+            canonical("[[\"Ay\",\"Ax\"],[\"$['y']['a']\",\"$['x']['a']\"]]")
+        ]
     )
 
 test "cts 17: basic, multiple selectors"
@@ -141,7 +147,10 @@ test "cts 27: basic, multiple selectors, wildcard and index"
 test "cts 28: basic, multiple selectors, wildcard and name"
     assert is_one_of(
         answer(selector: "$[*,'a']", document: "{\"a\":\"A\",\"b\":\"B\"}"),
-        allowed: [canonical("[[\"A\",\"B\",\"A\"],[\"$['a']\",\"$['b']\",\"$['a']\"]]"), canonical("[[\"B\",\"A\",\"A\"],[\"$['b']\",\"$['a']\",\"$['a']\"]]")]
+        allowed: [
+            canonical("[[\"A\",\"B\",\"A\"],[\"$['a']\",\"$['b']\",\"$['a']\"]]")
+            canonical("[[\"B\",\"A\",\"A\"],[\"$['b']\",\"$['a']\",\"$['a']\"]]")
+        ]
     )
 
 test "cts 29: basic, multiple selectors, wildcard and slice"
@@ -177,13 +186,35 @@ test "cts 38: basic, descendant segment, wildcard selector, array data"
 test "cts 39: basic, descendant segment, wildcard selector, nested arrays"
     assert is_one_of(
         answer(selector: "$..[*]", document: "[[[1]],[2]]"),
-        allowed: [canonical("[[[[1]],[2],[1],1,2],[\"$[0]\",\"$[1]\",\"$[0][0]\",\"$[0][0][0]\",\"$[1][0]\"]]"), canonical("[[[[1]],[2],[1],2,1],[\"$[0]\",\"$[1]\",\"$[0][0]\",\"$[1][0]\",\"$[0][0][0]\"]]")]
+        allowed: [
+            canonical("[[[[1]],[2],[1],1,2],[\"$[0]\",\"$[1]\",\"$[0][0]\",\"$[0][0][0]\",\"$[1][0]\"]]")
+            canonical("[[[[1]],[2],[1],2,1],[\"$[0]\",\"$[1]\",\"$[0][0]\",\"$[1][0]\",\"$[0][0][0]\"]]")
+        ]
     )
 
 test "cts 40: basic, descendant segment, wildcard selector, nested objects"
     assert is_one_of(
         answer(selector: "$..[*]", document: "{\"a\":{\"c\":{\"e\":1}},\"b\":{\"d\":2}}"),
-        allowed: [canonical("[[{\"c\":{\"e\":1}},{\"d\":2},{\"e\":1},1,2],[\"$['a']\",\"$['b']\",\"$['a']['c']\",\"$['a']['c']['e']\",\"$['b']['d']\"]]"), canonical("[[{\"c\":{\"e\":1}},{\"d\":2},{\"e\":1},2,1],[\"$['a']\",\"$['b']\",\"$['a']['c']\",\"$['b']['d']\",\"$['a']['c']['e']\"]]"), canonical("[[{\"c\":{\"e\":1}},{\"d\":2},2,{\"e\":1},1],[\"$['a']\",\"$['b']\",\"$['b']['d']\",\"$['a']['c']\",\"$['a']['c']['e']\"]]"), canonical("[[{\"d\":2},{\"c\":{\"e\":1}},{\"e\":1},1,2],[\"$['b']\",\"$['a']\",\"$['a']['c']\",\"$['a']['c']['e']\",\"$['b']['d']\"]]"), canonical("[[{\"d\":2},{\"c\":{\"e\":1}},{\"e\":1},2,1],[\"$['b']\",\"$['a']\",\"$['a']['c']\",\"$['b']['d']\",\"$['a']['c']['e']\"]]"), canonical("[[{\"d\":2},{\"c\":{\"e\":1}},2,{\"e\":1},1],[\"$['b']\",\"$['a']\",\"$['b']['d']\",\"$['a']['c']\",\"$['a']['c']['e']\"]]")]
+        allowed: [
+            canonical(
+                "[[{\"c\":{\"e\":1}},{\"d\":2},{\"e\":1},1,2],[\"$['a']\",\"$['b']\",\"$['a']['c']\",\"$['a']['c']['e']\",\"$['b']['d']\"]]"
+            )
+            canonical(
+                "[[{\"c\":{\"e\":1}},{\"d\":2},{\"e\":1},2,1],[\"$['a']\",\"$['b']\",\"$['a']['c']\",\"$['b']['d']\",\"$['a']['c']['e']\"]]"
+            )
+            canonical(
+                "[[{\"c\":{\"e\":1}},{\"d\":2},2,{\"e\":1},1],[\"$['a']\",\"$['b']\",\"$['b']['d']\",\"$['a']['c']\",\"$['a']['c']['e']\"]]"
+            )
+            canonical(
+                "[[{\"d\":2},{\"c\":{\"e\":1}},{\"e\":1},1,2],[\"$['b']\",\"$['a']\",\"$['a']['c']\",\"$['a']['c']['e']\",\"$['b']['d']\"]]"
+            )
+            canonical(
+                "[[{\"d\":2},{\"c\":{\"e\":1}},{\"e\":1},2,1],[\"$['b']\",\"$['a']\",\"$['a']['c']\",\"$['b']['d']\",\"$['a']['c']['e']\"]]"
+            )
+            canonical(
+                "[[{\"d\":2},{\"c\":{\"e\":1}},2,{\"e\":1},1],[\"$['b']\",\"$['a']\",\"$['b']['d']\",\"$['a']['c']\",\"$['a']['c']['e']\"]]"
+            )
+        ]
     )
 
 test "cts 41: basic, descendant segment, wildcard shorthand, object data"
@@ -198,7 +229,10 @@ test "cts 43: basic, descendant segment, multiple selectors"
 test "cts 44: basic, descendant segment, object traversal, multiple selectors"
     assert is_one_of(
         answer(selector: "$..['a','d']", document: "{\"x\":{\"a\":\"b\",\"d\":\"e\"},\"y\":{\"a\":\"c\",\"d\":\"f\"}}"),
-        allowed: [canonical("[[\"b\",\"e\",\"c\",\"f\"],[\"$['x']['a']\",\"$['x']['d']\",\"$['y']['a']\",\"$['y']['d']\"]]"), canonical("[[\"c\",\"f\",\"b\",\"e\"],[\"$['y']['a']\",\"$['y']['d']\",\"$['x']['a']\",\"$['x']['d']\"]]")]
+        allowed: [
+            canonical("[[\"b\",\"e\",\"c\",\"f\"],[\"$['x']['a']\",\"$['x']['d']\",\"$['y']['a']\",\"$['y']['d']\"]]")
+            canonical("[[\"c\",\"f\",\"b\",\"e\"],[\"$['y']['a']\",\"$['y']['d']\",\"$['x']['a']\",\"$['x']['d']\"]]")
+        ]
     )
 
 test "cts 45: basic, bald descendant segment"

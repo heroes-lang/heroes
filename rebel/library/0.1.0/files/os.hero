@@ -861,7 +861,17 @@ function network_counters() -> [NetworkCounters]?
     for one in found
         c = one.counters
         answer @ answer.push(
-            NetworkCounters(name: one.name, bytes_received: c[0], bytes_sent: c[1], packets_received: c[2], packets_sent: c[3], errors_received: c[4], errors_sent: c[5], dropped_received: c[6], dropped_sent: c[7])
+            NetworkCounters(
+                name: one.name,
+                bytes_received: c[0],
+                bytes_sent: c[1],
+                packets_received: c[2],
+                packets_sent: c[3],
+                errors_received: c[4],
+                errors_sent: c[5],
+                dropped_received: c[6],
+                dropped_sent: c[7]
+            )
         )
 
     return ok(answer)
@@ -909,10 +919,22 @@ function processes() -> [Process]?
 
         if entry.usage.len() == 4
             usage @ ok(
-                ProcessUsage(resident_bytes: entry.usage[0], virtual_bytes: entry.usage[1], user_ns: entry.usage[2], system_ns: entry.usage[3])
+                ProcessUsage(
+                    resident_bytes: entry.usage[0],
+                    virtual_bytes: entry.usage[1],
+                    user_ns: entry.usage[2],
+                    system_ns: entry.usage[3]
+                )
             )
         answer @ answer.push(
-            Process(id: entry.id, parent_id: entry.parent_id, name: entry.name, started_unix_ms: entry.started_unix_ms, owner: owner, usage: usage)
+            Process(
+                id: entry.id,
+                parent_id: entry.parent_id,
+                name: entry.name,
+                started_unix_ms: entry.started_unix_ms,
+                owner: owner,
+                usage: usage
+            )
         )
 
     return ok(answer)

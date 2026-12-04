@@ -111,7 +111,12 @@ function cert_id_of(v: asn1.Value) -> Id?
 function from_cert_id(id: Id) -> asn1.Value
     algorithm: asn1.Value = .sequence(items: [.oid(v: asn1.Oid(dotted: hash_oid(id.hash))), .null_value])
     return .sequence(
-        items: [algorithm, .octet_string(v: id.issuer_name_hash), .octet_string(v: id.issuer_key_hash), asn1.from_integer(id.serial)]
+        items: [
+            algorithm
+            .octet_string(v: id.issuer_name_hash)
+            .octet_string(v: id.issuer_key_hash)
+            asn1.from_integer(id.serial)
+        ]
     )
 
 # The code RFC 5280 § 5.3.1 gives `reason`.
@@ -206,7 +211,15 @@ function moment(v: asn1.Value, what: str) -> time.DateTime?
 # one and every responder reads.
 function generalized(at: time.DateTime) -> asn1.Value
     return .generalized_time(
-        v: time.DateTime(year: at.year, month: at.month, day: at.day, hour: at.hour, minute: at.minute, second: at.second, nanosecond: 0)
+        v: time.DateTime(
+            year: at.year,
+            month: at.month,
+            day: at.day,
+            hour: at.hour,
+            minute: at.minute,
+            second: at.second,
+            nanosecond: 0
+        )
     )
 
 # `at` as an instant, `what` naming it.

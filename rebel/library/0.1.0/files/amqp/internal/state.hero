@@ -148,7 +148,16 @@ function closed_chan() -> Chan
         flow_stopped: false,
         consumers: [],
         reading: READING_NONE,
-        delivery: model.Delivery(channel: 0, consumer_tag: "", tag: 0, redelivered: false, exchange: "", routing_key: "", remaining: 0, message: empty_message()),
+        delivery: model.Delivery(
+            channel: 0,
+            consumer_tag: "",
+            tag: 0,
+            redelivered: false,
+            exchange: "",
+            routing_key: "",
+            remaining: 0,
+            message: empty_message()
+        ),
         returned: model.Return(channel: 0, code: 0, text: "", exchange: "", routing_key: "", message: empty_message()),
         body_size: 0,
         body: []
@@ -174,7 +183,16 @@ function fresh(o: model.Options, target: str) -> Session
         open: false,
         closed_by_server: false,
         closing: no_closing(),
-        server: model.Server(properties: [], mechanisms: [], locales: [], version_major: 0, version_minor: 0, channel_max: 0, frame_max: 0, heartbeat_s: 0),
+        server: model.Server(
+            properties: [],
+            mechanisms: [],
+            locales: [],
+            version_major: 0,
+            version_minor: 0,
+            channel_max: 0,
+            frame_max: 0,
+            heartbeat_s: 0
+        ),
         frame_max: 0,
         channel_max: 0,
         heartbeat_ms: 0,
@@ -210,7 +228,26 @@ function is_open(s: Session lent, channel: i64) -> bool
 
 test "fresh: a session that holds nothing, its channel 0 unused"
     s = fresh(
-        model.Options(host: "h", port: 5672, tls: false, roots: "", vhost: "/", username: "guest", password: "guest", mechanism: .plain, heartbeat_s: 60, frame_max: 131072, channel_max: 2047, connection_name: "", properties: [], locale: "en_US", connect_ms: 1000, wait_ms: 1000, most_body_bytes: 1000, most_held: 10),
+        model.Options(
+            host: "h",
+            port: 5672,
+            tls: false,
+            roots: "",
+            vhost: "/",
+            username: "guest",
+            password: "guest",
+            mechanism: .plain,
+            heartbeat_s: 60,
+            frame_max: 131072,
+            channel_max: 2047,
+            connection_name: "",
+            properties: [],
+            locale: "en_US",
+            connect_ms: 1000,
+            wait_ms: 1000,
+            most_body_bytes: 1000,
+            most_held: 10
+        ),
         target: "h:5672"
     )
     assert held(s) == 0 && s.chans.len() == 1 && !is_open(s, channel: 0) && !is_open(s, channel: 1)

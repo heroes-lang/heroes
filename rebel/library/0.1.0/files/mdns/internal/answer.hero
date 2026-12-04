@@ -48,29 +48,54 @@ function zone_of(services: [model.Described], addresses: [net.Host]) -> [message
         pointer: dns.Data = .ptr(target: full)
         put(
             @zone,
-            h: message.Held(item: dns.Record(name: kind, class_code: dns.CLASS_IN, ttl: model.POINTER_TTL, data: pointer), flush: false)
+            h: message.Held(
+                item: dns.Record(name: kind, class_code: dns.CLASS_IN, ttl: model.POINTER_TTL, data: pointer),
+                flush: false
+            )
         )
 
         for sub in d.subtypes
             under = names.type_name(sub + "._sub." + d.type)?
             put(
                 @zone,
-                h: message.Held(item: dns.Record(name: under, class_code: dns.CLASS_IN, ttl: model.POINTER_TTL, data: pointer), flush: false)
+                h: message.Held(
+                    item: dns.Record(name: under, class_code: dns.CLASS_IN, ttl: model.POINTER_TTL, data: pointer),
+                    flush: false
+                )
             )
 
         listed: dns.Data = .ptr(target: kind)
         put(
             @zone,
-            h: message.Held(item: dns.Record(name: names.ENUMERATION, class_code: dns.CLASS_IN, ttl: model.POINTER_TTL, data: listed), flush: false)
+            h: message.Held(
+                item: dns.Record(
+                    name: names.ENUMERATION,
+                    class_code: dns.CLASS_IN,
+                    ttl: model.POINTER_TTL,
+                    data: listed
+                ),
+                flush: false
+            )
         )
         srv: dns.Data = .srv(priority: d.priority, weight: d.weight, port: d.port, target: d.host)
         put(
             @zone,
-            h: message.Held(item: dns.Record(name: full, class_code: dns.CLASS_IN, ttl: model.HOST_TTL, data: srv), flush: true)
+            h: message.Held(
+                item: dns.Record(name: full, class_code: dns.CLASS_IN, ttl: model.HOST_TTL, data: srv),
+                flush: true
+            )
         )
         put(
             @zone,
-            h: message.Held(item: dns.Record(name: full, class_code: dns.CLASS_IN, ttl: model.POINTER_TTL, data: .txt(texts: d.texts)), flush: true)
+            h: message.Held(
+                item: dns.Record(
+                    name: full,
+                    class_code: dns.CLASS_IN,
+                    ttl: model.POINTER_TTL,
+                    data: .txt(texts: d.texts)
+                ),
+                flush: true
+            )
         )
         hosts: [net.Host] @= d.addresses
 
@@ -108,7 +133,12 @@ function answers_to(zone: [message.Held], q: dns.Question) -> [message.Held]
 # § 6.1).
 function negative(name: str, types: [i64]) -> message.Held
     return message.Held(
-        item: dns.Record(name: name, class_code: dns.CLASS_IN, ttl: model.HOST_TTL, data: .nsec(next: name, types: types)),
+        item: dns.Record(
+            name: name,
+            class_code: dns.CLASS_IN,
+            ttl: model.HOST_TTL,
+            data: .nsec(next: name, types: types)
+        ),
         flush: true
     )
 

@@ -323,7 +323,11 @@ function sort_control(sort_keys: [SortKey], critical: bool) -> Control?
         reverses @ reverses.push(k.reverse)
 
     return ok(
-        Control(oid: SORT_REQUEST, critical: critical, value: paging.sort_value(attributes: names, rules: rules, reverses: reverses))
+        Control(
+            oid: SORT_REQUEST,
+            critical: critical,
+            value: paging.sort_value(attributes: names, rules: rules, reverses: reverses)
+        )
     )
 
 # The result code of the server-side sort response control among
@@ -1848,7 +1852,16 @@ function parse_url(s: str) -> Url?
             .err e  => return fail(code: INVALID, msg: f"the filter of the LDAP URL \"{s}\": {e.msg}")
 
     return ok(
-        Url(scheme: p.scheme, host: p.host, port: port, dn: p.dn, attributes: p.attributes, scope: scope, filter: f, extensions: p.extensions)
+        Url(
+            scheme: p.scheme,
+            host: p.host,
+            port: port,
+            dn: p.dn,
+            attributes: p.attributes,
+            scope: scope,
+            filter: f,
+            extensions: p.extensions
+        )
     )
 
 # `u` written as an LDAP URL, every part escaped as RFC 4516 asks.
@@ -2475,7 +2488,24 @@ test "names: parse_dn, format_dn, parse_rdn, the comparisons, a parent and a chi
 
 test "filters: the variant written and read back, values as bytes, a filter refused when written"
     f: Filter = .and_of(
-        items: [.equal(attribute: "objectClass", value: bytes.from_text("person")), .or_of(items: [.substrings(attribute: "cn", initial: bytes.from_text("An"), middle: [bytes.from_text("os")], final: []), .not_of(items: [.present(attribute: "mail")])]), .extensible(rule: "caseExactMatch", attribute: "sn", value: bytes.from_text("Rossi"), dn_attributes: true), .approx(attribute: "cn", value: bytes.from_text("Anna")), .greater_or_equal(attribute: "age", value: bytes.from_text("18")), .less_or_equal(attribute: "age", value: bytes.from_text("65"))]
+        items: [
+            .equal(attribute: "objectClass", value: bytes.from_text("person"))
+            .or_of(
+                items: [
+                    .substrings(
+                        attribute: "cn",
+                        initial: bytes.from_text("An"),
+                        middle: [bytes.from_text("os")],
+                        final: []
+                    )
+                    .not_of(items: [.present(attribute: "mail")])
+                ]
+            )
+            .extensible(rule: "caseExactMatch", attribute: "sn", value: bytes.from_text("Rossi"), dn_attributes: true)
+            .approx(attribute: "cn", value: bytes.from_text("Anna"))
+            .greater_or_equal(attribute: "age", value: bytes.from_text("18"))
+            .less_or_equal(attribute: "age", value: bytes.from_text("65"))
+        ]
     )
     text = format_filter(f).must()
     assert text == "(&(objectClass=person)(|(cn=An*os*)(!(mail=*)))(sn:dn:caseExactMatch:=Rossi)(cn~=Anna)(age>=18)(age<=65))"
@@ -2527,7 +2557,10 @@ test "controls: paged, sort, the response read, and the four that need no value"
 test "entries: values by name with case ignored, text and binary values, an attribute absent"
     e = Entry(
         dn: "cn=Ana,dc=x",
-        attributes: [text_attribute(name: "cn", values: ["Ana", "Anna"]), Attribute(name: "jpegPhoto", values: [[0xff, 0xd8]])],
+        attributes: [
+            text_attribute(name: "cn", values: ["Ana", "Anna"])
+            Attribute(name: "jpegPhoto", values: [[0xff, 0xd8]])
+        ],
         controls: []
     )
     assert texts_of(e, name: "CN").must() == ["Ana", "Anna"] && text_of(e, name: "cn").must() == "Ana"
@@ -2580,7 +2613,10 @@ test "live: StartTLS, binds, searches, pages, sorting, changes and passwords aga
             add(
                 @c,
                 dn: base,
-                attributes: [text_attribute(name: "objectClass", values: ["organizationalUnit"]), text_attribute(name: "ou", values: ["rebel-live"])]
+                attributes: [
+                    text_attribute(name: "objectClass", values: ["organizationalUnit"])
+                    text_attribute(name: "ou", values: ["rebel-live"])
+                ]
             ).must()
 
             match add(@c, dn: base, attributes: [text_attribute(name: "objectClass", values: ["organizationalUnit"]), text_attribute(name: "ou", values: ["rebel-live"])])
@@ -2597,7 +2633,13 @@ test "live: StartTLS, binds, searches, pages, sorting, changes and passwords aga
                 add(
                     @c,
                     dn: f"cn={name},{base}",
-                    attributes: [text_attribute(name: "objectClass", values: ["inetOrgPerson"]), text_attribute(name: "cn", values: [name]), text_attribute(name: "sn", values: ["Rossi città"]), text_attribute(name: "mail", values: [name + "@example.org"]), Attribute(name: "jpegPhoto", values: [photo])]
+                    attributes: [
+                        text_attribute(name: "objectClass", values: ["inetOrgPerson"])
+                        text_attribute(name: "cn", values: [name])
+                        text_attribute(name: "sn", values: ["Rossi città"])
+                        text_attribute(name: "mail", values: [name + "@example.org"])
+                        Attribute(name: "jpegPhoto", values: [photo])
+                    ]
                 ).must()
 
             people @= query(base: base, f: parse_filter("(&(objectClass=inetOrgPerson)(sn=Rossi*))").must())
@@ -2614,7 +2656,10 @@ test "live: StartTLS, binds, searches, pages, sorting, changes and passwords aga
             assert paged.entries.len() == 25
             sorted @= people
             sorted.controls @ [
-                sort_control([SortKey(attribute: "cn", ordering_rule: "caseIgnoreOrderingMatch", reverse: true)], critical: true).must()
+                sort_control(
+                    [SortKey(attribute: "cn", ordering_rule: "caseIgnoreOrderingMatch", reverse: true)],
+                    critical: true
+                ).must()
             ]
             in_order = search(@c, sorted).must()
             assert text_of(in_order.entries[0], name: "cn").must() == "p24" && text_of(in_order.entries[24], name: "cn").must() == "p00"
@@ -2658,7 +2703,10 @@ test "live: StartTLS, binds, searches, pages, sorting, changes and passwords aga
             add(
                 @c,
                 dn: f"ou=moved,{base}",
-                attributes: [text_attribute(name: "objectClass", values: ["organizationalUnit"]), text_attribute(name: "ou", values: ["moved"])]
+                attributes: [
+                    text_attribute(name: "objectClass", values: ["organizationalUnit"])
+                    text_attribute(name: "ou", values: ["moved"])
+                ]
             ).must()
             rename(@c, dn: f"cn=p05,{base}", new_rdn: "cn=q05", delete_old: true, new_parent: "").must()
             rename(@c, dn: f"cn=q05,{base}", new_rdn: "cn=q05", delete_old: true, new_parent: f"ou=moved,{base}").must()
@@ -2777,7 +2825,10 @@ test "paged_of: a cookie"
 # Entries asked for sorted by surname, then by name.
 test "sort_control: two keys"
     sorted = sort_control(
-        [SortKey(attribute: "sn", ordering_rule: "", reverse: false), SortKey(attribute: "cn", ordering_rule: "", reverse: false)],
+        [
+            SortKey(attribute: "sn", ordering_rule: "", reverse: false)
+            SortKey(attribute: "cn", ordering_rule: "", reverse: false)
+        ],
         critical: false
     ).must()
     assert sorted.oid == SORT_REQUEST
@@ -3211,7 +3262,11 @@ test "add: a person"
     add(
         @c,
         dn: "cn=Ana,dc=example,dc=org",
-        attributes: [text_attribute(name: "objectClass", values: ["person"]), text_attribute(name: "cn", values: ["Ana"]), text_attribute(name: "sn", values: ["Rossi"])]
+        attributes: [
+            text_attribute(name: "objectClass", values: ["person"])
+            text_attribute(name: "cn", values: ["Ana"])
+            text_attribute(name: "sn", values: ["Rossi"])
+        ]
     ).must()
     close(@c).must()
     assert threads.wait_text(@server) == "ok"

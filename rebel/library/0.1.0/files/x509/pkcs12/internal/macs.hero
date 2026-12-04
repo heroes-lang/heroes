@@ -78,7 +78,12 @@ function check(v: asn1.Value, password: str, content: [u8]) -> Checked?
 
         if crypto.equals_constant_time(a: crypto.hmac(algorithm: digest, key: key, data: content), b: expected)
             return ok(
-                Checked(digest: digest, iterations: iterations, pbmac1: false, password: schemes.Password(bmp: form, utf8: utf8))
+                Checked(
+                    digest: digest,
+                    iterations: iterations,
+                    pbmac1: false,
+                    password: schemes.Password(bmp: form, utf8: utf8)
+                )
             )
 
     return fail(code: "permission", msg: DOES_NOT_HOLD)
@@ -124,7 +129,12 @@ function pbmac1(parameters: asn1.Value, password: str, expected: [u8], content: 
 
         if crypto.equals_constant_time(a: crypto.hmac(algorithm: digest, key: key, data: content), b: expected)
             return ok(
-                Checked(digest: digest, iterations: iterations, pbmac1: true, password: schemes.Password(bmp: derive.bmp(password), utf8: utf8))
+                Checked(
+                    digest: digest,
+                    iterations: iterations,
+                    pbmac1: true,
+                    password: schemes.Password(bmp: derive.bmp(password), utf8: utf8)
+                )
             )
 
     return fail(code: "permission", msg: DOES_NOT_HOLD)
@@ -142,7 +152,10 @@ function make(password: schemes.Password, digest: crypto.Algorithm, iterations: 
         length: crypto.digest_size(digest)
     )
     info: asn1.Value = .sequence(
-        items: [schemes.identifier(dotted: derive.digest_oid(digest), parameters: .null_value), .octet_string(v: crypto.hmac(algorithm: digest, key: key, data: content))]
+        items: [
+            schemes.identifier(dotted: derive.digest_oid(digest), parameters: .null_value)
+            .octet_string(v: crypto.hmac(algorithm: digest, key: key, data: content))
+        ]
     )
     return ok(.sequence(items: [info, .octet_string(v: salt), .integer(v: iterations)]))
 

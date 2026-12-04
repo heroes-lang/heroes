@@ -206,7 +206,16 @@ function parse_url(url: str) -> Options?
     else if t.negotiation == "direct"
         security @ .direct(roots: t.roots)
     return ok(
-        Options(host: t.host, port: t.port, user: t.user, password: t.password, database: t.database, application_name: t.application_name, deadline: time.max_duration(), security: security)
+        Options(
+            host: t.host,
+            port: t.port,
+            user: t.user,
+            password: t.password,
+            database: t.database,
+            application_name: t.application_name,
+            deadline: time.max_duration(),
+            security: security
+        )
     )
 
 # A connection to the database `opts` names, logged in and ready for a
@@ -538,7 +547,13 @@ function prepare(@db: Db, statement: str) -> Statement?
         types @ types.push(f.type_oid)
 
     return ok(
-        Statement(name: name, text: statement, parameter_types: a.parameter_types, columns: answers.columns_of(a.fields), column_types: types)
+        Statement(
+            name: name,
+            text: statement,
+            parameter_types: a.parameter_types,
+            columns: answers.columns_of(a.fields),
+            column_types: types
+        )
     )
 
 # Runs `prepared` with `params` bound to its placeholders, as `exec` runs a
@@ -646,7 +661,18 @@ function rollback(@db: Db) -> ()?
 
 test "begin, commit and rollback: the statements sent, the state followed, and the refusals"
     t @= server.scripted(
-        server.joined([server.msg(kind: 'C', body: server.cstrs(["BEGIN"])), server.msg(kind: 'Z', body: ['T']), server.msg(kind: 'C', body: server.cstrs(["COMMIT"])), server.msg(kind: 'Z', body: ['I']), server.msg(kind: 'C', body: server.cstrs(["BEGIN"])), server.msg(kind: 'Z', body: ['T']), server.msg(kind: 'C', body: server.cstrs(["ROLLBACK"])), server.msg(kind: 'Z', body: ['I'])])
+        server.joined(
+            [
+                server.msg(kind: 'C', body: server.cstrs(["BEGIN"]))
+                server.msg(kind: 'Z', body: ['T'])
+                server.msg(kind: 'C', body: server.cstrs(["COMMIT"]))
+                server.msg(kind: 'Z', body: ['I'])
+                server.msg(kind: 'C', body: server.cstrs(["BEGIN"]))
+                server.msg(kind: 'Z', body: ['T'])
+                server.msg(kind: 'C', body: server.cstrs(["ROLLBACK"]))
+                server.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
     db @= Db(session: t.session)
     assert transaction_of(db) == .idle && !in_transaction(db)
@@ -682,7 +708,13 @@ test "commit: a failed transaction answered ROLLBACK is told failed"
 
 test "query_one: no row is not_found, and the first of two is the one"
     empty = server.joined(
-        [server.msg(kind: '1', body: []), server.msg(kind: '2', body: []), server.msg(kind: 'n', body: []), server.msg(kind: 'C', body: server.cstrs(["SELECT 0"])), server.msg(kind: 'Z', body: ['I'])]
+        [
+            server.msg(kind: '1', body: [])
+            server.msg(kind: '2', body: [])
+            server.msg(kind: 'n', body: [])
+            server.msg(kind: 'C', body: server.cstrs(["SELECT 0"]))
+            server.msg(kind: 'Z', body: ['I'])
+        ]
     )
     t @= server.scripted(empty)
     db @= Db(session: t.session)
@@ -696,7 +728,15 @@ test "query_one: no row is not_found, and the first of two is the one"
 
 test "exec: the count of the tag, and no last id"
     t @= server.scripted(
-        server.joined([server.msg(kind: '1', body: []), server.msg(kind: '2', body: []), server.msg(kind: 'n', body: []), server.msg(kind: 'C', body: server.cstrs(["UPDATE 3"])), server.msg(kind: 'Z', body: ['I'])])
+        server.joined(
+            [
+                server.msg(kind: '1', body: [])
+                server.msg(kind: '2', body: [])
+                server.msg(kind: 'n', body: [])
+                server.msg(kind: 'C', body: server.cstrs(["UPDATE 3"]))
+                server.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
     db @= Db(session: t.session)
     r = exec(@db, "UPDATE t SET n = $1", [.integer(v: 1)]).must()
@@ -732,7 +772,14 @@ test "parameter_of, take_notices, close twice and is_closed"
         body: server.report_body([["V", "WARNING"], ["C", "01000"], ["M", "careful"], ["H", "look"]])
     )
     t @= server.scripted(
-        server.joined([server.msg(kind: 'S', body: server.cstrs(["server_version", "16.15"])), notice, server.msg(kind: 'I', body: []), server.msg(kind: 'Z', body: ['I'])])
+        server.joined(
+            [
+                server.msg(kind: 'S', body: server.cstrs(["server_version", "16.15"]))
+                notice
+                server.msg(kind: 'I', body: [])
+                server.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
     db @= Db(session: t.session)
     assert !ping(@db).is_err()
@@ -770,7 +817,16 @@ test "open over TLS: a server answering N to the request for TLS fails unsupport
     port = started.port
     peer @= started.thread
     made = open(
-        Options(host: "localhost", port: port, user: "ana", password: "secret", database: "d", application_name: "", deadline: time.seconds(10), security: .checked(roots: tls.TEST_ROOT))
+        Options(
+            host: "localhost",
+            port: port,
+            user: "ana",
+            password: "secret",
+            database: "d",
+            application_name: "",
+            deadline: time.seconds(10),
+            security: .checked(roots: tls.TEST_ROOT)
+        )
     )
     _ = threads.wait_text(@peer)
 
@@ -790,7 +846,16 @@ test "open over TLS: a server whose certificate names another host is refused in
     port = started.port
     peer @= started.thread
     made = open(
-        Options(host: "localhost", port: port, user: "ana", password: "secret", database: "d", application_name: "", deadline: time.seconds(10), security: .checked(roots: tls.TEST_ROOT))
+        Options(
+            host: "localhost",
+            port: port,
+            user: "ana",
+            password: "secret",
+            database: "d",
+            application_name: "",
+            deadline: time.seconds(10),
+            security: .checked(roots: tls.TEST_ROOT)
+        )
     )
     _ = threads.wait_text(@peer)
 
@@ -810,7 +875,16 @@ test "open over TLS: the request answered S, the handshake checked, and the serv
     port = started.port
     peer @= started.thread
     made = open(
-        Options(host: "localhost", port: port, user: "ana", password: "secret", database: "d", application_name: "", deadline: time.seconds(10), security: .checked(roots: tls.TEST_ROOT))
+        Options(
+            host: "localhost",
+            port: port,
+            user: "ana",
+            password: "secret",
+            database: "d",
+            application_name: "",
+            deadline: time.seconds(10),
+            security: .checked(roots: tls.TEST_ROOT)
+        )
     )
     did = threads.wait_text(@peer)
     assert strings.has_suffix(s: did, suffix: " bytes, answered FATAL")

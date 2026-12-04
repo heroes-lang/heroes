@@ -98,7 +98,11 @@ function document_start(tokens: [token.Token] lent, text: str, @p: machine.Parsi
             if d.text.slice(from: 0, to: 2) != "1."
                 return fail(
                     code: UNSUPPORTED,
-                    msg: source.said(text: text, at: d.at, what: f"YAML {d.text}, which this reader does not read: it reads YAML 1.2, and 1.1 as 1.2")
+                    msg: source.said(
+                        text: text,
+                        at: d.at,
+                        what: f"YAML {d.text}, which this reader does not read: it reads YAML 1.2, and 1.1 as 1.2"
+                    )
                 )
         else
             match declared[d.text]
@@ -106,7 +110,11 @@ function document_start(tokens: [token.Token] lent, text: str, @p: machine.Parsi
                     where = source.position(text, first)
                     return fail(
                         code: INVALID,
-                        msg: source.said(text: text, at: d.at, what: f"the handle `{d.text}` declared a second time for one document, first at {where}")
+                        msg: source.said(
+                            text: text,
+                            at: d.at,
+                            what: f"the handle `{d.text}` declared a second time for one document, first at {where}"
+                        )
                     )
                 .err _ => declared[d.text] @ d.at
 
@@ -116,7 +124,11 @@ function document_start(tokens: [token.Token] lent, text: str, @p: machine.Parsi
     if tokens[p.i].kind != token.DOC_START
         return fail(
             code: INVALID,
-            msg: source.expected(text: text, at: tokens[p.i].at, what: "`---` after the directives, which begins the document they describe")
+            msg: source.expected(
+                text: text,
+                at: tokens[p.i].at,
+                what: "`---` after the directives, which begins the document they describe"
+            )
         )
     events @ events.push(event.closing(kind: event.DOC_START, at: tokens[p.i].at))
     p.i @ p.i + 1
@@ -140,13 +152,21 @@ function document_end(tokens: [token.Token] lent, text: str, @p: machine.Parsing
     if is_directive(t.kind)
         return fail(
             code: INVALID,
-            msg: source.expected(text: text, at: t.at, what: "`...` before a directive, which ends the document before it")
+            msg: source.expected(
+                text: text,
+                at: t.at,
+                what: "`...` before a directive, which ends the document before it"
+            )
         )
 
     if !ends
         return fail(
             code: INVALID,
-            msg: source.expected(text: text, at: t.at, what: "the document to end here, with `...`, `---` or the end of the text")
+            msg: source.expected(
+                text: text,
+                at: t.at,
+                what: "the document to end here, with `...`, `---` or the end of the text"
+            )
         )
 
     if t.kind == token.DOC_END
@@ -186,7 +206,11 @@ function node(tokens: [token.Token] lent, text: str, @p: machine.Parsing, states
     if t.kind == token.ALIAS
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: t.at, what: "an alias carries no anchor and no tag of its own: they stand on the node its anchor names")
+            msg: source.said(
+                text: text,
+                at: t.at,
+                what: "an alias carries no anchor and no tag of its own: they stand on the node its anchor names"
+            )
         )
 
     if block && p.state == machine.BLOCK_NODE_OR_INDENTLESS && t.kind == token.BLOCK_ENTRY
@@ -240,7 +264,11 @@ function resolve_tag(t: token.Token, handles: {str: str} lent, text: str) -> str
         .err _ =>
             return fail(
                 code: INVALID,
-                msg: source.said(text: text, at: t.at, what: f"the tag handle `{t.text}` is declared by no `%TAG` directive of this document")
+                msg: source.said(
+                    text: text,
+                    at: t.at,
+                    what: f"the tag handle `{t.text}` is declared by no `%TAG` directive of this document"
+                )
             )
 
 ## Tests

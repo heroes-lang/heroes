@@ -212,7 +212,14 @@ function read(text: str) -> [row.Row]?
                 msg: "line " + number.to_str() + ": " + fields.len().to_str() + " fields where the header has " + wanted.to_str()
             )
         out @ out.push(
-            row.Row(id: int_of(fields[0], number)?, team: fields[1], name: fields[2], active: bool_of(fields[3], number)?, score: int_of(fields[4], number)?, rate: float_of(fields[5], number)?)
+            row.Row(
+                id: int_of(fields[0], number)?,
+                team: fields[1],
+                name: fields[2],
+                active: bool_of(fields[3], number)?,
+                score: int_of(fields[4], number)?,
+                rate: float_of(fields[5], number)?
+            )
         )
 
     return ok(out)

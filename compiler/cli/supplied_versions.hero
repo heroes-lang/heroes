@@ -126,7 +126,14 @@ test "a lone binding whose files answer no version, or are not read on this link
     none: [str] = []
     t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
     found = [
-        supplied_judged.marker(kind: "bound", decl: 3, name: "ldexp", file: "/w/libm.so.6", library: "m", order: "written")
+        supplied_judged.marker(
+            kind: "bound",
+            decl: 3,
+            name: "ldexp",
+            file: "/w/libm.so.6",
+            library: "m",
+            order: "written"
+        )
     ]
     first: {str: str} @= {}
     first["ldexp"] @ "/w/libm.so.6"

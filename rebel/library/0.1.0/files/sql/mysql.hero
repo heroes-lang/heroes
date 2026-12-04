@@ -214,7 +214,16 @@ function parse_url(url: str) -> Options?
     else
         .plain
     return ok(
-        Options(host: t.host, port: t.port, user: t.user, password: t.password, database: t.database, application_name: "", deadline: time.max_duration(), security: security)
+        Options(
+            host: t.host,
+            port: t.port,
+            user: t.user,
+            password: t.password,
+            database: t.database,
+            application_name: "",
+            deadline: time.max_duration(),
+            security: security
+        )
     )
 
 # A connection to the database `opts` names, logged in and ready for a
@@ -641,7 +650,14 @@ test "quote_identifier: plain, a backquote doubled, a double quote kept, more th
 test "begin, commit and rollback: the statements sent, the state followed, and the refusals"
     s = server.modern()
     t @= server.scripted(
-        server.joined([server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 3)), server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 2)), server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 3)), server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))]),
+        server.joined(
+            [
+                server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 3))
+                server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))
+                server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 3))
+                server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))
+            ]
+        ),
         capabilities: s
     )
     db @= Db(session: t.session)
@@ -662,7 +678,12 @@ test "begin, commit and rollback: the statements sent, the state followed, and t
 
 test "exec: the count and the id of an OK, and no id where none was made"
     t @= server.scripted(
-        server.joined([server.packet(seq: 1, payload: server.ok_payload(affected: 3, last_id: 7, status: 2)), server.packet(seq: 1, payload: server.ok_payload(affected: 1, last_id: 0, status: 2))]),
+        server.joined(
+            [
+                server.packet(seq: 1, payload: server.ok_payload(affected: 3, last_id: 7, status: 2))
+                server.packet(seq: 1, payload: server.ok_payload(affected: 1, last_id: 0, status: 2))
+            ]
+        ),
         capabilities: server.modern()
     )
     db @= Db(session: t.session)
@@ -679,7 +700,17 @@ test "exec: the count and the id of an OK, and no id where none was made"
 
 test "query and query_one: the rows of the text protocol by their columns, and no row is not_found"
     rows = server.joined(
-        [server.packet(seq: 1, payload: [2]), server.packet(seq: 2, payload: server.column(name: "id", charset: 63, kind: 3)), server.packet(seq: 3, payload: server.column(name: "name", charset: 45, kind: 253)), server.packet(seq: 4, payload: server.text_row(["1", "Ziggy"])), server.packet(seq: 5, payload: [0x01, '2', 0xfb]), server.packet(seq: 6, payload: server.end_payload(status: 2)), server.packet(seq: 1, payload: [1]), server.packet(seq: 2, payload: server.column(name: "n", charset: 63, kind: 8)), server.packet(seq: 3, payload: server.end_payload(status: 2))]
+        [
+            server.packet(seq: 1, payload: [2])
+            server.packet(seq: 2, payload: server.column(name: "id", charset: 63, kind: 3))
+            server.packet(seq: 3, payload: server.column(name: "name", charset: 45, kind: 253))
+            server.packet(seq: 4, payload: server.text_row(["1", "Ziggy"]))
+            server.packet(seq: 5, payload: [0x01, '2', 0xfb])
+            server.packet(seq: 6, payload: server.end_payload(status: 2))
+            server.packet(seq: 1, payload: [1])
+            server.packet(seq: 2, payload: server.column(name: "n", charset: 63, kind: 8))
+            server.packet(seq: 3, payload: server.end_payload(status: 2))
+        ]
     )
     t @= server.scripted(rows, capabilities: server.modern())
     db @= Db(session: t.session)

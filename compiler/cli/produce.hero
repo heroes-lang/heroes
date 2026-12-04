@@ -319,12 +319,27 @@ test "the one file reads another module's record as its own module does, beside 
     assert !process.remove_tree(dir).is_err()
     assert !process.mkdir_all(dir).is_err()
     files = [
-        ["pk.h", "#define PACKLIB_PACKED 1\ntypedef struct Pk { int w; } Pk;\nstatic inline Pk pk_make(int v) { Pk x = { v }; return x; }\n"]
-        ["rp.h", "#ifdef PACKLIB_PACKED\n#pragma pack(push, 1)\n#endif\ntypedef struct Rp { char c; int b; } Rp;\n#ifdef PACKLIB_PACKED\n#pragma pack(pop)\n#endif\nRp rp_make(int v);\n"]
+        [
+            "pk.h"
+            "#define PACKLIB_PACKED 1\ntypedef struct Pk { int w; } Pk;\nstatic inline Pk pk_make(int v) { Pk x = { v }; return x; }\n"
+        ]
+        [
+            "rp.h"
+            "#ifdef PACKLIB_PACKED\n#pragma pack(push, 1)\n#endif\ntypedef struct Rp { char c; int b; } Rp;\n#ifdef PACKLIB_PACKED\n#pragma pack(pop)\n#endif\nRp rp_make(int v);\n"
+        ]
         ["rp.c", "#include \"rp.h\"\nRp rp_make(int v) { Rp x = { 1, v }; return x; }\n"]
-        ["pk.hero", "extern \"pk.h\"\n    record Pk\n        w: i32\n    function pk_make(v: i32) -> Pk\n\nfunction make(v: i32) -> Pk\n    return pk_make(v: v)\n"]
-        ["rp.hero", "extern \"rp.h\" link \"rp\"\n    record Rp\n        c: i8\n        b: i32\n    function rp_make(v: i32) -> Rp\n\nfunction make(v: i32) -> Rp\n    return rp_make(v: v)\n"]
-        ["main.hero", "use pk\nuse rp\n\nfunction main()\n    p = pk.make(v: 4)\n    r = rp.make(v: 1000)\n    print(p.w)\n    print(r.c)\n    print(r.b)\n"]
+        [
+            "pk.hero"
+            "extern \"pk.h\"\n    record Pk\n        w: i32\n    function pk_make(v: i32) -> Pk\n\nfunction make(v: i32) -> Pk\n    return pk_make(v: v)\n"
+        ]
+        [
+            "rp.hero"
+            "extern \"rp.h\" link \"rp\"\n    record Rp\n        c: i8\n        b: i32\n    function rp_make(v: i32) -> Rp\n\nfunction make(v: i32) -> Rp\n    return rp_make(v: v)\n"
+        ]
+        [
+            "main.hero"
+            "use pk\nuse rp\n\nfunction main()\n    p = pk.make(v: 4)\n    r = rp.make(v: 1000)\n    print(p.w)\n    print(r.c)\n    print(r.b)\n"
+        ]
     ]
 
     for one in files
@@ -360,7 +375,14 @@ test "the one file reads another module's record as its own module does, beside 
 
     # The file compiled as a unit is, with the runtime's own object.
     words = compiling.unit_words(
-        compiling.Compiling(level: "-O0", sanitize: false, search_include: none, pkgconfig_flags: none, runtime: t.runtime, source_dir: dir)
+        compiling.Compiling(
+            level: "-O0",
+            sanitize: false,
+            search_include: none,
+            pkgconfig_flags: none,
+            runtime: t.runtime,
+            source_dir: dir
+        )
     )
     runtime = toolchain.runtime_object(t, level: "-O0", sanitize: false).must()
     line: [str] @= ["clang"]

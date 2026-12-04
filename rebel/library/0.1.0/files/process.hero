@@ -686,7 +686,16 @@ function start(c: Command) -> Child?
     began = clock.now()?
     begun = launch.started(program: c.program, arguments: c.arguments, env: env, dir: c.dir, input: input, output: output, error: error, fed: fed, feeding: feeding, merged: c.error_to_output, group: group)?
     return ok(
-        Child(handle: begun.proc, command: c, id: hero_proc.id(begun.proc), input: begun.input, output: begun.output, error: begun.error, started: began, state: .running)
+        Child(
+            handle: begun.proc,
+            command: c,
+            id: hero_proc.id(begun.proc),
+            input: begun.input,
+            output: begun.output,
+            error: begun.error,
+            started: began,
+            state: .running
+        )
     )
 
 # How `child` ended, waiting for it. Its input's end is closed first, so a

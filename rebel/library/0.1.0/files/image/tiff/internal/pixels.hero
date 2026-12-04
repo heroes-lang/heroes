@@ -162,7 +162,12 @@ function image_of(samples: [u16] lent, s: Spec) -> image.Image?
                 ink @ ink.push(scaled(v: v, bits: s.bits, out_bits: 8))
 
             c = colorspace.from_cmyk(
-                colorspace.Cmyk(cyan: to_u8(ink[0]).must(), magenta: to_u8(ink[1]).must(), yellow: to_u8(ink[2]).must(), black: to_u8(ink[3]).must())
+                colorspace.Cmyk(
+                    cyan: to_u8(ink[0]).must(),
+                    magenta: to_u8(ink[1]).must(),
+                    yellow: to_u8(ink[2]).must(),
+                    black: to_u8(ink[3]).must()
+                )
             )
             channels @ [to_i64(c.r).must(), to_i64(c.g).must(), to_i64(c.b).must()]
         else

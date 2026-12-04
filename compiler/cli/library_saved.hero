@@ -453,7 +453,10 @@ test "a header defining every word of this machine's C library, the program bind
     body = "int hero_library_probe(void) { return 0; }\n"
     units = [
         [strings.with_all(list: opened, more: macro_guard.read_after(bound: no_names, where: where)).join("\n"), "true"]
-        [strings.with_all(list: opened, more: macro_guard.read_after(bound: no_names, where: no_names)).join("\n"), "false"]
+        [
+            strings.with_all(list: opened, more: macro_guard.read_after(bound: no_names, where: no_names)).join("\n")
+            "false"
+        ]
     ]
     at: i64 @= 0
 
@@ -494,7 +497,12 @@ test "a name a header defines as the library itself defines it is not saved, a w
         bound_ask.preprocessed(t, probe: probe, text: seeds.join("\n") + "\n", mode: ["-E", "-dM"]).must()
     )
     alone = bound_said.defines(
-        bound_ask.preprocessed(t, probe: probe, text: seeds.push(macro_guard.STANDARD_LINE).join("\n") + "\n", mode: ["-E", "-dM"]).must()
+        bound_ask.preprocessed(
+            t,
+            probe: probe,
+            text: seeds.push(macro_guard.STANDARD_LINE).join("\n") + "\n",
+            mode: ["-E", "-dM"]
+        ).must()
     )
     said = bound_ask.preprocessed(
         t,
@@ -627,9 +635,18 @@ test "a name saved where the unit defines it keeps the library's macro in a unit
     library = "_Static_assert(INT64_MAX == 9223372036854775807, \"the library's\");\n"
     header = "_Static_assert(INT64_MAX == 5, \"the header's\");\n"
     units = [
-        [strings.with_all(list: seeds, more: macro_guard.read_after(bound: no_names, where: named)).join("\n") + "\n" + library, "true"]
-        [strings.with_all(list: seeds, more: macro_guard.read_after(bound: named, where: no_names)).join("\n") + "\n" + library, "false"]
-        [strings.with_all(list: planted, more: macro_guard.read_after(bound: no_names, where: named)).join("\n") + "\n" + header, "true"]
+        [
+            strings.with_all(list: seeds, more: macro_guard.read_after(bound: no_names, where: named)).join("\n") + "\n" + library
+            "true"
+        ]
+        [
+            strings.with_all(list: seeds, more: macro_guard.read_after(bound: named, where: no_names)).join("\n") + "\n" + library
+            "false"
+        ]
+        [
+            strings.with_all(list: planted, more: macro_guard.read_after(bound: no_names, where: named)).join("\n") + "\n" + header
+            "true"
+        ]
     ]
     at: i64 @= 0
 

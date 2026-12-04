@@ -272,7 +272,14 @@ function call(@m: state.Machine, id: i64, item: frames.Item, env: i64, cont: i64
         for arg in n.items
             base @ state.env_of(
                 @m,
-                e: frames.Env(parent: base, kind: frames.PARAMETER_FRAME, value: .null_value, node: arg, closure: env, n: 0)
+                e: frames.Env(
+                    parent: base,
+                    kind: frames.PARAMETER_FRAME,
+                    value: .null_value,
+                    node: arg,
+                    closure: env,
+                    n: 0
+                )
             )
 
         state.eval_to(@m, node: m.nodes[n.d].a, item: item, env: base, cont: cont)

@@ -122,7 +122,14 @@ function join_once(@k: state.Group) -> Joined?
         metadata @ metadata.push(wire.take_bytes(@r, what: "a member's subscription")?)
 
     return ok(
-        Joined(error: error, generation_id: generation, leader: leader, member_id: member, members: members, metadata: metadata)
+        Joined(
+            error: error,
+            generation_id: generation,
+            leader: leader,
+            member_id: member,
+            members: members,
+            metadata: metadata
+        )
     )
 
 # The assignments the leader hands out: each member's subscription read,

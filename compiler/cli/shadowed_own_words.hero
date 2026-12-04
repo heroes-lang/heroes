@@ -89,20 +89,44 @@ function remedy(found: Read) -> str
 # the program's to rename (defect 2458).
 test "the refusal names both files, the library and whose the file is, and what each meaning asks (defect 2638)"
     program = refusal(
-        Read(header: "fq2636.h", read: "aainc/fq2636.h", folder: "aainc", library: "aa2636", own: "./fq2636.h", home: ".", owner: shadowed_words.Origin(kind: shadowed_words.PROGRAM, name: "")),
+        Read(
+            header: "fq2636.h",
+            read: "aainc/fq2636.h",
+            folder: "aainc",
+            library: "aa2636",
+            own: "./fq2636.h",
+            home: ".",
+            owner: shadowed_words.Origin(kind: shadowed_words.PROGRAM, name: "")
+        ),
         span: token.Span(start: 0, end: 0)
     )
     assert program.code == shadowed_words.CODE
     assert program.message == "`aainc/fq2636.h` is read for `fq2636.h`, which this group names, in place of the program's own `./fq2636.h`: a folder `pkg-config`'s answer for the library `aa2636` names is searched before the program's own folder, so the library's file is read and the program's is not"
     assert program.notes == ["`aainc` is the library `aa2636`'s, named by `pkg-config`'s answer for it, and every unit reading `fq2636.h` searches it before the program's own folder: where this group means `./fq2636.h`, rename it, and this group's header with it, to a name that folder does not hold, or move it into a folder of its own and name it by its path from `.`; where it means the library's `fq2636.h`, rename or move `./fq2636.h`, which then no group names"]
     fetched = refusal(
-        Read(header: "pk.h", read: "lib/pk.h", folder: "lib", library: "lb", own: "heroes.packages/pk@1.0.0-ab/pk.h", home: "heroes.packages/pk@1.0.0-ab", owner: shadowed_words.Origin(kind: shadowed_words.FETCHED, name: "pk")),
+        Read(
+            header: "pk.h",
+            read: "lib/pk.h",
+            folder: "lib",
+            library: "lb",
+            own: "heroes.packages/pk@1.0.0-ab/pk.h",
+            home: "heroes.packages/pk@1.0.0-ab",
+            owner: shadowed_words.Origin(kind: shadowed_words.FETCHED, name: "pk")
+        ),
         span: token.Span(start: 0, end: 0)
     )
     assert fetched.message == "`lib/pk.h` is read for `pk.h`, which this group names, in place of the package `pk`'s own `heroes.packages/pk@1.0.0-ab/pk.h`: a folder `pkg-config`'s answer for the library `lb` names is searched before the package's own folder, so the library's file is read and the package's is not"
     assert fetched.notes.len() == 1 && strings.holds(text: fetched.notes[0], needle: "searches it before the package's own folder; `heroes.packages/pk@1.0.0-ab` is the package `pk`'s, fetched and held to its fingerprint")
     path = refusal(
-        Read(header: "pk.h", read: "lib/pk.h", folder: "lib", library: "lb", own: "pk/pk.h", home: "pk", owner: shadowed_words.Origin(kind: shadowed_words.PATH, name: "pk")),
+        Read(
+            header: "pk.h",
+            read: "lib/pk.h",
+            folder: "lib",
+            library: "lb",
+            own: "pk/pk.h",
+            home: "pk",
+            owner: shadowed_words.Origin(kind: shadowed_words.PATH, name: "pk")
+        ),
         span: token.Span(start: 0, end: 0)
     )
     assert strings.holds(text: path.message, needle: "in place of the `path` entry `pk`'s own `pk/pk.h`")

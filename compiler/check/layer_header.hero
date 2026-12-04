@@ -71,7 +71,12 @@ function refused(s: source.Source, decls: [ast.Decl], files: [str]) -> [diag.Dia
             continue
         told[span.start] @ true
         out @ out.push(
-            undeclared(header: source.span_text(s, span), span: span, through: "", library: written_library(s, head.library))
+            undeclared(
+                header: source.span_text(s, span),
+                span: span,
+                through: "",
+                library: written_library(s, head.library)
+            )
         )
 
     return out
@@ -93,7 +98,12 @@ function undeclared(header: str, span: token.Span, through: str, library: str) -
     )
     d.notes @ d.notes.push(WHY)
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "say `" + keywords.WORD_LAYER + "` after the header", replacement: " " + keywords.WORD_LAYER, span: token.Span(start: span.end, end: span.end), certainty: .certain)
+        diag.Fix(
+            title: "say `" + keywords.WORD_LAYER + "` after the header",
+            replacement: " " + keywords.WORD_LAYER,
+            span: token.Span(start: span.end, end: span.end),
+            certainty: .certain
+        )
     )
     return d
 
@@ -128,7 +138,12 @@ function unreached(header: str, word: token.Span, from: i64, library: str, runti
         WHY + "; a word that binds nothing makes every program reaching this group pay for the layer"
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "take `" + keywords.WORD_LAYER + "` out", replacement: "", span: token.Span(start: from, end: word.end), certainty: .certain)
+        diag.Fix(
+            title: "take `" + keywords.WORD_LAYER + "` out",
+            replacement: "",
+            span: token.Span(start: from, end: word.end),
+            certainty: .certain
+        )
     )
     return d
 
@@ -224,13 +239,27 @@ test "a group's head says layer only where its line wrote the word (panel 260)"
         name: zero,
         doc: [],
         span: zero,
-        kind: .record_decl(fields: fields, header: ok(zero), library: fail(code: "absent", msg: "none"), layer: ok(zero), partial: false, tag: fail(code: "absent", msg: "none"))
+        kind: .record_decl(
+            fields: fields,
+            header: ok(zero),
+            library: fail(code: "absent", msg: "none"),
+            layer: ok(zero),
+            partial: false,
+            tag: fail(code: "absent", msg: "none")
+        )
     )
     unsaid: ast.Decl = ast.Decl(
         name: zero,
         doc: [],
         span: zero,
-        kind: .record_decl(fields: fields, header: ok(zero), library: fail(code: "absent", msg: "none"), layer: fail(code: "absent", msg: "none"), partial: false, tag: fail(code: "absent", msg: "none"))
+        kind: .record_decl(
+            fields: fields,
+            header: ok(zero),
+            library: fail(code: "absent", msg: "none"),
+            layer: fail(code: "absent", msg: "none"),
+            partial: false,
+            tag: fail(code: "absent", msg: "none")
+        )
     )
     assert declared([unsaid, said])
     assert !declared([unsaid])

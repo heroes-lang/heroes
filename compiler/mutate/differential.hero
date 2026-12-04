@@ -345,12 +345,18 @@ test "a mutant told one message more is a finding, in each arm, and one told few
     one = told_at(code: "c", line: 1)
     base = test_run(
         dir: dir + "/base",
-        rows: [single_row(key: "k1", stage: "parse", messages: [one, one], flags: ""), single_row(key: "k2", stage: "parse", messages: [one], flags: "")],
+        rows: [
+            single_row(key: "k1", stage: "parse", messages: [one, one], flags: "")
+            single_row(key: "k2", stage: "parse", messages: [one], flags: "")
+        ],
         told: "same"
     )
     head = test_run(
         dir: dir + "/head",
-        rows: [single_row(key: "k1", stage: "parse", messages: [one], flags: ""), single_row(key: "k2", stage: "parse", messages: [one, one], flags: "")],
+        rows: [
+            single_row(key: "k1", stage: "parse", messages: [one], flags: "")
+            single_row(key: "k2", stage: "parse", messages: [one, one], flags: "")
+        ],
         told: "same"
     )
     r = compared(dir + "/plan", base: base, head: head).must()
@@ -364,12 +370,18 @@ test "an APPLY flag that moves is a finding, either way"
     one = told_at(code: "c", line: 1)
     base = test_run(
         dir: dir + "/base",
-        rows: [single_row(key: "k1", stage: "parse", messages: [one], flags: ""), single_row(key: "k2", stage: "parse", messages: [one], flags: "\"APPLY-SAME\"")],
+        rows: [
+            single_row(key: "k1", stage: "parse", messages: [one], flags: "")
+            single_row(key: "k2", stage: "parse", messages: [one], flags: "\"APPLY-SAME\"")
+        ],
         told: "same"
     )
     head = test_run(
         dir: dir + "/head",
-        rows: [single_row(key: "k1", stage: "parse", messages: [one], flags: "\"APPLY-SAME\""), single_row(key: "k2", stage: "parse", messages: [one], flags: "")],
+        rows: [
+            single_row(key: "k1", stage: "parse", messages: [one], flags: "\"APPLY-SAME\"")
+            single_row(key: "k2", stage: "parse", messages: [one], flags: "")
+        ],
         told: "same"
     )
     r = compared(dir + "/plan", base: base, head: head).must()
@@ -379,12 +391,16 @@ test "an APPLY flag that moves is a finding, either way"
     other = "\"APPLY-OTHER\""
     with_full = test_run(
         dir: dir + "/full-head",
-        rows: [single_row(key: "k1", stage: "parse", messages: [one], flags: "").slice(from: 0, to: single_row(key: "k1", stage: "parse", messages: [one], flags: "").len() - 1) + ", \"apply_flags\": [" + other + "]}"],
+        rows: [
+            single_row(key: "k1", stage: "parse", messages: [one], flags: "").slice(from: 0, to: single_row(key: "k1", stage: "parse", messages: [one], flags: "").len() - 1) + ", \"apply_flags\": [" + other + "]}"
+        ],
         told: "same"
     )
     without = test_run(
         dir: dir + "/full-base",
-        rows: [single_row(key: "k1", stage: "parse", messages: [one], flags: "").slice(from: 0, to: single_row(key: "k1", stage: "parse", messages: [one], flags: "").len() - 1) + ", \"apply_flags\": []}"],
+        rows: [
+            single_row(key: "k1", stage: "parse", messages: [one], flags: "").slice(from: 0, to: single_row(key: "k1", stage: "parse", messages: [one], flags: "").len() - 1) + ", \"apply_flags\": []}"
+        ],
         told: "same"
     )
     f = compared(dir + "/plan", base: without, head: with_full).must()
@@ -433,12 +449,18 @@ test "a message the program itself is told is taken out of each mutant's before 
     assert !write_file(path: dir + "/base/corpus.jsonl", text: "{\"file\": \"p.hero\", \"path_used\": \"zzm.hero\", \"normal\": " + clean + ", \"control\": " + clean + "}\n").is_err()
     base = test_run(
         dir: dir + "/base",
-        rows: [single_row(key: "k1", stage: "parse", messages: [one], flags: ""), single_row(key: "k2", stage: "parse", messages: [one], flags: "")],
+        rows: [
+            single_row(key: "k1", stage: "parse", messages: [one], flags: "")
+            single_row(key: "k2", stage: "parse", messages: [one], flags: "")
+        ],
         told: "same"
     )
     head = test_run(
         dir: dir + "/head",
-        rows: [single_row(key: "k1", stage: "parse", messages: [one, in_mutant], flags: ""), single_row(key: "k2", stage: "parse", messages: [one], flags: "")],
+        rows: [
+            single_row(key: "k1", stage: "parse", messages: [one, in_mutant], flags: "")
+            single_row(key: "k2", stage: "parse", messages: [one], flags: "")
+        ],
         told: "same"
     )
     r = compared(dir + "/plan", base: base, head: head).must()

@@ -80,7 +80,11 @@ function moduled(@r: gen_rng.Rng, n: i64, seed: i64) -> gen_tree.Shape
         c: "",
         includes: ["\"" + header + "\""],
         lines: lines,
-        printed: [y.to_str() + " " + x.to_str() + " " + answer.to_str(), s1 + " " + first_int.to_str(), "2 " + x.to_str() + " " + x.to_str()],
+        printed: [
+            y.to_str() + " " + x.to_str() + " " + answer.to_str()
+            s1 + " " + first_int.to_str()
+            "2 " + x.to_str() + " " + x.to_str()
+        ],
         driver: ["printf(\"%lld\\n\", (long long)" + cname + "_mix(" + literal_a + ", " + literal_b + "));"],
         proved: [answer.to_str()],
         hero: [],

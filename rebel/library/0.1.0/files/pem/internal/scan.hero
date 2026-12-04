@@ -309,7 +309,14 @@ function read_block(text: str, at: i64, strict: bool) -> Piece?
             else
                 lax_bytes(pieces: pieces, at: body_start)?
             return ok(
-                Piece(label: label, names: names, values: values, data: data, start: at, end: past_end(text: text, at: le))
+                Piece(
+                    label: label,
+                    names: names,
+                    values: values,
+                    data: data,
+                    start: at,
+                    end: past_end(text: text, at: le)
+                )
             )
 
         if strict

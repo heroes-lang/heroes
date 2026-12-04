@@ -69,7 +69,14 @@ function line_comment(p: model.Program, @out: [mutant.Mutant])
             stmts @ [l.stmt]
         new = op_base.splice(text: l.text, c0: c.c0, c1: c.c0 + 1, put: "//")
         out @ out.push(
-            op_base.mk(op: "line-comment", p, anchor: tokens.anchor(c), hunks: [op_base.line_edit(no: l.no, text: new)], context: context, stmts: stmts)
+            op_base.mk(
+                op: "line-comment",
+                p,
+                anchor: tokens.anchor(c),
+                hunks: [op_base.line_edit(no: l.no, text: new)],
+                context: context,
+                stmts: stmts
+            )
         )
 
 function ternary(p: model.Program, @out: [mutant.Mutant])
@@ -108,7 +115,14 @@ function ternary(p: model.Program, @out: [mutant.Mutant])
         b = model.stripped(model.line(p, no: p.stmts[else_line].first).text)
         new = op_base.cut(text, from: 0, to: toks[ki].c0) + cond + " ? " + a + " : " + b
         out @ out.push(
-            op_base.mk(op: "ternary", p, anchor: "S" + s.first.to_str(), hunks: [mutant.hunk(start: s.first - 1, end: e.block_last, lines: [new])], context: s.kind, stmts: [s.sid, e.sid])
+            op_base.mk(
+                op: "ternary",
+                p,
+                anchor: "S" + s.first.to_str(),
+                hunks: [mutant.hunk(start: s.first - 1, end: e.block_last, lines: [new])],
+                context: s.kind,
+                stmts: [s.sid, e.sid]
+            )
         )
 
 # `.name(` ... `)` on one line: the dot's index and the closer's, each pair.
@@ -273,7 +287,14 @@ function construct_braces(p: model.Program, @out: [mutant.Mutant])
             text = model.line(p, no: o.line).text
             new = op_base.cut(text, from: 0, to: o.c0) + "{" + op_base.cut(text, from: o.c1, to: cl.c0) + "}" + op_base.cut(text, from: cl.c1, to: text.len())
             out @ out.push(
-                op_base.mk(op: "construct-braces", p, anchor: tokens.anchor(s.toks[site[0]]), hunks: [op_base.line_edit(no: o.line, text: new)], context: s.kind, stmts: [s.sid])
+                op_base.mk(
+                    op: "construct-braces",
+                    p,
+                    anchor: tokens.anchor(s.toks[site[0]]),
+                    hunks: [op_base.line_edit(no: o.line, text: new)],
+                    context: s.kind,
+                    stmts: [s.sid]
+                )
             )
 
 function turbofish(p: model.Program, @out: [mutant.Mutant])
@@ -286,7 +307,19 @@ function turbofish(p: model.Program, @out: [mutant.Mutant])
             if t.kind == "ident" && op_base.one_of(t.text, set: ["map", "filter", "fold", "find", "any", "all"]) && toks[i + 1].kind == "lparen" && toks[i + 1].line == t.line
                 text = model.line(p, no: t.line).text
                 out @ out.push(
-                    op_base.mk(op: "turbofish", p, anchor: tokens.anchor(t), hunks: [op_base.line_edit(no: t.line, text: op_base.splice(text: text, c0: t.c1, c1: t.c1, put: "<i64>"))], context: s.kind, stmts: [s.sid])
+                    op_base.mk(
+                        op: "turbofish",
+                        p,
+                        anchor: tokens.anchor(t),
+                        hunks: [
+                            op_base.line_edit(
+                                no: t.line,
+                                text: op_base.splice(text: text, c0: t.c1, c1: t.c1, put: "<i64>")
+                            )
+                        ],
+                        context: s.kind,
+                        stmts: [s.sid]
+                    )
                 )
 
 ## The family's ids

@@ -178,7 +178,11 @@ function the_split_program_prints_what_the_whole_one_prints(@r: report.Report, s
         report.keep_failure(
             @r,
             label: "special/split and whole",
-            detail: report.mismatch(what: "examples/calculator/{main,whole}.hero", expected: whole.must().out, actual: split.must().out)
+            detail: report.mismatch(
+                what: "examples/calculator/{main,whole}.hero",
+                expected: whole.must().out,
+                actual: split.must().out
+            )
         )
         return
     report.keep_pass(@r)
@@ -615,7 +619,17 @@ function a_runtime_named_header_in_a_search_path_is_never_read(@r: report.Report
     compiled = shell.run(
         scratch: scratch,
         program: compiler,
-        words: [compiler, "build", home + "/main.hero", "--include", home + "/a", "--include", home + "/b", "-o", binary]
+        words: [
+            compiler
+            "build"
+            home + "/main.hero"
+            "--include"
+            home + "/a"
+            "--include"
+            home + "/b"
+            "-o"
+            binary
+        ]
     )
 
     if compiled.is_err() || compiled.must().code != 0
@@ -699,7 +713,15 @@ function a_library_header_in_a_named_folder_is_refused(@r: report.Report, scratc
     kept = shell.run(
         scratch: scratch,
         program: compiler,
-        words: [compiler, "build", home + "/own/main.hero", "--include", home + "/own/inc", "-o", home + "/own/bin" + shell.exe_suffix()]
+        words: [
+            compiler
+            "build"
+            home + "/own/main.hero"
+            "--include"
+            home + "/own/inc"
+            "-o"
+            home + "/own/bin" + shell.exe_suffix()
+        ]
     )
 
     if kept.is_err() || kept.must().code != 0

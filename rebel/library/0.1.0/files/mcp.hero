@@ -866,7 +866,14 @@ function meta_of(params: json.Value) -> RequestMeta?
         .null_value | .boolean _ | .list _ | .object _ => .absent
 
     return ok(
-        RequestMeta(protocol_version: parts.protocol_version, client: client, capabilities: client_capabilities_of(parts.capabilities), progress_token: token, log_level: parts.log_level, members: parts.members)
+        RequestMeta(
+            protocol_version: parts.protocol_version,
+            client: client,
+            capabilities: client_capabilities_of(parts.capabilities),
+            progress_token: token,
+            log_level: parts.log_level,
+            members: parts.members
+        )
     )
 
 # What a retried request gives back in its `params`.
@@ -877,7 +884,10 @@ function meta_of(params: json.Value) -> RequestMeta?
 # not a string.
 function inputs_of(params: json.Value) -> Inputs?
     return ok(
-        Inputs(responses: build.object_at(params, key: "inputResponses")?, state: build.text_at(params, key: "requestState")?)
+        Inputs(
+            responses: build.object_at(params, key: "inputResponses")?,
+            state: build.text_at(params, key: "requestState")?
+        )
     )
 
 # What the message `m` asks of the program: an answer the package made, or a
@@ -915,7 +925,10 @@ function handle(s: Server, m: jsonrpc.Message) -> Request
 
             if r.method == "initialize"
                 return .answered(
-                    answer: build.unsupported_version(r.id, requested: build.text_at(r.params, key: "protocolVersion").default(""))
+                    answer: build.unsupported_version(
+                        r.id,
+                        requested: build.text_at(r.params, key: "protocolVersion").default("")
+                    )
                 )
 
             meta = match meta_of(r.params)
@@ -946,7 +959,12 @@ function tool_named(s: Server, name: str) -> Tool?
 # Fails `invalid` where a member is of another kind.
 function filter_of(v: json.Value) -> Filter?
     return ok(
-        Filter(tools: build.bool_at(v, key: "toolsListChanged", otherwise: false)?, prompts: build.bool_at(v, key: "promptsListChanged", otherwise: false)?, resources: build.bool_at(v, key: "resourcesListChanged", otherwise: false)?, resource_uris: build.texts_at(v, key: "resourceSubscriptions")?)
+        Filter(
+            tools: build.bool_at(v, key: "toolsListChanged", otherwise: false)?,
+            prompts: build.bool_at(v, key: "promptsListChanged", otherwise: false)?,
+            resources: build.bool_at(v, key: "resourcesListChanged", otherwise: false)?,
+            resource_uris: build.texts_at(v, key: "resourceSubscriptions")?
+        )
     )
 
 # `f` as the object the revision writes, what it does not ask for left out.
@@ -995,7 +1013,11 @@ function read_request(@reader: io.Reader, s: Server) -> Request?
 
     if received.batch
         return ok(
-            .answered(answer: jsonrpc.answer_invalid_request(f"MCP sends no batch since 2025-06-18, and this is a batch of {received.messages.len()}"))
+            .answered(
+                answer: jsonrpc.answer_invalid_request(
+                    f"MCP sends no batch since 2025-06-18, and this is a batch of {received.messages.len()}"
+                )
+            )
         )
 
     match received.messages[0]
@@ -1036,7 +1058,13 @@ function answer_tool(s: Server, call: ToolCall, result: ToolResult) -> jsonrpc.M
 
     return jsonrpc.answer_result(
         call.id,
-        value: build.result(build.members_of(tool_result_json(result)), server: implementation_json(s.info), cacheable: false, ttl_ms: 0, private: s.private)
+        value: build.result(
+            build.members_of(tool_result_json(result)),
+            server: implementation_json(s.info),
+            cacheable: false,
+            ttl_ms: 0,
+            private: s.private
+        )
     )
 
 # The answer to `read`: `contents`, cacheable as `s` says, fresh for no time
@@ -1063,7 +1091,13 @@ function answer_resource(s: Server, read: ResourceRead, contents: [Contents]) ->
         build.whole_ms(s.ttl)
     return jsonrpc.answer_result(
         read.id,
-        value: build.result(members, server: implementation_json(s.info), cacheable: true, ttl_ms: ttl, private: s.private)
+        value: build.result(
+            members,
+            server: implementation_json(s.info),
+            cacheable: true,
+            ttl_ms: ttl,
+            private: s.private
+        )
     )
 
 # The answer to `get`: the prompt's messages.
@@ -1085,7 +1119,13 @@ function answer_prompt(s: Server, get: PromptGet, result: PromptResult) -> jsonr
     members["messages"] @ .list(items: items)
     return jsonrpc.answer_result(
         get.id,
-        value: build.result(members, server: implementation_json(s.info), cacheable: false, ttl_ms: 0, private: s.private)
+        value: build.result(
+            members,
+            server: implementation_json(s.info),
+            cacheable: false,
+            ttl_ms: 0,
+            private: s.private
+        )
     )
 
 # The answer to `completion`: at most 100 of `values`, as the revision
@@ -1110,7 +1150,13 @@ function answer_completion(s: Server, completion: Completion, values: [str]) -> 
     members["completion"] @ .object(members: inner)
     return jsonrpc.answer_result(
         completion.id,
-        value: build.result(members, server: implementation_json(s.info), cacheable: false, ttl_ms: 0, private: s.private)
+        value: build.result(
+            members,
+            server: implementation_json(s.info),
+            cacheable: false,
+            ttl_ms: 0,
+            private: s.private
+        )
     )
 
 # The answer that the request `id` needs more: what `input` asks of the
@@ -1258,7 +1304,13 @@ function end_listen(s: Server, listen: Listen) -> jsonrpc.Message
     members["_meta"] @ build.subscription_meta(listen.id)
     return jsonrpc.answer_result(
         listen.id,
-        value: build.result(members, server: implementation_json(s.info), cacheable: false, ttl_ms: 0, private: s.private)
+        value: build.result(
+            members,
+            server: implementation_json(s.info),
+            cacheable: false,
+            ttl_ms: 0,
+            private: s.private
+        )
     )
 
 ## Streamable HTTP
@@ -1292,7 +1344,11 @@ function read_http(r: http.Request, s: Server) -> Request
         .ok origin =>
             if !reserved.has(s.origins, name: origin)
                 forbidden @= respond_http(
-                    jsonrpc.answer_error(.null_id, code: jsonrpc.INVALID_REQUEST, message: f"the origin \"{origin}\" is not allowed")
+                    jsonrpc.answer_error(
+                        .null_id,
+                        code: jsonrpc.INVALID_REQUEST,
+                        message: f"the origin \"{origin}\" is not allowed"
+                    )
                 )
                 forbidden.status @ http.STATUS_FORBIDDEN
                 forbidden.reason @ "Forbidden"
@@ -1305,7 +1361,9 @@ function read_http(r: http.Request, s: Server) -> Request
 
     if received.batch
         return .respond(
-            response: respond_http(jsonrpc.answer_invalid_request("a POST to the MCP endpoint holds one message, never a batch"))
+            response: respond_http(
+                jsonrpc.answer_invalid_request("a POST to the MCP endpoint holds one message, never a batch")
+            )
         )
 
     m = match received.messages[0]
@@ -1321,7 +1379,9 @@ function read_http(r: http.Request, s: Server) -> Request
             match dispatch.check_fields(s, r: r, method: q.method, params: q.params)
                 .ok _ => _ = 0
                 .err e => return .respond(
-                    response: respond_http(build.error_answer(q.id, code: HEADER_MISMATCH, message: e.msg, data: .null_value))
+                    response: respond_http(
+                        build.error_answer(q.id, code: HEADER_MISMATCH, message: e.msg, data: .null_value)
+                    )
                 )
 
     handled = handle(s, m: m)
@@ -1381,7 +1441,11 @@ function write_event(s: io.Stream, m: jsonrpc.Message) -> ()?
 # Fails as `oauth2.format_resource_metadata` fails.
 function resource_metadata_response(m: oauth2.ResourceMetadata) -> http.Response?
     return ok(
-        http.respond(status: http.STATUS_OK, content_type: "application/json", body: bytes.from_text(oauth2.format_resource_metadata(m)?))
+        http.respond(
+            status: http.STATUS_OK,
+            content_type: "application/json",
+            body: bytes.from_text(oauth2.format_resource_metadata(m)?)
+        )
     )
 
 # The 401 a server answers a request without a valid token: its
@@ -1725,7 +1789,12 @@ function discover(@c: Client) -> Discovered?
         .err _  => implementation(name: "", version: "")
 
     return ok(
-        Discovered(versions: build.texts_at(result, key: "supportedVersions")?, capabilities: server_capabilities_of(build.members_of(result)["capabilities"].default(.null_value))?, server: server, instructions: build.text_at(result, key: "instructions")?)
+        Discovered(
+            versions: build.texts_at(result, key: "supportedVersions")?,
+            capabilities: server_capabilities_of(build.members_of(result)["capabilities"].default(.null_value))?,
+            server: server,
+            instructions: build.text_at(result, key: "instructions")?
+        )
     )
 
 # Every tool `c`'s server offers, every page read, kept in `c.tools`.
@@ -1865,7 +1934,10 @@ function get_prompt(@c: Client, name: str, arguments: {str: str}, inputs: Inputs
 
     for item in build.items_at(result, key: "messages")?
         messages @ messages.push(
-            PromptMessage(role: build.required_text(item, key: "role")?, content: content_of(build.members_of(item)["content"].default(.null_value))?)
+            PromptMessage(
+                role: build.required_text(item, key: "role")?,
+                content: content_of(build.members_of(item)["content"].default(.null_value))?
+            )
         )
 
     return ok(.done(result: PromptResult(description: build.text_at(result, key: "description")?, messages: messages)))
@@ -2050,7 +2122,12 @@ function icons_of(v: json.Value) -> [Icon]?
 
     for item in build.items_at(.object(members: holder), key: "icons")?
         out @ out.push(
-            Icon(src: build.required_text(item, key: "src")?, mime_type: build.text_at(item, key: "mimeType")?, sizes: build.texts_at(item, key: "sizes")?, theme: build.text_at(item, key: "theme")?)
+            Icon(
+                src: build.required_text(item, key: "src")?,
+                mime_type: build.text_at(item, key: "mimeType")?,
+                sizes: build.texts_at(item, key: "sizes")?,
+                theme: build.text_at(item, key: "theme")?
+            )
         )
 
     return ok(out)
@@ -2080,7 +2157,14 @@ function implementation_json(i: Implementation) -> json.Value
 # is of another kind. See also `implementation_json`.
 function implementation_of(v: json.Value) -> Implementation?
     return ok(
-        Implementation(name: build.required_text(v, key: "name")?, title: build.text_at(v, key: "title")?, version: build.required_text(v, key: "version")?, description: build.text_at(v, key: "description")?, website_url: build.text_at(v, key: "websiteUrl")?, icons: icons_of(build.members_of(v)["icons"].default(.null_value))?)
+        Implementation(
+            name: build.required_text(v, key: "name")?,
+            title: build.text_at(v, key: "title")?,
+            version: build.required_text(v, key: "version")?,
+            description: build.text_at(v, key: "description")?,
+            website_url: build.text_at(v, key: "websiteUrl")?,
+            icons: icons_of(build.members_of(v)["icons"].default(.null_value))?
+        )
     )
 
 # `c` as the object a request's `_meta` carries.
@@ -2180,7 +2264,17 @@ function server_capabilities_of(v: json.Value) -> ServerCapabilities?
     prompts = build.object_at(v, key: "prompts")?
     _ = build.object_at(v, key: "completions")?
     return ok(
-        ServerCapabilities(tools: !written["tools"].is_err(), tools_list_changed: tools["listChanged"].default(.null_value) == .boolean(v: true), resources: !written["resources"].is_err(), resources_subscribe: resources["subscribe"].default(.null_value) == .boolean(v: true), resources_list_changed: resources["listChanged"].default(.null_value) == .boolean(v: true), prompts: !written["prompts"].is_err(), prompts_list_changed: prompts["listChanged"].default(.null_value) == .boolean(v: true), completions: !written["completions"].is_err(), extensions: build.object_at(v, key: "extensions")?)
+        ServerCapabilities(
+            tools: !written["tools"].is_err(),
+            tools_list_changed: tools["listChanged"].default(.null_value) == .boolean(v: true),
+            resources: !written["resources"].is_err(),
+            resources_subscribe: resources["subscribe"].default(.null_value) == .boolean(v: true),
+            resources_list_changed: resources["listChanged"].default(.null_value) == .boolean(v: true),
+            prompts: !written["prompts"].is_err(),
+            prompts_list_changed: prompts["listChanged"].default(.null_value) == .boolean(v: true),
+            completions: !written["completions"].is_err(),
+            extensions: build.object_at(v, key: "extensions")?
+        )
     )
 
 # `a` as the object the revision writes, an empty hint left out.
@@ -2283,7 +2377,10 @@ function content_of(v: json.Value) -> Content?
 
     if kind == "resource"
         return ok(
-            .embedded(contents: contents_of(build.members_of(v)["resource"].default(.null_value))?, annotations: annotations)
+            .embedded(
+                contents: contents_of(build.members_of(v)["resource"].default(.null_value))?,
+                annotations: annotations
+            )
         )
     return fail(code: INVALID, msg: f"a content block of type \"{kind}\" is not one this revision gives a result")
 
@@ -2394,7 +2491,16 @@ function tool_of(v: json.Value) -> Tool?
         open_world: build.bool_at(annotations, key: "openWorldHint", otherwise: true)?
     )
     return ok(
-        Tool(name: name, title: build.text_at(v, key: "title")?, description: build.text_at(v, key: "description")?, input_schema: input_schema, output_schema: written["outputSchema"].default(.null_value), hints: hints, icons: icons_of(written["icons"].default(.null_value))?, meta: build.object_at(v, key: "_meta")?)
+        Tool(
+            name: name,
+            title: build.text_at(v, key: "title")?,
+            description: build.text_at(v, key: "description")?,
+            input_schema: input_schema,
+            output_schema: written["outputSchema"].default(.null_value),
+            hints: hints,
+            icons: icons_of(written["icons"].default(.null_value))?,
+            meta: build.object_at(v, key: "_meta")?
+        )
     )
 
 # `r` as the members of a `tools/call` result, `resultType` aside.
@@ -2431,7 +2537,11 @@ function tool_result_of(v: json.Value) -> ToolResult?
         content @ content.push(content_of(item)?)
 
     return ok(
-        ToolResult(content: content, structured: build.members_of(v)["structuredContent"].default(.null_value), is_error: build.bool_at(v, key: "isError", otherwise: false)?)
+        ToolResult(
+            content: content,
+            structured: build.members_of(v)["structuredContent"].default(.null_value),
+            is_error: build.bool_at(v, key: "isError", otherwise: false)?
+        )
     )
 
 # `r` as `resources/list` writes it.
@@ -2566,7 +2676,12 @@ function prompt_of(v: json.Value) -> Prompt?
 
     for a in build.items_at(v, key: "arguments")?
         arguments @ arguments.push(
-            PromptArgument(name: build.required_text(a, key: "name")?, title: build.text_at(a, key: "title")?, description: build.text_at(a, key: "description")?, required: build.bool_at(a, key: "required", otherwise: false)?)
+            PromptArgument(
+                name: build.required_text(a, key: "name")?,
+                title: build.text_at(a, key: "title")?,
+                description: build.text_at(a, key: "description")?,
+                required: build.bool_at(a, key: "required", otherwise: false)?
+            )
         )
 
     out @= new_prompt(
@@ -2701,8 +2816,18 @@ test "handle: discover, a list on pages, the refusals the revision names, and wh
         fixture.test_request(5.0, method: "prompts/get", extra: "\"name\": \"review\",")
         fixture.test_request(6.0, method: "tools/list", extra: "\"cursor\": \"bad\",")
         .request(id: .number(v: 7.0), method: "tools/list", params: json.parse("{}").must())
-        .request(id: .number(v: 8.0), method: "tools/list", params: json.parse("{\"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2025-11-25\", \"io.modelcontextprotocol/clientCapabilities\": {}}}").must())
-        .request(id: .number(v: 9.0), method: "initialize", params: json.parse("{\"protocolVersion\": \"2025-11-25\"}").must())
+        .request(
+            id: .number(v: 8.0),
+            method: "tools/list",
+            params: json.parse(
+                "{\"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2025-11-25\", \"io.modelcontextprotocol/clientCapabilities\": {}}}"
+            ).must()
+        )
+        .request(
+            id: .number(v: 9.0),
+            method: "initialize",
+            params: json.parse("{\"protocolVersion\": \"2025-11-25\"}").must()
+        )
         fixture.test_request(10.0, method: "ping", extra: "")
         .request(id: .null_id, method: "tools/list", params: .null_value)
     ]
@@ -2737,7 +2862,9 @@ test "handle: arguments the input schema refuses are a tool execution error, and
 test "answer_input_required, answer_tool: a capability not declared, and a result its output schema refuses"
     s = fixture.test_server()
     meta = meta_of(
-        json.parse("{\"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}").must()
+        json.parse(
+            "{\"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}}}"
+        ).must()
     ).must()
     ask: {str: InputRequest} @= {}
     ask["k"] @ .url(message: "pay", url: "https://pay.example/x")
@@ -2832,7 +2959,9 @@ test "read_http: a GET, an origin, a notification, each field missing or not mat
     notified = http.with_body(
         http.request(method: http.METHOD_POST, target: "/mcp").must(),
         content_type: "application/json",
-        body: bytes.from_text("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":1}}")
+        body: bytes.from_text(
+            "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/cancelled\",\"params\":{\"requestId\":1}}"
+        )
     )
 
     match read_http(notified, s: s)
@@ -3038,7 +3167,9 @@ test "new_tool: a tool and its schema"
     t = new_tool(
         name: "get_weather",
         description: "The weather of a place.",
-        input_schema: json.parse("{\"type\": \"object\", \"properties\": {\"location\": {\"type\": \"string\"}}, \"required\": [\"location\"]}").must()
+        input_schema: json.parse(
+            "{\"type\": \"object\", \"properties\": {\"location\": {\"type\": \"string\"}}, \"required\": [\"location\"]}"
+        ).must()
     )
     assert t.name == "get_weather" && t.output_schema == .null_value
 
@@ -3311,7 +3442,13 @@ test "answer_resource: the readme"
         inputs: no_inputs()
     )
     assert strings.contains(
-        s: jsonrpc.format(answer_resource(fixture.test_server(), read: read, contents: [.text(uri: "notes://readme", mime_type: "", text: "hi")])).must(),
+        s: jsonrpc.format(
+            answer_resource(
+                fixture.test_server(),
+                read: read,
+                contents: [.text(uri: "notes://readme", mime_type: "", text: "hi")]
+            )
+        ).must(),
         substr: "\"contents\":[{\"uri\":\"notes://readme\",\"text\":\"hi\"}]"
     )
 
@@ -3349,14 +3486,23 @@ test "answer_input_required: a form"
     ask: {str: InputRequest} @= {}
     ask["who"] @ .form(message: "Who?", schema: json.parse("{\"type\": \"object\"}").must())
     assert strings.contains(
-        s: jsonrpc.format(answer_input_required(fixture.test_server(), id: .number(v: 1.0), meta: meta, input: InputRequired(requests: ask, state: ""))).must(),
+        s: jsonrpc.format(
+            answer_input_required(
+                fixture.test_server(),
+                id: .number(v: 1.0),
+                meta: meta,
+                input: InputRequired(requests: ask, state: "")
+            )
+        ).must(),
         substr: "\"resultType\":\"input_required\""
     )
 
 # Progress told to a request that asked for it.
 test "progress_notification: halfway"
     meta = meta_of(
-        json.parse("{\"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}, \"progressToken\": \"abc123\"}}").must()
+        json.parse(
+            "{\"_meta\": {\"io.modelcontextprotocol/protocolVersion\": \"2026-07-28\", \"io.modelcontextprotocol/clientCapabilities\": {}, \"progressToken\": \"abc123\"}}"
+        ).must()
     ).must()
     assert jsonrpc.format(progress_notification(meta, progress: 50.0, total: 100.0, message: "Reticulating splines...").must()).must() == "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/progress\",\"params\":{\"progressToken\":\"abc123\",\"progress\":50,\"total\":100,\"message\":\"Reticulating splines...\"}}"
 
@@ -3398,7 +3544,9 @@ test "updated_notification: the readme"
         meta: meta
     )
     assert strings.contains(
-        s: jsonrpc.format(updated_notification(fixture.test_server(), listen: listening, uri: "notes://readme").must()).must(),
+        s: jsonrpc.format(
+            updated_notification(fixture.test_server(), listen: listening, uri: "notes://readme").must()
+        ).must(),
         substr: "\"uri\":\"notes://readme\""
     )
 
@@ -3487,7 +3635,12 @@ test "config_for: the resource set"
         members: {}
     )
     c = config_for(
-        Authorization(resource: "https://mcp.example.com", protected: protected, server: server, scopes: ["files:read"]),
+        Authorization(
+            resource: "https://mcp.example.com",
+            protected: protected,
+            server: server,
+            scopes: ["files:read"]
+        ),
         client_id: "https://app.example.com/client.json"
     )
     assert c.resources == ["https://mcp.example.com"] && c.scopes == ["files:read"]
@@ -3515,7 +3668,11 @@ test "http_client: a remote server"
 # A token every request carries.
 test "with_token: a bearer token"
     c = with_token(
-        http_client("https://mcp.example.com/mcp", transport: http.default_client(), info: implementation(name: "c", version: "1")),
+        http_client(
+            "https://mcp.example.com/mcp",
+            transport: http.default_client(),
+            info: implementation(name: "c", version: "1")
+        ),
         token: "t"
     )
 
@@ -3539,7 +3696,9 @@ test "send_request: discover by hand"
 # What a server says of itself.
 test "discover: a server's versions"
     two = fixture.peer(
-        ["{\"resultType\": \"complete\", \"supportedVersions\": [\"2026-07-28\"], \"capabilities\": {\"tools\": {}}, \"_meta\": {\"io.modelcontextprotocol/serverInfo\": {\"name\": \"s\", \"version\": \"1\"}}}"]
+        [
+            "{\"resultType\": \"complete\", \"supportedVersions\": [\"2026-07-28\"], \"capabilities\": {\"tools\": {}}, \"_meta\": {\"io.modelcontextprotocol/serverInfo\": {\"name\": \"s\", \"version\": \"1\"}}}"
+        ]
     )
     c @= stream_client(
         reading: two.first.stream,
@@ -3656,7 +3815,12 @@ test "subscribe: tools' changes"
     two = net.pair(deadline_ms: 10_000).must()
     jsonrpc.write_message(
         two.second.stream,
-        m: .notification(method: "notifications/subscriptions/acknowledged", params: json.parse("{\"_meta\": {\"io.modelcontextprotocol/subscriptionId\": 1}, \"notifications\": {\"toolsListChanged\": true}}").must()),
+        m: .notification(
+            method: "notifications/subscriptions/acknowledged",
+            params: json.parse(
+                "{\"_meta\": {\"io.modelcontextprotocol/subscriptionId\": 1}, \"notifications\": {\"toolsListChanged\": true}}"
+            ).must()
+        ),
         framing: .lines
     ).must()
     c @= stream_client(
@@ -3672,7 +3836,10 @@ test "next_notification: progress"
     two = net.pair(deadline_ms: 10_000).must()
     jsonrpc.write_message(
         two.second.stream,
-        m: .notification(method: "notifications/progress", params: json.parse("{\"progressToken\": \"p\", \"progress\": 1}").must()),
+        m: .notification(
+            method: "notifications/progress",
+            params: json.parse("{\"progressToken\": \"p\", \"progress\": 1}").must()
+        ),
         framing: .lines
     ).must()
     c @= stream_client(

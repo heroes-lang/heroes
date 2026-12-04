@@ -218,7 +218,13 @@ function decode_without_integrity(der: [u8], password: str) -> Contents?
         else if bag.kind == bags.CERT_BAG
             certificate = x509.decode_certificate(reading.typed_der(v: bag.value, expected: reading.X509_CERTIFICATE, what: "a certificate bag")?)?
             out.certificates @ out.certificates.push(
-                Entry(certificate: certificate, name: said.name, id: said.id, trusted_for: said.trusted_for, attributes: others)
+                Entry(
+                    certificate: certificate,
+                    name: said.name,
+                    id: said.id,
+                    trusted_for: said.trusted_for,
+                    attributes: others
+                )
             )
         else if bag.kind == bags.CRL_BAG
             out.crls @ out.crls.push(
@@ -399,7 +405,10 @@ function encode_trust_store(certificates: [x509.Certificate], names: [str], pass
         if names.len() > 0
             name @ names[i]
         bags_made @ bags_made.push(
-            writing.certificate_bag(certificate: certificates[i], attributes: writing.attributes_of(name: name, rest: [writing.trusted()]))
+            writing.certificate_bag(
+                certificate: certificates[i],
+                attributes: writing.attributes_of(name: name, rest: [writing.trusted()])
+            )
         )
         i @ i + 1
 

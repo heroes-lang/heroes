@@ -265,10 +265,34 @@ function trees() -> [Tree]
     # the package it walked before.
     none: [str] = []
     return [
-        Tree(name: "compiler, multi", root: "compiler", seeds: 951, floor: Floor(family: "multi", generated: 8559, parsing: 8559), known: none)
-        Tree(name: "tests, multi", root: "tests", seeds: 3775, floor: Floor(family: "multi", generated: 33975, parsing: 33975), known: none)
-        Tree(name: "examples, multi", root: "examples", seeds: 144, floor: Floor(family: "multi", generated: 1296, parsing: 1296), known: none)
-        Tree(name: package_rules.LIBRARY + ", multi", root: package_rules.LIBRARY, seeds: 1923, floor: Floor(family: "multi", generated: 17307, parsing: 17307), known: none)
+        Tree(
+            name: "compiler, multi",
+            root: "compiler",
+            seeds: 951,
+            floor: Floor(family: "multi", generated: 8559, parsing: 8559),
+            known: none
+        )
+        Tree(
+            name: "tests, multi",
+            root: "tests",
+            seeds: 3775,
+            floor: Floor(family: "multi", generated: 33975, parsing: 33975),
+            known: none
+        )
+        Tree(
+            name: "examples, multi",
+            root: "examples",
+            seeds: 144,
+            floor: Floor(family: "multi", generated: 1296, parsing: 1296),
+            known: none
+        )
+        Tree(
+            name: package_rules.LIBRARY + ", multi",
+            root: package_rules.LIBRARY,
+            seeds: 1923,
+            floor: Floor(family: "multi", generated: 17307, parsing: 17307),
+            known: none
+        )
     ]
 
 function run_all(scratch: str, compiler: str) -> report.Report?
@@ -645,7 +669,13 @@ test "a row is red on an exit it does not expect, a failure no defect names, and
     judged(
         @r,
         row: row,
-        ran: shell.Run(code: 2, out: "", err: "error: the first, `x.hero`, family multi, variant ALLO, the guard: it moved", started: true, why: 0)
+        ran: shell.Run(
+            code: 2,
+            out: "",
+            err: "error: the first, `x.hero`, family multi, variant ALLO, the guard: it moved",
+            started: true,
+            why: 0
+        )
     )
     assert r.failed == 1
     known = Row(name: "known", words: row.words, seeds: row.seeds, floors: row.floors, known: ["x.hero multi ALLO"])
@@ -750,7 +780,11 @@ test "a tree's failures are held to the ones its row names as known"
         no_sum(),
         file: "f.hero",
         family: "multi",
-        ran: file_run(code: 2, seeds: 1, err: "error: the first, `f.hero`, family multi, variant ALLO, the guard: it moved")
+        ran: file_run(
+            code: 2,
+            seeds: 1,
+            err: "error: the first, `f.hero`, family multi, variant ALLO, the guard: it moved"
+        )
     )
     floor = Floor(family: "multi", generated: 9, parsing: 9)
     unknown: report.Report @= report.empty()

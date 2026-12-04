@@ -131,7 +131,11 @@ function read(data: [u8] lent) -> Element?
     if n > data.len() - at
         return fail(code: INVALID, msg: f"DER: a length of {n} past the {data.len() - at} bytes left")
     return ok(
-        Element(tag: data[0], content: data.slice(from: at, to: at + n), after: data.slice(from: at + n, to: data.len()))
+        Element(
+            tag: data[0],
+            content: data.slice(from: at, to: at + n),
+            after: data.slice(from: at + n, to: data.len())
+        )
     )
 
 # The elements a constructed content holds, in order.

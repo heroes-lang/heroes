@@ -211,7 +211,12 @@ function label_fixes(expected: str, others: [str], doubled: bool, at: i64) -> [d
     if others.len() > 0 || doubled
         certainty @ .guess
     fixes: [diag.Fix] @= [
-        diag.Fix(title: "write `" + expected + ": `", replacement: expected + ": ", span: insertion, certainty: certainty)
+        diag.Fix(
+            title: "write `" + expected + ": `",
+            replacement: expected + ": ",
+            span: insertion,
+            certainty: certainty
+        )
     ]
 
     for other in others

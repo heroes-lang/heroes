@@ -71,7 +71,13 @@ function written_lend(s: source.Source, decls: [ast.Decl], p: containers.Program
     if found.is_err()
         return fail(code: "none", msg: "no immutable lend is passed to C at that line")
     return ok(
-        field_lend_errors.field_lend_written(lend: source.span_text(s, found.must().lend), root: found.must().root, callee: found.must().callee, c_type: c_type.must(), span: found.must().lend)
+        field_lend_errors.field_lend_written(
+            lend: source.span_text(s, found.must().lend),
+            root: found.must().root,
+            callee: found.must().callee,
+            c_type: c_type.must(),
+            span: found.must().lend
+        )
     )
 
 # The first extern call at this file and line whose arguments carry a lend
@@ -94,7 +100,11 @@ function lend_at_line(p: containers.Program, s: source.Source, decls: [ast.Decl]
 
                                     if !lent.is_err() && !lent.must().mutable
                                         return ok(
-                                            Written(lend: lent.must().span, root: lent.must().root, callee: source.span_text(s, decls[e.decl].name))
+                                            Written(
+                                                lend: lent.must().span,
+                                                root: lent.must().root,
+                                                callee: source.span_text(s, decls[e.decl].name)
+                                            )
                                         )
                             .heroes_fn | .builtin_fn | .indirect => continue
                     .lit | .load | .field | .store | .push_owned | .unary | .binary | .cast     => continue

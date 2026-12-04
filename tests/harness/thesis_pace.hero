@@ -116,7 +116,10 @@ test "a 429 waits what retry-after says and asks again; a 200 ends it; five limi
     request = issue_wire.Request(method: "POST", path: "https://api.example/v1/messages", accept: "", body: "{}")
     w = issue_wire.world_of(
         scratch: "unused",
-        script: [issue_wire.answer(status: 429, headers: ["retry-after: 7"], body: ""), issue_wire.answer(status: 200, headers: [], body: "{\"ok\":true}")]
+        script: [
+            issue_wire.answer(status: 429, headers: ["retry-after: 7"], body: "")
+            issue_wire.answer(status: 200, headers: [], body: "{\"ok\":true}")
+        ]
     )
     got = exchange(transport: t, world: w, request: request).must()
     assert got.attempts == 2
@@ -126,7 +129,13 @@ test "a 429 waits what retry-after says and asks again; a 200 ends it; five limi
 
     busy = issue_wire.world_of(
         scratch: "unused",
-        script: [issue_wire.answer(status: 529, headers: [], body: ""), issue_wire.answer(status: 529, headers: [], body: ""), issue_wire.answer(status: 529, headers: [], body: ""), issue_wire.answer(status: 529, headers: [], body: ""), issue_wire.answer(status: 529, headers: [], body: "")]
+        script: [
+            issue_wire.answer(status: 529, headers: [], body: "")
+            issue_wire.answer(status: 529, headers: [], body: "")
+            issue_wire.answer(status: 529, headers: [], body: "")
+            issue_wire.answer(status: 529, headers: [], body: "")
+            issue_wire.answer(status: 529, headers: [], body: "")
+        ]
     )
 
     gone = exchange(transport: t, world: busy, request: request).must()

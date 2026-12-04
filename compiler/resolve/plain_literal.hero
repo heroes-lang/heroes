@@ -132,7 +132,12 @@ function noted(r: state.Resolver, s: source.Source, d: diag.Diagnostic) -> diag.
     )
     written = plain_holes.with_f(s.text, span: literal, active: naming(s, literal: literal, name: name))
     fixes: [diag.Fix] @= [
-        diag.Fix(title: "write the `f`: " + escape_readings.quoted(written), replacement: written, span: literal, certainty: .guess)
+        diag.Fix(
+            title: "write the `f`: " + escape_readings.quoted(written),
+            replacement: written,
+            span: literal,
+            certainty: .guess
+        )
     ]
 
     for f in d.fixes

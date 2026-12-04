@@ -52,7 +52,30 @@ function open(backend: ui.Backend) -> ui.App?
         return failure.last("opening an app")
     number = hero_ui.number(handle)
     return ok(
-        ui.App(handle: handle, number: number, native: on_system, table: model.empty(), icon: desk.no_icon(), clipboard: .nothing, inputs: [], events: [], answers: [], choices: [], prints: [], shown: [], dialogs_made: 0, docked: true, notices: [], appearance: .light, quits_held: 0, identity: "", windowed: false, claimed: false, clock: 0, opened: opened)
+        ui.App(
+            handle: handle,
+            number: number,
+            native: on_system,
+            table: model.empty(),
+            icon: desk.no_icon(),
+            clipboard: .nothing,
+            inputs: [],
+            events: [],
+            answers: [],
+            choices: [],
+            prints: [],
+            shown: [],
+            dialogs_made: 0,
+            docked: true,
+            notices: [],
+            appearance: .light,
+            quits_held: 0,
+            identity: "",
+            windowed: false,
+            claimed: false,
+            clock: 0,
+            opened: opened
+        )
     )
 
 # Closes `app` (`ui.close`).
@@ -308,7 +331,18 @@ function boxed(app: ui.App, into: ui.Widget) -> model.Node?
     return check.node_kind(
         app,
         widget: into,
-        kinds: [hero_ui.HERO_UI_WINDOW, hero_ui.HERO_UI_ROW, hero_ui.HERO_UI_COLUMN, hero_ui.HERO_UI_GRID, hero_ui.HERO_UI_PAGE, hero_ui.HERO_UI_SCROLL, hero_ui.HERO_UI_PANE, hero_ui.HERO_UI_GROUP, hero_ui.HERO_UI_TOOLBAR, hero_ui.HERO_UI_STATUS_BAR],
+        kinds: [
+            hero_ui.HERO_UI_WINDOW
+            hero_ui.HERO_UI_ROW
+            hero_ui.HERO_UI_COLUMN
+            hero_ui.HERO_UI_GRID
+            hero_ui.HERO_UI_PAGE
+            hero_ui.HERO_UI_SCROLL
+            hero_ui.HERO_UI_PANE
+            hero_ui.HERO_UI_GROUP
+            hero_ui.HERO_UI_TOOLBAR
+            hero_ui.HERO_UI_STATUS_BAR
+        ],
         what: "a window, a row, a column, a grid, a page, a scrolled box, a pane, a group box, a toolbar or a status bar"
     )
 

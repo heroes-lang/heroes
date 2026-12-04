@@ -418,7 +418,15 @@ test "request_of: the handshake's own fields, an origin, a Host replaced, a fiel
         protocols: ["chat", "v2"],
         origin: "https://example.com",
         headers: [http.Header(name: "Host", value: "other:1"), http.Header(name: "Cookie", value: "a=1")],
-        wanted: negotiating.Wanted(enabled: true, level: 6, min_bytes: 0, server_no_context_takeover: false, client_no_context_takeover: false, server_max_window_bits: 15, client_max_window_bits: 15),
+        wanted: negotiating.Wanted(
+            enabled: true,
+            level: 6,
+            min_bytes: 0,
+            server_no_context_takeover: false,
+            client_no_context_takeover: false,
+            server_max_window_bits: 15,
+            client_max_window_bits: 15
+        ),
         head_bytes: 4096,
         field_count: 10
     )
@@ -439,7 +447,15 @@ test "judged: a 101 accepted, a redirect, and answers refused: another status, n
         protocols: ["chat"],
         origin: "",
         headers: [],
-        wanted: negotiating.Wanted(enabled: false, level: 6, min_bytes: 0, server_no_context_takeover: false, client_no_context_takeover: false, server_max_window_bits: 15, client_max_window_bits: 15),
+        wanted: negotiating.Wanted(
+            enabled: false,
+            level: 6,
+            min_bytes: 0,
+            server_no_context_takeover: false,
+            client_no_context_takeover: false,
+            server_max_window_bits: 15,
+            client_max_window_bits: 15
+        ),
         head_bytes: 4096,
         field_count: 10
     )
@@ -481,7 +497,15 @@ test "judge and origin_accepted: an origin with a port of the host's own, a list
         protocols: [],
         origins: [],
         every_origin: false,
-        wanted: negotiating.Wanted(enabled: false, level: 6, min_bytes: 0, server_no_context_takeover: false, client_no_context_takeover: false, server_max_window_bits: 15, client_max_window_bits: 15)
+        wanted: negotiating.Wanted(
+            enabled: false,
+            level: 6,
+            min_bytes: 0,
+            server_no_context_takeover: false,
+            client_no_context_takeover: false,
+            server_max_window_bits: 15,
+            client_max_window_bits: 15
+        )
     )
     assert origin_accepted(r, a: a)
     r.headers @ http.with_header(r.headers, name: "Origin", value: "null")

@@ -78,7 +78,13 @@ function own_single(row: json_read.Json, arm: str, run: Run, frozen: Frozen, @te
     one = frozen.plan[key]?
     applied = hunks.apply(hunks.lines_of(original(frozen, file: file, @texts)?), sets: [hunks.Tagged(tag: "a", hunks: one.hunks)])?
     return ok(
-        own.own(diags: diags, used: used_of(row), theirs: theirs, their_used: own.program_used(run.corpus, file: file), applied: applied)
+        own.own(
+            diags: diags,
+            used: used_of(row),
+            theirs: theirs,
+            their_used: own.program_used(run.corpus, file: file),
+            applied: applied
+        )
     )
 
 # A pair's second as told, of its own: from the pair's messages where the

@@ -264,24 +264,40 @@ function check(t: tree.Tree lent, old: model.Model lent, extending: bool, sugges
 
                     if extending && existing != ""
                         errors @ errors.push(
-                            tree.err_at(t, message: f"Type for {word} already defined in the schema. It cannot be redefined.", nodes: [op])
+                            tree.err_at(
+                                t,
+                                message: f"Type for {word} already defined in the schema. It cannot be redefined.",
+                                nodes: [op]
+                            )
                         )
                     else
                         match operation_types[word]
                             .ok first => errors @ errors.push(
-                                tree.err_at(t, message: f"There can be only one {word} type in schema.", nodes: [first, op])
+                                tree.err_at(
+                                    t,
+                                    message: f"There can be only one {word} type in schema.",
+                                    nodes: [first, op]
+                                )
                             )
                             .err _    => operation_types[word] @ op
 
             if is_type_definition(k)
                 if extending && model.has_type(old, name: node.name)
                     errors @ errors.push(
-                        tree.err_bytes(t, message: f"Type \"{node.name}\" already exists in the schema. It cannot also be defined in this type definition.", offsets: [node.name_at])
+                        tree.err_bytes(
+                            t,
+                            message: f"Type \"{node.name}\" already exists in the schema. It cannot also be defined in this type definition.",
+                            offsets: [node.name_at]
+                        )
                     )
                 else
                     match type_names[node.name]
                         .ok first => errors @ errors.push(
-                            tree.err_bytes(t, message: f"There can be only one type named \"{node.name}\".", offsets: [first, node.name_at])
+                            tree.err_bytes(
+                                t,
+                                message: f"There can be only one type named \"{node.name}\".",
+                                offsets: [first, node.name_at]
+                            )
                         )
                         .err _    => type_names[node.name] @ node.name_at
 
@@ -305,12 +321,20 @@ function check(t: tree.Tree lent, old: model.Model lent, extending: bool, sugges
 
                 if directive_exists
                     errors @ errors.push(
-                        tree.err_bytes(t, message: f"Directive \"@{node.name}\" already exists in the schema. It cannot be redefined.", offsets: [node.name_at])
+                        tree.err_bytes(
+                            t,
+                            message: f"Directive \"@{node.name}\" already exists in the schema. It cannot be redefined.",
+                            offsets: [node.name_at]
+                        )
                     )
                 else
                     match directive_names[node.name]
                         .ok first => errors @ errors.push(
-                            tree.err_bytes(t, message: f"There can be only one directive named \"@{node.name}\".", offsets: [first, node.name_at])
+                            tree.err_bytes(
+                                t,
+                                message: f"There can be only one directive named \"@{node.name}\".",
+                                offsets: [first, node.name_at]
+                            )
                         )
                         .err _    => directive_names[node.name] @ node.name_at
 
@@ -364,7 +388,11 @@ function check(t: tree.Tree lent, old: model.Model lent, extending: bool, sugges
             if k == tree.OBJECT_FIELD && object_top > 0
                 match object_fields[object_top - 1][node.name]
                     .ok first => errors @ errors.push(
-                        tree.err_bytes(t, message: f"There can be only one input field named \"{node.name}\".", offsets: [first, node.at])
+                        tree.err_bytes(
+                            t,
+                            message: f"There can be only one input field named \"{node.name}\".",
+                            offsets: [first, node.at]
+                        )
                     )
                     .err _    => object_fields[object_top - 1][node.name] @ node.at
         else if e.kind == walk.TYPE
@@ -409,12 +437,20 @@ function check_enum_values(t: tree.Tree lent, n: i64, old: model.Model lent, ext
 
         if exists
             errors @ errors.push(
-                tree.err_bytes(t, message: f"Enum value \"{key}\" already exists in the schema. It cannot also be defined in this type extension.", offsets: [t.nodes[v].name_at])
+                tree.err_bytes(
+                    t,
+                    message: f"Enum value \"{key}\" already exists in the schema. It cannot also be defined in this type extension.",
+                    offsets: [t.nodes[v].name_at]
+                )
             )
         else
             match seen[key]
                 .ok first => errors @ errors.push(
-                    tree.err_bytes(t, message: f"Enum value \"{key}\" can only be defined once.", offsets: [first, t.nodes[v].name_at])
+                    tree.err_bytes(
+                        t,
+                        message: f"Enum value \"{key}\" can only be defined once.",
+                        offsets: [first, t.nodes[v].name_at]
+                    )
                 )
                 .err _    => seen[key] @ t.nodes[v].name_at
 
@@ -447,12 +483,20 @@ function check_field_names(t: tree.Tree lent, n: i64, old: model.Model lent, ext
 
         if exists
             errors @ errors.push(
-                tree.err_bytes(t, message: f"Field \"{key}\" already exists in the schema. It cannot also be defined in this type extension.", offsets: [t.nodes[f].name_at])
+                tree.err_bytes(
+                    t,
+                    message: f"Field \"{key}\" already exists in the schema. It cannot also be defined in this type extension.",
+                    offsets: [t.nodes[f].name_at]
+                )
             )
         else
             match seen[key]
                 .ok first => errors @ errors.push(
-                    tree.err_bytes(t, message: f"Field \"{key}\" can only be defined once.", offsets: [first, t.nodes[f].name_at])
+                    tree.err_bytes(
+                        t,
+                        message: f"Field \"{key}\" can only be defined once.",
+                        offsets: [first, t.nodes[f].name_at]
+                    )
                 )
                 .err _    => seen[key] @ t.nodes[f].name_at
 
@@ -525,7 +569,11 @@ function check_directive(t: tree.Tree lent, n: i64, known: {str: Known} lent, su
                     else
                         ""
                     errors @ errors.push(
-                        tree.err_at(t, message: f"Unknown argument \"{given}\" on directive \"@{name}\".{hint}", nodes: [a])
+                        tree.err_at(
+                            t,
+                            message: f"Unknown argument \"{given}\" on directive \"@{name}\".{hint}",
+                            nodes: [a]
+                        )
                     )
         .err _ => _ = 0
 
@@ -548,7 +596,11 @@ function check_unique_directives(t: tree.Tree lent, n: i64, known: {str: Known} 
                 if !k.repeatable
                     match seen[prefix + name]
                         .ok first => errors @ errors.push(
-                            tree.err_at(t, message: f"The directive \"@{name}\" can only be used once at this location.", nodes: [first, d])
+                            tree.err_at(
+                                t,
+                                message: f"The directive \"@{name}\" can only be used once at this location.",
+                                nodes: [first, d]
+                            )
                         )
                         .err _    => seen[prefix + name] @ d
             .err _ => _ = 0
@@ -574,7 +626,11 @@ function check_extension(t: tree.Tree lent, n: i64, old: model.Model lent, exten
         else
             ""
         errors @ errors.push(
-            tree.err_bytes(t, message: f"Cannot extend type \"{node.name}\" because it is not defined.{hint}", offsets: [node.name_at])
+            tree.err_bytes(
+                t,
+                message: f"Cannot extend type \"{node.name}\" because it is not defined.{hint}",
+                offsets: [node.name_at]
+            )
         )
     else if expected != node.kind
         places = if definition >= 0
@@ -621,7 +677,11 @@ function check_required_arguments(t: tree.Tree lent, n: i64, known: {str: Known}
             for argument in keys(d.required)
                 if !has_word(given, word: argument)
                     errors @ errors.push(
-                        tree.err_at(t, message: f"Directive \"@{name}\" argument \"{argument}\" of type \"{d.required[argument].must()}\" is required, but it was not provided.", nodes: [n])
+                        tree.err_at(
+                            t,
+                            message: f"Directive \"@{name}\" argument \"{argument}\" of type \"{d.required[argument].must()}\" is required, but it was not provided.",
+                            nodes: [n]
+                        )
                     )
         .err _ => _ = 0
 

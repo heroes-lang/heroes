@@ -314,7 +314,17 @@ function public_of(key: jose.Key) -> jose.Key?
             operations @ operations.push(public)
 
     return ok(
-        jose.Key(key_type: key.key_type, curve: key.curve, id: key.id, usage: key.usage, operations: operations, algorithm: key.algorithm, material: material, chain: key.chain, extra: key.extra)
+        jose.Key(
+            key_type: key.key_type,
+            curve: key.curve,
+            id: key.id,
+            usage: key.usage,
+            operations: operations,
+            algorithm: key.algorithm,
+            material: material,
+            chain: key.chain,
+            extra: key.extra
+        )
     )
 
 # The JSON RFC 7638 digests: the required members in the order of their
@@ -437,7 +447,9 @@ test "thumbprint: RFC 7638 § 3.1's RSA key, its JSON and its SHA-256"
 
 test "thumbprint: an EC key and an OKP key, the members their types require, a missing one refused"
     ec = read(
-        json.parse("{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU\",\"y\":\"x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0\",\"kid\":\"a\"}").must()
+        json.parse(
+            "{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU\",\"y\":\"x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0\",\"kid\":\"a\"}"
+        ).must()
     ).must()
     assert thumbprint_input(ec).must() == "{\"crv\":\"P-256\",\"kty\":\"EC\",\"x\":\"f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU\",\"y\":\"x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0\"}"
     okp = read(
@@ -446,7 +458,17 @@ test "thumbprint: an EC key and an OKP key, the members their types require, a m
     assert bytes.format_base64_url_unpadded(thumbprint(okp, algorithm: .sha256).must()) == "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k"
     bare: {str: [u8]} = {}
     assert thumbprint_input(
-        jose.Key(key_type: "RSA", curve: "", id: "", usage: "", operations: [], algorithm: "", material: bare, chain: [], extra: {})
+        jose.Key(
+            key_type: "RSA",
+            curve: "",
+            id: "",
+            usage: "",
+            operations: [],
+            algorithm: "",
+            material: bare,
+            chain: [],
+            extra: {}
+        )
     ).is_err()
 
 test "allows: alg, use and key_ops each refusing, deriveBits read as deriveKey, and a key with none allowing all"

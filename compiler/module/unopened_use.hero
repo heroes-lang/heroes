@@ -26,7 +26,11 @@ function own(s: source.Source, used: ast.Use, name: str) -> diag.Diagnostic?
     if unopened.len() == 0
         return fail(code: "fits", msg: name)
     return ok(
-        diag.new_diagnostic(code: "unknown_module", message: "the module `" + name + "` cannot be read — `use " + name + "` reads `" + paths.directory_text(s.name) + name + ".hero`, from the directory of `" + s.name + "`, the file you compile, and " + said(unopened), span: used.name)
+        diag.new_diagnostic(
+            code: "unknown_module",
+            message: "the module `" + name + "` cannot be read — `use " + name + "` reads `" + paths.directory_text(s.name) + name + ".hero`, from the directory of `" + s.name + "`, the file you compile, and " + said(unopened),
+            span: used.name
+        )
     )
 
 # The module `inside` of `package`, written `written` on the line; a failure
@@ -37,7 +41,11 @@ function in_package(package: reached.Package, used: ast.Use, inside: str, writte
     if unopened.len() == 0
         return fail(code: "fits", msg: inside)
     return ok(
-        diag.new_diagnostic(code: "unknown_package_module", message: "the package `" + package.alias + "` has its module `" + inside + "` where it cannot be read: `use " + written + "` reads `" + package.root + inside + ".hero`, and " + said(unopened), span: used.name)
+        diag.new_diagnostic(
+            code: "unknown_package_module",
+            message: "the package `" + package.alias + "` has its module `" + inside + "` where it cannot be read: `use " + written + "` reads `" + package.root + inside + ".hero`, and " + said(unopened),
+            span: used.name
+        )
     )
 
 # The words after a source's path, `clause` naming the path, its length, the

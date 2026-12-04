@@ -180,7 +180,13 @@ function plan_rows(chosen: [mutant.Mutant], programs: [model.Program], by_file: 
     for m in chosen
         p = programs[by_file[m.file].must()]
         rows @ rows.push(
-            mutant.row(m, key: mutant.key_of(m), extent: extent_of(p, m: m), stmt_lines: stmt_lines(p, m: m), for_pairs: for_pairs)
+            mutant.row(
+                m,
+                key: mutant.key_of(m),
+                extent: extent_of(p, m: m),
+                stmt_lines: stmt_lines(p, m: m),
+                for_pairs: for_pairs
+            )
         )
 
     return rows

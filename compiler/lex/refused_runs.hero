@@ -291,7 +291,13 @@ test "a run of one refused character that cannot be seen is told once, at its fi
     two = "the control character U+0002"
     controls: [u8] = [1, 1, 1, 2, 32, 1]
     told = told_once(
-        [refused(start: 0, said: one), refused(start: 1, said: one), refused(start: 2, said: one), refused(start: 3, said: two), refused(start: 5, said: one)],
+        [
+            refused(start: 0, said: one)
+            refused(start: 1, said: one)
+            refused(start: 2, said: one)
+            refused(start: 3, said: two)
+            refused(start: 5, said: one)
+        ],
         text: controls.validated_bytes().must()
     )
     got = told.diagnostics
@@ -406,7 +412,11 @@ test "tabs, carriage returns and foreign words are told once a run, each kind on
     one = "the control character U+0001"
     around: [u8] = [1, 1, 32, 32, 32, 9]
     mixed = told_once(
-        [refused(start: 0, said: one), diag.new_diagnostic(code: "tab_in_line", message: tab, span: token_at(5)), refused(start: 1, said: one)],
+        [
+            refused(start: 0, said: one)
+            diag.new_diagnostic(code: "tab_in_line", message: tab, span: token_at(5))
+            refused(start: 1, said: one)
+        ],
         text: around.validated_bytes().must()
     )
     assert mixed.diagnostics.len() == 2

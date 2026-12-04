@@ -190,7 +190,13 @@ function decode(payload: [u8]) -> Incoming?
         mechanisms = wire.take_longstr(@r, what: "the mechanisms")?
         locales = wire.take_longstr(@r, what: "the locales")?
         return ok(
-            .start(major: major, minor: minor, properties: properties, mechanisms: bytes.to_text_lossy(mechanisms), locales: bytes.to_text_lossy(locales))
+            .start(
+                major: major,
+                minor: minor,
+                properties: properties,
+                mechanisms: bytes.to_text_lossy(mechanisms),
+                locales: bytes.to_text_lossy(locales)
+            )
         )
 
     if k == key(class_id: 10, method_id: 20)
@@ -208,7 +214,10 @@ function decode(payload: [u8]) -> Incoming?
         cause_class = wire.take_u16(@r, what: "a close")?
         cause_method = wire.take_u16(@r, what: "a close")?
         return ok(
-            .close(class_of: class_id, closing: model.Closing(code: code, text: text, class_id: cause_class, method_id: cause_method))
+            .close(
+                class_of: class_id,
+                closing: model.Closing(code: code, text: text, class_id: cause_class, method_id: cause_method)
+            )
         )
 
     if k == key(class_id: 10, method_id: 60)
@@ -249,7 +258,13 @@ function decode(payload: [u8]) -> Incoming?
         exchange = wire.take_shortstr(@r, what: "basic.deliver's exchange")?
         routing_key = wire.take_shortstr_lossy(@r, what: "basic.deliver's routing key")?
         return ok(
-            .deliver(consumer_tag: consumer_tag, tag: tag, redelivered: redelivered, exchange: exchange, routing_key: routing_key)
+            .deliver(
+                consumer_tag: consumer_tag,
+                tag: tag,
+                redelivered: redelivered,
+                exchange: exchange,
+                routing_key: routing_key
+            )
         )
 
     if k == key(class_id: 60, method_id: 71)
@@ -259,7 +274,13 @@ function decode(payload: [u8]) -> Incoming?
         routing_key = wire.take_shortstr_lossy(@r, what: "basic.get-ok's routing key")?
         remaining = wire.take_u32(@r, what: "basic.get-ok's count")?
         return ok(
-            .get_ok(tag: tag, redelivered: redelivered, exchange: exchange, routing_key: routing_key, remaining: remaining)
+            .get_ok(
+                tag: tag,
+                redelivered: redelivered,
+                exchange: exchange,
+                routing_key: routing_key,
+                remaining: remaining
+            )
         )
 
     if k == key(class_id: 60, method_id: 72)

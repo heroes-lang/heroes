@@ -686,7 +686,12 @@ test "next_event: a line past the limit fails, and data counts toward it"
 test "next_event: events in chunks, a chunk ending inside a line"
     r @= wire.fixture("5\r\ndata:\r\n6\r\n x\n\nda\r\n7\r\nta: y\n\n\r\n0\r\n\r\n")
     e @= begin_events(
-        body_of(status_code: 200, fields: [wire.Field(name: "Transfer-Encoding", value: "chunked")], method: "GET", most_fields: 10).must(),
+        body_of(
+            status_code: 200,
+            fields: [wire.Field(name: "Transfer-Encoding", value: "chunked")],
+            method: "GET",
+            most_fields: 10
+        ).must(),
         most_bytes: 100
     )
     assert next_event(@r, @e).must().data == "x"

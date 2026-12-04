@@ -118,7 +118,14 @@ function writable_parameter(s: source.Source, decls: [ast.Decl], tree: ast.Ast, 
 
     spans = spans_of(s, decls, tree, decl: f.decl, param: param)
     return ok(
-        refusal(name: name, param: param, declared: declared, c_type: c_type.must(), spans: spans, whole: decls[f.decl].span)
+        refusal(
+            name: name,
+            param: param,
+            declared: declared,
+            c_type: c_type.must(),
+            spans: spans,
+            whole: decls[f.decl].span
+        )
     )
 
 # The one diagnostic both routes give, so the header's answer and clang's

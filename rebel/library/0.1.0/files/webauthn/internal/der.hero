@@ -298,7 +298,15 @@ function certificate(der: [u8]) -> Certificate?
         at @ field.end
 
     return ok(
-        Certificate(key: part(data: der, from: subject.end, to: key.end), version: version, units: units, named: named, authority: authority, aaguid: aaguid, apple: apple)
+        Certificate(
+            key: part(data: der, from: subject.end, to: key.end),
+            version: version,
+            units: units,
+            named: named,
+            authority: authority,
+            aaguid: aaguid,
+            apple: apple
+        )
     )
 
 ## Tests

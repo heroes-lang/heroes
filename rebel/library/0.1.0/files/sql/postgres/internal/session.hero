@@ -243,7 +243,14 @@ test "keep_notice: the oldest dropped past 64"
     for i in range(from: 0, to: 70)
         keep_notice(
             @s,
-            report: backend.Report(severity: "NOTICE", code: "00000", message: to_str(i), detail: "", hint: "", position: "")
+            report: backend.Report(
+                severity: "NOTICE",
+                code: "00000",
+                message: to_str(i),
+                detail: "",
+                hint: "",
+                position: ""
+            )
         )
 
     assert s.notices.len() == 64 && s.notices[0].message == "6" && s.notices[63].message == "69"

@@ -143,7 +143,9 @@ function units(p: gen_tree.Program lent, s: gen_tree.Stmt) -> [Unit]
         .bind_str b  => [plain(i + b.name + " = " + expr(p, at: b.expr))]
         .show w      => [plain(i + "print(" + printed(p, parts: w.parts) + ")")]
         .rec r => [
-            plain(i + r.name + " = R0(a: " + expr(p, at: r.a) + ", b: " + expr(p, at: r.b) + ", f: " + expr(p, at: r.f) + ")")
+            plain(
+                i + r.name + " = R0(a: " + expr(p, at: r.a) + ", b: " + expr(p, at: r.b) + ", f: " + expr(p, at: r.f) + ")"
+            )
         ]
         .arr r => [plain(i + r.name + " = [" + listed(p, items: r.elems) + "]")]
         .picked m => [

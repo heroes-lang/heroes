@@ -399,7 +399,12 @@ function split_markdown(text: str, options: Options) -> [Chunk]?
 
         while k < kept.len()
             out @ out.push(
-                Chunk(text: text.slice(from: kept[k], to: kept[k + 1]), start: kept[k], end: kept[k + 1], path: section.path)
+                Chunk(
+                    text: text.slice(from: kept[k], to: kept[k + 1]),
+                    start: kept[k],
+                    end: kept[k + 1],
+                    path: section.path
+                )
             )
             k @ k + 2
 

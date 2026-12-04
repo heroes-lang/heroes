@@ -239,7 +239,11 @@ test "trigger_of and trigger_line: a span before the start, one after the end, a
 
 test "person_of, person_line, categories_of, categories_line, integer_of and text_line: a common name taken out and put back first, categories with escaped commas, a plus sign, and a control character"
     p = person_of(
-        line_of(name: "ATTENDEE", params: [ical.Param(name: "ROLE", values: ["CHAIR"]), ical.Param(name: "CN", values: ["Ann"])], value: "mailto:a@b")
+        line_of(
+            name: "ATTENDEE",
+            params: [ical.Param(name: "ROLE", values: ["CHAIR"]), ical.Param(name: "CN", values: ["Ann"])],
+            value: "mailto:a@b"
+        )
     )
     assert p.name == ok("Ann") && p.params == [ical.Param(name: "ROLE", values: ["CHAIR"])]
     assert person_line(name: "ATTENDEE", person: p).params[0].name == "CN"

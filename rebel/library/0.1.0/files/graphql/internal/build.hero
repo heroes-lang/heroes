@@ -255,7 +255,14 @@ function add_members(t: tree.Tree lent, n: i64, @ty: model.Type)
         else if k == tree.ENUM_VALUE_DEFINITION
             reason = deprecation_of(t, n: c)
             ty.values @ ty.values.push(
-                model.EnumValue(name: node.name, description: node.description, described: node.described, deprecated: reason.deprecated, reason: reason.text, at: node.at)
+                model.EnumValue(
+                    name: node.name,
+                    description: node.description,
+                    described: node.described,
+                    deprecated: reason.deprecated,
+                    reason: reason.text,
+                    at: node.at
+                )
             )
         else if k == tree.DIRECTIVE && node.name == "specifiedBy"
             url = argument_text(t, directive: c, name: "url")
@@ -623,16 +630,40 @@ test "build: graphql-js's errors of a text that breaks the SDL rules or the type
         ["type Query { a: Int } type Query { b: Int }", "There can be only one type named \"Query\". @1:6"]
         ["type Mutation { a: Int }", "Query root type must be provided."]
         ["schema { query: In } input In { a: Int }", "Query root type must be Object type, it cannot be In. @1:17"]
-        ["type Query { __a: Int }", "Name \"__a\" must not begin with \"__\", which is reserved by GraphQL introspection. @1:14"]
-        ["type Query { a: Int } interface I { a: Int } type T implements I & I { b: Int }", "Interface field I.a expected but T does not provide it. @1:37"]
-        ["type Query { a: Int } interface I implements I { a: Int }", "Type I cannot implement itself because it would create a circular reference. @1:46"]
-        ["type Query { a: Int } union U = Query | Query | In input In { a: Int }", "Union type U can only include type Query once. @1:33"]
-        ["type Query { a: Int } input A { b: B! } input B { a: A! }", "Cannot reference Input Object \"A\" within itself through a series of non-null fields: \"b.a\". @1:33"]
-        ["type Query { a: Int } input O @oneOf { a: Int!, b: Int = 1 }", "OneOf input field O.a must be nullable. @1:43"]
+        [
+            "type Query { __a: Int }"
+            "Name \"__a\" must not begin with \"__\", which is reserved by GraphQL introspection. @1:14"
+        ]
+        [
+            "type Query { a: Int } interface I { a: Int } type T implements I & I { b: Int }"
+            "Interface field I.a expected but T does not provide it. @1:37"
+        ]
+        [
+            "type Query { a: Int } interface I implements I { a: Int }"
+            "Type I cannot implement itself because it would create a circular reference. @1:46"
+        ]
+        [
+            "type Query { a: Int } union U = Query | Query | In input In { a: Int }"
+            "Union type U can only include type Query once. @1:33"
+        ]
+        [
+            "type Query { a: Int } input A { b: B! } input B { a: A! }"
+            "Cannot reference Input Object \"A\" within itself through a series of non-null fields: \"b.a\". @1:33"
+        ]
+        [
+            "type Query { a: Int } input O @oneOf { a: Int!, b: Int = 1 }"
+            "OneOf input field O.a must be nullable. @1:43"
+        ]
         ["type Query { a(x: Int! @deprecated): Int }", "Required argument Query.a(x:) cannot be deprecated. @1:24"]
-        ["type Query { a: Int @unknown @deprecated(reason: \"x\") @deprecated }", "The directive \"@deprecated\" can only be used once at this location. @1:30"]
+        [
+            "type Query { a: Int @unknown @deprecated(reason: \"x\") @deprecated }"
+            "The directive \"@deprecated\" can only be used once at this location. @1:30"
+        ]
         ["type Query { a: Int } extend type Query { a: Int }", "Field \"Query.a\" can only be defined once. @1:14"]
-        ["type Query { a: Int } enum E { A A } scalar S extend union S = Query", "Enum value \"E.A\" can only be defined once. @1:32"]
+        [
+            "type Query { a: Int } enum E { A A } scalar S extend union S = Query"
+            "Enum value \"E.A\" can only be defined once. @1:32"
+        ]
     ]
 
     for c in cases

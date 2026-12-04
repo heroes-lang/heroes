@@ -348,7 +348,9 @@ test "subscribe and unsubscribe: SUBSCRIBE with its options, the SUBACK's codes,
     assert r.session.subs.len() == 0
     assert subscribe(
         @r.session,
-        subs: [model.Subscription(filter: "a/#/b", qos: 0, no_local: false, retain_as_published: false, retain_handling: 0)],
+        subs: [
+            model.Subscription(filter: "a/#/b", qos: 0, no_local: false, retain_as_published: false, retain_handling: 0)
+        ],
         list: []
     ).is_err()
     assert fixture.heard(r.peer) == [130, 13, 0, 1, 0, 0, 3, 97, 47, 35, 37, 0, 1, 98, 0, 162, 8, 0, 2, 0, 0, 3, 97, 47, 35]

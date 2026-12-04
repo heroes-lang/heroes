@@ -175,7 +175,16 @@ function add_sub(@s: Session, subject: str, queue: str, internal: bool) -> i64
     s.next_sid @ sid + 1
     put_sub(
         @s.subs,
-        sub: Sub(sid: sid, subject: subject, queue: queue, most: 0, delivered: 0, dropped: 0, pending: 0, internal: internal)
+        sub: Sub(
+            sid: sid,
+            subject: subject,
+            queue: queue,
+            most: 0,
+            delivered: 0,
+            dropped: 0,
+            pending: 0,
+            internal: internal
+        )
     )
     push_sid(@s.order, sid: sid)
     return sid
@@ -315,7 +324,25 @@ function take_all(@s: Session) -> [model.Message]
 # A session of default options over no server, for the tests.
 function sample() -> Session
     return fresh(
-        model.Options(servers: ["nats://localhost"], auth: .none, roots: "", tls: false, tls_first: false, name: "", echo: true, connect_ms: 1000, write_ms: 1000, ping_interval_ms: 0, pings_outstanding: 2, reconnect: model.Reconnect(attempts: 0, wait_ms: 1, most_wait_ms: 1, jitter_ms: 0), inbox_prefix: "_INBOX", pending_messages: 3, pending_bytes: 10, discovered: false, randomize: false),
+        model.Options(
+            servers: ["nats://localhost"],
+            auth: .none,
+            roots: "",
+            tls: false,
+            tls_first: false,
+            name: "",
+            echo: true,
+            connect_ms: 1000,
+            write_ms: 1000,
+            ping_interval_ms: 0,
+            pings_outstanding: 2,
+            reconnect: model.Reconnect(attempts: 0, wait_ms: 1, most_wait_ms: 1, jitter_ms: 0),
+            inbox_prefix: "_INBOX",
+            pending_messages: 3,
+            pending_bytes: 10,
+            discovered: false,
+            randomize: false
+        ),
         pool: []
     )
 

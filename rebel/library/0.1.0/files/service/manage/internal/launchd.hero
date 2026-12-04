@@ -256,7 +256,11 @@ function status_of(name: str, scope: manage.Scope) -> manage.Status?
     if !is_loaded(name, scope: scope)?
         if on_disk
             return ok(
-                manage.Status(state: .stopped, pid: fail(code: failure.NOT_FOUND, msg: f"the job \"{name}\" is not loaded"), at_boot: at_boot)
+                manage.Status(
+                    state: .stopped,
+                    pid: fail(code: failure.NOT_FOUND, msg: f"the job \"{name}\" is not loaded"),
+                    at_boot: at_boot
+                )
             )
         return fail(
             code: failure.NOT_FOUND,

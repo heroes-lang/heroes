@@ -52,7 +52,12 @@ function offer(diagnostics: [diag.Diagnostic], tokens: [token.Token], a: ast.Ast
         if !around.is_err()
             e = around.must()
             wrapped.fixes @ wrapped.fixes.push(
-                diag.Fix(title: "break it inside parentheses", replacement: "(" + text.slice(from: e.start, to: e.end) + ")", span: e, certainty: .guess)
+                diag.Fix(
+                    title: "break it inside parentheses",
+                    replacement: "(" + text.slice(from: e.start, to: e.end) + ")",
+                    span: e,
+                    certainty: .guess
+                )
             )
         out @ out.push(wrapped)
 

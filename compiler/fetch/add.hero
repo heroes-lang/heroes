@@ -472,14 +472,24 @@ test "a refused add leaves the program's folder as it found it (defect 2434)"
         idx: SCRATCH + "/idx",
         name: "json",
         version: "3.0.0",
-        files: ["parse.hero", "function x() -> i64\n    return 3\n", "heroes.toml", "[dependencies.text]\npath = \"../text\"\n"],
+        files: [
+            "parse.hero"
+            "function x() -> i64\n    return 3\n"
+            "heroes.toml"
+            "[dependencies.text]\npath = \"../text\"\n"
+        ],
         raw: []
     ).must()
     _ = made_index.published(
         idx: SCRATCH + "/idx",
         name: "json",
         version: "4.0.0",
-        files: ["parse.hero", "function x() -> i64\n    return 4\n", "heroes.toml", needs(version: "1.0.0", sum: wrong)],
+        files: [
+            "parse.hero"
+            "function x() -> i64\n    return 4\n"
+            "heroes.toml"
+            needs(version: "1.0.0", sum: wrong)
+        ],
         raw: []
     ).must()
     _ = made_index.published(
@@ -609,10 +619,19 @@ test "a name an entry holds for another package is refused as the catalogue's fa
     git = "the catalogue's entry `yaml` already names the folder `../local/yaml`, another package than `file://../src`, and an entry names one package: "
     index = "the catalogue's entry `json` already names the folder `../local/json`, another package than the index's `json`, and an entry names one package: an index package keeps the index's name, so the program's own entry is the one to rename, by hand, `[dependencies.json]` to `[dependencies.<name>]` in `" + file + "` and each `use <json>/` to `use <name>/`, or, for the new one to take its place, take `[dependencies.json]` out of `" + file + "` by hand and run this add again"
     refusals = [
-        [["add", "--path", "../local/other", "--as", "yaml", "-C", app], [other + "name the new one other than `yaml` with `--as`, " + yaml_out]]
+        [
+            ["add", "--path", "../local/other", "--as", "yaml", "-C", app]
+            [other + "name the new one other than `yaml` with `--as`, " + yaml_out]
+        ]
         [["add", "--path", "../local/more/yaml", "-C", app], [more + "name the new one with `--as`, " + yaml_out]]
-        [["add", "file://../src", "--tag", "v1.0.0", "-C", app, "--as", "yaml"], [git + "name the new one other than `yaml` with `--as`, " + yaml_out]]
-        [["add", "file://../src", "--tag", "v9.9.9", "--as", "yaml", "-C", app], [git + "name the new one other than `yaml` with `--as`, " + yaml_out]]
+        [
+            ["add", "file://../src", "--tag", "v1.0.0", "-C", app, "--as", "yaml"]
+            [git + "name the new one other than `yaml` with `--as`, " + yaml_out]
+        ]
+        [
+            ["add", "file://../src", "--tag", "v9.9.9", "--as", "yaml", "-C", app]
+            [git + "name the new one other than `yaml` with `--as`, " + yaml_out]
+        ]
         [["add", "json", "-C", app], [index]]
         [["add", "json@9.9.9", "-C", app], [index]]
     ]

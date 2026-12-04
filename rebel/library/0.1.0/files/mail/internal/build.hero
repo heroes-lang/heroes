@@ -80,7 +80,10 @@ function file_part(data: [u8], media_type: str) -> Built?
 
     content_type = params.format(head: v.head, params: v.params, typed: true)?
     return ok(
-        Built(fields: header(content_type: content_type, encoding: "base64"), body: bytes.from_text(transfer.encode_base64_lines(data)))
+        Built(
+            fields: header(content_type: content_type, encoding: "base64"),
+            body: bytes.from_text(transfer.encode_base64_lines(data))
+        )
     )
 
 # A part holding a file attached, named `filename` where it is not "".

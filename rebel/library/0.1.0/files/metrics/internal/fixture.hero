@@ -26,7 +26,12 @@ function go_store() -> store.Store
     s @= store.new_store()
     store.register(
         @s,
-        f: family(name: "http_requests_total", help: "Requests \\ served\nso \"far\".", kind: .counter, labels: ["method", "path"])
+        f: family(
+            name: "http_requests_total",
+            help: "Requests \\ served\nso \"far\".",
+            kind: .counter,
+            labels: ["method", "path"]
+        )
     ).must()
     recording.add(@s, name: "http_requests_total", labels: ["GET", "/a\"b\\c\nd"], amount: 3.0, call: "add").must()
     recording.add(@s, name: "http_requests_total", labels: ["POST", "/é"], amount: 1.0, call: "inc").must()

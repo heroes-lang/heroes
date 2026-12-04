@@ -500,14 +500,38 @@ function read(spec: decl.Spec, arguments: [str], from: i64, known: bool, path: s
                     if !inner.help && !inner.version
                         check(spec, @t, [], env, path)?
                     return ok(
-                        Got(spec: spec, path: path, values: t.values, counts: t.counts, given: t.given, unknown: unknown, help: false, version: false, from_env: t.from_env, external: [], sub: [inner])
+                        Got(
+                            spec: spec,
+                            path: path,
+                            values: t.values,
+                            counts: t.counts,
+                            given: t.given,
+                            unknown: unknown,
+                            help: false,
+                            version: false,
+                            from_env: t.from_env,
+                            external: [],
+                            sub: [inner]
+                        )
                     )
                 .err e =>
                     if !spec.external
                         return fail(code: e.code, msg: e.msg)
                     check(spec, @t, [], env, path)?
                     return ok(
-                        Got(spec: spec, path: path, values: t.values, counts: t.counts, given: t.given, unknown: unknown, help: false, version: false, from_env: t.from_env, external: arguments.slice(from: at, to: arguments.len()), sub: [])
+                        Got(
+                            spec: spec,
+                            path: path,
+                            values: t.values,
+                            counts: t.counts,
+                            given: t.given,
+                            unknown: unknown,
+                            help: false,
+                            version: false,
+                            from_env: t.from_env,
+                            external: arguments.slice(from: at, to: arguments.len()),
+                            sub: []
+                        )
                     )
         else
             loose @ loose.push(a)
@@ -526,7 +550,19 @@ function read(spec: decl.Spec, arguments: [str], from: i64, known: bool, path: s
             return wrong(spec, path: path, what: "missing a command: one of " + decl.quoted_list(names))
         check(spec, @t, loose, env, path)?
     return ok(
-        Got(spec: spec, path: path, values: t.values, counts: t.counts, given: t.given, unknown: unknown, help: asked_help, version: asked_version, from_env: t.from_env, external: [], sub: [])
+        Got(
+            spec: spec,
+            path: path,
+            values: t.values,
+            counts: t.counts,
+            given: t.given,
+            unknown: unknown,
+            help: asked_help,
+            version: asked_version,
+            from_env: t.from_env,
+            external: [],
+            sub: []
+        )
     )
 
 # Where the subcommand named `name` stands among those of `spec`. Fails

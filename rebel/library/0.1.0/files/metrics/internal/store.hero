@@ -409,7 +409,15 @@ function series_at(@store: Store, f: Family, labels: [str]) -> i64?
     at = store.series.len()
     push_series(
         @store.series,
-        s: Series(family: f.name, values: labels, value: 0.0, counts: counts, sum: 0.0, count: 0, stream: ckms.new_stream(quantiles: f.quantiles, errors: f.errors))
+        s: Series(
+            family: f.name,
+            values: labels,
+            value: 0.0,
+            counts: counts,
+            sum: 0.0,
+            count: 0,
+            stream: ckms.new_stream(quantiles: f.quantiles, errors: f.errors)
+        )
     )
     store.series_places[key] @ at
     return ok(at)

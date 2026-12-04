@@ -271,7 +271,23 @@ test "scheme_name: every scheme checked, the parameters RFC 5758 forbids, and SH
 
 test "pss_scheme: SHA-256 with its salt, the defaults of SHA-1, and a salt of another length"
     sha256 = asn1.decode_der(
-        asn1.encode_der(.sequence(items: [asn1.tagged(v: .sequence(items: [.oid(v: asn1.Oid(dotted: "2.16.840.1.101.3.4.2.1"))]), number: 0), asn1.tagged(v: .sequence(items: [.oid(v: asn1.Oid(dotted: "1.2.840.113549.1.1.8")), .sequence(items: [.oid(v: asn1.Oid(dotted: "2.16.840.1.101.3.4.2.1"))])]), number: 1), asn1.tagged(v: .integer(v: 32), number: 2)])).must()
+        asn1.encode_der(
+            .sequence(
+                items: [
+                    asn1.tagged(v: .sequence(items: [.oid(v: asn1.Oid(dotted: "2.16.840.1.101.3.4.2.1"))]), number: 0)
+                    asn1.tagged(
+                        v: .sequence(
+                            items: [
+                                .oid(v: asn1.Oid(dotted: "1.2.840.113549.1.1.8"))
+                                .sequence(items: [.oid(v: asn1.Oid(dotted: "2.16.840.1.101.3.4.2.1"))])
+                            ]
+                        ),
+                        number: 1
+                    )
+                    asn1.tagged(v: .integer(v: 32), number: 2)
+                ]
+            )
+        ).must()
     ).must()
     assert pss_scheme(sha256).must() == "rsa_pss_sha256"
     assert pss_scheme(.sequence(items: [])).is_err()

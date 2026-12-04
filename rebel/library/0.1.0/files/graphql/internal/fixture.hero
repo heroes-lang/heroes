@@ -132,5 +132,11 @@ function spec_request(query: str) -> graphql.Request
 # - `r`: the request.
 function spec_run(r: graphql.Request) -> str
     return graphql.format_response(
-        graphql.execute(spec_schema(), r: r, root: .null_value, limits: graphql.default_limits(), resolver: spec_resolver)
+        graphql.execute(
+            spec_schema(),
+            r: r,
+            root: .null_value,
+            limits: graphql.default_limits(),
+            resolver: spec_resolver
+        )
     ).must()

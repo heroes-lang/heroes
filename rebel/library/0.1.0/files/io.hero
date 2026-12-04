@@ -169,7 +169,10 @@ function pipe() -> Pipe?
     if hero_stream.pipe(reader: @out_end, writer: @in_end) != 0
         return failure.last(asked: "making a pipe")
     return ok(
-        Pipe(reader: of_handle(out_end, name: "a pipe's reading end"), writer: of_handle(in_end, name: "a pipe's writing end"))
+        Pipe(
+            reader: of_handle(out_end, name: "a pipe's reading end"),
+            writer: of_handle(in_end, name: "a pipe's writing end")
+        )
     )
 
 # Closes `s` and empties the place, so every later call through it fails

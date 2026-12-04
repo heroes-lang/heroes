@@ -215,7 +215,11 @@ test "path_refusal: a method's path, and paths that are none"
 
 test "said: a status with its message and details, none at 200, an HTTP status mapped"
     got = said(
-        [field(name: "grpc-status", value: "5"), field(name: "grpc-message", value: "no%20such"), field(name: "grpc-status-details-bin", value: "AQI")],
+        [
+            field(name: "grpc-status", value: "5")
+            field(name: "grpc-message", value: "no%20such")
+            field(name: "grpc-status-details-bin", value: "AQI")
+        ],
         http_status: 200
     )
     assert got.code == 5 && got.message == "no such" && got.details == [1, 2]

@@ -191,7 +191,12 @@ function fixes(reading: Reading, text: str, at: token.Span, after: cursor.Cursor
 
     if reading == .mutation && cursor.at(after, .eq)
         found @ found.push(
-            diag.Fix(title: "write `@` for the `=`", replacement: "@", span: cursor.current_span(after), certainty: .certain)
+            diag.Fix(
+                title: "write `@` for the `=`",
+                replacement: "@",
+                span: cursor.current_span(after),
+                certainty: .certain
+            )
         )
     return found
 

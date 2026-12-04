@@ -147,7 +147,12 @@ function global_of(face: Face lent) -> metrics.Global
         italic_angle: m.italic_angle,
         underline_position: scaled(v: m.underline_position, units: u),
         underline_thickness: scaled(v: m.underline_thickness, units: u),
-        box: [scaled(v: m.box_left, units: u), scaled(v: m.box_bottom, units: u), scaled(v: m.box_right, units: u), scaled(v: m.box_top, units: u)],
+        box: [
+            scaled(v: m.box_left, units: u)
+            scaled(v: m.box_bottom, units: u)
+            scaled(v: m.box_right, units: u)
+            scaled(v: m.box_top, units: u)
+        ],
         stem: 50 + m.weight * m.weight / 4225
     )
 

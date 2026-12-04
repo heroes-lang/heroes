@@ -160,7 +160,12 @@ function bound_unnamed(holder: str, label: str, span: token.Span, at: i64) -> di
         span: span
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "name it `" + label + "`", replacement: label + ": ", span: token.Span(start: at, end: at), certainty: .certain)
+        diag.Fix(
+            title: "name it `" + label + "`",
+            replacement: label + ": ",
+            span: token.Span(start: at, end: at),
+            certainty: .certain
+        )
     )
     return d
 

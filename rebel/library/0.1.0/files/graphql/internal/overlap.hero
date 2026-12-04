@@ -383,7 +383,11 @@ function check_set(t: tree.Tree lent, m: model.Model lent, @s: State, fragments:
 
         vcontext.report(
             @run,
-            e: tree.err_at(t, message: f"Fields \"{conflict.response}\" conflict because {conflict.reason}. Use different aliases on the fields to fetch both if this was intentional.", nodes: places)
+            e: tree.err_at(
+                t,
+                message: f"Fields \"{conflict.response}\" conflict because {conflict.reason}. Use different aliases on the fields to fetch both if this was intentional.",
+                nodes: places
+            )
         )
 
 # Runs the work until none is left.
@@ -634,7 +638,13 @@ function step_find(t: tree.Tree lent, m: model.Model lent, @s: State, w: Work)
             add_conflict(
                 @s,
                 list: w.list,
-                c: Conflict(response: w.a, reason: f"\"{name1}\" and \"{name2}\" are different fields", fields1: [r1.node], fields2: [r2.node], next: -1)
+                c: Conflict(
+                    response: w.a,
+                    reason: f"\"{name1}\" and \"{name2}\" are different fields",
+                    fields1: [r1.node],
+                    fields2: [r2.node],
+                    next: -1
+                )
             )
             return
 
@@ -642,7 +652,13 @@ function step_find(t: tree.Tree lent, m: model.Model lent, @s: State, w: Work)
             add_conflict(
                 @s,
                 list: w.list,
-                c: Conflict(response: w.a, reason: "they have differing arguments", fields1: [r1.node], fields2: [r2.node], next: -1)
+                c: Conflict(
+                    response: w.a,
+                    reason: "they have differing arguments",
+                    fields1: [r1.node],
+                    fields2: [r2.node],
+                    next: -1
+                )
             )
             return
 
@@ -650,7 +666,13 @@ function step_find(t: tree.Tree lent, m: model.Model lent, @s: State, w: Work)
         add_conflict(
             @s,
             list: w.list,
-            c: Conflict(response: w.a, reason: f"they return conflicting types \"{r1.type}\" and \"{r2.type}\"", fields1: [r1.node], fields2: [r2.node], next: -1)
+            c: Conflict(
+                response: w.a,
+                reason: f"they return conflicting types \"{r1.type}\" and \"{r2.type}\"",
+                fields1: [r1.node],
+                fields2: [r2.node],
+                next: -1
+            )
         )
         return
     set1 = tree.kid_of(t, n: r1.node, kind: tree.SELECTION_SET)

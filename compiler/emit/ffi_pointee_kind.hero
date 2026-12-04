@@ -98,7 +98,12 @@ function told(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> 
     # A `guess`: the program then holds the address of memory it allocates,
     # which it must allocate and free itself, a change the fix cannot write.
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "declare `" + param + "` as `" + param + ": ptr`", replacement: param + ": ptr", span: token.Span(start: marker.must(), end: spans.must().ty.end), certainty: .guess)
+        diag.Fix(
+            title: "declare `" + param + "` as `" + param + ": ptr`",
+            replacement: param + ": ptr",
+            span: token.Span(start: marker.must(), end: spans.must().ty.end),
+            certainty: .guess
+        )
     )
     return ok(d)
 

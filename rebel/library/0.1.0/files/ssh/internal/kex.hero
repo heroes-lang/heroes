@@ -137,7 +137,15 @@ function offer_of(payload: [u8]) -> Offer?
     follows = wire.read_bool(@r, what: "a KEXINIT's guess")?
     _ = wire.read_u32(@r, what: "a KEXINIT's reserved number")?
     return ok(
-        Offer(kexes: kexes, host_keys: host_keys, ciphers_in: ciphers_in, ciphers_out: ciphers_out, compressions_in: compressions_in, compressions_out: compressions_out, guess_follows: follows)
+        Offer(
+            kexes: kexes,
+            host_keys: host_keys,
+            ciphers_in: ciphers_in,
+            ciphers_out: ciphers_out,
+            compressions_in: compressions_in,
+            compressions_out: compressions_out,
+            guess_follows: follows
+        )
     )
 
 # The first of `mine` that `theirs` holds (RFC 4253 § 7.1), the markers

@@ -112,7 +112,10 @@ function refused(d: diag.Diagnostic, s: source.Source, decls: [ast.Decl], t: too
             d,
             under: under,
             header: header,
-            named: declared_after.Taken(name: named.must(), whose: "which the Heroes runtime declares in every unit before any group's header")
+            named: declared_after.Taken(
+                name: named.must(),
+                whose: "which the Heroes runtime declares in every unit before any group's header"
+            )
         )
     module = source.component_at(s, d.span.start)
     context: str? @= fail(code: "none", msg: "no trial reproduces the refusal")
@@ -178,7 +181,12 @@ function refused(d: diag.Diagnostic, s: source.Source, decls: [ast.Decl], t: too
         said: "`" + header + "` is not this program's to repair: what it needs before it, a definition its documentation names or a header it does not include, goes in a header of the program's own beside this file, `" + own + "`, written as that line and then `#include <" + header + ">`, which this group then names"
     )
     out.fixes @ out.fixes.push(
-        diag.Fix(title: "name `" + own + "`, the header of the program's own the note drafts", replacement: "\"" + own + "\"", span: d.span, certainty: .guess)
+        diag.Fix(
+            title: "name `" + own + "`, the header of the program's own the note drafts",
+            replacement: "\"" + own + "\"",
+            span: d.span,
+            certainty: .guess
+        )
     )
     return out
 
@@ -196,7 +204,12 @@ function anew(d: diag.Diagnostic, under: compiling.Compiling, header: str, named
         said: "`" + header + "` is not this program's to repair, and no header written before it takes back `" + named.name + "`, " + named.whose + ": declare what this group binds in a header of the program's own beside this file, `" + own + "`, without that name and without including `" + header + "`, which this group then names"
     )
     out.fixes @ [
-        diag.Fix(title: "name `" + own + "`, the header of the program's own the note drafts", replacement: "\"" + own + "\"", span: d.span, certainty: .guess)
+        diag.Fix(
+            title: "name `" + own + "`, the header of the program's own the note drafts",
+            replacement: "\"" + own + "\"",
+            span: d.span,
+            certainty: .guess
+        )
     ]
     return out
 

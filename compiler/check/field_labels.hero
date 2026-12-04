@@ -29,7 +29,19 @@ function told_fields(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [as
                 asked @ labels.asked_of(every: names, open: names, taken: taken)
             state.push_diagnostic(
                 @c,
-                labels.misnamed(c, a, s, decls, asked: asked, holder: holder, label: arg.name.must(), types: types, at: index, from: 0, value: arg.value)
+                labels.misnamed(
+                    c,
+                    a,
+                    s,
+                    decls,
+                    asked: asked,
+                    holder: holder,
+                    label: arg.name.must(),
+                    types: types,
+                    at: index,
+                    from: 0,
+                    value: arg.value
+                )
             )
 
         if arg.name.is_err()
@@ -50,7 +62,14 @@ function told_fields(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [as
             )
             state.push_diagnostic(
                 @c,
-                label_errors.missing_label(holder: holder, expected: names[index], others: others, doubled: labels.listed(taken, names[index]), span: a.exprs[arg.value].span, at: front)
+                label_errors.missing_label(
+                    holder: holder,
+                    expected: names[index],
+                    others: others,
+                    doubled: labels.listed(taken, names[index]),
+                    span: a.exprs[arg.value].span,
+                    at: front
+                )
             )
         index @ index + 1
 

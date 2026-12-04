@@ -121,7 +121,12 @@ function answer_one(stream: io.Stream) -> str
                 stream,
                 @w,
                 id: r.stream,
-                response: http2.Response(status: 200, headers: [field(name: "content-type", value: "text/plain")], body: body, trailers: [field(name: "x-length", value: to_str(r.body.len()))])
+                response: http2.Response(
+                    status: 200,
+                    headers: [field(name: "content-type", value: "text/plain")],
+                    body: body,
+                    trailers: [field(name: "x-length", value: to_str(r.body.len()))]
+                )
             )
             wire.goodbye(stream, @w)
 
@@ -276,7 +281,12 @@ function serve_many(arg: str) -> str
                                     stream,
                                     @w,
                                     id: r.stream,
-                                    response: http2.Response(status: 200, headers: [], body: bytes.from_text("hello " + r.path), trailers: [])
+                                    response: http2.Response(
+                                        status: 200,
+                                        headers: [],
+                                        body: bytes.from_text("hello " + r.path),
+                                        trailers: []
+                                    )
                                 )
 
                                 match said
@@ -327,13 +337,36 @@ function respond_text(text: str, r: http2.Request) -> http2.Response
 
 test "echo: the body and its content-type sent back"
     r = echo(
-        http2.Request(method: "POST", scheme: "https", authority: "h", path: "/", protocol: "", headers: [http2.Field(name: "content-type", value: "application/json", sensitive: false), http2.Field(name: "x-a", value: "b", sensitive: false)], body: [123, 125], trailers: [], stream: 1)
+        http2.Request(
+            method: "POST",
+            scheme: "https",
+            authority: "h",
+            path: "/",
+            protocol: "",
+            headers: [
+                http2.Field(name: "content-type", value: "application/json", sensitive: false)
+                http2.Field(name: "x-a", value: "b", sensitive: false)
+            ],
+            body: [123, 125],
+            trailers: [],
+            stream: 1
+        )
     )
     assert r.status == 200 && r.body == [123, 125] && r.headers == [http2.Field(name: "content-type", value: "application/json", sensitive: false)]
 
 test "respond_text: OK as text"
     r = respond_text(
         text: "OK",
-        r: http2.Request(method: "GET", scheme: "https", authority: "h", path: "/healthz", protocol: "", headers: [], body: [], trailers: [], stream: 1)
+        r: http2.Request(
+            method: "GET",
+            scheme: "https",
+            authority: "h",
+            path: "/healthz",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 1
+        )
     )
     assert r.status == 200 && r.body == bytes.from_text("OK")

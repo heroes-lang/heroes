@@ -254,7 +254,12 @@ function quoted_module(@c: cursor.Cursor, text: str)
 
         if said.repair.len() > 0
             d.fixes @ d.fixes.push(
-                diag.Fix(title: "write `use " + said.repair + "`", replacement: said.repair, span: s, certainty: .certain)
+                diag.Fix(
+                    title: "write `use " + said.repair + "`",
+                    replacement: said.repair,
+                    span: s,
+                    certainty: .certain
+                )
             )
         cursor.say(@c, d)
     _ = cursor.bump(@c)

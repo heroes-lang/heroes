@@ -203,21 +203,30 @@ function compared(left: Part, how: Comparison, right: Part) -> Clause
                 single(tokens.concat(first: operand(other_side), second: [.word(text: " IS NULL")]))
             else
                 single(
-                    tokens.concat(first: tokens.concat(first: operand(left), second: [.word(text: " = ")]), second: operand(right))
+                    tokens.concat(
+                        first: tokens.concat(first: operand(left), second: [.word(text: " = ")]),
+                        second: operand(right)
+                    )
                 )
         .not_equal =>
             if null_beside
                 single(tokens.concat(first: operand(other_side), second: [.word(text: " IS NOT NULL")]))
             else
                 single(
-                    tokens.concat(first: tokens.concat(first: operand(left), second: [.word(text: " <> ")]), second: operand(right))
+                    tokens.concat(
+                        first: tokens.concat(first: operand(left), second: [.word(text: " <> ")]),
+                        second: operand(right)
+                    )
                 )
         .ordered o =>
             if null_beside
                 single(refused(f"a NULL compared by {o.symbol} holds for no row"))
             else
                 single(
-                    tokens.concat(first: tokens.concat(first: operand(left), second: [.word(text: " " + o.symbol + " ")]), second: operand(right))
+                    tokens.concat(
+                        first: tokens.concat(first: operand(left), second: [.word(text: " " + o.symbol + " ")]),
+                        second: operand(right)
+                    )
                 )
         .like =>
             if null_beside
@@ -241,7 +250,9 @@ function in_values_clause(left: Part, values: [sql.Value]) -> Clause
     for i in range(from: 0, to: values.len())
         if values[i] == .null_value
             return single(
-                refused(f"value {i} of an IN list is NULL, which matches no row, and under NOT makes the condition hold for none")
+                refused(
+                    f"value {i} of an IN list is NULL, which matches no row, and under NOT makes the condition hold for none"
+                )
             )
         lists @ lists.push([.parameter(v: values[i])])
 

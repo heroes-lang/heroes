@@ -178,7 +178,16 @@ function ean13(digits: str) -> Symbol?
         )
 
     return ok(
-        Symbol(symbology: .ean13, rows: [upc.ean13(d)], row_height: EAN13_HEIGHT, guards: upc.ean13_guards(), add_on: [], quiet: Quiet(left: 11, right: 7, top: 0, bottom: 0), captions: captions, text: upc.digits_text(d))
+        Symbol(
+            symbology: .ean13,
+            rows: [upc.ean13(d)],
+            row_height: EAN13_HEIGHT,
+            guards: upc.ean13_guards(),
+            add_on: [],
+            quiet: Quiet(left: 11, right: 7, top: 0, bottom: 0),
+            captions: captions,
+            text: upc.digits_text(d)
+        )
     )
 
 # The EAN-8 of `digits`, a GTIN-8.
@@ -198,7 +207,16 @@ function ean8(digits: str) -> Symbol?
         )
 
     return ok(
-        Symbol(symbology: .ean8, rows: [upc.ean8(d)], row_height: EAN8_HEIGHT, guards: upc.ean8_guards(), add_on: [], quiet: Quiet(left: 7, right: 7, top: 0, bottom: 0), captions: captions, text: upc.digits_text(d))
+        Symbol(
+            symbology: .ean8,
+            rows: [upc.ean8(d)],
+            row_height: EAN8_HEIGHT,
+            guards: upc.ean8_guards(),
+            add_on: [],
+            quiet: Quiet(left: 7, right: 7, top: 0, bottom: 0),
+            captions: captions,
+            text: upc.digits_text(d)
+        )
     )
 
 # The UPC-A of `digits`, a GTIN-12.
@@ -226,7 +244,16 @@ function upca(digits: str) -> Symbol?
 
     captions @ captions.push(Caption(text: to_str(d[11]), center: 99.5, above: false, small: true))
     return ok(
-        Symbol(symbology: .upca, rows: [upc.ean13(full)], row_height: EAN13_HEIGHT, guards: upc.upca_guards(), add_on: [], quiet: Quiet(left: 9, right: 9, top: 0, bottom: 0), captions: captions, text: upc.digits_text(d))
+        Symbol(
+            symbology: .upca,
+            rows: [upc.ean13(full)],
+            row_height: EAN13_HEIGHT,
+            guards: upc.upca_guards(),
+            add_on: [],
+            quiet: Quiet(left: 9, right: 9, top: 0, bottom: 0),
+            captions: captions,
+            text: upc.digits_text(d)
+        )
     )
 
 # The UPC-E of `digits`: a GTIN-12 whose zeros its six digits leave out.
@@ -261,7 +288,16 @@ function upce(digits: str) -> Symbol?
     every: [i64] @= d.slice(from: 0, to: 7)
     every @ every.push(check)
     return ok(
-        Symbol(symbology: .upce, rows: [upc.upce(system: d[0], six: six, check: check)], row_height: EAN13_HEIGHT, guards: upc.upce_guards(), add_on: [], quiet: Quiet(left: 9, right: 7, top: 0, bottom: 0), captions: captions, text: upc.digits_text(every))
+        Symbol(
+            symbology: .upce,
+            rows: [upc.upce(system: d[0], six: six, check: check)],
+            row_height: EAN13_HEIGHT,
+            guards: upc.upce_guards(),
+            add_on: [],
+            quiet: Quiet(left: 9, right: 7, top: 0, bottom: 0),
+            captions: captions,
+            text: upc.digits_text(every)
+        )
     )
 
 # `symbol` with a two- or five-digit add-on after it: a periodical's issue,
@@ -298,7 +334,16 @@ function with_add_on(symbol: Symbol, digits: str) -> Symbol?
         )
 
     return ok(
-        Symbol(symbology: symbol.symbology, rows: symbol.rows, row_height: symbol.row_height, guards: symbol.guards, add_on: upc.addon(d), quiet: Quiet(left: symbol.quiet.left, right: 5, top: 0, bottom: 0), captions: captions, text: f"{symbol.text} {digits}")
+        Symbol(
+            symbology: symbol.symbology,
+            rows: symbol.rows,
+            row_height: symbol.row_height,
+            guards: symbol.guards,
+            add_on: upc.addon(d),
+            quiet: Quiet(left: symbol.quiet.left, right: 5, top: 0, bottom: 0),
+            captions: captions,
+            text: f"{symbol.text} {digits}"
+        )
     )
 
 ## Code 128 and GS1-128
@@ -340,7 +385,16 @@ function code128_bytes(data: [u8]) -> Symbol?
         guards @ guards.push(false)
 
     return ok(
-        Symbol(symbology: .code128, rows: [modules], row_height: c128.height_of(modules.len()), guards: guards, add_on: [], quiet: Quiet(left: 10, right: 10, top: 0, bottom: 0), captions: [Caption(text: caption, center: to_f64(modules.len()) / 2.0, above: false, small: false)], text: shown)
+        Symbol(
+            symbology: .code128,
+            rows: [modules],
+            row_height: c128.height_of(modules.len()),
+            guards: guards,
+            add_on: [],
+            quiet: Quiet(left: 10, right: 10, top: 0, bottom: 0),
+            captions: [Caption(text: caption, center: to_f64(modules.len()) / 2.0, above: false, small: false)],
+            text: shown
+        )
     )
 
 # A GS1 element string: an application identifier and its data.
@@ -385,7 +439,16 @@ function gs1_128(elements: [Element]) -> Symbol?
         guards @ guards.push(false)
 
     return ok(
-        Symbol(symbology: .gs1_128, rows: [modules], row_height: c128.height_of(modules.len()), guards: guards, add_on: [], quiet: Quiet(left: 10, right: 10, top: 0, bottom: 0), captions: [Caption(text: shown, center: to_f64(modules.len()) / 2.0, above: false, small: false)], text: shown)
+        Symbol(
+            symbology: .gs1_128,
+            rows: [modules],
+            row_height: c128.height_of(modules.len()),
+            guards: guards,
+            add_on: [],
+            quiet: Quiet(left: 10, right: 10, top: 0, bottom: 0),
+            captions: [Caption(text: shown, center: to_f64(modules.len()) / 2.0, above: false, small: false)],
+            text: shown
+        )
     )
 
 # The element strings of `text`, written as a person reads them under a
@@ -482,7 +545,16 @@ function data_matrix(text: str, size: Size) -> Symbol?
             prefix @ [241, 27]
 
     return ok(
-        Symbol(symbology: .data_matrix, rows: dm_symbol.make(pieces: pieces, prefix: prefix, order: order)?, row_height: 1, guards: [], add_on: [], quiet: Quiet(left: 1, right: 1, top: 1, bottom: 1), captions: [], text: text)
+        Symbol(
+            symbology: .data_matrix,
+            rows: dm_symbol.make(pieces: pieces, prefix: prefix, order: order)?,
+            row_height: 1,
+            guards: [],
+            add_on: [],
+            quiet: Quiet(left: 1, right: 1, top: 1, bottom: 1),
+            captions: [],
+            text: text
+        )
     )
 
 # The Data Matrix of `data`, read back as its bytes.
@@ -513,7 +585,16 @@ function data_matrix_bytes(data: [u8], size: Size) -> Symbol?
         pieces @ pieces.push(to_i64(b).must())
 
     return ok(
-        Symbol(symbology: .data_matrix, rows: dm_symbol.make(pieces: pieces, prefix: [], order: order)?, row_height: 1, guards: [], add_on: [], quiet: Quiet(left: 1, right: 1, top: 1, bottom: 1), captions: [], text: c128.latin1_text(data))
+        Symbol(
+            symbology: .data_matrix,
+            rows: dm_symbol.make(pieces: pieces, prefix: [], order: order)?,
+            row_height: 1,
+            guards: [],
+            add_on: [],
+            quiet: Quiet(left: 1, right: 1, top: 1, bottom: 1),
+            captions: [],
+            text: c128.latin1_text(data)
+        )
     )
 
 # The GS1 Data Matrix of `elements`: FNC1 first, then each identifier and
@@ -548,7 +629,16 @@ function gs1_data_matrix(elements: [Element], size: Size) -> Symbol?
         values @ values.push(e.data)
 
     return ok(
-        Symbol(symbology: .gs1_data_matrix, rows: dm_symbol.make(pieces: gs1.pieces(ais: ais, values: values), prefix: [], order: order)?, row_height: 1, guards: [], add_on: [], quiet: Quiet(left: 1, right: 1, top: 1, bottom: 1), captions: [], text: gs1.caption(ais: ais, values: values))
+        Symbol(
+            symbology: .gs1_data_matrix,
+            rows: dm_symbol.make(pieces: gs1.pieces(ais: ais, values: values), prefix: [], order: order)?,
+            row_height: 1,
+            guards: [],
+            add_on: [],
+            quiet: Quiet(left: 1, right: 1, top: 1, bottom: 1),
+            captions: [],
+            text: gs1.caption(ais: ais, values: values)
+        )
     )
 
 ## PDF417
@@ -638,7 +728,16 @@ function pdf417(text: str, options: Pdf417Options) -> Symbol?
 
     rows = pdf_symbol.rows_of(words: words, level: level, choose_level: choose_level, columns: columns, choose_columns: choose_columns, row_height: options.row_height, compact: options.compact)?
     return ok(
-        Symbol(symbology: .pdf417, rows: rows, row_height: options.row_height, guards: [], add_on: [], quiet: Quiet(left: 2, right: 2, top: 2, bottom: 2), captions: [], text: text)
+        Symbol(
+            symbology: .pdf417,
+            rows: rows,
+            row_height: options.row_height,
+            guards: [],
+            add_on: [],
+            quiet: Quiet(left: 2, right: 2, top: 2, bottom: 2),
+            captions: [],
+            text: text
+        )
     )
 
 # The PDF417 of `data`, read back as its bytes.
@@ -679,7 +778,16 @@ function pdf417_bytes(data: [u8], options: Pdf417Options) -> Symbol?
 
     rows = pdf_symbol.rows_of(words: pdf_encode.words_of(pieces), level: level, choose_level: choose_level, columns: columns, choose_columns: choose_columns, row_height: options.row_height, compact: options.compact)?
     return ok(
-        Symbol(symbology: .pdf417, rows: rows, row_height: options.row_height, guards: [], add_on: [], quiet: Quiet(left: 2, right: 2, top: 2, bottom: 2), captions: [], text: c128.latin1_text(data))
+        Symbol(
+            symbology: .pdf417,
+            rows: rows,
+            row_height: options.row_height,
+            guards: [],
+            add_on: [],
+            quiet: Quiet(left: 2, right: 2, top: 2, bottom: 2),
+            captions: [],
+            text: c128.latin1_text(data)
+        )
     )
 
 ## Written out

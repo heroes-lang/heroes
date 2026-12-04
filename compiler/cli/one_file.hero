@@ -156,7 +156,16 @@ function refused(t: toolchain.Toolchain, under: compiling.Compiling, s: source.S
 
                 if typed || holds(read, one: name)
                     return [
-                        meant_otherwise(s, decls, plan: plan, name: name, fused: fused, typed: typed, mine: type_of(mine, name: name), theirs: type_of(theirs, name: name))
+                        meant_otherwise(
+                            s,
+                            decls,
+                            plan: plan,
+                            name: name,
+                            fused: fused,
+                            typed: typed,
+                            mine: type_of(mine, name: name),
+                            theirs: type_of(theirs, name: name)
+                        )
                     ]
 
     return left

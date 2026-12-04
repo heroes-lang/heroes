@@ -80,7 +80,15 @@ function service_decl(tokens: [lexer.Token] lent, @at: i64, file: str, scope: st
             else
                 syntax.expect(tokens, @at, name: file, symbol: ";")?
             methods @ methods.push(
-                model.Method(name: method_name, full_name: full + "." + method_name, input_type: input, output_type: output, client_streaming: client, server_streaming: server, options: method_options)
+                model.Method(
+                    name: method_name,
+                    full_name: full + "." + method_name,
+                    input_type: input,
+                    output_type: output,
+                    client_streaming: client,
+                    server_streaming: server,
+                    options: method_options
+                )
             )
         else
             return fail(code: "invalid", msg: syntax.expected(name: file, t: t, what: "`rpc` or `option`"))

@@ -67,7 +67,13 @@ function told(@r: state.Resolver, s: source.Source, decls: [ast.Decl], text: str
         return qualified.outside_the_file(s, from: r.module, text: text, span: span, declaring: declaring)
     state.keyed_add(@r.module_reads, module: r.module, name: named[0])
     return ok(
-        diagnostic(name: text, qualifier: qualifiers[0], module: named[0], span: span, others: qualifiers.slice(from: 1, to: qualifiers.len()))
+        diagnostic(
+            name: text,
+            qualifier: qualifiers[0],
+            module: named[0],
+            span: span,
+            others: qualifiers.slice(from: 1, to: qualifiers.len())
+        )
     )
 
 # Whether `module`'s top-level declaration named `name` is a type.
@@ -129,7 +135,12 @@ function diagnostic(name: str, qualifier: str, module: str, span: token.Span, ot
 
     if others.len() == 0
         d.fixes @ [
-            diag.Fix(title: "write `" + qualifier + "." + name + "`", replacement: qualifier + "." + name, span: span, certainty: .certain)
+            diag.Fix(
+                title: "write `" + qualifier + "." + name + "`",
+                replacement: qualifier + "." + name,
+                span: span,
+                certainty: .certain
+            )
         ]
         return d
     written: [str] @= []

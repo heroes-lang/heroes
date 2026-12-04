@@ -75,7 +75,11 @@ function no_members_below(@c: cursor.Cursor, text: str, head: token.Span, member
         if !goes_on || junk.start != cursor.current_span(c).start
             cursor.say(
                 @c,
-                diag.new_diagnostic(code: empty.code, message: "the " + members + " of `" + quoted + "` go on the lines below it, one level deeper, and never in braces (found `{`)", span: cursor.current_span(c))
+                diag.new_diagnostic(
+                    code: empty.code,
+                    message: "the " + members + " of `" + quoted + "` go on the lines below it, one level deeper, and never in braces (found `{`)",
+                    span: cursor.current_span(c)
+                )
             )
         close = brace_habit.closer(c, open: brace)
 

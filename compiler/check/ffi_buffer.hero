@@ -109,6 +109,12 @@ function judged(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Dec
         return .buffer
     state.push_diagnostic(
         @c,
-        ffi_errors.ffi_parameter_position(parameter: name, function_name: function_name, name: state.show(c, s, decls, written), why: why, span: a.types[param.ty].span)
+        ffi_errors.ffi_parameter_position(
+            parameter: name,
+            function_name: function_name,
+            name: state.show(c, s, decls, written),
+            why: why,
+            span: a.types[param.ty].span
+        )
     )
     return .refused

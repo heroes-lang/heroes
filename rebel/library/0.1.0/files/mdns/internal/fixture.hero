@@ -123,7 +123,17 @@ function browse_on(arg: str) -> str
 function fresh_service() -> mdns.Service?
     suffix = random.secure_token_hex(count: 3)?
     return ok(
-        mdns.Service(instance: "Hero Example", type: type_of(suffix), subtypes: [], host: host_of(suffix), port: PORT, priority: 0, weight: 0, addresses: [net.loopback_v4()], attributes: [mdns.Attribute(key: "k", value: ok(bytes.from_text("v")))])
+        mdns.Service(
+            instance: "Hero Example",
+            type: type_of(suffix),
+            subtypes: [],
+            host: host_of(suffix),
+            port: PORT,
+            priority: 0,
+            weight: 0,
+            addresses: [net.loopback_v4()],
+            attributes: [mdns.Attribute(key: "k", value: ok(bytes.from_text("v")))]
+        )
     )
 
 # The fresh service type of `suffix`, six hexadecimal digits.
@@ -207,7 +217,15 @@ function say(line: transport.Transport, suffix: str, ttl_kept: bool) -> str
                     out @ out.push(h)
                 else
                     out @ out.push(
-                        message.Held(item: dns.Record(name: h.item.name, class_code: h.item.class_code, ttl: 0, data: h.item.data), flush: h.flush)
+                        message.Held(
+                            item: dns.Record(
+                                name: h.item.name,
+                                class_code: h.item.class_code,
+                                ttl: 0,
+                                data: h.item.data
+                            ),
+                            flush: h.flush
+                        )
                     )
 
             match message.pack(message.Head(response: true, id: 0), split: false, asked: [], answers: out, authorities: [], additionals: [])

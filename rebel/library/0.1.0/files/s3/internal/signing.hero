@@ -101,7 +101,15 @@ function parse_amz_date(s: str) -> time.Instant?
         at @ at + 1
 
     return time.from_date_time(
-        time.DateTime(year: number_at(s, from: 0, to: 4), month: number_at(s, from: 4, to: 6), day: number_at(s, from: 6, to: 8), hour: number_at(s, from: 9, to: 11), minute: number_at(s, from: 11, to: 13), second: number_at(s, from: 13, to: 15), nanosecond: 0)
+        time.DateTime(
+            year: number_at(s, from: 0, to: 4),
+            month: number_at(s, from: 4, to: 6),
+            day: number_at(s, from: 6, to: 8),
+            hour: number_at(s, from: 9, to: 11),
+            minute: number_at(s, from: 11, to: 13),
+            second: number_at(s, from: 13, to: 15),
+            nanosecond: 0
+        )
     )
 
 # `s` between double quotes, for a message; at most 80 bytes of it, cut at
@@ -211,7 +219,10 @@ function canonical_query(query: str) -> str?
                 .err _ => _ = 0
 
             pairs @ pairs.push(
-                Pair(key: url.escape_bytes(decoded(key, plus: true)?), value: url.escape_bytes(decoded(value, plus: true)?))
+                Pair(
+                    key: url.escape_bytes(decoded(key, plus: true)?),
+                    value: url.escape_bytes(decoded(value, plus: true)?)
+                )
             )
 
     written: [str] @= []
@@ -533,7 +544,18 @@ test "canonical_fields: Host from the target and its port, names in lower case a
     r = suite_request(
         method: "GET",
         target: "http://h.example:8080/",
-        pairs: ["My-Header1", "value2", "my-header1", " value1 ", "B", "\"a   b\tc\"", "User-Agent", "x", "Content-Length", "0"],
+        pairs: [
+            "My-Header1"
+            "value2"
+            "my-header1"
+            " value1 "
+            "B"
+            "\"a   b\tc\""
+            "User-Agent"
+            "x"
+            "Content-Length"
+            "0"
+        ],
         body: ""
     )
     fields = canonical_fields(r)

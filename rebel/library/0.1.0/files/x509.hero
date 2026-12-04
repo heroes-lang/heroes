@@ -275,7 +275,9 @@ function to_general_name(v: asn1.Value) -> GeneralName?
 
     if number == 8
         return ok(
-            .registered_id(oid: shapes.within(r: asn1.oid_of(shapes.implicit(v: v, number: asn1.OBJECT_IDENTIFIER, what: "a registeredID")?), what: "a registeredID")?)
+            .registered_id(
+                oid: shapes.within(r: asn1.oid_of(shapes.implicit(v: v, number: asn1.OBJECT_IDENTIFIER, what: "a registeredID")?), what: "a registeredID")?
+            )
         )
 
     if number == 0
@@ -285,7 +287,10 @@ function to_general_name(v: asn1.Value) -> GeneralName?
             return fail(code: INVALID, msg: f"an otherName of {parts.len()} elements, where it holds 2")
         type_id = shapes.within(r: asn1.oid_of(parts[0]), what: "an otherName")?
         return ok(
-            .other_name(type_id: type_id, value: shapes.within(r: asn1.untagged(v: parts[1], number: 0), what: "an otherName")?)
+            .other_name(
+                type_id: type_id,
+                value: shapes.within(r: asn1.untagged(v: parts[1], number: 0), what: "an otherName")?
+            )
         )
 
     if number == 4
@@ -953,7 +958,12 @@ function to_extensions(list: [Extension]) -> Extensions?
                         return fail(code: INVALID, msg: f"{what}: an element of no tag 0 to 2")
 
                 points @ points.push(
-                    DistributionPoint(full_name: full, relative_name: relative, reasons: known.given(reasons, has: has_reasons, what: "reasons"), crl_issuer: crl_issuer)
+                    DistributionPoint(
+                        full_name: full,
+                        relative_name: relative,
+                        reasons: known.given(reasons, has: has_reasons, what: "reasons"),
+                        crl_issuer: crl_issuer
+                    )
                 )
 
             if id == CRL_DISTRIBUTION_POINTS
@@ -1012,7 +1022,14 @@ function to_extensions(list: [Extension]) -> Extensions?
                                 else
                                     explicit_text @ shapes.within(r: asn1.text_of(part), what: what)?
                         qualifiers @ qualifiers.push(
-                            PolicyQualifier(oid: qid, cps_uri: cps, organization: organization, notice_numbers: numbers, explicit_text: explicit_text, value: value)
+                            PolicyQualifier(
+                                oid: qid,
+                                cps_uri: cps,
+                                organization: organization,
+                                notice_numbers: numbers,
+                                explicit_text: explicit_text,
+                                value: value
+                            )
                         )
 
                 found @ found.push(
@@ -1028,7 +1045,10 @@ function to_extensions(list: [Extension]) -> Extensions?
                 pair = shapes.sequence_of(v: item, least: 2, most: 2, what: what)?
                 from_policy = shapes.within(r: asn1.oid_of(pair[0]), what: what)?
                 mappings @ mappings.push(
-                    PolicyMapping(issuer_domain: from_policy, subject_domain: shapes.within(r: asn1.oid_of(pair[1]), what: what)?)
+                    PolicyMapping(
+                        issuer_domain: from_policy,
+                        subject_domain: shapes.within(r: asn1.oid_of(pair[1]), what: what)?
+                    )
                 )
 
             has_policy_mappings @ true
@@ -1091,7 +1111,11 @@ function to_extensions(list: [Extension]) -> Extensions?
                             return fail(code: INVALID, msg: f"{what}: a subtree's distance of no tag 0 or 1")
 
                     trees @ trees.push(
-                        Subtree(base: base, minimum: minimum, maximum: known.given(maximum, has: has_maximum, what: "maximum"))
+                        Subtree(
+                            base: base,
+                            minimum: minimum,
+                            maximum: known.given(maximum, has: has_maximum, what: "maximum")
+                        )
                     )
 
                 if n == 0
@@ -1174,7 +1198,64 @@ function to_extensions(list: [Extension]) -> Extensions?
             invalidity_date @ shapes.time_of(v: v, what: what)?
 
     return ok(
-        Extensions(list: list, unknown: unknown, alt_names: known.given(alt_names, has: has_alt_names, what: "alt names"), issuer_alt_names: known.given(issuer_alt_names, has: has_issuer_alt_names, what: "issuer alt names"), key_usage: known.given(key_usage, has: has_key_usage, what: "key usage"), extended_key_usage: known.given(extended_key_usage, has: has_extended_key_usage, what: "extended key usage"), basic_constraints: known.given(basic_constraints, has: has_basic_constraints, what: "basic constraints"), subject_key_id: known.given(subject_key_id, has: has_subject_key_id, what: "subject key id"), authority_key_id: known.given(authority_key_id, has: has_authority_key_id, what: "authority key id"), crl_distribution_points: known.given(crl_distribution_points, has: has_crl_distribution_points, what: "crl distribution points"), freshest_crl: known.given(freshest_crl, has: has_freshest_crl, what: "freshest crl"), authority_info_access: known.given(authority_info_access, has: has_authority_info_access, what: "authority info access"), subject_info_access: known.given(subject_info_access, has: has_subject_info_access, what: "subject info access"), policies: known.given(policies, has: has_policies, what: "policies"), policy_mappings: known.given(policy_mappings, has: has_policy_mappings, what: "policy mappings"), policy_constraints: known.given(policy_constraints, has: has_policy_constraints, what: "policy constraints"), inhibit_any_policy: known.given(inhibit_any_policy, has: has_inhibit_any_policy, what: "inhibit any policy"), name_constraints: known.given(name_constraints, has: has_name_constraints, what: "name constraints"), crl_number: known.given(crl_number, has: has_crl_number, what: "crl number"), delta_crl_indicator: known.given(delta_crl_indicator, has: has_delta_crl_indicator, what: "delta crl indicator"), issuing_distribution_point: known.given(issuing_distribution_point, has: has_issuing_distribution_point, what: "issuing distribution point"), reason: known.given(reason, has: has_reason, what: "reason"), invalidity_date: known.given(invalidity_date, has: has_invalidity_date, what: "invalidity date"), certificate_issuer: known.given(certificate_issuer, has: has_certificate_issuer, what: "certificate issuer"))
+        Extensions(
+            list: list,
+            unknown: unknown,
+            alt_names: known.given(alt_names, has: has_alt_names, what: "alt names"),
+            issuer_alt_names: known.given(issuer_alt_names, has: has_issuer_alt_names, what: "issuer alt names"),
+            key_usage: known.given(key_usage, has: has_key_usage, what: "key usage"),
+            extended_key_usage: known.given(
+                extended_key_usage,
+                has: has_extended_key_usage,
+                what: "extended key usage"
+            ),
+            basic_constraints: known.given(basic_constraints, has: has_basic_constraints, what: "basic constraints"),
+            subject_key_id: known.given(subject_key_id, has: has_subject_key_id, what: "subject key id"),
+            authority_key_id: known.given(authority_key_id, has: has_authority_key_id, what: "authority key id"),
+            crl_distribution_points: known.given(
+                crl_distribution_points,
+                has: has_crl_distribution_points,
+                what: "crl distribution points"
+            ),
+            freshest_crl: known.given(freshest_crl, has: has_freshest_crl, what: "freshest crl"),
+            authority_info_access: known.given(
+                authority_info_access,
+                has: has_authority_info_access,
+                what: "authority info access"
+            ),
+            subject_info_access: known.given(
+                subject_info_access,
+                has: has_subject_info_access,
+                what: "subject info access"
+            ),
+            policies: known.given(policies, has: has_policies, what: "policies"),
+            policy_mappings: known.given(policy_mappings, has: has_policy_mappings, what: "policy mappings"),
+            policy_constraints: known.given(
+                policy_constraints,
+                has: has_policy_constraints,
+                what: "policy constraints"
+            ),
+            inhibit_any_policy: known.given(
+                inhibit_any_policy,
+                has: has_inhibit_any_policy,
+                what: "inhibit any policy"
+            ),
+            name_constraints: known.given(name_constraints, has: has_name_constraints, what: "name constraints"),
+            crl_number: known.given(crl_number, has: has_crl_number, what: "crl number"),
+            delta_crl_indicator: known.given(
+                delta_crl_indicator,
+                has: has_delta_crl_indicator,
+                what: "delta crl indicator"
+            ),
+            issuing_distribution_point: known.given(
+                issuing_distribution_point,
+                has: has_issuing_distribution_point,
+                what: "issuing distribution point"
+            ),
+            reason: known.given(reason, has: has_reason, what: "reason"),
+            invalidity_date: known.given(invalidity_date, has: has_invalidity_date, what: "invalidity date"),
+            certificate_issuer: known.given(certificate_issuer, has: has_certificate_issuer, what: "certificate issuer")
+        )
     )
 
 # The extension of `extensions` whose identifier is `oid`, known or not.
@@ -1320,7 +1401,22 @@ function decode_certificate(der: [u8]) -> Certificate?
     if signature.bit_len % 8 != 0
         return fail(code: INVALID, msg: "a certificate's signature of bits that are not whole bytes")
     return ok(
-        Certificate(der: der, tbs: signed, version: version, serial: serial, signature_algorithm: inner, issuer: issuer, not_before: not_before, not_after: not_after, subject: subject, public_key: public_key, issuer_unique_id: known.given(issuer_id, has: has_issuer_id, what: "issuer unique id"), subject_unique_id: known.given(subject_id, has: has_subject_id, what: "subject unique id"), extensions: extensions, signature: signature.bytes)
+        Certificate(
+            der: der,
+            tbs: signed,
+            version: version,
+            serial: serial,
+            signature_algorithm: inner,
+            issuer: issuer,
+            not_before: not_before,
+            not_after: not_after,
+            subject: subject,
+            public_key: public_key,
+            issuer_unique_id: known.given(issuer_id, has: has_issuer_id, what: "issuer unique id"),
+            subject_unique_id: known.given(subject_id, has: has_subject_id, what: "subject unique id"),
+            extensions: extensions,
+            signature: signature.bytes
+        )
     )
 
 # Every certificate of `der`, certificates' DER written one after another,
@@ -1496,7 +1592,17 @@ function decode_request(der: [u8]) -> Request?
     if signature.bit_len % 8 != 0
         return fail(code: INVALID, msg: "a request's signature of bits that are not whole bytes")
     return ok(
-        Request(der: der, info: signed, version: 1, subject: subject, public_key: public_key, attributes: attributes, extensions: extensions, signature_algorithm: algorithm, signature: signature.bytes)
+        Request(
+            der: der,
+            info: signed,
+            version: 1,
+            subject: subject,
+            public_key: public_key,
+            attributes: attributes,
+            extensions: extensions,
+            signature_algorithm: algorithm,
+            signature: signature.bytes
+        )
     )
 
 # The request of the first `CERTIFICATE REQUEST` block of PEM in `text`, or
@@ -1646,7 +1752,18 @@ function decode_crl(der: [u8]) -> RevocationList?
     if signature.bit_len % 8 != 0
         return fail(code: INVALID, msg: "a list's signature of bits that are not whole bytes")
     return ok(
-        RevocationList(der: der, tbs: signed, version: version, signature_algorithm: inner, issuer: issuer, this_update: this_update, next_update: known.given(next_update, has: has_next, what: "next update"), revoked: revoked, extensions: extensions, signature: signature.bytes)
+        RevocationList(
+            der: der,
+            tbs: signed,
+            version: version,
+            signature_algorithm: inner,
+            issuer: issuer,
+            this_update: this_update,
+            next_update: known.given(next_update, has: has_next, what: "next update"),
+            revoked: revoked,
+            extensions: extensions,
+            signature: signature.bytes
+        )
     )
 
 # The list of the first `X509 CRL` block of PEM in `text`.
@@ -1887,7 +2004,10 @@ function verify_chain(chain: [Certificate], options: Verification) -> ()?
                             .directory d =>
                                 base_kind @ 4
                                 base_text @ bytes.format_hex(
-                                    d.name.der.slice(from: asn1.element_at(data: d.name.der, at: 0, options: options_der).must().content_start, to: d.name.der.len())
+                                    d.name.der.slice(
+                                        from: asn1.element_at(data: d.name.der, at: 0, options: options_der).must().content_start,
+                                        to: d.name.der.len()
+                                    )
                                 )
                             .uri u =>
                                 base_kind @ 6
@@ -1917,7 +2037,10 @@ function verify_chain(chain: [Certificate], options: Verification) -> ()?
                             .directory d =>
                                 base_kind @ 4
                                 base_text @ bytes.format_hex(
-                                    d.name.der.slice(from: asn1.element_at(data: d.name.der, at: 0, options: options_der).must().content_start, to: d.name.der.len())
+                                    d.name.der.slice(
+                                        from: asn1.element_at(data: d.name.der, at: 0, options: options_der).must().content_start,
+                                        to: d.name.der.len()
+                                    )
                                 )
                             .uri u =>
                                 base_kind @ 6
@@ -1954,7 +2077,10 @@ function verify_chain(chain: [Certificate], options: Verification) -> ()?
                                 .directory d =>
                                     name_kind @ 4
                                     name_text @ bytes.format_hex(
-                                        d.name.der.slice(from: asn1.element_at(data: d.name.der, at: 0, options: options_der).must().content_start, to: d.name.der.len())
+                                        d.name.der.slice(
+                                            from: asn1.element_at(data: d.name.der, at: 0, options: options_der).must().content_start,
+                                            to: d.name.der.len()
+                                        )
                                     )
                                 .uri u =>
                                     name_kind @ 6
@@ -2330,7 +2456,10 @@ function from_general_name(general: GeneralName) -> asn1.Value?
                     msg: f"an iPAddress of {a.address.bytes.len()} bytes, where it holds 4 or 16"
                 )
             return ok(
-                .primitive(tag: asn1.Tag(kind: .context_specific, number: 7, constructed: false), content: a.address.bytes)
+                .primitive(
+                    tag: asn1.Tag(kind: .context_specific, number: 7, constructed: false),
+                    content: a.address.bytes
+                )
             )
         .ip_network _ =>
             return fail(
@@ -2344,7 +2473,10 @@ function from_general_name(general: GeneralName) -> asn1.Value?
             )
         .other_name o =>
             return ok(
-                .constructed(tag: asn1.Tag(kind: .context_specific, number: 0, constructed: true), items: [.oid(v: o.type_id), asn1.tagged(o.value, number: 0)])
+                .constructed(
+                    tag: asn1.Tag(kind: .context_specific, number: 0, constructed: true),
+                    items: [.oid(v: o.type_id), asn1.tagged(o.value, number: 0)]
+                )
             )
         .directory d =>
             return ok(asn1.tagged(shapes.within(r: asn1.decode_der(d.name.der), what: "a directoryName")?, number: 4))
@@ -2390,17 +2522,29 @@ function profile_extensions(profile: Profile, subject_empty: bool) -> [Extension
         .unstated => _ = 0
         .end_entity =>
             out @ out.push(
-                Extension(oid: asn1.Oid(dotted: BASIC_CONSTRAINTS), critical: true, value: writing.end_entity_constraints())
+                Extension(
+                    oid: asn1.Oid(dotted: BASIC_CONSTRAINTS),
+                    critical: true,
+                    value: writing.end_entity_constraints()
+                )
             )
         .authority =>
             is_authority @ true
             out @ out.push(
-                Extension(oid: asn1.Oid(dotted: BASIC_CONSTRAINTS), critical: true, value: writing.authority_constraints())
+                Extension(
+                    oid: asn1.Oid(dotted: BASIC_CONSTRAINTS),
+                    critical: true,
+                    value: writing.authority_constraints()
+                )
             )
         .limited_authority l =>
             is_authority @ true
             out @ out.push(
-                Extension(oid: asn1.Oid(dotted: BASIC_CONSTRAINTS), critical: true, value: writing.limited_authority_constraints(path_len: l.path_len)?)
+                Extension(
+                    oid: asn1.Oid(dotted: BASIC_CONSTRAINTS),
+                    critical: true,
+                    value: writing.limited_authority_constraints(path_len: l.path_len)?
+                )
             )
 
     usage = profile.key_usage
@@ -2460,7 +2604,11 @@ function profile_extensions(profile: Profile, subject_empty: bool) -> [Extension
             names @ names.push(from_general_name(general)?)
 
         out @ out.push(
-            Extension(oid: asn1.Oid(dotted: SUBJECT_ALT_NAME), critical: subject_empty, value: asn1.encode_der(.sequence(items: names))?)
+            Extension(
+                oid: asn1.Oid(dotted: SUBJECT_ALT_NAME),
+                critical: subject_empty,
+                value: asn1.encode_der(.sequence(items: names))?
+            )
         )
 
     for given in profile.extra
@@ -3206,7 +3354,10 @@ test "to_extensions: an extension twice, and a known one malformed"
 
 test "to_general_name: a mask that is not ones then zeros, an address of 5 bytes, and a tag past 8"
     assert to_general_name(
-        .primitive(tag: asn1.Tag(kind: .context_specific, number: 7, constructed: false), content: [192, 0, 2, 0, 255, 0, 255, 0])
+        .primitive(
+            tag: asn1.Tag(kind: .context_specific, number: 7, constructed: false),
+            content: [192, 0, 2, 0, 255, 0, 255, 0]
+        )
     ).is_err()
     assert to_general_name(
         .primitive(tag: asn1.Tag(kind: .context_specific, number: 7, constructed: false), content: [1, 2, 3, 4, 5])
@@ -3258,7 +3409,11 @@ test "new_attribute: the string type of each type RFC 5280 names, bounds counted
 test "new_name: OpenSSL's subject bytes, a relative name in DER's order, the empty name and a relative name of nothing"
     root = parse_certificate(openssl.root()).must()
     name = new_name(
-        [[new_attribute(oid: COUNTRY_NAME, text: "IT").must()], [new_attribute(oid: ORGANIZATION_NAME, text: "Heroes Test").must()], [new_attribute(oid: COMMON_NAME, text: "Heroes Made Root").must()]]
+        [
+            [new_attribute(oid: COUNTRY_NAME, text: "IT").must()]
+            [new_attribute(oid: ORGANIZATION_NAME, text: "Heroes Test").must()]
+            [new_attribute(oid: COMMON_NAME, text: "Heroes Made Root").must()]
+        ]
     ).must()
     assert name.der == root.subject.der
     assert format_name(name) == "CN=Heroes Made Root,O=Heroes Test,C=IT"
@@ -3288,7 +3443,10 @@ test "from_general_name: every kind of name written and read back, and what is r
         .ip(address: net.parse_host("192.0.2.1").must())
         .ip(address: net.parse_host("2001:db8::1").must())
         .registered_id(oid: asn1.Oid(dotted: "1.2.3.4"))
-        .other_name(type_id: asn1.Oid(dotted: "1.3.6.1.4.1.311.20.2.3"), value: .text(kind: .utf8, v: "user@example.org"))
+        .other_name(
+            type_id: asn1.Oid(dotted: "1.3.6.1.4.1.311.20.2.3"),
+            value: .text(kind: .utf8, v: "user@example.org")
+        )
         .directory(name: house)
         .x400_address(der: [0xa3, 0x00])
     ]
@@ -3446,7 +3604,13 @@ test "create_self_signed: OpenSSL's bytes for an RSA PKCS #1 v1.5 server's own c
     ]
     template = CertificateTemplate(
         serial: big.parse_base(s: "0a1b2c3d4e5f", base: 16).must(),
-        subject: new_name([[new_attribute(oid: COUNTRY_NAME, text: "US").must()], [new_attribute(oid: ORGANIZATION_NAME, text: "Dev Co").must()], [new_attribute(oid: COMMON_NAME, text: "dev.example.org").must()]]).must(),
+        subject: new_name(
+            [
+                [new_attribute(oid: COUNTRY_NAME, text: "US").must()]
+                [new_attribute(oid: ORGANIZATION_NAME, text: "Dev Co").must()]
+                [new_attribute(oid: COMMON_NAME, text: "dev.example.org").must()]
+            ]
+        ).must(),
         not_before: time.DateTime(year: 2026, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0),
         not_after: time.DateTime(year: 2027, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0),
         profile: profile,
@@ -3481,7 +3645,12 @@ test "create_request: OpenSSL's bytes for an Ed25519 request with an extension r
         profile.extended_key_usage @ [asn1.Oid(dotted: SERVER_AUTH)]
         profile.alt_names @ [.dns(name: "csr.example.org"), .ip(address: net.parse_host("192.0.2.9").must())]
         template = RequestTemplate(
-            subject: new_name([[new_attribute(oid: ORGANIZATION_NAME, text: "Heroes Test").must()], [new_attribute(oid: COMMON_NAME, text: "csr.example.org").must()]]).must(),
+            subject: new_name(
+                [
+                    [new_attribute(oid: ORGANIZATION_NAME, text: "Heroes Test").must()]
+                    [new_attribute(oid: COMMON_NAME, text: "csr.example.org").must()]
+                ]
+            ).must(),
             profile: profile,
             attributes: []
         )
@@ -3502,7 +3671,26 @@ test "create_crl: OpenSSL's bytes for the Ed25519 root's list of three entries, 
             number: big.from_int(5),
             this_update: time.DateTime(year: 2026, month: 11, day: 10, hour: 0, minute: 0, second: 0, nanosecond: 0),
             next_update: time.DateTime(year: 2026, month: 12, day: 10, hour: 0, minute: 0, second: 0, nanosecond: 0),
-            revoked: [Revocation(serial: big.from_int(0x0aaa), date: time.DateTime(year: 2026, month: 11, day: 7, hour: 0, minute: 0, second: 0, nanosecond: 0), reason: .unspecified, invalidity: .unstated), Revocation(serial: big.from_int(0x1234), date: time.DateTime(year: 2026, month: 11, day: 6, hour: 0, minute: 0, second: 0, nanosecond: 0), reason: .superseded, invalidity: .unstated), Revocation(serial: big.parse_base(s: "7edcba9876543210", base: 16).must(), date: time.DateTime(year: 2026, month: 11, day: 5, hour: 12, minute: 0, second: 0, nanosecond: 0), reason: .key_compromise, invalidity: .unstated)]
+            revoked: [
+                Revocation(
+                    serial: big.from_int(0x0aaa),
+                    date: time.DateTime(year: 2026, month: 11, day: 7, hour: 0, minute: 0, second: 0, nanosecond: 0),
+                    reason: .unspecified,
+                    invalidity: .unstated
+                )
+                Revocation(
+                    serial: big.from_int(0x1234),
+                    date: time.DateTime(year: 2026, month: 11, day: 6, hour: 0, minute: 0, second: 0, nanosecond: 0),
+                    reason: .superseded,
+                    invalidity: .unstated
+                )
+                Revocation(
+                    serial: big.parse_base(s: "7edcba9876543210", base: 16).must(),
+                    date: time.DateTime(year: 2026, month: 11, day: 5, hour: 12, minute: 0, second: 0, nanosecond: 0),
+                    reason: .key_compromise,
+                    invalidity: .unstated
+                )
+            ]
         )
         built = create_crl(template, issuer: root, signer: key, scheme: .ed25519).must()
         assert built.der == wanted.der
@@ -3642,7 +3830,15 @@ test "create_self_signed: moments written as UTCTime or GeneralizedTime, the fra
     template = CertificateTemplate(
         serial: big.from_int(8),
         subject: new_name([]).must(),
-        not_before: time.DateTime(year: 1949, month: 12, day: 31, hour: 23, minute: 59, second: 59, nanosecond: 999999999),
+        not_before: time.DateTime(
+            year: 1949,
+            month: 12,
+            day: 31,
+            hour: 23,
+            minute: 59,
+            second: 59,
+            nanosecond: 999999999
+        ),
         not_after: time.DateTime(year: 9999, month: 12, day: 31, hour: 23, minute: 59, second: 59, nanosecond: 0),
         profile: profile,
         ocsp_urls: [],
@@ -4061,7 +4257,14 @@ test "create_crl: every reason and an invalidity date read back, a list of none,
         )
 
     revoked @ revoked.push(
-        Revocation(serial: big.from_int(200), date: day, reason: .unspecified, invalidity: .since(at: time.DateTime(year: 2026, month: 10, day: 31, hour: 23, minute: 59, second: 59, nanosecond: 500)))
+        Revocation(
+            serial: big.from_int(200),
+            date: day,
+            reason: .unspecified,
+            invalidity: .since(
+                at: time.DateTime(year: 2026, month: 10, day: 31, hour: 23, minute: 59, second: 59, nanosecond: 500)
+            )
+        )
     )
     template = RevocationListTemplate(
         number: big.from_int(0),
@@ -4359,7 +4562,11 @@ test "new_attribute: a common name, in the string type RFC 5280 gives it"
 # A name made of a country, an organization and a common name.
 test "new_name: a subject of three relative names"
     name = new_name(
-        [[new_attribute(oid: COUNTRY_NAME, text: "IT").must()], [new_attribute(oid: ORGANIZATION_NAME, text: "Heroes Test").must()], [new_attribute(oid: COMMON_NAME, text: "example.org").must()]]
+        [
+            [new_attribute(oid: COUNTRY_NAME, text: "IT").must()]
+            [new_attribute(oid: ORGANIZATION_NAME, text: "Heroes Test").must()]
+            [new_attribute(oid: COMMON_NAME, text: "example.org").must()]
+        ]
     ).must()
     assert format_name(name) == "CN=example.org,O=Heroes Test,C=IT"
 
@@ -4453,12 +4660,30 @@ test "create_certificate: a server's certificate under a root, for its host name
     server.alt_names @ [.dns(name: "example.org")]
     start = time.DateTime(year: 2026, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0)
     root = create_self_signed(
-        CertificateTemplate(serial: big.from_int(1), subject: new_name([[new_attribute(oid: COMMON_NAME, text: "Example Root").must()]]).must(), not_before: start, not_after: time.DateTime(year: 2036, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0), profile: authority, ocsp_urls: [], issuer_urls: [], crl_urls: []),
+        CertificateTemplate(
+            serial: big.from_int(1),
+            subject: new_name([[new_attribute(oid: COMMON_NAME, text: "Example Root").must()]]).must(),
+            not_before: start,
+            not_after: time.DateTime(year: 2036, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0),
+            profile: authority,
+            ocsp_urls: [],
+            issuer_urls: [],
+            crl_urls: []
+        ),
         signer: root_key,
         scheme: .ecdsa_sha256
     ).must()
     leaf = create_certificate(
-        CertificateTemplate(serial: big.from_int(2), subject: new_name([[new_attribute(oid: COMMON_NAME, text: "example.org").must()]]).must(), not_before: start, not_after: time.DateTime(year: 2027, month: 2, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0), profile: server, ocsp_urls: [], issuer_urls: [], crl_urls: []),
+        CertificateTemplate(
+            serial: big.from_int(2),
+            subject: new_name([[new_attribute(oid: COMMON_NAME, text: "example.org").must()]]).must(),
+            not_before: start,
+            not_after: time.DateTime(year: 2027, month: 2, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0),
+            profile: server,
+            ocsp_urls: [],
+            issuer_urls: [],
+            crl_urls: []
+        ),
         subject_key: public_key_of(server_key).must(),
         issuer: root,
         signer: root_key,
@@ -4508,7 +4733,16 @@ test "create_crl: a list that revokes one serial for a stated reason"
     profile.role @ .authority
     profile.key_usage @ usage
     root = create_self_signed(
-        CertificateTemplate(serial: big.from_int(1), subject: new_name([[new_attribute(oid: COMMON_NAME, text: "Example Root").must()]]).must(), not_before: time.DateTime(year: 2026, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0), not_after: time.DateTime(year: 2036, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0), profile: profile, ocsp_urls: [], issuer_urls: [], crl_urls: []),
+        CertificateTemplate(
+            serial: big.from_int(1),
+            subject: new_name([[new_attribute(oid: COMMON_NAME, text: "Example Root").must()]]).must(),
+            not_before: time.DateTime(year: 2026, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0),
+            not_after: time.DateTime(year: 2036, month: 11, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0),
+            profile: profile,
+            ocsp_urls: [],
+            issuer_urls: [],
+            crl_urls: []
+        ),
         signer: key,
         scheme: .ecdsa_sha256
     ).must()
@@ -4516,7 +4750,14 @@ test "create_crl: a list that revokes one serial for a stated reason"
         number: big.from_int(1),
         this_update: time.DateTime(year: 2026, month: 11, day: 10, hour: 0, minute: 0, second: 0, nanosecond: 0),
         next_update: time.DateTime(year: 2026, month: 12, day: 10, hour: 0, minute: 0, second: 0, nanosecond: 0),
-        revoked: [Revocation(serial: big.from_int(42), date: time.DateTime(year: 2026, month: 11, day: 9, hour: 0, minute: 0, second: 0, nanosecond: 0), reason: .key_compromise, invalidity: .unstated)]
+        revoked: [
+            Revocation(
+                serial: big.from_int(42),
+                date: time.DateTime(year: 2026, month: 11, day: 9, hour: 0, minute: 0, second: 0, nanosecond: 0),
+                reason: .key_compromise,
+                invalidity: .unstated
+            )
+        ]
     )
     crl = create_crl(template, issuer: root, signer: key, scheme: .ecdsa_sha256).must()
     _ = keypairs.close_private(@key).is_err()

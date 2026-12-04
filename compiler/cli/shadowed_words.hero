@@ -287,7 +287,15 @@ function remedy(one: clang_added.Added, word: str) -> str
 # folder; a file the unit reads keeps the sentence of what reads it.
 test "a file a header only asks after is told as answering the question, and a file read as read (defect 2356)"
     asked = header(
-        stand_in.Shadow(path: "./stdio.h", folder: ".", named: "stdio.h", reader: "", quoted: "", written: "", asked: true),
+        stand_in.Shadow(
+            path: "./stdio.h",
+            folder: ".",
+            named: "stdio.h",
+            reader: "",
+            quoted: "",
+            written: "",
+            asked: true
+        ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
     )
@@ -295,7 +303,15 @@ test "a file a header only asks after is told as answering the question, and a f
     assert asked.message == "`./stdio.h` stands in for the C library's `<stdio.h>`, which a header of this build asks after and never includes: a folder this build names is searched before the system's, so the question finds its file in the library's place"
     assert asked.notes == ["a header asks only whether `stdio.h` exists, with `__has_include`, and the file standing in `.` answers yes in the library's place: rename the file, or move it out of `.`: the folder is this program's own, which every unit searches before the system's, and every `__has_include(<stdio.h>)` and `#include <stdio.h>` of the build finds it there"]
     read = header(
-        stand_in.Shadow(path: "inc/stdio.h", folder: "inc", named: "stdio.h", reader: "", quoted: "", written: "", asked: false),
+        stand_in.Shadow(
+            path: "inc/stdio.h",
+            folder: "inc",
+            named: "stdio.h",
+            reader: "",
+            quoted: "",
+            written: "",
+            asked: false
+        ),
         origin: Origin(kind: INCLUDE, name: ""),
         runtime: false
     )
@@ -308,7 +324,15 @@ test "a file a header only asks after is told as answering the question, and a f
 # quotes from that header's own folder as a question, never as an include.
 test "a file only asked after names the header that asks and offers the quoted question (defect 2468)"
     one = header(
-        stand_in.Shadow(path: "./stdio.h", folder: ".", named: "stdio.h", reader: "`sub/lib.h`", quoted: "../stdio.h", written: "stdio.h", asked: true),
+        stand_in.Shadow(
+            path: "./stdio.h",
+            folder: ".",
+            named: "stdio.h",
+            reader: "`sub/lib.h`",
+            quoted: "../stdio.h",
+            written: "stdio.h",
+            asked: true
+        ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
     )
@@ -338,7 +362,15 @@ test "a forced file and a folder some jobs search are told with `/` in the messa
 # folder first; `"sys/timeb.h"` is found there by the search alone.
 test "the quoted form offered for a nested header's sibling is its name in that folder (defect 2420)"
     d = header(
-        stand_in.Shadow(path: "./sys/timeb.h", folder: ".", named: "sys/timeb.h", reader: "`./sys/clock.h`", quoted: "timeb.h", written: "", asked: false),
+        stand_in.Shadow(
+            path: "./sys/timeb.h",
+            folder: ".",
+            named: "sys/timeb.h",
+            reader: "`./sys/clock.h`",
+            quoted: "timeb.h",
+            written: "",
+            asked: false
+        ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
     )
@@ -353,14 +385,30 @@ test "the quoted form offered for a nested header's sibling is its name in that 
 # the system's.
 test "a library's folder is told by what its author can change, and a header no standard lists as the system's (defect 2428)"
     d = header(
-        stand_in.Shadow(path: "/keg/include/sys/socket.h", folder: "/keg/include", named: "sys/socket.h", reader: "`./own.h`", quoted: "", written: "", asked: false),
+        stand_in.Shadow(
+            path: "/keg/include/sys/socket.h",
+            folder: "/keg/include",
+            named: "sys/socket.h",
+            reader: "`./own.h`",
+            quoted: "",
+            written: "",
+            asked: false
+        ),
         origin: Origin(kind: PKGCONFIG, name: "fake"),
         runtime: false
     )
     assert d.message == "`/keg/include/sys/socket.h` stands in for the C library's `<sys/socket.h>`, which `./own.h` includes: a folder this build names is searched before the system's, so its file is read in the library's place"
     assert d.notes == ["`/keg/include` is the library `fake`'s, named by `pkg-config`'s answer for it, so the file is that library's own, which no edit of this program renames or moves, and every `#include <sys/socket.h>` of the build reads what it holds: build against a copy of `fake` whose folders hold no `sys/socket.h`, its `.pc` named in `PKG_CONFIG_PATH`, or name the library with `link` rather than `pkgconfig`, so the build reads the system's headers for it"]
     own = header(
-        stand_in.Shadow(path: "./curl/curl.h", folder: ".", named: "curl/curl.h", reader: "`./net/own.h`", quoted: "", written: "", asked: false),
+        stand_in.Shadow(
+            path: "./curl/curl.h",
+            folder: ".",
+            named: "curl/curl.h",
+            reader: "`./net/own.h`",
+            quoted: "",
+            written: "",
+            asked: false
+        ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
     )
@@ -374,7 +422,15 @@ test "a library's folder is told by what its author can change, and a header no 
 # `lib/` first and the rule takes as the header's own.
 test "a quoted include found through the search is told as written, and its note offers the path from the header's folder (defect 2447)"
     d = header(
-        stand_in.Shadow(path: "./sys/timeb.h", folder: ".", named: "sys/timeb.h", reader: "`./lib/clock.h`", quoted: "../sys/timeb.h", written: "sys/timeb.h", asked: false),
+        stand_in.Shadow(
+            path: "./sys/timeb.h",
+            folder: ".",
+            named: "sys/timeb.h",
+            reader: "`./lib/clock.h`",
+            quoted: "../sys/timeb.h",
+            written: "sys/timeb.h",
+            asked: false
+        ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
     )
@@ -382,7 +438,15 @@ test "a quoted include found through the search is told as written, and its note
     assert d.notes.len() == 2
     assert d.notes[1] == "or, where `./lib/clock.h` means `./sys/timeb.h`, include it as `#include \"../sys/timeb.h\"`, its path from that header's own folder: C reads a quoted name from there first, where `\"sys/timeb.h\"`, not in that folder, asks the system's places, which hold a `sys/timeb.h` of their own"
     angle = header(
-        stand_in.Shadow(path: "./sys/timeb.h", folder: ".", named: "sys/timeb.h", reader: "`./lib/clock.h`", quoted: "../sys/timeb.h", written: "", asked: false),
+        stand_in.Shadow(
+            path: "./sys/timeb.h",
+            folder: ".",
+            named: "sys/timeb.h",
+            reader: "`./lib/clock.h`",
+            quoted: "../sys/timeb.h",
+            written: "",
+            asked: false
+        ),
         origin: Origin(kind: PROGRAM, name: ""),
         runtime: false
     )
@@ -397,7 +461,15 @@ test "a quoted include found through the search is told as written, and its note
 # own, keeps the rename.
 test "a fetched package's folder is told by what its consumer can do, never a rename of its file (defect 2458)"
     d = header(
-        stand_in.Shadow(path: "heroes.packages/sint@1.0.0-ab/stdint.h", folder: "heroes.packages/sint@1.0.0-ab", named: "stdint.h", reader: "", quoted: "", written: "", asked: false),
+        stand_in.Shadow(
+            path: "heroes.packages/sint@1.0.0-ab/stdint.h",
+            folder: "heroes.packages/sint@1.0.0-ab",
+            named: "stdint.h",
+            reader: "",
+            quoted: "",
+            written: "",
+            asked: false
+        ),
         origin: Origin(kind: FETCHED, name: "sint"),
         runtime: false
     )

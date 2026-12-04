@@ -54,7 +54,11 @@ function read_reference(text: str, at: i64) -> Piece?
         _ =>
             return fail(
                 code: scan.INVALID,
-                msg: scan.said(text: text, at: at, what: f"the entity `&{name};` is none of `&lt;`, `&gt;`, `&amp;`, `&quot;` and `&apos;`, and no DTD that could declare it is read")
+                msg: scan.said(
+                    text: text,
+                    at: at,
+                    what: f"the entity `&{name};` is none of `&lt;`, `&gt;`, `&amp;`, `&quot;` and `&apos;`, and no DTD that could declare it is read"
+                )
             )
 
     return ok(Piece(value: value, end: end + 1))
@@ -142,7 +146,11 @@ function read_value(text: str, at: i64) -> Piece?
         if b == '<'
             return fail(
                 code: scan.INVALID,
-                msg: scan.said(text: text, at: i, what: "`<` stands in an attribute's value, where XML refuses it: write it `&lt;`")
+                msg: scan.said(
+                    text: text,
+                    at: i,
+                    what: "`<` stands in an attribute's value, where XML refuses it: write it `&lt;`"
+                )
             )
 
         if b == '&' || b == '\t' || b == '\n' || b == '\r'

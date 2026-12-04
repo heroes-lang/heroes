@@ -135,7 +135,14 @@ function decode_with(data: [u8], options: DecodeOptions) -> Png?
         kept @ kept.push(Chunk(kind: p.kind, data: p.data, after_image: p.after_image))
 
     return ok(
-        Png(image: d.image, palette: d.palette, bit_depth: d.header.depth, color_type: d.header.color_type, interlaced: d.header.interlaced, chunks: kept)
+        Png(
+            image: d.image,
+            palette: d.palette,
+            bit_depth: d.header.depth,
+            color_type: d.header.color_type,
+            interlaced: d.header.interlaced,
+            chunks: kept
+        )
     )
 
 # The image `data` holds, alone: what a program that reads any of the
@@ -176,7 +183,14 @@ function info_of(data: [u8]) -> Info?
     h = reading.header_and_transparency(data)?
     transparent = reading.transparency_before_data(data)?
     return ok(
-        Info(width: h.width, height: h.height, format: frames.format_of(h, transparent: transparent), bit_depth: h.depth, color_type: h.color_type, interlaced: h.interlaced)
+        Info(
+            width: h.width,
+            height: h.height,
+            format: frames.format_of(h, transparent: transparent),
+            bit_depth: h.depth,
+            color_type: h.color_type,
+            interlaced: h.interlaced
+        )
     )
 
 ## Writing

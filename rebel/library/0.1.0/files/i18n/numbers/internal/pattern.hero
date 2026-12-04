@@ -106,7 +106,11 @@ function split_section(section: str) -> Section?
     if quoted
         return fail(code: INVALID, msg: f"an unclosed quote in \"{section}\"")
     return ok(
-        Section(prefix: affix_of(cs, from: 0, to: start), number: affix_of(cs, from: start, to: end), suffix: affix_of(cs, from: end, to: cs.len()))
+        Section(
+            prefix: affix_of(cs, from: 0, to: start),
+            number: affix_of(cs, from: start, to: end),
+            suffix: affix_of(cs, from: end, to: cs.len())
+        )
     )
 
 # The section of `pattern` before its first `;` outside quotes, and the
@@ -227,7 +231,25 @@ function parse(pattern: str) -> Pattern?
         negative_suffix @ negative.suffix
         has_negative @ true
     return ok(
-        Pattern(positive_prefix: positive.prefix, positive_suffix: positive.suffix, negative_prefix: negative_prefix, negative_suffix: negative_suffix, has_negative: has_negative, min_integer: min_integer, max_integer: digits.len(), min_fraction: min_fraction, max_fraction: max_fraction, min_significant: min_significant, max_significant: max_significant, primary_group: primary, secondary_group: secondary, exponent_digits: exponent_digits, exponent_sign: exponent_sign, scale: scale, currency: currency)
+        Pattern(
+            positive_prefix: positive.prefix,
+            positive_suffix: positive.suffix,
+            negative_prefix: negative_prefix,
+            negative_suffix: negative_suffix,
+            has_negative: has_negative,
+            min_integer: min_integer,
+            max_integer: digits.len(),
+            min_fraction: min_fraction,
+            max_fraction: max_fraction,
+            min_significant: min_significant,
+            max_significant: max_significant,
+            primary_group: primary,
+            secondary_group: secondary,
+            exponent_digits: exponent_digits,
+            exponent_sign: exponent_sign,
+            scale: scale,
+            currency: currency
+        )
     )
 
 # `affix` with its special characters written: the signs, the percent and

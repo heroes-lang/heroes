@@ -63,14 +63,24 @@ function anthropic_request(model: str, max_tokens: i64, effort: str, system: str
 
     if system != ""
         block = thesis_json.object(
-            [thesis_json.member(key: "type", value: "text"), thesis_json.member(key: "text", value: system), thesis_json.raw(key: "cache_control", json: thesis_json.object([thesis_json.member(key: "type", value: "ephemeral")]))]
+            [
+                thesis_json.member(key: "type", value: "text")
+                thesis_json.member(key: "text", value: system)
+                thesis_json.raw(
+                    key: "cache_control",
+                    json: thesis_json.object([thesis_json.member(key: "type", value: "ephemeral")])
+                )
+            ]
         )
         members @ members.push(thesis_json.raw(key: "system", json: thesis_json.list([block])))
     members @ members.push(thesis_json.raw(key: "messages", json: thesis_json.list(messages)))
 
     if effort != ""
         members @ members.push(
-            thesis_json.raw(key: "output_config", json: thesis_json.object([thesis_json.member(key: "effort", value: effort)]))
+            thesis_json.raw(
+                key: "output_config",
+                json: thesis_json.object([thesis_json.member(key: "effort", value: effort)])
+            )
         )
     return thesis_json.object(members)
 
@@ -105,14 +115,20 @@ function openai_request(model: str, max_tokens: i64, system: str, messages: [str
 
     if system != ""
         every @ every.push(
-            thesis_json.object([thesis_json.member(key: "role", value: "system"), thesis_json.member(key: "content", value: system)])
+            thesis_json.object(
+                [thesis_json.member(key: "role", value: "system"), thesis_json.member(key: "content", value: system)]
+            )
         )
 
     for one in messages
         every @ every.push(one)
 
     return thesis_json.object(
-        [thesis_json.member(key: "model", value: model), thesis_json.number(key: "max_tokens", value: max_tokens), thesis_json.raw(key: "messages", json: thesis_json.list(every))]
+        [
+            thesis_json.member(key: "model", value: model)
+            thesis_json.number(key: "max_tokens", value: max_tokens)
+            thesis_json.raw(key: "messages", json: thesis_json.list(every))
+        ]
     )
 
 # The request body's shape as a digest: the body a run would send with every
@@ -162,10 +178,23 @@ function read_anthropic(body: str) -> Exchange?
 
     usage = json_fields.field(of: doc, name: "usage")?
     turn = thesis_json.object(
-        [thesis_json.member(key: "role", value: "assistant"), thesis_json.raw(key: "content", json: thesis_json.written(content))]
+        [
+            thesis_json.member(key: "role", value: "assistant")
+            thesis_json.raw(key: "content", json: thesis_json.written(content))
+        ]
     )
     return ok(
-        Exchange(text: texts.join(""), stop: json_fields.text_at(of: doc, name: "stop_reason")?, model: json_fields.text_at(of: doc, name: "model")?, id: json_fields.text_at(of: doc, name: "id")?, input: whole_or_zero(of: usage, name: "input_tokens"), output: whole_or_zero(of: usage, name: "output_tokens"), cache_read: whole_or_zero(of: usage, name: "cache_read_input_tokens"), cache_write: whole_or_zero(of: usage, name: "cache_creation_input_tokens"), turn: turn)
+        Exchange(
+            text: texts.join(""),
+            stop: json_fields.text_at(of: doc, name: "stop_reason")?,
+            model: json_fields.text_at(of: doc, name: "model")?,
+            id: json_fields.text_at(of: doc, name: "id")?,
+            input: whole_or_zero(of: usage, name: "input_tokens"),
+            output: whole_or_zero(of: usage, name: "output_tokens"),
+            cache_read: whole_or_zero(of: usage, name: "cache_read_input_tokens"),
+            cache_write: whole_or_zero(of: usage, name: "cache_creation_input_tokens"),
+            turn: turn
+        )
     )
 
 # An OpenAI-compatible answer read: the first choice's message.
@@ -183,7 +212,17 @@ function read_openai(body: str) -> Exchange?
         [thesis_json.member(key: "role", value: "assistant"), thesis_json.member(key: "content", value: text)]
     )
     return ok(
-        Exchange(text: text, stop: json_fields.text_at(of: first, name: "finish_reason")?, model: json_fields.text_at(of: doc, name: "model")?, id: json_fields.text_at(of: doc, name: "id")?, input: whole_or_zero(of: usage, name: "prompt_tokens"), output: whole_or_zero(of: usage, name: "completion_tokens"), cache_read: 0, cache_write: 0, turn: turn)
+        Exchange(
+            text: text,
+            stop: json_fields.text_at(of: first, name: "finish_reason")?,
+            model: json_fields.text_at(of: doc, name: "model")?,
+            id: json_fields.text_at(of: doc, name: "id")?,
+            input: whole_or_zero(of: usage, name: "prompt_tokens"),
+            output: whole_or_zero(of: usage, name: "completion_tokens"),
+            cache_read: 0,
+            cache_write: 0,
+            turn: turn
+        )
     )
 
 # A count an answer may leave out, read as zero where it does.

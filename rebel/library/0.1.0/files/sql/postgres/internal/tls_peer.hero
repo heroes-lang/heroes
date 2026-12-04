@@ -163,7 +163,14 @@ function answered(s: io.Stream) -> str
         .ok bytes =>
             refusal = script.msg(
                 kind: 'E',
-                body: script.report_body([["S", "FATAL"], ["V", "FATAL"], ["C", "28P01"], ["M", "password authentication failed for user \"ana\""]])
+                body: script.report_body(
+                    [
+                        ["S", "FATAL"]
+                        ["V", "FATAL"]
+                        ["C", "28P01"]
+                        ["M", "password authentication failed for user \"ana\""]
+                    ]
+                )
             )
             written = io.write(s, data: refusal)
 

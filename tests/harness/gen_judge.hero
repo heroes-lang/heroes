@@ -343,7 +343,9 @@ function formatted(compiler: str, source: str, work: str, plain: shell.Run, decl
 
     if again.code != plain.code || again.out != plain.out
         return ok(
-            .misformatted(said: "fmt's output means something else: exit " + again.code.to_str() + " where the program exited " + plain.code.to_str())
+            .misformatted(
+                said: "fmt's output means something else: exit " + again.code.to_str() + " where the program exited " + plain.code.to_str()
+            )
         )
     return ok(.passed(declared: declared, reformatted: true))
 

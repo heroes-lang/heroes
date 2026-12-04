@@ -75,7 +75,11 @@ function listed(build: str, words: [str], text: str) -> Listing?
     if own.dirs.len() == 0
         return fail(code: "unread", msg: "clang printed no directory it searches for `<...>`")
     return ok(
-        Listing(paths: searched_for(listing: listing.must().text, unit_dir: dir, own_files: own.files), searched: own.dirs, said: said.must())
+        Listing(
+            paths: searched_for(listing: listing.must().text, unit_dir: dir, own_files: own.files),
+            searched: own.dirs,
+            said: said.must()
+        )
     )
 
 # **The paths of a listing a search found**: every one but a file of

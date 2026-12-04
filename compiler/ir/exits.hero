@@ -93,7 +93,12 @@ function merge(f: containers.Function, unit: i64) -> containers.Function
         loaded = worked.values.len()
         worked.values @ worked.values.push(f.result)
         exit_insts @ exit_insts.push(
-            ir.Inst(dest: ok(loaded), op: .load(place: whole(slot)), ty: f.result, span: site(f, at: first, outs: outs, valued: valued))
+            ir.Inst(
+                dest: ok(loaded),
+                op: .load(place: whole(slot)),
+                ty: f.result,
+                span: site(f, at: first, outs: outs, valued: valued)
+            )
         )
         term @ .return_term(value: ok(loaded))
 
@@ -110,7 +115,12 @@ function merge(f: containers.Function, unit: i64) -> containers.Function
                 span @ kept[kept.len() - 1].span
             value = returned(f.blocks[r].term).must()
             kept @ kept.push(
-                ir.Inst(dest: fail(code: "none", msg: "void"), op: .store(place: whole(slot), value: value), ty: f.result, span: span)
+                ir.Inst(
+                    dest: fail(code: "none", msg: "void"),
+                    op: .store(place: whole(slot), value: value),
+                    ty: f.result,
+                    span: span
+                )
             )
         worked.blocks[r].insts @ kept
         worked.blocks[r].term @ .jump(to: exit_at)

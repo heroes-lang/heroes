@@ -103,17 +103,69 @@ function ugc() -> rules.Rules
     images(@r)
     build.set_actions(
         @r,
-        names: ["h1", "h2", "h3", "h4", "h5", "h6", "p", "div", "span", "br", "hr", "wbr", "pre", "blockquote", "q", "cite"],
+        names: [
+            "h1"
+            "h2"
+            "h3"
+            "h4"
+            "h5"
+            "h6"
+            "p"
+            "div"
+            "span"
+            "br"
+            "hr"
+            "wbr"
+            "pre"
+            "blockquote"
+            "q"
+            "cite"
+        ],
         action: rules.ALLOW
     )
     build.set_actions(
         @r,
-        names: ["abbr", "acronym", "b", "bdi", "code", "del", "dfn", "em", "i", "ins", "mark", "s", "samp", "small", "strike", "strong", "sub", "sup", "time", "tt", "u", "var"],
+        names: [
+            "abbr"
+            "acronym"
+            "b"
+            "bdi"
+            "code"
+            "del"
+            "dfn"
+            "em"
+            "i"
+            "ins"
+            "mark"
+            "s"
+            "samp"
+            "small"
+            "strike"
+            "strong"
+            "sub"
+            "sup"
+            "time"
+            "tt"
+            "u"
+            "var"
+        ],
         action: rules.ALLOW
     )
     build.set_actions(
         @r,
-        names: ["article", "aside", "section", "hgroup", "details", "summary", "figure", "figcaption", "ruby", "rp", "rt"],
+        names: [
+            "article"
+            "aside"
+            "section"
+            "hgroup"
+            "details"
+            "summary"
+            "figure"
+            "figcaption"
+            "ruby"
+            "rp"
+            "rt"
+        ],
         action: rules.ALLOW
     )
     build.set_actions(@r, names: ["a", "area", "map"], action: rules.ALLOW)
@@ -135,17 +187,95 @@ function rich_text() -> rules.Rules
     r.relative @ rules.KEPT
     build.set_actions(
         @r,
-        names: ["a", "abbr", "address", "article", "aside", "b", "bdi", "bdo", "blockquote", "body", "br", "caption", "cite", "code", "col", "colgroup", "data", "dd", "del", "dfn", "div", "dl", "dt", "em"],
+        names: [
+            "a"
+            "abbr"
+            "address"
+            "article"
+            "aside"
+            "b"
+            "bdi"
+            "bdo"
+            "blockquote"
+            "body"
+            "br"
+            "caption"
+            "cite"
+            "code"
+            "col"
+            "colgroup"
+            "data"
+            "dd"
+            "del"
+            "dfn"
+            "div"
+            "dl"
+            "dt"
+            "em"
+        ],
         action: rules.ALLOW
     )
     build.set_actions(
         @r,
-        names: ["figcaption", "figure", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "head", "header", "hgroup", "hr", "html", "i", "ins", "kbd", "li", "main", "mark", "menu", "nav", "ol", "p", "pre", "q"],
+        names: [
+            "figcaption"
+            "figure"
+            "footer"
+            "h1"
+            "h2"
+            "h3"
+            "h4"
+            "h5"
+            "h6"
+            "head"
+            "header"
+            "hgroup"
+            "hr"
+            "html"
+            "i"
+            "ins"
+            "kbd"
+            "li"
+            "main"
+            "mark"
+            "menu"
+            "nav"
+            "ol"
+            "p"
+            "pre"
+            "q"
+        ],
         action: rules.ALLOW
     )
     build.set_actions(
         @r,
-        names: ["rp", "rt", "ruby", "s", "samp", "search", "section", "small", "span", "strong", "sub", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "time", "title", "tr", "u", "ul", "var", "wbr"],
+        names: [
+            "rp"
+            "rt"
+            "ruby"
+            "s"
+            "samp"
+            "search"
+            "section"
+            "small"
+            "span"
+            "strong"
+            "sub"
+            "sup"
+            "table"
+            "tbody"
+            "td"
+            "tfoot"
+            "th"
+            "thead"
+            "time"
+            "title"
+            "tr"
+            "u"
+            "ul"
+            "var"
+            "wbr"
+        ],
         action: rules.ALLOW
     )
     allow_any(@r, names: ["href", "hreflang", "type"], on: ["a"])
@@ -160,22 +290,81 @@ function rich_text() -> rules.Rules
     allow_any(@r, names: ["dir", "lang", "title"], on: ["*"])
     allow_any(
         @r,
-        names: ["alignment-baseline", "baseline-shift", "clip-path", "clip-rule", "color", "color-interpolation", "cursor", "direction", "display", "displaystyle", "dominant-baseline", "fill", "fill-opacity", "fill-rule"],
+        names: [
+            "alignment-baseline"
+            "baseline-shift"
+            "clip-path"
+            "clip-rule"
+            "color"
+            "color-interpolation"
+            "cursor"
+            "direction"
+            "display"
+            "displaystyle"
+            "dominant-baseline"
+            "fill"
+            "fill-opacity"
+            "fill-rule"
+        ],
         on: ["*"]
     )
     allow_any(
         @r,
-        names: ["font-family", "font-size", "font-size-adjust", "font-stretch", "font-style", "font-variant", "font-weight", "letter-spacing", "marker-end", "marker-mid", "marker-start", "mathbackground", "mathcolor", "mathsize"],
+        names: [
+            "font-family"
+            "font-size"
+            "font-size-adjust"
+            "font-stretch"
+            "font-style"
+            "font-variant"
+            "font-weight"
+            "letter-spacing"
+            "marker-end"
+            "marker-mid"
+            "marker-start"
+            "mathbackground"
+            "mathcolor"
+            "mathsize"
+        ],
         on: ["*"]
     )
     allow_any(
         @r,
-        names: ["opacity", "paint-order", "pointer-events", "scriptlevel", "shape-rendering", "stop-color", "stop-opacity", "stroke", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit"],
+        names: [
+            "opacity"
+            "paint-order"
+            "pointer-events"
+            "scriptlevel"
+            "shape-rendering"
+            "stop-color"
+            "stop-opacity"
+            "stroke"
+            "stroke-dasharray"
+            "stroke-dashoffset"
+            "stroke-linecap"
+            "stroke-linejoin"
+            "stroke-miterlimit"
+        ],
         on: ["*"]
     )
     allow_any(
         @r,
-        names: ["stroke-opacity", "stroke-width", "text-anchor", "text-decoration", "text-overflow", "text-rendering", "transform", "transform-origin", "unicode-bidi", "vector-effect", "visibility", "white-space", "word-spacing", "writing-mode"],
+        names: [
+            "stroke-opacity"
+            "stroke-width"
+            "text-anchor"
+            "text-decoration"
+            "text-overflow"
+            "text-rendering"
+            "transform"
+            "transform-origin"
+            "unicode-bidi"
+            "vector-effect"
+            "visibility"
+            "white-space"
+            "word-spacing"
+            "writing-mode"
+        ],
         on: ["*"]
     )
     mathml(@r)
@@ -186,18 +375,60 @@ function rich_text() -> rules.Rules
 function mathml(@r: rules.Rules)
     build.set_actions(
         @r,
-        names: ["math:a", "math:math", "math:merror", "math:mfrac", "math:mi", "math:mmultiscripts", "math:mn", "math:mo", "math:mover", "math:mpadded", "math:mphantom", "math:mprescripts", "math:mroot"],
+        names: [
+            "math:a"
+            "math:math"
+            "math:merror"
+            "math:mfrac"
+            "math:mi"
+            "math:mmultiscripts"
+            "math:mn"
+            "math:mo"
+            "math:mover"
+            "math:mpadded"
+            "math:mphantom"
+            "math:mprescripts"
+            "math:mroot"
+        ],
         action: rules.ALLOW
     )
     build.set_actions(
         @r,
-        names: ["math:mrow", "math:ms", "math:mspace", "math:msqrt", "math:mstyle", "math:msub", "math:msubsup", "math:msup", "math:mtable", "math:mtd", "math:mtext", "math:mtr", "math:munder", "math:munderover", "math:semantics"],
+        names: [
+            "math:mrow"
+            "math:ms"
+            "math:mspace"
+            "math:msqrt"
+            "math:mstyle"
+            "math:msub"
+            "math:msubsup"
+            "math:msup"
+            "math:mtable"
+            "math:mtd"
+            "math:mtext"
+            "math:mtr"
+            "math:munder"
+            "math:munderover"
+            "math:semantics"
+        ],
         action: rules.ALLOW
     )
     allow_any(@r, names: ["href", "hreflang", "type"], on: ["math:a"])
     allow_any(
         @r,
-        names: ["fence", "form", "largeop", "lspace", "maxsize", "minsize", "movablelimits", "rspace", "separator", "stretchy", "symmetric"],
+        names: [
+            "fence"
+            "form"
+            "largeop"
+            "lspace"
+            "maxsize"
+            "minsize"
+            "movablelimits"
+            "rspace"
+            "separator"
+            "stretchy"
+            "symmetric"
+        ],
         on: ["math:mo"]
     )
     allow_any(@r, names: ["accent"], on: ["math:mover", "math:munderover"])
@@ -210,7 +441,21 @@ function mathml(@r: rules.Rules)
 function svg(@r: rules.Rules)
     build.set_actions(
         @r,
-        names: ["svg:a", "svg:circle", "svg:defs", "svg:desc", "svg:ellipse", "svg:foreignObject", "svg:g", "svg:line", "svg:marker", "svg:metadata", "svg:path", "svg:polygon", "svg:polyline"],
+        names: [
+            "svg:a"
+            "svg:circle"
+            "svg:defs"
+            "svg:desc"
+            "svg:ellipse"
+            "svg:foreignObject"
+            "svg:g"
+            "svg:line"
+            "svg:marker"
+            "svg:metadata"
+            "svg:path"
+            "svg:polygon"
+            "svg:polyline"
+        ],
         action: rules.ALLOW
     )
     build.set_actions(
@@ -225,7 +470,16 @@ function svg(@r: rules.Rules)
     allow_any(@r, names: ["pathLength", "x1", "x2", "y1", "y2"], on: ["svg:line"])
     allow_any(
         @r,
-        names: ["markerHeight", "markerUnits", "markerWidth", "orient", "preserveAspectRatio", "refX", "refY", "viewBox"],
+        names: [
+            "markerHeight"
+            "markerUnits"
+            "markerWidth"
+            "orient"
+            "preserveAspectRatio"
+            "refX"
+            "refY"
+            "viewBox"
+        ],
         on: ["svg:marker"]
     )
     allow_any(@r, names: ["d", "pathLength"], on: ["svg:path"])

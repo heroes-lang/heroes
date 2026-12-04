@@ -98,7 +98,11 @@ function cannot_carry(value: str, span: token.Span) -> diag.Diagnostic?
 
     if split.len() > 0
         return ok(
-            diag.new_diagnostic(code: "unwritable_name", message: "this library's name holds " + split + ", where `pkg-config` splits its argument into names and versions: a group names one library, as `pkgconfig \"raylib\"`", span: span)
+            diag.new_diagnostic(
+                code: "unwritable_name",
+                message: "this library's name holds " + split + ", where `pkg-config` splits its argument into names and versions: a group names one library, as `pkgconfig \"raylib\"`",
+                span: span
+            )
         )
 
     # Go's `SafeArg` refuses the same (panel 188's historian): the `--`
@@ -107,7 +111,11 @@ function cannot_carry(value: str, span: token.Span) -> diag.Diagnostic?
     # rests on no tool, and is no thesis rule.
     if value.len() > 0 && value[0] == '-'
         return ok(
-            diag.new_diagnostic(code: "option_like_name", message: "this library's name begins with `-`, which is how an option to `pkg-config` begins, and this compiler does not rest on every `pkg-config` reading the `--` it writes before the name: name the library, as `pkgconfig \"raylib\"`", span: span)
+            diag.new_diagnostic(
+                code: "option_like_name",
+                message: "this library's name begins with `-`, which is how an option to `pkg-config` begins, and this compiler does not rest on every `pkg-config` reading the `--` it writes before the name: name the library, as `pkgconfig \"raylib\"`",
+                span: span
+            )
         )
     return fail(code: "none", msg: "one name to `pkg-config`")
 
@@ -143,7 +151,11 @@ function thesis(written: str, value: str, span: token.Span) -> diag.Diagnostic?
     # `seven.PC`, `seven.pC` and `.pc` as files too (the critic's third pass).
     if last >= 2 && value[last - 2] == '.' && (value[last - 1] == 'p' || value[last - 1] == 'P') && (value[last] == 'c' || value[last] == 'C')
         return ok(
-            diag.new_diagnostic(code: "machine_locked_path", message: "`" + written + "` names a `.pc` file, which `pkg-config` reads from the directory `heroes` runs in, not the program's\n  name the library, as `pkgconfig \"raylib\"`, and say where its `.pc` is with `PKG_CONFIG_PATH`", span: span)
+            diag.new_diagnostic(
+                code: "machine_locked_path",
+                message: "`" + written + "` names a `.pc` file, which `pkg-config` reads from the directory `heroes` runs in, not the program's\n  name the library, as `pkgconfig \"raylib\"`, and say where its `.pc` is with `PKG_CONFIG_PATH`",
+                span: span
+            )
         )
     i: i64 @= 0
 
@@ -152,7 +164,11 @@ function thesis(written: str, value: str, span: token.Span) -> diag.Diagnostic?
 
         if b == '<' || b == '>' || b == '=' || b == '!'
             return ok(
-                diag.new_diagnostic(code: "pkgconfig_comparison", message: "this library's name holds `" + value.slice(from: i, to: i + 1) + "`, which is how `pkg-config` writes a version's comparison, and a group names a library and no version: write the library's name alone, as `pkgconfig \"raylib\"`", span: span)
+                diag.new_diagnostic(
+                    code: "pkgconfig_comparison",
+                    message: "this library's name holds `" + value.slice(from: i, to: i + 1) + "`, which is how `pkg-config` writes a version's comparison, and a group names a library and no version: write the library's name alone, as `pkgconfig \"raylib\"`",
+                    span: span
+                )
             )
         i @ i + 1
 

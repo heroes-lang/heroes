@@ -76,13 +76,21 @@ function encode(line: program.Line, labels: {str: i64}) -> [i64]?
     if m == "load"
         _ = expect(line, 2)?
         return ok(
-            [program.OP_LOAD, program.register_of(line.operands[0], line.number)?, program.number_of(line.operands[1], line.number)?]
+            [
+                program.OP_LOAD
+                program.register_of(line.operands[0], line.number)?
+                program.number_of(line.operands[1], line.number)?
+            ]
         )
 
     if m == "copy" || m == "add" || m == "sub"
         _ = expect(line, 2)?
         return ok(
-            [opcode_of(m), program.register_of(line.operands[0], line.number)?, program.register_of(line.operands[1], line.number)?]
+            [
+                opcode_of(m)
+                program.register_of(line.operands[0], line.number)?
+                program.register_of(line.operands[1], line.number)?
+            ]
         )
 
     if m == "print"
@@ -92,7 +100,11 @@ function encode(line: program.Line, labels: {str: i64}) -> [i64]?
     if m == "jmpz"
         _ = expect(line, 2)?
         return ok(
-            [program.OP_JMPZ, program.register_of(line.operands[0], line.number)?, target_of(line.operands[1], labels, line.number)?]
+            [
+                program.OP_JMPZ
+                program.register_of(line.operands[0], line.number)?
+                target_of(line.operands[1], labels, line.number)?
+            ]
         )
 
     if m == "jmp"

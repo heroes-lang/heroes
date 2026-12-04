@@ -108,7 +108,10 @@ function step(board: [[i64]]) -> [[i64]]
 
         while column < width(board)
             line @ line.push(
-                next_state(here: cell(board, row: row, column: column), neighbours: living_neighbours(board, row: row, column: column))
+                next_state(
+                    here: cell(board, row: row, column: column),
+                    neighbours: living_neighbours(board, row: row, column: column)
+                )
             )
             column @ column + 1
 

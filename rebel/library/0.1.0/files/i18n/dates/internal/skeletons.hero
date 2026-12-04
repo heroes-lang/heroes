@@ -226,7 +226,11 @@ function best_of(data: date_data.Data lent, want: Fields lent, hour: str) -> Bes
     if best.pattern == ""
         return fail(code: INVALID, msg: "the locale has no available formats")
     return ok(
-        Best(pattern: adjusted(best.pattern, want: want, have: best.fields), distance: best.distance, fields: best.fields)
+        Best(
+            pattern: adjusted(best.pattern, want: want, have: best.fields),
+            distance: best.distance,
+            fields: best.fields
+        )
     )
 
 # `pattern` with each of its fields of a kind `want` asks set to the
@@ -328,7 +332,11 @@ function pattern_of(data: date_data.Data lent, skeleton: str) -> str?
     if glue == ""
         glue @ date_data.slot_text(block: patterns, slot: 8 + style)
     return ok(
-        strings.replace_all(s: strings.replace_all(s: glue, old: "{1}", new: date_part.pattern), old: "{0}", new: time_part.pattern)
+        strings.replace_all(
+            s: strings.replace_all(s: glue, old: "{1}", new: date_part.pattern),
+            old: "{0}",
+            new: time_part.pattern
+        )
     )
 
 ## Tests

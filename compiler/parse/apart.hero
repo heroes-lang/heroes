@@ -116,7 +116,12 @@ function weigh(@c: cursor.Cursor, @lexed: lexer.LexOutput, apart: lexer.LexOutpu
             kept @ kept.push(item.entry.diagnostic)
         else
             held @ held.push(
-                diag.Held(at: kept.len(), cause: item.entry.cause, diagnostic: item.entry.diagnostic, apart: item.entry.apart)
+                diag.Held(
+                    at: kept.len(),
+                    cause: item.entry.cause,
+                    diagnostic: item.entry.diagnostic,
+                    apart: item.entry.apart
+                )
             )
 
     c.diagnostics @ kept
@@ -159,7 +164,10 @@ function apart_items(lines: [seams.Line], froms: [i64], r: readings.Readings, lo
     for d in readings.sorted(found).diagnostics
         line = lines[seams.line_at(lines, froms: froms, at: d.span.start)]
         items @ items.push(
-            Item(said: false, entry: diag.Held(at: 0, cause: seams.cause_of(line, at: d.span.start), diagnostic: d, apart: true))
+            Item(
+                said: false,
+                entry: diag.Held(at: 0, cause: seams.cause_of(line, at: d.span.start), diagnostic: d, apart: true)
+            )
         )
 
     return items
@@ -291,7 +299,10 @@ test "a head alone over a line at its margin is told its body once, and the line
         [body + "if a >\n    print(1) )\n", "missing_body expected_end_of_line"]
         [body + "if n > 0\n        print(0)\n    else if\n    print(1) )\n", "missing_body expected_end_of_line"]
         [body + "x = match\n    print(1) )\n", "missing_match_arms expected_end_of_line"]
-        [body + "k = match n\n        0 => if\n        print(1) )\n        _ => 2\n", "missing_body expected_end_of_line"]
+        [
+            body + "k = match n\n        0 => if\n        print(1) )\n        _ => 2\n"
+            "missing_body expected_end_of_line"
+        ]
         [body + "if\n    print(1)\n", "missing_body"]
         [body + "k = match\n    0 => 1\n", "missing_match_arms"]
         [body + "k = match\n    0 => 1 )\n", "missing_match_arms expected_end_of_line"]

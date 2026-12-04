@@ -116,7 +116,29 @@ function over(c: conn.Conn, settings: uri.Settings, address: uri.Address) -> Sta
     id = uuid.to_bytes(uuid.new_v4()?)
     lsid = bson.Document(fields: [bson.Field(name: "id", value: .binary(subtype: bson.SUBTYPE_UUID, data: id))])
     return ok(
-        State(conn: c, settings: settings, address: address, request_id: 0, hello: bson.Document(fields: []), max_bson: 16777216, max_message: wire.DEFAULT_MOST, max_batch: 100000, max_wire: 0, set_name: "", is_mongos: false, is_primary: false, sessions: false, lsid: lsid, txn_number: 0, transaction: NO_TRANSACTION, txn_read_concern: "", txn_write_concern: bson.Document(fields: []), txn_max_commit_ms: 0, cluster_time: bson.Document(fields: []), maker: bson.object_id_maker()?)
+        State(
+            conn: c,
+            settings: settings,
+            address: address,
+            request_id: 0,
+            hello: bson.Document(fields: []),
+            max_bson: 16777216,
+            max_message: wire.DEFAULT_MOST,
+            max_batch: 100000,
+            max_wire: 0,
+            set_name: "",
+            is_mongos: false,
+            is_primary: false,
+            sessions: false,
+            lsid: lsid,
+            txn_number: 0,
+            transaction: NO_TRANSACTION,
+            txn_read_concern: "",
+            txn_write_concern: bson.Document(fields: []),
+            txn_max_commit_ms: 0,
+            cluster_time: bson.Document(fields: []),
+            maker: bson.object_id_maker()?
+        )
     )
 
 # The write concern the settings name, empty where they name none.

@@ -79,7 +79,12 @@ function identity(b: Book, from: str, written: str) -> str
 function file_of(@b: Book, module: str) -> Located?
     if !placed.is_package(module)
         return ok(
-            Located(named: b.named + module + ".hero", opened: b.opened + module + ".hero", base: b.opened, inside: module)
+            Located(
+                named: b.named + module + ".hero",
+                opened: b.opened + module + ".hero",
+                base: b.opened,
+                inside: module
+            )
         )
     at = reach(@b, alias: placed.entry_of(module))
 
@@ -87,7 +92,12 @@ function file_of(@b: Book, module: str) -> Located?
         return fail(code: "unread", msg: module)
     inside = placed.inside_of(module)
     return ok(
-        Located(named: b.reached[at].root + inside + ".hero", opened: b.reached[at].opened + inside + ".hero", base: b.reached[at].opened, inside: inside)
+        Located(
+            named: b.reached[at].root + inside + ".hero",
+            opened: b.reached[at].opened + inside + ".hero",
+            base: b.reached[at].opened,
+            inside: inside
+        )
     )
 
 # The package the program's catalogue names `alias`, reached once: its place

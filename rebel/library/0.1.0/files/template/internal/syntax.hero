@@ -130,7 +130,10 @@ function compile_text(source: str, text: str, left: str, right: str, html: bool)
             if blocks[top].in_else
                 return fail(
                     code: "invalid",
-                    msg: lex.located(here, f"a second `else` in the `{block_word(blocks[top].kind)}` at line {blocks[top].opened.line}, column {blocks[top].opened.column}")
+                    msg: lex.located(
+                        here,
+                        f"a second `else` in the `{block_word(blocks[top].kind)}` at line {blocks[top].opened.line}, column {blocks[top].opened.column}"
+                    )
                 )
 
             if blocks[top].kind == BLOCK_IF
@@ -154,7 +157,10 @@ function compile_text(source: str, text: str, left: str, right: str, html: bool)
                 if action.peek_word(r) == "if"
                     return fail(
                         code: "invalid",
-                        msg: lex.located(here, "a loop's `else` takes no condition: it runs where there is nothing to loop over")
+                        msg: lex.located(
+                            here,
+                            "a loop's `else` takes no condition: it runs where there is nothing to loop over"
+                        )
                     )
                 action.finish(@r)?
                 next: program.Step @= program.step(kind: program.FOR_NEXT, line: here.line, column: here.column)
@@ -228,7 +234,10 @@ function compile_text(source: str, text: str, left: str, right: str, html: bool)
                 if r.at >= r.text.len() || r.text[r.at] != '$'
                     return fail(
                         code: "invalid",
-                        msg: action.failure(r, f"expected a variable such as `$item` after `for`, found {action.found(r)}")
+                        msg: action.failure(
+                            r,
+                            f"expected a variable such as `$item` after `for`, found {action.found(r)}"
+                        )
                     )
                 at_variable = r.at
                 r.at @ r.at + 1
@@ -302,7 +311,10 @@ function compile_text(source: str, text: str, left: str, right: str, html: bool)
             if action.at_end(@r)
                 return fail(
                     code: "invalid",
-                    msg: action.failure(r, "`include` names the value it hands on after the template's name: `.` for this one")
+                    msg: action.failure(
+                        r,
+                        "`include` names the value it hands on after the template's name: `.` for this one"
+                    )
                 )
             value = action.pipe(@r, scope, html)?
             action.finish(@r)?
@@ -332,7 +344,10 @@ function compile_text(source: str, text: str, left: str, right: str, html: bool)
             if !html
                 return fail(
                     code: "invalid",
-                    msg: lex.located(here, "`clean` writes HTML from outside as markup, which only the HTML mode places: read the template with `parse_html`")
+                    msg: lex.located(
+                        here,
+                        "`clean` writes HTML from outside as markup, which only the HTML mode places: read the template with `parse_html`"
+                    )
                 )
             value = action.pipe(@r, scope, html)?
             action.finish(@r)?

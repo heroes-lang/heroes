@@ -1318,7 +1318,15 @@ test "fetch: RFC 3501's envelope and structure, a section in a literal, a partia
     got = fetch(
         @c,
         which: uids([4827313]),
-        items: [.uid, .flags, .size, .envelope, .structure, .body(section: "header.fields (Subject)", start: -1, count: 0), .body(section: "TEXT", start: 0, count: 5)]
+        items: [
+            .uid
+            .flags
+            .size
+            .envelope
+            .structure
+            .body(section: "header.fields (Subject)", start: -1, count: 0)
+            .body(section: "TEXT", start: 0, count: 5)
+        ]
     ).must()
     assert got.len() == 1 && got[0].seq == 12 && got[0].uid == 4827313 && got[0].flags == ["\\Seen"] && got[0].size == 4286
     assert got[0].envelope.subject == "IMAP4rev1 WG mtg summary and minutes" && got[0].envelope.from[0].local == "gray"
@@ -1490,7 +1498,14 @@ test "connect: a plain server on the loopback address"
     started = fake.start("* OK [CAPABILITY IMAP4rev1 IDLE] ready\r\n* BYE logging out\r\nA0001 OK LOGOUT completed\r\n")
     server = started.thread
     c @= connect(
-        Options(host: "127.0.0.1", port: started.port, security: .plain, roots: "", deadline: time.seconds(10), max_bytes: 1_000_000)
+        Options(
+            host: "127.0.0.1",
+            port: started.port,
+            security: .plain,
+            roots: "",
+            deadline: time.seconds(10),
+            max_bytes: 1_000_000
+        )
     ).must()
     assert has_capability(c, name: "IDLE")
     logout(@c).must()
@@ -1502,7 +1517,14 @@ test "logout: LOGOUT, then closed"
     started = fake.start("* OK [CAPABILITY IMAP4rev1] ready\r\n* BYE logging out\r\nA0001 OK LOGOUT completed\r\n")
     server = started.thread
     c @= connect(
-        Options(host: "127.0.0.1", port: started.port, security: .plain, roots: "", deadline: time.seconds(10), max_bytes: 1_000_000)
+        Options(
+            host: "127.0.0.1",
+            port: started.port,
+            security: .plain,
+            roots: "",
+            deadline: time.seconds(10),
+            max_bytes: 1_000_000
+        )
     ).must()
     logout(@c).must()
     assert server.wait() == "A0001 LOGOUT\r\n"
@@ -1512,7 +1534,14 @@ test "close: the connection closed without LOGOUT"
     started = fake.start("* OK [CAPABILITY IMAP4rev1] ready\r\n")
     server = started.thread
     c @= connect(
-        Options(host: "127.0.0.1", port: started.port, security: .plain, roots: "", deadline: time.seconds(10), max_bytes: 1_000_000)
+        Options(
+            host: "127.0.0.1",
+            port: started.port,
+            security: .plain,
+            roots: "",
+            deadline: time.seconds(10),
+            max_bytes: 1_000_000
+        )
     ).must()
     close(@c).must()
     assert server.wait() == ""
@@ -1539,7 +1568,14 @@ test "greeting_of: OK and the server's words"
     started = fake.start("* OK [CAPABILITY IMAP4rev1] Dovecot ready.\r\n")
     server = started.thread
     c @= connect(
-        Options(host: "127.0.0.1", port: started.port, security: .plain, roots: "", deadline: time.seconds(10), max_bytes: 1_000_000)
+        Options(
+            host: "127.0.0.1",
+            port: started.port,
+            security: .plain,
+            roots: "",
+            deadline: time.seconds(10),
+            max_bytes: 1_000_000
+        )
     ).must()
     g = greeting_of(c)
     assert g.condition == "OK" && g.text == "Dovecot ready."
@@ -1608,7 +1644,14 @@ test "is_tls: not over a plain connection"
     started = fake.start("* OK [CAPABILITY IMAP4rev1] ready\r\n")
     server = started.thread
     c @= connect(
-        Options(host: "127.0.0.1", port: started.port, security: .plain, roots: "", deadline: time.seconds(10), max_bytes: 1_000_000)
+        Options(
+            host: "127.0.0.1",
+            port: started.port,
+            security: .plain,
+            roots: "",
+            deadline: time.seconds(10),
+            max_bytes: 1_000_000
+        )
     ).must()
     assert !is_tls(c)
     close(@c).must()

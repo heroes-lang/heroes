@@ -67,7 +67,12 @@ function spaced_sign(@c: cursor.Cursor, text: str)
         )
     else
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "a negative literal: write the `-` against its value", replacement: "-", span: apart, certainty: .guess)
+            diag.Fix(
+                title: "a negative literal: write the `-` against its value",
+                replacement: "-",
+                span: apart,
+                certainty: .guess
+            )
         )
         d.fixes @ d.fixes.push(
             diag.Fix(title: "a bullet: delete the `-`", replacement: "", span: apart, certainty: .guess)

@@ -113,7 +113,11 @@ function settings_from_text(text: str, profile: str) -> Settings?
             if endpoint == ""
                 endpoint @ ini.value_of(doc, section: name, key: "endpoint_url").default("")
             return ok(
-                Settings(region: ini.value_of(doc, section: name, key: "region").default(""), endpoint_url: endpoint, addressing: nested(value: s3, key: "addressing_style"))
+                Settings(
+                    region: ini.value_of(doc, section: name, key: "region").default(""),
+                    endpoint_url: endpoint,
+                    addressing: nested(value: s3, key: "addressing_style")
+                )
             )
 
 # The path of a shared file: `chosen` where it is not "", a `~/` at its

@@ -252,7 +252,17 @@ function browse(type: str, wait: time.Duration, interfaces: [str]) -> [Service]?
 
     for d in found
         out @ out.push(
-            Service(instance: d.instance, type: d.type, subtypes: d.subtypes, host: d.host, port: d.port, priority: d.priority, weight: d.weight, addresses: d.addresses, attributes: decode_attributes(d.texts))
+            Service(
+                instance: d.instance,
+                type: d.type,
+                subtypes: d.subtypes,
+                host: d.host,
+                port: d.port,
+                priority: d.priority,
+                weight: d.weight,
+                addresses: d.addresses,
+                attributes: decode_attributes(d.texts)
+            )
         )
 
     return ok(out)
@@ -314,7 +324,17 @@ function resolve(instance: str, type: str, wait: time.Duration, interfaces: [str
         )
     d = found.must()
     return ok(
-        Service(instance: d.instance, type: d.type, subtypes: d.subtypes, host: d.host, port: d.port, priority: d.priority, weight: d.weight, addresses: d.addresses, attributes: decode_attributes(d.texts))
+        Service(
+            instance: d.instance,
+            type: d.type,
+            subtypes: d.subtypes,
+            host: d.host,
+            port: d.port,
+            priority: d.priority,
+            weight: d.weight,
+            addresses: d.addresses,
+            attributes: decode_attributes(d.texts)
+        )
     )
 
 # The addresses of the host `name` under `local.`, asked for and waited for
@@ -499,7 +519,17 @@ function publish(@r: Responder, s: Service) -> Service?
     )
     p = hosting.publish(@r.state, d: d)?
     return ok(
-        Service(instance: p.instance, type: p.type, subtypes: p.subtypes, host: p.host, port: p.port, priority: p.priority, weight: p.weight, addresses: p.addresses, attributes: decode_attributes(p.texts))
+        Service(
+            instance: p.instance,
+            type: p.type,
+            subtypes: p.subtypes,
+            host: p.host,
+            port: p.port,
+            priority: p.priority,
+            weight: p.weight,
+            addresses: p.addresses,
+            attributes: decode_attributes(p.texts)
+        )
     )
 
 # Serves for `wait` milliseconds: every query heard about a published service
@@ -521,7 +551,17 @@ function serve(@r: Responder, wait: time.Duration) -> [Service]?
 
     for d in again
         out @ out.push(
-            Service(instance: d.instance, type: d.type, subtypes: d.subtypes, host: d.host, port: d.port, priority: d.priority, weight: d.weight, addresses: d.addresses, attributes: decode_attributes(d.texts))
+            Service(
+                instance: d.instance,
+                type: d.type,
+                subtypes: d.subtypes,
+                host: d.host,
+                port: d.port,
+                priority: d.priority,
+                weight: d.weight,
+                addresses: d.addresses,
+                attributes: decode_attributes(d.texts)
+            )
         )
 
     return ok(out)
@@ -553,7 +593,17 @@ function update(@r: Responder, s: Service) -> Service?
     )
     p = hosting.update(@r.state, d: d)?
     return ok(
-        Service(instance: p.instance, type: p.type, subtypes: p.subtypes, host: p.host, port: p.port, priority: p.priority, weight: p.weight, addresses: p.addresses, attributes: decode_attributes(p.texts))
+        Service(
+            instance: p.instance,
+            type: p.type,
+            subtypes: p.subtypes,
+            host: p.host,
+            port: p.port,
+            priority: p.priority,
+            weight: p.weight,
+            addresses: p.addresses,
+            attributes: decode_attributes(p.texts)
+        )
     )
 
 # Withdraws the service `instance` of `type`: a goodbye is multicast, which
@@ -592,7 +642,11 @@ test "name_of and attribute_of: a name with escapes, a value, an empty value and
         priority: 0,
         weight: 0,
         addresses: [],
-        attributes: [Attribute(key: "rp", value: ok(bytes.from_text("ipp/print"))), Attribute(key: "Empty", value: ok([])), Attribute(key: "flag", value: fail(code: NOT_FOUND, msg: "none"))]
+        attributes: [
+            Attribute(key: "rp", value: ok(bytes.from_text("ipp/print")))
+            Attribute(key: "Empty", value: ok([]))
+            Attribute(key: "flag", value: fail(code: NOT_FOUND, msg: "none"))
+        ]
     )
     assert name_of(s).must() == "Joe's Printer\\. 2._ipp._tcp.local."
     assert attribute_of(s.attributes, key: "RP").must() == bytes.from_text("ipp/print")
@@ -606,7 +660,10 @@ test "service, encode_attributes and decode_attributes: the defaults, attributes
     assert encode_attributes(s.attributes).must() == [[]]
     assert decode_attributes([[]]) == []
     written = encode_attributes(
-        [Attribute(key: "path", value: ok(bytes.from_text("/a=b"))), Attribute(key: "secure", value: fail(code: NOT_FOUND, msg: "none"))]
+        [
+            Attribute(key: "path", value: ok(bytes.from_text("/a=b")))
+            Attribute(key: "secure", value: fail(code: NOT_FOUND, msg: "none"))
+        ]
     ).must()
     assert written == [bytes.from_text("path=/a=b"), bytes.from_text("secure")]
     read = decode_attributes(written)

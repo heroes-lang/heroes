@@ -150,7 +150,14 @@ function cards_of(root: str, rels: [str]) -> [Card]?
 
         at = root + "/" + face + ".md"
         out @ out.push(
-            Card(face: face, at: at, text: package_card.card_text(face: read_face, codes: codes), proof: package_card.proof_source(face: read_face, card: at), refused: refused, floor: read_face.header.len() > 0)
+            Card(
+                face: face,
+                at: at,
+                text: package_card.card_text(face: read_face, codes: codes),
+                proof: package_card.proof_source(face: read_face, card: at),
+                refused: refused,
+                floor: read_face.header.len() > 0
+            )
         )
 
     return ok(out)

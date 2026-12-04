@@ -110,7 +110,18 @@ function gmtime(v: json.Value) -> json.Value?
             weekday = (days % 7 + 11) % 7
             yday = days - days_from_civil(y: c.year, m: 1, d: 1)
             return ok(
-                .list(items: [num(c.year), num(c.month - 1), num(c.day), num(rest / 3600), num(rest % 3600 / 60), .number(v: to_f64(rest % 60) + fraction), num(weekday), num(yday)])
+                .list(
+                    items: [
+                        num(c.year)
+                        num(c.month - 1)
+                        num(c.day)
+                        num(rest / 3600)
+                        num(rest % 3600 / 60)
+                        .number(v: to_f64(rest % 60) + fraction)
+                        num(weekday)
+                        num(yday)
+                    ]
+                )
             )
         .null_value | .boolean _ | .text _ | .list _ | .object _ => return values.raised("gmtime() requires a number")
 
@@ -154,7 +165,15 @@ function broken_of(v: json.Value, who: str) -> Broken?
                         return values.raised(f"{who} requires parsed datetime inputs")
 
             return ok(
-                Broken(year: fields[0].to_i64().must(), month: fields[1].to_i64().must(), day: fields[2].to_i64().must(), hours: fields[3].to_i64().must(), minutes: fields[4].to_i64().must(), seconds: fields[5].to_i64().must(), exact: fields[5])
+                Broken(
+                    year: fields[0].to_i64().must(),
+                    month: fields[1].to_i64().must(),
+                    day: fields[2].to_i64().must(),
+                    hours: fields[3].to_i64().must(),
+                    minutes: fields[4].to_i64().must(),
+                    seconds: fields[5].to_i64().must(),
+                    exact: fields[5]
+                )
             )
         .null_value | .boolean _ | .number _ | .text _ | .object _ =>
             return values.raised(f"{who} requires array of 6 numbers")

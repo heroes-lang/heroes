@@ -185,7 +185,12 @@ test "compare: an instance appears, changes and goes, and is told once each time
     assert w.queue[0].found.port == 1
     cache.add(
         @w.session.heard,
-        r: dns.Record(name: "A._x._tcp.local.", class_code: dns.CLASS_IN, ttl: 120, data: .srv(priority: 0, weight: 0, port: 2, target: "h.local.")),
+        r: dns.Record(
+            name: "A._x._tcp.local.",
+            class_code: dns.CLASS_IN,
+            ttl: 120,
+            data: .srv(priority: 0, weight: 0, port: 2, target: "h.local.")
+        ),
         flush: true,
         now_ms: 5000
     )

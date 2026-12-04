@@ -121,7 +121,16 @@ function judged_share(job: Job, phase: i64, index: i64) -> ()?
             got = planted.single(at, one: one, original: original(at, file: one.file, @texts)?, corpus: corpus)?
             lines @ lines.push(task.to_str() + "\t" + json_fields.written(got.row))
             alone_lines @ alone_lines.push(
-                json_fields.written(.fields(names: ["key", "normal", "control"], values: [json_fields.string(one.key), json_fields.strings(got.normal_codes), json_fields.strings(got.control_codes)]))
+                json_fields.written(
+                    .fields(
+                        names: ["key", "normal", "control"],
+                        values: [
+                            json_fields.string(one.key)
+                            json_fields.strings(got.normal_codes)
+                            json_fields.strings(got.control_codes)
+                        ]
+                    )
+                )
             )
             task @ task + JOBS
 

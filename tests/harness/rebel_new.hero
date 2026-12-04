@@ -194,7 +194,12 @@ function refused(scratch: str, compiler: str, commands: [Told]) -> [Refused]?
             out @ out.push(Refused(line: c.line, command: c.command, exit: ran.code, said: first_line(ran.err)))
         else if !shell.exists(folder + "/" + promised(words))
             out @ out.push(
-                Refused(line: c.line, command: c.command, exit: 0, said: "it wrote no " + promised(words) + ", which a program's `heroes new` writes")
+                Refused(
+                    line: c.line,
+                    command: c.command,
+                    exit: 0,
+                    said: "it wrote no " + promised(words) + ", which a program's `heroes new` writes"
+                )
             )
 
     return ok(out)

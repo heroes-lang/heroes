@@ -75,7 +75,14 @@ function steps_of(dir: str, rel: str, depth: i64, frame: i64, asked: str) -> [St
         if rel != ""
             below @ path.join_all([rel, entry.name])
         steps @ steps.push(
-            Step(rel: below, full: path.join_all([dir, entry.name]), name: entry.name, kind: entry.kind, depth: depth, parent: frame)
+            Step(
+                rel: below,
+                full: path.join_all([dir, entry.name]),
+                name: entry.name,
+                kind: entry.kind,
+                depth: depth,
+                parent: frame
+            )
         )
 
     return ok(steps)

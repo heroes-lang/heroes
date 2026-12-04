@@ -33,7 +33,16 @@ function job_words(job: jobs.Job) -> [str]?
         .at a    => ["at", to_str(time.unix_microseconds(a.instant))]
 
     return ok(
-        [job.kind, job.queue, jobs.payload_text(job)?, to_str(job.priority), to_str(job.max_attempts), job.unique_key, start[0], start[1]]
+        [
+            job.kind
+            job.queue
+            jobs.payload_text(job)?
+            to_str(job.priority)
+            to_str(job.max_attempts)
+            job.unique_key
+            start[0]
+            start[1]
+        ]
     )
 
 # The job the reply `r` of a hash's fields describes: a map, as `HGETALL`

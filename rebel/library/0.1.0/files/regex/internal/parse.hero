@@ -260,7 +260,13 @@ function atom_at(pattern: str, at: i64, flags: groups.Flags, @sets: [program.Set
             .char c => return ok(char_atom(code: c.code, folded: flags.fold, next: escaped.next))
             .members m =>
                 sets @ sets.push(
-                    program.Set(ranges: m.ranges, categories: m.categories, not_categories: m.not_categories, negated: m.negated, fold: flags.fold)
+                    program.Set(
+                        ranges: m.ranges,
+                        categories: m.categories,
+                        not_categories: m.not_categories,
+                        negated: m.negated,
+                        fold: flags.fold
+                    )
                 )
                 return ok(Atom(insts: [.set(index: sets.len() - 1)], kind: ITEM, next: escaped.next))
             .assertion a => return ok(Atom(insts: [a.inst], kind: ANCHOR, next: escaped.next))

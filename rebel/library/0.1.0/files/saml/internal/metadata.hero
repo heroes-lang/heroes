@@ -101,7 +101,14 @@ function identity_provider(doc: xml.Document, entity_id: str, now_ms: i64) -> Pr
         formats @ formats.push(strings.trim(names.plain(f, what: "a NameIDFormat")?))
 
     return ok(
-        Provider(entity_id: names.attribute_or_empty(e, name: "entityID"), sso: endpoints(idp, local: "SingleSignOnService")?, logout: endpoints(idp, local: "SingleLogoutService")?, certificates: certificates, want_requests_signed: want == "true" || want == "1", name_id_formats: formats)
+        Provider(
+            entity_id: names.attribute_or_empty(e, name: "entityID"),
+            sso: endpoints(idp, local: "SingleSignOnService")?,
+            logout: endpoints(idp, local: "SingleLogoutService")?,
+            certificates: certificates,
+            want_requests_signed: want == "true" || want == "1",
+            name_id_formats: formats
+        )
     )
 
 # Fails `invalid` where `e` writes a `validUntil` that has passed.
@@ -150,7 +157,11 @@ function endpoints(d: xml.Element, local: str) -> [Endpoint]?
         if binding == "" || location == ""
             return fail(code: names.INVALID, msg: f"a {local} has no Binding or no Location")
         out @ out.push(
-            Endpoint(binding: binding, location: location, response_location: names.attribute_or_empty(e, name: "ResponseLocation"))
+            Endpoint(
+                binding: binding,
+                location: location,
+                response_location: names.attribute_or_empty(e, name: "ResponseLocation")
+            )
         )
 
     return ok(out)

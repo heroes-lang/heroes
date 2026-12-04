@@ -472,14 +472,29 @@ function print_node(t: tree.Tree lent, n: i64) -> str
 
 test "print_tree: graphql-js's print of operations, values, block strings and every definition of a schema"
     cases = [
-        ["{ a(aaaaaaaaaaaaaaaaaaa: 1, bbbbbbbbbbbbbbbbbbbbbb: 2, cccccccccccccccccccccc: 3, ddddddddddd: 4) }", "{\n  a(\n    aaaaaaaaaaaaaaaaaaa: 1\n    bbbbbbbbbbbbbbbbbbbbbb: 2\n    cccccccccccccccccccccc: 3\n    ddddddddddd: 4\n  )\n}"]
-        ["\"\"\"desc\"\"\" type A implements B & C @d { \"f\" a(\"x\" x: Int = 1, y: [Int!]): Int @deprecated b(x: Int): Int } \"s\" scalar S @specifiedBy(url: \"u\") union U @d = A | B enum E { \"v\" A @d B } input I @oneOf { a: Int = 1 @d, b: String } directive @x(a: Int) repeatable on FIELD | QUERY schema @d { query: Q mutation: M } extend schema @e extend type A @d extend union U = C extend enum E { C } extend input I { c: Int } extend scalar S @d extend interface X { a: Int } interface X implements Y { a: Int }", "\"\"\"desc\"\"\"\ntype A implements B & C @d {\n  \"f\"\n  a(\n    \"x\"\n    x: Int = 1\n    y: [Int!]\n  ): Int @deprecated\n  b(x: Int): Int\n}\n\n\"s\"\nscalar S @specifiedBy(url: \"u\")\n\nunion U @d = A | B\n\nenum E {\n  \"v\"\n  A @d\n  B\n}\n\ninput I @oneOf {\n  a: Int = 1 @d\n  b: String\n}\n\ndirective @x(a: Int) repeatable on FIELD | QUERY\n\nschema @d {\n  query: Q\n  mutation: M\n}\n\nextend schema @e\n\nextend type A @d\n\nextend union U = C\n\nextend enum E {\n  C\n}\n\nextend input I {\n  c: Int\n}\n\nextend scalar S @d\n\nextend interface X {\n  a: Int\n}\n\ninterface X implements Y {\n  a: Int\n}"]
-        ["query Q($a: Int, $b: [String!]! = [\"x\"]) @d { ...F } fragment F on T @d { a }", "query Q($a: Int, $b: [String!]! = [\"x\"]) @d {\n  ...F\n}\n\nfragment F on T @d {\n  a\n}"]
+        [
+            "{ a(aaaaaaaaaaaaaaaaaaa: 1, bbbbbbbbbbbbbbbbbbbbbb: 2, cccccccccccccccccccccc: 3, ddddddddddd: 4) }"
+            "{\n  a(\n    aaaaaaaaaaaaaaaaaaa: 1\n    bbbbbbbbbbbbbbbbbbbbbb: 2\n    cccccccccccccccccccccc: 3\n    ddddddddddd: 4\n  )\n}"
+        ]
+        [
+            "\"\"\"desc\"\"\" type A implements B & C @d { \"f\" a(\"x\" x: Int = 1, y: [Int!]): Int @deprecated b(x: Int): Int } \"s\" scalar S @specifiedBy(url: \"u\") union U @d = A | B enum E { \"v\" A @d B } input I @oneOf { a: Int = 1 @d, b: String } directive @x(a: Int) repeatable on FIELD | QUERY schema @d { query: Q mutation: M } extend schema @e extend type A @d extend union U = C extend enum E { C } extend input I { c: Int } extend scalar S @d extend interface X { a: Int } interface X implements Y { a: Int }"
+            "\"\"\"desc\"\"\"\ntype A implements B & C @d {\n  \"f\"\n  a(\n    \"x\"\n    x: Int = 1\n    y: [Int!]\n  ): Int @deprecated\n  b(x: Int): Int\n}\n\n\"s\"\nscalar S @specifiedBy(url: \"u\")\n\nunion U @d = A | B\n\nenum E {\n  \"v\"\n  A @d\n  B\n}\n\ninput I @oneOf {\n  a: Int = 1 @d\n  b: String\n}\n\ndirective @x(a: Int) repeatable on FIELD | QUERY\n\nschema @d {\n  query: Q\n  mutation: M\n}\n\nextend schema @e\n\nextend type A @d\n\nextend union U = C\n\nextend enum E {\n  C\n}\n\nextend input I {\n  c: Int\n}\n\nextend scalar S @d\n\nextend interface X {\n  a: Int\n}\n\ninterface X implements Y {\n  a: Int\n}"
+        ]
+        [
+            "query Q($a: Int, $b: [String!]! = [\"x\"]) @d { ...F } fragment F on T @d { a }"
+            "query Q($a: Int, $b: [String!]! = [\"x\"]) @d {\n  ...F\n}\n\nfragment F on T @d {\n  a\n}"
+        ]
         ["{ a(x: {}, y: [], z: {a: {b: 1}}) }", "{\n  a(x: {}, y: [], z: {a: {b: 1}})\n}"]
         ["\"\"\"\n  multi\n    line\n\"\"\"\ntype A { a: Int }", "\"\"\"\nmulti\n  line\n\"\"\"\ntype A {\n  a: Int\n}"]
-        ["type A { a(x: Int, \"\"\"d\"\"\" y: Int): Int }", "type A {\n  a(\n    x: Int\n    \"\"\"d\"\"\"\n    y: Int\n  ): Int\n}"]
+        [
+            "type A { a(x: Int, \"\"\"d\"\"\" y: Int): Int }"
+            "type A {\n  a(\n    x: Int\n    \"\"\"d\"\"\"\n    y: Int\n  ): Int\n}"
+        ]
         ["directive @d(\"a\" a: Int) on FIELD", "directive @d(\n  \"a\"\n  a: Int\n) on FIELD"]
-        ["{ a(x: \"\"\"a very long block string that goes on and on and on and on and on and on and on\"\"\") }\n", "{\n  a(\n    x: \"\"\"\n    a very long block string that goes on and on and on and on and on and on and on\n    \"\"\"\n  )\n}"]
+        [
+            "{ a(x: \"\"\"a very long block string that goes on and on and on and on and on and on and on\"\"\") }\n"
+            "{\n  a(\n    x: \"\"\"\n    a very long block string that goes on and on and on and on and on and on and on\n    \"\"\"\n  )\n}"
+        ]
     ]
 
     for c in cases

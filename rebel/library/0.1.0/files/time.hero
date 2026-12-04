@@ -1134,7 +1134,14 @@ function decode_tzif(name: str, data: [u8]) -> Zone?
 
     for step in built.changes
         changes @ changes.push(
-            ZoneChange(at: Instant(unix_nanoseconds: step.at * arith.SECOND), offset: ZoneOffset(from_utc: Duration(nanoseconds: step.kind.offset * arith.SECOND), abbreviation: step.kind.abbreviation, is_daylight: step.kind.daylight))
+            ZoneChange(
+                at: Instant(unix_nanoseconds: step.at * arith.SECOND),
+                offset: ZoneOffset(
+                    from_utc: Duration(nanoseconds: step.kind.offset * arith.SECOND),
+                    abbreviation: step.kind.abbreviation,
+                    is_daylight: step.kind.daylight
+                )
+            )
         )
 
     first = ZoneOffset(
@@ -1269,7 +1276,11 @@ function from_date_time_in(dt: DateTime, zone: Zone, choice: Disambiguation) -> 
                 if change.at.unix_nanoseconds > bounds.to || change.at.unix_nanoseconds <= reached.unix_nanoseconds
                     break
                 steps @ steps.push(
-                    zone_local.Step(at: change.at.unix_nanoseconds, before: before, after: change.offset.from_utc.nanoseconds)
+                    zone_local.Step(
+                        at: change.at.unix_nanoseconds,
+                        before: before,
+                        after: change.offset.from_utc.nanoseconds
+                    )
                 )
                 before @ change.offset.from_utc.nanoseconds
                 reached @ change.at

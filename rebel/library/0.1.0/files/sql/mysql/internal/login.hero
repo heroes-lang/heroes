@@ -189,7 +189,12 @@ test "login: mysql_native_password answered once and accepted, the bytes as the 
         scramble: scramble
     )
     t @= scripted_login(
-        server.joined([server.packet(seq: 0, payload: greeting), server.packet(seq: 2, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))])
+        server.joined(
+            [
+                server.packet(seq: 0, payload: greeting)
+                server.packet(seq: 2, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))
+            ]
+        )
     )
     login(@t.session, who: ana(false)).must()
     assert t.session.server_version == "5.5.5-10.11.6-MariaDB" && t.session.connection_id == 42 && t.session.status == 2
@@ -215,7 +220,13 @@ test "login: caching_sha2_password's fast answer accepted, then a turn to mysql_
         scramble: scramble
     )
     fast @= scripted_login(
-        server.joined([server.packet(seq: 0, payload: greeting), server.packet(seq: 2, payload: [0x01, 0x03]), server.packet(seq: 3, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))])
+        server.joined(
+            [
+                server.packet(seq: 0, payload: greeting)
+                server.packet(seq: 2, payload: [0x01, 0x03])
+                server.packet(seq: 3, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))
+            ]
+        )
     )
     login(@fast.session, who: ana(false)).must()
     _ = server.finish(@fast)
@@ -225,7 +236,13 @@ test "login: caching_sha2_password's fast answer accepted, then a turn to mysql_
     wire.push_all(out: @turn, data: other)
     turn @ turn.push(0)
     moved @= scripted_login(
-        server.joined([server.packet(seq: 0, payload: greeting), server.packet(seq: 2, payload: turn), server.packet(seq: 4, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))])
+        server.joined(
+            [
+                server.packet(seq: 0, payload: greeting)
+                server.packet(seq: 2, payload: turn)
+                server.packet(seq: 4, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))
+            ]
+        )
     )
     login(@moved.session, who: ana(false)).must()
     written = server.finish(@moved)

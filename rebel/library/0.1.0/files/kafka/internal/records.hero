@@ -216,7 +216,15 @@ function take_records(@r: wire.Reader, count: i64, base_offset: i64, base_ms: i6
             base_ms + delta_ms
 
         out @ out.push(
-            model.Message(topic: "", partition: -1, offset: base_offset + delta, timestamp_ms: time, key: present(key, length: key_len, what: "key"), value: present(value, length: value_len, what: "value"), headers: headers)
+            model.Message(
+                topic: "",
+                partition: -1,
+                offset: base_offset + delta,
+                timestamp_ms: time,
+                key: present(key, length: key_len, what: "key"),
+                value: present(value, length: value_len, what: "value"),
+                headers: headers
+            )
         )
 
     return ok(out)
@@ -311,7 +319,15 @@ function decode(data: [u8], limit: i64) -> [Batch]?
                 .ok key => commits @ key.len() >= 4 && key[3] == 1
                 .err _  => _ = 0
         out @ out.push(
-            Batch(base_offset: base_offset, last_offset: base_offset + last_delta, producer_id: producer_id, transactional: attributes & 16 != 0, control: control, commits: commits, messages: messages)
+            Batch(
+                base_offset: base_offset,
+                last_offset: base_offset + last_delta,
+                producer_id: producer_id,
+                transactional: attributes & 16 != 0,
+                control: control,
+                commits: commits,
+                messages: messages
+            )
         )
         at @ end
 
@@ -614,7 +630,15 @@ test "encode, decode: gzip both ways, and a decompression past its limit refused
 
     for i in range(from: 0, to: 100)
         many @ many.push(
-            model.Message(topic: "", partition: -1, offset: -1, timestamp_ms: 1000 + i, key: fail(code: model.NOT_FOUND, msg: "null"), value: ok([1, 2, 3, 4, 5, 6, 7, 8]), headers: [])
+            model.Message(
+                topic: "",
+                partition: -1,
+                offset: -1,
+                timestamp_ms: 1000 + i,
+                key: fail(code: model.NOT_FOUND, msg: "null"),
+                value: ok([1, 2, 3, 4, 5, 6, 7, 8]),
+                headers: []
+            )
         )
 
     data = encode(many, compression: .gzip, now_ms: 0).must()

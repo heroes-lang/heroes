@@ -96,7 +96,13 @@ test "a string is escaped as JSON asks and no further"
 
 test "members, numbers, flags, lists and objects compose into one document"
     doc = object(
-        [member(key: "model", value: "claude-sonnet-5-5"), number(key: "turn", value: 3), flag(key: "green", value: true), strings(key: "codes", items: ["unused_binding", "non_exhaustive"]), raw(key: "usage", json: object([number(key: "input", value: 10294)]))]
+        [
+            member(key: "model", value: "claude-sonnet-5-5")
+            number(key: "turn", value: 3)
+            flag(key: "green", value: true)
+            strings(key: "codes", items: ["unused_binding", "non_exhaustive"])
+            raw(key: "usage", json: object([number(key: "input", value: 10294)]))
+        ]
     )
     assert doc == "{\"model\":\"claude-sonnet-5-5\",\"turn\":3,\"green\":true,\"codes\":[\"unused_binding\",\"non_exhaustive\"],\"usage\":{\"input\":10294}}"
     assert list([]) == "[]"

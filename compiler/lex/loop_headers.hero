@@ -115,7 +115,11 @@ function header_semicolon(@l: state.LexState, text: str, at: i64) -> bool
 function in_a_while(@l: state.LexState, at: i64)
     state.push_diagnostic(
         @l.diagnostics,
-        diag.new_diagnostic(code: "unexpected_character", message: "`;` is not part of the language's syntax — a `while` holds its condition alone, `while i < 3`, and a step goes last in its body, `i @ i + 1`", span: token.Span(start: at, end: at + 1))
+        diag.new_diagnostic(
+            code: "unexpected_character",
+            message: "`;` is not part of the language's syntax — a `while` holds its condition alone, `while i < 3`, and a step goes last in its body, `i @ i + 1`",
+            span: token.Span(start: at, end: at + 1)
+        )
     )
     state.error_token_at(@l, at)
 

@@ -939,7 +939,9 @@ test "set_value: an object replacing an object whole, a null kept in the layer, 
 test "layer_at: a table, the whole, a key absent, a value that is not a table, the origins under it"
     layer = Layer(
         name: "app.toml",
-        value: json.parse("{\"default\": {\"port\": 1}, \"production\": {\"port\": 2, \"db\": {\"host\": \"h\"}}, \"x\": 1}").must(),
+        value: json.parse(
+            "{\"default\": {\"port\": 1}, \"production\": {\"port\": 2, \"db\": {\"host\": \"h\"}}, \"x\": 1}"
+        ).must(),
         origins: {"/production/db/host": "H", "/x": "X"},
         file: "app.toml"
     )
@@ -1094,7 +1096,10 @@ test "from_flags and from_flag_defaults: a negation, a count, a variable through
     flags.add(@c, flags.with_negation(flags.flag(long: "color", short: "", help: "")))
     flags.add(
         @c,
-        flags.with_default(flags.with_kind(flags.option(long: "port", short: "p", value_name: "N", help: ""), .integer), "8080")
+        flags.with_default(
+            flags.with_kind(flags.option(long: "port", short: "p", value_name: "N", help: ""), .integer),
+            "8080"
+        )
     )
     flags.add(@c, flags.with_env(flags.option(long: "host", short: "", value_name: "H", help: ""), "T_HOST"))
     flags.add(@c, flags.flag(long: "verbose", short: "v", help: ""))
@@ -1119,7 +1124,9 @@ test "from_flags and from_flag_defaults: a negation, a count, a variable through
 test "merge: each layer over those before, keys merged, a list replaced, a null setting nothing, a key keeping its place"
     defaults = from_value(
         "defaults",
-        json.parse("{\"server\": {\"host\": \"localhost\", \"port\": 8080}, \"tags\": [\"a\"], \"debug\": false}").must()
+        json.parse(
+            "{\"server\": {\"host\": \"localhost\", \"port\": 8080}, \"tags\": [\"a\"], \"debug\": false}"
+        ).must()
     ).must()
     file = from_value(
         "app.yaml",
@@ -1156,7 +1163,12 @@ test "getters: a message naming the path, the value, the layer and the variable"
 
 test "sub: a table read from its own top, its messages naming whole paths, a sub of a sub, a value refused"
     s = merge(
-        [from_value("d", json.parse("{\"db\": {\"host\": \"h\", \"port\": \"x\", \"pool\": {\"size\": 4}}, \"n\": 1}").must()).must()]
+        [
+            from_value(
+                "d",
+                json.parse("{\"db\": {\"host\": \"h\", \"port\": \"x\", \"pool\": {\"size\": 4}}, \"n\": 1}").must()
+            ).must()
+        ]
     )
     db = sub(s, "db").must()
     assert text_of(db, "host").must() == "h"
@@ -1440,7 +1452,10 @@ test "sub: the database's settings"
 # Every setting as one value.
 test "settings_json: the merged settings"
     s = merge(
-        [from_value("a", json.parse("{\"x\": 1}").must()).must(), from_value("b", json.parse("{\"y\": 2}").must()).must()]
+        [
+            from_value("a", json.parse("{\"x\": 1}").must()).must()
+            from_value("b", json.parse("{\"y\": 2}").must()).must()
+        ]
     )
     assert json.format(settings_json(s)).must() == "{\"x\":1,\"y\":2}"
 

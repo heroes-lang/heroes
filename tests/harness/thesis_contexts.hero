@@ -70,7 +70,10 @@ function named_contexts(out: str) -> [Named]
 
     for item in items.must()
         found @ found.push(
-            Named(sha: json_fields.text_at(of: item, name: "sha").default(""), name: json_fields.text_at(of: item, name: "name").default(""))
+            Named(
+                sha: json_fields.text_at(of: item, name: "sha").default(""),
+                name: json_fields.text_at(of: item, name: "name").default("")
+            )
         )
 
     return found
@@ -126,7 +129,15 @@ function turned(task: str, context: str, sample: i64, arm: str, outcomes: [str])
 
     for i in range(from: 0, to: outcomes.len())
         turns @ turns.push(
-            thesis_verdict.Turn(outcome: outcomes[i], codes: [], stop: "end_turn", input: 0, output: 0, cache_read: 0, cache_write: 0)
+            thesis_verdict.Turn(
+                outcome: outcomes[i],
+                codes: [],
+                stop: "end_turn",
+                input: 0,
+                output: 0,
+                cache_read: 0,
+                cache_write: 0
+            )
         )
 
         if outcomes[i] == "cases_pass" && green == 0
@@ -177,8 +188,20 @@ test "two contexts pair by task, model, sample and arm, the discordant counted b
 
 test "a pair either of whose verdicts is left out leaves the contrast"
     first = [
-        one_turn(task: "taskaaaaaaaaaaaa", context: "aaaaaaaaaaaaaaaa", sample: 1, arm: "strict", outcome: "transport_error")
-        one_turn(task: "taskbbbbbbbbbbbb", context: "aaaaaaaaaaaaaaaa", sample: 1, arm: "strict", outcome: "compile_error")
+        one_turn(
+            task: "taskaaaaaaaaaaaa",
+            context: "aaaaaaaaaaaaaaaa",
+            sample: 1,
+            arm: "strict",
+            outcome: "transport_error"
+        )
+        one_turn(
+            task: "taskbbbbbbbbbbbb",
+            context: "aaaaaaaaaaaaaaaa",
+            sample: 1,
+            arm: "strict",
+            outcome: "compile_error"
+        )
     ]
     second = [
         one_turn(task: "taskaaaaaaaaaaaa", context: "bbbbbbbbbbbbbbbb", sample: 1, arm: "strict", outcome: "cases_pass")

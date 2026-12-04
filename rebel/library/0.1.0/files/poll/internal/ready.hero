@@ -43,7 +43,14 @@ function read_events(numbers: [i64] lent, n: i64) -> [Ready]
     for i in range(from: 0, to: n)
         bits = numbers[i * 3 + 1]
         found @ found.push(
-            Ready(key: numbers[i * 3], readable: bits & hero_poll.HERO_POLL_READ != 0, writable: bits & hero_poll.HERO_POLL_WRITE != 0, hangup: bits & hero_poll.HERO_POLL_HANGUP != 0, error: bits & hero_poll.HERO_POLL_ERROR != 0, due: numbers[i * 3 + 2])
+            Ready(
+                key: numbers[i * 3],
+                readable: bits & hero_poll.HERO_POLL_READ != 0,
+                writable: bits & hero_poll.HERO_POLL_WRITE != 0,
+                hangup: bits & hero_poll.HERO_POLL_HANGUP != 0,
+                error: bits & hero_poll.HERO_POLL_ERROR != 0,
+                due: numbers[i * 3 + 2]
+            )
         )
 
     return found

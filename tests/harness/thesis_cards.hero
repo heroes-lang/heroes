@@ -210,7 +210,13 @@ function made(scratch: str, dir: str, spec_path: str) -> Made?
     spec_sha = thesis_sha256.of(spec.must())
     line = HEADER_WORD + " " + dir + " " + tree.sha + " spec " + spec_sha
     return ok(
-        Made(text: line + "\n" + context_text(spec: spec.must(), cards: cards), tree_sha: tree.sha, spec_sha: spec_sha, faces: faces, floors: floors)
+        Made(
+            text: line + "\n" + context_text(spec: spec.must(), cards: cards),
+            tree_sha: tree.sha,
+            spec_sha: spec_sha,
+            faces: faces,
+            floors: floors
+        )
     )
 
 # Whether a path has a part `..`, which leaves the folder it starts from.

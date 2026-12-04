@@ -5011,7 +5011,16 @@ test "draw: a bar filled, a line stroked and the area cleared again"
     draw(
         @app,
         widget: chart,
-        ops: [.fill(shape: .rect(x: 10.0, y: 40.0, width: 20.0, height: 30.0), color: ink, even_odd: false), .stroke(shape: .path(steps: [.move_to(x: 0.0, y: 70.0), .line_to(x: 120.0, y: 70.0)]), color: ink, width: 1.0, cap: .butt, join: .miter)]
+        ops: [
+            .fill(shape: .rect(x: 10.0, y: 40.0, width: 20.0, height: 30.0), color: ink, even_odd: false)
+            .stroke(
+                shape: .path(steps: [.move_to(x: 0.0, y: 70.0), .line_to(x: 120.0, y: 70.0)]),
+                color: ink,
+                width: 1.0,
+                cap: .butt,
+                join: .miter
+            )
+        ]
     ).must()
     draw(@app, widget: chart, ops: []).must()
     close(@app).must()
@@ -5024,7 +5033,35 @@ test "set_parts: a chart's bars named, given roles and a focus for a screen read
     set_parts(
         @app,
         widget: chart,
-        parts: [Part(role: .group, name: "Sales by month", description: "", box: Rect(x: 0, y: 0, width: 120, height: 80), within: 0, focusable: false, focused: false), Part(role: .image, name: "March", description: "40 units", box: Rect(x: 10, y: 40, width: 20, height: 30), within: 1, focusable: true, focused: true), Part(role: .image, name: "April", description: "25 units", box: Rect(x: 40, y: 55, width: 20, height: 15), within: 1, focusable: true, focused: false)]
+        parts: [
+            Part(
+                role: .group,
+                name: "Sales by month",
+                description: "",
+                box: Rect(x: 0, y: 0, width: 120, height: 80),
+                within: 0,
+                focusable: false,
+                focused: false
+            )
+            Part(
+                role: .image,
+                name: "March",
+                description: "40 units",
+                box: Rect(x: 10, y: 40, width: 20, height: 30),
+                within: 1,
+                focusable: true,
+                focused: true
+            )
+            Part(
+                role: .image,
+                name: "April",
+                description: "25 units",
+                box: Rect(x: 40, y: 55, width: 20, height: 15),
+                within: 1,
+                focusable: true,
+                focused: false
+            )
+        ]
     ).must()
     assert parts_of(@app, widget: chart).must().len() == 3
     close(@app).must()

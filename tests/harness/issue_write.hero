@@ -321,7 +321,12 @@ function matched(@s: issue_pace.Session, r: issue_render.Rendered, number: i64, 
     if o.comment
         posted = issue_pace.exchange(
             @s,
-            request: issue_wire.Request(method: "POST", path: path + "/comments", accept: "", body: "{" + issue_json.member(key: "body", value: r.comment) + "}")
+            request: issue_wire.Request(
+                method: "POST",
+                path: path + "/comments",
+                accept: "",
+                body: "{" + issue_json.member(key: "body", value: r.comment) + "}"
+            )
         )
 
         if posted.is_err() || posted.must().status != 201
@@ -544,7 +549,12 @@ function closed_with(@s: issue_pace.Session, number: i64, given: str, commits: {
     if !holds(texts: said, text: comment)
         posted = issue_pace.exchange(
             @s,
-            request: issue_wire.Request(method: "POST", path: path + "/comments", accept: "", body: "{" + issue_json.member(key: "body", value: comment) + "}")
+            request: issue_wire.Request(
+                method: "POST",
+                path: path + "/comments",
+                accept: "",
+                body: "{" + issue_json.member(key: "body", value: comment) + "}"
+            )
         )
 
         if posted.is_err() || posted.must().status != 201
@@ -618,7 +628,12 @@ function commented(@s: issue_pace.Session, number: i64, given: str, commits: {st
         return 1
     posted = issue_pace.exchange(
         @s,
-        request: issue_wire.Request(method: "POST", path: ISSUES + "/" + number.to_str() + "/comments", accept: "", body: "{" + issue_json.member(key: "body", value: text) + "}")
+        request: issue_wire.Request(
+            method: "POST",
+            path: ISSUES + "/" + number.to_str() + "/comments",
+            accept: "",
+            body: "{" + issue_json.member(key: "body", value: text) + "}"
+        )
     )
 
     if posted.is_err() || posted.must().status != 201
@@ -637,7 +652,12 @@ function commented(@s: issue_pace.Session, number: i64, given: str, commits: {st
     issue_pace.say(@s, text: shown)
     back = issue_pace.exchange(
         @s,
-        request: issue_wire.Request(method: "GET", path: ISSUES + "/comments/" + id.must().to_str(), accept: "", body: "")
+        request: issue_wire.Request(
+            method: "GET",
+            path: ISSUES + "/comments/" + id.must().to_str(),
+            accept: "",
+            body: ""
+        )
     )
 
     if back.is_err() || back.must().status != 200
@@ -907,7 +927,10 @@ test "a comment is made inert, posted, and read back by its own address"
     sent = "see `#3`, asked of `@someone`"
     replies = [
         issue_scripts.answer(status: 200, body: open_issue)
-        issue_scripts.answer(status: 201, body: "{\"id\":99,\"html_url\":\"https://github.com/heroes-lang/heroes/issues/7#issuecomment-99\",\"body\":" + issue_json.quoted(sent) + "}")
+        issue_scripts.answer(
+            status: 201,
+            body: "{\"id\":99,\"html_url\":\"https://github.com/heroes-lang/heroes/issues/7#issuecomment-99\",\"body\":" + issue_json.quoted(sent) + "}"
+        )
         issue_scripts.answer(status: 200, body: "{\"id\":99,\"body\":" + issue_json.quoted(sent) + "}")
     ]
     s: issue_pace.Session @= issue_pace.scripted(replies)

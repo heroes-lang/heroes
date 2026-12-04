@@ -210,7 +210,15 @@ function decoded(data: [u8] lent) -> audio.Sound?
     align = samples.width(layout.encoding) * layout.channels
     whole = length - length % align
     return ok(
-        audio.Sound(format: audio.Format(encoding: layout.encoding, rate: layout.rate, channels: layout.channels, speakers: layout.speakers), data: data.slice(from: start, to: start + whole))
+        audio.Sound(
+            format: audio.Format(
+                encoding: layout.encoding,
+                rate: layout.rate,
+                channels: layout.channels,
+                speakers: layout.speakers
+            ),
+            data: data.slice(from: start, to: start + whole)
+        )
     )
 
 # Writes the four characters of `id` onto `out`.
@@ -235,26 +243,42 @@ test "decoded: Python's 8-bit file of an odd length, its pad byte written again"
 
 test "decoded: Python's float file, a 16-byte fmt and a fact chunk; 24 and 32-bit PCM under a plain fmt"
     float = decoded(
-        fixtures.from_hex("524946463400000057415645666d7420100000000300010080bb000000ee02000400200066616374040000000100000064617461040000000000803f")
+        fixtures.from_hex(
+            "524946463400000057415645666d7420100000000300010080bb000000ee02000400200066616374040000000100000064617461040000000000803f"
+        )
     ).must()
     assert float.format.encoding == .float32 && float.data == [0, 0, 128, 63]
     pcm24 = decoded(
-        fixtures.from_hex("524946462800000057415645666d7420100000000100010080bb00008032020003001800646174610300000001020300")
+        fixtures.from_hex(
+            "524946462800000057415645666d7420100000000100010080bb00008032020003001800646174610300000001020300"
+        )
     ).must()
     assert pcm24.format.encoding == .pcm24 && pcm24.data == [1, 2, 3]
     pcm32 = decoded(
-        fixtures.from_hex("524946462800000057415645666d7420100000000100010080bb000000ee020004002000646174610400000001020304")
+        fixtures.from_hex(
+            "524946462800000057415645666d7420100000000100010080bb000000ee020004002000646174610400000001020304"
+        )
     ).must()
     assert pcm32.format.encoding == .pcm32 && pcm32.data == [1, 2, 3, 4]
 
 test "decoded: WAVE_FORMAT_EXTENSIBLE, its mask kept, 20 valid bits in 3 bytes, and floats under it"
     stereo = decoded(
-        fixtures.riff(fixtures.joined(a: fixtures.chunk(id: "fmt ", body: fixtures.extensible(channels: 2, valid: 24, mask: 3, sub: PCM)), b: fixtures.chunk(id: "data", body: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])))
+        fixtures.riff(
+            fixtures.joined(
+                a: fixtures.chunk(id: "fmt ", body: fixtures.extensible(channels: 2, valid: 24, mask: 3, sub: PCM)),
+                b: fixtures.chunk(id: "data", body: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])
+            )
+        )
     ).must()
     assert stereo.format == audio.Format(encoding: .pcm24, rate: 48000, channels: 2, speakers: 3)
     assert stereo.data.len() == 12
     twenty = decoded(
-        fixtures.riff(fixtures.joined(a: fixtures.chunk(id: "fmt ", body: fixtures.extensible(channels: 1, valid: 20, mask: 4, sub: PCM)), b: fixtures.chunk(id: "data", body: [0, 16, 128])))
+        fixtures.riff(
+            fixtures.joined(
+                a: fixtures.chunk(id: "fmt ", body: fixtures.extensible(channels: 1, valid: 20, mask: 4, sub: PCM)),
+                b: fixtures.chunk(id: "data", body: [0, 16, 128])
+            )
+        )
     ).must()
     assert twenty.format.encoding == .pcm24 && twenty.data == [0, 16, 128]
     float_format @= fixtures.fmt(tag: EXTENSIBLE, channels: 1, rate: 48000, align: 4, bits: 32)
@@ -267,7 +291,12 @@ test "decoded: WAVE_FORMAT_EXTENSIBLE, its mask kept, 20 valid bits in 3 bytes, 
         float_format @ float_format.push(b)
 
     float = decoded(
-        fixtures.riff(fixtures.joined(a: fixtures.chunk(id: "fmt ", body: float_format), b: fixtures.chunk(id: "data", body: [0, 0, 128, 191])))
+        fixtures.riff(
+            fixtures.joined(
+                a: fixtures.chunk(id: "fmt ", body: float_format),
+                b: fixtures.chunk(id: "data", body: [0, 0, 128, 191])
+            )
+        )
     ).must()
     assert float.format.encoding == .float32 && float.format.speakers == 4
 

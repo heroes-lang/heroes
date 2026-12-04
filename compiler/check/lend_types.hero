@@ -40,7 +40,15 @@ function lend_call(@c: state.Checker, s: source.Source, decls: [ast.Decl], name:
         if table.get(c.out.types, given[0]) == .cstr
             return ok(table.unit_ty(c.out.types))
         return ok(
-            refused_operand(@c, s, decls, name: name, allowed: "`@x` where `x: cstr @= s.lease()`", got: given[0], span: span)
+            refused_operand(
+                @c,
+                s,
+                decls,
+                name: name,
+                allowed: "`@x` where `x: cstr @= s.lease()`",
+                got: given[0],
+                span: span
+            )
         )
 
     # **A run of bytes becomes a `str?`** (panel 162, M-readable-bytes). It is
@@ -69,7 +77,15 @@ function lend_call(@c: state.Checker, s: source.Source, decls: [ast.Decl], name:
         if byte_run(c, given[0])
             return ok(table.intern(@c.out.types, .fallible(payload: table.str_ty(c.out.types))))
         return ok(
-            refused_operand(@c, s, decls, name: name, allowed: "a run of bytes — `i8[N]`, `u8[N]` or `[u8]`", got: given[0], span: span)
+            refused_operand(
+                @c,
+                s,
+                decls,
+                name: name,
+                allowed: "a run of bytes — `i8[N]`, `u8[N]` or `[u8]`",
+                got: given[0],
+                span: span
+            )
         )
 
     # **A field's ADDRESS crosses to C** (panel 164). The other direction from
@@ -90,7 +106,15 @@ function lend_call(@c: state.Checker, s: source.Source, decls: [ast.Decl], name:
         if fixed_byte_run(c, given[0])
             return ok(table.intern(@c.out.types, .ptr))
         return ok(
-            refused_operand(@c, s, decls, name: name, allowed: "a fixed run of bytes — `i8[N]` or `u8[N]`", got: given[0], span: span)
+            refused_operand(
+                @c,
+                s,
+                decls,
+                name: name,
+                allowed: "a fixed run of bytes — `i8[N]` or `u8[N]`",
+                got: given[0],
+                span: span
+            )
         )
     return fail(code: "untypeable", msg: "not a lend, a lease or a release")
 

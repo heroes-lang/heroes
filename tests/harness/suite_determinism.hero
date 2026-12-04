@@ -166,7 +166,13 @@ function walk(scratch: str, compiler: str, ir: floors.Walked, c: [floors.Walked]
         report.keep_failure(
             @r,
             label: "determinism",
-            detail: cases.starved_words(skipped: skipped, count: total, noun: "cases", only: only, whole: "checking determinism")
+            detail: cases.starved_words(
+                skipped: skipped,
+                count: total,
+                noun: "cases",
+                only: only,
+                whole: "checking determinism"
+            )
         )
     return ok(r)
 

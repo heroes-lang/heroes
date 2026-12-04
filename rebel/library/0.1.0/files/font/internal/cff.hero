@@ -244,7 +244,15 @@ function read(data: [u8] lent, t: sfnt.Table lent) -> Info?
         privates @ privates.push(private_at(data, base: base, entries: entries)?)
 
     return ok(
-        Info(num_glyphs: count, chars_at: chars_at, global_at: global_at, cid: cid, charset_at: charset_at, select_at: select_at, privates: privates)
+        Info(
+            num_glyphs: count,
+            chars_at: chars_at,
+            global_at: global_at,
+            cid: cid,
+            charset_at: charset_at,
+            select_at: select_at,
+            privates: privates
+        )
     )
 
 # The index into `i.privates` that glyph `glyph` is drawn with.

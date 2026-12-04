@@ -84,7 +84,10 @@ function declaring(s: source.Source, decls: [ast.Decl], typed: ffi_asked.Typed, 
         if row.is_err()
             return fail(code: "none", msg: "no word for this element")
         return ok(
-            c_spellings.Spelling(heroes: row.must().heroes + c_type.slice(from: open, to: c_type.len()), caveat: row.must().caveat)
+            c_spellings.Spelling(
+                heroes: row.must().heroes + c_type.slice(from: open, to: c_type.len()),
+                caveat: row.must().caveat
+            )
         )
 
     if c_type == "char *" || c_type == "const char *"
@@ -143,7 +146,12 @@ function offered(given: diag.Diagnostic, s: source.Source, decls: [ast.Decl], ty
     if !word.must().caveat.is_err()
         d.notes @ d.notes.push(word.must().caveat.must())
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "declare `" + member + "` with `" + word.must().heroes + "`", replacement: word.must().heroes, span: written, certainty: .guess)
+        diag.Fix(
+            title: "declare `" + member + "` with `" + word.must().heroes + "`",
+            replacement: word.must().heroes,
+            span: written,
+            certainty: .guess
+        )
     )
     return d
 

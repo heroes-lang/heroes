@@ -62,7 +62,24 @@ record Step
 function begin(o: transport.Opened, limits: http.Limits, idle_ms: i64) -> State?
     events = http.event_reader(o.head, limits: limits)?
     return ok(
-        State(opened: o, events: events, idle_ms: idle_ms, head: .object(members: {}), content: [], inputs: {}, usage: .object(members: {}), stop_reason: "", stop_sequence: "", stop_details: .null_value, open_index: -1, open_kind: "", pieces: [], signature: "", citations: [], ended: false)
+        State(
+            opened: o,
+            events: events,
+            idle_ms: idle_ms,
+            head: .object(members: {}),
+            content: [],
+            inputs: {},
+            usage: .object(members: {}),
+            stop_reason: "",
+            stop_sequence: "",
+            stop_details: .null_value,
+            open_index: -1,
+            open_kind: "",
+            pieces: [],
+            signature: "",
+            citations: [],
+            ended: false
+        )
     )
 
 # Adds `piece` to `pieces`, the caller's own.

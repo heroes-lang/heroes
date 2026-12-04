@@ -231,7 +231,16 @@ function produce(@s: state.Session, topic: str, partition: i64, messages: [model
     batch = records.encode(messages, compression: s.options.compression, now_ms: wall_ms())?
     none = model.Produced(base_offset: -1, log_append_time_ms: -1, log_start_offset: -1)
     buckets: [Bucket] @= [
-        Bucket(topic: topic, partition: partition, indices: [], batch: batch, produced: none, done: false, error: 0, said: "")
+        Bucket(
+            topic: topic,
+            partition: partition,
+            indices: [],
+            batch: batch,
+            produced: none,
+            done: false,
+            error: 0,
+            said: ""
+        )
     ]
     _ = cluster.leader_of(@s, topic: topic, partition: partition)?
     send_buckets(@s, buckets: @buckets)?
@@ -296,7 +305,16 @@ function send(@s: state.Session, messages: [model.Message]) -> [model.Message]?
         if found == -1
             add_bucket(
                 buckets: @buckets,
-                b: Bucket(topic: messages[i].topic, partition: p, indices: [i], batch: [], produced: none, done: false, error: 0, said: "")
+                b: Bucket(
+                    topic: messages[i].topic,
+                    partition: p,
+                    indices: [i],
+                    batch: [],
+                    produced: none,
+                    done: false,
+                    error: 0,
+                    said: ""
+                )
             )
         else
             buckets[found].indices @ buckets[found].indices.push(i)

@@ -238,7 +238,17 @@ function publish(flags: i64, @c: wire.Cursor, version: i64) -> model.Packet?
         return malformed("a PUBLISH has an empty topic")
     payload = wire.rest_of(@c)
     return ok(
-        .publish(message: model.Message(topic: topic, payload: payload, qos: qos, retain: flags & 1 != 0, dup: dup, packet_id: id, properties: list))
+        .publish(
+            message: model.Message(
+                topic: topic,
+                payload: payload,
+                qos: qos,
+                retain: flags & 1 != 0,
+                dup: dup,
+                packet_id: id,
+                properties: list
+            )
+        )
     )
 
 # `SUBSCRIBE`.
@@ -264,7 +274,13 @@ function subscribe(@c: wire.Cursor, version: i64) -> model.Packet?
         if version == 5 && (o > 63 || o >> 4 == 3)
             return malformed(f"a subscription's options {o} are refused")
         subs @ subs.push(
-            model.Subscription(filter: f, qos: qos, no_local: o & 4 != 0, retain_as_published: o & 8 != 0, retain_handling: o >> 4 & 3)
+            model.Subscription(
+                filter: f,
+                qos: qos,
+                no_local: o & 4 != 0,
+                retain_as_published: o & 8 != 0,
+                retain_handling: o >> 4 & 3
+            )
         )
 
     if subs.len() == 0
@@ -310,7 +326,15 @@ function connect(@c: wire.Cursor) -> model.Packet?
         topic = wire.text_of(@c, what: "the will's topic")?
         payload = wire.binary_of(@c, what: "the will's payload")?
         will @ .message(
-            message: model.Message(topic: topic, payload: payload, qos: will_qos, retain: flags & 32 != 0, dup: false, packet_id: 0, properties: will_list)
+            message: model.Message(
+                topic: topic,
+                payload: payload,
+                qos: will_qos,
+                retain: flags & 32 != 0,
+                dup: false,
+                packet_id: 0,
+                properties: will_list
+            )
         )
     username: str @= ""
 
@@ -322,7 +346,18 @@ function connect(@c: wire.Cursor) -> model.Packet?
         password @ wire.binary_of(@c, what: "the password")?
     ended(c, name: "CONNECT")?
     return ok(
-        .connect(version: level, client_id: id, clean_start: flags & 2 != 0, keep_alive: keep, username: username, has_username: has_username, password: password, has_password: has_password, will: will, properties: list)
+        .connect(
+            version: level,
+            client_id: id,
+            clean_start: flags & 2 != 0,
+            keep_alive: keep,
+            username: username,
+            has_username: has_username,
+            password: password,
+            has_password: has_password,
+            will: will,
+            properties: list
+        )
     )
 
 # The one packet `data` holds, whole.

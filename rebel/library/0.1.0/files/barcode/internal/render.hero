@@ -146,7 +146,12 @@ function scene(rows: [[bool]] lent, row_height: i64, guards: [bool] lent, add_on
                         x @ x + 1
 
                     boxes @ boxes.push(
-                        Box(x: left + to_f64(origin + start), y: top + add_on_top, width: to_f64(x - start), height: add_on_bottom - add_on_top)
+                        Box(
+                            x: left + to_f64(origin + start),
+                            y: top + add_on_top,
+                            width: to_f64(x - start),
+                            height: add_on_bottom - add_on_top
+                        )
                     )
                 else
                     x @ x + 1
@@ -162,7 +167,12 @@ function scene(rows: [[bool]] lent, row_height: i64, guards: [bool] lent, add_on
                         x @ x + 1
 
                     boxes @ boxes.push(
-                        Box(x: left + to_f64(start), y: top + to_f64(r * row_height), width: to_f64(x - start), height: bars)
+                        Box(
+                            x: left + to_f64(start),
+                            y: top + to_f64(r * row_height),
+                            width: to_f64(x - start),
+                            height: bars
+                        )
                     )
                 else
                     x @ x + 1
@@ -330,7 +340,10 @@ test "scene: a guard reaches half a text below the bars, an add-on starts below 
         row_height: 50,
         guards: [true, false, false, false],
         add_on: [true],
-        captions: [Caption(text: "1", center: 1.5, above: false, small: false), Caption(text: "2", center: 13.5, above: true, small: false)],
+        captions: [
+            Caption(text: "1", center: 1.5, above: false, small: false)
+            Caption(text: "2", center: 13.5, above: true, small: false)
+        ],
         quiet: [3, 1, 0, 0],
         with_text: true
     )

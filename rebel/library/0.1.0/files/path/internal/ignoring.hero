@@ -135,7 +135,14 @@ function parsed(dir: str, text: str) -> PatternFile
         if body.len() > 0 && body[0] == '/'
             body @ body.slice(from: 1, to: body.len())
         patterns @ patterns.push(
-            Pattern(line: number, text: line, negated: negated, dir_only: dir_only, basename: basename, compiled: ignore_match.compile(body))
+            Pattern(
+                line: number,
+                text: line,
+                negated: negated,
+                dir_only: dir_only,
+                basename: basename,
+                compiled: ignore_match.compile(body)
+            )
         )
 
     return PatternFile(dir: cleaned(dir), patterns: patterns)

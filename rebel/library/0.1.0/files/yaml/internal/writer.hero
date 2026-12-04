@@ -176,7 +176,10 @@ test "document: each scalar at the root, and the empty list and map"
 
 test "document: a map, a list under a key, a map in a list, a list in a list, and empty ones inside"
     v: json.Value = .object(
-        members: {"a": .list(items: [.number(v: 1.0), .object(members: {"b": .null_value, "c": .list(items: [])})]), "d": .object(members: {"e": .list(items: [.list(items: [.text(v: "x"), .text(v: "y")])])})}
+        members: {
+            "a": .list(items: [.number(v: 1.0), .object(members: {"b": .null_value, "c": .list(items: [])})])
+            "d": .object(members: {"e": .list(items: [.list(items: [.text(v: "x"), .text(v: "y")])])})
+        }
     )
     want = "a:\n  - 1\n  - b: null\n    c: []\nd:\n  e:\n    - - x\n      - \"y\"\n"
     assert document(v).must() == want

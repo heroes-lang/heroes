@@ -498,7 +498,12 @@ function elements_of(collator: Collator, s: str) -> [Element]
 
     while at + 3 < weights.len()
         out @ out.push(
-            Element(primary: weights[at], secondary: weights[at + 1], tertiary: weights[at + 2], variable: weights[at + 3] == 1)
+            Element(
+                primary: weights[at],
+                secondary: weights[at + 1],
+                tertiary: weights[at + 2],
+                variable: weights[at + 3] == 1
+            )
         )
         at @ at + 4
 

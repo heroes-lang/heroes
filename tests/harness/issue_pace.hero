@@ -291,7 +291,11 @@ test "an HTTP date is read on GitHub's clock, and a day is written back from it"
 
 test "two writes stand a second apart, and a read waits for nothing"
     s: Session @= scripted(
-        [issue_wire.answer(status: 202, headers: [DATE], body: ""), issue_wire.answer(status: 200, headers: [DATE], body: ""), issue_wire.answer(status: 202, headers: [DATE], body: "")]
+        [
+            issue_wire.answer(status: 202, headers: [DATE], body: "")
+            issue_wire.answer(status: 200, headers: [DATE], body: "")
+            issue_wire.answer(status: 202, headers: [DATE], body: "")
+        ]
     )
     assert exchange(@s, request: post(path: "/w", body: "{}")).must().status == 202
     assert exchange(@s, request: get("/r")).must().status == 200

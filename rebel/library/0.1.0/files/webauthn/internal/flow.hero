@@ -148,7 +148,20 @@ function register(text: str, want: Want) -> Registered?
     statement = items.entries(v: o.statement, what: "attStmt")?
     outcome = attest.verify(format: o.format, statement: statement, auth_data: o.auth_data, client_hash: crypto.sha256(r.client_data), key: key, aaguid: ad.aaguid, credential_id: ad.credential_id)?
     return ok(
-        Registered(id: ad.credential_id, public_key: ad.public_key, sign_count: ad.sign_count, transports: r.transports, algorithm: key.algorithm, aaguid: ad.aaguid, format: o.format, kind: outcome.kind, certificates: outcome.certificates, user_verified: ad.user_verified, backup_eligible: ad.backup_eligible, backed_up: ad.backed_up)
+        Registered(
+            id: ad.credential_id,
+            public_key: ad.public_key,
+            sign_count: ad.sign_count,
+            transports: r.transports,
+            algorithm: key.algorithm,
+            aaguid: ad.aaguid,
+            format: o.format,
+            kind: outcome.kind,
+            certificates: outcome.certificates,
+            user_verified: ad.user_verified,
+            backup_eligible: ad.backup_eligible,
+            backed_up: ad.backed_up
+        )
     )
 
 # The authentication `text` makes with the credential `id` of COSE key
@@ -177,7 +190,14 @@ function authenticate(text: str, want: Want, id: [u8], public_key: [u8], stored:
             msg: f"the signature counter is {ad.sign_count} and was {stored}: it did not grow, the sign of a cloned authenticator"
         )
     return ok(
-        Verified(id: r.id, user_handle: r.user_handle, sign_count: ad.sign_count, user_verified: ad.user_verified, backup_eligible: ad.backup_eligible, backed_up: ad.backed_up)
+        Verified(
+            id: r.id,
+            user_handle: r.user_handle,
+            sign_count: ad.sign_count,
+            user_verified: ad.user_verified,
+            backup_eligible: ad.backup_eligible,
+            backed_up: ad.backed_up
+        )
     )
 
 ## Tests

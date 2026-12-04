@@ -242,7 +242,10 @@ test "cleaned: rel added after the kept ones, target set on an external link, no
         r,
         space: rules.HTML,
         name: "a",
-        attributes: [html.Attribute(space: .none, name: "href", value: "https://e.com/"), html.Attribute(space: .none, name: "rel", value: "Author")],
+        attributes: [
+            html.Attribute(space: .none, name: "href", value: "https://e.com/")
+            html.Attribute(space: .none, name: "rel", value: "Author")
+        ],
         first: true
     )
     assert outside.kept == [links.Kept(name: "href", value: "https://e.com/"), links.Kept(name: "rel", value: "author nofollow noopener"), links.Kept(name: "target", value: "_blank")]
@@ -258,7 +261,10 @@ test "cleaned: rel added after the kept ones, target set on an external link, no
         r,
         space: rules.HTML,
         name: "a",
-        attributes: [html.Attribute(space: .none, name: "href", value: "/x"), html.Attribute(space: .none, name: "rel", value: "nofollow")],
+        attributes: [
+            html.Attribute(space: .none, name: "href", value: "/x")
+            html.Attribute(space: .none, name: "rel", value: "nofollow")
+        ],
         first: false
     )
     assert again.changes == 0

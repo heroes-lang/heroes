@@ -42,7 +42,10 @@ constant READLINE_PROGRAM: str
 
 constant READLINE_FILES: [[str]]
     [
-        ["/rl/readline/readline.h", "#include <readline/rlstdc.h>\n#include <readline/keymaps.h>\n#define RL_READLINE_VERSION 0x0803\n"]
+        [
+            "/rl/readline/readline.h"
+            "#include <readline/rlstdc.h>\n#include <readline/keymaps.h>\n#define RL_READLINE_VERSION 0x0803\n"
+        ]
         ["/rl/readline/rlstdc.h", "#define __RLSTDC_H 1\n"]
         ["/rl/readline/keymaps.h", "#include <readline/chardefs.h>\n"]
         ["/rl/readline/chardefs.h", "#include <ctype.h>\n#include <string.h>\n"]
@@ -174,7 +177,10 @@ function given(variable: str) -> [shell.Variable]
     if cut.is_err()
         return []
     return [
-        shell.Variable(name: variable.slice(from: 0, to: cut.must()), value: variable.slice(from: cut.must() + 1, to: variable.len()))
+        shell.Variable(
+            name: variable.slice(from: 0, to: cut.must()),
+            value: variable.slice(from: cut.must() + 1, to: variable.len())
+        )
     ]
 
 # The folders clang searches on its own for `<...>`, as `clang -v` prints

@@ -107,7 +107,13 @@ test "to_fields: a text key, a binary key in base 64 unpadded, and refusals"
 
 test "from_fields: the protocol's fields left out, a binary value padded or not"
     got = from_fields(
-        [http2.Field(name: "content-type", value: "application/grpc", sensitive: false), http2.Field(name: "grpc-status", value: "0", sensitive: false), http2.Field(name: "x-a", value: "b", sensitive: false), http2.Field(name: "t-bin", value: "/wA=", sensitive: false), http2.Field(name: "u-bin", value: "/wA", sensitive: false)]
+        [
+            http2.Field(name: "content-type", value: "application/grpc", sensitive: false)
+            http2.Field(name: "grpc-status", value: "0", sensitive: false)
+            http2.Field(name: "x-a", value: "b", sensitive: false)
+            http2.Field(name: "t-bin", value: "/wA=", sensitive: false)
+            http2.Field(name: "u-bin", value: "/wA", sensitive: false)
+        ]
     )
     assert got.keys == ["x-a", "t-bin", "u-bin"]
     assert got.values == [[98], [0xff, 0x00], [0xff, 0x00]]

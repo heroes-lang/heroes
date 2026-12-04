@@ -213,7 +213,11 @@ function frame_of(px: [u8] lent, width: i64, height: i64, s: Settings) -> [u8]?
         segments: s.segments,
         q_deltas: q_deltas,
         f_deltas: f_deltas,
-        segment_probs: [prob_of(part: counts[0] + counts[1], whole: total), prob_of(part: counts[0], whole: counts[0] + counts[1]), prob_of(part: counts[2], whole: counts[2] + counts[3])],
+        segment_probs: [
+            prob_of(part: counts[0] + counts[1], whole: total)
+            prob_of(part: counts[0], whole: counts[0] + counts[1])
+            prob_of(part: counts[2], whole: counts[2] + counts[3])
+        ],
         simple: s.filter == 1,
         level: level,
         sharpness: s.sharpness,

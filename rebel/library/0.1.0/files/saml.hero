@@ -218,7 +218,14 @@ function parse_metadata(text: str, entity_id: str, source: Source, now: time.Ins
         logout @ logout.push(Endpoint(binding: e.binding, location: e.location, response_location: e.response_location))
 
     return ok(
-        IdentityProvider(entity_id: read.entity_id, sso: sso, logout: logout, certificates: read.certificates, want_requests_signed: read.want_requests_signed, name_id_formats: read.name_id_formats)
+        IdentityProvider(
+            entity_id: read.entity_id,
+            sso: sso,
+            logout: logout,
+            certificates: read.certificates,
+            want_requests_signed: read.want_requests_signed,
+            name_id_formats: read.name_id_formats
+        )
     )
 
 # The metadata of `sp`: an `EntityDescriptor` with its `SPSSODescriptor`,
@@ -233,7 +240,13 @@ function parse_metadata(text: str, entity_id: str, source: Source, now: time.Ins
 # See also `parse_metadata`.
 function format_metadata(sp: ServiceProvider) -> str?
     return xml.format(
-        metadata.of_service_provider(entity_id: sp.entity_id, acs_url: sp.acs_url, logout_url: sp.logout_url, name_id_format: sp.name_id_format, certificates: sp.certificates)
+        metadata.of_service_provider(
+            entity_id: sp.entity_id,
+            acs_url: sp.acs_url,
+            logout_url: sp.logout_url,
+            name_id_format: sp.name_id_format,
+            certificates: sp.certificates
+        )
     )
 
 ## Messages sent
@@ -605,7 +618,23 @@ function check_response(saml_response: str, sp: ServiceProvider, idp: IdentityPr
         )
 
     return ok(
-        Login(issuer: idp.entity_id, name_id: r.name_id, name_id_format: r.name_id_format, name_qualifier: r.name_qualifier, sp_name_qualifier: r.sp_name_qualifier, session_index: r.session_index, session_ends: r.session_ends, session_end: time.Instant(unix_nanoseconds: r.session_end_ms * 1000000), authn_instant: time.Instant(unix_nanoseconds: r.authn_ms * 1000000), authn_context: r.authn_context, attributes: attributes, assertion_id: r.id, response_id: response_id, in_response_to: answered, one_time_use: r.one_time_use)
+        Login(
+            issuer: idp.entity_id,
+            name_id: r.name_id,
+            name_id_format: r.name_id_format,
+            name_qualifier: r.name_qualifier,
+            sp_name_qualifier: r.sp_name_qualifier,
+            session_index: r.session_index,
+            session_ends: r.session_ends,
+            session_end: time.Instant(unix_nanoseconds: r.session_end_ms * 1000000),
+            authn_instant: time.Instant(unix_nanoseconds: r.authn_ms * 1000000),
+            authn_context: r.authn_context,
+            attributes: attributes,
+            assertion_id: r.id,
+            response_id: response_id,
+            in_response_to: answered,
+            one_time_use: r.one_time_use
+        )
     )
 
 # The values of the attributes of `login` whose `Name` or `FriendlyName` is
@@ -759,7 +788,12 @@ function check_logout_request(incoming: Incoming, sp: ServiceProvider, idp: Iden
         indexes @ indexes.push(names.plain(e, what: "a SessionIndex")?)
 
     return ok(
-        LogoutOrder(id: names.attribute_or_empty(root, name: "ID"), name_id: names.plain(name, what: "the logout request's NameID")?, name_id_format: names.attribute_or_empty(name, name: "Format"), session_indexes: indexes)
+        LogoutOrder(
+            id: names.attribute_or_empty(root, name: "ID"),
+            name_id: names.plain(name, what: "the logout request's NameID")?,
+            name_id_format: names.attribute_or_empty(name, name: "Format"),
+            session_indexes: indexes
+        )
     )
 
 # The answer of `sp` to the logout `order`, success, sent to `idp`'s first

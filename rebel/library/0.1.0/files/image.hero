@@ -271,7 +271,12 @@ record Image
 function blank(width: i64, height: i64, format: Format) -> Image?
     check_limits(default_limits(), width: width, height: height)?
     return ok(
-        Image(width: width, height: height, format: format, pixels: layout.zeros(width * height * pixel_bytes_of(format)))
+        Image(
+            width: width,
+            height: height,
+            format: format,
+            pixels: layout.zeros(width * height * pixel_bytes_of(format))
+        )
     )
 
 # An image of `width` by `height` pixels of `format` holding `pixels`, row
@@ -504,7 +509,12 @@ function crop(img: Image, x: i64, y: i64, width: i64, height: i64) -> Image?
         wide: bits_of(img.format) == 16
     )
     return ok(
-        Image(width: width, height: height, format: img.format, pixels: geometry.cut(s, img.pixels, x: x, y: y, width: width, height: height))
+        Image(
+            width: width,
+            height: height,
+            format: img.format,
+            pixels: geometry.cut(s, img.pixels, x: x, y: y, width: width, height: height)
+        )
     )
 
 # `img` mirrored left to right: the first column becomes the last.
@@ -939,7 +949,12 @@ function blend(first: Image, second: Image, amount: f64) -> Image?
     )
     held = recode.converted(other, second.pixels, channels: s.channels, wide: s.wide)
     return ok(
-        Image(width: first.width, height: first.height, format: first.format, pixels: compose.mixed(s, first: first.pixels, second: held, amount: amount))
+        Image(
+            width: first.width,
+            height: first.height,
+            format: first.format,
+            pixels: compose.mixed(s, first: first.pixels, second: held, amount: amount)
+        )
     )
 
 ## Drawing
@@ -1144,7 +1159,12 @@ function palette_of(img: Image, most: i64) -> [Color]?
 
     for p in quantize.median_cut(rgba, most: most)
         out @ out.push(
-            Color(r: to_u8(quantize.channel(p: p, c: 0)).must(), g: to_u8(quantize.channel(p: p, c: 1)).must(), b: to_u8(quantize.channel(p: p, c: 2)).must(), a: to_u8(quantize.channel(p: p, c: 3)).must())
+            Color(
+                r: to_u8(quantize.channel(p: p, c: 0)).must(),
+                g: to_u8(quantize.channel(p: p, c: 1)).must(),
+                b: to_u8(quantize.channel(p: p, c: 2)).must(),
+                a: to_u8(quantize.channel(p: p, c: 3)).must()
+            )
         )
 
     return ok(out)

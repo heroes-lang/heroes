@@ -580,7 +580,10 @@ function search_where(index: Index lent, query: [f32], limit: i64, ef: i64, acce
 
     for at in range(from: 0, to: found.ids.len())
         out @ out.push(
-            Neighbor(id: found.ids[at], distance: arith.answer(measured: found.distances[at], metric: index.graph.metric))
+            Neighbor(
+                id: found.ids[at],
+                distance: arith.answer(measured: found.distances[at], metric: index.graph.metric)
+            )
         )
 
     return ok(out)

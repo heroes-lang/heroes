@@ -335,7 +335,13 @@ test "an opened archive loses the AppleDouble files beside what they describe, a
         made = shell.run(
             scratch: scratch,
             program: "sh",
-            words: ["sh", "-c", "printf '\\000\\005\\026\\007\\000\\002\\000\\000Mac OS X        \\000\\000' > \"$1\"", "sh", path]
+            words: [
+                "sh"
+                "-c"
+                "printf '\\000\\005\\026\\007\\000\\002\\000\\000Mac OS X        \\000\\000' > \"$1\""
+                "sh"
+                path
+            ]
         ).must()
         assert made.code == 0
 
@@ -409,7 +415,13 @@ test "a small suite, canaried, sealed and opened, reads the same bytes and the d
     _ = shell.run(
         scratch: scratch,
         program: "sh",
-        words: ["sh", "-c", "command -v xattr >/dev/null || exit 0; xattr -w com.apple.TextEncoding 'utf-8;134217984' \"$1\"", "sh", suite + "/01/cases/0.args"]
+        words: [
+            "sh"
+            "-c"
+            "command -v xattr >/dev/null || exit 0; xattr -w com.apple.TextEncoding 'utf-8;134217984' \"$1\""
+            "sh"
+            suite + "/01/cases/0.args"
+        ]
     ).is_err()
 
     before = thesis_tasks.told(thesis_tasks.read_suite(scratch: scratch, dir: suite).must())

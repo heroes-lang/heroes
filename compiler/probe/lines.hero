@@ -151,7 +151,14 @@ function ends(s: seed.Seed) -> [seed.Edit]
     for k in end_columns(s, f: facts(s))
         put = [seed.spaces(k) + "# zq_end"]
         out @ out.push(
-            seed.splice(family: "ends", name: "ENDNONL_" + k.to_str(), at: s.lines.len(), cut: 0, put: put, newline: false)
+            seed.splice(
+                family: "ends",
+                name: "ENDNONL_" + k.to_str(),
+                at: s.lines.len(),
+                cut: 0,
+                put: put,
+                newline: false
+            )
         )
 
     return out

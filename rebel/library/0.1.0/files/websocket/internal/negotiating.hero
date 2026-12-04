@@ -271,7 +271,13 @@ function client_agrees(w: Wanted, values: [str]) -> Agreed?
             )
         ours @ s.client_max_window_bits
     return ok(
-        Agreed(on: true, our_takeover: !(s.client_no_context_takeover || w.client_no_context_takeover), their_takeover: !s.server_no_context_takeover, our_window_bits: ours, header: values.join(", "))
+        Agreed(
+            on: true,
+            our_takeover: !(s.client_no_context_takeover || w.client_no_context_takeover),
+            their_takeover: !s.server_no_context_takeover,
+            our_window_bits: ours,
+            header: values.join(", ")
+        )
     )
 
 test "said_of: each parameter, a duplicate, a value out of range, a leading zero, an unknown name"

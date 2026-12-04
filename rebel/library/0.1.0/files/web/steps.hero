@@ -240,7 +240,12 @@ test "request_id: one kept, one of one character kept, an empty one, one of 129 
     app @= fixture.program("id", step: fixture.identified, stream: two.first.stream)
     kept = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "X-Request-Id", value: "abc")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/",
+            headers: [http.Header(name: "X-Request-Id", value: "abc")],
+            body: ""
+        )
     ).must()
     assert http.value_of(kept.headers, name: "X-Request-Id").must() == "abc"
     one = fixture.answer(
@@ -252,7 +257,12 @@ test "request_id: one kept, one of one character kept, an empty one, one of 129 
     for given in ["", repeat("a", 129), "é"]
         got = fixture.answer(
             @app,
-            r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "X-Request-Id", value: given)], body: "")
+            r: fixture.asked(
+                method: "GET",
+                target: "/",
+                headers: [http.Header(name: "X-Request-Id", value: given)],
+                body: ""
+            )
         ).must()
         assert http.value_of(got.headers, name: "X-Request-Id").must().len() == 36
 
@@ -268,17 +278,35 @@ test "cors: no origin, an allowed origin, a refused one, a preflight answered be
     assert !http.has_header(plain.headers, name: "Access-Control-Allow-Origin")
     allowed = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "Origin", value: "https://a.example")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/",
+            headers: [http.Header(name: "Origin", value: "https://a.example")],
+            body: ""
+        )
     ).must()
     assert http.value_of(allowed.headers, name: "Access-Control-Allow-Origin").must() == "https://a.example"
     refused = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "Origin", value: "https://b.example")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/",
+            headers: [http.Header(name: "Origin", value: "https://b.example")],
+            body: ""
+        )
     ).must()
     assert refused.status == 200 && !http.has_header(refused.headers, name: "Access-Control-Allow-Origin")
     preflight = fixture.answer(
         @app,
-        r: fixture.asked(method: "OPTIONS", target: "/echo", headers: [http.Header(name: "Origin", value: "https://a.example"), http.Header(name: "Access-Control-Request-Method", value: "POST")], body: "")
+        r: fixture.asked(
+            method: "OPTIONS",
+            target: "/echo",
+            headers: [
+                http.Header(name: "Origin", value: "https://a.example")
+                http.Header(name: "Access-Control-Request-Method", value: "POST")
+            ],
+            body: ""
+        )
     ).must()
     assert preflight.status == 204 && http.value_of(preflight.headers, name: "Access-Control-Allow-Methods").must() == "GET, HEAD, PUT, PATCH, POST, DELETE"
     io.close(@two.first.stream).must()
@@ -294,14 +322,24 @@ test "basic_auth: none, an empty password, a wrong one, the right one, each refu
     for given in ["YW5hOg==", "YW5hOng="]
         refused = fixture.answer(
             @app,
-            r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "Authorization", value: "Basic " + given)], body: "")
+            r: fixture.asked(
+                method: "GET",
+                target: "/",
+                headers: [http.Header(name: "Authorization", value: "Basic " + given)],
+                body: ""
+            )
         ).must()
         assert refused.status == 401
 
     assert app.refused == 2
     let_in = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "Authorization", value: "Basic YW5hOnB3")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/",
+            headers: [http.Header(name: "Authorization", value: "Basic YW5hOnB3")],
+            body: ""
+        )
     ).must()
     assert let_in.status == 200 && app.refused == 2
     io.close(@two.first.stream).must()
@@ -333,19 +371,34 @@ test "gzip: a body under the least, one past it, a client that does not accept i
     app @= fixture.program("gzip", step: fixture.zipped, stream: two.first.stream)
     small = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "Accept-Encoding", value: "gzip")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/",
+            headers: [http.Header(name: "Accept-Encoding", value: "gzip")],
+            body: ""
+        )
     ).must()
     assert !http.has_header(small.headers, name: "Content-Encoding")
     big = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/big", headers: [http.Header(name: "Accept-Encoding", value: "gzip")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/big",
+            headers: [http.Header(name: "Accept-Encoding", value: "gzip")],
+            body: ""
+        )
     ).must()
     assert http.value_of(big.headers, name: "Content-Encoding").must() == "gzip" && big.body.len() < 2048
     plain = fixture.answer(@app, r: fixture.asked(method: "GET", target: "/big", headers: [], body: "")).must()
     assert !http.has_header(plain.headers, name: "Content-Encoding") && plain.body.len() == 2048
     zero = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/big", headers: [http.Header(name: "Accept-Encoding", value: "gzip;q=0")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/big",
+            headers: [http.Header(name: "Accept-Encoding", value: "gzip;q=0")],
+            body: ""
+        )
     ).must()
     assert !http.has_header(zero.headers, name: "Content-Encoding")
     io.close(@two.first.stream).must()
@@ -369,7 +422,12 @@ test "request_id: the client's id kept"
     app @= fixture.program("id", step: fixture.identified, stream: two.first.stream)
     got = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "X-Request-Id", value: "r-1")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/",
+            headers: [http.Header(name: "X-Request-Id", value: "r-1")],
+            body: ""
+        )
     ).must()
     assert http.value_of(got.headers, name: "X-Request-Id").must() == "r-1"
     io.close(@two.first.stream).must()
@@ -381,7 +439,12 @@ test "cors: an allowed origin"
     app @= fixture.program("cors", step: fixture.crossed, stream: two.first.stream)
     got = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/", headers: [http.Header(name: "Origin", value: "https://a.example")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/",
+            headers: [http.Header(name: "Origin", value: "https://a.example")],
+            body: ""
+        )
     ).must()
     assert http.value_of(got.headers, name: "Access-Control-Allow-Origin").must() == "https://a.example"
     io.close(@two.first.stream).must()
@@ -418,7 +481,12 @@ test "gzip: a large body compressed"
     app @= fixture.program("gzip", step: fixture.zipped, stream: two.first.stream)
     got = fixture.answer(
         @app,
-        r: fixture.asked(method: "GET", target: "/big", headers: [http.Header(name: "Accept-Encoding", value: "gzip")], body: "")
+        r: fixture.asked(
+            method: "GET",
+            target: "/big",
+            headers: [http.Header(name: "Accept-Encoding", value: "gzip")],
+            body: ""
+        )
     ).must()
     assert http.value_of(got.headers, name: "Content-Encoding").must() == "gzip"
     io.close(@two.first.stream).must()

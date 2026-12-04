@@ -143,13 +143,48 @@ record Corpus
 
 function known() -> [Known]
     return [
-        Known(code: "old_cell_symbol", phrase: "", written: "compiler/cell_errors.hero", change: "a cell declared by its own symbol, `@=` (panel 209, M-inferred-cell, fcec76d8d)")
-        Known(code: "needs_label", phrase: "", written: "compiler/label_errors.hero", change: "the same-typed-argument rule reaching `fail` and the other built-in it had missed (9ec1392bb)")
-        Known(code: "lend_kept", phrase: "", written: "compiler/lend_errors.hero", change: "a C parameter without `lent` keeps what it is handed (M-declared-extents step 24, e71d57ff9)")
-        Known(code: "callback_name", phrase: "", written: "compiler/value_errors.hero", change: "a function standing for a type names a pair of one type as the type does (debd83a12)")
-        Known(code: "discarded_failure", phrase: "", written: "compiler/discard_errors.hero", change: "`_ =` no longer drops a failure (M-discard-refusal step 3, 560f4b633)")
-        Known(code: "old_package_word", phrase: "", written: "compiler/lex/pkgconfig_head.hero", change: "a group names its library for `pkg-config` with `pkgconfig`, a package being only code others publish (panel 240)")
-        Known(code: "ffi_parameter_type", phrase: "and then `...`", written: "compiler/emit/ffi_past_prototype.hero", change: "nothing crosses past a header's `...`, a parameter declared there refused on itself with the door it owes (defect 2421, 86d5a381b)")
+        Known(
+            code: "old_cell_symbol",
+            phrase: "",
+            written: "compiler/cell_errors.hero",
+            change: "a cell declared by its own symbol, `@=` (panel 209, M-inferred-cell, fcec76d8d)"
+        )
+        Known(
+            code: "needs_label",
+            phrase: "",
+            written: "compiler/label_errors.hero",
+            change: "the same-typed-argument rule reaching `fail` and the other built-in it had missed (9ec1392bb)"
+        )
+        Known(
+            code: "lend_kept",
+            phrase: "",
+            written: "compiler/lend_errors.hero",
+            change: "a C parameter without `lent` keeps what it is handed (M-declared-extents step 24, e71d57ff9)"
+        )
+        Known(
+            code: "callback_name",
+            phrase: "",
+            written: "compiler/value_errors.hero",
+            change: "a function standing for a type names a pair of one type as the type does (debd83a12)"
+        )
+        Known(
+            code: "discarded_failure",
+            phrase: "",
+            written: "compiler/discard_errors.hero",
+            change: "`_ =` no longer drops a failure (M-discard-refusal step 3, 560f4b633)"
+        )
+        Known(
+            code: "old_package_word",
+            phrase: "",
+            written: "compiler/lex/pkgconfig_head.hero",
+            change: "a group names its library for `pkg-config` with `pkgconfig`, a package being only code others publish (panel 240)"
+        )
+        Known(
+            code: "ffi_parameter_type",
+            phrase: "and then `...`",
+            written: "compiler/emit/ffi_past_prototype.hero",
+            change: "nothing crosses past a header's `...`, a parameter declared there refused on itself with the door it owes (defect 2421, 86d5a381b)"
+        )
     ]
 
 function run_all(scratch: str, compiler: str) -> report.Report?
@@ -586,7 +621,10 @@ function errors_told(err: str) -> [Told]
             if !close.is_err()
                 rest = line.slice(from: close.must() + 1, to: line.len())
                 out @ out.push(
-                    Told(code: line.slice(from: 6, to: close.must()), message: strings.without_prefix(text: rest, prefix: ": "))
+                    Told(
+                        code: line.slice(from: 6, to: close.must()),
+                        message: strings.without_prefix(text: rest, prefix: ": ")
+                    )
                 )
 
     return out
@@ -861,7 +899,15 @@ test "a release whose refusals are all known reads all ok, and one that is not i
     cells = Corpus(
         tag: "v0.2.0",
         programs: 3,
-        refused: [Refusal(path: "examples/a/main.hero", codes: ["old_cell_symbol"], said: unread, healed: true), Refusal(path: "examples/b/main.hero", codes: ["old_cell_symbol", "needs_label"], said: unread, healed: false)],
+        refused: [
+            Refusal(path: "examples/a/main.hero", codes: ["old_cell_symbol"], said: unread, healed: true)
+            Refusal(
+                path: "examples/b/main.hero",
+                codes: ["old_cell_symbol", "needs_label"],
+                said: unread,
+                healed: false
+            )
+        ],
         skipped: none,
         unfinished: 0
     )
@@ -891,7 +937,14 @@ test "a refusal a phrase explains reads all ok, and one of its code without it i
     curl = Corpus(
         tag: "v0.6.0",
         programs: 2,
-        refused: [Refusal(path: "examples/curl/main.hero", codes: ["ffi_parameter_type"], said: [past_prototype()], healed: false)],
+        refused: [
+            Refusal(
+                path: "examples/curl/main.hero",
+                codes: ["ffi_parameter_type"],
+                said: [past_prototype()],
+                healed: false
+            )
+        ],
         skipped: none,
         unfinished: 0
     )
@@ -903,7 +956,14 @@ test "a refusal a phrase explains reads all ok, and one of its code without it i
     other = Corpus(
         tag: "v0.6.0",
         programs: 2,
-        refused: [Refusal(path: "examples/c/main.hero", codes: ["ffi_parameter_type"], said: [other_parameter()], healed: false)],
+        refused: [
+            Refusal(
+                path: "examples/c/main.hero",
+                codes: ["ffi_parameter_type"],
+                said: [other_parameter()],
+                healed: false
+            )
+        ],
         skipped: none,
         unfinished: 0
     )

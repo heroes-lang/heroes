@@ -265,7 +265,19 @@ function space_of(@r: wire.Reader, asked: str) -> Space?
 
     unit = numbers[1]
     return ok(
-        Space(total: bytes_of(count: numbers[2], unit: unit, asked: asked)?, free: bytes_of(count: numbers[3], unit: unit, asked: asked)?, available: bytes_of(count: numbers[4], unit: unit, asked: asked)?, block_size: numbers[0], files: numbers[5], files_free: numbers[6], files_available: numbers[7], id: numbers[8], read_only: numbers[9] & 1 != 0, no_setuid: numbers[9] & 2 != 0, name_max: numbers[10])
+        Space(
+            total: bytes_of(count: numbers[2], unit: unit, asked: asked)?,
+            free: bytes_of(count: numbers[3], unit: unit, asked: asked)?,
+            available: bytes_of(count: numbers[4], unit: unit, asked: asked)?,
+            block_size: numbers[0],
+            files: numbers[5],
+            files_free: numbers[6],
+            files_available: numbers[7],
+            id: numbers[8],
+            read_only: numbers[9] & 1 != 0,
+            no_setuid: numbers[9] & 2 != 0,
+            name_max: numbers[10]
+        )
     )
 
 # `count` units of `unit` bytes, `invalid` past 2^63 - 1.

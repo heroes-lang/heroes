@@ -158,7 +158,12 @@ function marker_mismatch(name: str, wants: bool, blocked: str, span: token.Span)
         d.notes @ d.notes.push(blocked)
     else if wants
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "mark the argument: `@x`", replacement: "@", span: token.Span(start: span.start, end: span.start), certainty: .certain)
+            diag.Fix(
+                title: "mark the argument: `@x`",
+                replacement: "@",
+                span: token.Span(start: span.start, end: span.start),
+                certainty: .certain
+            )
         )
     return d
 

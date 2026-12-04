@@ -41,7 +41,13 @@ function line_of(program: str, arguments: [str]) -> str
 # `limit`, and `failed` where a signal ended it or it wrote what is no text.
 function ran(program: str, arguments: [str], limit: time.Duration) -> Ran?
     c = process.with_time_limit(
-        process.with_error(process.with_output(process.with_input(process.command(program, arguments: arguments), from: .nothing), to: .pipe), to: .pipe),
+        process.with_error(
+            process.with_output(
+                process.with_input(process.command(program, arguments: arguments), from: .nothing),
+                to: .pipe
+            ),
+            to: .pipe
+        ),
         limit: limit
     )
     said = line_of(program, arguments: arguments)

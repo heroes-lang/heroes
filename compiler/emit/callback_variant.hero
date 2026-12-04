@@ -78,7 +78,13 @@ function parsed(text: str) -> Variant?
     if index.is_err()
         return fail(code: "none", msg: "not a variant's key")
     return ok(
-        Variant(name: fields[0], index: index.must(), base: split_on(text: fields[2], by: '|'), words: split_on(text: fields[3], by: '|'), header: fields[4])
+        Variant(
+            name: fields[0],
+            index: index.must(),
+            base: split_on(text: fields[2], by: '|'),
+            words: split_on(text: fields[3], by: '|'),
+            header: fields[4]
+        )
     )
 
 # Where a parameter of an extern stands, as the table finds it.

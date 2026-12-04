@@ -514,7 +514,10 @@ test "a type's notes found once and said at each use are the walk's at each use,
 
                     if !reached.is_err()
                         walk @ walk.push(
-                            Said(code: "pointer_element", what: "a map key that reaches " + reached.must() + " — it has no hash")
+                            Said(
+                                code: "pointer_element",
+                                what: "a map key that reaches " + reached.must() + " — it has no hash"
+                            )
                         )
                         descend @ false
 
@@ -577,7 +580,12 @@ test "the note after a refusal names every built-in a program can call"
     text = "extern \"m.h\"\n    function make() -> ptr\n\nfunction main()\n    xs: [ptr] @= []\n    _ = xs\n    print(1)\n"
     inputs: [source.InputFile] = [
         source.user_file(name: "t.hero", text: text)
-        source.InputFile(name: source.LIBRARY_FILE, module: source.LIBRARY_MODULE, text: library_source.text(), is_library: true)
+        source.InputFile(
+            name: source.LIBRARY_FILE,
+            module: source.LIBRARY_MODULE,
+            text: library_source.text(),
+            is_library: true
+        )
     ]
     s = source.from_files(inputs)
     parsed = parse.parse_source(s)

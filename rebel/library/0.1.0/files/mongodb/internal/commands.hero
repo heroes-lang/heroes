@@ -56,7 +56,11 @@ function aggregate(target: bson.Value, pipeline: [bson.Document], batch_size: i6
     if batch_size > 0
         cursor @ cursor.push(field(name: "batchSize", value: bson.from_int(batch_size)))
     body = bson.Document(
-        fields: [field(name: "aggregate", value: target), field(name: "pipeline", value: .array(items: stages)), field(name: "cursor", value: .document(doc: bson.Document(fields: cursor)))]
+        fields: [
+            field(name: "aggregate", value: target)
+            field(name: "pipeline", value: .array(items: stages))
+            field(name: "cursor", value: .document(doc: bson.Document(fields: cursor)))
+        ]
     )
     return merged(base: body, extra: extra)
 
@@ -99,7 +103,14 @@ function checked_update(query: bson.Document, update: bson.Value, upsert: bool, 
             )
 
     return ok(
-        update_statement(query: query, update: update, upsert: upsert, multi: many, array_filters: array_filters, extra: extra)
+        update_statement(
+            query: query,
+            update: update,
+            upsert: upsert,
+            multi: many,
+            array_filters: array_filters,
+            extra: extra
+        )
     )
 
 # A delete's statement: `query`, every document it matches where `every`,
@@ -110,7 +121,9 @@ function delete_statement(query: bson.Document, every: bool, extra: bson.Documen
     else
         1
     return merged(
-        base: bson.Document(fields: [field(name: "q", value: .document(doc: query)), field(name: "limit", value: bson.from_int(limit))]),
+        base: bson.Document(
+            fields: [field(name: "q", value: .document(doc: query)), field(name: "limit", value: bson.from_int(limit))]
+        ),
         extra: extra
     )
 

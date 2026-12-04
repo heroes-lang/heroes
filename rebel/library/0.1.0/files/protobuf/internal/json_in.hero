@@ -242,7 +242,16 @@ function key_event(f: model.Field, name: str, path: str) -> event.Event?
 function read(schema: model.Schema lent, type_name: str, v: json.Value, reading: Reading, depth: i64) -> [event.Event]?
     out: [event.Event] @= []
     stack: [Task] @= [
-        Task(kind: AS_MESSAGE, e: event.mark(event.END), v: v, type_name: type_name, field: blank(), item: false, path: "", depth: depth + 1)
+        Task(
+            kind: AS_MESSAGE,
+            e: event.mark(event.END),
+            v: v,
+            type_name: type_name,
+            field: blank(),
+            item: false,
+            path: "",
+            depth: depth + 1
+        )
     ]
 
     top: i64 @= 1

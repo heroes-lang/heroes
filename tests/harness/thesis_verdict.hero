@@ -71,19 +71,57 @@ function short(sha: str) -> str
 
 function written_generation(g: Generation) -> str
     return thesis_json.object(
-        [thesis_json.member(key: "key", value: g.key), thesis_json.member(key: "task_sha", value: g.task_sha), thesis_json.member(key: "model", value: g.model), thesis_json.member(key: "context_sha", value: g.context_sha), thesis_json.number(key: "sample", value: g.sample), thesis_json.member(key: "text", value: g.text), thesis_json.member(key: "stop", value: g.stop), thesis_json.member(key: "answered_by", value: g.answered_by), thesis_json.member(key: "id", value: g.id), thesis_json.number(key: "input", value: g.input), thesis_json.number(key: "output", value: g.output), thesis_json.number(key: "cache_read", value: g.cache_read), thesis_json.number(key: "cache_write", value: g.cache_write), thesis_json.raw(key: "turn", json: g.turn)]
+        [
+            thesis_json.member(key: "key", value: g.key)
+            thesis_json.member(key: "task_sha", value: g.task_sha)
+            thesis_json.member(key: "model", value: g.model)
+            thesis_json.member(key: "context_sha", value: g.context_sha)
+            thesis_json.number(key: "sample", value: g.sample)
+            thesis_json.member(key: "text", value: g.text)
+            thesis_json.member(key: "stop", value: g.stop)
+            thesis_json.member(key: "answered_by", value: g.answered_by)
+            thesis_json.member(key: "id", value: g.id)
+            thesis_json.number(key: "input", value: g.input)
+            thesis_json.number(key: "output", value: g.output)
+            thesis_json.number(key: "cache_read", value: g.cache_read)
+            thesis_json.number(key: "cache_write", value: g.cache_write)
+            thesis_json.raw(key: "turn", json: g.turn)
+        ]
     )
 
 function read_generation(text: str) -> Generation?
     doc = json_read.read_json(text)?
     turn = json_fields.field(of: doc, name: "turn")?
     return ok(
-        Generation(key: json_fields.text_at(of: doc, name: "key")?, task_sha: json_fields.text_at(of: doc, name: "task_sha")?, model: json_fields.text_at(of: doc, name: "model")?, context_sha: json_fields.text_at(of: doc, name: "context_sha")?, sample: json_fields.whole_at(of: doc, name: "sample")?, text: json_fields.text_at(of: doc, name: "text")?, stop: json_fields.text_at(of: doc, name: "stop")?, answered_by: json_fields.text_at(of: doc, name: "answered_by")?, id: json_fields.text_at(of: doc, name: "id")?, input: json_fields.whole_at(of: doc, name: "input")?, output: json_fields.whole_at(of: doc, name: "output")?, cache_read: json_fields.whole_at(of: doc, name: "cache_read")?, cache_write: json_fields.whole_at(of: doc, name: "cache_write")?, turn: thesis_json.written(turn))
+        Generation(
+            key: json_fields.text_at(of: doc, name: "key")?,
+            task_sha: json_fields.text_at(of: doc, name: "task_sha")?,
+            model: json_fields.text_at(of: doc, name: "model")?,
+            context_sha: json_fields.text_at(of: doc, name: "context_sha")?,
+            sample: json_fields.whole_at(of: doc, name: "sample")?,
+            text: json_fields.text_at(of: doc, name: "text")?,
+            stop: json_fields.text_at(of: doc, name: "stop")?,
+            answered_by: json_fields.text_at(of: doc, name: "answered_by")?,
+            id: json_fields.text_at(of: doc, name: "id")?,
+            input: json_fields.whole_at(of: doc, name: "input")?,
+            output: json_fields.whole_at(of: doc, name: "output")?,
+            cache_read: json_fields.whole_at(of: doc, name: "cache_read")?,
+            cache_write: json_fields.whole_at(of: doc, name: "cache_write")?,
+            turn: thesis_json.written(turn)
+        )
     )
 
 function written_turn(t: Turn) -> str
     return thesis_json.object(
-        [thesis_json.member(key: "outcome", value: t.outcome), thesis_json.strings(key: "codes", items: t.codes), thesis_json.member(key: "stop", value: t.stop), thesis_json.number(key: "input", value: t.input), thesis_json.number(key: "output", value: t.output), thesis_json.number(key: "cache_read", value: t.cache_read), thesis_json.number(key: "cache_write", value: t.cache_write)]
+        [
+            thesis_json.member(key: "outcome", value: t.outcome)
+            thesis_json.strings(key: "codes", items: t.codes)
+            thesis_json.member(key: "stop", value: t.stop)
+            thesis_json.number(key: "input", value: t.input)
+            thesis_json.number(key: "output", value: t.output)
+            thesis_json.number(key: "cache_read", value: t.cache_read)
+            thesis_json.number(key: "cache_write", value: t.cache_write)
+        ]
     )
 
 function written_verdict(v: Verdict) -> str
@@ -93,7 +131,17 @@ function written_verdict(v: Verdict) -> str
         turns @ turns.push(written_turn(t))
 
     return thesis_json.object(
-        [thesis_json.member(key: "key", value: v.key), thesis_json.member(key: "task_sha", value: v.task_sha), thesis_json.member(key: "model", value: v.model), thesis_json.member(key: "arm", value: v.arm), thesis_json.member(key: "context_sha", value: v.context_sha), thesis_json.number(key: "sample", value: v.sample), thesis_json.raw(key: "turns", json: thesis_json.list(turns)), thesis_json.number(key: "green_turn", value: v.green_turn), thesis_json.flag(key: "converged", value: v.converged)]
+        [
+            thesis_json.member(key: "key", value: v.key)
+            thesis_json.member(key: "task_sha", value: v.task_sha)
+            thesis_json.member(key: "model", value: v.model)
+            thesis_json.member(key: "arm", value: v.arm)
+            thesis_json.member(key: "context_sha", value: v.context_sha)
+            thesis_json.number(key: "sample", value: v.sample)
+            thesis_json.raw(key: "turns", json: thesis_json.list(turns))
+            thesis_json.number(key: "green_turn", value: v.green_turn)
+            thesis_json.flag(key: "converged", value: v.converged)
+        ]
     )
 
 function read_verdict(text: str) -> Verdict?
@@ -113,7 +161,15 @@ function read_verdict(text: str) -> Verdict?
                 )
 
         turns @ turns.push(
-            Turn(outcome: json_fields.text_at(of: item, name: "outcome")?, codes: codes, stop: json_fields.text_at(of: item, name: "stop")?, input: json_fields.whole_at(of: item, name: "input")?, output: json_fields.whole_at(of: item, name: "output")?, cache_read: json_fields.whole_at(of: item, name: "cache_read")?, cache_write: json_fields.whole_at(of: item, name: "cache_write")?)
+            Turn(
+                outcome: json_fields.text_at(of: item, name: "outcome")?,
+                codes: codes,
+                stop: json_fields.text_at(of: item, name: "stop")?,
+                input: json_fields.whole_at(of: item, name: "input")?,
+                output: json_fields.whole_at(of: item, name: "output")?,
+                cache_read: json_fields.whole_at(of: item, name: "cache_read")?,
+                cache_write: json_fields.whole_at(of: item, name: "cache_write")?
+            )
         )
 
     # Every reader of a verdict reads its last turn, so a verdict with none is
@@ -131,7 +187,17 @@ function read_verdict(text: str) -> Verdict?
         )
 
     return ok(
-        Verdict(key: key, task_sha: json_fields.text_at(of: doc, name: "task_sha")?, model: json_fields.text_at(of: doc, name: "model")?, arm: json_fields.text_at(of: doc, name: "arm")?, context_sha: json_fields.text_at(of: doc, name: "context_sha")?, sample: json_fields.whole_at(of: doc, name: "sample")?, turns: turns, green_turn: json_fields.whole_at(of: doc, name: "green_turn")?, converged: is_green)
+        Verdict(
+            key: key,
+            task_sha: json_fields.text_at(of: doc, name: "task_sha")?,
+            model: json_fields.text_at(of: doc, name: "model")?,
+            arm: json_fields.text_at(of: doc, name: "arm")?,
+            context_sha: json_fields.text_at(of: doc, name: "context_sha")?,
+            sample: json_fields.whole_at(of: doc, name: "sample")?,
+            turns: turns,
+            green_turn: json_fields.whole_at(of: doc, name: "green_turn")?,
+            converged: is_green
+        )
     )
 
 # A record kept under `dir` by its key; `kept` reads one back, or nothing
@@ -162,7 +228,12 @@ function all_kept(scratch: str, dir: str) -> [str]?
 test "a generation and a verdict are written and read back whole, the assistant's turn byte for byte"
     turn = "{\"role\":\"assistant\",\"content\":[{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"s\"},{\"type\":\"text\",\"text\":\"```\\nfunction main()\\n    print(1)\\n```\"}]}"
     g = Generation(
-        key: generation_key(task_sha: "6fa17d8ce4c184d1", model: "claude-haiku-5-5", context_sha: "212264059c985c2e", sample: 2),
+        key: generation_key(
+            task_sha: "6fa17d8ce4c184d1",
+            model: "claude-haiku-5-5",
+            context_sha: "212264059c985c2e",
+            sample: 2
+        ),
         task_sha: "6fa17d8ce4c184d1",
         model: "claude-haiku-5-5",
         context_sha: "212264059c985c2e",
@@ -185,13 +256,38 @@ test "a generation and a verdict are written and read back whole, the assistant'
     assert back.cache_read == 10294
 
     v = Verdict(
-        key: verdict_key(task_sha: "6fa17d8ce4c184d1", model: "claude-haiku-5-5", context_sha: "", sample: 1, arm: "strict"),
+        key: verdict_key(
+            task_sha: "6fa17d8ce4c184d1",
+            model: "claude-haiku-5-5",
+            context_sha: "",
+            sample: 1,
+            arm: "strict"
+        ),
         task_sha: "6fa17d8ce4c184d1",
         model: "claude-haiku-5-5",
         arm: "strict",
         context_sha: "",
         sample: 1,
-        turns: [Turn(outcome: "compile_error", codes: ["unused_binding"], stop: "end_turn", input: 300, output: 100, cache_read: 0, cache_write: 0), Turn(outcome: "cases_pass", codes: [], stop: "end_turn", input: 900, output: 110, cache_read: 0, cache_write: 0)],
+        turns: [
+            Turn(
+                outcome: "compile_error",
+                codes: ["unused_binding"],
+                stop: "end_turn",
+                input: 300,
+                output: 100,
+                cache_read: 0,
+                cache_write: 0
+            )
+            Turn(
+                outcome: "cases_pass",
+                codes: [],
+                stop: "end_turn",
+                input: 900,
+                output: 110,
+                cache_read: 0,
+                cache_write: 0
+            )
+        ],
         green_turn: 2,
         converged: true
     )

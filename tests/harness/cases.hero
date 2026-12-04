@@ -140,7 +140,11 @@ function programs(scratch: str, dir: str) -> [Case]?
         if strings.has_suffix(s: entry, suffix: ".hero")
             stem = strings.without_suffix(text: entry, suffix: ".hero")
             found @ found.push(
-                Case(source: entry, expected: beside(present: present, path: stem + ".expected"), name: strings.base_name(path: stem))
+                Case(
+                    source: entry,
+                    expected: beside(present: present, path: stem + ".expected"),
+                    name: strings.base_name(path: stem)
+                )
             )
 
     for folder in shell.list_directories(scratch: scratch, dir: dir)?
@@ -163,7 +167,11 @@ function folder_case(scratch: str, folder: str) -> Case?
     if inside[source].is_err()
         return fail(code: "half_pair", msg: "golden case " + folder + " holds no main.hero, the file it compiles")
     return ok(
-        Case(source: source, expected: beside(present: inside, path: folder + "/main.expected"), name: strings.base_name(path: strings.without_suffix(text: folder, suffix: CASE)))
+        Case(
+            source: source,
+            expected: beside(present: inside, path: folder + "/main.expected"),
+            name: strings.base_name(path: strings.without_suffix(text: folder, suffix: CASE))
+        )
     )
 
 # The entries of a listing as a set, so membership is asked of the listing in

@@ -419,7 +419,12 @@ function connect(opts: Options) -> Client?
         write_ms: link.none_ms_of(opts.write_timeout),
         ping_interval_ms: link.none_ms_of(opts.ping_interval),
         pings_outstanding: opts.pings_outstanding,
-        reconnect: model.Reconnect(attempts: r.attempts, wait_ms: link.ms_of(r.wait), most_wait_ms: link.ms_of(r.most_wait), jitter_ms: link.ms_of(r.jitter)),
+        reconnect: model.Reconnect(
+            attempts: r.attempts,
+            wait_ms: link.ms_of(r.wait),
+            most_wait_ms: link.ms_of(r.most_wait),
+            jitter_ms: link.ms_of(r.jitter)
+        ),
         inbox_prefix: opts.inbox_prefix,
         pending_messages: opts.pending_messages,
         pending_bytes: opts.pending_bytes,
@@ -620,7 +625,15 @@ function publish_message(@c: Client, m: Message) -> ()?
 
     return session.publish(
         @c.session,
-        m: model.Message(subject: m.subject, reply: m.reply, headers: headers, data: m.data, sid: 0, status: 0, description: "")
+        m: model.Message(
+            subject: m.subject,
+            reply: m.reply,
+            headers: headers,
+            data: m.data,
+            sid: 0,
+            status: 0,
+            description: ""
+        )
     )
 
 # Waits until the server has read every byte written before, by a `PING`
@@ -721,7 +734,15 @@ function next_message(@c: Client, wait: time.Duration) -> Message?
         headers @ headers.push(Header(name: h.name, value: h.value))
 
     return ok(
-        Message(subject: m.subject, reply: m.reply, headers: headers, data: m.data, sid: m.sid, status: m.status, description: m.description)
+        Message(
+            subject: m.subject,
+            reply: m.reply,
+            headers: headers,
+            data: m.data,
+            sid: m.sid,
+            status: m.status,
+            description: m.description
+        )
     )
 
 # The next message of the subscription `sid`, waiting for one; the messages
@@ -743,7 +764,15 @@ function next_message_of(@c: Client, sid: i64, wait: time.Duration) -> Message?
         headers @ headers.push(Header(name: h.name, value: h.value))
 
     return ok(
-        Message(subject: m.subject, reply: m.reply, headers: headers, data: m.data, sid: m.sid, status: m.status, description: m.description)
+        Message(
+            subject: m.subject,
+            reply: m.reply,
+            headers: headers,
+            data: m.data,
+            sid: m.sid,
+            status: m.status,
+            description: m.description
+        )
     )
 
 # The messages the client holds and those one read of its stream completes:
@@ -765,7 +794,15 @@ function read_ready(@c: Client) -> [Message]?
             headers @ headers.push(Header(name: h.name, value: h.value))
 
         out @ out.push(
-            Message(subject: m.subject, reply: m.reply, headers: headers, data: m.data, sid: m.sid, status: m.status, description: m.description)
+            Message(
+                subject: m.subject,
+                reply: m.reply,
+                headers: headers,
+                data: m.data,
+                sid: m.sid,
+                status: m.status,
+                description: m.description
+            )
         )
 
     return ok(out)
@@ -844,7 +881,15 @@ function request_message(@c: Client, m: Message, wait: time.Duration) -> Message
         back @ back.push(Header(name: h.name, value: h.value))
 
     return ok(
-        Message(subject: got.subject, reply: got.reply, headers: back, data: got.data, sid: got.sid, status: got.status, description: got.description)
+        Message(
+            subject: got.subject,
+            reply: got.reply,
+            headers: back,
+            data: got.data,
+            sid: got.sid,
+            status: got.status,
+            description: got.description
+        )
     )
 
 # Publishes `data` to the reply subject of `m`, which answers a request.

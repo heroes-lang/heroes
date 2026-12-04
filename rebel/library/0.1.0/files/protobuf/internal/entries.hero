@@ -99,7 +99,16 @@ function map_items(@items: [occurrence.Task], @unknown: [u8], schema: model.Sche
             else
                 whole = occurrence.joined(data, occurrences: values)
                 items @ items.push(
-                    occurrence.Task(is_event: false, e: event.mark(event.END), data: whole, from: 0, to: whole.len(), type_name: value_field.type_name, depth: t.depth + 2, path: f"{t.path}.{f.name}[{sk}]")
+                    occurrence.Task(
+                        is_event: false,
+                        e: event.mark(event.END),
+                        data: whole,
+                        from: 0,
+                        to: whole.len(),
+                        type_name: value_field.type_name,
+                        depth: t.depth + 2,
+                        path: f"{t.path}.{f.name}[{sk}]"
+                    )
                 )
         else if values.len() == 0
             items @ items.push(occurrence.of_event(occurrence.default_event(value_field)))

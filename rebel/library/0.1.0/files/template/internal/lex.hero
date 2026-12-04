@@ -179,7 +179,10 @@ function pieces_of(text: str, left: str, right: str) -> [Piece]?
                 else
                     return fail(
                         code: "invalid",
-                        msg: located(advance(text, from: open, to: after, start: opened), f"a comment ends with `*/` right before `{right}`")
+                        msg: located(
+                            advance(text, from: open, to: after, start: opened),
+                            f"a comment ends with `*/` right before `{right}`"
+                        )
                     )
             at @ after + right.len()
             place @ advance(text, from: open, to: at, start: opened)

@@ -157,7 +157,13 @@ function joined(lines: [Line], wide: bool) -> Joined?
             .err e =>
                 last @ f"on {line.name}: {e.msg}"
                 out @ out.push(
-                    Line(name: line.name, index: line.index, v4: line.v4 && wide, v6: line.v6 && !wide, addresses: line.addresses)
+                    Line(
+                        name: line.name,
+                        index: line.index,
+                        v4: line.v4 && wide,
+                        v6: line.v6 && !wide,
+                        addresses: line.addresses
+                    )
                 )
 
     if took == 0

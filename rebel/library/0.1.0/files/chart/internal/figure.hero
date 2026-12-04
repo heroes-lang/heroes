@@ -301,7 +301,16 @@ function metrics(f: font.Font lent, size: f64) -> Metrics?
     ascent = scene.ascent_of(f: f, size: size)?
     descent = scene.descent_of(f: f, size: size)?
     return ok(
-        Metrics(size: size, pad: math.round(size * 0.75), tick: math.round(size * 0.4), gap: math.round(size * 0.3), ascent: ascent, descent: descent, line: ascent + descent, cap: scene.cap_of(f: f, size: size)?)
+        Metrics(
+            size: size,
+            pad: math.round(size * 0.75),
+            tick: math.round(size * 0.4),
+            gap: math.round(size * 0.3),
+            ascent: ascent,
+            descent: descent,
+            line: ascent + descent,
+            cap: scene.cap_of(f: f, size: size)?
+        )
     )
 
 # The widths of the labels of `marks`.
@@ -486,7 +495,12 @@ function legend_of(entries: [Key] lent, f: font.Font lent, m: Metrics lent, heig
     rows = math.max_i64(a: 1, b: to_i64(math.floor(height / m.line)).must())
     columns = (entries.len() + rows - 1) / rows
     return ok(
-        Legend(rows: rows, columns: columns, column: column, width: to_f64(columns) * column + to_f64(columns - 1) * m.pad)
+        Legend(
+            rows: rows,
+            columns: columns,
+            column: column,
+            width: to_f64(columns) * column + to_f64(columns - 1) * m.pad
+        )
     )
 
 # The legend's items, its first entry's top left at (`x`, `y`).
@@ -503,7 +517,15 @@ function legend_items(entries: [Key] lent, legend: Legend lent, x: f64, y: f64, 
             out @ out.push(item)
 
         out @ out.push(
-            text_item(text: entries[i].name, x: left + m.size * 1.5 + m.gap, y: middle + m.cap / 2.0, size: m.size, anchor: .start, turned: false, ink: ink)
+            text_item(
+                text: entries[i].name,
+                x: left + m.size * 1.5 + m.gap,
+                y: middle + m.cap / 2.0,
+                size: m.size,
+                anchor: .start,
+                turned: false,
+                ink: ink
+            )
         )
 
     return out
@@ -656,7 +678,15 @@ function layout(look: Look lent, x: Axis lent, y: Axis lent, shapes: [Shape] len
     for i in range(from: 0, to: x_marks.len())
         if i % x_step == 0 && x_shown[i]
             items @ items.push(
-                text_item(text: x_marks[i].label, x: x_centers[i], y: x_baseline, size: look.text_size, anchor: .middle, turned: false, ink: look.ink)
+                text_item(
+                    text: x_marks[i].label,
+                    x: x_centers[i],
+                    y: x_baseline,
+                    size: look.text_size,
+                    anchor: .middle,
+                    turned: false,
+                    ink: look.ink
+                )
             )
 
     y_centers: [f64] @= []
@@ -677,22 +707,54 @@ function layout(look: Look lent, x: Axis lent, y: Axis lent, shapes: [Shape] len
     for i in range(from: 0, to: y_marks.len())
         if i % y_step == 0 && y_shown[i]
             items @ items.push(
-                text_item(text: y_marks[i].label, x: axis_x - m.tick - m.gap, y: y_centers[i] + m.cap / 2.0, size: look.text_size, anchor: .end, turned: false, ink: look.ink)
+                text_item(
+                    text: y_marks[i].label,
+                    x: axis_x - m.tick - m.gap,
+                    y: y_centers[i] + m.cap / 2.0,
+                    size: look.text_size,
+                    anchor: .end,
+                    turned: false,
+                    ink: look.ink
+                )
             )
 
     if x.label != ""
         items @ items.push(
-            text_item(text: x.label, x: (plot_left + plot_right) / 2.0, y: x_baseline + m.descent + m.gap + m.ascent, size: look.text_size, anchor: .middle, turned: false, ink: look.ink)
+            text_item(
+                text: x.label,
+                x: (plot_left + plot_right) / 2.0,
+                y: x_baseline + m.descent + m.gap + m.ascent,
+                size: look.text_size,
+                anchor: .middle,
+                turned: false,
+                ink: look.ink
+            )
         )
 
     if y.label != ""
         items @ items.push(
-            text_item(text: y.label, x: m.pad + m.ascent, y: (plot_top + plot_bottom) / 2.0, size: look.text_size, anchor: .middle, turned: true, ink: look.ink)
+            text_item(
+                text: y.label,
+                x: m.pad + m.ascent,
+                y: (plot_top + plot_bottom) / 2.0,
+                size: look.text_size,
+                anchor: .middle,
+                turned: true,
+                ink: look.ink
+            )
         )
 
     if look.title != ""
         items @ items.push(
-            text_item(text: look.title, x: (plot_left + plot_right) / 2.0, y: m.pad + title_m.ascent, size: title_size, anchor: .middle, turned: false, ink: look.ink)
+            text_item(
+                text: look.title,
+                x: (plot_left + plot_right) / 2.0,
+                y: m.pad + title_m.ascent,
+                size: title_size,
+                anchor: .middle,
+                turned: false,
+                ink: look.ink
+            )
         )
 
     if legend.width > 0.0

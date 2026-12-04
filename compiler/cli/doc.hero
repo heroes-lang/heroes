@@ -178,7 +178,15 @@ function reading(s: source.Source, inv: argv.Invocation, target: str, folder: st
     obligations = generic_calls.described(c, parsed.tree, out, s, parsed.decls)
     return Answered(
         exit: .ok_exit,
-        reference: reference(parsed.tree, s, decls: parsed.decls, c: c, obligations: obligations, target: target, file: file)
+        reference: reference(
+            parsed.tree,
+            s,
+            decls: parsed.decls,
+            c: c,
+            obligations: obligations,
+            target: target,
+            file: file
+        )
     )
 
 # The reference of `target`: its title and module doc, then each declaration

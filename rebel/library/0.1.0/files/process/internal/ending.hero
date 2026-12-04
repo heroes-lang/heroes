@@ -57,7 +57,16 @@ function settled(p: hero_proc.Proc, timed_out: bool, asked: str, program: str) -
     if hero_proc.cpu(p, user_ns: @user, system_ns: @system) < 0
         return codes.last(asked: asked, program: program, dir: "")
     return ok(
-        Seen(ended: true, code: code, signal: signal, timed_out: timed_out, user_ns: user, system_ns: system, stop_signal: 0, heard: false)
+        Seen(
+            ended: true,
+            code: code,
+            signal: signal,
+            timed_out: timed_out,
+            user_ns: user,
+            system_ns: system,
+            stop_signal: 0,
+            heard: false
+        )
     )
 
 # The end of `p`, ended at once for its time limit and waited for.

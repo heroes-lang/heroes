@@ -240,7 +240,13 @@ function new_verifier(hash: Hash, password: str, salt: [u8], iterations: i64) ->
     salted = crypto.pbkdf2(algorithm, password: prepared_password(password), salt: salt, iterations: iterations, length: crypto.digest_size(algorithm))?
     client_key = crypto.hmac_text(algorithm, key: salted, s: "Client Key")
     return ok(
-        Verifier(hash: hash, iterations: iterations, salt: salt, stored_key: messages.digest_of(hash, data: client_key), server_key: crypto.hmac_text(algorithm, key: salted, s: "Server Key"))
+        Verifier(
+            hash: hash,
+            iterations: iterations,
+            salt: salt,
+            stored_key: messages.digest_of(hash, data: client_key),
+            server_key: crypto.hmac_text(algorithm, key: salted, s: "Server Key")
+        )
     )
 
 # `v` in PostgreSQL's stored form, `SCRAM-SHA-256$<iterations>:<salt>$<StoredKey>:<ServerKey>`,

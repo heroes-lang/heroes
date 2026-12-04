@@ -549,7 +549,15 @@ function connect(target: str, client: Client) -> Conn?
         protocols: client.protocols,
         origin: client.origin,
         headers: client.headers,
-        wanted: negotiating.Wanted(enabled: client.compression.enabled, level: client.compression.level, min_bytes: client.compression.min_bytes, server_no_context_takeover: client.compression.server_no_context_takeover, client_no_context_takeover: client.compression.client_no_context_takeover, server_max_window_bits: client.compression.server_max_window_bits, client_max_window_bits: client.compression.client_max_window_bits),
+        wanted: negotiating.Wanted(
+            enabled: client.compression.enabled,
+            level: client.compression.level,
+            min_bytes: client.compression.min_bytes,
+            server_no_context_takeover: client.compression.server_no_context_takeover,
+            client_no_context_takeover: client.compression.client_no_context_takeover,
+            server_max_window_bits: client.compression.server_max_window_bits,
+            client_max_window_bits: client.compression.client_max_window_bits
+        ),
         head_bytes: client.head.head_bytes,
         field_count: client.head.field_count
     )
@@ -573,7 +581,21 @@ function connect(target: str, client: Client) -> Conn?
                     .err _ => _ = 0
 
                 return ok(
-                    Conn(stream: stream, role: .client, protocol: o.o.protocol, extensions: o.o.agreed.header, headers: o.o.headers, settings: client.settings, state: engine.start(client: true, agreed: o.o.agreed, level: client.compression.level, min_bytes: client.compression.min_bytes, held: o.o.held))
+                    Conn(
+                        stream: stream,
+                        role: .client,
+                        protocol: o.o.protocol,
+                        extensions: o.o.agreed.header,
+                        headers: o.o.headers,
+                        settings: client.settings,
+                        state: engine.start(
+                            client: true,
+                            agreed: o.o.agreed,
+                            level: client.compression.level,
+                            min_bytes: client.compression.min_bytes,
+                            held: o.o.held
+                        )
+                    )
                 )
             .moved m =>
                 dialing.ended(@stream)
@@ -617,7 +639,21 @@ function client_over(@stream: io.Stream, target: str, client: Client) -> Conn?
             owned = stream
             stream.handle @ nullptr
             return ok(
-                Conn(stream: owned, role: .client, protocol: o.o.protocol, extensions: o.o.agreed.header, headers: o.o.headers, settings: client.settings, state: engine.start(client: true, agreed: o.o.agreed, level: client.compression.level, min_bytes: client.compression.min_bytes, held: o.o.held))
+                Conn(
+                    stream: owned,
+                    role: .client,
+                    protocol: o.o.protocol,
+                    extensions: o.o.agreed.header,
+                    headers: o.o.headers,
+                    settings: client.settings,
+                    state: engine.start(
+                        client: true,
+                        agreed: o.o.agreed,
+                        level: client.compression.level,
+                        min_bytes: client.compression.min_bytes,
+                        held: o.o.held
+                    )
+                )
             )
         .moved m => return fail(
             code: INVALID,
@@ -698,7 +734,12 @@ function upgrade(@reader: io.Reader, r: http.Request, server: Server) -> Conn?
 
     j = opening.judge(
         r,
-        a: opening.Accepting(protocols: server.protocols, origins: server.origins, every_origin: server.every_origin, wanted: wanted)
+        a: opening.Accepting(
+            protocols: server.protocols,
+            origins: server.origins,
+            every_origin: server.every_origin,
+            wanted: wanted
+        )
     )
 
     if j.status != 101
@@ -710,7 +751,21 @@ function upgrade(@reader: io.Reader, r: http.Request, server: Server) -> Conn?
     owned = reader.stream
     reader.stream.handle @ nullptr
     return ok(
-        Conn(stream: owned, role: .server, protocol: j.protocol, extensions: j.agreed.header, headers: r.headers, settings: server.settings, state: engine.start(client: false, agreed: j.agreed, level: wanted.level, min_bytes: wanted.min_bytes, held: held))
+        Conn(
+            stream: owned,
+            role: .server,
+            protocol: j.protocol,
+            extensions: j.agreed.header,
+            headers: r.headers,
+            settings: server.settings,
+            state: engine.start(
+                client: false,
+                agreed: j.agreed,
+                level: wanted.level,
+                min_bytes: wanted.min_bytes,
+                held: held
+            )
+        )
     )
 
 # A connection over `stream`, whose opening handshake is done already or
@@ -770,7 +825,12 @@ function read_message(@c: Conn) -> Message?
 function held_of(c: Conn) -> i64
     return reading.held(
         c.state,
-        b: engine.Bounds(frame_bytes: c.settings.frame_bytes, message_bytes: c.settings.message_bytes, fragment_bytes: c.settings.fragment_bytes, close_wait_ms: engine.ms_of(c.settings.close_wait))
+        b: engine.Bounds(
+            frame_bytes: c.settings.frame_bytes,
+            message_bytes: c.settings.message_bytes,
+            fragment_bytes: c.settings.fragment_bytes,
+            close_wait_ms: engine.ms_of(c.settings.close_wait)
+        )
     )
 
 # The messages of data `c` completes with what it holds and at most one read
@@ -842,14 +902,24 @@ function write_message(@c: Conn, m: Message) -> ()?
         .text t => return writing.message(
             @c.stream,
             @c.state,
-            b: engine.Bounds(frame_bytes: c.settings.frame_bytes, message_bytes: c.settings.message_bytes, fragment_bytes: c.settings.fragment_bytes, close_wait_ms: engine.ms_of(c.settings.close_wait)),
+            b: engine.Bounds(
+                frame_bytes: c.settings.frame_bytes,
+                message_bytes: c.settings.message_bytes,
+                fragment_bytes: c.settings.fragment_bytes,
+                close_wait_ms: engine.ms_of(c.settings.close_wait)
+            ),
             text: true,
             data: bytes.from_text(t.text)
         )
         .binary b => return writing.message(
             @c.stream,
             @c.state,
-            b: engine.Bounds(frame_bytes: c.settings.frame_bytes, message_bytes: c.settings.message_bytes, fragment_bytes: c.settings.fragment_bytes, close_wait_ms: engine.ms_of(c.settings.close_wait)),
+            b: engine.Bounds(
+                frame_bytes: c.settings.frame_bytes,
+                message_bytes: c.settings.message_bytes,
+                fragment_bytes: c.settings.fragment_bytes,
+                close_wait_ms: engine.ms_of(c.settings.close_wait)
+            ),
             text: false,
             data: b.data
         )
@@ -864,7 +934,12 @@ function write_text(@c: Conn, text: str) -> ()?
     return writing.message(
         @c.stream,
         @c.state,
-        b: engine.Bounds(frame_bytes: c.settings.frame_bytes, message_bytes: c.settings.message_bytes, fragment_bytes: c.settings.fragment_bytes, close_wait_ms: engine.ms_of(c.settings.close_wait)),
+        b: engine.Bounds(
+            frame_bytes: c.settings.frame_bytes,
+            message_bytes: c.settings.message_bytes,
+            fragment_bytes: c.settings.fragment_bytes,
+            close_wait_ms: engine.ms_of(c.settings.close_wait)
+        ),
         text: true,
         data: bytes.from_text(text)
     )
@@ -879,7 +954,12 @@ function write_binary(@c: Conn, data: [u8]) -> ()?
     return writing.message(
         @c.stream,
         @c.state,
-        b: engine.Bounds(frame_bytes: c.settings.frame_bytes, message_bytes: c.settings.message_bytes, fragment_bytes: c.settings.fragment_bytes, close_wait_ms: engine.ms_of(c.settings.close_wait)),
+        b: engine.Bounds(
+            frame_bytes: c.settings.frame_bytes,
+            message_bytes: c.settings.message_bytes,
+            fragment_bytes: c.settings.fragment_bytes,
+            close_wait_ms: engine.ms_of(c.settings.close_wait)
+        ),
         text: false,
         data: data
     )
@@ -1011,7 +1091,12 @@ function close(@c: Conn, code: i64, reason: str) -> ()?
     return writing.close_all(
         @c.stream,
         @c.state,
-        b: engine.Bounds(frame_bytes: c.settings.frame_bytes, message_bytes: c.settings.message_bytes, fragment_bytes: c.settings.fragment_bytes, close_wait_ms: engine.ms_of(c.settings.close_wait)),
+        b: engine.Bounds(
+            frame_bytes: c.settings.frame_bytes,
+            message_bytes: c.settings.message_bytes,
+            fragment_bytes: c.settings.fragment_bytes,
+            close_wait_ms: engine.ms_of(c.settings.close_wait)
+        ),
         code: code,
         reason: reason
     )

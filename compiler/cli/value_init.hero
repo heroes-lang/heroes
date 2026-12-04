@@ -127,7 +127,14 @@ function asked(@out: [Question], @seen: {str: i64}, tree: clang_tree.Tree, text:
             @out,
             @seen,
             key: id,
-            q: Question(member: one.name, leaf: false, text: spliced(tree, text: text, at: init), cast: "", begin: tree.nodes[at].begin, readers: []),
+            q: Question(
+                member: one.name,
+                leaf: false,
+                text: spliced(tree, text: text, at: init),
+                cast: "",
+                begin: tree.nodes[at].begin,
+                readers: []
+            ),
             reader: reader
         )
         reached(@pending, tree: tree, at: init)

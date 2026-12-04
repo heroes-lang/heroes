@@ -131,7 +131,18 @@ function constant_tail(@c: cursor.Cursor, @a: ast.Ast, @decls: [ast.Decl], text:
     if !body.is_err()
         finish @ body.must().span
     decls @ decls.push(
-        ast.Decl(name: name, doc: doc, span: token.Span(start: keyword.start, end: finish.end), kind: .constant_decl(ty: ty, body: body, header: linkage_header(linkage), library: linkage_library(linkage), layer: linkage_layer(linkage)))
+        ast.Decl(
+            name: name,
+            doc: doc,
+            span: token.Span(start: keyword.start, end: finish.end),
+            kind: .constant_decl(
+                ty: ty,
+                body: body,
+                header: linkage_header(linkage),
+                library: linkage_library(linkage),
+                layer: linkage_layer(linkage)
+            )
+        )
     )
 
 # Everything after a function's name: generics, the signature, and — for a
@@ -182,7 +193,12 @@ function function_tail(@c: cursor.Cursor, @a: ast.Ast, @decls: [ast.Decl], text:
         signature_end: sig.end
     )
     decls @ decls.push(
-        ast.Decl(name: name, doc: doc, span: token.Span(start: keyword.start, end: finish.end), kind: .function_decl(value: f))
+        ast.Decl(
+            name: name,
+            doc: doc,
+            span: token.Span(start: keyword.start, end: finish.end),
+            kind: .function_decl(value: f)
+        )
     )
 
 # The body owed below a declaration whose head failed before it, `function`

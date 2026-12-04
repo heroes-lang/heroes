@@ -312,7 +312,12 @@ function findings(references: [Printed]) -> [Said]
     for p in references
         if p.exit != 0
             out @ out.push(
-                Said(module: p.module, rule: "refused", name: "", said: "`heroes doc <" + ENTRY + ">/" + p.module + "` exits " + p.exit.to_str() + ": " + first_line(p.told))
+                Said(
+                    module: p.module,
+                    rule: "refused",
+                    name: "",
+                    said: "`heroes doc <" + ENTRY + ">/" + p.module + "` exits " + p.exit.to_str() + ": " + first_line(p.told)
+                )
             )
             continue
 
@@ -329,13 +334,23 @@ function judged(names: {str: {str: bool}}, module: str, s: Section) -> [Said]
 
     if s.prose.len() == 0
         out @ out.push(
-            Said(module: module, rule: "comment", name: s.name, said: "the " + s.kind + " `" + s.name + "` has no comment")
+            Said(
+                module: module,
+                rule: "comment",
+                name: s.name,
+                said: "the " + s.kind + " `" + s.name + "` has no comment"
+            )
         )
 
     if s.kind == "record" || s.kind == "variant"
         for member in bare_members(s.block)
             out @ out.push(
-                Said(module: module, rule: "comment", name: s.name + "." + member, said: "the " + s.kind + " `" + s.name + "`'s `" + member + "` has no comment above it")
+                Said(
+                    module: module,
+                    rule: "comment",
+                    name: s.name + "." + member,
+                    said: "the " + s.kind + " `" + s.name + "`'s `" + member + "` has no comment above it"
+                )
             )
 
     if s.kind != "function"
@@ -348,21 +363,36 @@ function judged(names: {str: {str: bool}}, module: str, s: Section) -> [Said]
 
     if fallible(s.block) && strings.index_of(text: s.prose, needle: "Fails").is_err()
         out @ out.push(
-            Said(module: module, rule: "fails", name: s.name, said: "the function `" + s.name + "` answers `T?` and its comment says not when it fails")
+            Said(
+                module: module,
+                rule: "fails",
+                name: s.name,
+                said: "the function `" + s.name + "` answers `T?` and its comment says not when it fails"
+            )
         )
 
     for listed in lists_after(prose: s.prose, words: "Fails ")
         for word in listed
             if snake_word(word) && !package_codes.closed(word)
                 out @ out.push(
-                    Said(module: module, rule: "code", name: s.name + " " + word, said: "`" + s.name + "` names `" + word + "` in a `Fails` list, and no code of README § A4 is so named")
+                    Said(
+                        module: module,
+                        rule: "code",
+                        name: s.name + " " + word,
+                        said: "`" + s.name + "` names `" + word + "` in a `Fails` list, and no code of README § A4 is so named"
+                    )
                 )
 
     for listed in lists_after(prose: s.prose, words: "See also ")
         for name in listed
             if !exists(names: names, module: module, name: name)
                 out @ out.push(
-                    Said(module: module, rule: "see-also", name: s.name + " " + name, said: "`" + s.name + "`'s `See also` names `" + name + "`, which names nothing here or in a face its qualifier names")
+                    Said(
+                        module: module,
+                        rule: "see-also",
+                        name: s.name + " " + name,
+                        said: "`" + s.name + "`'s `See also` names `" + name + "`, which names nothing here or in a face its qualifier names"
+                    )
                 )
 
     return out
@@ -420,8 +450,20 @@ test "each rule of the docs check fires on its witness, and the shape beside it 
     given = [
         Printed(module: "deep/p", face: true, exit: 0, reference: planted(), told: "")
         Printed(module: "x/other", face: true, exit: 0, reference: other, told: "")
-        Printed(module: "x/hero_c", face: false, exit: 0, reference: "# c\n\n## function c_door\n\n    function c_door() -> i64\n\n    hero_c.c_door()\n", told: "")
-        Printed(module: "x/broken", face: true, exit: 1, reference: "", told: "error[doc_missing_parameter]: no line\nmore\n")
+        Printed(
+            module: "x/hero_c",
+            face: false,
+            exit: 0,
+            reference: "# c\n\n## function c_door\n\n    function c_door() -> i64\n\n    hero_c.c_door()\n",
+            told: ""
+        )
+        Printed(
+            module: "x/broken",
+            face: true,
+            exit: 1,
+            reference: "",
+            told: "error[doc_missing_parameter]: no line\nmore\n"
+        )
     ]
     found: [str] @= []
 

@@ -100,7 +100,15 @@ function read(text: str, registration: bool) -> Response?
         .err _ => _ = 0
 
     return ok(
-        Response(id: id, client_data: client_data, attestation_object: attestation, authenticator_data: authenticator, signature: signature, user_handle: handle, transports: transports)
+        Response(
+            id: id,
+            client_data: client_data,
+            attestation_object: attestation,
+            authenticator_data: authenticator,
+            signature: signature,
+            user_handle: handle,
+            transports: transports
+        )
     )
 
 ## Tests

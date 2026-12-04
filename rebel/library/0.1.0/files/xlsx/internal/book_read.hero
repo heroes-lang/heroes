@@ -123,7 +123,11 @@ function book_in(@p: parts.Package, max_cells: i64) -> model.Book?
             for s in xml.child_elements(e)
                 if s.name.local == "sheet"
                     listed @ listed.push(
-                        Listed(name: xml.attribute(s, name: "name").default(""), state: xml.attribute(s, name: "state").default("visible"), id: parts.namespaced(s, local: "id"))
+                        Listed(
+                            name: xml.attribute(s, name: "name").default(""),
+                            state: xml.attribute(s, name: "state").default("visible"),
+                            id: parts.namespaced(s, local: "id")
+                        )
                     )
         else if local == "definedNames"
             for d in xml.child_elements(e)
@@ -197,7 +201,12 @@ function book_in(@p: parts.Package, max_cells: i64) -> model.Book?
 
         hidden = xml.attribute(d, name: "hidden").default("0")
         names @ names.push(
-            model.Name(name: xml.attribute(d, name: "name").default(""), refers_to: xml.text_of(d), sheet: sheet, hidden: hidden == "1" || hidden == "true")
+            model.Name(
+                name: xml.attribute(d, name: "name").default(""),
+                refers_to: xml.text_of(d),
+                sheet: sheet,
+                hidden: hidden == "1" || hidden == "true"
+            )
         )
 
     return ok(

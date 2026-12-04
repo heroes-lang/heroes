@@ -120,7 +120,21 @@ test "beside --dump-ir, -o and each flag only clang reads are refused at once, e
     assert asked(["build", "x.hero", "--dump-ir", "-o", "ir.txt"]) == ["`--dump-ir` prints the IR on stdout and writes no file, and `-o ir.txt` names one: redirect stdout instead, `heroes build <file.hero> --dump-ir > <path>`"]
     assert asked(["build", "x.hero", "-O2", "--dump-ir"]) == ["`--dump-ir` stops before clang compiles anything, and `-O2` is read by clang and the link alone, so the IR is the same without it: leave it out"]
     two = asked(
-        ["build", "x.hero", "--dump-ir", "--sanitize", "-o", "o", "--include", "a", "--include", "b", "-O0", "--library", "c"]
+        [
+            "build"
+            "x.hero"
+            "--dump-ir"
+            "--sanitize"
+            "-o"
+            "o"
+            "--include"
+            "a"
+            "--include"
+            "b"
+            "-O0"
+            "--library"
+            "c"
+        ]
     )
     assert two.len() == 2
     assert two[0] == "`--dump-ir` prints the IR on stdout and writes no file, and `-o o` names one: redirect stdout instead, `heroes build <file.hero> --dump-ir > <path>`"

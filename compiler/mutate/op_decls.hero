@@ -71,7 +71,14 @@ function option_type(p: model.Program, @out: [mutant.Mutant])
         for i in type_positions(s)
             if i + 1 < toks.len() && toks[i].kind == "ident" && toks[i + 1].kind == "question" && toks[i].line == toks[i + 1].line
                 out @ out.push(
-                    span_rewritten(op: "option-type", p, s: s, a: toks[i], b: toks[i + 1], put: "Option<" + toks[i].text + ">")
+                    span_rewritten(
+                        op: "option-type",
+                        p,
+                        s: s,
+                        a: toks[i],
+                        b: toks[i + 1],
+                        put: "Option<" + toks[i].text + ">"
+                    )
                 )
 
 # `[T]` where a type begins: `prefix` written before `T` (`[]T`), or `T[]`.
@@ -131,7 +138,14 @@ function field_commas(p: model.Program, @out: [mutant.Mutant])
             sids @ sids.push(kid)
 
         out @ out.push(
-            op_base.mk(op: "field-commas", p, anchor: "S" + s.first.to_str(), hunks: hunks, context: s.kind, stmts: sids)
+            op_base.mk(
+                op: "field-commas",
+                p,
+                anchor: "S" + s.first.to_str(),
+                hunks: hunks,
+                context: s.kind,
+                stmts: sids
+            )
         )
 
 # Every child a one-line statement with no block, and, with `comments`,
@@ -172,7 +186,14 @@ function case_parens(p: model.Program, @out: [mutant.Mutant])
 
         new = op_base.cut(l.text, from: 0, to: model.end_col(l)) + "(" + inner.join(", ") + ")"
         out @ out.push(
-            op_base.mk(op: "case-parens", p, anchor: "S" + s.first.to_str(), hunks: [mutant.hunk(start: s.first - 1, end: s.block_last, lines: [new])], context: "case", stmts: sids)
+            op_base.mk(
+                op: "case-parens",
+                p,
+                anchor: "S" + s.first.to_str(),
+                hunks: [mutant.hunk(start: s.first - 1, end: s.block_last, lines: [new])],
+                context: "case",
+                stmts: sids
+            )
         )
 
 function constant_inline(p: model.Program, @out: [mutant.Mutant])
@@ -189,7 +210,14 @@ function constant_inline(p: model.Program, @out: [mutant.Mutant])
         l = model.line(p, no: s.first)
         new = op_base.cut(l.text, from: 0, to: model.end_col(l)) + " = " + model.stripped(model.line(p, no: k.first).text)
         out @ out.push(
-            op_base.mk(op: "constant-inline", p, anchor: "S" + s.first.to_str(), hunks: [mutant.hunk(start: s.first - 1, end: s.block_last, lines: [new])], context: "constant", stmts: [s.sid, k.sid])
+            op_base.mk(
+                op: "constant-inline",
+                p,
+                anchor: "S" + s.first.to_str(),
+                hunks: [mutant.hunk(start: s.first - 1, end: s.block_last, lines: [new])],
+                context: "constant",
+                stmts: [s.sid, k.sid]
+            )
         )
 
 function use_quoted(p: model.Program, @out: [mutant.Mutant])
@@ -201,7 +229,14 @@ function use_quoted(p: model.Program, @out: [mutant.Mutant])
         text = model.line(p, no: a.line).text
         put = "\"" + op_base.cut(text, from: a.c0, to: b.c1) + "\""
         out @ out.push(
-            op_base.mk(op: "use-quoted", p, anchor: tokens.anchor(a), hunks: [op_base.line_edit(no: a.line, text: op_base.splice(text: text, c0: a.c0, c1: b.c1, put: put))], context: "use", stmts: [s.sid])
+            op_base.mk(
+                op: "use-quoted",
+                p,
+                anchor: tokens.anchor(a),
+                hunks: [op_base.line_edit(no: a.line, text: op_base.splice(text: text, c0: a.c0, c1: b.c1, put: put))],
+                context: "use",
+                stmts: [s.sid]
+            )
         )
 
 function named_as(s: model.Statement) -> bool
@@ -231,7 +266,14 @@ function use_dotted(p: model.Program, @out: [mutant.Mutant])
             at @ at - 1
 
         out @ out.push(
-            op_base.mk(op: "use-dotted", p, anchor: tokens.anchor(slashes[0]), hunks: [op_base.line_edit(no: s.first, text: text)], context: "use", stmts: [s.sid])
+            op_base.mk(
+                op: "use-dotted",
+                p,
+                anchor: tokens.anchor(slashes[0]),
+                hunks: [op_base.line_edit(no: s.first, text: text)],
+                context: "use",
+                stmts: [s.sid]
+            )
         )
 
 function assert_message(p: model.Program, @out: [mutant.Mutant])

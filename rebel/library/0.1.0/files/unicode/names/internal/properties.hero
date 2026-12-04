@@ -128,7 +128,11 @@ function number_of(n: i64) -> Number?
 
     if count > 0 && points[count - 1] >> 2 == n
         return ok(
-            Number(numerator: property_tables.NUMERATORS[count - 1], denominator: property_tables.DENOMINATORS[count - 1], kind: points[count - 1] & 3)
+            Number(
+                numerator: property_tables.NUMERATORS[count - 1],
+                denominator: property_tables.DENOMINATORS[count - 1],
+                kind: points[count - 1] & 3
+            )
         )
     return fail(code: "not_found", msg: "no number")
 

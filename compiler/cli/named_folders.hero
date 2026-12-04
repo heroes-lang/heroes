@@ -145,7 +145,11 @@ test "a folder is told by the first word that names it, the compiler's before th
     assert origins["src"].must().kind == shadowed_words.PROGRAM && origins["runtime"].is_err()
     assert searched_first(under) == ["runtime", "inc", "both", "pkg", "both", "src"]
     added = clang_added.Edits(
-        folders: [clang_added.Added(flag: "-I", value: "/env", variable: "CPATH"), clang_added.Added(flag: "-I", value: "src", variable: "CPATH"), clang_added.Added(flag: "-I", value: "/usr/local/include", variable: clang_added.OWN)],
+        folders: [
+            clang_added.Added(flag: "-I", value: "/env", variable: "CPATH")
+            clang_added.Added(flag: "-I", value: "src", variable: "CPATH")
+            clang_added.Added(flag: "-I", value: "/usr/local/include", variable: clang_added.OWN)
+        ],
         forced: [],
         macros: [],
         platform: ["/sdk"]

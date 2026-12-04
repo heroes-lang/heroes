@@ -92,7 +92,12 @@ function measure(f: font.Font, text: str, how: Style) -> Measure?
     m = font.metrics_of(f)
     scale = how.size / to_f64(m.units_per_em)
     return ok(
-        Measure(width: r.width, ascent: to_f64(m.ascent) * scale, descent: to_f64(-m.descent) * scale, line_height: to_f64(m.ascent - m.descent + m.line_gap) * scale)
+        Measure(
+            width: r.width,
+            ascent: to_f64(m.ascent) * scale,
+            descent: to_f64(-m.descent) * scale,
+            line_height: to_f64(m.ascent - m.descent + m.line_gap) * scale
+        )
     )
 
 # The outline of `text` as a path in pixels, for a program that strokes it,

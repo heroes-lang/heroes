@@ -274,7 +274,13 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: trans
     if !held.is_err() && held.must().version.len() == 0
         return fail(
             code: "catalogue_refused",
-            msg: name_taken(inv, held: held.must(), asked: "the index's `" + name + "`", program: program, index_package: true)
+            msg: name_taken(
+                inv,
+                held: held.must(),
+                asked: "the index's `" + name + "`",
+                program: program,
+                index_package: true
+            )
         )
     index = address.judged(index_source.written_index(c.index), root: root)?
     listed = index_source.versions(tools, index: index, name: name, scratch: ledger.folder)?

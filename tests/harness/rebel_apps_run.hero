@@ -226,14 +226,22 @@ function verdict_of(p: Program, s: Setting) -> Verdict
     # is the bound's, which ends a child that way (`shell.run_bounded`).
     if !built.is_err() && built.must().code == 124
         return timed(
-            v: failed(name: p.name, said: p.kind + ": the build was stopped after " + BUILD_SECONDS.to_str() + " s", detail: "building " + p.folder + "/main.hero had not ended after " + BUILD_SECONDS.to_str() + " s: " + shell.ending(built)),
+            v: failed(
+                name: p.name,
+                said: p.kind + ": the build was stopped after " + BUILD_SECONDS.to_str() + " s",
+                detail: "building " + p.folder + "/main.hero had not ended after " + BUILD_SECONDS.to_str() + " s: " + shell.ending(built)
+            ),
             built: build_took,
             ran: -1
         )
 
     if built.is_err() || built.must().code != 0
         return timed(
-            v: failed(name: p.name, said: p.kind + ": the build failed", detail: "building " + p.folder + "/main.hero: " + shell.ending(built)),
+            v: failed(
+                name: p.name,
+                said: p.kind + ": the build failed",
+                detail: "building " + p.folder + "/main.hero: " + shell.ending(built)
+            ),
             built: build_took,
             ran: -1
         )
@@ -272,7 +280,11 @@ function verdict_of(p: Program, s: Setting) -> Verdict
 
     if ran.must().code == 124
         return timed(
-            v: failed(name: p.name, said: p.kind + ": stopped after " + RUN_SECONDS.to_str() + " s", detail: "the run had not ended after " + RUN_SECONDS.to_str() + " s, and was stopped; what it printed:\n" + ran.must().out + "--- its stderr ---\n" + ran.must().err),
+            v: failed(
+                name: p.name,
+                said: p.kind + ": stopped after " + RUN_SECONDS.to_str() + " s",
+                detail: "the run had not ended after " + RUN_SECONDS.to_str() + " s, and was stopped; what it printed:\n" + ran.must().out + "--- its stderr ---\n" + ran.must().err
+            ),
             built: build_took,
             ran: run_took
         )
@@ -286,7 +298,11 @@ function verdict_of(p: Program, s: Setting) -> Verdict
 
     if got.wrong.len() > 0
         return timed(
-            v: failed(name: p.name, said: p.kind + ": " + first_line(got.wrong), detail: "run against " + p.expected + ": " + got.wrong),
+            v: failed(
+                name: p.name,
+                said: p.kind + ": " + first_line(got.wrong),
+                detail: "run against " + p.expected + ": " + got.wrong
+            ),
             built: build_took,
             ran: run_took
         )

@@ -45,7 +45,11 @@ function read_name(text: str, at: i64) -> token.Lexeme?
         if !source.is_printable_at(text, i)
             return fail(
                 code: INVALID,
-                msg: source.said(text: text, at: i, what: f"{source.code_name(unicode.code_point_at(text, i))} stands in a name, which holds no such character")
+                msg: source.said(
+                    text: text,
+                    at: i,
+                    what: f"{source.code_name(unicode.code_point_at(text, i))} stands in a name, which holds no such character"
+                )
             )
         i @ i + unicode.len_at(text, i)
 
@@ -70,7 +74,11 @@ function read_tag(text: str, at: i64, in_flow: bool) -> Tag?
             if !source.is_uri_char(text[i])
                 return fail(
                     code: INVALID,
-                    msg: source.expected(text: text, at: i, what: "a URI's character, or the `>` that ends a verbatim tag")
+                    msg: source.expected(
+                        text: text,
+                        at: i,
+                        what: "a URI's character, or the `>` that ends a verbatim tag"
+                    )
                 )
             i @ i + 1
 
@@ -142,7 +150,11 @@ function decoded(text: str, from: i64, to: i64) -> str?
         .err _ =>
             return fail(
                 code: INVALID,
-                msg: source.said(text: text, at: from, what: "the `%` escapes of this tag write bytes that are not UTF-8")
+                msg: source.said(
+                    text: text,
+                    at: from,
+                    what: "the `%` escapes of this tag write bytes that are not UTF-8"
+                )
             )
 
 # Whether a `%` stands from byte `from` to `to` of `text`.
@@ -185,7 +197,11 @@ function read_directive(text: str, at: i64) -> Directive?
         if !is_version(version)
             return fail(
                 code: INVALID,
-                msg: source.expected(text: text, at: j, what: "a version after `%YAML`: two numbers and a point between them, as `1.2`")
+                msg: source.expected(
+                    text: text,
+                    at: j,
+                    what: "a version after `%YAML`: two numbers and a point between them, as `1.2`"
+                )
             )
         return ok(Directive(name: name, first: version, second: "", end: line_tail(text, k)?))
 
@@ -201,7 +217,11 @@ function read_directive(text: str, at: i64) -> Directive?
         if !is_handle(handle)
             return fail(
                 code: INVALID,
-                msg: source.expected(text: text, at: j, what: "a tag handle after `%TAG`: `!`, `!!`, or `!`, a name and `!`, as `!e!`")
+                msg: source.expected(
+                    text: text,
+                    at: j,
+                    what: "a tag handle after `%TAG`: `!`, `!!`, or `!`, a name and `!`, as `!e!`"
+                )
             )
         m = white_after(text: text, at: k, what: "white space and a tag prefix after the handle")?
         p: i64 @= m

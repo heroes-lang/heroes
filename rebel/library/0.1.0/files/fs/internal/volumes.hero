@@ -199,7 +199,19 @@ function entries_of(bytes: [u8] lent) -> [Entry]?
                 msg: f"the list of volumes holds a volume with more bytes free than its size at byte {starts[4]}"
             )
         found @ found.push(
-            Entry(mount: mount_of(bytes, from: starts[0], to: ends[0])?, device: octets.to_text_lossy(bytes.slice(from: starts[1], to: ends[1])), kind: octets.to_text_lossy(bytes.slice(from: starts[2], to: ends[2])), label: octets.to_text_lossy(bytes.slice(from: starts[3], to: ends[3])), total: total, free: free, available: available, read_only: mark_of(bytes, from: starts[7], to: ends[7])?, network: mark_of(bytes, from: starts[8], to: ends[8])?, removable: mark_of(bytes, from: starts[9], to: ends[9])?, hidden: mark_of(bytes, from: starts[10], to: ends[10])?)
+            Entry(
+                mount: mount_of(bytes, from: starts[0], to: ends[0])?,
+                device: octets.to_text_lossy(bytes.slice(from: starts[1], to: ends[1])),
+                kind: octets.to_text_lossy(bytes.slice(from: starts[2], to: ends[2])),
+                label: octets.to_text_lossy(bytes.slice(from: starts[3], to: ends[3])),
+                total: total,
+                free: free,
+                available: available,
+                read_only: mark_of(bytes, from: starts[7], to: ends[7])?,
+                network: mark_of(bytes, from: starts[8], to: ends[8])?,
+                removable: mark_of(bytes, from: starts[9], to: ends[9])?,
+                hidden: mark_of(bytes, from: starts[10], to: ends[10])?
+            )
         )
 
     return ok(found)
@@ -249,7 +261,21 @@ test "entries_of: a label of more than one byte, a hidden volume, and the larges
     named = entries_of(written(local_fields(mount: "/Volumes/Café ☕", label: "Café ☕"))).must()
     assert named[0].mount == "/Volumes/Café ☕" && named[0].label == "Café ☕"
     vm = entries_of(
-        written(["/System/Volumes/VM", "/dev/disk3s6", "apfs", "VM", "9223372036854775807", "9223372036854775807", "9223372036854775807", "0", "0", "0", "1"])
+        written(
+            [
+                "/System/Volumes/VM"
+                "/dev/disk3s6"
+                "apfs"
+                "VM"
+                "9223372036854775807"
+                "9223372036854775807"
+                "9223372036854775807"
+                "0"
+                "0"
+                "0"
+                "1"
+            ]
+        )
     ).must()
     assert vm[0].hidden && vm[0].total == 9223372036854775807 && vm[0].available == 9223372036854775807
 

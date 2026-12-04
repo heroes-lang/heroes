@@ -102,7 +102,15 @@ function counts(data: [u8], at: i64) -> Counts?
             msg: f"the version byte at {at + 4} is '{bytes.format_escaped([data[at + 4]])}', none of '\\x00', '2', '3' or '4'"
         )
     return ok(
-        Counts(version: version, ut: count(data, at: at + 20)?, standard: count(data, at: at + 24)?, leaps: count(data, at: at + 28)?, times: count(data, at: at + 32)?, kinds: count(data, at: at + 36)?, letters: count(data, at: at + 40)?)
+        Counts(
+            version: version,
+            ut: count(data, at: at + 20)?,
+            standard: count(data, at: at + 24)?,
+            leaps: count(data, at: at + 28)?,
+            times: count(data, at: at + 32)?,
+            kinds: count(data, at: at + 36)?,
+            letters: count(data, at: at + 40)?
+        )
     )
 
 # The version a version byte names, 1 for the byte 0, and 0 for a byte that
@@ -216,7 +224,11 @@ function kinds_of(data: [u8], at: i64, n: i64, chars_at: i64, letters: i64) -> [
                 msg: f"the abbreviation index at byte {place + 5} is {index}, and the file has {letters} bytes of them"
             )
         kinds @ kinds.push(
-            Kind(offset: offset, daylight: flag == 1, abbreviation: abbreviation_at(data, at: chars_at + index, end: chars_at + letters)?)
+            Kind(
+                offset: offset,
+                daylight: flag == 1,
+                abbreviation: abbreviation_at(data, at: chars_at + index, end: chars_at + letters)?
+            )
         )
         k @ k + 1
 

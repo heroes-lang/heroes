@@ -285,7 +285,20 @@ function member_tasks(@tasks: [Task], @f: Frame, @parents: [i64], @tokens: [str]
 
         if p >= 0
             tasks @ tasks.push(
-                task(role: PROPERTIES, node: p, value: value, at: at, via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/properties/" + escaped(name)), index: -1, inplace: false)
+                task(
+                    role: PROPERTIES,
+                    node: p,
+                    value: value,
+                    at: at,
+                    via: extend(
+                        parents: @parents,
+                        tokens: @tokens,
+                        from: f.via,
+                        suffix: "/properties/" + escaped(name)
+                    ),
+                    index: -1,
+                    inplace: false
+                )
             )
             named @ true
 
@@ -296,13 +309,34 @@ function member_tasks(@tasks: [Task], @f: Frame, @parents: [i64], @tokens: [str]
 
                 if regex.contains(name, c.patterns[pattern].must())
                     tasks @ tasks.push(
-                        task(role: PATTERN_PROPERTIES, node: schema, value: value, at: at, via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/patternProperties/" + escaped(pattern)), index: -1, inplace: false)
+                        task(
+                            role: PATTERN_PROPERTIES,
+                            node: schema,
+                            value: value,
+                            at: at,
+                            via: extend(
+                                parents: @parents,
+                                tokens: @tokens,
+                                from: f.via,
+                                suffix: "/patternProperties/" + escaped(pattern)
+                            ),
+                            index: -1,
+                            inplace: false
+                        )
                     )
                     named @ true
 
         if !named && additional >= 0
             tasks @ tasks.push(
-                task(role: ADDITIONAL_PROPERTIES, node: additional, value: value, at: at, via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/additionalProperties"), index: -1, inplace: false)
+                task(
+                    role: ADDITIONAL_PROPERTIES,
+                    node: additional,
+                    value: value,
+                    at: at,
+                    via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/additionalProperties"),
+                    index: -1,
+                    inplace: false
+                )
             )
             named @ true
 
@@ -311,7 +345,15 @@ function member_tasks(@tasks: [Task], @f: Frame, @parents: [i64], @tokens: [str]
 
         if names >= 0
             tasks @ tasks.push(
-                task(role: PROPERTY_NAMES, node: names, value: .text(v: name), at: f.at, via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/propertyNames"), index: -1, inplace: false)
+                task(
+                    role: PROPERTY_NAMES,
+                    node: names,
+                    value: .text(v: name),
+                    at: f.at,
+                    via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/propertyNames"),
+                    index: -1,
+                    inplace: false
+                )
             )
 
 # The tasks of the elements of the list `items`, and what they evaluate,
@@ -330,19 +372,48 @@ function element_tasks(@tasks: [Task], @f: Frame, @parents: [i64], @tokens: [str
             for at in range(from: 0, to: count)
                 if at < prefix_count
                     tasks @ tasks.push(
-                        task(role: PREFIX_ITEMS, node: table.child(t, n: each, at: at), value: items[at], at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"), via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: f"/items/{at}"), index: at, inplace: false)
+                        task(
+                            role: PREFIX_ITEMS,
+                            node: table.child(t, n: each, at: at),
+                            value: items[at],
+                            at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"),
+                            via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: f"/items/{at}"),
+                            index: at,
+                            inplace: false
+                        )
                     )
                 else
                     more = table.member(t, n: n, name: "additionalItems")
 
                     if more >= 0
                         tasks @ tasks.push(
-                            task(role: ADDITIONAL_ITEMS, node: more, value: items[at], at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"), via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/additionalItems"), index: at, inplace: false)
+                            task(
+                                role: ADDITIONAL_ITEMS,
+                                node: more,
+                                value: items[at],
+                                at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"),
+                                via: extend(
+                                    parents: @parents,
+                                    tokens: @tokens,
+                                    from: f.via,
+                                    suffix: "/additionalItems"
+                                ),
+                                index: at,
+                                inplace: false
+                            )
                         )
         else if each >= 0
             for at in range(from: 0, to: count)
                 tasks @ tasks.push(
-                    task(role: ITEMS, node: each, value: items[at], at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"), via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/items"), index: at, inplace: false)
+                    task(
+                        role: ITEMS,
+                        node: each,
+                        value: items[at],
+                        at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"),
+                        via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/items"),
+                        index: at,
+                        inplace: false
+                    )
                 )
     else
         prefix = table.member(t, n: n, name: "prefixItems")
@@ -353,7 +424,15 @@ function element_tasks(@tasks: [Task], @f: Frame, @parents: [i64], @tokens: [str
             for at in range(from: 0, to: count)
                 if at < prefix_count
                     tasks @ tasks.push(
-                        task(role: PREFIX_ITEMS, node: table.child(t, n: prefix, at: at), value: items[at], at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"), via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: f"/prefixItems/{at}"), index: at, inplace: false)
+                        task(
+                            role: PREFIX_ITEMS,
+                            node: table.child(t, n: prefix, at: at),
+                            value: items[at],
+                            at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"),
+                            via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: f"/prefixItems/{at}"),
+                            index: at,
+                            inplace: false
+                        )
                     )
 
             if f.want
@@ -365,7 +444,15 @@ function element_tasks(@tasks: [Task], @f: Frame, @parents: [i64], @tokens: [str
         if each >= 0
             for at in range(from: prefix_count, to: count)
                 tasks @ tasks.push(
-                    task(role: ITEMS, node: each, value: items[at], at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"), via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/items"), index: at, inplace: false)
+                    task(
+                        role: ITEMS,
+                        node: each,
+                        value: items[at],
+                        at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"),
+                        via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/items"),
+                        index: at,
+                        inplace: false
+                    )
                 )
 
             if f.want
@@ -375,7 +462,15 @@ function element_tasks(@tasks: [Task], @f: Frame, @parents: [i64], @tokens: [str
     if contains >= 0
         for at in range(from: 0, to: count)
             tasks @ tasks.push(
-                task(role: CONTAINS, node: contains, value: items[at], at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"), via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/contains"), index: at, inplace: false)
+                task(
+                    role: CONTAINS,
+                    node: contains,
+                    value: items[at],
+                    at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"),
+                    via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/contains"),
+                    index: at,
+                    inplace: false
+                )
             )
 
 # The frame of the schema `n` on `v` at `at`, reached at `via` by a task of
@@ -409,14 +504,29 @@ function begin(c: model.Compiled, n: i64, v: json.Value, at: i64, via: i64, role
     if t.kinds[n] == model.BOOLEAN_KIND
         if !json.bool_of(t.values[n]).default(true)
             out @ out.push(
-                issue(c, n: n, at: render(parents, tokens: tokens, index: at), via: render(parents, tokens: tokens, index: via), keyword: "false", message: refusal(role))
+                issue(
+                    c,
+                    n: n,
+                    at: render(parents, tokens: tokens, index: at),
+                    via: render(parents, tokens: tokens, index: via),
+                    keyword: "false",
+                    message: refusal(role)
+                )
             )
         return Begun(frame: f, issues: out)
     ref = c.scan.refs[n]
 
     if ref >= 0
         tasks @ tasks.push(
-            task(role: REF, node: ref, value: v, at: at, via: extend(parents: @parents, tokens: @tokens, from: via, suffix: "/$ref"), index: -1, inplace: true)
+            task(
+                role: REF,
+                node: ref,
+                value: v,
+                at: at,
+                via: extend(parents: @parents, tokens: @tokens, from: via, suffix: "/$ref"),
+                index: -1,
+                inplace: true
+            )
         )
 
     if c.scan.dialects[n] == model.DRAFT_7 && ref >= 0
@@ -426,7 +536,15 @@ function begin(c: model.Compiled, n: i64, v: json.Value, at: i64, via: i64, role
 
     if dynamic >= 0
         tasks @ tasks.push(
-            task(role: DYNAMIC_REF, node: dynamic, value: v, at: at, via: extend(parents: @parents, tokens: @tokens, from: via, suffix: "/$dynamicRef"), index: -1, inplace: true)
+            task(
+                role: DYNAMIC_REF,
+                node: dynamic,
+                value: v,
+                at: at,
+                via: extend(parents: @parents, tokens: @tokens, from: via, suffix: "/$dynamicRef"),
+                index: -1,
+                inplace: true
+            )
         )
 
     found = checks.problems(c, n: n, v: v)
@@ -446,20 +564,44 @@ function begin(c: model.Compiled, n: i64, v: json.Value, at: i64, via: i64, role
             if k >= 0
                 for i in range(from: 0, to: t.counts[k])
                     tasks @ tasks.push(
-                        task(role: pair[0], node: table.child(t, n: k, at: i), value: v, at: at, via: extend(parents: @parents, tokens: @tokens, from: via, suffix: f"/{name}/{i}"), index: -1, inplace: true)
+                        task(
+                            role: pair[0],
+                            node: table.child(t, n: k, at: i),
+                            value: v,
+                            at: at,
+                            via: extend(parents: @parents, tokens: @tokens, from: via, suffix: f"/{name}/{i}"),
+                            index: -1,
+                            inplace: true
+                        )
                     )
 
         negated = table.member(t, n: n, name: "not")
 
         if negated >= 0
             tasks @ tasks.push(
-                task(role: NOT, node: negated, value: v, at: at, via: extend(parents: @parents, tokens: @tokens, from: via, suffix: "/not"), index: -1, inplace: false)
+                task(
+                    role: NOT,
+                    node: negated,
+                    value: v,
+                    at: at,
+                    via: extend(parents: @parents, tokens: @tokens, from: via, suffix: "/not"),
+                    index: -1,
+                    inplace: false
+                )
             )
         condition = table.member(t, n: n, name: "if")
 
         if condition >= 0
             tasks @ tasks.push(
-                task(role: IF, node: condition, value: v, at: at, via: extend(parents: @parents, tokens: @tokens, from: via, suffix: "/if"), index: -1, inplace: true)
+                task(
+                    role: IF,
+                    node: condition,
+                    value: v,
+                    at: at,
+                    via: extend(parents: @parents, tokens: @tokens, from: via, suffix: "/if"),
+                    index: -1,
+                    inplace: true
+                )
             )
 
         dependents = if c.scan.dialects[n] == model.DRAFT_7
@@ -480,7 +622,20 @@ function begin(c: model.Compiled, n: i64, v: json.Value, at: i64, via: i64, role
 
                         if t.kinds[k] != model.LIST_KIND && !o.members[t.keys[k]].is_err()
                             tasks @ tasks.push(
-                                task(role: DEPENDENT, node: k, value: v, at: at, via: extend(parents: @parents, tokens: @tokens, from: via, suffix: f"/{word}/{escaped(t.keys[k])}"), index: -1, inplace: true)
+                                task(
+                                    role: DEPENDENT,
+                                    node: k,
+                                    value: v,
+                                    at: at,
+                                    via: extend(
+                                        parents: @parents,
+                                        tokens: @tokens,
+                                        from: via,
+                                        suffix: f"/{word}/{escaped(t.keys[k])}"
+                                    ),
+                                    index: -1,
+                                    inplace: true
+                                )
                             )
 
                 member_tasks(tasks: @tasks, f: @f, parents: @parents, tokens: @tokens, c: c, members: o.members)
@@ -515,7 +670,15 @@ function later_tasks(@f: Frame, @parents: [i64], @tokens: [str], c: model.Compil
                     else
                         ELSE
                     out @ out.push(
-                        task(role: role, node: k, value: f.value, at: f.at, via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/" + branch), index: -1, inplace: true)
+                        task(
+                            role: role,
+                            node: k,
+                            value: f.value,
+                            at: f.at,
+                            via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/" + branch),
+                            index: -1,
+                            inplace: true
+                        )
                     )
 
         return out
@@ -531,7 +694,20 @@ function later_tasks(@f: Frame, @parents: [i64], @tokens: [str], c: model.Compil
                 for at in range(from: f.items_upto, to: l.items.len())
                     if !f.items_set[at].default(false)
                         out @ out.push(
-                            task(role: UNEVALUATED_ITEMS, node: k, value: l.items[at], at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"), via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/unevaluatedItems"), index: at, inplace: false)
+                            task(
+                                role: UNEVALUATED_ITEMS,
+                                node: k,
+                                value: l.items[at],
+                                at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: f"/{at}"),
+                                via: extend(
+                                    parents: @parents,
+                                    tokens: @tokens,
+                                    from: f.via,
+                                    suffix: "/unevaluatedItems"
+                                ),
+                                index: at,
+                                inplace: false
+                            )
                         )
 
                 f.items_all @ true
@@ -542,7 +718,20 @@ function later_tasks(@f: Frame, @parents: [i64], @tokens: [str], c: model.Compil
                 for name in keys(o.members)
                     if !f.props[name].default(false)
                         out @ out.push(
-                            task(role: UNEVALUATED_PROPERTIES, node: k, value: o.members[name].must(), at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: "/" + escaped(name)), via: extend(parents: @parents, tokens: @tokens, from: f.via, suffix: "/unevaluatedProperties"), index: -1, inplace: false)
+                            task(
+                                role: UNEVALUATED_PROPERTIES,
+                                node: k,
+                                value: o.members[name].must(),
+                                at: extend(parents: @parents, tokens: @tokens, from: f.at, suffix: "/" + escaped(name)),
+                                via: extend(
+                                    parents: @parents,
+                                    tokens: @tokens,
+                                    from: f.via,
+                                    suffix: "/unevaluatedProperties"
+                                ),
+                                index: -1,
+                                inplace: false
+                            )
                         )
 
                 f.props_all @ true

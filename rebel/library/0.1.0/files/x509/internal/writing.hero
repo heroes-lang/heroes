@@ -234,7 +234,9 @@ function key_id_der(id: [u8]) -> [u8]?
 # - `id`: the issuer's key identifier.
 function authority_key_id(id: [u8]) -> [u8]?
     return asn1.encode_der(
-        .sequence(items: [.primitive(tag: asn1.Tag(kind: .context_specific, number: 0, constructed: false), content: id)])
+        .sequence(
+            items: [.primitive(tag: asn1.Tag(kind: .context_specific, number: 0, constructed: false), content: id)]
+        )
     )
 
 # `cRLNumber`'s DER: the INTEGER `integer` wrote.

@@ -84,7 +84,10 @@ function asked_of(t: toolchain.Toolchain, text: str, under: compiling.Compiling)
     if write_file(path: unit, text: text).is_err()
         return ffi_asked.nothing()
     line = response_file.carried(
-        line: strings.with_all(list: ["clang", "-fsyntax-only", "-ferror-limit=0", "-fno-caret-diagnostics"], more: compiling.probe_words(under)),
+        line: strings.with_all(
+            list: ["clang", "-fsyntax-only", "-ferror-limit=0", "-fno-caret-diagnostics"],
+            more: compiling.probe_words(under)
+        ),
         dir: t.build + "/words"
     )
     ran = process.run(program: "clang", words: line.push(unit), out: process.discard(), err: err)
@@ -147,7 +150,14 @@ test "a refused round's question is asked of the real header (defect 152)"
         t,
         art,
         s,
-        under: compiling.Compiling(level: "-O0", sanitize: false, search_include: none, pkgconfig_flags: none, runtime: t.runtime, source_dir: "build"),
+        under: compiling.Compiling(
+            level: "-O0",
+            sanitize: false,
+            search_include: none,
+            pkgconfig_flags: none,
+            runtime: t.runtime,
+            source_dir: "build"
+        ),
         struct_tags: no_tags
     )
     assert ffi_lookup.has(text: got.said, needle: "build/selftest_header_ask.hero:2:")
@@ -193,7 +203,14 @@ test "a refused round's questions are asked under the build's level and sanitize
         t,
         art,
         s,
-        under: compiling.Compiling(level: "-O0", sanitize: false, search_include: none, pkgconfig_flags: none, runtime: t.runtime, source_dir: dir),
+        under: compiling.Compiling(
+            level: "-O0",
+            sanitize: false,
+            search_include: none,
+            pkgconfig_flags: none,
+            runtime: t.runtime,
+            source_dir: dir
+        ),
         struct_tags: no_tags
     )
     assert plain.macros["thing"].is_err()
@@ -251,7 +268,14 @@ test "a refused round's question names the type the header gives a result and a 
         t,
         art,
         s,
-        under: compiling.Compiling(level: "-O0", sanitize: false, search_include: none, pkgconfig_flags: none, runtime: t.runtime, source_dir: dir),
+        under: compiling.Compiling(
+            level: "-O0",
+            sanitize: false,
+            search_include: none,
+            pkgconfig_flags: none,
+            runtime: t.runtime,
+            source_dir: dir
+        ),
         struct_tags: no_tags
     )
     assert got.results["hero_wide"].must() == ffi_asked.Typed(spelled: "hero_wide_t", canonical: "long long")

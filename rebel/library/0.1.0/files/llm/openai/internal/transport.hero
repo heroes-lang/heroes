@@ -170,7 +170,13 @@ function send(s: Settings, method: str, path: str, body: str) -> http.Response?
                 if !is_transient(e.code) || attempt > s.max_retries
                     return fail(code: e.code, msg: e.msg)
                 pause(
-                    failures.wait_before(retry_after_ms: "", retry_after: "", received: time.from_unix(whole_seconds: 0, extra_nanoseconds: 0).must(), attempt: attempt, fraction: fraction())
+                    failures.wait_before(
+                        retry_after_ms: "",
+                        retry_after: "",
+                        received: time.from_unix(whole_seconds: 0, extra_nanoseconds: 0).must(),
+                        attempt: attempt,
+                        fraction: fraction()
+                    )
                 )
 
 # The time `ms` milliseconds stand for as `tls` takes it: 0, no limit in
@@ -296,7 +302,13 @@ function open(s: Settings, method: str, path: str, body: str) -> Opened?
                 if !is_transient(e.code) || attempt > s.max_retries
                     return fail(code: e.code, msg: e.msg)
                 pause(
-                    failures.wait_before(retry_after_ms: "", retry_after: "", received: time.from_unix(whole_seconds: 0, extra_nanoseconds: 0).must(), attempt: attempt, fraction: fraction())
+                    failures.wait_before(
+                        retry_after_ms: "",
+                        retry_after: "",
+                        received: time.from_unix(whole_seconds: 0, extra_nanoseconds: 0).must(),
+                        attempt: attempt,
+                        fraction: fraction()
+                    )
                 )
 
 test "request_of: the path after the base, every field, a body typed JSON, and none"

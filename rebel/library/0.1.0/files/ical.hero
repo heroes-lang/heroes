@@ -269,7 +269,12 @@ function when_of(line: Line, zones: [time.Zone]) -> When?
 # Fails `invalid` where a year is outside 1 to 9999 and the name is no name.
 function when_line(name: str, when: When) -> Line?
     return ok(
-        Line(group: fail(code: NOT_FOUND, msg: "no group"), name: name, params: moments.when_params(when), value: moments.when_text(when)?)
+        Line(
+            group: fail(code: NOT_FOUND, msg: "no group"),
+            name: name,
+            params: moments.when_params(when),
+            value: moments.when_text(when)?
+        )
     )
 
 # The span `P15DT5H0M20S` or `-PT15M` writes.

@@ -139,7 +139,30 @@ function read(data: [u8] lent, d: sfnt.Directory lent) -> Core?
                 pitch @ bin.u32_at(data, at: post.offset + 12) != 0
 
     return ok(
-        Core(units_per_em: units, x_min: bin.i16_at(data, at: head.offset + 36), y_min: bin.i16_at(data, at: head.offset + 38), x_max: bin.i16_at(data, at: head.offset + 40), y_max: bin.i16_at(data, at: head.offset + 42), mac_style: bin.u16_at(data, at: head.offset + 44), loca_long: format == 1, num_glyphs: glyphs, ascent: ascent, descent: descent, line_gap: gap, num_h_metrics: metrics, hmtx_at: hmtx.offset, weight: weight, width_class: width_class, selection: selection, cap_height: cap, x_height: xh, italic_angle: angle, underline_position: position, underline_thickness: thickness, fixed_pitch: pitch)
+        Core(
+            units_per_em: units,
+            x_min: bin.i16_at(data, at: head.offset + 36),
+            y_min: bin.i16_at(data, at: head.offset + 38),
+            x_max: bin.i16_at(data, at: head.offset + 40),
+            y_max: bin.i16_at(data, at: head.offset + 42),
+            mac_style: bin.u16_at(data, at: head.offset + 44),
+            loca_long: format == 1,
+            num_glyphs: glyphs,
+            ascent: ascent,
+            descent: descent,
+            line_gap: gap,
+            num_h_metrics: metrics,
+            hmtx_at: hmtx.offset,
+            weight: weight,
+            width_class: width_class,
+            selection: selection,
+            cap_height: cap,
+            x_height: xh,
+            italic_angle: angle,
+            underline_position: position,
+            underline_thickness: thickness,
+            fixed_pitch: pitch
+        )
     )
 
 # The advance width of glyph `glyph` in font units. `glyph` is 0 to

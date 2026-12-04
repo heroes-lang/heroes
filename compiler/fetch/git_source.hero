@@ -171,7 +171,11 @@ function record_of(line: str) -> Blob?
             msg: "git listed the commit in a shape this compiler does not read: `" + head + "`"
         )
     return ok(
-        Blob(mode: head.slice(from: 0, to: first), oid: head.slice(from: second + 1, to: head.len()), path: line.slice(from: tab + 1, to: line.len()))
+        Blob(
+            mode: head.slice(from: 0, to: first),
+            oid: head.slice(from: second + 1, to: head.len()),
+            path: line.slice(from: tab + 1, to: line.len())
+        )
     )
 
 function space_at(text: str, from: i64) -> i64

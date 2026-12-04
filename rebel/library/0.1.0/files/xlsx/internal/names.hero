@@ -181,7 +181,12 @@ function box_of(s: str) -> Box?
     if a.row < 0 || b.row < 0
         return fail(code: INVALID, msg: f"\"{s}\" is no area: two cell names joined by `:`, `A1:C3`")
     return ok(
-        Box(first_row: smaller(n: a.row, than: b.row), first_column: smaller(n: a.column, than: b.column), last_row: larger(n: a.row, than: b.row), last_column: larger(n: a.column, than: b.column))
+        Box(
+            first_row: smaller(n: a.row, than: b.row),
+            first_column: smaller(n: a.column, than: b.column),
+            last_row: larger(n: a.row, than: b.row),
+            last_column: larger(n: a.column, than: b.column)
+        )
     )
 
 # The smaller of `n` and `than`.

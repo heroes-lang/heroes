@@ -383,7 +383,14 @@ function format_pattern(locale: i18n.Locale, number: str, pattern_text: str, cur
     settings @= formatting.settings_of(formatting.DECIMAL)
     settings.grouping @ 1
     return ok(
-        formatting.write(value, p: p, profile: profile, settings: settings, currency_text: currency_text, locale: locale)
+        formatting.write(
+            value,
+            p: p,
+            profile: profile,
+            settings: settings,
+            currency_text: currency_text,
+            locale: locale
+        )
     )
 
 # The decimal text of a number written in `locale`'s language: "1.234,5" in
@@ -437,7 +444,22 @@ function symbols_in(locale: i18n.Locale, numbering_system: str) -> Symbols?
     profile = data.profile(locale, system: numbering_system)?
     s = profile.symbols
     return ok(
-        Symbols(numbering_system: profile.system, digits: profile.digits, decimal: s[0], group: s[1], percent: s[2], per_mille: s[3], plus: s[4], minus: s[5], exponential: s[6], superscripting_exponent: s[7], infinity: s[8], nan: s[9], approximately: s[10], time_separator: s[11])
+        Symbols(
+            numbering_system: profile.system,
+            digits: profile.digits,
+            decimal: s[0],
+            group: s[1],
+            percent: s[2],
+            per_mille: s[3],
+            plus: s[4],
+            minus: s[5],
+            exponential: s[6],
+            superscripting_exponent: s[7],
+            infinity: s[8],
+            nan: s[9],
+            approximately: s[10],
+            time_separator: s[11]
+        )
     )
 
 # The numbering system `locale`'s language writes its numbers in: `latn`

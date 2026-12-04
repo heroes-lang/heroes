@@ -261,7 +261,9 @@ function triangular(low: f64, high: f64, mode: f64) -> Law?
 
     if math.is_finite(width)
         return ok(
-            .triangular(triangle: Triangle(low: low, high: high, width: width, split: (mode - low) / width, factor: 1.0))
+            .triangular(
+                triangle: Triangle(low: low, high: high, width: width, split: (mode - low) / width, factor: 1.0)
+            )
         )
     half_low = low / 2.0
     half_width = high / 2.0 - half_low

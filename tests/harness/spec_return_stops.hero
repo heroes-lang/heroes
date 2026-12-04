@@ -434,7 +434,11 @@ function cases_in_tree() -> [Case]
 
     for name in CASES
         out @ out.push(
-            Case(name: name, expected: read_file(GOLDENS + name + ".expected"), runs: !read_file(GOLDENS + name + ".hero").is_err())
+            Case(
+                name: name,
+                expected: read_file(GOLDENS + name + ".expected"),
+                runs: !read_file(GOLDENS + name + ".hero").is_err()
+            )
         )
 
     return out
@@ -511,7 +515,9 @@ test "a sentence that loses a claim, a stop re-worded past its side, an arm that
     c = returned_fixture() + c_return_fixture(5)
     good = Case(
         name: "good",
-        expected: ok("1\n!panic: a signal handler of C's returned after a jump by a save point this runtime cannot see. No function.\n"),
+        expected: ok(
+            "1\n!panic: a signal handler of C's returned after a jump by a save point this runtime cannot see. No function.\n"
+        ),
         runs: true
     )
     assert verdict(spec: spec, c: c, cases: [good]) == ""
@@ -527,11 +533,19 @@ test "a sentence that loses a claim, a stop re-worded past its side, an arm that
 
     # The stop at the handler's return re-worded past its cause or its moment.
     assert strings.contains(
-        s: verdict(spec: spec, c: strings.split_text(text: c, separator: "cannot see").join("does not follow"), cases: [good]),
+        s: verdict(
+            spec: spec,
+            c: strings.split_text(text: c, separator: "cannot see").join("does not follow"),
+            cases: [good]
+        ),
         substr: "no longer says `by a save point this runtime cannot see`"
     )
     assert strings.contains(
-        s: verdict(spec: spec, c: strings.split_text(text: c, separator: "C's returned after").join("C's was left by"), cases: [good]),
+        s: verdict(
+            spec: spec,
+            c: strings.split_text(text: c, separator: "C's returned after").join("C's was left by"),
+            cases: [good]
+        ),
         substr: "no longer says `a signal handler of C's returned after`"
     )
 
@@ -546,7 +560,11 @@ test "a sentence that loses a claim, a stop re-worded past its side, an arm that
     assert strings.contains(s: lost, substr: "arm for HERO_SIG_ONE says no `seen to end`")
     assert strings.contains(s: lost, substr: "arm for HERO_SIG_default says no `seen to end`")
     assert strings.contains(
-        s: verdict(spec: spec, c: strings.split_text(text: c, separator: "C returned into").join("C came back into"), cases: [good]),
+        s: verdict(
+            spec: spec,
+            c: strings.split_text(text: c, separator: "C returned into").join("C came back into"),
+            cases: [good]
+        ),
         substr: "arm for HERO_SIG_FIVE no longer opens"
     )
     assert strings.contains(
@@ -581,14 +599,20 @@ test "the stop for a callback resumed on another thread is read from its definit
 
     # The sentence without its claim, or not there at all.
     assert strings.contains(
-        s: moved_verdict(spec: strings.split_text(text: spec, separator: "aborts there, saying so").join("aborts"), cb: cb),
+        s: moved_verdict(
+            spec: strings.split_text(text: spec, separator: "aborts there, saying so").join("aborts"),
+            cb: cb
+        ),
         substr: "no longer says `resumes on another thread aborts there, saying so`"
     )
     assert strings.contains(s: moved_verdict(spec: "nothing here", cb: cb), substr: "holds no sentence opening")
 
     # The stop re-worded past its side, or present only as a declaration.
     assert strings.contains(
-        s: moved_verdict(spec: spec, cb: strings.split_text(text: cb, separator: "another thread").join("its own thread")),
+        s: moved_verdict(
+            spec: spec,
+            cb: strings.split_text(text: cb, separator: "another thread").join("its own thread")
+        ),
         substr: "no longer says `was resumed by C on another thread`"
     )
     assert strings.contains(

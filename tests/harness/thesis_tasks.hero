@@ -156,7 +156,15 @@ function read_task(scratch: str, dir: str, number: str) -> Task?
         parts @ parts.push(one.material)
 
     return ok(
-        Task(number: number, dir: dir, prose: prose, cases: cases, prose_sha: thesis_sha256.of(prose), sha: thesis_sha256.of(parts.join("")), canary: canary_of(raw.must()))
+        Task(
+            number: number,
+            dir: dir,
+            prose: prose,
+            cases: cases,
+            prose_sha: thesis_sha256.of(prose),
+            sha: thesis_sha256.of(parts.join("")),
+            canary: canary_of(raw.must())
+        )
     )
 
 # The prose a model reads: `task.md` without its canary line (`canary
@@ -203,7 +211,13 @@ function read_case(scratch: str, dir: str, name: str) -> Case?
             files @ files.push(file_name)
             material @ material.push("file " + file_name + "\n" + content.must() + "\n")
     return ok(
-        Case(name: name, args: strings.lines(text: args_text), files: files, expected: expected.must(), material: material.join(""))
+        Case(
+            name: name,
+            args: strings.lines(text: args_text),
+            files: files,
+            expected: expected.must(),
+            material: material.join("")
+        )
     )
 
 # One line per task, `<sha> <prose sha> <number> <cases>`, then the suite's.

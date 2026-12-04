@@ -53,7 +53,10 @@ function reordered(a: ast.Ast, s: source.Source, given: [ast.Arg], holder: str, 
 
         if k < last
             pieces @ pieces.push(
-                source.span_text(s, token.Span(start: slot(a, given[here]).end, end: slot(a, given[moved[k + 1]]).start))
+                source.span_text(
+                    s,
+                    token.Span(start: slot(a, given[here]).end, end: slot(a, given[moved[k + 1]]).start)
+                )
             )
         k @ k + 1
 
@@ -78,7 +81,10 @@ function renamed(s: source.Source, given: [ast.Arg], names: [str], moved: [i64],
 
         if k < last
             pieces @ pieces.push(
-                source.span_text(s, token.Span(start: given[here].name.must().end, end: given[moved[k + 1]].name.must().start))
+                source.span_text(
+                    s,
+                    token.Span(start: given[here].name.must().end, end: given[moved[k + 1]].name.must().start)
+                )
             )
         k @ k + 1
 

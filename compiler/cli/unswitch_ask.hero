@@ -207,7 +207,10 @@ function asked(t: toolchain.Toolchain, under: compiling.Compiling, text: str) ->
     if write_file(path: path, text: text).is_err()
         return ""
     line = response_file.carried(
-        line: strings.with_all(list: ["clang", "-fsyntax-only", "-ferror-limit=0", "-fno-caret-diagnostics"], more: compiling.probe_words(under)),
+        line: strings.with_all(
+            list: ["clang", "-fsyntax-only", "-ferror-limit=0", "-fno-caret-diagnostics"],
+            more: compiling.probe_words(under)
+        ),
         dir: t.build + "/words"
     )
     ran = process.run(program: "clang", words: line.push(path), out: process.discard(), err: err)

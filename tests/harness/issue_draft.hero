@@ -90,7 +90,11 @@ function drafted(scratch: str, path: str, known: {str: bool}, chain: {str: bool}
             refused @ refused.push(one)
 
         return ok(
-            Draft(issue: issue, r: issue_render.refused(path: path, why: card.complaints[0], unborn: false), refused: refused)
+            Draft(
+                issue: issue,
+                r: issue_render.refused(path: path, why: card.complaints[0], unborn: false),
+                refused: refused
+            )
         )
 
     if card.github != "none"
@@ -103,7 +107,11 @@ function drafted(scratch: str, path: str, known: {str: bool}, chain: {str: bool}
             "its card says `commit: self`, the commit that writes the file, and a draft is never committed: name the commit whole, or `none`"
         )
         return ok(
-            Draft(issue: issue, r: issue_render.refused(path: path, why: "`commit: self`", unborn: false), refused: refused)
+            Draft(
+                issue: issue,
+                r: issue_render.refused(path: path, why: "`commit: self`", unborn: false),
+                refused: refused
+            )
         )
 
     for one in shape_offences(issue: issue, numbered: numbered)

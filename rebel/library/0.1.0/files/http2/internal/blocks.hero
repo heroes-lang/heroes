@@ -169,7 +169,16 @@ function request_block(@s: engine.State, @events: [http2.Event], id: i64, fields
     h = r.head
     engine.add(
         @events,
-        e: .request(stream: id, method: h.method, scheme: h.scheme, authority: h.authority, path: h.path, protocol: h.protocol, headers: h.headers, end_stream: end_stream)
+        e: .request(
+            stream: id,
+            method: h.method,
+            scheme: h.scheme,
+            authority: h.authority,
+            path: h.path,
+            protocol: h.protocol,
+            headers: h.headers,
+            end_stream: end_stream
+        )
     )
 
     if end_stream

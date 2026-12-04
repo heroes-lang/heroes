@@ -346,7 +346,13 @@ function encrypt_aes256(password: Password, iterations: i64, text: [u8]) -> Seal
     key = crypto.pbkdf2(algorithm: .sha256, password: password.utf8, salt: salt, iterations: iterations, length: 32)?
     kdf = identifier(
         dotted: PBKDF2,
-        parameters: .sequence(items: [.octet_string(v: salt), .integer(v: iterations), identifier(dotted: HMAC_SHA256, parameters: .null_value)])
+        parameters: .sequence(
+            items: [
+                .octet_string(v: salt)
+                .integer(v: iterations)
+                identifier(dotted: HMAC_SHA256, parameters: .null_value)
+            ]
+        )
     )
     algorithm = identifier(
         dotted: PBES2,

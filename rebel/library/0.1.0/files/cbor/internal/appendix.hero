@@ -81,7 +81,10 @@ function rows() -> [Row]
         same(encoded: "c1fb41d452d9ec200000", diagnostic: "1(1363896240.5)")
         same(encoded: "d74401020304", diagnostic: "23(h'01020304')")
         same(encoded: "d818456449455446", diagnostic: "24(h'6449455446')")
-        same(encoded: "d82076687474703a2f2f7777772e6578616d706c652e636f6d", diagnostic: "32(\"http://www.example.com\")")
+        same(
+            encoded: "d82076687474703a2f2f7777772e6578616d706c652e636f6d",
+            diagnostic: "32(\"http://www.example.com\")"
+        )
         same(encoded: "40", diagnostic: "h''")
         same(encoded: "4401020304", diagnostic: "h'01020304'")
         same(encoded: "60", diagnostic: "\"\"")
@@ -99,7 +102,10 @@ function rows() -> [Row]
         same(encoded: "a201020304", diagnostic: "{1: 2, 3: 4}")
         same(encoded: "a26161016162820203", diagnostic: "{\"a\": 1, \"b\": [2, 3]}")
         same(encoded: "826161a161626163", diagnostic: "[\"a\", {\"b\": \"c\"}]")
-        same(encoded: "a56161614161626142616361436164614461656145", diagnostic: "{\"a\": \"A\", \"b\": \"B\", \"c\": \"C\", \"d\": \"D\", \"e\": \"E\"}")
+        same(
+            encoded: "a56161614161626142616361436164614461656145",
+            diagnostic: "{\"a\": \"A\", \"b\": \"B\", \"c\": \"C\", \"d\": \"D\", \"e\": \"E\"}"
+        )
         Row(encoded: "5f42010243030405ff", diagnostic: "h'0102030405'", written: "450102030405")
         Row(encoded: "7f657374726561646d696e67ff", diagnostic: "\"streaming\"", written: "6973747265616d696e67")
         Row(encoded: "9fff", diagnostic: "[]", written: "80")
@@ -107,10 +113,18 @@ function rows() -> [Row]
         Row(encoded: "9f01820203820405ff", diagnostic: nested, written: "8301820203820405")
         Row(encoded: "83018202039f0405ff", diagnostic: nested, written: "8301820203820405")
         Row(encoded: "83019f0203ff820405", diagnostic: nested, written: "8301820203820405")
-        Row(encoded: "9f0102030405060708090a0b0c0d0e0f101112131415161718181819ff", diagnostic: one_to_25, written: list_25)
+        Row(
+            encoded: "9f0102030405060708090a0b0c0d0e0f101112131415161718181819ff",
+            diagnostic: one_to_25,
+            written: list_25
+        )
         Row(encoded: "bf61610161629f0203ffff", diagnostic: "{\"a\": 1, \"b\": [2, 3]}", written: "a26161016162820203")
         Row(encoded: "826161bf61626163ff", diagnostic: "[\"a\", {\"b\": \"c\"}]", written: "826161a161626163")
-        Row(encoded: "bf6346756ef563416d7421ff", diagnostic: "{\"Fun\": true, \"Amt\": -2}", written: "a263416d74216346756ef5")
+        Row(
+            encoded: "bf6346756ef563416d7421ff",
+            diagnostic: "{\"Fun\": true, \"Amt\": -2}",
+            written: "a263416d74216346756ef5"
+        )
     ]
 
 test "rows: the table's 81 rows, its first and its last"

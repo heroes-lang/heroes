@@ -428,7 +428,14 @@ function collected(scratch: str, root: str, platform: str) -> [Program]?
         for item in cases.programs(scratch: scratch, dir: root + "tests/golden/" + group)?
             label = group + "/" + item.name
             found @ found.push(
-                placed(source: item.source, stem: store + "/" + group + "-" + item.name, label: label, platform: platform, listed: listed, back: back)
+                placed(
+                    source: item.source,
+                    stem: store + "/" + group + "-" + item.name,
+                    label: label,
+                    platform: platform,
+                    listed: listed,
+                    back: back
+                )
             )
 
     for dir in shell.list_directories(scratch: scratch, dir: root + EXAMPLES)?
@@ -440,7 +447,14 @@ function collected(scratch: str, root: str, platform: str) -> [Program]?
             if !read_file(source).is_err()
                 label = "examples/" + base + "/" + entry
                 found @ found.push(
-                    placed(source: source, stem: store + "/examples-" + base + "-" + entry, label: label, platform: platform, listed: listed, back: back)
+                    placed(
+                        source: source,
+                        stem: store + "/examples-" + base + "-" + entry,
+                        label: label,
+                        platform: platform,
+                        listed: listed,
+                        back: back
+                    )
                 )
 
     return ok(found)
@@ -729,7 +743,13 @@ function sweep(scratch: str, compiler: str, store: str, programs: [Program], upd
         report.keep_failure(
             @r,
             label: "emission",
-            detail: cases.starved_words(skipped: skipped, count: walked.len(), noun: "programs", only: only, whole: "comparing emissions")
+            detail: cases.starved_words(
+                skipped: skipped,
+                count: walked.len(),
+                noun: "programs",
+                only: only,
+                whole: "comparing emissions"
+            )
         )
     return ok(r)
 

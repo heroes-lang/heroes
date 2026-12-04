@@ -502,7 +502,19 @@ function start_call(@channel: Channel, path: str, metadata: [Entry], timeout: ti
         0
     id = http2.start_stream(@channel.conn, headers: head, end_stream: false)?
     return ok(
-        Call(stream: id, path: path, deadline_at: deadline_at, headers: [], held: [], gzip_in: false, gzip_out: channel.options.compress, ended: false, status: Status(code: STATUS_OK, message: "", details: []), trailers: [], pending: [])
+        Call(
+            stream: id,
+            path: path,
+            deadline_at: deadline_at,
+            headers: [],
+            held: [],
+            gzip_in: false,
+            gzip_out: channel.options.compress,
+            ended: false,
+            status: Status(code: STATUS_OK, message: "", details: []),
+            trailers: [],
+            pending: []
+        )
     )
 
 # Sends one message on a call.
@@ -935,7 +947,11 @@ function next_call(@s: Server, methods: [Method]) -> ServerCall?
                     _ = finish(
                         @s,
                         @c,
-                        status: Status(code: STATUS_UNIMPLEMENTED, message: f"grpc-encoding {encoding} is not offered: gzip alone", details: []),
+                        status: Status(
+                            code: STATUS_UNIMPLEMENTED,
+                            message: f"grpc-encoding {encoding} is not offered: gzip alone",
+                            details: []
+                        ),
                         trailers: []
                     ).is_err()
                 else if r.path == calls.HEALTH_CHECK && s.health.len() > 0
@@ -1138,7 +1154,11 @@ function answer_health(@s: Server, @c: ServerCall) -> ()?
         .err _ => return finish(
             @s,
             @c,
-            status: Status(code: STATUS_NOT_FOUND, message: f"no health is kept for the service \"{service}\"", details: []),
+            status: Status(
+                code: STATUS_NOT_FOUND,
+                message: f"no health is kept for the service \"{service}\"",
+                details: []
+            ),
             trailers: []
         )
 

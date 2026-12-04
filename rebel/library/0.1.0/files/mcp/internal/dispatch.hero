@@ -48,7 +48,16 @@ function handle_method(s: mcp.Server, id: jsonrpc.Id, method: str, params: json.
         members["capabilities"] @ mcp.server_capabilities_json(capabilities)
         build.put_text(@members, key: "instructions", value: s.instructions)
         return .answered(
-            answer: jsonrpc.answer_result(id, value: build.result(members, server: info, cacheable: true, ttl_ms: build.whole_ms(s.ttl), private: s.private))
+            answer: jsonrpc.answer_result(
+                id,
+                value: build.result(
+                    members,
+                    server: info,
+                    cacheable: true,
+                    ttl_ms: build.whole_ms(s.ttl),
+                    private: s.private
+                )
+            )
         )
 
     if method == "tools/list" && capabilities.tools
@@ -80,7 +89,16 @@ function handle_method(s: mcp.Server, id: jsonrpc.Id, method: str, params: json.
         members[list_key] @ .list(items: page.items)
         build.put_text(@members, key: "nextCursor", value: page.next)
         return .answered(
-            answer: jsonrpc.answer_result(id, value: build.result(members, server: info, cacheable: true, ttl_ms: build.whole_ms(s.ttl), private: s.private))
+            answer: jsonrpc.answer_result(
+                id,
+                value: build.result(
+                    members,
+                    server: info,
+                    cacheable: true,
+                    ttl_ms: build.whole_ms(s.ttl),
+                    private: s.private
+                )
+            )
         )
 
     inputs = match mcp.inputs_of(params)
@@ -106,7 +124,16 @@ function handle_method(s: mcp.Server, id: jsonrpc.Id, method: str, params: json.
 
         return .listen(listen: mcp.Listen(id: id, filter: wanted, meta: meta))
     return .answered(
-        answer: .response(id: id, reply: .error(error: jsonrpc.Error(code: jsonrpc.METHOD_NOT_FOUND, message: "Method not found", data: .text(v: method))))
+        answer: .response(
+            id: id,
+            reply: .error(
+                error: jsonrpc.Error(
+                    code: jsonrpc.METHOD_NOT_FOUND,
+                    message: "Method not found",
+                    data: .text(v: method)
+                )
+            )
+        )
     )
 
 # The tool call `params` asks for, its tool found and its arguments held to
@@ -138,13 +165,21 @@ function tool_call_of(s: mcp.Server, id: jsonrpc.Id, params: json.Value, meta: m
     compiled = match schemas.compile(tool.input_schema)
         .ok got => got
         .err e => return .answered(
-            answer: jsonrpc.answer_error(id, code: jsonrpc.INTERNAL_ERROR, message: f"the input schema of \"{name}\" does not compile: {e.msg}")
+            answer: jsonrpc.answer_error(
+                id,
+                code: jsonrpc.INTERNAL_ERROR,
+                message: f"the input schema of \"{name}\" does not compile: {e.msg}"
+            )
         )
 
     match schemas.validate(compiled, instance: arguments)
         .ok _ => _ = 0
         .err e => return .answered(
-            answer: mcp.answer_tool(s, call: mcp.ToolCall(id: id, name: name, arguments: arguments, meta: meta, inputs: inputs), result: mcp.error_result(f"Invalid arguments for \"{name}\": {e.msg}"))
+            answer: mcp.answer_tool(
+                s,
+                call: mcp.ToolCall(id: id, name: name, arguments: arguments, meta: meta, inputs: inputs),
+                result: mcp.error_result(f"Invalid arguments for \"{name}\": {e.msg}")
+            )
         )
 
     return .call_tool(call: mcp.ToolCall(id: id, name: name, arguments: arguments, meta: meta, inputs: inputs))
@@ -171,14 +206,26 @@ function resource_read_of(s: mcp.Server, id: jsonrpc.Id, params: json.Value, met
     for t in s.templates
         match templates.match_uri(template: t.uri_template, uri: uri)
             .ok values => return .read_resource(
-                read: mcp.ResourceRead(id: id, uri: uri, template: t.uri_template, values: values, meta: meta, inputs: inputs)
+                read: mcp.ResourceRead(
+                    id: id,
+                    uri: uri,
+                    template: t.uri_template,
+                    values: values,
+                    meta: meta,
+                    inputs: inputs
+                )
             )
             .err _ => _ = 0
 
     data: {str: json.Value} @= {}
     data["uri"] @ .text(v: uri)
     return .answered(
-        answer: build.error_answer(id, code: jsonrpc.INVALID_PARAMS, message: "Resource not found", data: .object(members: data))
+        answer: build.error_answer(
+            id,
+            code: jsonrpc.INVALID_PARAMS,
+            message: "Resource not found",
+            data: .object(members: data)
+        )
     )
 
 # The prompt `params` asks for, its required arguments given: part of
@@ -234,7 +281,10 @@ function completion_of(id: jsonrpc.Id, params: json.Value, meta: mcp.RequestMeta
 
     if kind != "ref/prompt" && kind != "ref/resource" || target == ""
         return .answered(
-            answer: build.invalid_params(id, message: "a completion's `ref` is neither a prompt nor a resource template")
+            answer: build.invalid_params(
+                id,
+                message: "a completion's `ref` is neither a prompt nor a resource template"
+            )
         )
 
     name = match build.required_text(argument, key: "name")
@@ -248,7 +298,15 @@ function completion_of(id: jsonrpc.Id, params: json.Value, meta: mcp.RequestMeta
         context[key] @ json.text_of(given[key].must()).default("")
 
     return .complete(
-        completion: mcp.Completion(id: id, kind: kind, ref: target, argument: name, value: build.text_at(argument, key: "value").default(""), context: context, meta: meta)
+        completion: mcp.Completion(
+            id: id,
+            kind: kind,
+            ref: target,
+            argument: name,
+            value: build.text_at(argument, key: "value").default(""),
+            context: context,
+            meta: meta
+        )
     )
 
 # Fails `invalid` where a field of `r` that mirrors its body is missing or
@@ -658,7 +716,12 @@ test "acknowledged: the filter agreed"
     two = net.pair(deadline_ms: 10_000).must()
     jsonrpc.write_message(
         two.second.stream,
-        m: .notification(method: "notifications/subscriptions/acknowledged", params: json.parse("{\"_meta\": {\"io.modelcontextprotocol/subscriptionId\": \"s\"}, \"notifications\": {}}").must()),
+        m: .notification(
+            method: "notifications/subscriptions/acknowledged",
+            params: json.parse(
+                "{\"_meta\": {\"io.modelcontextprotocol/subscriptionId\": \"s\"}, \"notifications\": {}}"
+            ).must()
+        ),
         framing: .lines
     ).must()
     rpc @= jsonrpc.new_client(

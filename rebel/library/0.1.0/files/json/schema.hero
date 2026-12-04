@@ -308,7 +308,13 @@ function errors_of(schema: Schema, instance: json.Value) -> [Error]
 
     for i in machine.evaluate(schema.code, instance: instance)
         out @ out.push(
-            Error(instance_location: i.instance_location, keyword_location: i.keyword_location, absolute_location: i.absolute_location, keyword: i.keyword, message: i.message)
+            Error(
+                instance_location: i.instance_location,
+                keyword_location: i.keyword_location,
+                absolute_location: i.absolute_location,
+                keyword: i.keyword,
+                message: i.message
+            )
         )
 
     return out
@@ -454,7 +460,10 @@ test "compile_with: a reference to another document"
 test "compile_at: a definition inside a document"
     o: Options @= default_options()
     o.resources @ [
-        Resource(uri: "https://example.com/defs.json", document: json.parse("{\"$defs\": {\"year\": {\"minimum\": 1947}}}").must())
+        Resource(
+            uri: "https://example.com/defs.json",
+            document: json.parse("{\"$defs\": {\"year\": {\"minimum\": 1947}}}").must()
+        )
     ]
     s = compile_at("https://example.com/defs.json#/$defs/year", o).must()
     assert !is_valid(s, .number(v: 1900.0))

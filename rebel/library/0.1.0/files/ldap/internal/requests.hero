@@ -64,7 +64,16 @@ function search(base: str, scope: i64, deref: i64, size_limit: i64, time_limit: 
 
     return application(
         number: wire.SEARCH_REQUEST,
-        items: [octets(base), .enumerated(v: scope), .enumerated(v: deref), .integer(v: size_limit), .integer(v: time_limit), .boolean(v: types_only), matching, .sequence(items: names)]
+        items: [
+            octets(base)
+            .enumerated(v: scope)
+            .enumerated(v: deref)
+            .integer(v: size_limit)
+            .integer(v: time_limit)
+            .boolean(v: types_only)
+            matching
+            .sequence(items: names)
+        ]
     )
 
 # A ModifyRequest (RFC 4511 § 4.6): the change `k` does `kinds[k]` to the

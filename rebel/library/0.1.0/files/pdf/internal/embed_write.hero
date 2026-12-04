@@ -119,7 +119,9 @@ function unicode_of(face: embedded.Face lent, glyphs: [i64] lent) -> [u8]?
 
     head = "/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /Adobe-Identity-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n"
     return ok(
-        bytes.from_text(head + lines.join("\n") + "\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n")
+        bytes.from_text(
+            head + lines.join("\n") + "\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend\n"
+        )
     )
 
 # The objects of `slot`, the Type 0 font's number being `base`, the streams
@@ -152,7 +154,15 @@ function write(slot: embedded.Slot lent, base: i64, packed: bool) -> Written?
     descendant = f"<< /Type /Font /Subtype /CIDFontType2 /BaseFont {syntax.name(tagged)} /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >> /FontDescriptor {base + 2} 0 R /CIDToGIDMap /Identity /W {widths_of(face, glyphs: glyphs)} >>"
     type0 = f"<< /Type /Font /Subtype /Type0 /BaseFont {syntax.name(tagged)} /Encoding /Identity-H /DescendantFonts [{base + 1} 0 R] /ToUnicode {base + 4} 0 R >>"
     return ok(
-        Written(type0: type0, descendant: descendant, descriptor: descriptor, program_entries: program_entries, program: program_data, unicode_entries: unicode_entries, unicode: unicode_data)
+        Written(
+            type0: type0,
+            descendant: descendant,
+            descriptor: descriptor,
+            program_entries: program_entries,
+            program: program_data,
+            unicode_entries: unicode_entries,
+            unicode: unicode_data
+        )
     )
 
 test "hex4 and utf16_of: a glyph's four digits, a character in the plane 0, a surrogate pair"

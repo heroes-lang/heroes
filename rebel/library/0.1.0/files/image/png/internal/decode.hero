@@ -209,7 +209,12 @@ function decoded(data: [u8] lent, limits: image.Limits, keep_all: bool, kinds: [
     format = chunks.format_of(h, transparent: has_transparency)
     pixels = pixels_of(h, raw: @raw, format: format, palette: palette, transparency: transparency)?
     return ok(
-        Decoded(image: image.Image(width: h.width, height: h.height, format: format, pixels: pixels), palette: palette, header: h, pieces: pieces)
+        Decoded(
+            image: image.Image(width: h.width, height: h.height, format: format, pixels: pixels),
+            palette: palette,
+            header: h,
+            pieces: pieces
+        )
     )
 
 # The sample `k` of the row whose bytes begin at `first` in `raw`, of

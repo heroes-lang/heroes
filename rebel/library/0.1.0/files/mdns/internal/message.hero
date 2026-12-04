@@ -52,7 +52,11 @@ function read(data: [u8]) -> Heard?
     message = dns.decode(cut.data)?
     asked = message.questions.len()
     return ok(
-        Heard(message: message, unicast: cut.flags.slice(from: 0, to: asked), flush: cut.flags.slice(from: asked, to: cut.flags.len()))
+        Heard(
+            message: message,
+            unicast: cut.flags.slice(from: 0, to: asked),
+            flush: cut.flags.slice(from: asked, to: cut.flags.len())
+        )
     )
 
 # The message with these parts, as one packet's bytes.

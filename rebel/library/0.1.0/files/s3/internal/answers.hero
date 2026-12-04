@@ -240,7 +240,13 @@ function page_of(body: [u8]) -> Page?
 
     for c in xml.children_named(root, name: "Contents")
         entries @ entries.push(
-            Entry(key: decoded(text_at(c, name: "Key"), encoded: encoded)?, size: number_at(c, name: "Size")?, etag: text_at(c, name: "ETag"), last_modified: time_at(c, name: "LastModified")?, storage_class: text_at(c, name: "StorageClass"))
+            Entry(
+                key: decoded(text_at(c, name: "Key"), encoded: encoded)?,
+                size: number_at(c, name: "Size")?,
+                etag: text_at(c, name: "ETag"),
+                last_modified: time_at(c, name: "LastModified")?,
+                storage_class: text_at(c, name: "StorageClass")
+            )
         )
 
     prefixes: [str] @= []
@@ -249,7 +255,12 @@ function page_of(body: [u8]) -> Page?
         prefixes @ prefixes.push(decoded(text_at(p, name: "Prefix"), encoded: encoded)?)
 
     return ok(
-        Page(entries: entries, prefixes: prefixes, truncated: flag_at(root, name: "IsTruncated"), next_token: text_at(root, name: "NextContinuationToken"))
+        Page(
+            entries: entries,
+            prefixes: prefixes,
+            truncated: flag_at(root, name: "IsTruncated"),
+            next_token: text_at(root, name: "NextContinuationToken")
+        )
     )
 
 # The buckets `body` holds, a `ListAllMyBucketsResult`, and the token of the
@@ -263,7 +274,11 @@ function buckets_of(body: [u8]) -> [BucketEntry]?
         .ok held =>
             for b in xml.children_named(held, name: "Bucket")
                 out @ out.push(
-                    BucketEntry(name: text_at(b, name: "Name"), created: time_at(b, name: "CreationDate")?, region: text_at(b, name: "BucketRegion"))
+                    BucketEntry(
+                        name: text_at(b, name: "Name"),
+                        created: time_at(b, name: "CreationDate")?,
+                        region: text_at(b, name: "BucketRegion")
+                    )
                 )
 
     return ok(out)
@@ -313,11 +328,20 @@ function parts_of(body: [u8]) -> PartsPage?
 
     for p in xml.children_named(root, name: "Part")
         out @ out.push(
-            PartEntry(number: number_at(p, name: "PartNumber")?, etag: text_at(p, name: "ETag"), size: number_at(p, name: "Size")?, checksum: checksum_in(p)[1])
+            PartEntry(
+                number: number_at(p, name: "PartNumber")?,
+                etag: text_at(p, name: "ETag"),
+                size: number_at(p, name: "Size")?,
+                checksum: checksum_in(p)[1]
+            )
         )
 
     return ok(
-        PartsPage(parts: out, truncated: flag_at(root, name: "IsTruncated"), next_marker: text_at(root, name: "NextPartNumberMarker"))
+        PartsPage(
+            parts: out,
+            truncated: flag_at(root, name: "IsTruncated"),
+            next_marker: text_at(root, name: "NextPartNumberMarker")
+        )
     )
 
 # The page of uploads in parts `body` holds, a `ListMultipartUploadsResult`.
@@ -329,11 +353,19 @@ function uploads_of(body: [u8]) -> UploadsPage?
 
     for u in xml.children_named(root, name: "Upload")
         out @ out.push(
-            UploadEntry(key: decoded(text_at(u, name: "Key"), encoded: encoded)?, upload_id: text_at(u, name: "UploadId"))
+            UploadEntry(
+                key: decoded(text_at(u, name: "Key"), encoded: encoded)?,
+                upload_id: text_at(u, name: "UploadId")
+            )
         )
 
     return ok(
-        UploadsPage(uploads: out, truncated: flag_at(root, name: "IsTruncated"), next_key_marker: decoded(text_at(root, name: "NextKeyMarker"), encoded: encoded)?, next_upload_id_marker: text_at(root, name: "NextUploadIdMarker"))
+        UploadsPage(
+            uploads: out,
+            truncated: flag_at(root, name: "IsTruncated"),
+            next_key_marker: decoded(text_at(root, name: "NextKeyMarker"), encoded: encoded)?,
+            next_upload_id_marker: text_at(root, name: "NextUploadIdMarker")
+        )
     )
 
 # The page of versions `body` holds, a `ListVersionsResult`, its versions
@@ -348,11 +380,24 @@ function versions_of(body: [u8]) -> VersionsPage?
 
         if marker || e.name.local == "Version"
             out @ out.push(
-                VersionEntry(key: decoded(text_at(e, name: "Key"), encoded: encoded)?, version_id: text_at(e, name: "VersionId"), is_latest: flag_at(e, name: "IsLatest"), delete_marker: marker, size: number_at(e, name: "Size")?, etag: text_at(e, name: "ETag"), last_modified: time_at(e, name: "LastModified")?)
+                VersionEntry(
+                    key: decoded(text_at(e, name: "Key"), encoded: encoded)?,
+                    version_id: text_at(e, name: "VersionId"),
+                    is_latest: flag_at(e, name: "IsLatest"),
+                    delete_marker: marker,
+                    size: number_at(e, name: "Size")?,
+                    etag: text_at(e, name: "ETag"),
+                    last_modified: time_at(e, name: "LastModified")?
+                )
             )
 
     return ok(
-        VersionsPage(versions: out, truncated: flag_at(root, name: "IsTruncated"), next_key_marker: decoded(text_at(root, name: "NextKeyMarker"), encoded: encoded)?, next_version_id_marker: text_at(root, name: "NextVersionIdMarker"))
+        VersionsPage(
+            versions: out,
+            truncated: flag_at(root, name: "IsTruncated"),
+            next_key_marker: decoded(text_at(root, name: "NextKeyMarker"), encoded: encoded)?,
+            next_version_id_marker: text_at(root, name: "NextVersionIdMarker")
+        )
     )
 
 # The region `body`, a `LocationConstraint`, names: `us-east-1` where it is
@@ -390,7 +435,9 @@ function utf8(s: str) -> [u8]
 
 test "error_of: S3's error with its code, message, request and region, no body, and a body that is not XML"
     r = error_of(
-        utf8("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Key>a</Key><RequestId>4442587FB7D0A2F9</RequestId><Region>eu-west-1</Region></Error>")
+        utf8(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Error><Code>NoSuchKey</Code><Message>The specified key does not exist.</Message><Key>a</Key><RequestId>4442587FB7D0A2F9</RequestId><Region>eu-west-1</Region></Error>"
+        )
     )
     assert r.code == "NoSuchKey" && r.message == "The specified key does not exist." && r.request_id == "4442587FB7D0A2F9" && r.region == "eu-west-1"
     assert error_of([]).code == "" && error_of(utf8("<html>bad gateway</html>")).code == ""
@@ -405,11 +452,15 @@ test "page_of: a page in S3's namespace, keys and prefixes decoded, a page cut w
     assert time.format(p.entries[0].last_modified, layout: .rfc3339) == "2009-10-12T17:50:30Z"
     assert p.prefixes == ["dir one/"] && p.truncated && p.next_token == "1ueGcxLPRx1Tr/XYExHnhbYLgveDs2J/wm36Hy4vbOwM="
     empty = page_of(
-        utf8("<ListBucketResult><Name>b</Name><KeyCount>0</KeyCount><IsTruncated>false</IsTruncated></ListBucketResult>")
+        utf8(
+            "<ListBucketResult><Name>b</Name><KeyCount>0</KeyCount><IsTruncated>false</IsTruncated></ListBucketResult>"
+        )
     ).must()
     assert empty.entries.len() == 0 && empty.prefixes.len() == 0 && !empty.truncated && empty.next_token == ""
     assert page_of(
-        utf8("<ListBucketResult><Contents><Key>k</Key><Size>x</Size><LastModified>2009-10-12T17:50:30.000Z</LastModified></Contents></ListBucketResult>")
+        utf8(
+            "<ListBucketResult><Contents><Key>k</Key><Size>x</Size><LastModified>2009-10-12T17:50:30.000Z</LastModified></Contents></ListBucketResult>"
+        )
     ).is_err()
     assert page_of(
         utf8("<ListBucketResult><Contents><Key>k</Key><Size>1</Size></Contents></ListBucketResult>")
@@ -429,25 +480,33 @@ test "upload_id_of, result_of and refused_of: an upload begun, an upload with no
     assert upload_id_of(utf8("<InitiateMultipartUploadResult><Bucket>b</Bucket><Key>k</Key><UploadId>VXBsb2FkIElE</UploadId></InitiateMultipartUploadResult>")).must() == "VXBsb2FkIElE"
     assert upload_id_of(utf8("<InitiateMultipartUploadResult/>")).is_err()
     r = result_of(
-        utf8("<CopyObjectResult><LastModified>2009-10-28T22:32:00Z</LastModified><ETag>\"9b2cf535f27731c974343645a3985328\"</ETag><ChecksumCRC32C>mnG7TA==</ChecksumCRC32C></CopyObjectResult>"),
+        utf8(
+            "<CopyObjectResult><LastModified>2009-10-28T22:32:00Z</LastModified><ETag>\"9b2cf535f27731c974343645a3985328\"</ETag><ChecksumCRC32C>mnG7TA==</ChecksumCRC32C></CopyObjectResult>"
+        ),
         name: "CopyObjectResult"
     ).must()
     assert r.etag == "\"9b2cf535f27731c974343645a3985328\"" && r.checksum_name == "CRC32C" && r.checksum == "mnG7TA=="
     assert result_of(utf8("<Error/>"), name: "CopyObjectResult").is_err()
     refused = refused_of(
-        utf8("<DeleteResult><Deleted><Key>a</Key></Deleted><Error><Key>b</Key><Code>AccessDenied</Code><Message>Access Denied</Message></Error></DeleteResult>")
+        utf8(
+            "<DeleteResult><Deleted><Key>a</Key></Deleted><Error><Key>b</Key><Code>AccessDenied</Code><Message>Access Denied</Message></Error></DeleteResult>"
+        )
     ).must()
     assert refused.len() == 1 && refused[0].key == "b" && refused[0].code == "AccessDenied"
     assert refused_of(utf8("<DeleteResult/>")).must().len() == 0
 
 test "parts_of and uploads_of: two parts with a checksum, a page cut, and uploads with an encoded key"
     p = parts_of(
-        utf8("<ListPartsResult><IsTruncated>true</IsTruncated><NextPartNumberMarker>2</NextPartNumberMarker><Part><PartNumber>1</PartNumber><ETag>\"e1\"</ETag><Size>5242880</Size><ChecksumCRC32>NhCmhg==</ChecksumCRC32></Part><Part><PartNumber>2</PartNumber><ETag>\"e2\"</ETag><Size>3</Size></Part></ListPartsResult>")
+        utf8(
+            "<ListPartsResult><IsTruncated>true</IsTruncated><NextPartNumberMarker>2</NextPartNumberMarker><Part><PartNumber>1</PartNumber><ETag>\"e1\"</ETag><Size>5242880</Size><ChecksumCRC32>NhCmhg==</ChecksumCRC32></Part><Part><PartNumber>2</PartNumber><ETag>\"e2\"</ETag><Size>3</Size></Part></ListPartsResult>"
+        )
     ).must()
     assert p.parts.len() == 2 && p.parts[0].number == 1 && p.parts[0].size == 5_242_880 && p.parts[0].checksum == "NhCmhg=="
     assert p.parts[1].checksum == "" && p.truncated && p.next_marker == "2"
     u = uploads_of(
-        utf8("<ListMultipartUploadsResult><EncodingType>url</EncodingType><IsTruncated>false</IsTruncated><Upload><Key>a%20b</Key><UploadId>id1</UploadId></Upload></ListMultipartUploadsResult>")
+        utf8(
+            "<ListMultipartUploadsResult><EncodingType>url</EncodingType><IsTruncated>false</IsTruncated><Upload><Key>a%20b</Key><UploadId>id1</UploadId></Upload></ListMultipartUploadsResult>"
+        )
     ).must()
     assert u.uploads.len() == 1 && u.uploads[0].key == "a b" && u.uploads[0].upload_id == "id1" && !u.truncated
 
@@ -456,7 +515,9 @@ test "location_of and tags_of: an empty location, the old EU, a region, two tags
     assert location_of(utf8("<LocationConstraint>EU</LocationConstraint>")).must() == "eu-west-1"
     assert location_of(utf8("<LocationConstraint>ap-south-1</LocationConstraint>")).must() == "ap-south-1"
     tags = tags_of(
-        utf8("<Tagging><TagSet><Tag><Key>a</Key><Value>1</Value></Tag><Tag><Key>b</Key><Value></Value></Tag></TagSet></Tagging>")
+        utf8(
+            "<Tagging><TagSet><Tag><Key>a</Key><Value>1</Value></Tag><Tag><Key>b</Key><Value></Value></Tag></TagSet></Tagging>"
+        )
     ).must()
     assert tags == [url.Pair(key: "a", value: "1"), url.Pair(key: "b", value: "")]
     assert tags_of(utf8("<Tagging/>")).must().len() == 0

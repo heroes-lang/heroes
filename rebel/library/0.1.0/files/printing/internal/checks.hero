@@ -128,20 +128,56 @@ test "settings: one copy and the most, none and one past it, ranges in order, to
     assert !settings(base).is_err()
     assert !settings(printing.Settings(printer: "office", copies: 999, paper: "", orientation: .portrait, sides: .one_sided, color: .printer_default, pages: [], collate: true)).is_err()
     assert settings(
-        printing.Settings(printer: "office", copies: 0, paper: "", orientation: .portrait, sides: .one_sided, color: .printer_default, pages: [], collate: true)
+        printing.Settings(
+            printer: "office",
+            copies: 0,
+            paper: "",
+            orientation: .portrait,
+            sides: .one_sided,
+            color: .printer_default,
+            pages: [],
+            collate: true
+        )
     ).is_err()
     assert settings(
-        printing.Settings(printer: "office", copies: 1000, paper: "", orientation: .portrait, sides: .one_sided, color: .printer_default, pages: [], collate: true)
+        printing.Settings(
+            printer: "office",
+            copies: 1000,
+            paper: "",
+            orientation: .portrait,
+            sides: .one_sided,
+            color: .printer_default,
+            pages: [],
+            collate: true
+        )
     ).is_err()
     ok_ranges = [printing.PageRange(first: 1, last: 2), printing.PageRange(first: 4, last: 4)]
     assert !settings(printing.Settings(printer: "office", copies: 1, paper: "", orientation: .portrait, sides: .one_sided, color: .printer_default, pages: ok_ranges, collate: true)).is_err()
     touching = [printing.PageRange(first: 1, last: 2), printing.PageRange(first: 3, last: 4)]
     assert settings(
-        printing.Settings(printer: "office", copies: 1, paper: "", orientation: .portrait, sides: .one_sided, color: .printer_default, pages: touching, collate: true)
+        printing.Settings(
+            printer: "office",
+            copies: 1,
+            paper: "",
+            orientation: .portrait,
+            sides: .one_sided,
+            color: .printer_default,
+            pages: touching,
+            collate: true
+        )
     ).is_err()
     reversed = [printing.PageRange(first: 5, last: 4)]
     assert settings(
-        printing.Settings(printer: "office", copies: 1, paper: "", orientation: .portrait, sides: .one_sided, color: .printer_default, pages: reversed, collate: true)
+        printing.Settings(
+            printer: "office",
+            copies: 1,
+            paper: "",
+            orientation: .portrait,
+            sides: .one_sided,
+            color: .printer_default,
+            pages: reversed,
+            collate: true
+        )
     ).is_err()
     many: [printing.PageRange] @= []
 
@@ -149,7 +185,16 @@ test "settings: one copy and the most, none and one past it, ranges in order, to
         many @ many.push(printing.PageRange(first: 3 * i + 1, last: 3 * i + 1))
 
     assert settings(
-        printing.Settings(printer: "office", copies: 1, paper: "", orientation: .portrait, sides: .one_sided, color: .printer_default, pages: many, collate: true)
+        printing.Settings(
+            printer: "office",
+            copies: 1,
+            paper: "",
+            orientation: .portrait,
+            sides: .one_sided,
+            color: .printer_default,
+            pages: many,
+            collate: true
+        )
     ).is_err()
 
 test "orientation_number, sides_number, color_number and range_numbers: IPP's numbers, and the ranges as pairs"

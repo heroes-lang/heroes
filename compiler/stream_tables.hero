@@ -115,7 +115,23 @@ function walked_back(tokens: [token.Token], at: i64) -> i64
 # layout, holds runs of dedents and comments, and ends with one.
 test "a kept walk answers what the walk back answers, from any token"
     tokens = made(
-        [.indent, .ident, .terminator, .indent, .kw_return, .int_lit, .terminator, .dedent, .comment, .dedent, .ident, .terminator, .dedent, .dedent, .eof]
+        [
+            .indent
+            .ident
+            .terminator
+            .indent
+            .kw_return
+            .int_lit
+            .terminator
+            .dedent
+            .comment
+            .dedent
+            .ident
+            .terminator
+            .dedent
+            .dedent
+            .eof
+        ]
     )
 
     for kept in range(from: -1, to: tokens.len())

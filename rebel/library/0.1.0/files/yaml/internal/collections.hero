@@ -39,7 +39,11 @@ function block_seq(tokens: [token.Token] lent, text: str, @p: machine.Parsing, @
     if t.kind != token.BLOCK_END
         return fail(
             code: INVALID,
-            msg: source.expected(text: text, at: t.at, what: "`-`, which begins the list's next element, or a line indented less, which ends the list")
+            msg: source.expected(
+                text: text,
+                at: t.at,
+                what: "`-`, which begins the list's next element, or a line indented less, which ends the list"
+            )
         )
     p.i @ p.i + 1
     events @ events.push(event.closing(kind: event.SEQ_END, at: t.at))
@@ -84,7 +88,11 @@ function block_map(tokens: [token.Token] lent, text: str, @p: machine.Parsing, @
     if t.kind != token.BLOCK_END
         return fail(
             code: INVALID,
-            msg: source.expected(text: text, at: t.at, what: "a key of the map and its `:`, or a line indented less, which ends the map")
+            msg: source.expected(
+                text: text,
+                at: t.at,
+                what: "a key of the map and its `:`, or a line indented less, which ends the map"
+            )
         )
     p.i @ p.i + 1
     events @ events.push(event.closing(kind: event.MAP_END, at: t.at))

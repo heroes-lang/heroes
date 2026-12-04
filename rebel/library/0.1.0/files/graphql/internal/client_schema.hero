@@ -182,7 +182,18 @@ function inputs_of(v: json.Value, key: str, owner: str, field: str, most_depth: 
             )
         deprecated = member(a, key: "isDeprecated") == .boolean(v: true)
         found @ found.push(
-            model.InputValue(name: name, description: text_of(a, key: "description"), described: has_text(a, key: "description"), type: type, has_default: false, default: .null_value, deprecated: deprecated, reason: text_of(a, key: "deprecationReason"), at: -1, type_at: -1)
+            model.InputValue(
+                name: name,
+                description: text_of(a, key: "description"),
+                described: has_text(a, key: "description"),
+                type: type,
+                has_default: false,
+                default: .null_value,
+                deprecated: deprecated,
+                reason: text_of(a, key: "deprecationReason"),
+                at: -1,
+                type_at: -1
+            )
         )
 
     return ok(found)
@@ -242,7 +253,17 @@ function type_of(v: json.Value, most_depth: i64, @defaults: [Pending]) -> model.
             field_name = text_of(f, key: "name")
             arguments = inputs_of(f, key: "args", owner: name, field: field_name, most_depth: most_depth, @defaults)?
             t.fields @ t.fields.push(
-                model.Field(name: field_name, description: text_of(f, key: "description"), described: has_text(f, key: "description"), arguments: arguments, type: reference_of(member(f, key: "type"), most_depth: most_depth)?, deprecated: member(f, key: "isDeprecated") == .boolean(v: true), reason: text_of(f, key: "deprecationReason"), at: -1, type_at: -1)
+                model.Field(
+                    name: field_name,
+                    description: text_of(f, key: "description"),
+                    described: has_text(f, key: "description"),
+                    arguments: arguments,
+                    type: reference_of(member(f, key: "type"), most_depth: most_depth)?,
+                    deprecated: member(f, key: "isDeprecated") == .boolean(v: true),
+                    reason: text_of(f, key: "deprecationReason"),
+                    at: -1,
+                    type_at: -1
+                )
             )
     else if kind == model.UNION
         if json.items_of(member(v, key: "possibleTypes")).is_err()
@@ -254,7 +275,14 @@ function type_of(v: json.Value, most_depth: i64, @defaults: [Pending]) -> model.
 
         for e in json.items_of(member(v, key: "enumValues")).default([])
             t.values @ t.values.push(
-                model.EnumValue(name: text_of(e, key: "name"), description: text_of(e, key: "description"), described: has_text(e, key: "description"), deprecated: member(e, key: "isDeprecated") == .boolean(v: true), reason: text_of(e, key: "deprecationReason"), at: -1)
+                model.EnumValue(
+                    name: text_of(e, key: "name"),
+                    description: text_of(e, key: "description"),
+                    described: has_text(e, key: "description"),
+                    deprecated: member(e, key: "isDeprecated") == .boolean(v: true),
+                    reason: text_of(e, key: "deprecationReason"),
+                    at: -1
+                )
             )
     else if kind == model.INPUT_OBJECT
         if json.items_of(member(v, key: "inputFields")).is_err()
@@ -276,7 +304,16 @@ function directive_of(v: json.Value, most_depth: i64, @defaults: [Pending]) -> m
     arguments = inputs_of(v, key: "args", owner: "@" + name, field: "", most_depth: most_depth, @defaults)?
     builtin = name == "include" || name == "skip" || name == "deprecated" || name == "specifiedBy" || name == "oneOf"
     return ok(
-        model.Directive(name: name, description: text_of(v, key: "description"), described: has_text(v, key: "description"), arguments: arguments, repeatable: member(v, key: "isRepeatable") == .boolean(v: true), locations: locations, builtin: builtin, at: -1)
+        model.Directive(
+            name: name,
+            description: text_of(v, key: "description"),
+            described: has_text(v, key: "description"),
+            arguments: arguments,
+            repeatable: member(v, key: "isRepeatable") == .boolean(v: true),
+            locations: locations,
+            builtin: builtin,
+            at: -1
+        )
     )
 
 # Fails where a type of `m` refers to a type it does not hold.

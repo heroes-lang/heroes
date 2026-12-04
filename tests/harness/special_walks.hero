@@ -45,8 +45,14 @@ record Walk
 
 function walks() -> [Walk]
     return [
-        Walk(program: "doors", says: "panic: internal error: this runtime's walk of this thread's open doors went past the ")
-        Walk(program: "spares", says: "panic: internal error: this runtime's walk of this thread's spare stacks went past the ")
+        Walk(
+            program: "doors",
+            says: "panic: internal error: this runtime's walk of this thread's open doors went past the "
+        )
+        Walk(
+            program: "spares",
+            says: "panic: internal error: this runtime's walk of this thread's spare stacks went past the "
+        )
     ]
 
 function the_walks_of_the_callbacks_lists_end(@r: report.Report, scratch: str, compiler: str)

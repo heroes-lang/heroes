@@ -226,17 +226,41 @@ function read(c: config.Config lent, s: str, at: i64) -> Piece
 
     if in_set(set: c.string_quotes, s: s, at: at)
         return piece_of(
-            literals.quoted(s: s, start: at, quote: quote, escapes: true, lines: c.multiline_strings, one: false, kind: kinds.STRING)
+            literals.quoted(
+                s: s,
+                start: at,
+                quote: quote,
+                escapes: true,
+                lines: c.multiline_strings,
+                one: false,
+                kind: kinds.STRING
+            )
         )
 
     if in_set(set: c.raw_quotes, s: s, at: at)
         return piece_of(
-            literals.quoted(s: s, start: at, quote: quote, escapes: false, lines: true, one: false, kind: kinds.RAW_STRING)
+            literals.quoted(
+                s: s,
+                start: at,
+                quote: quote,
+                escapes: false,
+                lines: true,
+                one: false,
+                kind: kinds.RAW_STRING
+            )
         )
 
     if in_set(set: c.char_quotes, s: s, at: at)
         return piece_of(
-            literals.quoted(s: s, start: at, quote: quote, escapes: true, lines: false, one: true, kind: kinds.CHARACTER)
+            literals.quoted(
+                s: s,
+                start: at,
+                quote: quote,
+                escapes: true,
+                lines: false,
+                one: true,
+                kind: kinds.CHARACTER
+            )
         )
 
     if c.has_operators
@@ -309,7 +333,12 @@ test "class_at: the longest of two, the first of two as long, and an empty match
     c = go_config(
         operators: [],
         keywords: [],
-        classes: [regex.compile("a+").must(), regex.compile("a+b").must(), regex.compile("a+b").must(), regex.compile("z*").must()]
+        classes: [
+            regex.compile("a+").must()
+            regex.compile("a+b").must()
+            regex.compile("a+b").must()
+            regex.compile("z*").must()
+        ]
     )
     assert class_at(c: c, s: "aab", at: 0) == Piece(kind: kinds.CUSTOM, end: 3, reason: "", index: 1)
     assert class_at(c: c, s: "aac", at: 0).index == 0

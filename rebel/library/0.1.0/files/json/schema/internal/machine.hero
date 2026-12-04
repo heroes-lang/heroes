@@ -79,14 +79,28 @@ function kept_of(c: model.Compiled, f: tasks.Frame lent, issues: [model.Issue] l
 
             if r.passed == 0
                 kept @ kept.push(
-                    tasks.issue(c, n: f.node, at: tasks.render(parents, tokens: tokens, index: f.at), via: tasks.render(parents, tokens: tokens, index: f.via), keyword: word, message: f"valid against none of the {count} schemas of {word}")
+                    tasks.issue(
+                        c,
+                        n: f.node,
+                        at: tasks.render(parents, tokens: tokens, index: f.at),
+                        via: tasks.render(parents, tokens: tokens, index: f.via),
+                        keyword: word,
+                        message: f"valid against none of the {count} schemas of {word}"
+                    )
                 )
 
                 for at in range(from: f.starts[i], to: f.ends[r.end - 1])
                     kept @ kept.push(issues[at])
             else if role == tasks.ONE_OF && r.passed > 1
                 kept @ kept.push(
-                    tasks.issue(c, n: f.node, at: tasks.render(parents, tokens: tokens, index: f.at), via: tasks.render(parents, tokens: tokens, index: f.via), keyword: word, message: f"valid against {r.passed} of the schemas of oneOf, those at {r.which.join(", ")}, where one is asked")
+                    tasks.issue(
+                        c,
+                        n: f.node,
+                        at: tasks.render(parents, tokens: tokens, index: f.at),
+                        via: tasks.render(parents, tokens: tokens, index: f.via),
+                        keyword: word,
+                        message: f"valid against {r.passed} of the schemas of oneOf, those at {r.which.join(", ")}, where one is asked"
+                    )
                 )
             i @ r.end
         else if role == tasks.CONTAINS
@@ -98,7 +112,14 @@ function kept_of(c: model.Compiled, f: tasks.Frame lent, issues: [model.Issue] l
             if role == tasks.NOT
                 if f.oks[i]
                     kept @ kept.push(
-                        tasks.issue(c, n: f.node, at: tasks.render(parents, tokens: tokens, index: f.at), via: tasks.render(parents, tokens: tokens, index: f.via), keyword: "not", message: "valid against the schema of not, which it may not be")
+                        tasks.issue(
+                            c,
+                            n: f.node,
+                            at: tasks.render(parents, tokens: tokens, index: f.at),
+                            via: tasks.render(parents, tokens: tokens, index: f.via),
+                            keyword: "not",
+                            message: "valid against the schema of not, which it may not be"
+                        )
                     )
             else if role != tasks.IF
                 for at in range(from: f.starts[i], to: f.ends[i])
@@ -129,12 +150,26 @@ function push_all_contains(kept: [model.Issue], c: model.Compiled, f: tasks.Fram
         else
             "contains"
         out @ out.push(
-            tasks.issue(c, n: f.node, at: tasks.render(parents, tokens: tokens, index: f.at), via: tasks.render(parents, tokens: tokens, index: f.via), keyword: word, message: f"{passed} elements match contains, fewer than the {least} asked")
+            tasks.issue(
+                c,
+                n: f.node,
+                at: tasks.render(parents, tokens: tokens, index: f.at),
+                via: tasks.render(parents, tokens: tokens, index: f.via),
+                keyword: word,
+                message: f"{passed} elements match contains, fewer than the {least} asked"
+            )
         )
 
     if most >= 0 && passed > most
         out @ out.push(
-            tasks.issue(c, n: f.node, at: tasks.render(parents, tokens: tokens, index: f.at), via: tasks.render(parents, tokens: tokens, index: f.via), keyword: "maxContains", message: f"{passed} elements match contains, more than the {most} allowed")
+            tasks.issue(
+                c,
+                n: f.node,
+                at: tasks.render(parents, tokens: tokens, index: f.at),
+                via: tasks.render(parents, tokens: tokens, index: f.via),
+                keyword: "maxContains",
+                message: f"{passed} elements match contains, more than the {most} allowed"
+            )
         )
     return out
 

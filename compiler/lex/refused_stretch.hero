@@ -72,7 +72,11 @@ function told(@l: state.LexState, text: str, at: i64) -> bool
     span = token.Span(start: at, end: end)
     state.error_token(
         @l,
-        diag.new_diagnostic(code: "unexpected_character", message: run_shown(text.slice(from: at, to: end)) + SAID, span: span)
+        diag.new_diagnostic(
+            code: "unexpected_character",
+            message: run_shown(text.slice(from: at, to: end)) + SAID,
+            span: span
+        )
     )
     l.pos @ end
     return true

@@ -179,14 +179,22 @@ function read_string(text: str, at: i64, control_characters: bool, lone_surrogat
         else if b < 0x20 && !control_characters
             return fail(
                 code: INVALID,
-                msg: expected(text: text, at: i, what: "a character or an escape: a control character stands in a string only as an escape, such as `\\n`")
+                msg: expected(
+                    text: text,
+                    at: i,
+                    what: "a character or an escape: a control character stands in a string only as an escape, such as `\\n`"
+                )
             )
         else
             i @ i + 1
 
     return fail(
         code: INVALID,
-        msg: said(text: text, at: at, what: "the string that begins here is never closed: expected `\"`, found the end of the text")
+        msg: said(
+            text: text,
+            at: at,
+            what: "the string that begins here is never closed: expected `\"`, found the end of the text"
+        )
     )
 
 # The escape that begins with the backslash at `at` of `text`: the characters
@@ -251,7 +259,11 @@ function lone(text: str, at: i64, unit: i64, lone_surrogates: bool) -> Lexeme?
     name = code_name(unit)
     return fail(
         code: INVALID,
-        msg: said(text: text, at: at, what: f"the escape of {name} is half a surrogate pair, and no text holds half of one: U+D800 to U+DBFF is followed by an escape of U+DC00 to U+DFFF, and those stand only after one")
+        msg: said(
+            text: text,
+            at: at,
+            what: f"the escape of {name} is half a surrogate pair, and no text holds half of one: U+D800 to U+DBFF is followed by an escape of U+DC00 to U+DFFF, and those stand only after one"
+        )
     )
 
 # The number the four hexadecimal digits from `at` of `text` write.
@@ -295,7 +307,11 @@ function number_end(text: str, at: i64) -> i64?
         if i < text.len() && is_digit(text[i])
             return fail(
                 code: INVALID,
-                msg: said(text: text, at: at, what: "a number does not begin with 0 followed by another digit, as `01` does")
+                msg: said(
+                    text: text,
+                    at: at,
+                    what: "a number does not begin with 0 followed by another digit, as `01` does"
+                )
             )
     else
         i @ digits_end(text, i)

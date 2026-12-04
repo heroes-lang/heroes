@@ -259,7 +259,10 @@ function announce(st: State, d: model.Described, goodbye: bool) -> ()?
         for h in zone
             if goodbye
                 out @ out.push(
-                    message.Held(item: dns.Record(name: h.item.name, class_code: h.item.class_code, ttl: 0, data: h.item.data), flush: h.flush)
+                    message.Held(
+                        item: dns.Record(name: h.item.name, class_code: h.item.class_code, ttl: 0, data: h.item.data),
+                        flush: h.flush
+                    )
                 )
             else
                 out @ out.push(h)

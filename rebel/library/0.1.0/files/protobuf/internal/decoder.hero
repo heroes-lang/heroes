@@ -20,7 +20,16 @@ function read(schema: model.Schema lent, type_name: str, data: [u8], reading: oc
         return fail(code: "not_found", msg: f"the schema holds no message {type_name}")
     out: [event.Event] @= []
     stack: [occurrence.Task] @= [
-        occurrence.Task(is_event: false, e: event.mark(event.END), data: data, from: 0, to: data.len(), type_name: type_name, depth: 1, path: type_name)
+        occurrence.Task(
+            is_event: false,
+            e: event.mark(event.END),
+            data: data,
+            from: 0,
+            to: data.len(),
+            type_name: type_name,
+            depth: 1,
+            path: type_name
+        )
     ]
 
     top: i64 @= 1
@@ -123,7 +132,18 @@ function message_items(schema: model.Schema lent, t: occurrence.Task, reading: o
             f = fields[k]
             closed = f.kind == model.ENUM && f.closed_enum
             enum_type: model.Enum = schema.enums[f.type_name].default(
-                model.Enum(name: "", full_name: "", file: "", values: [], by_number: {}, by_name: {}, closed: false, reserved_ranges: [], reserved_names: [], options: [])
+                model.Enum(
+                    name: "",
+                    full_name: "",
+                    file: "",
+                    values: [],
+                    by_number: {},
+                    by_name: {},
+                    closed: false,
+                    reserved_ranges: [],
+                    reserved_names: [],
+                    options: []
+                )
             )
 
             if tg.wire == wire.BYTES && packable
@@ -244,7 +264,16 @@ function message_items(schema: model.Schema lent, t: occurrence.Task, reading: o
 
                 if message_kind
                     items @ items.push(
-                        occurrence.Task(is_event: false, e: event.mark(event.END), data: data, from: o.from, to: o.to, type_name: f.type_name, depth: t.depth + 1, path: f"{here}[{i}]")
+                        occurrence.Task(
+                            is_event: false,
+                            e: event.mark(event.END),
+                            data: data,
+                            from: o.from,
+                            to: o.to,
+                            type_name: f.type_name,
+                            depth: t.depth + 1,
+                            path: f"{here}[{i}]"
+                        )
                     )
                 else
                     items @ items.push(occurrence.of_event(occurrence.scalar(f, o: o, data: data, path: t.path)?))
@@ -255,12 +284,30 @@ function message_items(schema: model.Schema lent, t: occurrence.Task, reading: o
 
             if found.len() == 1
                 items @ items.push(
-                    occurrence.Task(is_event: false, e: event.mark(event.END), data: data, from: found[0].from, to: found[0].to, type_name: f.type_name, depth: t.depth + 1, path: here)
+                    occurrence.Task(
+                        is_event: false,
+                        e: event.mark(event.END),
+                        data: data,
+                        from: found[0].from,
+                        to: found[0].to,
+                        type_name: f.type_name,
+                        depth: t.depth + 1,
+                        path: here
+                    )
                 )
             else
                 whole = occurrence.joined(data, occurrences: found)
                 items @ items.push(
-                    occurrence.Task(is_event: false, e: event.mark(event.END), data: whole, from: 0, to: whole.len(), type_name: f.type_name, depth: t.depth + 1, path: here)
+                    occurrence.Task(
+                        is_event: false,
+                        e: event.mark(event.END),
+                        data: whole,
+                        from: 0,
+                        to: whole.len(),
+                        type_name: f.type_name,
+                        depth: t.depth + 1,
+                        path: here
+                    )
                 )
         else
             e = occurrence.scalar(f, o: found[found.len() - 1], data: data, path: t.path)?

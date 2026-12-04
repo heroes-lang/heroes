@@ -169,7 +169,10 @@ function arriving(stderr: str, row: str, s: source.Source, decls: [ast.Decl], co
 
         if !found.is_err()
             return ok(
-                Reached(group: found.must(), directory: clang_place.found_in(path: steps[at].path, spelled: found.must().header))
+                Reached(
+                    group: found.must(),
+                    directory: clang_place.found_in(path: steps[at].path, spelled: found.must().header)
+                )
             )
         at @ at - 1
 

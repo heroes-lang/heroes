@@ -55,7 +55,11 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
 
     if c.file.len() == 0
         return [
-            told.Said(code: "no_catalogue", at: "", said: "there is no catalogue `" + folder + catalogue.FILE + "`, so there is nothing to fetch: `heroes add` writes one")
+            told.Said(
+                code: "no_catalogue",
+                at: "",
+                said: "there is no catalogue `" + folder + catalogue.FILE + "`, so there is nothing to fetch: `heroes add` writes one"
+            )
         ]
 
     # What a killed run left is undone first, before any placed tree is
@@ -94,20 +98,36 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
             out @ out.push(told.refused(failure: verb_place.unit_of(tree), at: place_said(c.file, line: line)))
         else if e.path.len() > 0
             out @ out.push(
-                told.Said(code: "", at: "", said: "path " + e.name + " " + e.path + ", read where it stands and unverified")
+                told.Said(
+                    code: "",
+                    at: "",
+                    said: "path " + e.name + " " + e.path + ", read where it stands and unverified"
+                )
             )
         else if refused_of(e, folder: tree.must().folder).len() > 0
             line = catalogue_edit.place_of(text: text, name: e.name, key: "")
             out @ out.push(
-                told.Said(code: path_entries.CODE, at: place_said(c.file, line: line), said: refused_of(e, folder: tree.must().folder))
+                told.Said(
+                    code: path_entries.CODE,
+                    at: place_said(c.file, line: line),
+                    said: refused_of(e, folder: tree.must().folder)
+                )
             )
         else if tree.must().fetched
             out @ out.push(
-                told.Said(code: "", at: "", said: "placed " + e.name + " " + placing.at_said(e) + " " + tree.must().folder + closure.counted(tree.must().folder))
+                told.Said(
+                    code: "",
+                    at: "",
+                    said: "placed " + e.name + " " + placing.at_said(e) + " " + tree.must().folder + closure.counted(tree.must().folder)
+                )
             )
         else
             out @ out.push(
-                told.Said(code: "", at: "", said: "kept " + e.name + " " + placing.at_said(e) + " " + tree.must().folder + closure.counted(tree.must().folder))
+                told.Said(
+                    code: "",
+                    at: "",
+                    said: "kept " + e.name + " " + placing.at_said(e) + " " + tree.must().folder + closure.counted(tree.must().folder)
+                )
             )
 
     # Once every entry is placed, each tree a hand edit of the catalogue left

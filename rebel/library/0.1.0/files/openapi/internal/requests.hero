@@ -160,19 +160,40 @@ function route(c: compiled.Compiled lent, r: http.Request) -> Routed
         return Routed(
             at: -1,
             captures: [],
-            issue: Issue(status: 404, location: "route", name: "", pointer: "", keyword: "path", message: f"no path of the document takes \"{r.url.path}\"")
+            issue: Issue(
+                status: 404,
+                location: "route",
+                name: "",
+                pointer: "",
+                keyword: "path",
+                message: f"no path of the document takes \"{r.url.path}\""
+            )
         )
     return Routed(
         at: -1,
         captures: [],
-        issue: Issue(status: 405, location: "route", name: allowed.join(", "), pointer: "", keyword: "method", message: f"{r.method} is no operation of {path}, which takes {allowed.join(", ")}")
+        issue: Issue(
+            status: 405,
+            location: "route",
+            name: allowed.join(", "),
+            pointer: "",
+            keyword: "method",
+            message: f"{r.method} is no operation of {path}, which takes {allowed.join(", ")}"
+        )
     )
 
 # The issues of `value` against `code`, each at `location` and `name`.
 function schema_issues(@out: [Issue], code: jsonschema.Schema lent, value: json.Value, location: str, name: str, status: i64)
     for e in jsonschema.errors_of(code, instance: value)
         out @ out.push(
-            Issue(status: status, location: location, name: name, pointer: e.instance_location, keyword: e.keyword, message: e.message)
+            Issue(
+                status: status,
+                location: location,
+                name: name,
+                pointer: e.instance_location,
+                keyword: e.keyword,
+                message: e.message
+            )
         )
 
 # The raw text of a parameter read through its `content`: JSON where its
@@ -427,7 +448,13 @@ function check(c: compiled.Compiled lent, r: http.Request) -> Outcome
         if !raw.present
             if p.required
                 issues @ issues.push(
-                    bad(location: p.location, name: p.name, pointer: "", keyword: "required", message: f"the {p.location} parameter \"{p.name}\" is required, and the request has none")
+                    bad(
+                        location: p.location,
+                        name: p.name,
+                        pointer: "",
+                        keyword: "required",
+                        message: f"the {p.location} parameter \"{p.name}\" is required, and the request has none"
+                    )
                 )
             else if objects.has(p.schema, key: "default")
                 put_value(
@@ -442,7 +469,13 @@ function check(c: compiled.Compiled lent, r: http.Request) -> Outcome
             )
         else if p.location == "query" && !p.allow_empty && raw.pieces == [""] && p.media_type == ""
             issues @ issues.push(
-                bad(location: p.location, name: p.name, pointer: "", keyword: "allowEmptyValue", message: f"the query parameter \"{p.name}\" is empty, which it does not allow")
+                bad(
+                    location: p.location,
+                    name: p.name,
+                    pointer: "",
+                    keyword: "allowEmptyValue",
+                    message: f"the query parameter \"{p.name}\" is empty, which it does not allow"
+                )
             )
         else
             read: json.Value? @= styles.value_of(raw, shape: shape, schema: p.schema, defs: c.defs)
@@ -465,7 +498,13 @@ function check(c: compiled.Compiled lent, r: http.Request) -> Outcome
         if r.body.len() == 0
             if op.body.required
                 issues @ issues.push(
-                    bad(location: "body", name: "", pointer: "", keyword: "required", message: "the operation requires a body, and the request has none")
+                    bad(
+                        location: "body",
+                        name: "",
+                        pointer: "",
+                        keyword: "required",
+                        message: "the operation requires a body, and the request has none"
+                    )
                 )
         else
             given = media.name_of(http.value_of(r.headers, name: "Content-Type").default(""))
@@ -476,7 +515,14 @@ function check(c: compiled.Compiled lent, r: http.Request) -> Outcome
 
             match media.best_of(names, given: given)
                 .err _ => issues @ issues.push(
-                    Issue(status: 415, location: "body", name: "", pointer: "", keyword: "mediaType", message: f"the body is of the type \"{given}\", and the operation takes {names.join(", ")}")
+                    Issue(
+                        status: 415,
+                        location: "body",
+                        name: "",
+                        pointer: "",
+                        keyword: "mediaType",
+                        message: f"the body is of the type \"{given}\", and the operation takes {names.join(", ")}"
+                    )
                 )
                 .ok at =>
                     m = op.body.content[at]
@@ -522,6 +568,13 @@ function check(c: compiled.Compiled lent, r: http.Request) -> Outcome
 
         if !met
             issues @ issues.push(
-                Issue(status: 401, location: "security", name: "", pointer: "", keyword: "security", message: f"the request carries no credential the operation asks for: {asked.join(", or ")}")
+                Issue(
+                    status: 401,
+                    location: "security",
+                    name: "",
+                    pointer: "",
+                    keyword: "security",
+                    message: f"the request carries no credential the operation asks for: {asked.join(", or ")}"
+                )
             )
     return Outcome(at: routed.at, values: values, issues: issues)

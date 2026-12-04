@@ -110,13 +110,25 @@ function cased(path: str, text: str) -> [Misnamed]
 
             if !snake_shaped(f.name)
                 out @ out.push(
-                    Misnamed(path: path, line: at + 1, rule: "case", name: f.name, said: "`function " + f.name + "` is not snake_case")
+                    Misnamed(
+                        path: path,
+                        line: at + 1,
+                        rule: "case",
+                        name: f.name,
+                        said: "`function " + f.name + "` is not snake_case"
+                    )
                 )
 
             for p in f.params
                 if !snake_shaped(p.name)
                     out @ out.push(
-                        Misnamed(path: path, line: at + 1, rule: "case", name: f.name + "." + p.name, said: "`" + f.name + "`'s parameter `" + p.name + "` is not snake_case")
+                        Misnamed(
+                            path: path,
+                            line: at + 1,
+                            rule: "case",
+                            name: f.name + "." + p.name,
+                            said: "`" + f.name + "`'s parameter `" + p.name + "` is not snake_case"
+                        )
                     )
 
     for said in package_rules.misnamed(text)
@@ -156,7 +168,13 @@ function graded(path: str, text: str) -> [Misnamed]
 
         if broken.len() > 0
             out @ out.push(
-                Misnamed(path: path, line: one.line, rule: broken[0], name: f.name, said: "`function " + f.written + "`: " + broken[1])
+                Misnamed(
+                    path: path,
+                    line: one.line,
+                    rule: broken[0],
+                    name: f.name,
+                    said: "`function " + f.written + "`: " + broken[1]
+                )
             )
 
         for p in f.params
@@ -175,7 +193,13 @@ function graded(path: str, text: str) -> [Misnamed]
             shown @ shown.push(line.to_str())
 
         out @ out.push(
-            Misnamed(path: path, line: at[0], rule: "abbreviated", name: name, said: "the parameter `" + name + "` shortens `" + expanded(name) + "`, in " + at.len().to_str() + " functions, at lines " + shown.join(", "))
+            Misnamed(
+                path: path,
+                line: at[0],
+                rule: "abbreviated",
+                name: name,
+                said: "the parameter `" + name + "` shortens `" + expanded(name) + "`, in " + at.len().to_str() + " functions, at lines " + shown.join(", ")
+            )
         )
 
     return out

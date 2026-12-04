@@ -86,7 +86,17 @@ function buffers(c: state.Checked, names: ctype.Names, s: source.Source, decls: 
                         extent: "hero_lend_e" + tag
                     )
                     out @ out.push(
-                        Buffer(index: index, name: "hero_lend_b" + tag, extent_name: "hero_lend_e" + tag, extent: extent_text(c, s, decls, f, given: given, decl: decl, index: index, site: site), place: aggregate.place(c, s, decls, f, at: io.place, site: site), callee: callee, param: params[index], check: pointee_check(c, names, s, decls, decl: decl, index: index, element: element.must()), pad: pad)
+                        Buffer(
+                            index: index,
+                            name: "hero_lend_b" + tag,
+                            extent_name: "hero_lend_e" + tag,
+                            extent: extent_text(c, s, decls, f, given: given, decl: decl, index: index, site: site),
+                            place: aggregate.place(c, s, decls, f, at: io.place, site: site),
+                            callee: callee,
+                            param: params[index],
+                            check: pointee_check(c, names, s, decls, decl: decl, index: index, element: element.must()),
+                            pad: pad
+                        )
                     )
                 .value_arg => index @ index
         index @ index + 1

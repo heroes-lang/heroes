@@ -34,7 +34,12 @@ function cannot_infer_empty(what: str, name: str, written: str, literal: str, sp
         span: span
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "bind it first with its type, `" + name + ": " + written + " = " + literal + "`, and use `" + name + "` here", replacement: "", span: span, certainty: .guess)
+        diag.Fix(
+            title: "bind it first with its type, `" + name + ": " + written + " = " + literal + "`, and use `" + name + "` here",
+            replacement: "",
+            span: span,
+            certainty: .guess
+        )
     )
     return d
 
@@ -62,7 +67,12 @@ function cannot_infer_nullptr(name: str, span: token.Span) -> diag.Diagnostic
         span: span
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "annotate the cell: `" + name + ": <Handle> @= nullptr`", replacement: "", span: span, certainty: .guess)
+        diag.Fix(
+            title: "annotate the cell: `" + name + ": <Handle> @= nullptr`",
+            replacement: "",
+            span: span,
+            certainty: .guess
+        )
     )
     return d
 
@@ -119,7 +129,12 @@ function type_parameter_needs_context(callee: str, letter: str, result: str, spa
         span: span
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "bind it with an annotation first — `x: <type> = " + callee + "(…)` — or return it from a function whose declared result says what `" + letter + "` is", replacement: "", span: span, certainty: .guess)
+        diag.Fix(
+            title: "bind it with an annotation first — `x: <type> = " + callee + "(…)` — or return it from a function whose declared result says what `" + letter + "` is",
+            replacement: "",
+            span: span,
+            certainty: .guess
+        )
     )
     return d
 

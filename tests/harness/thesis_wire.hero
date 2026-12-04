@@ -72,14 +72,26 @@ function anthropic_sent(world: issue_wire.World, request: issue_wire.Request) ->
     return curl_sent(
         world: world,
         request: request,
-        auth: ["--variable", "%" + ANTHROPIC_KEY, "--expand-header", "x-api-key: {{" + ANTHROPIC_KEY + "}}", "--header", VERSION_HEADER]
+        auth: [
+            "--variable"
+            "%" + ANTHROPIC_KEY
+            "--expand-header"
+            "x-api-key: {{" + ANTHROPIC_KEY + "}}"
+            "--header"
+            VERSION_HEADER
+        ]
     )
 
 function openai_sent(world: issue_wire.World, request: issue_wire.Request) -> issue_wire.Answered
     return curl_sent(
         world: world,
         request: request,
-        auth: ["--variable", "%" + OPENAI_KEY + "=none", "--expand-header", "Authorization: Bearer {{" + OPENAI_KEY + "}}"]
+        auth: [
+            "--variable"
+            "%" + OPENAI_KEY + "=none"
+            "--expand-header"
+            "Authorization: Bearer {{" + OPENAI_KEY + "}}"
+        ]
     )
 
 # The words `curl` runs with: the auth words of the dialect, then the shape
@@ -131,7 +143,10 @@ function curl_sent(world: issue_wire.World, request: issue_wire.Request, auth: [
                 return issue_wire.Answered(world: w, reply: got)
             return issue_wire.Answered(
                 world: w,
-                reply: issue_wire.failed(why: "curl exited " + r.code.to_str() + " with no HTTP answer" + shell.said_on_stderr(r.err), sent: may_have_reached(r.code))
+                reply: issue_wire.failed(
+                    why: "curl exited " + r.code.to_str() + " with no HTTP answer" + shell.said_on_stderr(r.err),
+                    sent: may_have_reached(r.code)
+                )
             )
         .err e =>
             return issue_wire.Answered(world: w, reply: issue_wire.failed(why: e.msg, sent: false))
@@ -144,7 +159,14 @@ function may_have_reached(code: i64) -> bool
 
 test "the curl words keep the key out of argv, name the dialect's headers and the body's file"
     words = curl_words(
-        auth: ["--variable", "%ANTHROPIC_API_KEY", "--expand-header", "x-api-key: {{ANTHROPIC_API_KEY}}", "--header", VERSION_HEADER],
+        auth: [
+            "--variable"
+            "%ANTHROPIC_API_KEY"
+            "--expand-header"
+            "x-api-key: {{ANTHROPIC_API_KEY}}"
+            "--header"
+            VERSION_HEADER
+        ],
         body_path: "build/x/request-1.json",
         url: "https://api.anthropic.com/v1/messages"
     )

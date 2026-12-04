@@ -153,7 +153,17 @@ function decode(data: [u8], limits: image.Limits) -> Tiff?
                 ok(Resolution(x: v.x, y: v.y, unit: unit))
 
         pages @ pages.push(
-            Page(image: d.image, orientation: d.l.orientation, compression: compression_of(d.l.compression), reduced: d.reduced, resolution: resolution, description: d.description, software: d.software, date_time: d.date_time, icc: d.icc)
+            Page(
+                image: d.image,
+                orientation: d.l.orientation,
+                compression: compression_of(d.l.compression),
+                reduced: d.reduced,
+                resolution: resolution,
+                description: d.description,
+                software: d.software,
+                date_time: d.date_time,
+                icc: d.icc
+            )
         )
 
     return ok(Tiff(pages: pages, big: r.header.big, big_endian: r.header.big_endian))
@@ -245,7 +255,15 @@ function info_of(data: [u8]) -> Info?
         count @ count + 1
 
     return ok(
-        Info(width: l.width, height: l.height, bits: l.bits, samples: l.spp, compression: compression_of(l.compression), pages: count, big: h.big)
+        Info(
+            width: l.width,
+            height: l.height,
+            bits: l.bits,
+            samples: l.spp,
+            compression: compression_of(l.compression),
+            pages: count,
+            big: h.big
+        )
     )
 
 ## Writing
@@ -383,7 +401,15 @@ function encode(pages: [Page], options: EncodeOptions) -> [u8]?
                 ok(reader.Resolution(x: v.x, y: v.y, unit: unit))
 
         metas @ metas.push(
-            writer.Meta(orientation: p.orientation, reduced: p.reduced, resolution: resolution, description: p.description, software: p.software, date_time: p.date_time, icc: p.icc)
+            writer.Meta(
+                orientation: p.orientation,
+                reduced: p.reduced,
+                resolution: resolution,
+                description: p.description,
+                software: p.software,
+                date_time: p.date_time,
+                icc: p.icc
+            )
         )
 
     s = writer.Settings(
@@ -738,8 +764,28 @@ test "encode: a gray page and an RGB page"
     first = image.blank(width: 3, height: 3, format: .gray).must()
     second = image.blank(width: 2, height: 4, format: .rgb).must()
     pages: [Page] = [
-        Page(image: first, orientation: 1, compression: .none, reduced: false, resolution: fail(code: NOT_FOUND, msg: "none"), description: ok("first"), software: fail(code: NOT_FOUND, msg: "none"), date_time: fail(code: NOT_FOUND, msg: "none"), icc: [])
-        Page(image: second, orientation: 1, compression: .none, reduced: false, resolution: fail(code: NOT_FOUND, msg: "none"), description: fail(code: NOT_FOUND, msg: "none"), software: fail(code: NOT_FOUND, msg: "none"), date_time: fail(code: NOT_FOUND, msg: "none"), icc: [])
+        Page(
+            image: first,
+            orientation: 1,
+            compression: .none,
+            reduced: false,
+            resolution: fail(code: NOT_FOUND, msg: "none"),
+            description: ok("first"),
+            software: fail(code: NOT_FOUND, msg: "none"),
+            date_time: fail(code: NOT_FOUND, msg: "none"),
+            icc: []
+        )
+        Page(
+            image: second,
+            orientation: 1,
+            compression: .none,
+            reduced: false,
+            resolution: fail(code: NOT_FOUND, msg: "none"),
+            description: fail(code: NOT_FOUND, msg: "none"),
+            software: fail(code: NOT_FOUND, msg: "none"),
+            date_time: fail(code: NOT_FOUND, msg: "none"),
+            icc: []
+        )
     ]
     t = decode(encode(pages, options: default_encode_options()).must(), image.default_limits()).must()
     assert t.pages.len() == 2 && t.pages[0].description.must() == "first"

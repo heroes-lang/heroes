@@ -487,7 +487,31 @@ test "add_want and the lookups: by key, long, short and negation, and the names 
     color = flag_want(long: "color", short: "c", help: "")
     add_want(
         @s,
-        Want(long: color.long, short: color.short, value_name: "", help: "", positional: false, takes_value: false, kind: TEXT, choices: [], defaults: [], required: false, negatable: true, hidden: false, section: "", least: 0, most: 0, env: "", aliases: [], short_aliases: [], missing: [], delimiter: "", ranged: false, lowest: 0, highest: 0)
+        Want(
+            long: color.long,
+            short: color.short,
+            value_name: "",
+            help: "",
+            positional: false,
+            takes_value: false,
+            kind: TEXT,
+            choices: [],
+            defaults: [],
+            required: false,
+            negatable: true,
+            hidden: false,
+            section: "",
+            least: 0,
+            most: 0,
+            env: "",
+            aliases: [],
+            short_aliases: [],
+            missing: [],
+            delimiter: "",
+            ranged: false,
+            lowest: 0,
+            highest: 0
+        )
     )
     add_want(@s, option_want(long: "", short: "m", value_name: "NUM", help: ""))
     assert index_of_key(s, "color").must() == 0

@@ -1201,7 +1201,13 @@ function parse_argon2(hash: str) -> Argon2Params?
         .argon2id
 
     return ok(
-        Argon2Params(argon2: kind, passes: inputs.passes, memory: inputs.memory, lanes: inputs.lanes, length: inputs.length)
+        Argon2Params(
+            argon2: kind,
+            passes: inputs.passes,
+            memory: inputs.memory,
+            lanes: inputs.lanes,
+            length: inputs.length
+        )
     )
 
 # The string of `password`'s bcrypt hash, `$2b$`, the cost in two digits,

@@ -375,18 +375,76 @@ test "a name that makes no one folder, a package no use names, a -C naming no fo
     assert !write_file(path: SCRATCH + "/afile", text: "mine\n").is_err()
     assert !files.symbolic_link(target: "nowhere", name: SCRATCH + "/dangling").is_err() || !process.path_exists(SCRATCH + "/dangling")
     refusals = [
-        [["new", "a/b", "-C", SCRATCH], ["bad_usage: `a/b` is no folder's name: a name holding `/` or `\\` names a folder inside another, and `heroes new` makes one folder: give the folder it is made in with `-C`"]]
-        [["new", "a\\b", "-C", SCRATCH], ["bad_usage: `a\\b` is no folder's name: a name holding `/` or `\\` names a folder inside another, and `heroes new` makes one folder: give the folder it is made in with `-C`"]]
-        [["new", ".", "-C", SCRATCH], ["bad_usage: `.` is no folder's name: `heroes new` makes a new folder, and `.`, `..` and an empty name name none"]]
-        [["new", "..", "-C", SCRATCH], ["bad_usage: `..` is no folder's name: `heroes new` makes a new folder, and `.`, `..` and an empty name name none"]]
-        [["new", "a\nb", "-C", SCRATCH], ["bad_usage: `a\nb` is no folder's name: a name holding a control character cannot be shown on the line that names the folder: choose one without"]]
-        [["new", "Greet", "--package", "-C", SCRATCH], ["bad_usage: `Greet` is no package's name: a name is lowercase letters, digits and `_`, starting with a letter"]]
-        [["new", "my-lib", "--package", "-C", SCRATCH], ["bad_usage: `my-lib` is no package's name: a name is lowercase letters, digits and `_`, starting with a letter"]]
-        [["new", "match", "--package", "-C", SCRATCH], ["bad_usage: `match` is no package's name: `match` is a keyword of Heroes, which no `use` writes between `<` `>`"]]
-        [["new", "internal", "--package", "-C", SCRATCH], ["bad_usage: `internal` is no package's name: no program may write `use <internal>/internal`, its face's line, since " + placed_use.PRIVATE_RULE]]
-        [["new", "x", "-C", SCRATCH + "/absent"], ["bad_usage: `-C " + SCRATCH + "/absent` names no folder on this machine"]]
-        [["new", "taken", "-C", SCRATCH], ["bad_usage: `" + SCRATCH + "/taken` is already there, a folder, and `heroes new` writes only into a folder it makes: nothing was written; choose another name"]]
-        [["new", "afile", "--package", "-C", SCRATCH], ["bad_usage: `" + SCRATCH + "/afile` is already there, a file, and `heroes new` writes only into a folder it makes: nothing was written; choose another name"]]
+        [
+            ["new", "a/b", "-C", SCRATCH]
+            [
+                "bad_usage: `a/b` is no folder's name: a name holding `/` or `\\` names a folder inside another, and `heroes new` makes one folder: give the folder it is made in with `-C`"
+            ]
+        ]
+        [
+            ["new", "a\\b", "-C", SCRATCH]
+            [
+                "bad_usage: `a\\b` is no folder's name: a name holding `/` or `\\` names a folder inside another, and `heroes new` makes one folder: give the folder it is made in with `-C`"
+            ]
+        ]
+        [
+            ["new", ".", "-C", SCRATCH]
+            [
+                "bad_usage: `.` is no folder's name: `heroes new` makes a new folder, and `.`, `..` and an empty name name none"
+            ]
+        ]
+        [
+            ["new", "..", "-C", SCRATCH]
+            [
+                "bad_usage: `..` is no folder's name: `heroes new` makes a new folder, and `.`, `..` and an empty name name none"
+            ]
+        ]
+        [
+            ["new", "a\nb", "-C", SCRATCH]
+            [
+                "bad_usage: `a\nb` is no folder's name: a name holding a control character cannot be shown on the line that names the folder: choose one without"
+            ]
+        ]
+        [
+            ["new", "Greet", "--package", "-C", SCRATCH]
+            [
+                "bad_usage: `Greet` is no package's name: a name is lowercase letters, digits and `_`, starting with a letter"
+            ]
+        ]
+        [
+            ["new", "my-lib", "--package", "-C", SCRATCH]
+            [
+                "bad_usage: `my-lib` is no package's name: a name is lowercase letters, digits and `_`, starting with a letter"
+            ]
+        ]
+        [
+            ["new", "match", "--package", "-C", SCRATCH]
+            [
+                "bad_usage: `match` is no package's name: `match` is a keyword of Heroes, which no `use` writes between `<` `>`"
+            ]
+        ]
+        [
+            ["new", "internal", "--package", "-C", SCRATCH]
+            [
+                "bad_usage: `internal` is no package's name: no program may write `use <internal>/internal`, its face's line, since " + placed_use.PRIVATE_RULE
+            ]
+        ]
+        [
+            ["new", "x", "-C", SCRATCH + "/absent"]
+            ["bad_usage: `-C " + SCRATCH + "/absent` names no folder on this machine"]
+        ]
+        [
+            ["new", "taken", "-C", SCRATCH]
+            [
+                "bad_usage: `" + SCRATCH + "/taken` is already there, a folder, and `heroes new` writes only into a folder it makes: nothing was written; choose another name"
+            ]
+        ]
+        [
+            ["new", "afile", "--package", "-C", SCRATCH]
+            [
+                "bad_usage: `" + SCRATCH + "/afile` is already there, a file, and `heroes new` writes only into a folder it makes: nothing was written; choose another name"
+            ]
+        ]
     ]
 
     for one in refusals

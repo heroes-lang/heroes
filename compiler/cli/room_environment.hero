@@ -177,7 +177,14 @@ test "the environment's folders are a moved variable's that clang finds as folde
     assert !process.mkdir_all(base + "/there").is_err()
     assert !write_file(path: base + "/file", text: "x\n").is_err()
     asked = clang_added.Edits(
-        folders: [clang_added.Added(flag: "-I", value: base + "/there", variable: "CPATH"), clang_added.Added(flag: "-c-isystem", value: base + "/there", variable: "C_INCLUDE_PATH"), clang_added.Added(flag: "-I", value: base + "/gone", variable: "CPATH"), clang_added.Added(flag: "-I", value: base + "/file", variable: "CPATH"), clang_added.Added(flag: "-I", value: base, variable: clang_added.OWN), clang_added.Added(flag: "-I", value: base, variable: "CCC_OVERRIDE_OPTIONS")],
+        folders: [
+            clang_added.Added(flag: "-I", value: base + "/there", variable: "CPATH")
+            clang_added.Added(flag: "-c-isystem", value: base + "/there", variable: "C_INCLUDE_PATH")
+            clang_added.Added(flag: "-I", value: base + "/gone", variable: "CPATH")
+            clang_added.Added(flag: "-I", value: base + "/file", variable: "CPATH")
+            clang_added.Added(flag: "-I", value: base, variable: clang_added.OWN)
+            clang_added.Added(flag: "-I", value: base, variable: "CCC_OVERRIDE_OPTIONS")
+        ],
         forced: [],
         macros: [],
         platform: []

@@ -388,7 +388,16 @@ record Tracer
 # refuses. See also `start`.
 function new_tracer(service: str) -> Tracer?
     return ok(
-        Tracer(resource: [otlp.Attribute(key: "service.name", value: .text(v: service))], scope: otlp.Scope(name: service, version: ""), sampler: .parent_or_ratio(fraction: 1.0), limits: default_limits(), generator: random.from_system()?, clock: time.now, ended: [], dropped: 0)
+        Tracer(
+            resource: [otlp.Attribute(key: "service.name", value: .text(v: service))],
+            scope: otlp.Scope(name: service, version: ""),
+            sampler: .parent_or_ratio(fraction: 1.0),
+            limits: default_limits(),
+            generator: random.from_system()?,
+            clock: time.now,
+            ended: [],
+            dropped: 0
+        )
     )
 
 # A copy of `tracer` sampling by `sampler`.
@@ -550,7 +559,23 @@ function start(@tracer: Tracer, name: str, kind: SpanKind) -> Span?
         remote: false
     )
     return ok(
-        Span(context: context, parent_span_id: [], parent_remote: false, name: name, kind: kind, start: at, end: at, attributes: [], events: [], links: [], status: Status(code: .unset, message: ""), limits: tracer.limits, dropped_attributes: 0, dropped_events: 0, dropped_links: 0)
+        Span(
+            context: context,
+            parent_span_id: [],
+            parent_remote: false,
+            name: name,
+            kind: kind,
+            start: at,
+            end: at,
+            attributes: [],
+            events: [],
+            links: [],
+            status: Status(code: .unset, message: ""),
+            limits: tracer.limits,
+            dropped_attributes: 0,
+            dropped_events: 0,
+            dropped_links: 0
+        )
     )
 
 # A new span under `parent`, of its trace and with its state, sampled as
@@ -583,7 +608,23 @@ function start_child(@tracer: Tracer, name: str, kind: SpanKind, parent: SpanCon
         remote: false
     )
     return ok(
-        Span(context: context, parent_span_id: parent.span_id, parent_remote: parent.remote, name: name, kind: kind, start: at, end: at, attributes: [], events: [], links: [], status: Status(code: .unset, message: ""), limits: tracer.limits, dropped_attributes: 0, dropped_events: 0, dropped_links: 0)
+        Span(
+            context: context,
+            parent_span_id: parent.span_id,
+            parent_remote: parent.remote,
+            name: name,
+            kind: kind,
+            start: at,
+            end: at,
+            attributes: [],
+            events: [],
+            links: [],
+            status: Status(code: .unset, message: ""),
+            limits: tracer.limits,
+            dropped_attributes: 0,
+            dropped_events: 0,
+            dropped_links: 0
+        )
     )
 
 # A server's span for the request `r`: a child of the context its
@@ -1127,7 +1168,10 @@ test "extract and inject: the Recommendation's two fields, a tracestate in two f
     assert http.value_of(out, name: "tracestate").must() == "rojo=00f067aa0ba902b7,congo=t61rcWkgMzE"
     assert http.value_of(out, name: "Accept").must() == "*/*"
     broken = extract(
-        [http.Header(name: "traceparent", value: "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00"), http.Header(name: "tracestate", value: "Rojo=1")]
+        [
+            http.Header(name: "traceparent", value: "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-00")
+            http.Header(name: "tracestate", value: "Rojo=1")
+        ]
     ).must()
     assert broken.state.len() == 0
     assert !is_sampled(broken)
@@ -1239,7 +1283,11 @@ test "set_attribute, add_event and add_link: a key replaced, each limit counting
         @span,
         name: "e",
         at: at,
-        attributes: [otlp.Attribute(key: "1", value: .text(v: "")), otlp.Attribute(key: "2", value: .text(v: "")), otlp.Attribute(key: "3", value: .text(v: ""))]
+        attributes: [
+            otlp.Attribute(key: "1", value: .text(v: ""))
+            otlp.Attribute(key: "2", value: .text(v: ""))
+            otlp.Attribute(key: "3", value: .text(v: ""))
+        ]
     )
     add_event(@span, name: "f", at: at, attributes: [])
     assert span.events.len() == 1
@@ -1305,16 +1353,34 @@ test "encode_spans: the bytes opentelemetry-proto 1.45 writes for a server's spa
         remote: false
     )
     server = Span(
-        context: SpanContext(trace_id: trace_id, span_id: [1, 2, 3, 4, 5, 6, 7, 8], flags: 1, state: [StateMember(key: "rojo", value: "1")], remote: false),
+        context: SpanContext(
+            trace_id: trace_id,
+            span_id: [1, 2, 3, 4, 5, 6, 7, 8],
+            flags: 1,
+            state: [StateMember(key: "rojo", value: "1")],
+            remote: false
+        ),
         parent_span_id: parse_span_id("b7ad6b7169203331").must(),
         parent_remote: true,
         name: "GET",
         kind: .server,
         start: at_start,
         end: at_end,
-        attributes: [otlp.Attribute(key: "a", value: .integer(v: 1)), otlp.Attribute(key: "s", value: .text(v: "abcdef"))],
-        events: [Event(name: "e", at: at_event, attributes: [otlp.Attribute(key: "x", value: .boolean(v: true))], dropped_attributes: 0)],
-        links: [Link(context: linked, attributes: [otlp.Attribute(key: "k", value: .text(v: "v"))], dropped_attributes: 0)],
+        attributes: [
+            otlp.Attribute(key: "a", value: .integer(v: 1))
+            otlp.Attribute(key: "s", value: .text(v: "abcdef"))
+        ],
+        events: [
+            Event(
+                name: "e",
+                at: at_event,
+                attributes: [otlp.Attribute(key: "x", value: .boolean(v: true))],
+                dropped_attributes: 0
+            )
+        ],
+        links: [
+            Link(context: linked, attributes: [otlp.Attribute(key: "k", value: .text(v: "v"))], dropped_attributes: 0)
+        ],
         status: Status(code: .error, message: "bad"),
         limits: limits,
         dropped_attributes: 2,
@@ -1322,7 +1388,13 @@ test "encode_spans: the bytes opentelemetry-proto 1.45 writes for a server's spa
         dropped_links: 0
     )
     root = Span(
-        context: SpanContext(trace_id: trace_id, span_id: [10, 11, 12, 13, 14, 15, 16, 17], flags: 1, state: [], remote: false),
+        context: SpanContext(
+            trace_id: trace_id,
+            span_id: [10, 11, 12, 13, 14, 15, 16, 17],
+            flags: 1,
+            state: [],
+            remote: false
+        ),
         parent_span_id: [],
         parent_remote: false,
         name: "root",
@@ -1501,7 +1573,10 @@ test "with_sampler: one in ten"
 test "with_resource: a name and a version"
     t = with_resource(
         new_tracer("svc").must(),
-        resource: [otlp.Attribute(key: "service.name", value: .text(v: "svc")), otlp.Attribute(key: "service.version", value: .text(v: "1.2.0"))]
+        resource: [
+            otlp.Attribute(key: "service.name", value: .text(v: "svc"))
+            otlp.Attribute(key: "service.version", value: .text(v: "1.2.0"))
+        ]
     )
     assert t.resource.len() == 2
 

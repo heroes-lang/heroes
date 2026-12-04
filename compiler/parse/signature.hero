@@ -70,7 +70,13 @@ function read(@c: cursor.Cursor, @a: ast.Ast, text: str, in_group: bool) -> Sign
         )
         parse_marks.success_needs_result(@c, text, in_group: in_group)
     return ok(
-        Signature(generics: generic_names, params: parameters, result: result, marks: marks, end: cursor.previous_significant_span(@c))
+        Signature(
+            generics: generic_names,
+            params: parameters,
+            result: result,
+            marks: marks,
+            end: cursor.previous_significant_span(@c)
+        )
     )
 
 # A result type written after `:`, the habit of TypeScript and Kotlin, or

@@ -112,7 +112,12 @@ function read_element(c: state.Checked, s: source.Source, decls: [ast.Decl], nam
     if spelling.is_err()
         return fail(code: "none", msg: "an element with no C type")
     return ok(
-        array_read.element(spelling: spelling.must(), base: mangle.value(base), index: mangle.value(index), where: where)
+        array_read.element(
+            spelling: spelling.must(),
+            base: mangle.value(base),
+            index: mangle.value(index),
+            where: where
+        )
     )
 
 # t5 = hero_map_new(&hero_desc_str, &hero_desc_int, 2); plus one put per

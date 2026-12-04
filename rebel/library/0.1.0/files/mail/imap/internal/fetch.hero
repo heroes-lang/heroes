@@ -173,7 +173,11 @@ function internal_date(t: str) -> mail.Date?
     else
         zone_h * 60 + zone_m
     return ok(
-        mail.Date(instant: time.Instant(unix_nanoseconds: local.unix_nanoseconds - offset * 60_000_000_000), offset_minutes: offset, offset_known: true)
+        mail.Date(
+            instant: time.Instant(unix_nanoseconds: local.unix_nanoseconds - offset * 60_000_000_000),
+            offset_minutes: offset,
+            offset_known: true
+        )
     )
 
 # The number the ASCII digits of `t` write, -1 where it is empty or holds

@@ -313,8 +313,18 @@ test "the library's declaration is the one a program's are held to, and the care
     # `lent`. Each is named, at its own line, in one turn, and neither message
     # points into the library.
     files: [source.InputFile] = [
-        source.InputFile(name: "main.hero", module: "main", text: "use osb\n\nextern \"hero_os.h\"\n    function hero_file_read(path: cstr, @status: i64) -> str\n\nfunction main()\n    print(osb.touch())\n", is_library: false)
-        source.InputFile(name: "osb.hero", module: "osb", text: "extern \"hero_os.h\"\n    function hero_file_read(path: cstr, @status: i64) -> str\n\nfunction touch() -> i64\n    return 1\n", is_library: false)
+        source.InputFile(
+            name: "main.hero",
+            module: "main",
+            text: "use osb\n\nextern \"hero_os.h\"\n    function hero_file_read(path: cstr, @status: i64) -> str\n\nfunction main()\n    print(osb.touch())\n",
+            is_library: false
+        )
+        source.InputFile(
+            name: "osb.hero",
+            module: "osb",
+            text: "extern \"hero_os.h\"\n    function hero_file_read(path: cstr, @status: i64) -> str\n\nfunction touch() -> i64\n    return 1\n",
+            is_library: false
+        )
         library_file()
     ]
     s = source.from_files(files)
@@ -329,8 +339,18 @@ test "the library's declaration is the one a program's are held to, and the care
 
 test "two declarations of the program's own still name the later one, by its file and line"
     files: [source.InputFile] = [
-        source.InputFile(name: "main.hero", module: "main", text: "use osb\n\nextern \"m.h\"\n    function keep(p: cstr lent)\n\nfunction main()\n    print(osb.touch())\n", is_library: false)
-        source.InputFile(name: "osb.hero", module: "osb", text: "extern \"m.h\"\n    function keep(p: cstr)\n\nfunction touch() -> i64\n    return 1\n", is_library: false)
+        source.InputFile(
+            name: "main.hero",
+            module: "main",
+            text: "use osb\n\nextern \"m.h\"\n    function keep(p: cstr lent)\n\nfunction main()\n    print(osb.touch())\n",
+            is_library: false
+        )
+        source.InputFile(
+            name: "osb.hero",
+            module: "osb",
+            text: "extern \"m.h\"\n    function keep(p: cstr)\n\nfunction touch() -> i64\n    return 1\n",
+            is_library: false
+        )
         library_file()
     ]
     s = source.from_files(files)
@@ -341,7 +361,12 @@ test "two declarations of the program's own still name the later one, by its fil
 
 test "a declaration that says what the library says is not a disagreement"
     files: [source.InputFile] = [
-        source.InputFile(name: "main.hero", module: "main", text: "extern \"hero_os.h\"\n    function hero_file_read(path: cstr lent, @status: i64) -> str\n\nfunction main()\n    print(1)\n", is_library: false)
+        source.InputFile(
+            name: "main.hero",
+            module: "main",
+            text: "extern \"hero_os.h\"\n    function hero_file_read(path: cstr lent, @status: i64) -> str\n\nfunction main()\n    print(1)\n",
+            is_library: false
+        )
         library_file()
     ]
     assert agreed(files).len() == 0

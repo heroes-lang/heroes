@@ -123,7 +123,15 @@ function parsed_instant(s: str, date_only: bool) -> time.Instant?
 
         nano @ fraction * scale
     return time.from_date_time(
-        time.DateTime(year: year, month: month, day: day, hour: digits(s, from: 11, count: 2)?, minute: digits(s, from: 14, count: 2)?, second: digits(s, from: 17, count: 2)?, nanosecond: nano)
+        time.DateTime(
+            year: year,
+            month: month,
+            day: day,
+            hour: digits(s, from: 11, count: 2)?,
+            minute: digits(s, from: 14, count: 2)?,
+            second: digits(s, from: 17, count: 2)?,
+            nanosecond: nano
+        )
     )
 
 # The number the `count` ASCII digits of `s` at `from` write.
@@ -295,13 +303,23 @@ function binary_instant(d: answers.ColumnDef, @c: wire.Cursor) -> sql.Value?
             .ok t  => return ok(.instant(v: t))
             .err _ => return ok(.text(v: date_text))
     made = time.from_date_time(
-        time.DateTime(year: year, month: month, day: day, hour: hour, minute: minute, second: second, nanosecond: micro * 1000)
+        time.DateTime(
+            year: year,
+            month: month,
+            day: day,
+            hour: hour,
+            minute: minute,
+            second: second,
+            nanosecond: micro * 1000
+        )
     )
 
     match made
         .ok t => return ok(.instant(v: t))
         .err _ => return ok(
-            .text(v: f"{date_text} {padded(n: hour, width: 2)}:{padded(n: minute, width: 2)}:{padded(n: second, width: 2)}{fraction_text(micro: micro, decimals: d.decimals)}")
+            .text(
+                v: f"{date_text} {padded(n: hour, width: 2)}:{padded(n: minute, width: 2)}:{padded(n: second, width: 2)}{fraction_text(micro: micro, decimals: d.decimals)}"
+            )
         )
 
 # A `TIME` of the binary protocol as the text protocol writes it,

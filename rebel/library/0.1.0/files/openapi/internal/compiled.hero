@@ -242,7 +242,18 @@ function param_of(p: json.Value, options: jsonschema.Options, pointer: str) -> P
         schema @ objects.value_at(content[first].must(), key: "schema")
         at @ pointer + json.pointer_of(["content", first, "schema"])
     return ok(
-        Param(name: objects.text_at(p, key: "name"), location: location, style: style, explode: objects.bool_at(p, key: "explode", otherwise: style == "form"), required: objects.bool_at(p, key: "required", otherwise: false), allow_empty: objects.bool_at(p, key: "allowEmptyValue", otherwise: false), media_type: media_type, has_schema: !json.is_null(schema), schema: rewrite.rewrite(schema), code: compile_schema(schema, options: options, pointer: at)?)
+        Param(
+            name: objects.text_at(p, key: "name"),
+            location: location,
+            style: style,
+            explode: objects.bool_at(p, key: "explode", otherwise: style == "form"),
+            required: objects.bool_at(p, key: "required", otherwise: false),
+            allow_empty: objects.bool_at(p, key: "allowEmptyValue", otherwise: false),
+            media_type: media_type,
+            has_schema: !json.is_null(schema),
+            schema: rewrite.rewrite(schema),
+            code: compile_schema(schema, options: options, pointer: at)?
+        )
     )
 
 # The media types of the content `content`, at `pointer`.
@@ -254,7 +265,13 @@ function content_of(content: {str: json.Value}, options: jsonschema.Options, poi
         schema = objects.value_at(m, key: "schema")
         code = compile_schema(schema, options: options, pointer: pointer + json.pointer_of([key, "schema"]))?
         out @ out.push(
-            Media(media_type: media.name_of(key), has_schema: !json.is_null(schema), schema: rewrite.rewrite(schema), code: code, encoding: objects.object_at(m, key: "encoding"))
+            Media(
+                media_type: media.name_of(key),
+                has_schema: !json.is_null(schema),
+                schema: rewrite.rewrite(schema),
+                code: code,
+                encoding: objects.object_at(m, key: "encoding")
+            )
         )
 
     return ok(out)
@@ -276,7 +293,15 @@ function answers_of(doc: json.Value, op: json.Value, options: jsonschema.Options
                     h = resolved(doc: doc, value: declared[name].must(), kind: "headers")?
                     one = param_of(h, options: options, pointer: at + json.pointer_of(["headers", name]))?
                     headers @ headers.push(
-                        HeaderSpec(name: name, required: one.required, explode: objects.bool_at(h, key: "explode", otherwise: false), media_type: one.media_type, has_schema: one.has_schema, schema: one.schema, code: one.code)
+                        HeaderSpec(
+                            name: name,
+                            required: one.required,
+                            explode: objects.bool_at(h, key: "explode", otherwise: false),
+                            media_type: one.media_type,
+                            has_schema: one.has_schema,
+                            schema: one.schema,
+                            code: one.code
+                        )
                     )
 
             content = content_of(objects.object_at(r, key: "content"), options: options, pointer: at + "/content")?
@@ -307,7 +332,13 @@ function security_of(doc: json.Value, requirements: [json.Value]) -> [Alternativ
 
             s = resolved(doc: doc, value: given, kind: "securitySchemes")?
             needed @ needed.push(
-                Scheme(name: name, kind: objects.text_at(s, key: "type"), key_name: objects.text_at(s, key: "name"), location: objects.text_at(s, key: "in"), scheme: strings.to_lower_ascii(objects.text_at(s, key: "scheme")))
+                Scheme(
+                    name: name,
+                    kind: objects.text_at(s, key: "type"),
+                    key_name: objects.text_at(s, key: "name"),
+                    location: objects.text_at(s, key: "in"),
+                    scheme: strings.to_lower_ascii(objects.text_at(s, key: "scheme"))
+                )
             )
 
         out @ out.push(Alternative(schemes: needed))
@@ -415,7 +446,19 @@ function compile(doc: json.Value) -> Compiled?
                             values[name] @ objects.texts_at(variables[name].must(), key: "enum")
 
                         found @ found.push(
-                            Op(method: method, path: path, template: template, base_names: routes.names_of(routes.parse_template(base)?), base_values: values, operation_id: objects.text_at(op, key: "operationId"), params: params, body: body, answers: answers, security: security, rank: routes.rank_of(template))
+                            Op(
+                                method: method,
+                                path: path,
+                                template: template,
+                                base_names: routes.names_of(routes.parse_template(base)?),
+                                base_values: values,
+                                operation_id: objects.text_at(op, key: "operationId"),
+                                params: params,
+                                body: body,
+                                answers: answers,
+                                security: security,
+                                rank: routes.rank_of(template)
+                            )
                         )
 
     order: [i64] @= []
@@ -477,7 +520,9 @@ test "item_resolved: the referring item's members over the named one's, its para
     ).must()
     item = item_resolved(
         doc: doc,
-        item: json.parse("{\"$ref\": \"#/components/pathItems/p\", \"summary\": \"own\", \"parameters\": [{\"name\": \"a\", \"in\": \"query\"}]}").must()
+        item: json.parse(
+            "{\"$ref\": \"#/components/pathItems/p\", \"summary\": \"own\", \"parameters\": [{\"name\": \"a\", \"in\": \"query\"}]}"
+        ).must()
     ).must()
     assert objects.text_at(item, key: "summary") == "own"
     assert objects.has(item, key: "get")

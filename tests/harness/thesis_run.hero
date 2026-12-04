@@ -391,7 +391,13 @@ function lost_verdict(task_sha: str, model: str, context_sha: str, sample: i64, 
         cache_write: 0
     )
     return thesis_verdict.Verdict(
-        key: thesis_verdict.verdict_key(task_sha: task_sha, model: model, context_sha: context_sha, sample: sample, arm: arm),
+        key: thesis_verdict.verdict_key(
+            task_sha: task_sha,
+            model: model,
+            context_sha: context_sha,
+            sample: sample,
+            arm: arm
+        ),
         task_sha: task_sha,
         model: model,
         arm: arm,
@@ -583,7 +589,15 @@ function conversation(plan: Plan, transport: issue_wire.Transport, world: issue_
         else if stop == "max_tokens" || stop == "length"
             outcome @ "truncated"
         turns @ turns.push(
-            thesis_verdict.Turn(outcome: outcome, codes: graded.codes, stop: stop, input: usage.input, output: usage.output, cache_read: usage.cache_read, cache_write: usage.cache_write)
+            thesis_verdict.Turn(
+                outcome: outcome,
+                codes: graded.codes,
+                stop: stop,
+                input: usage.input,
+                output: usage.output,
+                cache_read: usage.cache_read,
+                cache_write: usage.cache_write
+            )
         )
 
         if outcome == "cases_pass"
@@ -659,7 +673,13 @@ function conversation(plan: Plan, transport: issue_wire.Transport, world: issue_
         turn_no @ turn_no + 1
 
     verdict = thesis_verdict.Verdict(
-        key: thesis_verdict.verdict_key(task_sha: task.sha, model: generation.model, context_sha: generation.context_sha, sample: generation.sample, arm: arm),
+        key: thesis_verdict.verdict_key(
+            task_sha: task.sha,
+            model: generation.model,
+            context_sha: generation.context_sha,
+            sample: generation.sample,
+            arm: arm
+        ),
         task_sha: task.sha,
         model: generation.model,
         arm: arm,
@@ -686,12 +706,18 @@ function conversation(plan: Plan, transport: issue_wire.Transport, world: issue_
 function feedback(template: thesis_prompt.Template, outcome: str, message: str) -> Feedback?
     if outcome == "compile_error" || outcome == "hole"
         return ok(
-            Feedback(text: thesis_prompt.feedback_text(template: template, kind: "refused", filled: message)?, go_on: true)
+            Feedback(
+                text: thesis_prompt.feedback_text(template: template, kind: "refused", filled: message)?,
+                go_on: true
+            )
         )
 
     if outcome == "no_program" || outcome == "format_slip"
         return ok(
-            Feedback(text: thesis_prompt.feedback_text(template: template, kind: "no_program", filled: "")?, go_on: true)
+            Feedback(
+                text: thesis_prompt.feedback_text(template: template, kind: "no_program", filled: "")?,
+                go_on: true
+            )
         )
 
     if outcome == "refused_extern"
@@ -708,7 +734,10 @@ function feedback(template: thesis_prompt.Template, outcome: str, message: str) 
         if strings.has_prefix(s: message, prefix: "case 0:")
             observed = strings.without_prefix(text: message, prefix: "case 0: ")
             return ok(
-                Feedback(text: thesis_prompt.feedback_text(template: template, kind: "example", filled: observed)?, go_on: true)
+                Feedback(
+                    text: thesis_prompt.feedback_text(template: template, kind: "example", filled: observed)?,
+                    go_on: true
+                )
             )
         return ok(Feedback(text: "", go_on: false))
     return ok(Feedback(text: "", go_on: false))
@@ -773,7 +802,13 @@ function provenance_for(scratch: str, plan: Plan, suite: thesis_tasks.Suite) -> 
         contexts @ contexts.push(thesis_prompt.context_of(scratch: scratch, name: name)?)
 
     return ok(
-        provenance_json(plan: plan, suite: suite, template: template, layout_sha: thesis_answer.layout_sha(dialect: plan.dialect, layout: plan.layout), contexts: contexts)
+        provenance_json(
+            plan: plan,
+            suite: suite,
+            template: template,
+            layout_sha: thesis_answer.layout_sha(dialect: plan.dialect, layout: plan.layout),
+            contexts: contexts
+        )
     )
 
 function provenance_json(plan: Plan, suite: thesis_tasks.Suite, template: thesis_prompt.Template, layout_sha: str, contexts: [thesis_prompt.Context]) -> str
@@ -787,7 +822,9 @@ function provenance_json(plan: Plan, suite: thesis_tasks.Suite, template: thesis
         if plan.dialect != "openai"
             effort @ thesis_answer.effort_for(model: model, asked: plan.effort).default("(none written)")
         efforts @ efforts.push(
-            thesis_json.object([thesis_json.member(key: "model", value: model), thesis_json.member(key: "effort", value: effort)])
+            thesis_json.object(
+                [thesis_json.member(key: "model", value: model), thesis_json.member(key: "effort", value: effort)]
+            )
         )
 
     # A context that carries a package tree names it and its digest, and a
@@ -806,7 +843,35 @@ function provenance_json(plan: Plan, suite: thesis_tasks.Suite, template: thesis
         named @ named.push(thesis_json.object(members))
 
     return thesis_json.object(
-        [thesis_json.number(key: "schema", value: 1), thesis_json.member(key: "date", value: plan.date), thesis_json.member(key: "head", value: plan.head), thesis_json.member(key: "compiler", value: plan.compiler), thesis_json.member(key: "sources", value: plan.sources), thesis_json.member(key: "template", value: template.path), thesis_json.member(key: "template_sha", value: template.sha), thesis_json.member(key: "layout", value: plan.layout), thesis_json.member(key: "layout_sha", value: layout_sha), thesis_json.member(key: "dialect", value: plan.dialect), thesis_json.member(key: "transport", value: plan.transport), thesis_json.member(key: "harness", value: plan.harness), thesis_json.member(key: "instrument", value: plan.instrument), thesis_json.member(key: "base", value: plan.base), thesis_json.member(key: "suite", value: plan.suite_dir), thesis_json.member(key: "suite_sha", value: suite.sha), thesis_json.member(key: "suite_label", value: suite.label), thesis_json.raw(key: "contexts", json: thesis_json.list(named)), thesis_json.strings(key: "models", items: plan.models), thesis_json.member(key: "effort", value: plan.effort), thesis_json.raw(key: "efforts", json: thesis_json.list(efforts)), thesis_json.number(key: "max_tokens", value: plan.max_tokens), thesis_json.strings(key: "arms", items: plan.arms), thesis_json.number(key: "samples", value: plan.samples), thesis_json.number(key: "turns", value: plan.turns), thesis_json.number(key: "case_seconds", value: plan.seconds), thesis_json.number(key: "case_bytes", value: plan.bytes)]
+        [
+            thesis_json.number(key: "schema", value: 1)
+            thesis_json.member(key: "date", value: plan.date)
+            thesis_json.member(key: "head", value: plan.head)
+            thesis_json.member(key: "compiler", value: plan.compiler)
+            thesis_json.member(key: "sources", value: plan.sources)
+            thesis_json.member(key: "template", value: template.path)
+            thesis_json.member(key: "template_sha", value: template.sha)
+            thesis_json.member(key: "layout", value: plan.layout)
+            thesis_json.member(key: "layout_sha", value: layout_sha)
+            thesis_json.member(key: "dialect", value: plan.dialect)
+            thesis_json.member(key: "transport", value: plan.transport)
+            thesis_json.member(key: "harness", value: plan.harness)
+            thesis_json.member(key: "instrument", value: plan.instrument)
+            thesis_json.member(key: "base", value: plan.base)
+            thesis_json.member(key: "suite", value: plan.suite_dir)
+            thesis_json.member(key: "suite_sha", value: suite.sha)
+            thesis_json.member(key: "suite_label", value: suite.label)
+            thesis_json.raw(key: "contexts", json: thesis_json.list(named))
+            thesis_json.strings(key: "models", items: plan.models)
+            thesis_json.member(key: "effort", value: plan.effort)
+            thesis_json.raw(key: "efforts", json: thesis_json.list(efforts))
+            thesis_json.number(key: "max_tokens", value: plan.max_tokens)
+            thesis_json.strings(key: "arms", items: plan.arms)
+            thesis_json.number(key: "samples", value: plan.samples)
+            thesis_json.number(key: "turns", value: plan.turns)
+            thesis_json.number(key: "case_seconds", value: plan.seconds)
+            thesis_json.number(key: "case_bytes", value: plan.bytes)
+        ]
     )
 
 test "the feedback is the template's block for the bucket, the compiler's words on a refusal, the example's where it compiled and failed it, and nothing past the example"
@@ -928,7 +993,12 @@ test "a live run on the scripted transport goes green at turn 1, repairs at turn
     world = issue_wire.world_of(
         scratch: scratch,
         # The tasks are walked in order: 01 green at once, 02 refused then repaired, 03 green at once.
-        script: [issue_wire.answer(status: 200, headers: [], body: first), issue_wire.answer(status: 200, headers: [], body: refused), issue_wire.answer(status: 200, headers: [], body: second), issue_wire.answer(status: 200, headers: [], body: third)]
+        script: [
+            issue_wire.answer(status: 200, headers: [], body: first)
+            issue_wire.answer(status: 200, headers: [], body: refused)
+            issue_wire.answer(status: 200, headers: [], body: second)
+            issue_wire.answer(status: 200, headers: [], body: third)
+        ]
     )
     tally = run(plan: one, transport: issue_wire.scripted(), world: world, scratch: scratch, compiler: compiler).must()
     assert tally.generations == 3
@@ -1000,7 +1070,13 @@ test "a live run on the scripted transport goes green at turn 1, repairs at turn
     stopped = run(
         plan: capped,
         transport: issue_wire.scripted(),
-        world: issue_wire.world_of(scratch: scratch, script: [issue_wire.answer(status: 200, headers: [], body: first), issue_wire.answer(status: 200, headers: [], body: second)]),
+        world: issue_wire.world_of(
+            scratch: scratch,
+            script: [
+                issue_wire.answer(status: 200, headers: [], body: first)
+                issue_wire.answer(status: 200, headers: [], body: second)
+            ]
+        ),
         scratch: scratch,
         compiler: compiler
     ).must()
@@ -1261,7 +1337,10 @@ test "a capped run stops before the request whose bound would pass the cap, and 
 
     for number in ["01", "02", "03"]
         dear @ dear.push(
-            answer_costing(text: thesis_grade.as_answer(read_file(path: suite + "/" + number + "/reference.hero").must()), output: 1000000)
+            answer_costing(
+                text: thesis_grade.as_answer(read_file(path: suite + "/" + number + "/reference.hero").must()),
+                output: 1000000
+            )
         )
 
     one: Plan @= test_plan(dir: suite, out: scratch + "/out", arms: ["strict"])
@@ -1269,7 +1348,14 @@ test "a capped run stops before the request whose bound would pass the cap, and 
     first = run(
         plan: one,
         transport: issue_wire.scripted(),
-        world: issue_wire.world_of(scratch: scratch, script: [issue_wire.answer(status: 200, headers: [], body: dear[0]), issue_wire.answer(status: 200, headers: [], body: dear[1]), issue_wire.answer(status: 200, headers: [], body: dear[2])]),
+        world: issue_wire.world_of(
+            scratch: scratch,
+            script: [
+                issue_wire.answer(status: 200, headers: [], body: dear[0])
+                issue_wire.answer(status: 200, headers: [], body: dear[1])
+                issue_wire.answer(status: 200, headers: [], body: dear[2])
+            ]
+        ),
         scratch: scratch,
         compiler: compiler
     ).must()
@@ -1299,7 +1385,10 @@ test "a capped run stops before the request whose bound would pass the cap, and 
     rest = run(
         plan: one,
         transport: issue_wire.scripted(),
-        world: issue_wire.world_of(scratch: scratch, script: [issue_wire.answer(status: 200, headers: [], body: dear[2])]),
+        world: issue_wire.world_of(
+            scratch: scratch,
+            script: [issue_wire.answer(status: 200, headers: [], body: dear[2])]
+        ),
         scratch: scratch,
         compiler: compiler
     ).must()
@@ -1326,7 +1415,11 @@ test "a request carries the effort the run names, else its model's default writt
     plain: Plan @= test_plan(dir: "tests/thesis", out: scratch + "/out", arms: ["strict"])
     plain.effort @ ""
     script = [
-        issue_wire.answer(status: 200, headers: [], body: answered_json(text: "x", output: 5, model: "claude-sonnet-5-5"))
+        issue_wire.answer(
+            status: 200,
+            headers: [],
+            body: answered_json(text: "x", output: 5, model: "claude-sonnet-5-5")
+        )
     ]
     sent = asked_once(
         plan: plain,
@@ -1384,7 +1477,10 @@ test "a run resumed into its folder holds the protocol it began with: another is
     began = run(
         plan: first,
         transport: issue_wire.scripted(),
-        world: issue_wire.world_of(scratch: scratch, script: [issue_wire.answer(status: 200, headers: [], body: right)]),
+        world: issue_wire.world_of(
+            scratch: scratch,
+            script: [issue_wire.answer(status: 200, headers: [], body: right)]
+        ),
         scratch: scratch,
         compiler: compiler
     ).must()
@@ -1452,7 +1548,13 @@ test "a run answered by another model than the one it asked stops at that answer
     tally = run(
         plan: test_plan(dir: suite, out: scratch + "/out", arms: ["strict"]),
         transport: issue_wire.scripted(),
-        world: issue_wire.world_of(scratch: scratch, script: [issue_wire.answer(status: 200, headers: [], body: first), issue_wire.answer(status: 200, headers: [], body: other)]),
+        world: issue_wire.world_of(
+            scratch: scratch,
+            script: [
+                issue_wire.answer(status: 200, headers: [], body: first)
+                issue_wire.answer(status: 200, headers: [], body: other)
+            ]
+        ),
         scratch: scratch,
         compiler: compiler
     ).must()
@@ -1576,7 +1678,10 @@ test "the paired run on the scripted transport: one answer naming a package is r
     )
     world = issue_wire.world_of(
         scratch: scratch,
-        script: [issue_wire.answer(status: 200, headers: [], body: over), issue_wire.answer(status: 200, headers: [], body: over)]
+        script: [
+            issue_wire.answer(status: 200, headers: [], body: over)
+            issue_wire.answer(status: 200, headers: [], body: over)
+        ]
     )
     tally = run(plan: plan, transport: issue_wire.scripted(), world: world, scratch: scratch, compiler: compiler).must()
     assert tally.generations == 2

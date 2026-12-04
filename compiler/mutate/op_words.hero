@@ -83,7 +83,16 @@ function elif_word(p: model.Program, @out: [mutant.Mutant])
             continue
         text = model.line(p, no: a.line).text
         out @ out.push(
-            op_base.mk(op: "elif", p, anchor: tokens.anchor(a), hunks: [op_base.line_edit(no: a.line, text: op_base.splice(text: text, c0: a.c0, c1: b.c1, put: "elif"))], context: "else-if", stmts: [s.sid])
+            op_base.mk(
+                op: "elif",
+                p,
+                anchor: tokens.anchor(a),
+                hunks: [
+                    op_base.line_edit(no: a.line, text: op_base.splice(text: text, c0: a.c0, c1: b.c1, put: "elif"))
+                ],
+                context: "else-if",
+                stmts: [s.sid]
+            )
         )
 
 function switch_word(p: model.Program, @out: [mutant.Mutant])

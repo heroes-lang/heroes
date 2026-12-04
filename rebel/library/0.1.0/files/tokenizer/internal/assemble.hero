@@ -51,7 +51,10 @@ function make(name: str, pattern: str, table: vocabulary.Table, specials: {str: 
         if vocabulary.rank_of(table, s: one, from: 0, to: 1) == vocabulary.NO_RANK
             return fail(
                 code: "invalid",
-                msg: wrong(name: name, what: f"the byte {b} is no token, and every byte must be one so that any text can be encoded")
+                msg: wrong(
+                    name: name,
+                    what: f"the byte {b} is no token, and every byte must be one so that any text can be encoded"
+                )
             )
         b @ b + 1
 
@@ -69,7 +72,10 @@ function make(name: str, pattern: str, table: vocabulary.Table, specials: {str: 
         if number < size
             return fail(
                 code: "invalid",
-                msg: wrong(name: name, what: f"the special token \"{text}\" is numbered {number}, a rank of the {size} ordinary tokens")
+                msg: wrong(
+                    name: name,
+                    what: f"the special token \"{text}\" is numbered {number}, a rank of the {size} ordinary tokens"
+                )
             )
 
         match texts_of[number]
@@ -98,7 +104,18 @@ function make(name: str, pattern: str, table: vocabulary.Table, specials: {str: 
     if sorted.len() > 0 && sorted[sorted.len() - 1] > largest
         largest @ sorted[sorted.len() - 1]
     return ok(
-        Core(name: name, pattern: pattern, table: table, splitter: splitter, special_texts: texts, special_numbers: sorted, special_by_number: by_number, special_by_text: specials, finder: bytes.compile_patterns(patterns, kind: .leftmost_longest), max_token: largest)
+        Core(
+            name: name,
+            pattern: pattern,
+            table: table,
+            splitter: splitter,
+            special_texts: texts,
+            special_numbers: sorted,
+            special_by_number: by_number,
+            special_by_text: specials,
+            finder: bytes.compile_patterns(patterns, kind: .leftmost_longest),
+            max_token: largest
+        )
     )
 
 # A table of the 256 bytes and `more` after them, for the tests.

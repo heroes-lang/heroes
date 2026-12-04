@@ -73,7 +73,13 @@ function compared_lines(t: str, hero_name: str, tree: [layout_text.Member], decl
                 for one in arms(tree, at: outer)
                     if one != k
                         out @ out.push(
-                            field_against(t: t, hero_name: hero_name, field: m.name, wide: !wide[m.name].is_err(), arm: tree[one])
+                            field_against(
+                                t: t,
+                                hero_name: hero_name,
+                                field: m.name,
+                                wide: !wide[m.name].is_err(),
+                                arm: tree[one]
+                            )
                         )
 
                         if beside == m.name

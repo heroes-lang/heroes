@@ -93,7 +93,10 @@ function environment_stopped(t: toolchain.Toolchain, options: compile.Options, a
     jobs = clang_jobs.added(t, words: strings.with_all(list: level, more: ["-I", t.runtime]))
     refused = followed(
         list: words_told(edits: asked, before: none),
-        more: followed(list: words_told(edits: jobs, before: asked), more: unlisted(jobs: jobs, asked: asked, compilers: [package_reads.lexical(t.runtime)]))
+        more: followed(
+            list: words_told(edits: jobs, before: asked),
+            more: unlisted(jobs: jobs, asked: asked, compilers: [package_reads.lexical(t.runtime)])
+        )
     )
     stop = compile.stage(refused, s, permissive: options.permissive)
 
@@ -178,7 +181,10 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
     others: [str] @= [first[0]]
     others @ strings.with_all(
         list: others,
-        more: shadowed_listing.clangs_own(searched: named_folders.unnamed(got.must().searched, origins: environment), first: first)
+        more: shadowed_listing.clangs_own(
+            searched: named_folders.unnamed(got.must().searched, origins: environment),
+            first: first
+        )
     )
     compilers = named_folders.of_compiler(under, pkgconfigs: pkgconfigs)
 
@@ -188,7 +194,12 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
         found @ shadowed_tree.shadows(
             said: got.must().said,
             paths: got.must().paths,
-            search: shadowed_tree.Search(groups: groups, named: named, others: others, libraries: shadowed_library.folders(under, pkgconfigs: pkgconfigs))
+            search: shadowed_tree.Search(
+                groups: groups,
+                named: named,
+                others: others,
+                libraries: shadowed_library.folders(under, pkgconfigs: pkgconfigs)
+            )
         )
     else
         found @ stand_in.shadows(paths: got.must().paths, named: named, others: others)

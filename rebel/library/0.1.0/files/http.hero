@@ -844,7 +844,18 @@ function parse_set_cookie(s: str, now: time.Instant) -> Cookie?
         persistent @ true
         expires @ a.expires
     return ok(
-        Cookie(name: a.name, value: a.value, domain: a.domain, host_only: a.domain == "", path: a.path, expires: expires, persistent: persistent, secure: a.secure, http_only: a.http_only, same_site: a.same_site)
+        Cookie(
+            name: a.name,
+            value: a.value,
+            domain: a.domain,
+            host_only: a.domain == "",
+            path: a.path,
+            expires: expires,
+            persistent: persistent,
+            secure: a.secure,
+            http_only: a.http_only,
+            same_site: a.same_site
+        )
     )
 
 # The value of a `Set-Cookie` field setting `c`.
@@ -889,7 +900,18 @@ function parse_cookie(s: str) -> [Cookie]?
 
     for p in cookies.parse_cookie(s)?
         out @ out.push(
-            Cookie(name: p.key, value: p.value, domain: "", host_only: false, path: "", expires: time.epoch(), persistent: false, secure: false, http_only: false, same_site: "")
+            Cookie(
+                name: p.key,
+                value: p.value,
+                domain: "",
+                host_only: false,
+                path: "",
+                expires: time.epoch(),
+                persistent: false,
+                secure: false,
+                http_only: false,
+                same_site: ""
+            )
         )
 
     return ok(out)
@@ -1221,7 +1243,11 @@ function default_client() -> Client
         deadline: time.seconds(30),
         limits: default_limits(),
         roots: "",
-        retries: Retries(count: 0, statuses: [429, 500, 502, 503, 504], backoff: retries.backoff(first: time.milliseconds(100), multiplier: 2.0, longest: time.seconds(10)).must()),
+        retries: Retries(
+            count: 0,
+            statuses: [429, 500, 502, 503, 504],
+            backoff: retries.backoff(first: time.milliseconds(100), multiplier: 2.0, longest: time.seconds(10)).must()
+        ),
         proxy: no_proxy(),
         user_agent: USER_AGENT
     )
@@ -1367,10 +1393,16 @@ function fetch_once(@s: Session, r: Request) -> Response?
                 roots: c.roots,
                 method: out.method,
                 target: url.request_target(out.url),
-                host_value: value_of(out.headers, name: "Host").default(policy.host_field(scheme: out.url.scheme, host: out.url.host, port: out.url.port)),
+                host_value: value_of(out.headers, name: "Host").default(
+                    policy.host_field(scheme: out.url.scheme, host: out.url.host, port: out.url.port)
+                ),
                 fields: fields,
                 content: out.body,
-                bounds: wire.Bounds(head_bytes: c.limits.head_bytes, field_count: c.limits.field_count, body_bytes: c.limits.body_bytes)
+                bounds: wire.Bounds(
+                    head_bytes: c.limits.head_bytes,
+                    field_count: c.limits.field_count,
+                    body_bytes: c.limits.body_bytes
+                )
             )
         else
             policy.exchange(
@@ -1381,10 +1413,16 @@ function fetch_once(@s: Session, r: Request) -> Response?
                 roots: c.roots,
                 method: out.method,
                 target: url.request_target(out.url),
-                host_value: value_of(out.headers, name: "Host").default(policy.host_field(scheme: out.url.scheme, host: out.url.host, port: out.url.port)),
+                host_value: value_of(out.headers, name: "Host").default(
+                    policy.host_field(scheme: out.url.scheme, host: out.url.host, port: out.url.port)
+                ),
                 fields: fields,
                 content: out.body,
-                bounds: wire.Bounds(head_bytes: c.limits.head_bytes, field_count: c.limits.field_count, body_bytes: c.limits.body_bytes)
+                bounds: wire.Bounds(
+                    head_bytes: c.limits.head_bytes,
+                    field_count: c.limits.field_count,
+                    body_bytes: c.limits.body_bytes
+                )
             )
         retry = policy.is_idempotent(out.method) && tries < c.retries.count
         wait: time.Duration @= time.Duration(nanoseconds: 0)
@@ -1702,7 +1740,16 @@ function open_stream(c: Client, r: Request) -> Opened?
         headers @ headers.push(Header(name: f.name, value: f.value))
 
     return ok(
-        Opened(response: Response(status: got.head.status, reason: got.head.reason, headers: headers, body: [], closing: got.closing), reader: got.reader)
+        Opened(
+            response: Response(
+                status: got.head.status,
+                reason: got.head.reason,
+                headers: headers,
+                body: [],
+                closing: got.closing
+            ),
+            reader: got.reader
+        )
     )
 
 # A TCP connection to `host` at `port` through the proxy `proxy` names, the
@@ -1733,7 +1780,11 @@ function tunnel(proxy: str, host: str, port: i64, deadline: time.Duration) -> io
         host: host,
         port: port,
         deadline_ms: policy.ms_of(deadline),
-        bounds: wire.Bounds(head_bytes: limits.head_bytes, field_count: limits.field_count, body_bytes: limits.body_bytes)
+        bounds: wire.Bounds(
+            head_bytes: limits.head_bytes,
+            field_count: limits.field_count,
+            body_bytes: limits.body_bytes
+        )
     )
 
 ## Bodies as they come
@@ -1789,7 +1840,9 @@ function body_reader(response: Response, method: str, limits: Limits) -> BodyRea
         fields @ fields.push(wire.Field(name: h.name, value: h.value))
 
     return ok(
-        BodyReader(state: streaming.body_of(status_code: response.status, fields: fields, method: method, most_fields: limits.field_count)?)
+        BodyReader(
+            state: streaming.body_of(status_code: response.status, fields: fields, method: method, most_fields: limits.field_count)?
+        )
     )
 
 # The next piece of a body, at most `most` bytes: what `reader` holds of it,
@@ -2097,7 +2150,11 @@ function event_reader(response: Response, limits: Limits) -> EventReader?
     b = streaming.body_of(status_code: response.status, fields: fields, method: METHOD_GET, most_fields: limits.field_count)?
     state = streaming.begin_events(b, most_bytes: limits.body_bytes)
     return ok(
-        EventReader(last_id: "", retry: time.milliseconds_checked(state.scan.retry_ms).default(time.max_duration()), state: state)
+        EventReader(
+            last_id: "",
+            retry: time.milliseconds_checked(state.scan.retry_ms).default(time.max_duration()),
+            state: state
+        )
     )
 
 # The next event of the stream `events` reads, waiting for it: its lines read
@@ -2500,7 +2557,17 @@ function read_request_head(@reader: io.Reader, limits: Limits) -> RequestHead?
         headers @ headers.push(Header(name: f.name, value: f.value))
 
     return ok(
-        RequestHead(request: Request(method: h.method, url: target, headers: headers, body: [], closing: read.closes(h), remote: ""), minor: h.minor)
+        RequestHead(
+            request: Request(
+                method: h.method,
+                url: target,
+                headers: headers,
+                body: [],
+                closing: read.closes(h),
+                remote: ""
+            ),
+            minor: h.minor
+        )
     )
 
 # The request `h` begins, its body read from `reader`, `100 Continue`
@@ -2777,7 +2844,14 @@ function read_ready(@requests: RequestReader, limits: Limits) -> Ready?
                         headers @ headers.push(Header(name: f.name, value: f.value))
 
                     begun = RequestHead(
-                        request: Request(method: h.method, url: target, headers: headers, body: [], closing: read.closes(h), remote: ""),
+                        request: Request(
+                            method: h.method,
+                            url: target,
+                            headers: headers,
+                            body: [],
+                            closing: read.closes(h),
+                            remote: ""
+                        ),
                         minor: h.minor
                     )
 
@@ -2886,7 +2960,17 @@ function to_h2_request(r: Request) -> http2.Request?
         fields @ fields.push(wire.Field(name: h.name, value: h.value))
 
     return ok(
-        http2.Request(method: r.method, scheme: scheme, authority: authority, path: url.request_target(r.url), protocol: "", headers: h2bridge.fields_for(fields), body: r.body, trailers: [], stream: 0)
+        http2.Request(
+            method: r.method,
+            scheme: scheme,
+            authority: authority,
+            path: url.request_target(r.url),
+            protocol: "",
+            headers: h2bridge.fields_for(fields),
+            body: r.body,
+            trailers: [],
+            stream: 0
+        )
     )
 
 # A request `http2` read, as a handler of this package reads one: its path
@@ -3145,7 +3229,14 @@ function decode_multipart(body: [u8], content_type: str, limits: PartLimits) -> 
             headers @ headers.push(Header(name: l.name, value: l.value))
 
         out @ out.push(
-            FormPart(name: p.name, filename: p.filename, is_file: p.is_file, content_type: p.content_type, headers: headers, data: p.data)
+            FormPart(
+                name: p.name,
+                filename: p.filename,
+                is_file: p.is_file,
+                content_type: p.content_type,
+                headers: headers,
+                data: p.data
+            )
         )
 
     return ok(out)
@@ -3417,7 +3508,14 @@ function to_served(r: Request, limits: Limits) -> Request?
         headers @ headers.push(Header(name: f.name, value: f.value))
 
     return ok(
-        Request(method: a.head.method, url: a.target, headers: headers, body: a.content, closing: a.closing, remote: TEST_REMOTE)
+        Request(
+            method: a.head.method,
+            url: a.target,
+            headers: headers,
+            body: a.content,
+            closing: a.closing,
+            remote: TEST_REMOTE
+        )
     )
 
 # `response` as a client reads it once a server has written it in answer to
@@ -3983,7 +4081,12 @@ test "bearer_token_of: absent, another scheme, a scheme in lower case, a token t
 
 test "fetch_once: a 503 sent again, its Retry-After of 0 read, then the 200"
     t @= canned.start(
-        canned.script(responses: ["HTTP/1.1 503 Service Unavailable\r\nRetry-After: 0\r\nContent-Length: 0\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"])
+        canned.script(
+            responses: [
+                "HTTP/1.1 503 Service Unavailable\r\nRetry-After: 0\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"
+            ]
+        )
     )
     port = t.port
     s @= default_session()
@@ -4003,7 +4106,12 @@ test "send: a POST is never sent again, a 503 answered as it came"
 
 test "send: a redirect past the client's number fails limit, a 307 keeps the method and the body"
     t @= canned.start(
-        canned.script(responses: ["HTTP/1.1 307 Temporary Redirect\r\nLocation: /b\r\nContent-Length: 0\r\n\r\n", "HTTP/1.1 302 Found\r\nLocation: /c\r\nContent-Length: 0\r\n\r\n"])
+        canned.script(
+            responses: [
+                "HTTP/1.1 307 Temporary Redirect\r\nLocation: /b\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 302 Found\r\nLocation: /c\r\nContent-Length: 0\r\n\r\n"
+            ]
+        )
     )
     port = t.port
     c @= default_client()
@@ -4489,7 +4597,9 @@ test "send: a SOCKS 5 proxy that refuses, its words and its address said"
 
 test "open_stream: the head read and the body left on the connection, read piece by piece"
     t @= canned.start(
-        canned.script(responses: ["HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: 5\r\n\r\nhello"])
+        canned.script(
+            responses: ["HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nContent-Length: 5\r\n\r\nhello"]
+        )
     )
     r = request(method: METHOD_GET, target: f"http://127.0.0.1:{t.port}/feed").must()
     o @= open_stream(default_client(), r: r).must()
@@ -4604,7 +4714,11 @@ test "with_query: no pair leaves the target as it was"
 
 test "get: https on the loopback, the server's certificate checked against the test authority"
     t @= canned.start_tls(
-        canned.script_tls(chain: "localhost", accepts: 1, responses: ["HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello"])
+        canned.script_tls(
+            chain: "localhost",
+            accepts: 1,
+            responses: ["HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello"]
+        )
     )
     port = t.port
     c @= default_client()
@@ -4643,7 +4757,13 @@ test "send: an https redirect to http carries no Authorization and no secure coo
     p @= canned.start(canned.script(responses: ["HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n"]))
     plain = p.port
     t @= canned.start_tls(
-        canned.script_tls(chain: "localhost", accepts: 1, responses: [f"HTTP/1.1 302 Found\r\nSet-Cookie: s=1; Secure; Path=/\r\nSet-Cookie: p=2; Path=/\r\nLocation: http://127.0.0.1:{plain}/b\r\nContent-Length: 0\r\n\r\n"])
+        canned.script_tls(
+            chain: "localhost",
+            accepts: 1,
+            responses: [
+                f"HTTP/1.1 302 Found\r\nSet-Cookie: s=1; Secure; Path=/\r\nSet-Cookie: p=2; Path=/\r\nLocation: http://127.0.0.1:{plain}/b\r\nContent-Length: 0\r\n\r\n"
+            ]
+        )
     )
     secure = t.port
     c @= default_client()
@@ -4724,8 +4844,14 @@ test "send: gzip, zlib and raw deflate bodies undone, a chunked one too, Accept-
     zl = compress.compress(text, options: compress.default_options(.zlib)).must()
     raw = compress.compress(text, options: compress.default_options(.raw)).must()
     responses = [
-        canned.binary(head: f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: {gz.len()}\r\n\r\n", body: gz)
-        canned.binary(head: f"HTTP/1.1 200 OK\r\nContent-Encoding: deflate\r\nContent-Length: {zl.len()}\r\n\r\n", body: zl)
+        canned.binary(
+            head: f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: {gz.len()}\r\n\r\n",
+            body: gz
+        )
+        canned.binary(
+            head: f"HTTP/1.1 200 OK\r\nContent-Encoding: deflate\r\nContent-Length: {zl.len()}\r\n\r\n",
+            body: zl
+        )
         canned.chunked(head: "HTTP/1.1 200 OK\r\nContent-Encoding: deflate\r\n", data: raw)
     ]
     t @= canned.start(canned.script(responses: responses))
@@ -4752,7 +4878,18 @@ test "send: a compression bomb fails limit, a gzip cut short fails invalid"
     whole = compress.compress([104, 105], options: compress.default_options(.gzip)).must()
     cut = whole.slice(from: 0, to: whole.len() - 3)
     t @= canned.start(
-        canned.script(responses: [canned.binary(head: f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: {bomb.len()}\r\n\r\n", body: bomb), canned.binary(head: f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: {cut.len()}\r\n\r\n", body: cut)])
+        canned.script(
+            responses: [
+                canned.binary(
+                    head: f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: {bomb.len()}\r\n\r\n",
+                    body: bomb
+                )
+                canned.binary(
+                    head: f"HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: {cut.len()}\r\n\r\n",
+                    body: cut
+                )
+            ]
+        )
     )
     port = t.port
     c @= default_client()
@@ -4924,7 +5061,10 @@ test "with_form: two pairs as a form"
 test "with_multipart: a field and a file"
     r = with_multipart(
         request(method: METHOD_POST, target: "http://h/up").must(),
-        parts: [Part(name: "title", filename: "", content_type: "", data: [104, 105]), Part(name: "file", filename: "a.txt", content_type: "text/plain", data: [120])]
+        parts: [
+            Part(name: "title", filename: "", content_type: "", data: [104, 105])
+            Part(name: "file", filename: "a.txt", content_type: "text/plain", data: [120])
+        ]
     )
     assert value_of(r.headers, name: "Content-Type").must() == "multipart/form-data; boundary=----rebel-0"
     assert strings.contains(
@@ -5149,7 +5289,13 @@ test "default_client: ten redirects, thirty seconds, no retry"
 
 test "send: the client's User-Agent sent once where the request holds none, the request's own in its place, none where the client's is empty"
     t @= canned.start(
-        canned.script(responses: ["HTTP/1.1 204 No Content\r\n\r\n", "HTTP/1.1 204 No Content\r\n\r\n", "HTTP/1.1 204 No Content\r\n\r\n"])
+        canned.script(
+            responses: [
+                "HTTP/1.1 204 No Content\r\n\r\n"
+                "HTTP/1.1 204 No Content\r\n\r\n"
+                "HTTP/1.1 204 No Content\r\n\r\n"
+            ]
+        )
     )
     port = t.port
     plain = default_client()
@@ -5176,7 +5322,12 @@ test "default_session: nothing kept yet"
 # A session's base, its fields, and a cookie a response set sent on.
 test "fetch: a base URL, a field of the session, a cookie sent on"
     t @= canned.start(
-        canned.script(responses: ["HTTP/1.1 200 OK\r\nSet-Cookie: sid=42; Path=/\r\nContent-Length: 0\r\n\r\n", "HTTP/1.1 204 No Content\r\n\r\n"])
+        canned.script(
+            responses: [
+                "HTTP/1.1 200 OK\r\nSet-Cookie: sid=42; Path=/\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 204 No Content\r\n\r\n"
+            ]
+        )
     )
     port = t.port
     s @= default_session()
@@ -5212,7 +5363,12 @@ test "send: a JSON body posted"
 # A page fetched through a redirect.
 test "get: a page behind a 302"
     t @= canned.start(
-        canned.script(responses: ["HTTP/1.1 302 Found\r\nLocation: /b\r\nContent-Length: 0\r\n\r\n", "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello"])
+        canned.script(
+            responses: [
+                "HTTP/1.1 302 Found\r\nLocation: /b\r\nContent-Length: 0\r\n\r\n"
+                "HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello"
+            ]
+        )
     )
     port = t.port
     got = get(default_client(), target: f"http://127.0.0.1:{port}/a").must()
@@ -5640,7 +5796,10 @@ test "default_part_limits: a thousand parts, heads of 16 KiB, 10 MiB"
 test "parts_of: a field and a file of a form"
     sent = with_multipart(
         request(method: METHOD_POST, target: "/upload").must(),
-        parts: [Part(name: "title", filename: "", content_type: "", data: bytes.from_text("Notes")), Part(name: "file", filename: "a.txt", content_type: "text/plain", data: bytes.from_text("hello"))]
+        parts: [
+            Part(name: "title", filename: "", content_type: "", data: bytes.from_text("Notes"))
+            Part(name: "file", filename: "a.txt", content_type: "text/plain", data: bytes.from_text("hello"))
+        ]
     )
     parts = parts_of(sent, limits: default_part_limits()).must()
     assert parts.len() == 2 && parts[0].name == "title" && !parts[0].is_file && bytes.to_text(parts[0].data).must() == "Notes"
@@ -5955,7 +6114,14 @@ test "to_h2_request: the authority from the URL, fields in lower case, Connectio
         value: "close"
     )
     got = to_h2_request(
-        Request(method: METHOD_GET, url: url.parse("https://example.com:8443/a?b=1").must(), headers: with_header(r, name: "Accept", value: "*/*"), body: [], closing: false, remote: "")
+        Request(
+            method: METHOD_GET,
+            url: url.parse("https://example.com:8443/a?b=1").must(),
+            headers: with_header(r, name: "Accept", value: "*/*"),
+            body: [],
+            closing: false,
+            remote: ""
+        )
     ).must()
     assert got.authority == "example.com:8443" && got.path == "/a?b=1" && got.scheme == "https"
     assert got.headers == [http2.Field(name: "accept", value: "*/*", sensitive: false)]
@@ -5963,7 +6129,17 @@ test "to_h2_request: the authority from the URL, fields in lower case, Connectio
 # A request HTTP/2 read, as a handler of this package reads it.
 test "from_h2_request: the path as its URL, :authority as Host"
     got = from_h2_request(
-        http2.Request(method: "GET", scheme: "https", authority: "h.example", path: "/p?q=1", protocol: "", headers: [], body: [], trailers: [], stream: 1),
+        http2.Request(
+            method: "GET",
+            scheme: "https",
+            authority: "h.example",
+            path: "/p?q=1",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 1
+        ),
         remote: ""
     ).must()
     assert got.url.path == "/p" && got.url.query == "q=1" && value_of(got.headers, name: "Host").must() == "h.example"
@@ -5979,7 +6155,12 @@ test "to_h2_response: Content-Length left out, a date added, no body for HEAD"
 # A response HTTP/2 read, as this package's.
 test "from_h2_response: status, fields and body kept"
     got = from_h2_response(
-        http2.Response(status: 201, headers: [http2.Field(name: "location", value: "/n", sensitive: false)], body: [1], trailers: [])
+        http2.Response(
+            status: 201,
+            headers: [http2.Field(name: "location", value: "/n", sensitive: false)],
+            body: [1],
+            trailers: []
+        )
     )
     assert got.status == 201 && value_of(got.headers, name: "Location").must() == "/n" && got.body == [1]
 

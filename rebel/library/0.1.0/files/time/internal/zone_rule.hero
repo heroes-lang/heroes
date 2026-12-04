@@ -91,7 +91,12 @@ function parse(text: str) -> Rule?
     if c.at != text.len()
         return fail(code: INVALID, msg: f"\"{text}\" goes on at byte {c.at} after its rule")
     return ok(
-        .seasonal(standard: tzif.Kind(offset: standard, daylight: false, abbreviation: standard_name), daylight: tzif.Kind(offset: daylight, daylight: true, abbreviation: daylight_name), start: start, end: end)
+        .seasonal(
+            standard: tzif.Kind(offset: standard, daylight: false, abbreviation: standard_name),
+            daylight: tzif.Kind(offset: daylight, daylight: true, abbreviation: daylight_name),
+            start: start,
+            end: end
+        )
     )
 
 # A name at the cursor: three letters or more, or `<` and letters, digits,

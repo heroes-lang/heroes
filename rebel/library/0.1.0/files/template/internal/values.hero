@@ -367,7 +367,10 @@ test "evaluate and truth: default for a value not there and for null, a missing 
     assert evaluate(nulled, doc, [], 0).must() == .number(v: 2.0)
     kept = program.Pipe(
         operand: dot_path(["s"]),
-        filters: [program.Filter(kind: program.DEFAULT, arg: .text(v: "none")), program.Filter(kind: program.UPPER, arg: .null_value)]
+        filters: [
+            program.Filter(kind: program.DEFAULT, arg: .text(v: "none"))
+            program.Filter(kind: program.UPPER, arg: .null_value)
+        ]
     )
     assert evaluate(kept, doc, [], 0).must() == .text(v: "X")
 
@@ -379,7 +382,16 @@ test "evaluate and truth: default for a value not there and for null, a missing 
         negate: false,
         left: program.Pipe(operand: dot_path(["n"]), filters: []),
         compare: program.COMPARE_EQUAL,
-        right: program.Pipe(operand: program.Operand(kind: program.FROM_LITERAL, slot: -1, segments: [], literal: .number(v: 0.0), written: "0"), filters: [])
+        right: program.Pipe(
+            operand: program.Operand(
+                kind: program.FROM_LITERAL,
+                slot: -1,
+                segments: [],
+                literal: .number(v: 0.0),
+                written: "0"
+            ),
+            filters: []
+        )
     )
     assert truth(equal, doc, [], 0).must()
     negated = program.Cond(

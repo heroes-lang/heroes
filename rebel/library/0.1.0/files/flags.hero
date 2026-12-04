@@ -1055,7 +1055,11 @@ test "with_range: a port of 70000"
     c @= command(name: "serve", about: "")
     add(
         @c,
-        with_range(with_kind(option(long: "port", short: "p", value_name: "PORT", help: ""), .integer), lowest: 1, highest: 65535)
+        with_range(
+            with_kind(option(long: "port", short: "p", value_name: "PORT", help: ""), .integer),
+            lowest: 1,
+            highest: 65535
+        )
     )
 
     match parse(c, ["-p", "70000"])

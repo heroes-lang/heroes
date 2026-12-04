@@ -174,7 +174,11 @@ function credentials_from_env() -> Credentials?
     if secret == ""
         return fail(code: INVALID, msg: "the environment holds AWS_ACCESS_KEY_ID but no AWS_SECRET_ACCESS_KEY")
     return ok(
-        Credentials(access_key_id: id, secret_access_key: secret, session_token: os.env("AWS_SESSION_TOKEN").default(""))
+        Credentials(
+            access_key_id: id,
+            secret_access_key: secret,
+            session_token: os.env("AWS_SESSION_TOKEN").default("")
+        )
     )
 
 # The credentials the profile `profile` holds in `text`, a shared file's.
@@ -623,7 +627,12 @@ function signing_key(secret: str, at: time.Instant, region: str, service: str) -
 function sign_request(r: http.Request, credentials: Credentials, region: str, service: str, at: time.Instant) -> Signature?
     signed = signing.sign(r, access_key_id: credentials.access_key_id, secret: credentials.secret_access_key, token: credentials.session_token, region: region, service: service, at: at, payload_hash: bytes.format_hex(crypto.sha256(r.body)), s3: service == "s3")?
     return ok(
-        Signature(request: signed.request, canonical_request: signed.canonical, string_to_sign: signed.text, signature: signed.signature)
+        Signature(
+            request: signed.request,
+            canonical_request: signed.canonical,
+            string_to_sign: signed.text,
+            signature: signed.signature
+        )
     )
 
 # `r` presigned: its target given the query that signs it, so whoever holds
@@ -645,7 +654,12 @@ function presign_request(r: http.Request, credentials: Credentials, region: str,
     expires_seconds = transport.seconds_of(expires)
     signed = signing.presign(r, access_key_id: credentials.access_key_id, secret: credentials.secret_access_key, token: credentials.session_token, region: region, service: service, at: at, expires: expires_seconds, s3: service == "s3")?
     return ok(
-        Signature(request: signed.request, canonical_request: signed.canonical, string_to_sign: signed.text, signature: signed.signature)
+        Signature(
+            request: signed.request,
+            canonical_request: signed.canonical,
+            string_to_sign: signed.text,
+            signature: signed.signature
+        )
     )
 
 ## Checksums
@@ -808,7 +822,13 @@ function send(c: Client, op: Operation) -> http.Response?
                 if attempt >= c.max_attempts || !failures.is_retryable(status: response.status, s3_code: reply.code)
                     return fail(
                         code: failures.code_for(status: response.status, s3_code: reply.code),
-                        msg: failures.message_for(method: op.method, bucket: op.bucket, key: op.key, status: response.status, reply: reply)
+                        msg: failures.message_for(
+                            method: op.method,
+                            bucket: op.bucket,
+                            key: op.key,
+                            status: response.status,
+                            reply: reply
+                        )
                     )
             .err e =>
                 if attempt >= c.max_attempts || !failures.is_transient(e.code)
@@ -981,7 +1001,11 @@ function put_object(c: Client, bucket: str, key: str, data: [u8], options: PutOp
     match send(c, op: op)
         .ok response =>
             return ok(
-                Stored(etag: http.value_of(response.headers, name: "ETag").default(""), version_id: http.value_of(response.headers, name: "x-amz-version-id").default(""), checksum: fields.checksum_of(response.headers)[1])
+                Stored(
+                    etag: http.value_of(response.headers, name: "ETag").default(""),
+                    version_id: http.value_of(response.headers, name: "x-amz-version-id").default(""),
+                    checksum: fields.checksum_of(response.headers)[1]
+                )
             )
         .err e =>
             if e.code == FAILED && options.if_none_match == "*" && strings.has_prefix(s: e.msg, prefix: "PreconditionFailed")
@@ -1219,7 +1243,27 @@ function info_of(r: http.Response, key: str) -> Info?
     algorithm = parse_checksum(sum[0]).default(.none)
     parts = numbers.parse_int(http.value_of(h, name: "x-amz-mp-parts-count").default("0")).default(0)
     return ok(
-        Info(key: key, size: size, total_size: total, etag: http.value_of(h, name: "ETag").default(""), last_modified: modified, content_type: http.value_of(h, name: "Content-Type").default(""), cache_control: http.value_of(h, name: "Cache-Control").default(""), content_disposition: http.value_of(h, name: "Content-Disposition").default(""), content_encoding: http.value_of(h, name: "Content-Encoding").default(""), content_language: http.value_of(h, name: "Content-Language").default(""), expires: http.value_of(h, name: "Expires").default(""), metadata: meta, version_id: http.value_of(h, name: "x-amz-version-id").default(""), storage_class: http.value_of(h, name: "x-amz-storage-class").default(""), checksum_algorithm: algorithm, checksum: sum[1], server_side_encryption: http.value_of(h, name: "x-amz-server-side-encryption").default(""), parts_count: parts, headers: h)
+        Info(
+            key: key,
+            size: size,
+            total_size: total,
+            etag: http.value_of(h, name: "ETag").default(""),
+            last_modified: modified,
+            content_type: http.value_of(h, name: "Content-Type").default(""),
+            cache_control: http.value_of(h, name: "Cache-Control").default(""),
+            content_disposition: http.value_of(h, name: "Content-Disposition").default(""),
+            content_encoding: http.value_of(h, name: "Content-Encoding").default(""),
+            content_language: http.value_of(h, name: "Content-Language").default(""),
+            expires: http.value_of(h, name: "Expires").default(""),
+            metadata: meta,
+            version_id: http.value_of(h, name: "x-amz-version-id").default(""),
+            storage_class: http.value_of(h, name: "x-amz-storage-class").default(""),
+            checksum_algorithm: algorithm,
+            checksum: sum[1],
+            server_side_encryption: http.value_of(h, name: "x-amz-server-side-encryption").default(""),
+            parts_count: parts,
+            headers: h
+        )
     )
 
 # The object `key` of `bucket`, whole.
@@ -1299,7 +1343,13 @@ function get_object_to(c: Client, bucket: str, key: str, options: GetOptions, s:
                 if attempt >= c.max_attempts || !failures.is_retryable(status: held.head.status, s3_code: reply.code)
                     return fail(
                         code: failures.code_for(status: held.head.status, s3_code: reply.code),
-                        msg: failures.message_for(method: "GET", bucket: bucket, key: key, status: held.head.status, reply: reply)
+                        msg: failures.message_for(
+                            method: "GET",
+                            bucket: bucket,
+                            key: key,
+                            status: held.head.status,
+                            reply: reply
+                        )
                     )
             .err e =>
                 if attempt >= c.max_attempts || !failures.is_transient(e.code)
@@ -1440,7 +1490,11 @@ function copy_object(c: Client, from_bucket: str, from_key: str, to_bucket: str,
     failures.refusal_in(response.body, method: "PUT", bucket: to_bucket, key: to_key)?
     result = answers.result_of(response.body, name: "CopyObjectResult")?
     return ok(
-        Stored(etag: result.etag, version_id: http.value_of(response.headers, name: "x-amz-version-id").default(""), checksum: result.checksum)
+        Stored(
+            etag: result.etag,
+            version_id: http.value_of(response.headers, name: "x-amz-version-id").default(""),
+            checksum: result.checksum
+        )
     )
 
 # Copies the object `from_key` of `from_bucket` to `to_key` of `to_bucket`,
@@ -1477,7 +1531,11 @@ function copy_object_with(c: Client, from_bucket: str, from_key: str, to_bucket:
     failures.refusal_in(response.body, method: "PUT", bucket: to_bucket, key: to_key)?
     result = answers.result_of(response.body, name: "CopyObjectResult")?
     return ok(
-        Stored(etag: result.etag, version_id: http.value_of(response.headers, name: "x-amz-version-id").default(""), checksum: result.checksum)
+        Stored(
+            etag: result.etag,
+            version_id: http.value_of(response.headers, name: "x-amz-version-id").default(""),
+            checksum: result.checksum
+        )
     )
 
 # The tags of the object `key` of `bucket`, in their order.
@@ -1613,7 +1671,13 @@ function list_objects(c: Client, bucket: str, options: ListOptions) -> Listing?
 
     for e in page.entries
         objects @ objects.push(
-            Summary(key: e.key, size: e.size, etag: e.etag, last_modified: e.last_modified, storage_class: e.storage_class)
+            Summary(
+                key: e.key,
+                size: e.size,
+                etag: e.etag,
+                last_modified: e.last_modified,
+                storage_class: e.storage_class
+            )
         )
 
     return ok(
@@ -1698,7 +1762,15 @@ function list_object_versions(c: Client, bucket: str, prefix: str) -> [Version]?
 
         for v in page.versions
             every @ every.push(
-                Version(key: v.key, version_id: v.version_id, is_latest: v.is_latest, delete_marker: v.delete_marker, size: v.size, etag: v.etag, last_modified: v.last_modified)
+                Version(
+                    key: v.key,
+                    version_id: v.version_id,
+                    is_latest: v.is_latest,
+                    delete_marker: v.delete_marker,
+                    size: v.size,
+                    etag: v.etag,
+                    last_modified: v.last_modified
+                )
             )
 
         if !page.truncated
@@ -1963,7 +2035,12 @@ function upload_part(c: Client, upload: Upload, number: i64, data: [u8]) -> Part
     op.body @ data
     response = send(c, op: op)?
     return ok(
-        Part(number: number, etag: http.value_of(response.headers, name: "ETag").default(""), size: data.len(), checksum: sum)
+        Part(
+            number: number,
+            etag: http.value_of(response.headers, name: "ETag").default(""),
+            size: data.len(),
+            checksum: sum
+        )
     )
 
 # Copies the bytes `span` names of the object `from_key` of `from_bucket` as
@@ -2032,7 +2109,11 @@ function complete_multipart_upload(c: Client, upload: Upload, parts: [Part]) -> 
     failures.refusal_in(response.body, method: "POST", bucket: upload.bucket, key: upload.key)?
     result = answers.result_of(response.body, name: "CompleteMultipartUploadResult")?
     return ok(
-        Stored(etag: result.etag, version_id: http.value_of(response.headers, name: "x-amz-version-id").default(""), checksum: result.checksum)
+        Stored(
+            etag: result.etag,
+            version_id: http.value_of(response.headers, name: "x-amz-version-id").default(""),
+            checksum: result.checksum
+        )
     )
 
 # Ends `upload` without an object, its parts deleted.
@@ -2390,7 +2471,9 @@ function presign_post(c: Client, bucket: str, key: str, content_type: str, max_s
         conditions @ conditions.push("{\"x-amz-security-token\": " + json.quote(k.session_token) + "}")
         out @ out.push(url.Pair(key: "x-amz-security-token", value: k.session_token))
     policy = bytes.format_base64(
-        bytes.from_text("{\"expiration\": " + json.quote(expiration) + ", \"conditions\": [" + conditions.join(", ") + "]}")
+        bytes.from_text(
+            "{\"expiration\": " + json.quote(expiration) + ", \"conditions\": [" + conditions.join(", ") + "]}"
+        )
     )
     key_of_day = signing.signing_key(secret: k.secret_access_key, at: at, region: c.region, service: "s3")
     out @ out.push(url.Pair(key: "policy", value: policy))
@@ -2421,7 +2504,11 @@ test "credentials_from_text: both files' sections, a token, a profile written th
 
 test "format_credentials: a key's id of twenty bytes, one of eight, one shorter, no secret, and a token, never the secret's bytes"
     shown = format_credentials(
-        Credentials(access_key_id: "AKIAIOSFODNN7EXAMPLE", secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", session_token: "")
+        Credentials(
+            access_key_id: "AKIAIOSFODNN7EXAMPLE",
+            secret_access_key: "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",
+            session_token: ""
+        )
     )
     assert shown == "****************MPLE, a secret, no token"
     assert !strings.contains(s: shown, substr: "wJal")
@@ -2589,7 +2676,15 @@ test "info_of: a ranged answer's fields, metadata and checksum, an answer with n
     r = http.Response(
         status: 206,
         reason: "Partial Content",
-        headers: [http.Header(name: "Content-Length", value: "10"), http.Header(name: "Content-Range", value: "bytes 0-9/443"), http.Header(name: "ETag", value: "\"e\""), http.Header(name: "Last-Modified", value: "Mon, 12 Oct 2009 17:50:00 GMT"), http.Header(name: "x-amz-meta-Colour", value: "blue"), http.Header(name: "x-amz-checksum-crc32", value: "NhCmhg=="), http.Header(name: "x-amz-version-id", value: "v1")],
+        headers: [
+            http.Header(name: "Content-Length", value: "10")
+            http.Header(name: "Content-Range", value: "bytes 0-9/443")
+            http.Header(name: "ETag", value: "\"e\"")
+            http.Header(name: "Last-Modified", value: "Mon, 12 Oct 2009 17:50:00 GMT")
+            http.Header(name: "x-amz-meta-Colour", value: "blue")
+            http.Header(name: "x-amz-checksum-crc32", value: "NhCmhg==")
+            http.Header(name: "x-amz-version-id", value: "v1")
+        ],
         body: [],
         closing: false
     )
@@ -2697,7 +2792,11 @@ test "live: objects put, read whole and by range, asked about, copied, tagged, d
         skip_test(reason: "REBEL_S3_LIVE_URL is not set")
     c = minio_client(
         endpoint: endpoint,
-        credentials: Credentials(access_key_id: os.env("REBEL_S3_LIVE_ACCESS_KEY").default("minioadmin"), secret_access_key: os.env("REBEL_S3_LIVE_SECRET_KEY").default("minioadmin"), session_token: "")
+        credentials: Credentials(
+            access_key_id: os.env("REBEL_S3_LIVE_ACCESS_KEY").default("minioadmin"),
+            secret_access_key: os.env("REBEL_S3_LIVE_SECRET_KEY").default("minioadmin"),
+            session_token: ""
+        )
     )
 
     match list_buckets(c)
@@ -2839,7 +2938,11 @@ test "live: an upload in parts, from data and from a stream, a part copied, an u
         skip_test(reason: "REBEL_S3_LIVE_URL is not set")
     c = minio_client(
         endpoint: endpoint,
-        credentials: Credentials(access_key_id: os.env("REBEL_S3_LIVE_ACCESS_KEY").default("minioadmin"), secret_access_key: os.env("REBEL_S3_LIVE_SECRET_KEY").default("minioadmin"), session_token: "")
+        credentials: Credentials(
+            access_key_id: os.env("REBEL_S3_LIVE_ACCESS_KEY").default("minioadmin"),
+            secret_access_key: os.env("REBEL_S3_LIVE_SECRET_KEY").default("minioadmin"),
+            session_token: ""
+        )
     )
 
     match list_buckets(c)
@@ -2928,7 +3031,14 @@ test "live: an upload in parts, from data and from a stream, a part copied, an u
             assert fetched.status == 200 && fetched.body == bytes.from_text("from a stream")
             sent = http.send(
                 web,
-                r: http.with_body(http.request(method: "PUT", target: presign_put(c, bucket: bucket, key: "presigned", expires: time.minutes(1)).must()).must(), content_type: "", body: bytes.from_text("put by URL"))
+                r: http.with_body(
+                    http.request(
+                        method: "PUT",
+                        target: presign_put(c, bucket: bucket, key: "presigned", expires: time.minutes(1)).must()
+                    ).must(),
+                    content_type: "",
+                    body: bytes.from_text("put by URL")
+                )
             ).must()
             assert sent.status == 200 && get_object(c, bucket: bucket, key: "presigned").must().data == bytes.from_text("put by URL")
             form = presign_post(
@@ -2948,7 +3058,12 @@ test "live: an upload in parts, from data and from a stream, a part copied, an u
                 )
 
             parts @ parts.push(
-                http.Part(name: "file", filename: "posted.txt", content_type: "text/plain", data: bytes.from_text("posted by a form"))
+                http.Part(
+                    name: "file",
+                    filename: "posted.txt",
+                    content_type: "text/plain",
+                    data: bytes.from_text("posted by a form")
+                )
             )
             posted = http.send(
                 web,
@@ -3243,7 +3358,11 @@ test "info_of: a length, a type and a date"
     r = http.Response(
         status: 200,
         reason: "OK",
-        headers: [http.Header(name: "Content-Length", value: "5"), http.Header(name: "Content-Type", value: "text/plain"), http.Header(name: "Last-Modified", value: "Mon, 02 Jan 2006 15:04:05 GMT")],
+        headers: [
+            http.Header(name: "Content-Length", value: "5")
+            http.Header(name: "Content-Type", value: "text/plain")
+            http.Header(name: "Last-Modified", value: "Mon, 02 Jan 2006 15:04:05 GMT")
+        ],
         body: [],
         closing: false
     )

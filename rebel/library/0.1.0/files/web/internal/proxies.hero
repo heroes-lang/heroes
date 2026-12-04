@@ -56,7 +56,11 @@ function hops_of_forwarded(forwarded: [str]) -> [Hop]
                 .err _ => out @ out.push(Hop(address: "", scheme: "", host: ""))
                 .ok read =>
                     out @ out.push(
-                        Hop(address: address_part(read["for"].default("")), scheme: strings.to_lower_ascii(read["proto"].default("")), host: read["host"].default(""))
+                        Hop(
+                            address: address_part(read["for"].default("")),
+                            scheme: strings.to_lower_ascii(read["proto"].default("")),
+                            host: read["host"].default("")
+                        )
                     )
 
     return out

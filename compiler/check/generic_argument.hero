@@ -177,14 +177,28 @@ function told_at(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.
                 replace(
                     @c.out.diagnostics,
                     at: k,
-                    d: argument_told(form: form, asked: asked, written: written, text: source.span_text(s, span), span: place, where: p.where)
+                    d: argument_told(
+                        form: form,
+                        asked: asked,
+                        written: written,
+                        text: source.span_text(s, span),
+                        span: place,
+                        where: p.where
+                    )
                 )
 
                 if receiver
                     replace(
                         @c.out.diagnostics,
                         at: k,
-                        d: receiver_told(form: form, callee: callee, written: written, text: source.span_text(s, span), span: place, where: p.where)
+                        d: receiver_told(
+                            form: form,
+                            callee: callee,
+                            written: written,
+                            text: source.span_text(s, span),
+                            span: place,
+                            where: p.where
+                        )
                     )
 
         k @ k + 1

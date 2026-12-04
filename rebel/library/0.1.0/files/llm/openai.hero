@@ -368,7 +368,15 @@ record ApiError
 function failure_of(msg: str) -> ApiError?
     f = failures.read_back(msg)?
     return ok(
-        ApiError(status: f.status, kind: f.kind, code: f.code, message: f.message, request_id: f.request_id, retryable: f.retryable, wait: time.milliseconds_checked(f.wait_ms).default(time.max_duration()))
+        ApiError(
+            status: f.status,
+            kind: f.kind,
+            code: f.code,
+            message: f.message,
+            request_id: f.request_id,
+            retryable: f.retryable,
+            wait: time.milliseconds_checked(f.wait_ms).default(time.max_duration())
+        )
     )
 
 ## Sending
@@ -624,16 +632,39 @@ function completion_of(v: json.Value) -> Completion?
         for tc in fields.list_at(message, key: "tool_calls")
             f = fields.value_at_key(tc, key: "function")
             calls @ calls.push(
-                ToolCall(id: fields.text_at(tc, key: "id"), name: fields.text_at(f, key: "name"), arguments: fields.text_at(f, key: "arguments"))
+                ToolCall(
+                    id: fields.text_at(tc, key: "id"),
+                    name: fields.text_at(f, key: "name"),
+                    arguments: fields.text_at(f, key: "arguments")
+                )
             )
 
         choices @ choices.push(
-            Choice(index: fields.int_at(c, key: "index"), finish_reason: fields.text_at(c, key: "finish_reason"), message: message, content: fields.text_at(message, key: "content"), refusal: fields.text_at(message, key: "refusal"), tool_calls: calls)
+            Choice(
+                index: fields.int_at(c, key: "index"),
+                finish_reason: fields.text_at(c, key: "finish_reason"),
+                message: message,
+                content: fields.text_at(message, key: "content"),
+                refusal: fields.text_at(message, key: "refusal"),
+                tool_calls: calls
+            )
         )
 
     counts = fields.usage_counts(fields.value_at_key(v, key: "usage"))
     return ok(
-        Completion(id: fields.text_at(v, key: "id"), model: fields.text_at(v, key: "model"), created: fields.moment_at(v, key: "created"), choices: choices, usage: Usage(input_tokens: counts[0], output_tokens: counts[1], total_tokens: counts[2], cached_tokens: counts[3], reasoning_tokens: counts[4]))
+        Completion(
+            id: fields.text_at(v, key: "id"),
+            model: fields.text_at(v, key: "model"),
+            created: fields.moment_at(v, key: "created"),
+            choices: choices,
+            usage: Usage(
+                input_tokens: counts[0],
+                output_tokens: counts[1],
+                total_tokens: counts[2],
+                cached_tokens: counts[3],
+                reasoning_tokens: counts[4]
+            )
+        )
     )
 
 # The chat completion the JSON text `text` holds.
@@ -801,16 +832,38 @@ function next_chunk(@s: ChatStream) -> Chunk?
         for tc in fields.list_at(delta, key: "tool_calls")
             f = fields.value_at_key(tc, key: "function")
             calls @ calls.push(
-                ToolCallDelta(index: fields.int_at(tc, key: "index"), id: fields.text_at(tc, key: "id"), name: fields.text_at(f, key: "name"), arguments: fields.text_at(f, key: "arguments"))
+                ToolCallDelta(
+                    index: fields.int_at(tc, key: "index"),
+                    id: fields.text_at(tc, key: "id"),
+                    name: fields.text_at(f, key: "name"),
+                    arguments: fields.text_at(f, key: "arguments")
+                )
             )
 
         choices @ choices.push(
-            ChunkChoice(index: fields.int_at(c, key: "index"), content: fields.text_at(delta, key: "content"), refusal: fields.text_at(delta, key: "refusal"), tool_calls: calls, finish_reason: fields.text_at(c, key: "finish_reason"))
+            ChunkChoice(
+                index: fields.int_at(c, key: "index"),
+                content: fields.text_at(delta, key: "content"),
+                refusal: fields.text_at(delta, key: "refusal"),
+                tool_calls: calls,
+                finish_reason: fields.text_at(c, key: "finish_reason")
+            )
         )
 
     counts = fields.usage_counts(fields.value_at_key(v, key: "usage"))
     return ok(
-        Chunk(id: fields.text_at(v, key: "id"), model: fields.text_at(v, key: "model"), choices: choices, usage: Usage(input_tokens: counts[0], output_tokens: counts[1], total_tokens: counts[2], cached_tokens: counts[3], reasoning_tokens: counts[4]))
+        Chunk(
+            id: fields.text_at(v, key: "id"),
+            model: fields.text_at(v, key: "model"),
+            choices: choices,
+            usage: Usage(
+                input_tokens: counts[0],
+                output_tokens: counts[1],
+                total_tokens: counts[2],
+                cached_tokens: counts[3],
+                reasoning_tokens: counts[4]
+            )
+        )
     )
 
 # The completion of `s` as far as it has arrived: each choice's text, refusal
@@ -1022,7 +1075,21 @@ function response_of(v: json.Value) -> Response?
         )
     counts = fields.usage_counts(fields.value_at_key(v, key: "usage"))
     return ok(
-        Response(id: fields.text_at(v, key: "id"), model: fields.text_at(v, key: "model"), status: fields.text_at(v, key: "status"), output: fields.list_at(v, key: "output"), usage: Usage(input_tokens: counts[0], output_tokens: counts[1], total_tokens: counts[2], cached_tokens: counts[3], reasoning_tokens: counts[4]), error: fields.value_at_key(v, key: "error"), incomplete_reason: fields.text_at(fields.value_at_key(v, key: "incomplete_details"), key: "reason"))
+        Response(
+            id: fields.text_at(v, key: "id"),
+            model: fields.text_at(v, key: "model"),
+            status: fields.text_at(v, key: "status"),
+            output: fields.list_at(v, key: "output"),
+            usage: Usage(
+                input_tokens: counts[0],
+                output_tokens: counts[1],
+                total_tokens: counts[2],
+                cached_tokens: counts[3],
+                reasoning_tokens: counts[4]
+            ),
+            error: fields.value_at_key(v, key: "error"),
+            incomplete_reason: fields.text_at(fields.value_at_key(v, key: "incomplete_details"), key: "reason")
+        )
     )
 
 # The response the JSON text `text` holds.
@@ -1061,7 +1128,11 @@ function function_calls_of(r: Response) -> [ToolCall]
     for item in r.output
         if fields.text_at(item, key: "type") == "function_call"
             out @ out.push(
-                ToolCall(id: fields.text_at(item, key: "call_id"), name: fields.text_at(item, key: "name"), arguments: fields.text_at(item, key: "arguments"))
+                ToolCall(
+                    id: fields.text_at(item, key: "call_id"),
+                    name: fields.text_at(item, key: "name"),
+                    arguments: fields.text_at(item, key: "arguments")
+                )
             )
 
     return out
@@ -1149,7 +1220,20 @@ function delete_response(c: Client, id: str) -> ()?
 function count_input_tokens(c: Client, r: ResponseRequest) -> i64?
     body = fields.only(
         response_request_json(r)?,
-        names: ["model", "input", "instructions", "tools", "tool_choice", "parallel_tool_calls", "previous_response_id", "conversation", "reasoning", "text", "truncation", "personality"]
+        names: [
+            "model"
+            "input"
+            "instructions"
+            "tools"
+            "tool_choice"
+            "parallel_tool_calls"
+            "previous_response_id"
+            "conversation"
+            "reasoning"
+            "text"
+            "truncation"
+            "personality"
+        ]
     )
     counted = http.json_of(send_raw(c, method: http.METHOD_POST, path: "/responses/input_tokens", body: body)?)?
     return json.int_of(json.member(counted, key: "input_tokens")?)
@@ -1302,12 +1386,22 @@ function next_response_event(@s: ResponseStream) -> ResponseEvent?
 
     if n == "response.output_text.delta"
         return ok(
-            .text_delta(item_id: item_id, output_index: index, content_index: fields.int_at(d, key: "content_index"), delta: fields.text_at(d, key: "delta"))
+            .text_delta(
+                item_id: item_id,
+                output_index: index,
+                content_index: fields.int_at(d, key: "content_index"),
+                delta: fields.text_at(d, key: "delta")
+            )
         )
 
     if n == "response.output_text.done"
         return ok(
-            .text_done(item_id: item_id, output_index: index, content_index: fields.int_at(d, key: "content_index"), text: fields.text_at(d, key: "text"))
+            .text_done(
+                item_id: item_id,
+                output_index: index,
+                content_index: fields.int_at(d, key: "content_index"),
+                text: fields.text_at(d, key: "text")
+            )
         )
 
     if n == "response.function_call_arguments.delta"
@@ -1434,7 +1528,17 @@ function embed(c: Client, r: EmbeddingRequest) -> Embeddings?
 
     counts = fields.usage_counts(fields.value_at_key(answer, key: "usage"))
     return ok(
-        Embeddings(vectors: vectors, model: fields.text_at(answer, key: "model"), usage: Usage(input_tokens: counts[0], output_tokens: counts[1], total_tokens: counts[2], cached_tokens: counts[3], reasoning_tokens: counts[4]))
+        Embeddings(
+            vectors: vectors,
+            model: fields.text_at(answer, key: "model"),
+            usage: Usage(
+                input_tokens: counts[0],
+                output_tokens: counts[1],
+                total_tokens: counts[2],
+                cached_tokens: counts[3],
+                reasoning_tokens: counts[4]
+            )
+        )
     )
 
 ## Models
@@ -1461,7 +1565,11 @@ function list_models(c: Client) -> [Model]?
 
     for v in json.items_of(json.member(answer, key: "data")?)?
         out @ out.push(
-            Model(id: fields.text_at(v, key: "id"), owned_by: fields.text_at(v, key: "owned_by"), created: fields.moment_at(v, key: "created"))
+            Model(
+                id: fields.text_at(v, key: "id"),
+                owned_by: fields.text_at(v, key: "owned_by"),
+                created: fields.moment_at(v, key: "created")
+            )
         )
 
     return ok(out)
@@ -1479,7 +1587,11 @@ function fetch_model(c: Client, id: str) -> Model?
     if fields.text_at(v, key: "id") == ""
         return fail(code: INVALID, msg: "a model with no id")
     return ok(
-        Model(id: fields.text_at(v, key: "id"), owned_by: fields.text_at(v, key: "owned_by"), created: fields.moment_at(v, key: "created"))
+        Model(
+            id: fields.text_at(v, key: "id"),
+            owned_by: fields.text_at(v, key: "owned_by"),
+            created: fields.moment_at(v, key: "created")
+        )
     )
 
 ## Tests
@@ -1565,7 +1677,10 @@ test "require_complete: failed, incomplete by tokens and by a filter, in progres
         .err e => assert e.code == INVALID
 
     refused = parse_response(
-        canned.response(output: "[{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"refusal\",\"refusal\":\"No.\"}]}]", status: "completed")
+        canned.response(
+            output: "[{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"refusal\",\"refusal\":\"No.\"}]}]",
+            status: "completed"
+        )
     ).must()
 
     match require_complete(refused)
@@ -1583,7 +1698,32 @@ test "response_of and completion_of: an object of another kind, and choices that
 
 test "chat: a 401 not sent again, its type, code and request id read back; vLLM's error; a 429 past its retries"
     t @= canned.start(
-        [canned.json_answer(status: 401, body: canned.error_body(kind: "invalid_request_error", code: "invalid_api_key", words: "Incorrect API key provided"), fields: ["x-request-id: req_abc"]), canned.json_answer(status: 404, body: "{\"object\":\"error\",\"message\":\"The model `x` does not exist.\",\"type\":\"NotFoundError\",\"param\":null,\"code\":404}", fields: []), canned.json_answer(status: 429, body: canned.error_body(kind: "requests", code: "rate_limit_exceeded", words: "Rate limit reached"), fields: ["retry-after-ms: 0"]), canned.json_answer(status: 429, body: canned.error_body(kind: "requests", code: "rate_limit_exceeded", words: "Rate limit reached"), fields: ["retry-after-ms: 1500"])]
+        [
+            canned.json_answer(
+                status: 401,
+                body: canned.error_body(
+                    kind: "invalid_request_error",
+                    code: "invalid_api_key",
+                    words: "Incorrect API key provided"
+                ),
+                fields: ["x-request-id: req_abc"]
+            )
+            canned.json_answer(
+                status: 404,
+                body: "{\"object\":\"error\",\"message\":\"The model `x` does not exist.\",\"type\":\"NotFoundError\",\"param\":null,\"code\":404}",
+                fields: []
+            )
+            canned.json_answer(
+                status: 429,
+                body: canned.error_body(kind: "requests", code: "rate_limit_exceeded", words: "Rate limit reached"),
+                fields: ["retry-after-ms: 0"]
+            )
+            canned.json_answer(
+                status: 429,
+                body: canned.error_body(kind: "requests", code: "rate_limit_exceeded", words: "Rate limit reached"),
+                fields: ["retry-after-ms: 1500"]
+            )
+        ]
     )
     c @= default_client("sk-secret-2")
     c.base_url @ canned.base(t.port)
@@ -1611,14 +1751,22 @@ test "chat: a 401 not sent again, its type, code and request id read back; vLLM'
 
 test "chat_stream: a stream cut before its [DONE], one ended once every choice finished, a chunk that is an error"
     finished = canned.data_events(
-        ["{\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"finish_reason\":\"stop\"}]}"]
+        [
+            "{\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"finish_reason\":\"stop\"}]}"
+        ]
     )
     cut = canned.data_events(
-        ["{\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"finish_reason\":null}]}"]
+        [
+            "{\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"finish_reason\":null}]}"
+        ]
     )
     failing = canned.data_events(["{\"error\":{\"message\":\"overloaded\",\"type\":\"server_error\",\"code\":null}}"])
     t @= canned.start(
-        [canned.stream_answer(content_type: "text/event-stream", body: finished), canned.stream_answer(content_type: "text/event-stream", body: cut), canned.stream_answer(content_type: "text/event-stream", body: failing)]
+        [
+            canned.stream_answer(content_type: "text/event-stream", body: finished)
+            canned.stream_answer(content_type: "text/event-stream", body: cut)
+            canned.stream_answer(content_type: "text/event-stream", body: failing)
+        ]
     )
     c @= default_client("")
     c.base_url @ canned.base(t.port)
@@ -1645,10 +1793,22 @@ test "chat_stream: a stream cut before its [DONE], one ended once every choice f
 
 test "chat and chat_stream: through the proxy `Client.proxy` names, the server's address a name the proxy alone is handed (defect 2712)"
     finished = canned.data_events(
-        ["{\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"finish_reason\":\"stop\"}]}"]
+        [
+            "{\"id\":\"c\",\"model\":\"m\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"hi\"},\"finish_reason\":\"stop\"}]}"
+        ]
     )
     t @= canned.start(
-        [canned.json_answer(status: 200, body: canned.completion(message: "{\"role\":\"assistant\",\"content\":\"Hello there.\"}", finish_reason: "stop"), fields: []), canned.stream_answer(content_type: "text/event-stream", body: finished)]
+        [
+            canned.json_answer(
+                status: 200,
+                body: canned.completion(
+                    message: "{\"role\":\"assistant\",\"content\":\"Hello there.\"}",
+                    finish_reason: "stop"
+                ),
+                fields: []
+            )
+            canned.stream_answer(content_type: "text/event-stream", body: finished)
+        ]
     )
     c @= default_client("")
     c.base_url @ "http://api.example.test/v1"
@@ -1667,13 +1827,22 @@ test "chat and chat_stream: through the proxy `Client.proxy` names, the server's
 
 test "response_stream: an error event, and a stream that ends before its last event"
     failing = canned.events(
-        ["error", "{\"type\":\"error\",\"code\":\"rate_limit_exceeded\",\"message\":\"slow down\",\"param\":null,\"sequence_number\":1}"]
+        [
+            "error"
+            "{\"type\":\"error\",\"code\":\"rate_limit_exceeded\",\"message\":\"slow down\",\"param\":null,\"sequence_number\":1}"
+        ]
     )
     cut = canned.events(
-        ["response.created", "{\"type\":\"response.created\",\"response\":" + canned.response(output: "[]", status: "in_progress") + "}"]
+        [
+            "response.created"
+            "{\"type\":\"response.created\",\"response\":" + canned.response(output: "[]", status: "in_progress") + "}"
+        ]
     )
     t @= canned.start(
-        [canned.stream_answer(content_type: "text/event-stream", body: failing), canned.stream_answer(content_type: "text/event-stream", body: cut)]
+        [
+            canned.stream_answer(content_type: "text/event-stream", body: failing)
+            canned.stream_answer(content_type: "text/event-stream", body: cut)
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)
@@ -1706,7 +1875,10 @@ test "embed: no input, vectors out of order, one vector too few"
     reordered = "{\"object\":\"list\",\"data\":[{\"object\":\"embedding\",\"index\":1,\"embedding\":[0.5]},{\"object\":\"embedding\",\"index\":0,\"embedding\":[-1.25]}],\"model\":\"m\",\"usage\":{\"prompt_tokens\":2,\"total_tokens\":2}}"
     short = "{\"object\":\"list\",\"data\":[{\"object\":\"embedding\",\"index\":0,\"embedding\":[1]}],\"model\":\"m\"}"
     t @= canned.start(
-        [canned.json_answer(status: 200, body: reordered, fields: []), canned.json_answer(status: 200, body: short, fields: [])]
+        [
+            canned.json_answer(status: 200, body: reordered, fields: [])
+            canned.json_answer(status: 200, body: short, fields: [])
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)
@@ -1861,7 +2033,12 @@ test "chat_request_json: a function and a field"
         value: .number(v: 0.5)
     )
     r.tools @ [
-        Function(name: "get_weather", description: "The weather.", parameters: json.parse("{\"type\":\"object\"}").must(), strict: true)
+        Function(
+            name: "get_weather",
+            description: "The weather.",
+            parameters: json.parse("{\"type\":\"object\"}").must(),
+            strict: true
+        )
     ]
     expected = "{\"model\":\"gpt-test\",\"messages\":[{\"role\":\"user\",\"content\":\"Hi\"}],\"tools\":[{\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"description\":\"The weather.\",\"parameters\":{\"type\":\"object\"},\"strict\":true}}],\"temperature\":0.5}"
     assert json.format(chat_request_json(r).must()).must() == expected
@@ -1869,7 +2046,9 @@ test "chat_request_json: a function and a field"
 # A completion read from its JSON.
 test "completion_of: the reference's example"
     done = completion_of(
-        json.parse(canned.completion(message: "{\"role\":\"assistant\",\"content\":\"Hi\"}", finish_reason: "stop")).must()
+        json.parse(
+            canned.completion(message: "{\"role\":\"assistant\",\"content\":\"Hi\"}", finish_reason: "stop")
+        ).must()
     ).must()
     assert done.id == "chatcmpl-1" && done.usage.input_tokens == 9 && done.usage.cached_tokens == 4 && done.usage.reasoning_tokens == 2
 
@@ -1884,7 +2063,10 @@ test "text_of: the first choice's text"
 # The calls of a completion.
 test "tool_calls_of: one call"
     done = parse_completion(
-        canned.completion(message: "{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{}\"}}]}", finish_reason: "tool_calls")
+        canned.completion(
+            message: "{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"get_weather\",\"arguments\":\"{}\"}}]}",
+            finish_reason: "tool_calls"
+        )
     ).must()
     assert tool_calls_of(done) == [ToolCall(id: "call_1", name: "get_weather", arguments: "{}")]
 
@@ -1895,7 +2077,16 @@ test "require_finished: a stop"
 # One question, one answer, and what was sent.
 test "chat: a request and its answer"
     t @= canned.start(
-        [canned.json_answer(status: 200, body: canned.completion(message: "{\"role\":\"assistant\",\"content\":\"Hello there.\"}", finish_reason: "stop"), fields: [])]
+        [
+            canned.json_answer(
+                status: 200,
+                body: canned.completion(
+                    message: "{\"role\":\"assistant\",\"content\":\"Hello there.\"}",
+                    finish_reason: "stop"
+                ),
+                fields: []
+            )
+        ]
     )
     c @= default_client("sk-test")
     c.base_url @ canned.base(t.port)
@@ -1911,7 +2102,18 @@ test "chat: a request and its answer"
 # A rate limit waited out, then answered.
 test "chat: a 429 sent again after its retry-after-ms"
     t @= canned.start(
-        [canned.json_answer(status: 429, body: canned.error_body(kind: "requests", code: "rate_limit_exceeded", words: "slow"), fields: ["retry-after-ms: 0"]), canned.json_answer(status: 200, body: canned.completion(message: "{\"role\":\"assistant\",\"content\":\"ok\"}", finish_reason: "stop"), fields: [])]
+        [
+            canned.json_answer(
+                status: 429,
+                body: canned.error_body(kind: "requests", code: "rate_limit_exceeded", words: "slow"),
+                fields: ["retry-after-ms: 0"]
+            )
+            canned.json_answer(
+                status: 200,
+                body: canned.completion(message: "{\"role\":\"assistant\",\"content\":\"ok\"}", finish_reason: "stop"),
+                fields: []
+            )
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)
@@ -1928,13 +2130,21 @@ test "with_tool_messages: a tool loop"
         finish_reason: "stop"
     )
     t @= canned.start(
-        [canned.json_answer(status: 200, body: first, fields: []), canned.json_answer(status: 200, body: second, fields: [])]
+        [
+            canned.json_answer(status: 200, body: first, fields: [])
+            canned.json_answer(status: 200, body: second, fields: [])
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)
     r @= chat_request(model: "gpt-test", messages: [user_message("Weather in Paris?")])
     r.tools @ [
-        Function(name: "get_weather", description: "", parameters: json.parse("{\"type\":\"object\"}").must(), strict: false)
+        Function(
+            name: "get_weather",
+            description: "",
+            parameters: json.parse("{\"type\":\"object\"}").must(),
+            strict: false
+        )
     ]
     reply @= chat(c, r: r).must()
     rounds: i64 @= 0
@@ -2087,14 +2297,20 @@ test "parse_response: a response's text"
 # The text of a response.
 test "output_text_of: a message's text"
     r = parse_response(
-        canned.response(output: "[{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"Hi\",\"annotations\":[]}]}]", status: "completed")
+        canned.response(
+            output: "[{\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"output_text\",\"text\":\"Hi\",\"annotations\":[]}]}]",
+            status: "completed"
+        )
     ).must()
     assert output_text_of(r) == "Hi"
 
 # The calls of a response.
 test "function_calls_of: one call"
     r = parse_response(
-        canned.response(output: "[{\"type\":\"function_call\",\"id\":\"fc_1\",\"call_id\":\"call_1\",\"name\":\"f\",\"arguments\":\"{}\"}]", status: "completed")
+        canned.response(
+            output: "[{\"type\":\"function_call\",\"id\":\"fc_1\",\"call_id\":\"call_1\",\"name\":\"f\",\"arguments\":\"{}\"}]",
+            status: "completed"
+        )
     ).must()
     assert function_calls_of(r) == [ToolCall(id: "call_1", name: "f", arguments: "{}")]
 
@@ -2113,7 +2329,10 @@ test "with_function_outputs: a function call answered"
         status: "completed"
     )
     t @= canned.start(
-        [canned.json_answer(status: 200, body: first, fields: []), canned.json_answer(status: 200, body: second, fields: [])]
+        [
+            canned.json_answer(status: 200, body: first, fields: [])
+            canned.json_answer(status: 200, body: second, fields: [])
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)
@@ -2161,7 +2380,13 @@ test "fetch_response: by its id"
 # The tokens a response request would cost.
 test "count_input_tokens: a request counted, its max_output_tokens not sent"
     t @= canned.start(
-        [canned.json_answer(status: 200, body: "{\"object\":\"response.input_tokens\",\"input_tokens\":11}", fields: [])]
+        [
+            canned.json_answer(
+                status: 200,
+                body: "{\"object\":\"response.input_tokens\",\"input_tokens\":11}",
+                fields: []
+            )
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)
@@ -2192,7 +2417,13 @@ test "cancel_response: by its id"
 # A response the server keeps, deleted.
 test "delete_response: by its id"
     t @= canned.start(
-        [canned.json_answer(status: 200, body: "{\"id\":\"resp_1\",\"object\":\"response\",\"deleted\":true}", fields: [])]
+        [
+            canned.json_answer(
+                status: 200,
+                body: "{\"id\":\"resp_1\",\"object\":\"response\",\"deleted\":true}",
+                fields: []
+            )
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)
@@ -2312,7 +2543,13 @@ test "embed: two vectors of the length asked"
 # The models a server serves.
 test "list_models: two models"
     t @= canned.start(
-        [canned.json_answer(status: 200, body: "{\"object\":\"list\",\"data\":[{\"id\":\"gpt-test\",\"object\":\"model\",\"created\":1686935002,\"owned_by\":\"openai\"},{\"id\":\"llama3.2\",\"object\":\"model\",\"created\":1,\"owned_by\":\"library\"}]}", fields: [])]
+        [
+            canned.json_answer(
+                status: 200,
+                body: "{\"object\":\"list\",\"data\":[{\"id\":\"gpt-test\",\"object\":\"model\",\"created\":1686935002,\"owned_by\":\"openai\"},{\"id\":\"llama3.2\",\"object\":\"model\",\"created\":1,\"owned_by\":\"library\"}]}",
+                fields: []
+            )
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)
@@ -2323,7 +2560,13 @@ test "list_models: two models"
 # One model by its id.
 test "fetch_model: gpt-test"
     t @= canned.start(
-        [canned.json_answer(status: 200, body: "{\"id\":\"gpt-test\",\"object\":\"model\",\"created\":1686935002,\"owned_by\":\"openai\"}", fields: [])]
+        [
+            canned.json_answer(
+                status: 200,
+                body: "{\"id\":\"gpt-test\",\"object\":\"model\",\"created\":1686935002,\"owned_by\":\"openai\"}",
+                fields: []
+            )
+        ]
     )
     c @= default_client("k")
     c.base_url @ canned.base(t.port)

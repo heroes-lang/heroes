@@ -188,7 +188,10 @@ test "man.test 133: (user, title: .titles[])"
     assert passes(
         program: f"{{user, title: .titles[]}}",
         input: f"{{\"user\":\"stedolan\",\"titles\":[\"JQ Primer\", \"More JQ\"]}}",
-        expected: [f"{{\"user\":\"stedolan\", \"title\": \"JQ Primer\"}}", f"{{\"user\":\"stedolan\", \"title\": \"More JQ\"}}"]
+        expected: [
+            f"{{\"user\":\"stedolan\", \"title\": \"JQ Primer\"}}"
+            f"{{\"user\":\"stedolan\", \"title\": \"More JQ\"}}"
+        ]
     )
 
 test "man.test 138: ((.user): .titles)"
@@ -524,7 +527,9 @@ test "man.test 467: sort_by(.foo, .bar)"
     assert passes(
         program: "sort_by(.foo, .bar)",
         input: f"[{{\"foo\":4, \"bar\":10}}, {{\"foo\":3, \"bar\":20}}, {{\"foo\":2, \"bar\":1}}, {{\"foo\":3, \"bar\":10}}]",
-        expected: [f"[{{\"foo\":2, \"bar\":1}}, {{\"foo\":3, \"bar\":10}}, {{\"foo\":3, \"bar\":20}}, {{\"foo\":4, \"bar\":10}}]"]
+        expected: [
+            f"[{{\"foo\":2, \"bar\":1}}, {{\"foo\":3, \"bar\":10}}, {{\"foo\":3, \"bar\":20}}, {{\"foo\":4, \"bar\":10}}]"
+        ]
     )
 
 test "man.test 471: group_by(.foo)"
@@ -711,7 +716,12 @@ test "man.test 637: recurse(.foo[])"
     assert passes(
         program: "recurse(.foo[])",
         input: f"{{\"foo\":[{{\"foo\": []}}, {{\"foo\":[{{\"foo\":[]}}]}}]}}",
-        expected: [f"{{\"foo\":[{{\"foo\":[]}},{{\"foo\":[{{\"foo\":[]}}]}}]}}", f"{{\"foo\":[]}}", f"{{\"foo\":[{{\"foo\":[]}}]}}", f"{{\"foo\":[]}}"]
+        expected: [
+            f"{{\"foo\":[{{\"foo\":[]}},{{\"foo\":[{{\"foo\":[]}}]}}]}}"
+            f"{{\"foo\":[]}}"
+            f"{{\"foo\":[{{\"foo\":[]}}]}}"
+            f"{{\"foo\":[]}}"
+        ]
     )
 
 test "man.test 644: recurse"
@@ -985,7 +995,11 @@ test "man.test 906: foreach .[] as $item (0; . + 1; (index: ., $item))"
     assert passes(
         program: f"foreach .[] as $item (0; . + 1; {{index: ., $item}})",
         input: "[\"foo\", \"bar\", \"baz\"]",
-        expected: [f"{{\"index\":1,\"item\":\"foo\"}}", f"{{\"index\":2,\"item\":\"bar\"}}", f"{{\"index\":3,\"item\":\"baz\"}}"]
+        expected: [
+            f"{{\"index\":1,\"item\":\"foo\"}}"
+            f"{{\"index\":2,\"item\":\"bar\"}}"
+            f"{{\"index\":3,\"item\":\"baz\"}}"
+        ]
     )
 
 test "man.test 912: def range(init; upto; by): def _range: if (by > 0 and . <..."

@@ -48,7 +48,25 @@ function p2b_ours() -> [u8]
 # What `plutil -p` and `plistlib` read from the first list.
 function big_value() -> plist.Value
     return .list(
-        items: [.unsigned(v: 18446744073709551615), .unsigned(v: 9223372036854775808), .negative(v: -9223372036854775808), .unsigned(v: 0), .unsigned(v: 255), .unsigned(v: 256), .unsigned(v: 65536), .unsigned(v: 4294967296), .real(v: 1.5), .real(v: 0.0), .boolean(v: true), .boolean(v: false), .date(v: time.from_unix(whole_seconds: 978307200, extra_nanoseconds: 0).must()), .data(v: [1, 2, 3]), .text(v: "héllo"), .text(v: "日本"), .text(v: "😀")]
+        items: [
+            .unsigned(v: 18446744073709551615)
+            .unsigned(v: 9223372036854775808)
+            .negative(v: -9223372036854775808)
+            .unsigned(v: 0)
+            .unsigned(v: 255)
+            .unsigned(v: 256)
+            .unsigned(v: 65536)
+            .unsigned(v: 4294967296)
+            .real(v: 1.5)
+            .real(v: 0.0)
+            .boolean(v: true)
+            .boolean(v: false)
+            .date(v: time.from_unix(whole_seconds: 978307200, extra_nanoseconds: 0).must())
+            .data(v: [1, 2, 3])
+            .text(v: "héllo")
+            .text(v: "日本")
+            .text(v: "😀")
+        ]
     )
 
 # The reals of the second list, as `plutil` spells them: each read back by
@@ -83,7 +101,25 @@ function p2b_value() -> plist.Value
         "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiotsbW5vcHFycw=="
     ).must()
     return .dictionary(
-        entries: [plist.Entry(key: "a b", value: .text(v: " lead and trail ")), plist.Entry(key: "e1", value: .list(items: [])), plist.Entry(key: "e2", value: .dictionary(entries: [])), plist.Entry(key: "e3", value: .data(v: [])), plist.Entry(key: "e4", value: .text(v: "")), plist.Entry(key: "esc", value: .text(v: "<&> \"q\" 'a' \ttab\nnl cr é")), plist.Entry(key: "long", value: .data(v: raw)), plist.Entry(key: "nested", value: .list(items: [.list(items: []), .dictionary(entries: [plist.Entry(key: "k", value: .list(items: [.unsigned(v: 1)]))])])), plist.Entry(key: "reals", value: .list(items: p2b_reals()))]
+        entries: [
+            plist.Entry(key: "a b", value: .text(v: " lead and trail "))
+            plist.Entry(key: "e1", value: .list(items: []))
+            plist.Entry(key: "e2", value: .dictionary(entries: []))
+            plist.Entry(key: "e3", value: .data(v: []))
+            plist.Entry(key: "e4", value: .text(v: ""))
+            plist.Entry(key: "esc", value: .text(v: "<&> \"q\" 'a' \ttab\nnl cr é"))
+            plist.Entry(key: "long", value: .data(v: raw))
+            plist.Entry(
+                key: "nested",
+                value: .list(
+                    items: [
+                        .list(items: [])
+                        .dictionary(entries: [plist.Entry(key: "k", value: .list(items: [.unsigned(v: 1)]))])
+                    ]
+                )
+            )
+            plist.Entry(key: "reals", value: .list(items: p2b_reals()))
+        ]
     )
 
 # Whether `got` is a dictionary holding the entries of the dictionary `want`

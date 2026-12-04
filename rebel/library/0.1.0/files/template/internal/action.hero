@@ -210,7 +210,13 @@ function operand(@r: Reader, scope: Scope lent) -> program.Operand?
         r.at @ r.at + 1
         walked = segments(@r, true)?
         return ok(
-            program.Operand(kind: program.FROM_DOT, slot: -1, segments: walked, literal: .null_value, written: program.path_text(".", walked))
+            program.Operand(
+                kind: program.FROM_DOT,
+                slot: -1,
+                segments: walked,
+                literal: .null_value,
+                written: program.path_text(".", walked)
+            )
         )
 
     if b == '$'
@@ -227,21 +233,39 @@ function operand(@r: Reader, scope: Scope lent) -> program.Operand?
             return fail(code: "invalid", msg: failure(r, f"no loop here binds `${variable}`"))
         walked = segments(@r, false)?
         return ok(
-            program.Operand(kind: program.FROM_VARIABLE, slot: slot, segments: walked, literal: .null_value, written: program.path_text("$" + variable, walked))
+            program.Operand(
+                kind: program.FROM_VARIABLE,
+                slot: slot,
+                segments: walked,
+                literal: .null_value,
+                written: program.path_text("$" + variable, walked)
+            )
         )
 
     if b == '"'
         from = r.at
         text = string_literal(@r)?
         return ok(
-            program.Operand(kind: program.FROM_LITERAL, slot: -1, segments: [], literal: .text(v: text), written: r.text.slice(from: from, to: r.at))
+            program.Operand(
+                kind: program.FROM_LITERAL,
+                slot: -1,
+                segments: [],
+                literal: .text(v: text),
+                written: r.text.slice(from: from, to: r.at)
+            )
         )
 
     if b == '-' || b >= '0' && b <= '9'
         from = r.at
         number = number_literal(@r)?
         return ok(
-            program.Operand(kind: program.FROM_LITERAL, slot: -1, segments: [], literal: number, written: r.text.slice(from: from, to: r.at))
+            program.Operand(
+                kind: program.FROM_LITERAL,
+                slot: -1,
+                segments: [],
+                literal: number,
+                written: r.text.slice(from: from, to: r.at)
+            )
         )
     word = peek_word(r)
     literal: json.Value @= .null_value
@@ -295,7 +319,10 @@ function pipe(@r: Reader, scope: Scope lent, html: bool) -> program.Pipe?
                 return fail(code: "invalid", msg: failure(r, f"expected a filter after `|`, found {found(r)}"))
             return fail(
                 code: "invalid",
-                msg: failure(r, f"no filter \"{filter_name}\": the filters are escape, upper, lower, join, default and length")
+                msg: failure(
+                    r,
+                    f"no filter \"{filter_name}\": the filters are escape, upper, lower, join, default and length"
+                )
             )
         arg: json.Value @= .null_value
 
@@ -334,7 +361,12 @@ function condition(@r: Reader, scope: Scope lent, html: bool) -> program.Cond?
     if peek_word(r) == "not"
         take_word(@r, "not")
         return ok(
-            program.Cond(negate: true, left: pipe(@r, scope, html)?, compare: program.COMPARE_NONE, right: program.empty_pipe())
+            program.Cond(
+                negate: true,
+                left: pipe(@r, scope, html)?,
+                compare: program.COMPARE_NONE,
+                right: program.empty_pipe()
+            )
         )
     left = pipe(@r, scope, html)?
     skip_space(@r)

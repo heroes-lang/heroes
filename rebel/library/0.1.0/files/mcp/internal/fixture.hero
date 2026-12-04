@@ -53,13 +53,17 @@ function test_server() -> mcp.Server
     add @= mcp.new_tool(
         name: "add",
         description: "adds",
-        input_schema: json.parse("{\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"number\"}, \"b\": {\"type\": \"number\"}}, \"required\": [\"a\", \"b\"]}").must()
+        input_schema: json.parse(
+            "{\"type\": \"object\", \"properties\": {\"a\": {\"type\": \"number\"}, \"b\": {\"type\": \"number\"}}, \"required\": [\"a\", \"b\"]}"
+        ).must()
     )
     add.output_schema @ json.parse("{\"type\": \"object\", \"required\": [\"sum\"]}").must()
     echo = mcp.new_tool(
         name: "echo",
         description: "echoes",
-        input_schema: json.parse("{\"type\": \"object\", \"properties\": {\"text\": {\"type\": \"string\", \"x-mcp-header\": \"Text\"}}}").must()
+        input_schema: json.parse(
+            "{\"type\": \"object\", \"properties\": {\"text\": {\"type\": \"string\", \"x-mcp-header\": \"Text\"}}}"
+        ).must()
     )
     greet = mcp.new_tool(
         name: "greet",
@@ -70,7 +74,11 @@ function test_server() -> mcp.Server
     s.resources @ [mcp.new_resource(uri: "notes://readme", name: "readme")]
     s.templates @ [mcp.new_template(uri_template: "greeting://{name}", name: "greeting")]
     s.prompts @ [
-        mcp.new_prompt(name: "review", description: "reviews", arguments: [mcp.PromptArgument(name: "code", title: "", description: "", required: true)])
+        mcp.new_prompt(
+            name: "review",
+            description: "reviews",
+            arguments: [mcp.PromptArgument(name: "code", title: "", description: "", required: true)]
+        )
     ]
     s.completions @ true
     s.list_changed @ true
@@ -96,27 +104,59 @@ function test_answer(s: mcp.Server, request: mcp.Request) -> jsonrpc.Message?
 
             if c.call.name == "echo"
                 return ok(
-                    mcp.answer_tool(s, call: c.call, result: mcp.text_result(json.text_of(json.member(c.call.arguments, key: "text").must()).must()))
+                    mcp.answer_tool(
+                        s,
+                        call: c.call,
+                        result: mcp.text_result(json.text_of(json.member(c.call.arguments, key: "text").must()).must())
+                    )
                 )
 
             match mcp.elicited_of(c.call.inputs, key: "who")
                 .ok got => return ok(
-                    mcp.answer_tool(s, call: c.call, result: mcp.text_result(f"Hello, {json.text_of(got.content["name"].default(.null_value)).default("?")}"))
+                    mcp.answer_tool(
+                        s,
+                        call: c.call,
+                        result: mcp.text_result(
+                            f"Hello, {json.text_of(got.content["name"].default(.null_value)).default("?")}"
+                        )
+                    )
                 )
                 .err _ =>
                     ask: {str: mcp.InputRequest} @= {}
                     ask["who"] @ .form(
                         message: "Who?",
-                        schema: json.parse("{\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}}}").must()
+                        schema: json.parse(
+                            "{\"type\": \"object\", \"properties\": {\"name\": {\"type\": \"string\"}}}"
+                        ).must()
                     )
                     return ok(
-                        mcp.answer_input_required(s, id: c.call.id, meta: c.call.meta, input: mcp.InputRequired(requests: ask, state: "first"))
+                        mcp.answer_input_required(
+                            s,
+                            id: c.call.id,
+                            meta: c.call.meta,
+                            input: mcp.InputRequired(requests: ask, state: "first")
+                        )
                     )
         .read_resource r => return ok(
-            mcp.answer_resource(s, read: r.read, contents: [.text(uri: r.read.uri, mime_type: "text/plain", text: r.read.values["name"].default("readme"))])
+            mcp.answer_resource(
+                s,
+                read: r.read,
+                contents: [
+                    .text(uri: r.read.uri, mime_type: "text/plain", text: r.read.values["name"].default("readme"))
+                ]
+            )
         )
         .get_prompt g => return ok(
-            mcp.answer_prompt(s, get: g.get, result: mcp.PromptResult(description: "d", messages: [mcp.PromptMessage(role: "user", content: mcp.text_content(g.get.arguments["code"].must()))]))
+            mcp.answer_prompt(
+                s,
+                get: g.get,
+                result: mcp.PromptResult(
+                    description: "d",
+                    messages: [
+                        mcp.PromptMessage(role: "user", content: mcp.text_content(g.get.arguments["code"].must()))
+                    ]
+                )
+            )
         )
         .complete c => return ok(mcp.answer_completion(s, completion: c.completion, values: ["Ada", "Alan"]))
         .listen l => return ok(mcp.acknowledge(s, listen: l.listen))

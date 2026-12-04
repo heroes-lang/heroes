@@ -206,7 +206,13 @@ function entries_of(s: source.Source, uses: [ast.Use], kinds: [Line], first_decl
             from @ from - 1
 
         out @ out.push(
-            Entry(line: line, from: from, leading: line < first_decl, written: source.span_text(s, used.name), alias: use_key.alias_of(s, used: used))
+            Entry(
+                line: line,
+                from: from,
+                leading: line < first_decl,
+                written: source.span_text(s, used.name),
+                alias: use_key.alias_of(s, used: used)
+            )
         )
 
     # The file's header: a run that opens the file and touches its first

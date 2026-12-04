@@ -39,7 +39,12 @@ function compare(@c: state.Checker, s: source.Source, decls: [ast.Decl], expecte
     # are the other three answers §4.6 gives.
     if table.get(c.out.types, got) == .fallible(payload: expected)
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "`.must()` — abort on the error case, giving `" + a_text + "`", replacement: source.span_text(s, span) + ".must()", span: span, certainty: .guess)
+            diag.Fix(
+                title: "`.must()` — abort on the error case, giving `" + a_text + "`",
+                replacement: source.span_text(s, span) + ".must()",
+                span: span,
+                certainty: .guess
+            )
         )
 
     # Two integer widths: the conversion is named with what it gives, a `T?`,

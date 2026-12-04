@@ -454,7 +454,15 @@ test "the two files of a number issued twice each name the other, and the title 
     commits: {str: bool} = {}
     got = render(
         issue: one,
-        facts: issue_git.Facts(history: true, pin: "p", made: made, made_by: made_by, unfollowed: unfollowed, days: days, commits: commits),
+        facts: issue_git.Facts(
+            history: true,
+            pin: "p",
+            made: made,
+            made_by: made_by,
+            unfollowed: unfollowed,
+            days: days,
+            commits: commits
+        ),
         twins: twins[one.path].must()
     )
     assert got.defect == "014"
@@ -491,7 +499,10 @@ test "a ratification opens with its sitting's number once, a path alone takes th
         github: "none"
     )
     ratified = render(
-        issue: cards.issue_of(path: "issues/x/2026-10-11-1846-panel-212-ratify.md", text: card + "- [x] **panel 212** | ratify R1 to R11 | x\n"),
+        issue: cards.issue_of(
+            path: "issues/x/2026-10-11-1846-panel-212-ratify.md",
+            text: card + "- [x] **panel 212** | ratify R1 to R11 | x\n"
+        ),
         facts: facts,
         twins: []
     )
@@ -508,28 +519,40 @@ test "a ratification opens with its sitting's number once, a path alone takes th
         github: "none"
     )
     said = render(
-        issue: cards.issue_of(path: "issues/x/2026-10-11-0000-a.md", text: plain + "# Panel 212 sits\n\n- [x] **panel 212** | q | w\n"),
+        issue: cards.issue_of(
+            path: "issues/x/2026-10-11-0000-a.md",
+            text: plain + "# Panel 212 sits\n\n- [x] **panel 212** | q | w\n"
+        ),
         facts: facts,
         twins: []
     )
     assert said.title == "Panel 212 sits"
     assert said.prefix == ""
     alone = render(
-        issue: cards.issue_of(path: "issues/x/2026-09-24-0000-floors-from-both-sides.md", text: plain + "- [x] **M-issue-files** | `tests/harness/floors.hero`. | x\n"),
+        issue: cards.issue_of(
+            path: "issues/x/2026-09-24-0000-floors-from-both-sides.md",
+            text: plain + "- [x] **M-issue-files** | `tests/harness/floors.hero`. | x\n"
+        ),
         facts: facts,
         twins: []
     )
     assert alone.title == "floors from both sides"
     assert alone.pathed == "slug"
     goes_on = render(
-        issue: cards.issue_of(path: "issues/x/2026-08-04-0039-inherits-s-ban.md", text: plain + "2026-08-04 | `tests/golden/ir/` inherits a ban | why\n"),
+        issue: cards.issue_of(
+            path: "issues/x/2026-08-04-0039-inherits-s-ban.md",
+            text: plain + "2026-08-04 | `tests/golden/ir/` inherits a ban | why\n"
+        ),
         facts: facts,
         twins: []
     )
     assert goes_on.title == "`tests/golden/ir/` inherits a ban"
     assert goes_on.pathed == "kept"
     first = render(
-        issue: cards.issue_of(path: "issues/x/2026-09-11-0008-a.md", text: plain + "2026-09-11 · **A row, ratified.** More\nwords.\n"),
+        issue: cards.issue_of(
+            path: "issues/x/2026-09-11-0008-a.md",
+            text: plain + "2026-09-11 · **A row, ratified.** More\nwords.\n"
+        ),
         facts: facts,
         twins: []
     )
@@ -561,7 +584,10 @@ test "a cut title stands after the days unless the body holds it under a heading
         github: "none"
     )
     second = render(
-        issue: cards.issue_of(path: "issues/x/2026-10-11-0000-a.md", text: card + "- [ ] **M-issue-files** | " + long + " | x\n"),
+        issue: cards.issue_of(
+            path: "issues/x/2026-10-11-0000-a.md",
+            text: card + "- [ ] **M-issue-files** | " + long + " | x\n"
+        ),
         facts: facts,
         twins: []
     )

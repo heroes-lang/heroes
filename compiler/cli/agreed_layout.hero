@@ -144,7 +144,14 @@ function plan_of(a: Asking, module: str) -> unit_plan.Plan?
 # (`probing.plan_under`).
 function plan_words(a: Asking, plan: unit_plan.Plan) -> [str]
     return compiling.probe_words(
-        probing.plan_under(a.under, a.s, a.decls, plan: plan, pkgconfig_words: a.pkgconfig_words, by_header: a.by_header)
+        probing.plan_under(
+            a.under,
+            a.s,
+            a.decls,
+            plan: plan,
+            pkgconfig_words: a.pkgconfig_words,
+            by_header: a.by_header
+        )
     )
 
 # The records of `wanted` read under `headers` and `words` otherwise than

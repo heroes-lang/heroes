@@ -200,7 +200,9 @@ function read_card(text: str) -> Card
     if close >= rows.len() || rows[close] != FENCE
         return empty_card(
             consumed: 0,
-            complaints: ["line 1 opens a card that no `---` closes within " + (FIELDS.len() + 2).to_str() + " lines, " + template()]
+            complaints: [
+                "line 1 opens a card that no `---` closes within " + (FIELDS.len() + 2).to_str() + " lines, " + template()
+            ]
         )
     consumed: i64 @= close + 1
     complaints: [str] @= []

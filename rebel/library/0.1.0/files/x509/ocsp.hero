@@ -102,7 +102,12 @@ function id_of(certificate: x509.Certificate, issuer: x509.Certificate, hash: cr
         serial: certificate.serial
     )
     return ok(
-        CertId(hash: id.hash, issuer_name_hash: id.issuer_name_hash, issuer_key_hash: id.issuer_key_hash, serial: id.serial)
+        CertId(
+            hash: id.hash,
+            issuer_name_hash: id.issuer_name_hash,
+            issuer_key_hash: id.issuer_key_hash,
+            serial: id.serial
+        )
     )
 
 # Whether `id` names a certificate `issuer` issued: its hashes are of the
@@ -164,7 +169,12 @@ function create_request(asked: [CertId], nonce: [u8]) -> [u8]?
         if ids.hash_oid(id.hash) == ""
             return fail(code: UNSUPPORTED, msg: "a CertID by a hash other than SHA-1 and SHA-2")
         plain @ plain.push(
-            ids.Id(hash: id.hash, issuer_name_hash: id.issuer_name_hash, issuer_key_hash: id.issuer_key_hash, serial: id.serial)
+            ids.Id(
+                hash: id.hash,
+                issuer_name_hash: id.issuer_name_hash,
+                issuer_key_hash: id.issuer_key_hash,
+                serial: id.serial
+            )
         )
 
     return writing.request(asked: plain, nonce: nonce)
@@ -183,7 +193,12 @@ function decode_request(der: [u8]) -> Request?
 
     for id in asked.ids
         out @ out.push(
-            CertId(hash: id.hash, issuer_name_hash: id.issuer_name_hash, issuer_key_hash: id.issuer_key_hash, serial: id.serial)
+            CertId(
+                hash: id.hash,
+                issuer_name_hash: id.issuer_name_hash,
+                issuer_key_hash: id.issuer_key_hash,
+                serial: id.serial
+            )
         )
 
     return ok(Request(ids: out, nonce: asked.nonce, signed: asked.signed, der: der))
@@ -355,7 +370,13 @@ function decode_response(der: [u8]) -> Response?
                     serial: entry.id.serial
                 )
                 singles @ singles.push(
-                    Single(id: id, status: said, this_update: entry.this_update, next_update: entry.next_update, extensions: entry.extensions)
+                    Single(
+                        id: id,
+                        status: said,
+                        this_update: entry.this_update,
+                        next_update: entry.next_update,
+                        extensions: entry.extensions
+                    )
                 )
 
             basic = Basic(
@@ -372,7 +393,11 @@ function decode_response(der: [u8]) -> Response?
             return ok(Response(status: status, basic: ok(basic), der: der))
         .err _ =>
             return ok(
-                Response(status: status, basic: fail(code: NOT_FOUND, msg: f"the responder answered {format_response_status(status)}"), der: der)
+                Response(
+                    status: status,
+                    basic: fail(code: NOT_FOUND, msg: f"the responder answered {format_response_status(status)}"),
+                    der: der
+                )
             )
 
 ## Checking
@@ -684,7 +709,15 @@ function create_response(template: ResponseTemplate, signer: x509.Certificate, k
             .unknown => state @ 2
 
         entries @ entries.push(
-            reading.Entry(id: id, state: state, revoked_at: revoked_at, reason: reason, this_update: answer.this_update, next_update: answer.next_update, extensions: [])
+            reading.Entry(
+                id: id,
+                state: state,
+                revoked_at: revoked_at,
+                reason: reason,
+                this_update: answer.this_update,
+                next_update: answer.next_update,
+                extensions: []
+            )
         )
 
     der = writing.response(entries: entries, produced_at: template.produced_at, nonce: template.nonce, by_key: template.by_key, signer: signer, key: key, scheme: scheme, certificates: template.certificates)?
@@ -928,7 +961,10 @@ test "create_response: the ResponseData OpenSSL 4.1.0 signed for the same answer
     )
     gone = Answer(
         id: id_of(certificate: revoked, issuer: ca, hash: .sha1).must(),
-        status: .revoked(at: samples.date(month: 11, day: 1, hour: 12, minute: 0, second: 0), reason: ok(.key_compromise)),
+        status: .revoked(
+            at: samples.date(month: 11, day: 1, hour: 12, minute: 0, second: 0),
+            reason: ok(.key_compromise)
+        ),
         this_update: this_update,
         next_update: ok(next_update)
     )
@@ -982,7 +1018,12 @@ test "create_response: no answer, a nonce of 33 bytes and a CertID by MD5 refuse
     key @= keypairs.decode_private_der(samples.ca_key()).must()
     good = Answer(id: id, status: .good, this_update: moment, next_update: fail(code: NOT_FOUND, msg: "none"))
     by_md5 = Answer(
-        id: CertId(hash: .md5, issuer_name_hash: id.issuer_name_hash, issuer_key_hash: id.issuer_key_hash, serial: id.serial),
+        id: CertId(
+            hash: .md5,
+            issuer_name_hash: id.issuer_name_hash,
+            issuer_key_hash: id.issuer_key_hash,
+            serial: id.serial
+        ),
         status: .good,
         this_update: moment,
         next_update: fail(code: NOT_FOUND, msg: "none")
@@ -1006,7 +1047,15 @@ test "create_response: no answer, a nonce of 33 bytes and a CertID by MD5 refuse
         scheme: .ecdsa_sha256
     )
     unknown = create_response(
-        ResponseTemplate(answers: [Answer(id: id, status: .unknown, this_update: moment, next_update: fail(code: NOT_FOUND, msg: "none"))], produced_at: moment, nonce: [], by_key: false, certificates: []),
+        ResponseTemplate(
+            answers: [
+                Answer(id: id, status: .unknown, this_update: moment, next_update: fail(code: NOT_FOUND, msg: "none"))
+            ],
+            produced_at: moment,
+            nonce: [],
+            by_key: false,
+            certificates: []
+        ),
         signer: ca,
         key: key,
         scheme: .ecdsa_sha256

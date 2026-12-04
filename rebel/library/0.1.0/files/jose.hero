@@ -327,7 +327,17 @@ record Key
 function key_of(v: json.Value) -> Key?
     j = jwk.read(v)?
     return ok(
-        Key(key_type: j.key_type, curve: j.curve, id: j.id, usage: j.usage, operations: j.operations, algorithm: j.algorithm, material: j.material, chain: j.chain, extra: j.extra)
+        Key(
+            key_type: j.key_type,
+            curve: j.curve,
+            id: j.id,
+            usage: j.usage,
+            operations: j.operations,
+            algorithm: j.algorithm,
+            material: j.material,
+            chain: j.chain,
+            extra: j.extra
+        )
     )
 
 # `key` as a JSON object: `kty`, `crv`, `kid`, `use`, `key_ops`, `alg`, the
@@ -663,7 +673,12 @@ function sign_json(payload: [u8], signers: [Signer]) -> str?
 
     for s in signers
         signing @ signing.push(
-            general.Signing(key: key_json(s.key), algorithm: format_algorithm(s.algorithm), protected: s.protected, unprotected: s.unprotected)
+            general.Signing(
+                key: key_json(s.key),
+                algorithm: format_algorithm(s.algorithm),
+                protected: s.protected,
+                unprotected: s.unprotected
+            )
         )
 
     return general.sign(payload, signers: signing, flattened: false)
@@ -743,7 +758,16 @@ record Token
 # `verify_token`.
 function default_rules(algorithms: [Algorithm]) -> Rules?
     return ok(
-        Rules(algorithms: algorithms, issuer: "", audience: "", subject: "", token_type: "", required: [], leeway: time.nanoseconds(0), now: time.now()?)
+        Rules(
+            algorithms: algorithms,
+            issuer: "",
+            audience: "",
+            subject: "",
+            token_type: "",
+            required: [],
+            leeway: time.nanoseconds(0),
+            now: time.now()?
+        )
     )
 
 # The JWT of `claims` signed by `key` with `algorithm`: a header
@@ -1217,7 +1241,10 @@ test "sign_json: two signers, each verified"
     none: {str: json.Value} = {}
     text = sign_json(
         bytes.from_text("hello"),
-        signers: [Signer(key: a, algorithm: .hs256, protected: none, unprotected: none), Signer(key: b, algorithm: .rs256, protected: none, unprotected: none)]
+        signers: [
+            Signer(key: a, algorithm: .hs256, protected: none, unprotected: none)
+            Signer(key: b, algorithm: .rs256, protected: none, unprotected: none)
+        ]
     ).must()
     assert verify_json(text, trusted: [public_of(b).must()], algorithms: [.rs256]).must().payload == bytes.from_text("hello")
 

@@ -231,7 +231,9 @@ function judged_output(path: str, original: str, before: parse.ParseOutput, read
 
     if reparsed.diagnostics.len() > 0
         return Judged(
-            refusal: ok("`fmt` produced source that does not parse: " + diag.render_line(reparsed.diagnostics[0], after)),
+            refusal: ok(
+                "`fmt` produced source that does not parse: " + diag.render_line(reparsed.diagnostics[0], after)
+            ),
             output: reparsed
         )
     again = fmt.format_lexed(reparsed.tree, after, reparsed.comments, reparsed.uses, reparsed.decls, reparsed.tokens)
@@ -243,7 +245,9 @@ function judged_output(path: str, original: str, before: parse.ParseOutput, read
 
     if again.moved > 0
         return Judged(
-            refusal: ok("`fmt` cannot keep the comment on line " + again.moved.to_str() + " of its own output for `" + path + "`"),
+            refusal: ok(
+                "`fmt` cannot keep the comment on line " + again.moved.to_str() + " of its own output for `" + path + "`"
+            ),
             output: reparsed
         )
 
@@ -258,7 +262,9 @@ function judged_output(path: str, original: str, before: parse.ParseOutput, read
 
     if was != now
         return Judged(
-            refusal: ok("`fmt` changed the TREE of `" + path + "` — the output parses and is a fixpoint, and it is a DIFFERENT PROGRAM"),
+            refusal: ok(
+                "`fmt` changed the TREE of `" + path + "` — the output parses and is a fixpoint, and it is a DIFFERENT PROGRAM"
+            ),
             output: reparsed
         )
     moved = anchors.first_moved_read(
@@ -272,11 +278,16 @@ function judged_output(path: str, original: str, before: parse.ParseOutput, read
 
     if moved > 0
         return Judged(
-            refusal: ok("`fmt` would move the comment on line " + moved.to_str() + " of `" + path + "` away from the code it was written beside"),
+            refusal: ok(
+                "`fmt` would move the comment on line " + moved.to_str() + " of `" + path + "` away from the code it was written beside"
+            ),
             output: reparsed
         )
     return Judged(
-        refusal: fail(code: "clean", msg: "the output parses, is a fixpoint, holds the same tree and every comment's place"),
+        refusal: fail(
+            code: "clean",
+            msg: "the output parses, is a fixpoint, holds the same tree and every comment's place"
+        ),
         output: reparsed
     )
 

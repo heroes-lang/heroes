@@ -74,7 +74,20 @@ function told(c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl],
         if arg.name.is_err()
             if in_part
                 out @ out.push(
-                    unnamed(c, a, s, decls, holder: holder, names: names, types: types, at: at, arg: arg, k: k, last: last, taken: taken)
+                    unnamed(
+                        c,
+                        a,
+                        s,
+                        decls,
+                        holder: holder,
+                        names: names,
+                        types: types,
+                        at: at,
+                        arg: arg,
+                        k: k,
+                        last: last,
+                        taken: taken
+                    )
                 )
         else if field < 0
             written = source.span_text(s, arg.name.must())
@@ -90,13 +103,24 @@ function told(c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl],
                 taken: taken
             )
             out @ out.push(
-                label_errors.no_such_field(holder: holder, written: written, fields: names, candidates: open, span: arg.name.must())
+                label_errors.no_such_field(
+                    holder: holder,
+                    written: written,
+                    fields: names,
+                    candidates: open,
+                    span: arg.name.must()
+                )
             )
         else if labels.holds(seen, field)
             out @ out.push(label_errors.named_twice(holder: holder, written: names[field], span: arg.name.must()))
         else if field < last
             out @ out.push(
-                label_errors.out_of_order(holder: holder, written: names[field], after: names[last], span: arg.name.must())
+                label_errors.out_of_order(
+                    holder: holder,
+                    written: names[field],
+                    after: names[last],
+                    span: arg.name.must()
+                )
             )
 
         if field >= 0

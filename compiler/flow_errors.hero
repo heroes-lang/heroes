@@ -29,7 +29,12 @@ function not_fallible(got: str, span: token.Span, inner: token.Span) -> diag.Dia
         span: span
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "remove the `?`", replacement: "", span: token.Span(start: inner.end, end: span.end), certainty: .certain)
+        diag.Fix(
+            title: "remove the `?`",
+            replacement: "",
+            span: token.Span(start: inner.end, end: span.end),
+            certainty: .certain
+        )
     )
     return d
 

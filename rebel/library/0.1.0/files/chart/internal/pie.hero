@@ -195,13 +195,29 @@ function layout(look: figure.Look lent, slices: [Slice] lent, hole: f64, percent
 
                 if fits(x: middle.x, y: middle.y, width: text_width, height: m.cap, cx: cx, cy: cy, inner: inner, outer: radius, start: start, end: end)
                     items @ items.push(
-                        figure.text_item(text: text, x: middle.x, y: middle.y + m.cap / 2.0, size: look.text_size, anchor: .middle, turned: false, ink: readable(fill: s.color, ink: look.ink, ground: look.background))
+                        figure.text_item(
+                            text: text,
+                            x: middle.x,
+                            y: middle.y + m.cap / 2.0,
+                            size: look.text_size,
+                            anchor: .middle,
+                            turned: false,
+                            ink: readable(fill: s.color, ink: look.ink, ground: look.background)
+                        )
                     )
             start @ end
 
     if look.title != ""
         items @ items.push(
-            figure.text_item(text: look.title, x: width / 2.0, y: m.pad + title_m.ascent, size: title_size, anchor: .middle, turned: false, ink: look.ink)
+            figure.text_item(
+                text: look.title,
+                x: width / 2.0,
+                y: m.pad + title_m.ascent,
+                size: title_size,
+                anchor: .middle,
+                turned: false,
+                ink: look.ink
+            )
         )
 
     if legend.width > 0.0

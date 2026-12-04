@@ -128,7 +128,12 @@ function field_lend_extent(lend: str, callee: str, parameter: str, count: str, s
         "C reads and writes exactly the bytes this number says, so a larger one reaches past the field into whatever the header put beside it — a sibling of the same record, silently, at exit 0. Write the field's own length, or lend a longer field"
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "state the field's own length, " + length.to_str(), replacement: length.to_str(), span: span, certainty: .guess)
+        diag.Fix(
+            title: "state the field's own length, " + length.to_str(),
+            replacement: length.to_str(),
+            span: span,
+            certainty: .guess
+        )
     )
     return d
 

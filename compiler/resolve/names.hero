@@ -65,7 +65,12 @@ function bare_name(@r: state.Resolver, a: ast.Ast, s: source.Source, decls: [ast
                 if fd.value.is_extern && source.is_library(s, decls[decl].name.start) && !source.is_library(s, span.start)
                     state.push_diagnostic(
                         @r,
-                        diagnostics.extern_across_modules(name: text, module: source.LIBRARY_MODULE, is_library: true, span: span)
+                        diagnostics.extern_across_modules(
+                            name: text,
+                            module: source.LIBRARY_MODULE,
+                            is_library: true,
+                            span: span
+                        )
                     )
                 else
                     state.record_use(@r, at: id, to: .top(at: decl))
@@ -88,7 +93,12 @@ function bare_name(@r: state.Resolver, a: ast.Ast, s: source.Source, decls: [ast
                 if !cd.header.is_err() && source.is_library(s, decls[decl].name.start) && !source.is_library(s, span.start)
                     state.push_diagnostic(
                         @r,
-                        diagnostics.extern_across_modules(name: text, module: source.LIBRARY_MODULE, is_library: true, span: span)
+                        diagnostics.extern_across_modules(
+                            name: text,
+                            module: source.LIBRARY_MODULE,
+                            is_library: true,
+                            span: span
+                        )
                     )
                 else
                     state.record_use(@r, at: id, to: .top(at: decl))
@@ -96,7 +106,12 @@ function bare_name(@r: state.Resolver, a: ast.Ast, s: source.Source, decls: [ast
                 if !rd.header.is_err() && source.is_library(s, decls[decl].name.start) && !source.is_library(s, span.start)
                     state.push_diagnostic(
                         @r,
-                        diagnostics.extern_across_modules(name: text, module: source.LIBRARY_MODULE, is_library: true, span: span)
+                        diagnostics.extern_across_modules(
+                            name: text,
+                            module: source.LIBRARY_MODULE,
+                            is_library: true,
+                            span: span
+                        )
                     )
                 else
                     state.record_use(@r, at: id, to: .top(at: decl))
@@ -196,7 +211,12 @@ function method_name(@r: state.Resolver, s: source.Source, decls: [ast.Decl], at
                 if fd.value.is_extern && source.is_library(s, decls[decl].name.start) && !source.is_library(s, called.start)
                     state.push_diagnostic(
                         @r,
-                        diagnostics.extern_across_modules(name: text, module: source.LIBRARY_MODULE, is_library: true, span: called)
+                        diagnostics.extern_across_modules(
+                            name: text,
+                            module: source.LIBRARY_MODULE,
+                            is_library: true,
+                            span: called
+                        )
                     )
                 else
                     state.record_use(@r, at: at, to: .top(at: decl))

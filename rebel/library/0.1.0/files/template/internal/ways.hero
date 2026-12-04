@@ -89,7 +89,10 @@ function read(ways: [context.Context], text: str, place: lex.Place) -> Read?
         if got.text != first.text
             return fail(
                 code: "invalid",
-                msg: lex.located(place, f"the ways through the template that reach this text read it differently: {apart(a: ways[0], b: ways[i])}")
+                msg: lex.located(
+                    place,
+                    f"the ways through the template that reach this text read it differently: {apart(a: ways[0], b: ways[i])}"
+                )
             )
 
         match joined(after, c: got.ctx, saying: "the ways through the template that reach this text leave it in different places of the page")

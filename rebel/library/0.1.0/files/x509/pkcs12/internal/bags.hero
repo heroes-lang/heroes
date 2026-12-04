@@ -234,7 +234,12 @@ function encrypted_info(sealed: schemes.Sealed) -> asn1.Value?
     encrypted = asn1.with_tag(v: .octet_string(v: sealed.data), tag: asn1.Tag(kind: .context_specific, number: 0, constructed: false))?
     content: asn1.Value = .sequence(items: [.oid(v: asn1.Oid(dotted: DATA)), sealed.algorithm, encrypted])
     return ok(
-        .sequence(items: [.oid(v: asn1.Oid(dotted: ENCRYPTED_DATA)), asn1.tagged(v: .sequence(items: [.integer(v: 0), content]), number: 0)])
+        .sequence(
+            items: [
+                .oid(v: asn1.Oid(dotted: ENCRYPTED_DATA))
+                asn1.tagged(v: .sequence(items: [.integer(v: 0), content]), number: 0)
+            ]
+        )
     )
 
 # The PFX of the AuthenticatedSafe `safes`, its MAC over them made for

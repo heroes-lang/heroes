@@ -155,7 +155,17 @@ function pkcs8_of(@p: wire.Reader, key_type: str, public: [u8]) -> [u8]?
         if modulus != parts.modulus || exponent != parts.exponent || first.len() == 0 || second.len() == 0
             return fail(code: INVALID, msg: "an RSA private key whose numbers are not its public key's")
         inner = der.sequence(
-            [der.small(0), der.integer(modulus), der.integer(exponent), der.integer(private_exponent), der.integer(first), der.integer(second), der.integer(crt_exponent(private_exponent: private_exponent, prime: first)), der.integer(crt_exponent(private_exponent: private_exponent, prime: second)), der.integer(coefficient)]
+            [
+                der.small(0)
+                der.integer(modulus)
+                der.integer(exponent)
+                der.integer(private_exponent)
+                der.integer(first)
+                der.integer(second)
+                der.integer(crt_exponent(private_exponent: private_exponent, prime: first))
+                der.integer(crt_exponent(private_exponent: private_exponent, prime: second))
+                der.integer(coefficient)
+            ]
         )
         return ok(der.sequence([der.small(0), blobs.rsa_algorithm(), der.octets(inner)]))
     _ = blobs.kind_of(key_type)?

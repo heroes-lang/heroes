@@ -64,7 +64,23 @@ function inside_a_nested_bracket(c: cursor.Cursor, open: i64, at: i64) -> bool
 test "a type broken after its paren is the head's own line, and a statement over a stray closer is a body's"
     # function f(a: (  /  bool), b: bool)
     broken = cursor.new_cursor(
-        [token.made(.kw_function, start: 0, end: 8), token.made(.ident, start: 9, end: 10), token.made(.lparen, start: 10, end: 11), token.made(.ident, start: 11, end: 12), token.made(.colon, start: 12, end: 13), token.made(.lparen, start: 14, end: 15), token.made(.ident, start: 24, end: 28), token.made(.rparen, start: 28, end: 29), token.made(.comma, start: 29, end: 30), token.made(.ident, start: 31, end: 32), token.made(.colon, start: 32, end: 33), token.made(.ident, start: 34, end: 38), token.made(.rparen, start: 38, end: 39), token.made(.terminator, start: 39, end: 39), token.made(.eof, start: 40, end: 40)]
+        [
+            token.made(.kw_function, start: 0, end: 8)
+            token.made(.ident, start: 9, end: 10)
+            token.made(.lparen, start: 10, end: 11)
+            token.made(.ident, start: 11, end: 12)
+            token.made(.colon, start: 12, end: 13)
+            token.made(.lparen, start: 14, end: 15)
+            token.made(.ident, start: 24, end: 28)
+            token.made(.rparen, start: 28, end: 29)
+            token.made(.comma, start: 29, end: 30)
+            token.made(.ident, start: 31, end: 32)
+            token.made(.colon, start: 32, end: 33)
+            token.made(.ident, start: 34, end: 38)
+            token.made(.rparen, start: 38, end: 39)
+            token.made(.terminator, start: 39, end: 39)
+            token.made(.eof, start: 40, end: 40)
+        ]
     )
 
     # The list's `(` at 2: the refusal at `bool`, 6, stands in the type's `(`.
@@ -75,6 +91,21 @@ test "a type broken after its paren is the head's own line, and a statement over
 
     # function f(a: i64  /  print(a) )  # a remark
     spill = cursor.new_cursor(
-        [token.made(.kw_function, start: 0, end: 8), token.made(.ident, start: 9, end: 10), token.made(.lparen, start: 10, end: 11), token.made(.ident, start: 11, end: 12), token.made(.colon, start: 12, end: 13), token.made(.ident, start: 14, end: 17), token.made(.ident, start: 22, end: 27), token.made(.lparen, start: 27, end: 28), token.made(.ident, start: 28, end: 29), token.made(.rparen, start: 29, end: 30), token.made(.rparen, start: 31, end: 32), token.made(.comment, start: 34, end: 44), token.made(.terminator, start: 44, end: 44), token.made(.eof, start: 45, end: 45)]
+        [
+            token.made(.kw_function, start: 0, end: 8)
+            token.made(.ident, start: 9, end: 10)
+            token.made(.lparen, start: 10, end: 11)
+            token.made(.ident, start: 11, end: 12)
+            token.made(.colon, start: 12, end: 13)
+            token.made(.ident, start: 14, end: 17)
+            token.made(.ident, start: 22, end: 27)
+            token.made(.lparen, start: 27, end: 28)
+            token.made(.ident, start: 28, end: 29)
+            token.made(.rparen, start: 29, end: 30)
+            token.made(.rparen, start: 31, end: 32)
+            token.made(.comment, start: 34, end: 44)
+            token.made(.terminator, start: 44, end: 44)
+            token.made(.eof, start: 45, end: 45)
+        ]
     )
     assert is_a_body_line(spill, open: 2, start: 6, close: 10)

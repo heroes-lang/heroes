@@ -40,7 +40,12 @@ function workbook_of(book: model.Book) -> xlsx.Workbook?
 
         for b in raw.merged
             merged @ merged.push(
-                xlsx.Area(first_row: b.first_row, first_column: b.first_column, last_row: b.last_row, last_column: b.last_column)
+                xlsx.Area(
+                    first_row: b.first_row,
+                    first_column: b.first_column,
+                    last_row: b.last_row,
+                    last_column: b.last_column
+                )
             )
 
         columns: [xlsx.ColumnFormat] @= []
@@ -74,7 +79,16 @@ function workbook_of(book: model.Book) -> xlsx.Workbook?
             _            => .visible
 
         sheets @ sheets.push(
-            xlsx.Sheet(name: raw.name, visibility: visibility, cells: cells, merged: merged, column_formats: columns, row_formats: rows, frozen: xlsx.Frozen(rows: raw.frozen_rows, columns: raw.frozen_columns), links: links)
+            xlsx.Sheet(
+                name: raw.name,
+                visibility: visibility,
+                cells: cells,
+                merged: merged,
+                column_formats: columns,
+                row_formats: rows,
+                frozen: xlsx.Frozen(rows: raw.frozen_rows, columns: raw.frozen_columns),
+                links: links
+            )
         )
 
     styles: [xlsx.Style] @= []
@@ -147,7 +161,23 @@ function workbook_of(book: model.Book) -> xlsx.Workbook?
             _             => .bottom
 
         styles @ styles.push(
-            xlsx.Style(font: xlsx.Font(name: s.font_name, size: s.font_size, color: s.font_color, bold: s.bold, italic: s.italic, underline: underline, strike: s.strike), fill: xlsx.Fill(pattern: pattern, color: s.fill_color, background: s.fill_background), border: xlsx.Border(left: edges[0], right: edges[1], top: edges[2], bottom: edges[3]), horizontal: horizontal, vertical: vertical, wrap: s.wrap, number_format: s.number_format)
+            xlsx.Style(
+                font: xlsx.Font(
+                    name: s.font_name,
+                    size: s.font_size,
+                    color: s.font_color,
+                    bold: s.bold,
+                    italic: s.italic,
+                    underline: underline,
+                    strike: s.strike
+                ),
+                fill: xlsx.Fill(pattern: pattern, color: s.fill_color, background: s.fill_background),
+                border: xlsx.Border(left: edges[0], right: edges[1], top: edges[2], bottom: edges[3]),
+                horizontal: horizontal,
+                vertical: vertical,
+                wrap: s.wrap,
+                number_format: s.number_format
+            )
         )
 
     defined_names: [xlsx.DefinedName] @= []
@@ -163,7 +193,24 @@ function workbook_of(book: model.Book) -> xlsx.Workbook?
         epoch @ .from_1904
     p = book.props
     return ok(
-        xlsx.Workbook(sheets: sheets, styles: styles, epoch: epoch, names: defined_names, active: book.active, properties: xlsx.Properties(title: p.title, subject: p.subject, creator: p.creator, keywords: p.keywords, description: p.description, last_modified_by: p.last_modified_by, category: p.category, created: p.created, modified: p.modified))
+        xlsx.Workbook(
+            sheets: sheets,
+            styles: styles,
+            epoch: epoch,
+            names: defined_names,
+            active: book.active,
+            properties: xlsx.Properties(
+                title: p.title,
+                subject: p.subject,
+                creator: p.creator,
+                keywords: p.keywords,
+                description: p.description,
+                last_modified_by: p.last_modified_by,
+                category: p.category,
+                created: p.created,
+                modified: p.modified
+            )
+        )
     )
 
 # The book `book_write` writes for `workbook`, every value checked. Fails as
@@ -224,7 +271,12 @@ function book_of(workbook: xlsx.Workbook) -> model.Book?
 
         for a in s.merged
             merged @ merged.push(
-                names.Box(first_row: a.first_row, first_column: a.first_column, last_row: a.last_row, last_column: a.last_column)
+                names.Box(
+                    first_row: a.first_row,
+                    first_column: a.first_column,
+                    last_row: a.last_row,
+                    last_column: a.last_column
+                )
             )
 
         columns: [model.Column] @= []
@@ -256,7 +308,17 @@ function book_of(workbook: xlsx.Workbook) -> model.Book?
             .very_hidden => "veryHidden"
 
         sheets @ sheets.push(
-            model.Sheet(name: s.name, state: state, cells: cells, merged: merged, columns: columns, rows: rows, frozen_rows: s.frozen.rows, frozen_columns: s.frozen.columns, links: links)
+            model.Sheet(
+                name: s.name,
+                state: state,
+                cells: cells,
+                merged: merged,
+                columns: columns,
+                rows: rows,
+                frozen_rows: s.frozen.rows,
+                frozen_columns: s.frozen.columns,
+                links: links
+            )
         )
 
     styles: [model.Style] @= []
@@ -341,7 +403,30 @@ function book_of(workbook: xlsx.Workbook) -> model.Book?
             .distributed => "distributed"
 
         styles @ styles.push(
-            model.Style(font_name: s.font.name, font_size: s.font.size, font_color: strings.to_upper_ascii(s.font.color), bold: s.font.bold, italic: s.font.italic, underline: underline, strike: s.font.strike, pattern: pattern, fill_color: strings.to_upper_ascii(s.fill.color), fill_background: strings.to_upper_ascii(s.fill.background), left_line: words[0], left_color: strings.to_upper_ascii(s.border.left.color), right_line: words[1], right_color: strings.to_upper_ascii(s.border.right.color), top_line: words[2], top_color: strings.to_upper_ascii(s.border.top.color), bottom_line: words[3], bottom_color: strings.to_upper_ascii(s.border.bottom.color), horizontal: horizontal, vertical: vertical, wrap: s.wrap, number_format: s.number_format)
+            model.Style(
+                font_name: s.font.name,
+                font_size: s.font.size,
+                font_color: strings.to_upper_ascii(s.font.color),
+                bold: s.font.bold,
+                italic: s.font.italic,
+                underline: underline,
+                strike: s.font.strike,
+                pattern: pattern,
+                fill_color: strings.to_upper_ascii(s.fill.color),
+                fill_background: strings.to_upper_ascii(s.fill.background),
+                left_line: words[0],
+                left_color: strings.to_upper_ascii(s.border.left.color),
+                right_line: words[1],
+                right_color: strings.to_upper_ascii(s.border.right.color),
+                top_line: words[2],
+                top_color: strings.to_upper_ascii(s.border.top.color),
+                bottom_line: words[3],
+                bottom_color: strings.to_upper_ascii(s.border.bottom.color),
+                horizontal: horizontal,
+                vertical: vertical,
+                wrap: s.wrap,
+                number_format: s.number_format
+            )
         )
 
     defined: [model.Name] @= []
@@ -356,6 +441,16 @@ function book_of(workbook: xlsx.Workbook) -> model.Book?
         from_1904: from_1904,
         names: defined,
         active: workbook.active,
-        props: model.Props(title: p.title, subject: p.subject, creator: p.creator, keywords: p.keywords, description: p.description, last_modified_by: p.last_modified_by, category: p.category, created: p.created, modified: p.modified)
+        props: model.Props(
+            title: p.title,
+            subject: p.subject,
+            creator: p.creator,
+            keywords: p.keywords,
+            description: p.description,
+            last_modified_by: p.last_modified_by,
+            category: p.category,
+            created: p.created,
+            modified: p.modified
+        )
     )
     return ok(book)

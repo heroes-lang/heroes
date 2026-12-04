@@ -179,7 +179,14 @@ function zone_from(c: ical.Component) -> time.Zone?
         else
             o.name
         changes @ changes.push(
-            time.ZoneChange(at: at, offset: time.ZoneOffset(from_utc: time.seconds_checked(o.to)?, abbreviation: label, is_daylight: o.daylight))
+            time.ZoneChange(
+                at: at,
+                offset: time.ZoneOffset(
+                    from_utc: time.seconds_checked(o.to)?,
+                    abbreviation: label,
+                    is_daylight: o.daylight
+                )
+            )
         )
         seen @ true
         last_at @ o.at
@@ -225,7 +232,11 @@ function component_of(zone: time.Zone, from_year: i64, to_year: i64) -> ical.Com
                 props.line_of(name: "DTSTART", params: [], value: moments.clock_text(civil.date_time_of(before)))
             )
             lines @ lines.push(
-                props.line_of(name: "TZOFFSETFROM", params: [], value: offset_text(previous.from_utc.nanoseconds / 1000000000))
+                props.line_of(
+                    name: "TZOFFSETFROM",
+                    params: [],
+                    value: offset_text(previous.from_utc.nanoseconds / 1000000000)
+                )
             )
             lines @ lines.push(props.line_of(name: "TZOFFSETTO", params: [], value: offset_text(after_seconds)))
             lines @ lines.push(props.text_line(name: "TZNAME", text: change.offset.abbreviation)?)
@@ -314,7 +325,12 @@ test "zone_from: a zone with no name, no observance, a missing offset or a malfo
 
     rule = ical.Component(
         name: "DAYLIGHT",
-        lines: [props.line_of(name: "DTSTART", params: [], value: "20070311T020000"), props.line_of(name: "TZOFFSETFROM", params: [], value: "-0500"), props.line_of(name: "TZOFFSETTO", params: [], value: "-0400"), props.line_of(name: "RRULE", params: [], value: "FREQ=YEARLY;BYMONTH=3;BYDAY=2SU")],
+        lines: [
+            props.line_of(name: "DTSTART", params: [], value: "20070311T020000")
+            props.line_of(name: "TZOFFSETFROM", params: [], value: "-0500")
+            props.line_of(name: "TZOFFSETTO", params: [], value: "-0400")
+            props.line_of(name: "RRULE", params: [], value: "FREQ=YEARLY;BYMONTH=3;BYDAY=2SU")
+        ],
         children: []
     )
     z = zone_from(ical.Component(name: "VTIMEZONE", lines: plain.lines, children: [rule])).must()

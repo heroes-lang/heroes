@@ -73,7 +73,12 @@ function missing_tag(s: source.Source, decls: [ast.Decl], line: str) -> diag.Dia
         "C keeps struct tags in a namespace of their own: say which tag with `tag`, and the Heroes name stays yours — `record FileStat tag stat` binds `struct stat` beside the `function stat` that fills it"
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "name the header's tag: `tag " + name + "`", replacement: name + " tag " + name, span: at, certainty: .certain)
+        diag.Fix(
+            title: "name the header's tag: `tag " + name + "`",
+            replacement: name + " tag " + name,
+            span: at,
+            certainty: .certain
+        )
     )
     return ok(d)
 
@@ -270,7 +275,13 @@ function record_named(s: source.Source, decls: [ast.Decl], name: str) -> TaggedR
             .record_decl rec =>
                 if !rec.header.is_err() && rec.tag.is_err() && source.span_text(s, decl.name) == name
                     return ok(
-                        TaggedRecord(span: decl.name, header: emit_externs.unquoted(s, span: rec.header.must()), name: name, partial: rec.partial, handle: false)
+                        TaggedRecord(
+                            span: decl.name,
+                            header: emit_externs.unquoted(s, span: rec.header.must()),
+                            name: name,
+                            partial: rec.partial,
+                            handle: false
+                        )
                     )
             .constant_decl | .function_decl | .variant_decl | .test_decl => continue
 

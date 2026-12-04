@@ -130,7 +130,13 @@ function refused(stderr: str, s: source.Source, decls: [ast.Decl], runtime: str,
 
     if !two.is_err()
         return [
-            headers_together.told(s, one: two.must().one, other: two.must().other, message: one.first.message, added: two.must().added)
+            headers_together.told(
+                s,
+                one: two.must().one,
+                other: two.must().other,
+                message: one.first.message,
+                added: two.must().added
+            )
         ]
 
     # A unit above `-O0` whose header's code the `-O0` compile refused says
@@ -186,7 +192,12 @@ function told(s: source.Source, rows: [str], first: clang_first.First, steps: [c
 
         if named != "" && d.fixes.len() == 0
             d.fixes @ d.fixes.push(
-                diag.Fix(title: "rename `" + named + "` in `" + refused_file + "`, a name the Heroes runtime declares first in every unit", replacement: source.span_text(s, group.span), span: group.span, certainty: .guess)
+                diag.Fix(
+                    title: "rename `" + named + "` in `" + refused_file + "`, a name the Heroes runtime declares first in every unit",
+                    replacement: source.span_text(s, group.span),
+                    span: group.span,
+                    certainty: .guess
+                )
             )
 
     for note in region_note.werror_notes(message: first.message, build_words: flags.flags())

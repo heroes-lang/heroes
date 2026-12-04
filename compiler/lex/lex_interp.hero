@@ -66,7 +66,11 @@ function line_ends(@l: state.LexState, at: i64)
     span = token.Span(start: at, end: at)
     state.error_token(
         @l,
-        diag.new_diagnostic(code: "unterminated_string", message: "this string never closes — a hole opened with `{` and the line ended before its `}` and the closing `\"`", span: span)
+        diag.new_diagnostic(
+            code: "unterminated_string",
+            message: "this string never closes — a hole opened with `{` and the line ended before its `}` and the closing `\"`",
+            span: span
+        )
     )
 
 # A piece runs to its quote or its hole's `{` on its own line, and the line
@@ -116,7 +120,11 @@ function scan_piece(@l: state.LexState, text: str, start: i64)
     span = token.Span(start: start, end: l.pos)
     state.error_token(
         @l,
-        diag.new_diagnostic(code: "unterminated_string", message: "this string never closes — strings are single-line, `\"` to `\"`", span: span)
+        diag.new_diagnostic(
+            code: "unterminated_string",
+            message: "this string never closes — strings are single-line, `\"` to `\"`",
+            span: span
+        )
     )
     literals.swallow(@l, text, start: start)
 

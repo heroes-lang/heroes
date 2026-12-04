@@ -33,7 +33,10 @@ function paged_read(value: [u8]) -> PagedRead?
     if items.len() != 2
         return fail(code: INVALID, msg: f"a paged results control of {items.len()} elements, where it has 2")
     return ok(
-        PagedRead(size: wire.int_value(items[0], what: "a page's size")?, cookie: wire.octets(items[1], what: "a page's cookie")?)
+        PagedRead(
+            size: wire.int_value(items[0], what: "a page's size")?,
+            cookie: wire.octets(items[1], what: "a page's cookie")?
+        )
     )
 
 # The value of a sort request control: the key `k` sorts by `attributes[k]`
@@ -47,7 +50,10 @@ function sort_value(attributes: [str], rules: [str], reverses: [bool]) -> [u8]
 
         if rules[k] != ""
             parts @ parts.push(
-                .primitive(tag: asn1.Tag(kind: .context_specific, number: 0, constructed: false), content: bytes.from_text(rules[k]))
+                .primitive(
+                    tag: asn1.Tag(kind: .context_specific, number: 0, constructed: false),
+                    content: bytes.from_text(rules[k])
+                )
             )
 
         if reverses[k]

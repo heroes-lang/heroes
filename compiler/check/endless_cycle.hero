@@ -223,7 +223,14 @@ function tell(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl]
                 if group.len() >= 2
                     state.push_diagnostic(
                         @c,
-                        refusal(a, s, decls, group: group.sort(), set: set, each_other: mutual(set, group: group, to: v))
+                        refusal(
+                            a,
+                            s,
+                            decls,
+                            group: group.sort(),
+                            set: set,
+                            each_other: mutual(set, group: group, to: v)
+                        )
                     )
         i @ i + 1
 

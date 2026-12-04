@@ -324,7 +324,21 @@ function listed_of(j: json_read.Json) -> Listed?
     if !json_fields.field(of: j, name: "author_association").is_err()
         association @ json_fields.text_at(of: j, name: "author_association")?
     return ok(
-        Listed(number: json_fields.whole_at(of: j, name: "number")?, title: json_fields.text_at(of: j, name: "title")?, body: json_fields.text_at(of: j, name: "body")?, association: association, open: json_fields.text_at(of: j, name: "state")? == "open", reason: reason, labels: names.sort(), milestone: milestone, milestone_open: milestone_open, milestone_number: milestone_number, created: json_fields.text_at(of: j, name: "created_at")?, closed: json_fields.text_at(of: j, name: "closed_at")?, pull: !json_fields.field(of: j, name: "pull_request").is_err())
+        Listed(
+            number: json_fields.whole_at(of: j, name: "number")?,
+            title: json_fields.text_at(of: j, name: "title")?,
+            body: json_fields.text_at(of: j, name: "body")?,
+            association: association,
+            open: json_fields.text_at(of: j, name: "state")? == "open",
+            reason: reason,
+            labels: names.sort(),
+            milestone: milestone,
+            milestone_open: milestone_open,
+            milestone_number: milestone_number,
+            created: json_fields.text_at(of: j, name: "created_at")?,
+            closed: json_fields.text_at(of: j, name: "closed_at")?,
+            pull: !json_fields.field(of: j, name: "pull_request").is_err()
+        )
     )
 
 # The value of the label `<name>:<value>` an issue carries, "" for none: its
@@ -566,7 +580,10 @@ test "an issue is the project's own where its author is the project's and the pr
         asked: true,
         broken: false,
         why: "",
-        issues: [written(number: 1, association: "NONE", body: filed), written(number: 2, association: "MEMBER", body: filed)]
+        issues: [
+            written(number: 1, association: "NONE", body: filed)
+            written(number: 2, association: "MEMBER", body: filed)
+        ]
     )
     assert owned(held: mixed, kind: "defect").len() == 1
     assert owned(held: mixed, kind: "defect")[0].number == 2
@@ -588,7 +605,16 @@ test "the listing is read a page at a time until a short page, kept, and read ag
 
     for n in range(from: 1, to: 101)
         full @ full.push(
-            json_of(number: n, title: "t", body: "", state: "open", labels: ["kind:task"], milestone: "", created: "2026-10-01T12:00:00Z", closed: "")
+            json_of(
+                number: n,
+                title: "t",
+                body: "",
+                state: "open",
+                labels: ["kind:task"],
+                milestone: "",
+                created: "2026-10-01T12:00:00Z",
+                closed: ""
+            )
         )
 
     last = json_of(
@@ -602,7 +628,11 @@ test "the listing is read a page at a time until a short page, kept, and read ag
         closed: ""
     )
     s: issue_pace.Session @= issue_pace.scripted(
-        [issue_wire.answer(status: 200, headers: [DATE], body: "[" + full.join(",") + "]"), issue_wire.answer(status: 200, headers: [DATE], body: "[" + last + "]"), issue_wire.answer(status: 200, headers: [DATE], body: "[" + last + "]")]
+        [
+            issue_wire.answer(status: 200, headers: [DATE], body: "[" + full.join(",") + "]")
+            issue_wire.answer(status: 200, headers: [DATE], body: "[" + last + "]")
+            issue_wire.answer(status: 200, headers: [DATE], body: "[" + last + "]")
+        ]
     )
     scratch = shell.own_scratch()
     dir = scratch + "/" + CACHE
@@ -633,7 +663,10 @@ test "a listing GitHub gives in part is a skip, never part of a list read as the
         closed: ""
     )
     s: issue_pace.Session @= issue_pace.scripted(
-        [issue_wire.answer(status: 200, headers: [DATE], body: "[]"), issue_wire.answer(status: 200, headers: [DATE], body: "[" + newest + "]")]
+        [
+            issue_wire.answer(status: 200, headers: [DATE], body: "[]")
+            issue_wire.answer(status: 200, headers: [DATE], body: "[" + newest + "]")
+        ]
     )
     scratch = shell.own_scratch()
     got = listed(@s, dir: scratch + "/" + CACHE)
@@ -642,7 +675,10 @@ test "a listing GitHub gives in part is a skip, never part of a list read as the
     assert strings.contains(s: got.why, substr: "the pages hold no issue 1 of the 2188 GitHub numbers")
     assert read_file(scratch + "/" + CACHE + "/pages").is_err()
     mute: issue_pace.Session @= issue_pace.scripted(
-        [issue_wire.answer(status: 200, headers: [DATE], body: "[]"), issue_wire.answer(status: 200, headers: [DATE], body: "[]")]
+        [
+            issue_wire.answer(status: 200, headers: [DATE], body: "[]")
+            issue_wire.answer(status: 200, headers: [DATE], body: "[]")
+        ]
     )
     assert strings.contains(s: listed(@mute, dir: "").why, substr: "gave no newest issue")
     one = json_of(
@@ -656,13 +692,19 @@ test "a listing GitHub gives in part is a skip, never part of a list read as the
         closed: ""
     )
     opened: issue_pace.Session @= issue_pace.scripted(
-        [issue_wire.answer(status: 200, headers: [DATE], body: "[" + one + "]"), issue_wire.answer(status: 200, headers: [DATE], body: "{\"open_issues_count\":63}")]
+        [
+            issue_wire.answer(status: 200, headers: [DATE], body: "[" + one + "]")
+            issue_wire.answer(status: 200, headers: [DATE], body: "{\"open_issues_count\":63}")
+        ]
     )
     short = listed_from(@opened, dir: "", listing: OPEN_LISTING)
     assert !short.asked
     assert strings.contains(s: short.why, substr: "the pages listed 1 open issues where GitHub counts 63")
     agreed: issue_pace.Session @= issue_pace.scripted(
-        [issue_wire.answer(status: 200, headers: [DATE], body: "[" + one + "]"), issue_wire.answer(status: 200, headers: [DATE], body: "{\"open_issues_count\":1}")]
+        [
+            issue_wire.answer(status: 200, headers: [DATE], body: "[" + one + "]")
+            issue_wire.answer(status: 200, headers: [DATE], body: "{\"open_issues_count\":1}")
+        ]
     )
     assert listed_from(@agreed, dir: "", listing: OPEN_LISTING).asked
     _ = shell.remove_tree(scratch).is_err()
@@ -683,7 +725,13 @@ test "a GitHub that cannot be asked is a skip with its reason, and an answer thi
         # answered as often as it is asked.
         if status == 502
             s @ issue_pace.scripted(
-                [issue_wire.answer(status: 502, headers: [DATE], body: ""), issue_wire.answer(status: 502, headers: [DATE], body: ""), issue_wire.answer(status: 502, headers: [DATE], body: ""), issue_wire.answer(status: 502, headers: [DATE], body: ""), issue_wire.answer(status: 502, headers: [DATE], body: "")]
+                [
+                    issue_wire.answer(status: 502, headers: [DATE], body: "")
+                    issue_wire.answer(status: 502, headers: [DATE], body: "")
+                    issue_wire.answer(status: 502, headers: [DATE], body: "")
+                    issue_wire.answer(status: 502, headers: [DATE], body: "")
+                    issue_wire.answer(status: 502, headers: [DATE], body: "")
+                ]
             )
         got = listed(@s, dir: "")
         assert !got.asked

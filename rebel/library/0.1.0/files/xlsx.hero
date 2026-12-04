@@ -671,7 +671,17 @@ function new_workbook() -> Workbook
         epoch: .from_1900,
         names: [],
         active: 0,
-        properties: Properties(title: "", subject: "", creator: "", keywords: "", description: "", last_modified_by: "", category: "", created: "", modified: "")
+        properties: Properties(
+            title: "",
+            subject: "",
+            creator: "",
+            keywords: "",
+            description: "",
+            last_modified_by: "",
+            category: "",
+            created: "",
+            modified: ""
+        )
     )
 
 # An empty sheet named `name`, shown, with no cell and nothing frozen.
@@ -1303,7 +1313,12 @@ function parse_area(s: str) -> Area?
 # is before the first.
 function format_area(a: Area) -> str?
     return names.box_name(
-        names.Box(first_row: a.first_row, first_column: a.first_column, last_row: a.last_row, last_column: a.last_column)
+        names.Box(
+            first_row: a.first_row,
+            first_column: a.first_column,
+            last_row: a.last_row,
+            last_column: a.last_column
+        )
     )
 
 # The serial number Excel holds for `date` by `epoch`: the days since the
@@ -1465,13 +1480,22 @@ test "encode and decode: a workbook built with every feature reads back as it wa
     s @= new_sheet("Données")
     add_row(
         @s,
-        values: [.text(v: "été"), .number(v: 1.5), .boolean(v: true), .error(v: "#N/A"), .empty, .text(v: "a_x0041_b\u{1}")]
+        values: [
+            .text(v: "été")
+            .number(v: 1.5)
+            .boolean(v: true)
+            .error(v: "#N/A")
+            .empty
+            .text(v: "a_x0041_b\u{1}")
+        ]
     ).must()
     set_value(
         @s,
         row: 1,
         column: 0,
-        value: .date(v: time.DateTime(year: 2026, month: 11, day: 18, hour: 13, minute: 45, second: 30, nanosecond: 500000000))
+        value: .date(
+            v: time.DateTime(year: 2026, month: 11, day: 18, hour: 13, minute: 45, second: 30, nanosecond: 500000000)
+        )
     ).must()
     set_value(@s, row: 1, column: 1, value: .number(v: 0.1)).must()
     set_formula(@s, row: 1, column: 2, formula: "=B1*2").must()
@@ -1535,7 +1559,10 @@ test "decode: a zip bomb, too many cells, an entity declared, not a zip, an OLE 
     rels = "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>"
     bomb = samples.zip_of(
         names: ["_rels/.rels", "xl/workbook.xml"],
-        bodies: [rels, "<!DOCTYPE w [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]><workbook>&b;</workbook>"]
+        bodies: [
+            rels
+            "<!DOCTYPE w [<!ENTITY a \"aaaaaaaaaa\"><!ENTITY b \"&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;\">]><workbook>&b;</workbook>"
+        ]
     )
     assert decode(bomb, options: default_read_options()).is_err()
 
@@ -1581,7 +1608,13 @@ test "encode: no sheet, a NaN, a date before the epoch, a colour that is none, a
 
     early @= wb
     early.sheets[0].cells @ [
-        Cell(row: 0, column: 0, value: .date(v: time.DateTime(year: 1899, month: 1, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0)), formula: "", style: 0)
+        Cell(
+            row: 0,
+            column: 0,
+            value: .date(v: time.DateTime(year: 1899, month: 1, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0)),
+            formula: "",
+            style: 0
+        )
     ]
 
     match encode(early)
@@ -1733,7 +1766,13 @@ test "decode and encode: openpyxl's links, read, written and read back, and link
     assert add_link(@t, link: Link(area: one, target: "", location: "", tooltip: "", display: "")).is_err()
     assert add_link(
         @t,
-        link: Link(area: Area(first_row: 0, first_column: 0, last_row: 1048576, last_column: 0), target: "x", location: "", tooltip: "", display: "")
+        link: Link(
+            area: Area(first_row: 0, first_column: 0, last_row: 1048576, last_column: 0),
+            target: "x",
+            location: "",
+            tooltip: "",
+            display: ""
+        )
     ).is_err()
     assert add_link(
         @t,
@@ -1904,7 +1943,13 @@ test "add_link: a web address from A1"
     set_value(@s, row: 0, column: 0, value: .text(v: "Rebel")).must()
     add_link(
         @s,
-        link: Link(area: parse_area("A1").must(), target: "https://example.com/", location: "", tooltip: "", display: "")
+        link: Link(
+            area: parse_area("A1").must(),
+            target: "https://example.com/",
+            location: "",
+            tooltip: "",
+            display: ""
+        )
     ).must()
     assert s.links.len() == 1
 

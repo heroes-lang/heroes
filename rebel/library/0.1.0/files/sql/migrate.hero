@@ -213,7 +213,12 @@ function applied_of(rows: sql.Rows) -> [Applied]?
 
     for row in rows.rows
         found @ found.push(
-            Applied(version: sql.integer_named(row, Applied::version)?, name: sql.text_named(row, Applied::name)?, checksum: sql.text_named(row, Applied::checksum)?, applied_at: sql.instant_named(row, Applied::applied_at)?)
+            Applied(
+                version: sql.integer_named(row, Applied::version)?,
+                name: sql.text_named(row, Applied::name)?,
+                checksum: sql.text_named(row, Applied::checksum)?,
+                applied_at: sql.instant_named(row, Applied::applied_at)?
+            )
         )
 
     return ok(found)
@@ -333,7 +338,14 @@ function step(migration: Migration, direction: Direction, opts: Options) -> Step
             build.to_sql(.delete(query: d), opts.dialect)?
 
     return ok(
-        Step(version: migration.version, name: migration.name, direction: direction, script: script, in_transaction: !versions.outside_transaction(script), version_statement: statement)
+        Step(
+            version: migration.version,
+            name: migration.name,
+            direction: direction,
+            script: script,
+            in_transaction: !versions.outside_transaction(script),
+            version_statement: statement
+        )
     )
 
 # The steps that apply every migration waiting, the oldest first.

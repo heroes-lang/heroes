@@ -205,7 +205,18 @@ record Outcome
 # A filter that outputs nothing answers the empty list.
 function run(program: Program, input: json.Value) -> [json.Value]?
     return execute.answered(
-        execute.execute(program.code, input: input, variables: {}, inputs: [], environment: {}, now: 0.0, max_steps: DEFAULT_MAX_STEPS, max_outputs: DEFAULT_MAX_OUTPUTS, max_depth: DEFAULT_MAX_DEPTH, stop_after: 0)
+        execute.execute(
+            program.code,
+            input: input,
+            variables: {},
+            inputs: [],
+            environment: {},
+            now: 0.0,
+            max_steps: DEFAULT_MAX_STEPS,
+            max_outputs: DEFAULT_MAX_OUTPUTS,
+            max_depth: DEFAULT_MAX_DEPTH,
+            stop_after: 0
+        )
     )
 
 # What `program` outputs for `input` and how it ended, run as `options` say.

@@ -351,7 +351,11 @@ function coerce_object(m: model.Model lent, vs: [vtree.V] lent, n: i64, named: s
 
                 if !literal
                     problems @ problems.push(
-                        problem(vs, n: n, message: f"Field \"{field.name}\" of required type \"{field.type}\" was not provided.")
+                        problem(
+                            vs,
+                            n: n,
+                            message: f"Field \"{field.name}\" of required type \"{field.type}\" was not provided."
+                        )
                     )
         else if bad[child]
             fine @ false
@@ -787,7 +791,10 @@ function sample_model() -> model.Model
         fields: [],
         interfaces: [],
         members: [],
-        values: [model.EnumValue(name: "RED", description: "", described: false, deprecated: false, reason: "", at: -1), model.EnumValue(name: "GREEN", description: "", described: false, deprecated: false, reason: "", at: -1)],
+        values: [
+            model.EnumValue(name: "RED", description: "", described: false, deprecated: false, reason: "", at: -1)
+            model.EnumValue(name: "GREEN", description: "", described: false, deprecated: false, reason: "", at: -1)
+        ],
         inputs: [],
         specified_by: "",
         has_specified_by: false,

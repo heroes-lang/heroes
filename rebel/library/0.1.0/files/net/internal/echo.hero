@@ -94,7 +94,13 @@ function ping(host: str, sequence: i64, size: i64, timeout_ms: i64) -> Answered?
         return refused(asked: asked)
     replier = sockets.address_in(from, port: 0, asked: asked)?
     return ok(
-        Answered(from: parse.Parsed(bytes: replier.bytes, zone: replier.zone, has_port: false, port: 0), nanoseconds: took, ttl: ttl, bytes: got, sequence: sequence)
+        Answered(
+            from: parse.Parsed(bytes: replier.bytes, zone: replier.zone, has_port: false, port: 0),
+            nanoseconds: took,
+            ttl: ttl,
+            bytes: got,
+            sequence: sequence
+        )
     )
 
 # The address `host` names, as text the floor reads: itself where it is an

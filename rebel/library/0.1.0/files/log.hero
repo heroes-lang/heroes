@@ -528,7 +528,10 @@ test "format_line: groups nested, empty, and with an empty key, in both forms"
     logger = to(io.stderr())
     at = fixture.clock().must()
     fields = [
-        group(key: "g", fields: [integer(key: "x", value: 1), group(key: "h", fields: [boolean(key: "y", value: true)])])
+        group(
+            key: "g",
+            fields: [integer(key: "x", value: 1), group(key: "h", fields: [boolean(key: "y", value: true)])]
+        )
         group(key: "empty", fields: [])
         group(key: "", fields: [text(key: "inline", value: "v")])
     ]

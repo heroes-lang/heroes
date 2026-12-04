@@ -35,7 +35,12 @@ function check(c: compiled.Compiled lent, r: http.Request, response: http.Respon
 
     if at < 0
         return [
-            wrong(location: "status", name: "", keyword: "status", message: f"the operation \"{op.operation_id}\" declares no response for {response.status}, nor for {response.status / 100}XX, nor a default")
+            wrong(
+                location: "status",
+                name: "",
+                keyword: "status",
+                message: f"the operation \"{op.operation_id}\" declares no response for {response.status}, nor for {response.status / 100}XX, nor a default"
+            )
         ]
     answer = op.answers[at]
     out: [requests.Issue] @= []
@@ -44,7 +49,12 @@ function check(c: compiled.Compiled lent, r: http.Request, response: http.Respon
         if !http.has_header(response.headers, name: h.name)
             if h.required
                 out @ out.push(
-                    wrong(location: "header", name: h.name, keyword: "required", message: f"the response's header field \"{h.name}\" is required, and the response has none")
+                    wrong(
+                        location: "header",
+                        name: h.name,
+                        keyword: "required",
+                        message: f"the response's header field \"{h.name}\" is required, and the response has none"
+                    )
                 )
         else
             text = http.values_of(response.headers, name: h.name).join(",")
@@ -76,7 +86,12 @@ function check(c: compiled.Compiled lent, r: http.Request, response: http.Respon
     if answer.content.len() == 0
         if response.body.len() > 0
             out @ out.push(
-                wrong(location: "body", name: "", keyword: "mediaType", message: f"the response declares no body, and it has {response.body.len()} bytes")
+                wrong(
+                    location: "body",
+                    name: "",
+                    keyword: "mediaType",
+                    message: f"the response declares no body, and it has {response.body.len()} bytes"
+                )
             )
         return out
     given = media.name_of(http.value_of(response.headers, name: "Content-Type").default(""))
@@ -87,7 +102,12 @@ function check(c: compiled.Compiled lent, r: http.Request, response: http.Respon
 
     match media.best_of(names, given: given)
         .err _ => out @ out.push(
-            wrong(location: "body", name: "", keyword: "mediaType", message: f"the body is of the type \"{given}\", and the response declares {names.join(", ")}")
+            wrong(
+                location: "body",
+                name: "",
+                keyword: "mediaType",
+                message: f"the body is of the type \"{given}\", and the response declares {names.join(", ")}"
+            )
         )
         .ok i =>
             m = answer.content[i]

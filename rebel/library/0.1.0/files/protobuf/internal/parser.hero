@@ -262,7 +262,11 @@ function parse_file(name: str, text: str) -> Parsed?
         else
             return fail(
                 code: "invalid",
-                msg: syntax.expected(name: name, t: t, what: "a declaration: message, enum, service, extend, import, package or option")
+                msg: syntax.expected(
+                    name: name,
+                    t: t,
+                    what: "a declaration: message, enum, service, extend, import, package or option"
+                )
             )
         first @ false
 
@@ -416,7 +420,13 @@ function body(tokens: [lexer.Token] lent, @at: i64, file: str, start: lexer.Toke
 
             at @ at + 1
             oneofs @ oneofs.push(
-                model.Oneof(name: oneof_name, full_name: syntax.joined(scope: full, name: oneof_name), synthetic: false, fields: members, options: oneof_options)
+                model.Oneof(
+                    name: oneof_name,
+                    full_name: syntax.joined(scope: full, name: oneof_name),
+                    synthetic: false,
+                    fields: members,
+                    options: oneof_options
+                )
             )
         else
             got = field_decl(tokens, at: @at, file: file, scope: full, form: form, in_oneof: false, depth: depth)?
@@ -433,7 +443,13 @@ function body(tokens: [lexer.Token] lent, @at: i64, file: str, start: lexer.Toke
             synthetic: [i64] = [k]
             fields[k].oneof @ oneofs.len()
             oneofs @ oneofs.push(
-                model.Oneof(name: "_" + fields[k].name, full_name: syntax.joined(scope: full, name: "_" + fields[k].name), synthetic: true, fields: synthetic, options: [])
+                model.Oneof(
+                    name: "_" + fields[k].name,
+                    full_name: syntax.joined(scope: full, name: "_" + fields[k].name),
+                    synthetic: true,
+                    fields: synthetic,
+                    options: []
+                )
             )
 
     m.fields @ fields
@@ -528,11 +544,32 @@ function field_decl(tokens: [lexer.Token] lent, @at: i64, file: str, scope: str,
         else
             ""
         entry.fields @ [
-            plain_field(name: "key", full_name: entry_full + ".key", number: 1, kind: key_kind, label: model.OPTIONAL, type_name: "")
-            plain_field(name: "value", full_name: entry_full + ".value", number: 2, kind: value_kind, label: model.OPTIONAL, type_name: value_name)
+            plain_field(
+                name: "key",
+                full_name: entry_full + ".key",
+                number: 1,
+                kind: key_kind,
+                label: model.OPTIONAL,
+                type_name: ""
+            )
+            plain_field(
+                name: "value",
+                full_name: entry_full + ".value",
+                number: 2,
+                kind: value_kind,
+                label: model.OPTIONAL,
+                type_name: value_name
+            )
         ]
         made: model.Field @= with_options(
-            field: plain_field(name: name, full_name: syntax.joined(scope: scope, name: name), number: number, kind: model.MESSAGE, label: model.REPEATED, type_name: "." + entry_full),
+            field: plain_field(
+                name: name,
+                full_name: syntax.joined(scope: scope, name: name),
+                number: number,
+                kind: model.MESSAGE,
+                label: model.REPEATED,
+                type_name: "." + entry_full
+            ),
             options: options
         )
         made.is_map @ true
@@ -541,7 +578,11 @@ function field_decl(tokens: [lexer.Token] lent, @at: i64, file: str, scope: str,
     if !labelled && !in_oneof && form == "proto2"
         return fail(
             code: "invalid",
-            msg: syntax.expected(name: file, t: t, what: "a label, `optional`, `required` or `repeated`, which proto2 asks of a field")
+            msg: syntax.expected(
+                name: file,
+                t: t,
+                what: "a label, `optional`, `required` or `repeated`, which proto2 asks of a field"
+            )
         )
 
     if syntax.is_at(tokens, at: at, text: "group") && syntax.peek(tokens, at: at + 1).kind == lexer.IDENT
@@ -567,7 +608,14 @@ function field_decl(tokens: [lexer.Token] lent, @at: i64, file: str, scope: str,
         got = body(tokens, at: @at, file: file, start: start, made: plain_message(name: group_name, full_name: group_full, file: file), form: form, depth: depth + 1)?
         lower = lowered(group_name)
         made = with_options(
-            field: plain_field(name: lower, full_name: syntax.joined(scope: scope, name: lower), number: number, kind: model.GROUP, label: label, type_name: "." + group_full),
+            field: plain_field(
+                name: lower,
+                full_name: syntax.joined(scope: scope, name: lower),
+                number: number,
+                kind: model.GROUP,
+                label: label,
+                type_name: "." + group_full
+            ),
             options: options
         )
         return ok(Bundle(messages: got.messages, enums: got.enums, extensions: [made]))
@@ -588,7 +636,14 @@ function field_decl(tokens: [lexer.Token] lent, @at: i64, file: str, scope: str,
     if type_word.kind != lexer.IDENT && !syntax.is_at(tokens, at: at, text: ".")
         return fail(code: "invalid", msg: syntax.expected(name: file, t: type_word, what: "the field's type"))
     made: model.Field @= with_options(
-        field: plain_field(name: name, full_name: syntax.joined(scope: scope, name: name), number: number, kind: kind, label: label, type_name: written),
+        field: plain_field(
+            name: name,
+            full_name: syntax.joined(scope: scope, name: name),
+            number: number,
+            kind: kind,
+            label: label,
+            type_name: written
+        ),
         options: options
     )
     made.proto3_optional @ optional && form == "proto3"

@@ -81,7 +81,14 @@ function read(data: [u8], max_depth: i64) -> [Node]
                 f"the multipart's closing boundary \"--{boundary}--\" is missing, so its last part runs to the end"
             )
         out @ out.push(
-            Node(fields: head.fields, body: [], preamble: data.slice(from: head.body_at, to: cut.preamble_to), epilogue: data.slice(from: cut.epilogue_from, to: p.to), defects: defects, parts: cut.starts.len())
+            Node(
+                fields: head.fields,
+                body: [],
+                preamble: data.slice(from: head.body_at, to: cut.preamble_to),
+                epilogue: data.slice(from: cut.epilogue_from, to: p.to),
+                defects: defects,
+                parts: cut.starts.len()
+            )
         )
         k: i64 @= cut.starts.len() - 1
 

@@ -88,7 +88,11 @@ function read(text: str, from: i64, reading: Reading) -> Read?
                 if depth >= reading.max_depth
                     return fail(
                         code: scan.INVALID,
-                        msg: scan.said(text: text, at: at, what: f"nested deeper than {reading.max_depth} levels, the most this reading allows")
+                        msg: scan.said(
+                            text: text,
+                            at: at,
+                            what: f"nested deeper than {reading.max_depth} levels, the most this reading allows"
+                        )
                     )
                 is_object = text[at] == '{'
 
@@ -189,7 +193,11 @@ function read_key(text: str, at: i64, @out: [event.Event], @seen: {str: i64}, re
                 where = scan.position(text, first)
                 return fail(
                     code: scan.INVALID,
-                    msg: scan.said(text: text, at: at, what: f"the key \"{lexeme.value}\" is written twice in one object, first at {where}")
+                    msg: scan.said(
+                        text: text,
+                        at: at,
+                        what: f"the key \"{lexeme.value}\" is written twice in one object, first at {where}"
+                    )
                 )
             .err _ => seen[lexeme.value] @ at
 
@@ -259,7 +267,11 @@ function read_scalar(text: str, at: i64, @out: [event.Event], reading: Reading) 
             if !exact
                 return fail(
                     code: DOES_NOT_FIT,
-                    msg: scan.said(text: text, at: at, what: f"the integer {raw} is past {EXACT_LIMIT}, the largest an f64 holds exactly")
+                    msg: scan.said(
+                        text: text,
+                        at: at,
+                        what: f"the integer {raw} is past {EXACT_LIMIT}, the largest an f64 holds exactly"
+                    )
                 )
 
     kept = if reading.keep_raw

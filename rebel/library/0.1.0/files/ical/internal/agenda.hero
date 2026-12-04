@@ -43,7 +43,10 @@ function length_of(e: ical.Event, start: ical.When, floating: time.Zone) -> Leng
                 .date s =>
                     match end
                         .date t => return ok(
-                            Length(days: civil.days_from_civil(year: t.year, month: t.month, day: t.day) - civil.days_from_civil(year: s.year, month: s.month, day: s.day), seconds: 0)
+                            Length(
+                                days: civil.days_from_civil(year: t.year, month: t.month, day: t.day) - civil.days_from_civil(year: s.year, month: s.month, day: s.day),
+                                seconds: 0
+                            )
                         )
                         .floating _ => _ = 0
                         .utc _      => _ = 0
@@ -94,7 +97,12 @@ function occurrence_at(e: ical.Event, w: ical.When, length: Length, floating: ti
     start_at = moments.instant_of(when: w, floating: floating)?
     finish = end_of(w: w, length: length)?
     return ok(
-        ical.Occurrence(event: e, start: w, start_at: start_at, end_at: moments.instant_of(when: finish, floating: floating)?)
+        ical.Occurrence(
+            event: e,
+            start: w,
+            start_at: start_at,
+            end_at: moments.instant_of(when: finish, floating: floating)?
+        )
     )
 
 # Whether the occurrence overlaps the window: it starts before the window's end

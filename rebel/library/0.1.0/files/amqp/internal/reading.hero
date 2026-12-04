@@ -153,7 +153,12 @@ function taken(@s: state.Session) -> Taken?
         return ok(Taken(complete: false, kind: 0, channel: 0, payload: []))
     s.at @ e.next
     return ok(
-        Taken(complete: true, kind: e.kind, channel: e.channel, payload: s.buf.slice(from: e.payload_at, to: e.payload_end))
+        Taken(
+            complete: true,
+            kind: e.kind,
+            channel: e.channel,
+            payload: s.buf.slice(from: e.payload_at, to: e.payload_end)
+        )
     )
 
 # Adds `d` to the deliveries held.

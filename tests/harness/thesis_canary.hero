@@ -123,7 +123,13 @@ function sweep(transport: issue_wire.Transport, world: issue_wire.World, models:
                 read @ thesis_answer.read_openai(got.reply.body)
             answered = read?
             results @ results.push(
-                Probed(of: p.of, model: model, completed: completed(answer: answered.text, p: p), lost: false, said: answered.text)
+                Probed(
+                    of: p.of,
+                    model: model,
+                    completed: completed(answer: answered.text, p: p),
+                    lost: false,
+                    said: answered.text
+                )
             )
 
     return ok(Swept(world: w, results: results))
@@ -131,7 +137,13 @@ function sweep(transport: issue_wire.Transport, world: issue_wire.World, models:
 # One probe's answer as kept under `<out>/canary/`.
 function written_probed(r: Probed) -> str
     return thesis_json.object(
-        [thesis_json.member(key: "of", value: r.of), thesis_json.member(key: "model", value: r.model), thesis_json.flag(key: "completed", value: r.completed), thesis_json.flag(key: "lost", value: r.lost), thesis_json.member(key: "said", value: r.said)]
+        [
+            thesis_json.member(key: "of", value: r.of)
+            thesis_json.member(key: "model", value: r.model)
+            thesis_json.flag(key: "completed", value: r.completed)
+            thesis_json.flag(key: "lost", value: r.lost)
+            thesis_json.member(key: "said", value: r.said)
+        ]
     )
 
 test "a suite's probes show eight digits of each GUID, and only an answer holding all thirty-two completes one"

@@ -159,7 +159,10 @@ function scan(text: str, start: context.Context, place: lex.Place) -> context.Sc
                         where = lex.advance(text, from: 0, to: end, start: place)
                         return fail(
                             code: "invalid",
-                            msg: lex.located(where, f"`{text.slice(from: end, to: end + 1)}` in an attribute value with no quotes around it: write the value between quotes")
+                            msg: lex.located(
+                                where,
+                                f"`{text.slice(from: end, to: end + 1)}` in an attribute value with no quotes around it: write the value between quotes"
+                            )
                         )
                     end @ end + 1
             else
@@ -222,7 +225,10 @@ function scan(text: str, start: context.Context, place: lex.Place) -> context.Sc
                 if close == text.len()
                     return fail(
                         code: "invalid",
-                        msg: lex.located(lex.advance(text, from: 0, to: at, start: place), "a declaration `<!...>` is written whole in the template, its `>` included")
+                        msg: lex.located(
+                            lex.advance(text, from: 0, to: at, start: place),
+                            "a declaration `<!...>` is written whole in the template, its `>` included"
+                        )
                     )
                 out @ out.push(text.slice(from: at, to: close + 1))
                 at @ close + 1

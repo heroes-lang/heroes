@@ -61,13 +61,21 @@ function read_comment(text: str, at: i64) -> refs.Piece?
     if dashes == text.len()
         return fail(
             code: scan.INVALID,
-            msg: scan.expected(text: text, at: text.len(), what: f"`-->`, which ends the comment opened at {scan.position(text: text, at: at)}")
+            msg: scan.expected(
+                text: text,
+                at: text.len(),
+                what: f"`-->`, which ends the comment opened at {scan.position(text: text, at: at)}"
+            )
         )
 
     if !strings.has_prefix_at(s: text, prefix: "-->", at: dashes)
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: dashes, what: "`--` stands inside a comment, where XML allows it only in the `-->` that ends it")
+            msg: scan.said(
+                text: text,
+                at: dashes,
+                what: "`--` stands inside a comment, where XML allows it only in the `-->` that ends it"
+            )
         )
     return ok(refs.Piece(value: refs.normalized(text.slice(from: first, to: dashes)), end: dashes + 3))
 
@@ -85,13 +93,21 @@ function read_instruction(text: str, at: i64) -> Instruction?
     if strings.to_lower_ascii(target) == "xml"
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: at, what: f"`<?{target}` stands where only an instruction may: a declaration opens a document and stands nowhere else, and no instruction's target is `xml` in any case")
+            msg: scan.said(
+                text: text,
+                at: at,
+                what: f"`<?{target}` stands where only an instruction may: a declaration opens a document and stands nowhere else, and no instruction's target is `xml` in any case"
+            )
         )
 
     if characters.colon_index(target) != target.len()
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: first, what: f"the target `{target}` holds a colon, which Namespaces in XML 1.0 refuses")
+            msg: scan.said(
+                text: text,
+                at: first,
+                what: f"the target `{target}` holds a colon, which Namespaces in XML 1.0 refuses"
+            )
         )
 
     if strings.has_prefix_at(s: text, prefix: "?>", at: end)
@@ -108,7 +124,11 @@ function read_instruction(text: str, at: i64) -> Instruction?
     if close == text.len()
         return fail(
             code: scan.INVALID,
-            msg: scan.expected(text: text, at: text.len(), what: f"`?>`, which ends the instruction opened at {scan.position(text: text, at: at)}")
+            msg: scan.expected(
+                text: text,
+                at: text.len(),
+                what: f"`?>`, which ends the instruction opened at {scan.position(text: text, at: at)}"
+            )
         )
     return ok(Instruction(target: target, data: refs.normalized(text.slice(from: data_at, to: close)), end: close + 2))
 
@@ -122,7 +142,11 @@ function read_cdata(text: str, at: i64) -> refs.Piece?
     if close == text.len()
         return fail(
             code: scan.INVALID,
-            msg: scan.expected(text: text, at: text.len(), what: f"`]]>`, which ends the CDATA section opened at {scan.position(text: text, at: at)}")
+            msg: scan.expected(
+                text: text,
+                at: text.len(),
+                what: f"`]]>`, which ends the CDATA section opened at {scan.position(text: text, at: at)}"
+            )
         )
     return ok(refs.Piece(value: refs.normalized(text.slice(from: first, to: close)), end: close + 3))
 
@@ -200,7 +224,11 @@ function read_declaration(text: str, at: i64) -> Declared?
     if !is_version(version.value)
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: first, what: f"the version `{version.value}` is none XML 1.0 reads: `1.0`, or `1.` and other digits, read as 1.0")
+            msg: scan.said(
+                text: text,
+                at: first,
+                what: f"the version `{version.value}` is none XML 1.0 reads: `1.0`, or `1.` and other digits, read as 1.0"
+            )
         )
     i: i64 @= version.end
     encoding: str @= ""
@@ -219,7 +247,11 @@ function read_declaration(text: str, at: i64) -> Declared?
         if strings.to_lower_ascii(named.value) != "utf-8"
             return fail(
                 code: scan.UNSUPPORTED,
-                msg: scan.said(text: text, at: next, what: f"the declaration names the encoding `{named.value}`, and this reader reads UTF-8 alone")
+                msg: scan.said(
+                    text: text,
+                    at: next,
+                    what: f"the declaration names the encoding `{named.value}`, and this reader reads UTF-8 alone"
+                )
             )
         encoding @ named.value
         i @ named.end

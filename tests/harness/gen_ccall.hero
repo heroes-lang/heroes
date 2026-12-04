@@ -136,7 +136,9 @@ function called_back(p: gen_tree.Program lent, @r: gen_rng.Rng, n: i64) -> gen_t
     c_span = ", " + gen_cstruct.c_literal(from, w: i64w) + ", " + gen_cstruct.c_literal(to, w: i64w) + ")"
     driver = [
         gen_cstruct.c_printed([name + "_fold(" + name + "_probe, " + gen_cstruct.c_literal(start, w: i64w) + c_span])
-        gen_cstruct.c_printed([name + "_fold_ud(" + name + "_probe_ud, NULL, " + gen_cstruct.c_literal(ustart, w: i64w) + c_span])
+        gen_cstruct.c_printed(
+            [name + "_fold_ud(" + name + "_probe_ud, NULL, " + gen_cstruct.c_literal(ustart, w: i64w) + c_span]
+        )
     ]
     return gen_tree.Shape(
         family: "call",
@@ -144,9 +146,15 @@ function called_back(p: gen_tree.Program lent, @r: gen_rng.Rng, n: i64) -> gen_t
         c: c_text(name: name, op: op, uop: uop),
         includes: ["stddef.h"],
         lines: lines,
-        printed: [folded(values: values, start: start, op: op).must().to_str(), folded(values: ud_values, start: ustart, op: uop).must().to_str()],
+        printed: [
+            folded(values: values, start: start, op: op).must().to_str()
+            folded(values: ud_values, start: ustart, op: uop).must().to_str()
+        ],
         driver: driver,
-        proved: [folded(values: probe, start: start, op: op).must().to_str(), folded(values: probe, start: ustart, op: uop).must().to_str()],
+        proved: [
+            folded(values: probe, start: start, op: op).must().to_str()
+            folded(values: probe, start: ustart, op: uop).must().to_str()
+        ],
         hero: hero,
         uses: uses,
         extra_names: [],

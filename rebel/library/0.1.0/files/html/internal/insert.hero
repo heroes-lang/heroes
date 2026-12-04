@@ -284,7 +284,12 @@ test "within_depth: past the limit a node is put in the parent of its parent"
 
 test "adjust_svg, adjust_mathml, adjust_foreign and svg_name: the standard's tables"
     got = adjust_foreign(
-        adjust_svg([dom.Attr(space: dom.NO_SPACE, name: "viewbox", value: ""), dom.Attr(space: dom.NO_SPACE, name: "xlink:href", value: "#a")])
+        adjust_svg(
+            [
+                dom.Attr(space: dom.NO_SPACE, name: "viewbox", value: "")
+                dom.Attr(space: dom.NO_SPACE, name: "xlink:href", value: "#a")
+            ]
+        )
     )
     assert got[0].name == "viewBox" && got[1].space == dom.XLINK && got[1].name == "href"
     assert adjust_mathml([dom.Attr(space: dom.NO_SPACE, name: "definitionurl", value: "")])[0].name == "definitionURL"

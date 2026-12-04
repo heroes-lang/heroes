@@ -225,7 +225,11 @@ function open_two(@l: state.LexState, text: str, m: Margin, line: i64)
     none: [diag.Fix] = []
     state.push_diagnostic(
         @l.diagnostics,
-        diag.new_diagnostic(code: "indentation_not_multiple_of_4", message: two_message(m.spaces), span: token.Span(start: line, end: m.end))
+        diag.new_diagnostic(
+            code: "indentation_not_multiple_of_4",
+            message: two_message(m.spaces),
+            span: token.Span(start: line, end: m.end)
+        )
     )
     l.run[0] @ state.IndentRun(
         kind: .two,
@@ -287,7 +291,12 @@ function fix(@l: state.LexState, m: Margin, line: i64, width: i64)
         title @ "delete the margin"
     state.push_fix(
         @l.run[0].fixes,
-        diag.Fix(title: title, replacement: " ".repeat(width.to_u64().must()), span: token.Span(start: line, end: m.end), certainty: .guess)
+        diag.Fix(
+            title: title,
+            replacement: " ".repeat(width.to_u64().must()),
+            span: token.Span(start: line, end: m.end),
+            certainty: .guess
+        )
     )
 
 ## Tests

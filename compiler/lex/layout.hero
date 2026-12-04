@@ -174,13 +174,21 @@ function line_start(@l: state.LexState, text: str)
     if spaces % 4 != 0
         state.push_diagnostic(
             @l.diagnostics,
-            diag.new_diagnostic(code: "indentation_not_multiple_of_4", message: "indentation must be exactly 4 spaces per level; found " + spaces.to_str(), span: span)
+            diag.new_diagnostic(
+                code: "indentation_not_multiple_of_4",
+                message: "indentation must be exactly 4 spaces per level; found " + spaces.to_str(),
+                span: span
+            )
         )
 
     if new_level > l.level + 1
         state.push_diagnostic(
             @l.diagnostics,
-            diag.new_diagnostic(code: "indentation_jump", message: "indentation jumps from level " + l.level.to_str() + " to level " + new_level.to_str() + "; a block opens one level at a time", span: span)
+            diag.new_diagnostic(
+                code: "indentation_jump",
+                message: "indentation jumps from level " + l.level.to_str() + " to level " + new_level.to_str() + "; a block opens one level at a time",
+                span: span
+            )
         )
         new_level @ l.level + 1
 

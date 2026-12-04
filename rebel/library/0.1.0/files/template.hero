@@ -476,7 +476,10 @@ test "parse_html: clean placed after the elements that change a reading close, i
         assert elements == [given[1]]
 
     included = parse_all(
-        {"page": "<table><tr><td>{{ include \"note\" . }}</td></tr></table>{{ include \"note\" . }}", "note": "{{ clean .html }}"},
+        {
+            "page": "<table><tr><td>{{ include \"note\" . }}</td></tr></table>{{ include \"note\" . }}"
+            "note": "{{ clean .html }}"
+        },
         options: html_options()
     ).must()
     cells: [str] @= []

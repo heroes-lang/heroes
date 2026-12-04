@@ -249,7 +249,17 @@ test "add_ranks: a whole token, a byte, the lowest rank first, and the leftmost 
 
 test "add_long: the same tokens as add_short, on pieces of every shape"
     t = table_with(
-        [[97, 97], [97, 97, 97, 97], [98, 97], [97, 98], [98, 98], [97, 97, 98], [32, 32], [32, 32, 32, 32], [32, 32, 32, 32, 32, 32, 32, 32]]
+        [
+            [97, 97]
+            [97, 97, 97, 97]
+            [98, 97]
+            [97, 98]
+            [98, 98]
+            [97, 97, 98]
+            [32, 32]
+            [32, 32, 32, 32]
+            [32, 32, 32, 32, 32, 32, 32, 32]
+        ]
     )
     cases: [[u8]] = [
         [97, 97, 97, 97, 97]

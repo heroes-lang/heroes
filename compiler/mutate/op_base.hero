@@ -170,7 +170,18 @@ function is_call_paren(toks: [tokens.Tok], i: i64) -> bool
 function decl_head(s: model.Statement) -> bool
     return one_of(
         s.kind,
-        set: ["top-function", "member-function", "top-test", "top-record", "member-record", "top-variant", "top-constant", "member-constant", "top-extern", "top-use"]
+        set: [
+            "top-function"
+            "member-function"
+            "top-test"
+            "top-record"
+            "member-record"
+            "top-variant"
+            "top-constant"
+            "member-constant"
+            "top-extern"
+            "top-use"
+        ]
     )
 
 # The statements after `s` in its block, in order.

@@ -269,7 +269,14 @@ function sample_line(@c: Cursor, @families: [ReadFamily], @places: {str: i64}) -
     at = family_at(@families, @places, name: family)
     add_sample(
         @families[at].samples,
-        s: ReadSample(name: name, label_names: label_names, label_values: label_values, value: value, has_timestamp: has_timestamp, timestamp_ms: stamp)
+        s: ReadSample(
+            name: name,
+            label_names: label_names,
+            label_values: label_values,
+            value: value,
+            has_timestamp: has_timestamp,
+            timestamp_ms: stamp
+        )
     )
     return ok()
 

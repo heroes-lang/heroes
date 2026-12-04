@@ -35,7 +35,11 @@ function bare(dotted: str) -> asn1.Value
 function pss(hash: str, salt: i64) -> asn1.Value
     mask: asn1.Value = .sequence(items: [.oid(v: asn1.Oid(dotted: "1.2.840.113549.1.1.8")), with_null(hash)])
     parameters: asn1.Value = .sequence(
-        items: [asn1.tagged(with_null(hash), number: 0), asn1.tagged(mask, number: 1), asn1.tagged(.integer(v: salt), number: 2)]
+        items: [
+            asn1.tagged(with_null(hash), number: 0)
+            asn1.tagged(mask, number: 1)
+            asn1.tagged(.integer(v: salt), number: 2)
+        ]
     )
     return .sequence(items: [.oid(v: asn1.Oid(dotted: "1.2.840.113549.1.1.10")), parameters])
 
@@ -74,6 +78,10 @@ function signed(signer: keypairs.PrivateKey, scheme: keypairs.Scheme, body: asn1
     message = asn1.encode_der(body)?
     signature = keypairs.sign(signer, scheme: scheme, message: message)?
     whole: asn1.Value = .sequence(
-        items: [body, identifier(scheme), .bit_string(v: asn1.BitString(bytes: signature, bit_len: signature.len() * 8))]
+        items: [
+            body
+            identifier(scheme)
+            .bit_string(v: asn1.BitString(bytes: signature, bit_len: signature.len() * 8))
+        ]
     )
     return asn1.encode_der(whole)

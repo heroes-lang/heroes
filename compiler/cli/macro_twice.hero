@@ -62,7 +62,15 @@ function told(stderr: str, s: source.Source, decls: [ast.Decl], t: toolchain.Too
         macro: macro.must()
     )
     return [
-        diagnostic(s, earlier: earlier, later: later, macro: macro.must(), message: read.must().first.message, added: two.must().added, other_way: other_way)
+        diagnostic(
+            s,
+            earlier: earlier,
+            later: later,
+            macro: macro.must(),
+            message: read.must().first.message,
+            added: two.must().added,
+            other_way: other_way
+        )
     ]
 
 # What the other order does: whether the unit's headers compile in it, clang's
@@ -113,7 +121,12 @@ function diagnostic(s: source.Source, earlier: headers_together.Side, later: hea
 
     for side in [first, second]
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "name `" + own + "`, the header of the program's own the note drafts", replacement: "\"" + own + "\"", span: side.span, certainty: .guess)
+            diag.Fix(
+                title: "name `" + own + "`, the header of the program's own the note drafts",
+                replacement: "\"" + own + "\"",
+                span: side.span,
+                certainty: .guess
+            )
         )
 
     return d

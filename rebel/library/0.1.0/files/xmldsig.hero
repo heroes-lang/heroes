@@ -550,7 +550,11 @@ test "check: an identifier a second element holds is refused, so no wrapped cont
 test "check: a signature method of SHA-1, a cut HMAC, and a place that is no signature"
     trusted = x509.parse_certificate(samples.RSA_CERTIFICATE).must()
     sha1 = xml.parse(
-        strings.replace_all(s: strings.replace_all(s: samples.RSA_SIGNED, old: "xmldsig-more#rsa-sha256", new: "xmldsig#rsa-sha1"), old: "http://www.w3.org/2001/04/xmldsig#rsa-sha1", new: "http://www.w3.org/2000/09/xmldsig#rsa-sha1")
+        strings.replace_all(
+            s: strings.replace_all(s: samples.RSA_SIGNED, old: "xmldsig-more#rsa-sha256", new: "xmldsig#rsa-sha1"),
+            old: "http://www.w3.org/2001/04/xmldsig#rsa-sha1",
+            new: "http://www.w3.org/2000/09/xmldsig#rsa-sha1"
+        )
     ).must()
 
     match check(sha1, signature: [1], verifier: .certificate(v: trusted), options: default_check_options())
@@ -558,7 +562,11 @@ test "check: a signature method of SHA-1, a cut HMAC, and a place that is no sig
         .err e => assert e.code == UNSUPPORTED && strings.contains(s: e.msg, substr: "SHA-1")
 
     cut = xml.parse(
-        strings.replace_all(s: samples.HMAC_SIGNED, old: "hmac-sha256\"/>", new: "hmac-sha256\"><ds:HMACOutputLength>128</ds:HMACOutputLength></ds:SignatureMethod>")
+        strings.replace_all(
+            s: samples.HMAC_SIGNED,
+            old: "hmac-sha256\"/>",
+            new: "hmac-sha256\"><ds:HMACOutputLength>128</ds:HMACOutputLength></ds:SignatureMethod>"
+        )
     ).must()
 
     match check(cut, signature: [0], verifier: .secret(key: [1]), options: default_check_options())

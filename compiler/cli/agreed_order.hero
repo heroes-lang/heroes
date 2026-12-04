@@ -177,7 +177,10 @@ function shaped_blocks(a: agreed_layout.Asking, blocks: [[str]], prefixed: bool)
 
     for block in blocks
         out @ out.push(
-            prefix_of(list: agreed_layout.own_headers(a, component: owner_of_header(a, header: block[0])), needed: block)
+            prefix_of(
+                list: agreed_layout.own_headers(a, component: owner_of_header(a, header: block[0])),
+                needed: block
+            )
         )
 
     return out

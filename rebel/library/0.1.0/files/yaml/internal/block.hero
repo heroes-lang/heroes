@@ -89,7 +89,10 @@ function read(text: str, at: i64, indent: i64) -> token.Lexeme?
         end @ pos
 
     return ok(
-        token.Lexeme(value: chomped(lines: lines, literal: text[at] == '|', chomp: header.chomp, final_break: final_break), end: end)
+        token.Lexeme(
+            value: chomped(lines: lines, literal: text[at] == '|', chomp: header.chomp, final_break: final_break),
+            end: end
+        )
     )
 
 # The header after the `|` or `>` at byte `at` of `text`. Fails `invalid`
@@ -113,7 +116,11 @@ function read_header(text: str, at: i64) -> Header?
             if text[i] == '0'
                 return fail(
                     code: INVALID,
-                    msg: source.said(text: text, at: i, what: "an indentation indicator of 0: it is 1 to 9, the spaces past the block holding the scalar")
+                    msg: source.said(
+                        text: text,
+                        at: i,
+                        what: "an indentation indicator of 0: it is 1 to 9, the spaces past the block holding the scalar"
+                    )
                 )
             step @ (text[i] - '0').to_i64().must()
             i @ i + 1
@@ -129,7 +136,11 @@ function read_header(text: str, at: i64) -> Header?
     if j < text.len() && text[j] != '\n'
         return fail(
             code: INVALID,
-            msg: source.expected(text: text, at: j, what: "a line break after a block scalar's header: `|` or `>`, then at most a chomping indicator, `-` or `+`, an indentation indicator, 1 to 9, and a comment")
+            msg: source.expected(
+                text: text,
+                at: j,
+                what: "a line break after a block scalar's header: `|` or `>`, then at most a chomping indicator, `-` or `+`, an indentation indicator, 1 to 9, and a comment"
+            )
         )
 
     if j < text.len()
@@ -159,7 +170,11 @@ function detect(text: str, at: i64, indent: i64) -> i64?
             if widest > spaces
                 return fail(
                     code: INVALID,
-                    msg: source.said(text: text, at: widest_at, what: f"an empty line of {widest} spaces before the block scalar's first line, which holds {spaces}: indent the first line as far, or give the header an indentation indicator")
+                    msg: source.said(
+                        text: text,
+                        at: widest_at,
+                        what: f"an empty line of {widest} spaces before the block scalar's first line, which holds {spaces}: indent the first line as far, or give the header an indentation indicator"
+                    )
                 )
             return ok(spaces)
 
@@ -185,7 +200,11 @@ function printable(text: str, from: i64, to: i64) -> ()?
             name = source.code_name(unicode.code_point_at(text, i))
             return fail(
                 code: INVALID,
-                msg: source.said(text: text, at: i, what: f"{name} stands in a block scalar, and YAML allows it only between double quotes, as an escape")
+                msg: source.said(
+                    text: text,
+                    at: i,
+                    what: f"{name} stands in a block scalar, and YAML allows it only between double quotes, as an escape"
+                )
             )
         i @ i + unicode.len_at(text, i)
 

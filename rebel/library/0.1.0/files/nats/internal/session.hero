@@ -189,7 +189,16 @@ function subscribe(@s: state.Session, subject: str, queue: str, internal: bool) 
     s.next_sid @ sid + 1
     state.put_sub(
         @s.subs,
-        sub: state.Sub(sid: sid, subject: subject, queue: queue, most: 0, delivered: 0, dropped: 0, pending: 0, internal: internal)
+        sub: state.Sub(
+            sid: sid,
+            subject: subject,
+            queue: queue,
+            most: 0,
+            delivered: 0,
+            dropped: 0,
+            pending: 0,
+            internal: internal
+        )
     )
     state.push_sid(@s.order, sid: sid)
     return ok(sid)

@@ -33,7 +33,13 @@ function diff(before: grid.Grid lent, after: grid.Grid lent) -> [Change]
         if symbol != ""
             if !same || symbol != before.symbols[i] || after.styles[i] != before.styles[i]
                 out @ out.push(
-                    Change(x: after.x + i % after.width, y: after.y + i / after.width, symbol: symbol, width: grid.width_at(after, i: i), style: after.styles[i])
+                    Change(
+                        x: after.x + i % after.width,
+                        y: after.y + i / after.width,
+                        symbol: symbol,
+                        width: grid.width_at(after, i: i),
+                        style: after.styles[i]
+                    )
                 )
 
     return out

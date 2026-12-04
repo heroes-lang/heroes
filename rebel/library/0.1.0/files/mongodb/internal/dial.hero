@@ -55,7 +55,10 @@ function hello_body(s: uri.Settings, legacy: bool) -> bson.Document
     else
         "hello"
     driver = bson.Document(
-        fields: [bson.Field(name: "name", value: .text(v: "rebel-mongodb")), bson.Field(name: "version", value: .text(v: "0.1.0"))]
+        fields: [
+            bson.Field(name: "name", value: .text(v: "rebel-mongodb"))
+            bson.Field(name: "version", value: .text(v: "0.1.0"))
+        ]
     )
     system = bson.Document(fields: [bson.Field(name: "type", value: .text(v: system_name()))])
     client: [bson.Field] @= [

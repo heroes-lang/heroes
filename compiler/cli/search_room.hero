@@ -108,7 +108,11 @@ function told(t: toolchain.Toolchain, under: compiling.Compiling, groups: [str],
         under: searched,
         named: folders(searched),
         environment: room_environment.folders(clang_added.edits(t.asked_answer)),
-        listed: room_measure.Listed(text: shadowed_tree.text(groups), inputs: none, variables: room_environment.present()),
+        listed: room_measure.Listed(
+            text: shadowed_tree.text(groups),
+            inputs: none,
+            variables: room_environment.present()
+        ),
         s
     )
 
@@ -319,7 +323,10 @@ function read_under(c: compiling.Compiling, units: [str], sdk: str) -> bool
     for unit in units
         ran = process.run_given(
             program: "clang",
-            words: strings.with_all(list: strings.with_all(list: ["clang"], more: compiling.probe_words(c)), more: ["-E", unit]),
+            words: strings.with_all(
+                list: strings.with_all(list: ["clang"], more: compiling.probe_words(c)),
+                more: ["-E", unit]
+            ),
             out: process.discard(),
             err: process.discard(),
             given: [process.Variable(name: room_sysroot.SDKROOT, value: sdk)]
@@ -388,7 +395,11 @@ test "a root whose folder leaves clang no room is told with the longest folder t
         base: base + "/asked",
         under: under,
         risky: [under.source_dir],
-        listed: room_measure.Listed(text: shadowed_tree.text(["mine.h"]), inputs: none, variables: room_environment.present()),
+        listed: room_measure.Listed(
+            text: shadowed_tree.text(["mine.h"]),
+            inputs: none,
+            variables: room_environment.present()
+        ),
         spelled: {}
     )
     most = room[under.source_dir].must()
@@ -520,7 +531,10 @@ test "a folder of a CPATH list that leaves clang no room is told before the runt
         for unit in [t.runtime + "/runtime.c", opening]
             ran = process.run_given(
                 program: "clang",
-                words: strings.with_all(list: strings.with_all(list: ["clang"], more: compiling.probe_words(alone)), more: ["-E", unit]),
+                words: strings.with_all(
+                    list: strings.with_all(list: ["clang"], more: compiling.probe_words(alone)),
+                    more: ["-E", unit]
+                ),
                 out: process.discard(),
                 err: process.discard(),
                 given: [process.Variable(name: "CPATH", value: short + ":" + real)]

@@ -106,11 +106,25 @@ function decode(data: [u8], limits: image.Limits) -> Gif?
             _ => .unspecified
 
         frames @ frames.push(
-            Frame(image: f.image, left: f.left, top: f.top, delay: f.delay, disposal: disposal, interlaced: f.interlaced)
+            Frame(
+                image: f.image,
+                left: f.left,
+                top: f.top,
+                delay: f.delay,
+                disposal: disposal,
+                interlaced: f.interlaced
+            )
         )
 
     return ok(
-        Gif(width: p.width, height: p.height, palette: p.palette, background: p.background, loop_count: p.loop_count, frames: frames)
+        Gif(
+            width: p.width,
+            height: p.height,
+            palette: p.palette,
+            background: p.background,
+            loop_count: p.loop_count,
+            frames: frames
+        )
     )
 
 # The image `data` holds, alone: what a program that reads any of the
@@ -175,7 +189,14 @@ function composite(g: Gif, limits: image.Limits) -> [image.Image]?
             .previous    => 3
 
         frames @ frames.push(
-            blocks.Shot(image: f.image, left: f.left, top: f.top, delay: f.delay, disposal: number, interlaced: f.interlaced)
+            blocks.Shot(
+                image: f.image,
+                left: f.left,
+                top: f.top,
+                delay: f.delay,
+                disposal: number,
+                interlaced: f.interlaced
+            )
         )
 
     p = blocks.Parsed(
@@ -214,7 +235,14 @@ function encode(g: Gif) -> [u8]?
             .previous    => 3
 
         frames @ frames.push(
-            blocks.Shot(image: f.image, left: f.left, top: f.top, delay: f.delay, disposal: number, interlaced: f.interlaced)
+            blocks.Shot(
+                image: f.image,
+                left: f.left,
+                top: f.top,
+                delay: f.delay,
+                disposal: number,
+                interlaced: f.interlaced
+            )
         )
 
     p = blocks.Parsed(
@@ -432,8 +460,22 @@ test "encode: two frames that loop for ever"
     red = image.Color(r: 255, g: 0, b: 0, a: 255)
     blue = image.Color(r: 0, g: 0, b: 255, a: 255)
     frames = [
-        Frame(image: image.Indexed(width: 1, height: 1, palette: [red], indices: [0]), left: 0, top: 0, delay: 50, disposal: .keep, interlaced: false)
-        Frame(image: image.Indexed(width: 1, height: 1, palette: [blue], indices: [0]), left: 0, top: 0, delay: 50, disposal: .keep, interlaced: false)
+        Frame(
+            image: image.Indexed(width: 1, height: 1, palette: [red], indices: [0]),
+            left: 0,
+            top: 0,
+            delay: 50,
+            disposal: .keep,
+            interlaced: false
+        )
+        Frame(
+            image: image.Indexed(width: 1, height: 1, palette: [blue], indices: [0]),
+            left: 0,
+            top: 0,
+            delay: 50,
+            disposal: .keep,
+            interlaced: false
+        )
     ]
     back = decode(
         encode(Gif(width: 1, height: 1, palette: [], background: 0, loop_count: 0, frames: frames)).must(),

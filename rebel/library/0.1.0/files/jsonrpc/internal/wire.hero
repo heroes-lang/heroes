@@ -98,7 +98,17 @@ function read(v: json.Value) -> Shape?
         else
             NOTIFICATION
         return ok(
-            Shape(kind: kind, id: id, has_id: has_id, method: method, params: params, result: .null_value, code: 0, message: "", data: .null_value)
+            Shape(
+                kind: kind,
+                id: id,
+                has_id: has_id,
+                method: method,
+                params: params,
+                result: .null_value,
+                code: 0,
+                message: "",
+                data: .null_value
+            )
         )
 
     if has_result && has_error
@@ -108,7 +118,17 @@ function read(v: json.Value) -> Shape?
         if !has_id
             return fail(code: INVALID, msg: "a result names no \"id\"")
         return ok(
-            Shape(kind: RESULT, id: id, has_id: true, method: "", params: .null_value, result: members["result"].must(), code: 0, message: "", data: .null_value)
+            Shape(
+                kind: RESULT,
+                id: id,
+                has_id: true,
+                method: "",
+                params: .null_value,
+                result: members["result"].must(),
+                code: 0,
+                message: "",
+                data: .null_value
+            )
         )
 
     if !has_error
@@ -132,7 +152,17 @@ function read(v: json.Value) -> Shape?
         .err _ => return fail(code: INVALID, msg: "an error holds no \"message\"")
 
     return ok(
-        Shape(kind: ERROR, id: id, has_id: true, method: "", params: .null_value, result: .null_value, code: code, message: message, data: error["data"].default(.null_value))
+        Shape(
+            kind: ERROR,
+            id: id,
+            has_id: true,
+            method: "",
+            params: .null_value,
+            result: .null_value,
+            code: code,
+            message: message,
+            data: error["data"].default(.null_value)
+        )
     )
 
 # Fails `invalid` where `id` is no id: a value other than a string, a number
@@ -210,7 +240,9 @@ test "read: a request, a notification, a result and an error, from the specifica
     result = read(json.parse("{\"jsonrpc\": \"2.0\", \"result\": 19, \"id\": \"a\"}").must()).must()
     assert result.kind == RESULT && result.result == .number(v: 19.0) && result.id == .text(v: "a")
     error = read(
-        json.parse("{\"jsonrpc\": \"2.0\", \"error\": {\"code\": -32601, \"message\": \"Method not found\"}, \"id\": \"1\"}").must()
+        json.parse(
+            "{\"jsonrpc\": \"2.0\", \"error\": {\"code\": -32601, \"message\": \"Method not found\"}, \"id\": \"1\"}"
+        ).must()
     ).must()
     assert error.kind == ERROR && error.code == -32601 && error.message == "Method not found" && error.data == .null_value
 

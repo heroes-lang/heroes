@@ -153,7 +153,20 @@ function parse_directory(text: str) -> Directory?
         profiles[name] @ fields.text_of(members: offered, key: name)
 
     return ok(
-        Directory(new_nonce: fields.required(members: m, key: "newNonce", what: "the directory")?, new_account: fields.required(members: m, key: "newAccount", what: "the directory")?, new_order: fields.required(members: m, key: "newOrder", what: "the directory")?, new_authz: fields.text_of(members: m, key: "newAuthz"), revoke_cert: fields.text_of(members: m, key: "revokeCert"), key_change: fields.text_of(members: m, key: "keyChange"), renewal_info: fields.text_of(members: m, key: "renewalInfo"), terms_of_service: fields.text_of(members: meta, key: "termsOfService"), website: fields.text_of(members: meta, key: "website"), caa_identities: fields.texts(members: meta, key: "caaIdentities"), external_account_required: fields.flag(members: meta, key: "externalAccountRequired"), profiles: profiles)
+        Directory(
+            new_nonce: fields.required(members: m, key: "newNonce", what: "the directory")?,
+            new_account: fields.required(members: m, key: "newAccount", what: "the directory")?,
+            new_order: fields.required(members: m, key: "newOrder", what: "the directory")?,
+            new_authz: fields.text_of(members: m, key: "newAuthz"),
+            revoke_cert: fields.text_of(members: m, key: "revokeCert"),
+            key_change: fields.text_of(members: m, key: "keyChange"),
+            renewal_info: fields.text_of(members: m, key: "renewalInfo"),
+            terms_of_service: fields.text_of(members: meta, key: "termsOfService"),
+            website: fields.text_of(members: meta, key: "website"),
+            caa_identities: fields.texts(members: meta, key: "caaIdentities"),
+            external_account_required: fields.flag(members: meta, key: "externalAccountRequired"),
+            profiles: profiles
+        )
     )
 
 ## Accounts
@@ -278,7 +291,12 @@ function parse_account(text: str, url: str) -> Account?
     m = fields.object(text: text, what: "the account")?
     status = fields.required(members: m, key: "status", what: "the account")?
     return ok(
-        Account(url: url, status: status, contacts: fields.texts(members: m, key: "contact"), orders: fields.text_of(members: m, key: "orders"))
+        Account(
+            url: url,
+            status: status,
+            contacts: fields.texts(members: m, key: "contact"),
+            orders: fields.text_of(members: m, key: "orders")
+        )
     )
 
 ## Orders
@@ -319,12 +337,30 @@ function parse_problem(text: str) -> Problem?
         one = json.members_of(item).default({})
         named = fields.inner(members: one, key: "identifier")
         subproblems @ subproblems.push(
-            Problem(kind: fields.text_of(members: one, key: "type"), detail: fields.text_of(members: one, key: "detail"), status: fields.number(members: one, key: "status"), identifier: Identifier(kind: fields.text_of(members: named, key: "type"), value: fields.text_of(members: named, key: "value")), subproblems: none)
+            Problem(
+                kind: fields.text_of(members: one, key: "type"),
+                detail: fields.text_of(members: one, key: "detail"),
+                status: fields.number(members: one, key: "status"),
+                identifier: Identifier(
+                    kind: fields.text_of(members: named, key: "type"),
+                    value: fields.text_of(members: named, key: "value")
+                ),
+                subproblems: none
+            )
         )
 
     named = fields.inner(members: m, key: "identifier")
     return ok(
-        Problem(kind: fields.text_of(members: m, key: "type"), detail: fields.text_of(members: m, key: "detail"), status: fields.number(members: m, key: "status"), identifier: Identifier(kind: fields.text_of(members: named, key: "type"), value: fields.text_of(members: named, key: "value")), subproblems: subproblems)
+        Problem(
+            kind: fields.text_of(members: m, key: "type"),
+            detail: fields.text_of(members: m, key: "detail"),
+            status: fields.number(members: m, key: "status"),
+            identifier: Identifier(
+                kind: fields.text_of(members: named, key: "type"),
+                value: fields.text_of(members: named, key: "value")
+            ),
+            subproblems: subproblems
+        )
     )
 
 # An order (RFC 8555 § 7.1.3).
@@ -446,7 +482,10 @@ function parse_order(text: str, url: str) -> Order?
     for item in fields.list(members: m, key: "identifiers")
         one = json.members_of(item).default({})
         identifiers @ identifiers.push(
-            Identifier(kind: fields.text_of(members: one, key: "type"), value: fields.text_of(members: one, key: "value"))
+            Identifier(
+                kind: fields.text_of(members: one, key: "type"),
+                value: fields.text_of(members: one, key: "value")
+            )
         )
 
     problems: [Problem] @= []
@@ -456,7 +495,19 @@ function parse_order(text: str, url: str) -> Order?
         .err _ => _ = 0
 
     return ok(
-        Order(url: url, status: status, expires: fields.moment_of(members: m, key: "expires"), identifiers: identifiers, not_before: fields.moment_of(members: m, key: "notBefore"), not_after: fields.moment_of(members: m, key: "notAfter"), authorizations: fields.texts(members: m, key: "authorizations"), finalize: finalize_url, certificate: fields.text_of(members: m, key: "certificate"), profile: fields.text_of(members: m, key: "profile"), problems: problems)
+        Order(
+            url: url,
+            status: status,
+            expires: fields.moment_of(members: m, key: "expires"),
+            identifiers: identifiers,
+            not_before: fields.moment_of(members: m, key: "notBefore"),
+            not_after: fields.moment_of(members: m, key: "notAfter"),
+            authorizations: fields.texts(members: m, key: "authorizations"),
+            finalize: finalize_url,
+            certificate: fields.text_of(members: m, key: "certificate"),
+            profile: fields.text_of(members: m, key: "profile"),
+            problems: problems
+        )
     )
 
 ## Authorizations and challenges
@@ -559,7 +610,17 @@ function parse_authorization(text: str, url: str) -> Authorization?
         challenges @ challenges.push(parse_challenge(json.format(item)?)?)
 
     return ok(
-        Authorization(url: url, status: status, identifier: Identifier(kind: fields.text_of(members: named, key: "type"), value: fields.text_of(members: named, key: "value")), expires: fields.moment_of(members: m, key: "expires"), challenges: challenges, wildcard: fields.flag(members: m, key: "wildcard"))
+        Authorization(
+            url: url,
+            status: status,
+            identifier: Identifier(
+                kind: fields.text_of(members: named, key: "type"),
+                value: fields.text_of(members: named, key: "value")
+            ),
+            expires: fields.moment_of(members: m, key: "expires"),
+            challenges: challenges,
+            wildcard: fields.flag(members: m, key: "wildcard")
+        )
     )
 
 # The challenge the JSON `text` writes.
@@ -580,7 +641,14 @@ function parse_challenge(text: str) -> Challenge?
         .err _ => _ = 0
 
     return ok(
-        Challenge(url: url, kind: kind, status: status, token: fields.text_of(members: m, key: "token"), validated: fields.moment_of(members: m, key: "validated"), problems: problems)
+        Challenge(
+            url: url,
+            kind: kind,
+            status: status,
+            token: fields.text_of(members: m, key: "token"),
+            validated: fields.moment_of(members: m, key: "validated"),
+            problems: problems
+        )
     )
 
 # The challenge of `authorization` whose type is `kind`.

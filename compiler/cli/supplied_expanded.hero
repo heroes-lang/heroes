@@ -130,7 +130,18 @@ function asked(t: toolchain.Toolchain, probe: compiling.Probe, name: str) -> [Pl
     publish.write_whole(path: unit, text: text, keyed: true)?
     said = publish.private_name(dir + "/expanded-stdout.txt")
     line = response_file.carried(
-        line: strings.with_all(list: ["clang", "-fsyntax-only", "-fno-color-diagnostics", "-Xclang", "-ast-dump=json", "-Xclang", "-ast-dump-filter=" + name], more: probe.words),
+        line: strings.with_all(
+            list: [
+                "clang"
+                "-fsyntax-only"
+                "-fno-color-diagnostics"
+                "-Xclang"
+                "-ast-dump=json"
+                "-Xclang"
+                "-ast-dump-filter=" + name
+            ],
+            more: probe.words
+        ),
         dir: dir
     )
     ran = process.run(program: "clang", words: line.push(unit), out: said, err: process.discard())

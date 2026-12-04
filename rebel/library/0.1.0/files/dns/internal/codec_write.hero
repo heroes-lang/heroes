@@ -312,10 +312,32 @@ test "encode: a header alone, an id and a code out of range, and a code past 15 
     )
     assert encode(frame).must() == [0x12, 0x34, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
     assert encode(
-        model.Frame(id: 65536, flags: 0, rcode: 0, questions: [], items: [], has_edns: false, udp_size: 0, version: 0, dnssec_ok: false, options: [])
+        model.Frame(
+            id: 65536,
+            flags: 0,
+            rcode: 0,
+            questions: [],
+            items: [],
+            has_edns: false,
+            udp_size: 0,
+            version: 0,
+            dnssec_ok: false,
+            options: []
+        )
     ).is_err()
     assert encode(
-        model.Frame(id: 1, flags: 0, rcode: 16, questions: [], items: [], has_edns: false, udp_size: 0, version: 0, dnssec_ok: false, options: [])
+        model.Frame(
+            id: 1,
+            flags: 0,
+            rcode: 16,
+            questions: [],
+            items: [],
+            has_edns: false,
+            udp_size: 0,
+            version: 0,
+            dnssec_ok: false,
+            options: []
+        )
     ).is_err()
 
 test "put_bitmap: types in two windows, as dig read them back, and types that do not rise"

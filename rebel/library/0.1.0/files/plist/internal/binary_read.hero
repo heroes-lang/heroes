@@ -265,7 +265,11 @@ function header_at(data: [u8], tr: Trailer, at: i64) -> Header?
         width = lo + 1
         need(tr: tr, at: at + 1, width: width)?
         return ok(
-            Header(item: event.of_kind(kind: event.UID, arg: uint_at(data: data, at: at + 1, width: width)), start: 0, total: 0)
+            Header(
+                item: event.of_kind(kind: event.UID, arg: uint_at(data: data, at: at + 1, width: width)),
+                start: 0,
+                total: 0
+            )
         )
     else if hi == 10 || hi == 12 || hi == 13
         got = length_at(data, tr, at: at, lo: lo)?

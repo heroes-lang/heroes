@@ -61,7 +61,13 @@ function reached_header(s: source.Source, decls: [ast.Decl], line: str, stderr: 
     if owner.is_err()
         return fail(code: "none", msg: "no group's header reaches the include")
     return ok(
-        reached(steps, at: at, owner: owner.must(), missing: missing, angled: ffi_lookup.has(text: line, needle: "with <angled> include"))
+        reached(
+            steps,
+            at: at,
+            owner: owner.must(),
+            missing: missing,
+            angled: ffi_lookup.has(text: line, needle: "with <angled> include")
+        )
     )
 
 # The group whose header is the file at `path`, spelled every way clang's

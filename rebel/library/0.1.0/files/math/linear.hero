@@ -756,7 +756,11 @@ function determinant_mat3(m: Mat3) -> f64
 function inverse_mat3(m: Mat3) -> Mat3?
     xs = solve.inverse([m.x_axis.x, m.x_axis.y, m.x_axis.z, m.y_axis.x, m.y_axis.y, m.y_axis.z, m.z_axis.x, m.z_axis.y, m.z_axis.z], n: 3)?
     return ok(
-        Mat3(x_axis: Vec3(x: xs[0], y: xs[1], z: xs[2]), y_axis: Vec3(x: xs[3], y: xs[4], z: xs[5]), z_axis: Vec3(x: xs[6], y: xs[7], z: xs[8]))
+        Mat3(
+            x_axis: Vec3(x: xs[0], y: xs[1], z: xs[2]),
+            y_axis: Vec3(x: xs[3], y: xs[4], z: xs[5]),
+            z_axis: Vec3(x: xs[6], y: xs[7], z: xs[8])
+        )
     )
 
 ## Matrices of four
@@ -854,7 +858,24 @@ function transpose_mat4(m: Mat4) -> Mat4
 # By Laplace's expansion along the first row.
 function determinant_mat4(m: Mat4) -> f64
     return solve.determinant(
-        [m.x_axis.x, m.x_axis.y, m.x_axis.z, m.x_axis.w, m.y_axis.x, m.y_axis.y, m.y_axis.z, m.y_axis.w, m.z_axis.x, m.z_axis.y, m.z_axis.z, m.z_axis.w, m.w_axis.x, m.w_axis.y, m.w_axis.z, m.w_axis.w],
+        [
+            m.x_axis.x
+            m.x_axis.y
+            m.x_axis.z
+            m.x_axis.w
+            m.y_axis.x
+            m.y_axis.y
+            m.y_axis.z
+            m.y_axis.w
+            m.z_axis.x
+            m.z_axis.y
+            m.z_axis.z
+            m.z_axis.w
+            m.w_axis.x
+            m.w_axis.y
+            m.w_axis.z
+            m.w_axis.w
+        ],
         n: 4
     )
 
@@ -869,7 +890,12 @@ function determinant_mat4(m: Mat4) -> f64
 function inverse_mat4(m: Mat4) -> Mat4?
     xs = solve.inverse([m.x_axis.x, m.x_axis.y, m.x_axis.z, m.x_axis.w, m.y_axis.x, m.y_axis.y, m.y_axis.z, m.y_axis.w, m.z_axis.x, m.z_axis.y, m.z_axis.z, m.z_axis.w, m.w_axis.x, m.w_axis.y, m.w_axis.z, m.w_axis.w], n: 4)?
     return ok(
-        Mat4(x_axis: Vec4(x: xs[0], y: xs[1], z: xs[2], w: xs[3]), y_axis: Vec4(x: xs[4], y: xs[5], z: xs[6], w: xs[7]), z_axis: Vec4(x: xs[8], y: xs[9], z: xs[10], w: xs[11]), w_axis: Vec4(x: xs[12], y: xs[13], z: xs[14], w: xs[15]))
+        Mat4(
+            x_axis: Vec4(x: xs[0], y: xs[1], z: xs[2], w: xs[3]),
+            y_axis: Vec4(x: xs[4], y: xs[5], z: xs[6], w: xs[7]),
+            z_axis: Vec4(x: xs[8], y: xs[9], z: xs[10], w: xs[11]),
+            w_axis: Vec4(x: xs[12], y: xs[13], z: xs[14], w: xs[15])
+        )
     )
 
 ## Transforms of the plane

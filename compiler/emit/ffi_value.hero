@@ -109,7 +109,15 @@ function refused_value(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: co
             none: [str] = []
             struct_c = ctype.c_type(names, c: c, ty: found.f.result).must()
             return ok(
-                told(name: found.name, declared: render.render_ty(c.types, s, decls, found.f.result, none), struct_c: struct_c, known: known, message: why.must(), spelled: spelled_at(rows, line: line, name: found.name), program: s.files[at.file].name)
+                told(
+                    name: found.name,
+                    declared: render.render_ty(c.types, s, decls, found.f.result, none),
+                    struct_c: struct_c,
+                    known: known,
+                    message: why.must(),
+                    spelled: spelled_at(rows, line: line, name: found.name),
+                    program: s.files[at.file].name
+                )
             )
         return ok(
             told_not_constant(known, name: found.name, body: "<its C type> value = " + found.name + "; return value;")
@@ -120,12 +128,29 @@ function refused_value(s: source.Source, decls: [ast.Decl], tree: ast.Ast, p: co
 
     if !typed.is_err()
         return ok(
-            ffi_result.told(s, decls, tree, name: found.name, declared: declared, found: known, typed: typed.must(), word_bits: word_bits)
+            ffi_result.told(
+                s,
+                decls,
+                tree,
+                name: found.name,
+                declared: declared,
+                found: known,
+                typed: typed.must(),
+                word_bits: word_bits
+            )
         )
     struct_c = ctype.c_type(names, c: c, ty: found.f.result).must()
     rows = ffi_lookup.lines(text: stderr)
     return ok(
-        told(name: found.name, declared: declared, struct_c: struct_c, known: known, message: message, spelled: spelled_at(rows, line: line, name: found.name), program: s.files[at.file].name)
+        told(
+            name: found.name,
+            declared: declared,
+            struct_c: struct_c,
+            known: known,
+            message: message,
+            spelled: spelled_at(rows, line: line, name: found.name),
+            program: s.files[at.file].name
+        )
     )
 
 # What clang wrote at the same file and line naming a warning that the value
@@ -238,7 +263,11 @@ function spelled_at(rows: [str], line: str, name: str) -> Spelled?
 
             if !place.is_err() && !clang_place.offset_of(text: row, needle: wanted).is_err()
                 return ok(
-                    Spelled(path: place.must().path, row: place.must().row, quoted: clang_excerpt.of(rows, after: index))
+                    Spelled(
+                        path: place.must().path,
+                        row: place.must().row,
+                        quoted: clang_excerpt.of(rows, after: index)
+                    )
                 )
         index @ index + 1
 

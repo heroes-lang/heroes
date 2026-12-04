@@ -148,7 +148,12 @@ function same_id(left: i64, right: i64) -> bool
 
 test "joined: sorted, the empty dropped, two that touch made one"
     got = joined(
-        [Block(old_at: 5, new_at: 6, size: 1), Block(old_at: 0, new_at: 0, size: 2), Block(old_at: 2, new_at: 2, size: 1), Block(old_at: 4, new_at: 4, size: 0)]
+        [
+            Block(old_at: 5, new_at: 6, size: 1)
+            Block(old_at: 0, new_at: 0, size: 2)
+            Block(old_at: 2, new_at: 2, size: 1)
+            Block(old_at: 4, new_at: 4, size: 0)
+        ]
     )
     assert got == [Block(old_at: 0, new_at: 0, size: 3), Block(old_at: 5, new_at: 6, size: 1)]
 

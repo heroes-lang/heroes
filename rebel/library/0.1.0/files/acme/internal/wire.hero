@@ -265,7 +265,12 @@ function post(@session: Session, url: str, payload: [u8], with_jwk: bool, accept
                 continue
             return problem(status: response.status, body: response.body)
         return ok(
-            Answer(status: response.status, body: response.body, location: http.value_of(headers: response.headers, name: "Location").default(""), headers: response.headers)
+            Answer(
+                status: response.status,
+                body: response.body,
+                location: http.value_of(headers: response.headers, name: "Location").default(""),
+                headers: response.headers
+            )
         )
 
 # Whether `part` stands in `said`.
@@ -292,7 +297,12 @@ function get(transport: http.Client, url: str) -> Answer?
     if response.status >= 400
         return problem(status: response.status, body: response.body)
     return ok(
-        Answer(status: response.status, body: response.body, location: http.value_of(headers: response.headers, name: "Location").default(""), headers: response.headers)
+        Answer(
+            status: response.status,
+            body: response.body,
+            location: http.value_of(headers: response.headers, name: "Location").default(""),
+            headers: response.headers
+        )
     )
 
 # The body of `answer` as text.

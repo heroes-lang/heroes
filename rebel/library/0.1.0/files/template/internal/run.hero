@@ -175,7 +175,11 @@ function render_with<S>(compiled: program.Program lent, entry: i64, value: json.
                         .null_value | .boolean _ | .number _ | .list _ | .object _ =>
                             return fail(
                                 code: "invalid",
-                                msg: placed(s, source: source, msg: f"`clean` writes a text of HTML, and {s.cond.left.operand.written} is {values.kind_named(v)}")
+                                msg: placed(
+                                    s,
+                                    source: source,
+                                    msg: f"`clean` writes a text of HTML, and {s.cond.left.operand.written} is {values.kind_named(v)}"
+                                )
                             )
 
             pc @ pc + 1
@@ -203,7 +207,11 @@ function render_with<S>(compiled: program.Program lent, entry: i64, value: json.
                             if s.second_slot < 0
                                 return fail(
                                     code: "invalid",
-                                    msg: placed(s, source: source, msg: f"{looped} is an object, and a loop over one binds two variables, its key and its value")
+                                    msg: placed(
+                                        s,
+                                        source: source,
+                                        msg: f"{looped} is an object, and a loop over one binds two variables, its key and its value"
+                                    )
                                 )
                             names @ keys(o.members)
 
@@ -212,7 +220,11 @@ function render_with<S>(compiled: program.Program lent, entry: i64, value: json.
                         .null_value | .boolean _ | .number _ | .text _ =>
                             return fail(
                                 code: "invalid",
-                                msg: placed(s, source: source, msg: f"a loop goes over a list or an object, and {looped} is {values.kind_named(over)}")
+                                msg: placed(
+                                    s,
+                                    source: source,
+                                    msg: f"a loop goes over a list or an object, and {looped} is {values.kind_named(over)}"
+                                )
                             )
 
             if items.len() == 0
@@ -265,7 +277,11 @@ function render_with<S>(compiled: program.Program lent, entry: i64, value: json.
             if frame_part.len() + 1 >= MAX_DEPTH
                 return fail(
                     code: "invalid",
-                    msg: placed(s, source: source, msg: f"`include` runs deeper than {MAX_DEPTH}, which a template that includes itself with no end would")
+                    msg: placed(
+                        s,
+                        source: source,
+                        msg: f"`include` runs deeper than {MAX_DEPTH}, which a template that includes itself with no end would"
+                    )
                 )
 
             handed = match values.evaluate(s.cond.left, dot, slots, base)

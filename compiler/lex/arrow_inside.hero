@@ -47,7 +47,12 @@ function close(@l: state.LexState, text: str, kind: token.TokenKind, start: i64)
         span: token.Span(start: start, end: start + 2)
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "write the `)` before the `->`", replacement: ")", span: token.Span(start: start, end: start), certainty: .guess)
+        diag.Fix(
+            title: "write the `)` before the `->`",
+            replacement: ")",
+            span: token.Span(start: start, end: start),
+            certainty: .guess
+        )
     )
     state.push_diagnostic(@l.diagnostics, d)
     after = l.pos

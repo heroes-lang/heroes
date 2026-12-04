@@ -324,7 +324,10 @@ function parts_of(book: model.Book) -> [Part]?
     for s in dated.sheets
         add_part(
             @found,
-            p: Part(name: f"xl/worksheets/sheet{at + 1}.xml", body: sheet_write.sheet_part(s, @strings, styles: dated.styles.len(), selected: at == book.active)?)
+            p: Part(
+                name: f"xl/worksheets/sheet{at + 1}.xml",
+                body: sheet_write.sheet_part(s, @strings, styles: dated.styles.len(), selected: at == book.active)?
+            )
         )
 
         sheet_rels = sheet_write.link_rels(s.links)

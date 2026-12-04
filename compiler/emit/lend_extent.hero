@@ -210,7 +210,18 @@ function checks(c: state.Checked, names: ctype.Names, s: source.Source, decls: [
                 header: header.must()
             )
     return [
-        compared(c, s, f, lent: lent, n: n, unit: unit, callee: callee, pointer: params[pointer], count: params[at], header: header.must())
+        compared(
+            c,
+            s,
+            f,
+            lent: lent,
+            n: n,
+            unit: unit,
+            callee: callee,
+            pointer: params[pointer],
+            count: params[at],
+            header: header.must()
+        )
     ]
 
 # The constant text of a count, or absent: a cell is never one.

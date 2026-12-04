@@ -282,14 +282,33 @@ test "select_pieces: the columns alone, none, DISTINCT, every clause in SQL's or
     whole @= p
     whole.distinct @ true
     whole.joins @ [
-        join_piece(keyword: "LEFT JOIN", table: tokens.named("posts"), on: [clauses.compared(left: clauses.column_part("users.id"), how: .equal, right: clauses.column_part("posts.user_id"))], cross: false)
+        join_piece(
+            keyword: "LEFT JOIN",
+            table: tokens.named("posts"),
+            on: [
+                clauses.compared(
+                    left: clauses.column_part("users.id"),
+                    how: .equal,
+                    right: clauses.column_part("posts.user_id")
+                )
+            ],
+            cross: false
+        )
     ]
     whole.where @ [
-        clauses.compared(left: clauses.column_part("age"), how: .ordered(symbol: ">"), right: clauses.parameter_part(.integer(v: 18)))
+        clauses.compared(
+            left: clauses.column_part("age"),
+            how: .ordered(symbol: ">"),
+            right: clauses.parameter_part(.integer(v: 18))
+        )
     ]
     whole.group_by @ [clauses.column_part("id")]
     whole.having @ [
-        clauses.compared(left: clauses.count_all_part(), how: .ordered(symbol: ">"), right: clauses.parameter_part(.integer(v: 2)))
+        clauses.compared(
+            left: clauses.count_all_part(),
+            how: .ordered(symbol: ">"),
+            right: clauses.parameter_part(.integer(v: 2))
+        )
     ]
     whole.order_by @ [order_piece(clauses.column_part("id"), descending: true, nulls_first: false, nulls_last: true)]
     whole.limit @ ok(10)

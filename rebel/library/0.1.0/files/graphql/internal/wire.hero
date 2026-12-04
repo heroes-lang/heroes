@@ -133,7 +133,11 @@ function refused(errors: [tree.Err]) -> Subscription
 function subscription_of(m: model.Model lent, query: str, operation_name: str, given: json.Value, bounds: Bounds) -> Subscription
     if query.len() > bounds.bytes
         return refused(
-            [tree.err_of(f"Syntax Error: Document of {query.len()} bytes is past the limit of {bounds.bytes}. Parsing aborted.")]
+            [
+                tree.err_of(
+                    f"Syntax Error: Document of {query.len()} bytes is past the limit of {bounds.bytes}. Parsing aborted."
+                )
+            ]
         )
     got = parser.parse(query, most_tokens: bounds.tokens, most_depth: bounds.depth, most_directives: bounds.directives)
 

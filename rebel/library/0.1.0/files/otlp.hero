@@ -165,7 +165,11 @@ function exporter_to(target: str) -> Exporter
         url: target,
         headers: [],
         gzip: false,
-        retries: http.Retries(count: 3, statuses: [429, 502, 503, 504], backoff: retries.backoff(first: time.seconds(1), multiplier: 2.0, longest: time.seconds(30)).must())
+        retries: http.Retries(
+            count: 3,
+            statuses: [429, 502, 503, 504],
+            backoff: retries.backoff(first: time.seconds(1), multiplier: 2.0, longest: time.seconds(30)).must()
+        )
     )
 
 # An exporter of `signal` as OpenTelemetry's environment variables describe

@@ -217,11 +217,17 @@ test "overlap: two curves a deviation apart, the same mean and two widths, far a
     assert agrees(a: overlap(a: a, b: stats.normal(center: 1.0, sigma: 1.0).must()).must(), b: 0.6170750774519739)
     assert agrees(a: overlap(a: a, b: stats.normal(center: 0.0, sigma: 2.0).must()).must(), b: 0.6773254311652315)
     assert agrees(
-        a: overlap(a: stats.normal(center: 11.0, sigma: 1.0).must(), b: stats.normal(center: 10.0, sigma: 2.5).must()).must(),
+        a: overlap(
+            a: stats.normal(center: 11.0, sigma: 1.0).must(),
+            b: stats.normal(center: 10.0, sigma: 2.5).must()
+        ).must(),
         b: 0.5485543164405425
     )
     assert agrees(
-        a: overlap(a: stats.normal(center: 10.0, sigma: 2.5).must(), b: stats.normal(center: 11.0, sigma: 1.0).must()).must(),
+        a: overlap(
+            a: stats.normal(center: 10.0, sigma: 2.5).must(),
+            b: stats.normal(center: 11.0, sigma: 1.0).must()
+        ).must(),
         b: 0.5485543164405425
     )
     assert overlap(a: a, b: a).must() == 1.0

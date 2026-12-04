@@ -211,7 +211,15 @@ function encode(img: image.Image, options: EncodeOptions) -> [u8]?
         .quarter      => 2
 
     return ok(
-        writing.encoded(width: img.width, height: img.height, data: img.pixels, channels: channels, quality: options.quality, h: h, v: v)
+        writing.encoded(
+            width: img.width,
+            height: img.height,
+            data: img.pixels,
+            channels: channels,
+            quality: options.quality,
+            h: h,
+            v: v
+        )
     )
 
 ## Tests

@@ -60,7 +60,13 @@ function groups(ops: [script.Op], context: i64) -> [[script.Op]]
 
         if c.tag == script.EQUAL && c.old_to - c.old_from > n + n
             group @ group.push(
-                script.Op(tag: script.EQUAL, old_from: c.old_from, old_to: least(a: c.old_to, b: c.old_from + n), new_from: c.new_from, new_to: least(a: c.new_to, b: c.new_from + n))
+                script.Op(
+                    tag: script.EQUAL,
+                    old_from: c.old_from,
+                    old_to: least(a: c.old_to, b: c.old_from + n),
+                    new_from: c.new_from,
+                    new_to: least(a: c.new_to, b: c.new_from + n)
+                )
             )
             out @ out.push(group)
             group @ []

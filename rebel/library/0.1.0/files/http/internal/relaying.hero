@@ -205,7 +205,14 @@ function end(@owed: Owed) -> [u8]?
 test "request_head: a length, a chunked body and none are framed as said"
     fields = [wire.Field(name: "Accept", value: "*/*"), wire.Field(name: "Content-Length", value: "99")]
     got = bytes.to_text(
-        request_head(method: "PUT", target: "/a?b=1", host: "up:8080", fields: fields, framing: .length(n: 3), closing: true).must()
+        request_head(
+            method: "PUT",
+            target: "/a?b=1",
+            host: "up:8080",
+            fields: fields,
+            framing: .length(n: 3),
+            closing: true
+        ).must()
     ).must()
     assert got == "PUT /a?b=1 HTTP/1.1\r\nHost: up:8080\r\nAccept: */*\r\nConnection: close\r\nContent-Length: 3\r\n\r\n"
     chunks = bytes.to_text(
@@ -213,7 +220,14 @@ test "request_head: a length, a chunked body and none are framed as said"
     ).must()
     assert chunks == "POST / HTTP/1.1\r\nHost: up\r\nTransfer-Encoding: chunked\r\n\r\n"
     none = bytes.to_text(
-        request_head(method: "GET", target: "/", host: "up", fields: [wire.Field(name: "Connection", value: "close")], framing: .none, closing: true).must()
+        request_head(
+            method: "GET",
+            target: "/",
+            host: "up",
+            fields: [wire.Field(name: "Connection", value: "close")],
+            framing: .none,
+            closing: true
+        ).must()
     ).must()
     assert none == "GET / HTTP/1.1\r\nHost: up\r\nConnection: close\r\n\r\n"
 
@@ -245,7 +259,14 @@ test "response_head: 101 has no body, a body to the end closes, the date is adde
     assert to_end == "HTTP/1.1 200 OK\r\nDate: D\r\nConnection: close\r\n\r\n"
     dated = [wire.Field(name: "Date", value: "E"), wire.Field(name: "Transfer-Encoding", value: "gzip")]
     kept = bytes.to_text(
-        response_head(status_code: 404, reason: "Gone Away", fields: dated, framing: .chunked, closing: false, date: "D").must()
+        response_head(
+            status_code: 404,
+            reason: "Gone Away",
+            fields: dated,
+            framing: .chunked,
+            closing: false,
+            date: "D"
+        ).must()
     ).must()
     assert kept == "HTTP/1.1 404 Gone Away\r\nDate: E\r\nTransfer-Encoding: chunked\r\n\r\n"
 

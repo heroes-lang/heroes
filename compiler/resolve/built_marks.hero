@@ -272,6 +272,11 @@ function told(a: ast.Ast, s: source.Source, built: str, what: str, arg: ast.Arg)
             "`rest: zero`, the words that end a construction of a group's `record`, every field it does not name zero, take no `@`"
         )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "drop the `@`", replacement: "", span: token.Span(start: at, end: value_span.start), certainty: .guess)
+        diag.Fix(
+            title: "drop the `@`",
+            replacement: "",
+            span: token.Span(start: at, end: value_span.start),
+            certainty: .guess
+        )
     )
     return d

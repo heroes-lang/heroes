@@ -494,7 +494,12 @@ test "is_valid: a stream, a tab in the indentation, and a tag that runs nothing"
 # A value written as a document, and read back the same.
 test "format: a map holding a list, a text that would read as a number, and lines"
     doc: json.Value = .object(
-        members: {"name": .text(v: "Ziggy"), "albums": .list(items: [.number(v: 1972.0)]), "code": .text(v: "007"), "notes": .text(v: "one\ntwo")}
+        members: {
+            "name": .text(v: "Ziggy")
+            "albums": .list(items: [.number(v: 1972.0)])
+            "code": .text(v: "007")
+            "notes": .text(v: "one\ntwo")
+        }
     )
     text = format(doc).must()
     assert text == "name: Ziggy\nalbums:\n  - 1972\ncode: \"007\"\nnotes: |-\n  one\n  two\n"

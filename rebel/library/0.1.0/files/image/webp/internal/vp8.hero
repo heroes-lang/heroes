@@ -140,7 +140,13 @@ function decode(data: [u8] lent, limits: image.Limits) -> Planes?
     cw = (h.width + 1) / 2
     ch = (h.height + 1) / 2
     return ok(
-        Planes(width: h.width, height: h.height, y: crop(y, stride: ys, width: h.width, height: h.height), u: crop(u, stride: cs, width: cw, height: ch), v: crop(v, stride: cs, width: cw, height: ch))
+        Planes(
+            width: h.width,
+            height: h.height,
+            y: crop(y, stride: ys, width: h.width, height: h.height),
+            u: crop(u, stride: cs, width: cw, height: ch),
+            v: crop(v, stride: cs, width: cw, height: ch)
+        )
     )
 
 # `n` zeros.

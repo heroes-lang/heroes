@@ -229,7 +229,13 @@ test "result: complete, its cache's fields, and the server named in `_meta` besi
     members: {str: json.Value} @= {}
     members["tools"] @ .list(items: [])
     written = json.format(
-        result(members, server: json.parse("{\"name\":\"s\",\"version\":\"1\"}").must(), cacheable: true, ttl_ms: 0, private: true)
+        result(
+            members,
+            server: json.parse("{\"name\":\"s\",\"version\":\"1\"}").must(),
+            cacheable: true,
+            ttl_ms: 0,
+            private: true
+        )
     ).must()
     assert written == "{\"resultType\":\"complete\",\"tools\":[],\"ttlMs\":0,\"cacheScope\":\"private\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"s\",\"version\":\"1\"}}}"
     assert json.format(result({}, server: .null_value, cacheable: false, ttl_ms: 0, private: false)).must() == "{\"resultType\":\"complete\"}"

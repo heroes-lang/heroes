@@ -241,7 +241,15 @@ function entries_of(bytes: [u8] lent) -> [Entry]?
             for k in range(from: 5, to: 9)
                 usage @ usage.push(number_of(bytes, from: starts[k], to: ends[k])?)
         found @ found.push(
-            Entry(id: number_of(bytes, from: starts[0], to: ends[0])?, parent_id: number_of(bytes, from: starts[1], to: ends[1])?, started_unix_ms: number_of(bytes, from: starts[2], to: ends[2])?, owner_id: text_of(bytes, from: starts[3], to: ends[3])?, owner_name: shown(bytes, from: starts[4], to: ends[4]), usage: usage, name: shown(bytes, from: starts[9], to: ends[9]))
+            Entry(
+                id: number_of(bytes, from: starts[0], to: ends[0])?,
+                parent_id: number_of(bytes, from: starts[1], to: ends[1])?,
+                started_unix_ms: number_of(bytes, from: starts[2], to: ends[2])?,
+                owner_id: text_of(bytes, from: starts[3], to: ends[3])?,
+                owner_name: shown(bytes, from: starts[4], to: ends[4]),
+                usage: usage,
+                name: shown(bytes, from: starts[9], to: ends[9])
+            )
         )
 
     return ok(found)

@@ -127,7 +127,15 @@ function spelled_at(one: value_probe.Accessor, words: str, note: str, spelled: f
     none: [str] = []
     declared = render.render_ty(c.types, s, decls, one.result, none)
     return ok(
-        ffi_constant_value.told(name: name, declared: declared, known: known, words: words, note: note, spelled: spelled, program: source.file_at(s, decls[one.decl].span.start).name)
+        ffi_constant_value.told(
+            name: name,
+            declared: declared,
+            known: known,
+            words: words,
+            note: note,
+            spelled: spelled,
+            program: source.file_at(s, decls[one.decl].span.start).name
+        )
     )
 
 ## C2's findings (panel 218's R1)

@@ -262,7 +262,12 @@ function fields_of(block: str) -> [Field]
                 depth = rest.len() - strings.trimmed(rest).len()
                 field = text.slice(from: space + 1, to: text.len())
                 out @ out.push(
-                    Field(key: depth.to_str() + ":" + field, name: field, byte: strings.trimmed(row.slice(from: 0, to: bar)), type_text: text.slice(from: 0, to: space))
+                    Field(
+                        key: depth.to_str() + ":" + field,
+                        name: field,
+                        byte: strings.trimmed(row.slice(from: 0, to: bar)),
+                        type_text: text.slice(from: 0, to: space)
+                    )
                 )
 
     return out

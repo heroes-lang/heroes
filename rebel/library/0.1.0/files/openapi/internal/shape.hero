@@ -477,7 +477,12 @@ function step(@out: [Problem], @found: [Item], each: Item)
 
         for k in keys(members)
             found @ found.push(
-                Item(pointer: child(pointer: each.pointer, key: k), value: members[k].must(), kind: inner, depth: each.depth)
+                Item(
+                    pointer: child(pointer: each.pointer, key: k),
+                    value: members[k].must(),
+                    kind: inner,
+                    depth: each.depth
+                )
             )
 
         return
@@ -485,7 +490,12 @@ function step(@out: [Problem], @found: [Item], each: Item)
     if kind == "scopes"
         for k in keys(members)
             found @ found.push(
-                Item(pointer: child(pointer: each.pointer, key: k), value: members[k].must(), kind: "text", depth: each.depth)
+                Item(
+                    pointer: child(pointer: each.pointer, key: k),
+                    value: members[k].must(),
+                    kind: "text",
+                    depth: each.depth
+                )
             )
 
         return
@@ -493,7 +503,12 @@ function step(@out: [Problem], @found: [Item], each: Item)
     if kind == "requirement"
         for k in keys(members)
             found @ found.push(
-                Item(pointer: child(pointer: each.pointer, key: k), value: members[k].must(), kind: "texts", depth: each.depth)
+                Item(
+                    pointer: child(pointer: each.pointer, key: k),
+                    value: members[k].must(),
+                    kind: "texts",
+                    depth: each.depth
+                )
             )
 
         return
@@ -526,7 +541,10 @@ function keyed(@out: [Problem], @found: [Item], each: Item, members: {str: json.
             found @ found.push(Item(pointer: at, value: value, kind: RESPONSE, depth: each.depth))
         else if each.depth >= MOST_CALLBACK_DEPTH
             out @ out.push(
-                Problem(pointer: at, message: f"callbacks stand {MOST_CALLBACK_DEPTH} deep here, the most this package reads")
+                Problem(
+                    pointer: at,
+                    message: f"callbacks stand {MOST_CALLBACK_DEPTH} deep here, the most this package reads"
+                )
             )
         else
             found @ found.push(Item(pointer: at, value: value, kind: PATH_ITEM, depth: each.depth + 1))
@@ -594,7 +612,9 @@ test "shape: an empty object, a wrong root, and every element of a list"
     assert check(json.parse("{}").must(), kind: INFO).is_err()
     assert problems(.text(v: "x"), kind: DOCUMENT)[0].message == "an OpenAPI object is expected, found a text"
     found = problems(
-        json.parse("{\"name\": \"a\", \"in\": \"query\", \"examples\": {\"one\": {\"value\": 1, \"summary\": 2}}}").must(),
+        json.parse(
+            "{\"name\": \"a\", \"in\": \"query\", \"examples\": {\"one\": {\"value\": 1, \"summary\": 2}}}"
+        ).must(),
         kind: PARAMETER
     )
     assert found.len() == 1
@@ -602,7 +622,9 @@ test "shape: an empty object, a wrong root, and every element of a list"
 
 test "shape: responses, callbacks and requirements by their own keys"
     found = problems(
-        json.parse("{\"responses\": {\"200\": {}, \"x-a\": 1}, \"callbacks\": {\"c\": {\"{$url}\": {\"post\": {}}}}, \"security\": [{\"k\": [1]}]}").must(),
+        json.parse(
+            "{\"responses\": {\"200\": {}, \"x-a\": 1}, \"callbacks\": {\"c\": {\"{$url}\": {\"post\": {}}}}, \"security\": [{\"k\": [1]}]}"
+        ).must(),
         kind: OPERATION
     )
     assert found.len() == 2

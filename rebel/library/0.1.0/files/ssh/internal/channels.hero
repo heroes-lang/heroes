@@ -180,7 +180,15 @@ function offered(@s: session.Session, r: wire.Reader) -> ()?
 
         if is_forwarded(s, host: bound_host, port: bound_port)
             s.offered @ s.offered.push(
-                session.Offered(remote: remote, window: window, packet: packet, bound_host: bound_host, bound_port: bound_port, origin_host: origin_host, origin_port: origin_port)
+                session.Offered(
+                    remote: remote,
+                    window: window,
+                    packet: packet,
+                    bound_host: bound_host,
+                    bound_port: bound_port,
+                    origin_host: origin_host,
+                    origin_port: origin_port
+                )
             )
             return ok()
     refusal: [u8] @= [92]

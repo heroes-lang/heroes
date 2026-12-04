@@ -168,7 +168,10 @@ function format(offers: [Offer]) -> str
 
 test "parse: names, parameters with and without values, quoted values, empty elements"
     got = parse(
-        ["permessage-deflate; client_max_window_bits, x-other", " , permessage-deflate;server_max_window_bits=\"10\" ;a=b"]
+        [
+            "permessage-deflate; client_max_window_bits, x-other"
+            " , permessage-deflate;server_max_window_bits=\"10\" ;a=b"
+        ]
     ).must()
     assert got.len() == 3
     assert got[0].name == "permessage-deflate" && got[0].params[0].name == "client_max_window_bits" && !got[0].params[0].valued

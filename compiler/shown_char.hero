@@ -402,7 +402,12 @@ function utf8_of(code: i64) -> str
             [to_u8(224 + (code >> 12)).must(), to_u8(128 + (code >> 6 & 63)).must(), to_u8(128 + (code & 63)).must()]
         )
     return of(
-        [to_u8(240 + (code >> 18)).must(), to_u8(128 + (code >> 12 & 63)).must(), to_u8(128 + (code >> 6 & 63)).must(), to_u8(128 + (code & 63)).must()]
+        [
+            to_u8(240 + (code >> 18)).must()
+            to_u8(128 + (code >> 12 & 63)).must()
+            to_u8(128 + (code >> 6 & 63)).must()
+            to_u8(128 + (code & 63)).must()
+        ]
     )
 
 test "the code is read from every length of UTF-8"

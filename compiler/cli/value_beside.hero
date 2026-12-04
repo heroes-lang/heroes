@@ -130,7 +130,14 @@ function again(message: str, tu_text: str, plan: unit_plan.Plan, art: compile.Ar
         marked: true
     )
     return ok(
-        value_run.Unit(module: plan.module, text: keyed(copy: copy, reads: reads), words: words, defined: asked, cut: true, reads: reads)
+        value_run.Unit(
+            module: plan.module,
+            text: keyed(copy: copy, reads: reads),
+            words: words,
+            defined: asked,
+            cut: true,
+            reads: reads
+        )
     )
 
 # A copy with its marks keyed (`emit/probe_cut.hero`, panel 225): the key is

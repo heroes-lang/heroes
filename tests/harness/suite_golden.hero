@@ -459,7 +459,13 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
         report.keep_failure(
             @r,
             label: shape.name,
-            detail: cases.starved_words(skipped: skipped, count: found.len(), noun: "cases", only: only, whole: "testing the refusals")
+            detail: cases.starved_words(
+                skipped: skipped,
+                count: found.len(),
+                noun: "cases",
+                only: only,
+                whole: "testing the refusals"
+            )
         )
     return ok(r)
 

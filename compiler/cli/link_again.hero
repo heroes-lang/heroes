@@ -67,7 +67,14 @@ function asked(t: toolchain.Toolchain, j: supplied.Judging, objects: [str], line
         for name in names
             if supplied_names.named_in(needs, name: name)
                 out @ out.push(
-                    supplied_judged.marker(kind: link_report.ASKED, decl: -1, name: name, file: object, library: "", order: "")
+                    supplied_judged.marker(
+                        kind: link_report.ASKED,
+                        decl: -1,
+                        name: name,
+                        file: object,
+                        library: "",
+                        order: ""
+                    )
                 )
 
     return out.join("\n")

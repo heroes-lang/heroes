@@ -171,7 +171,13 @@ test "gathered: none, up alone, both, out of order, leading zeros joined"
     assert one.len() == 1 && one[0].up == "U" && one[0].down.is_err()
 
     found = gathered(
-        [File(name: "0002_b.down.sql", text: "D2"), File(name: "0002_b.up.sql", text: "U2"), File(name: "10_c.up.sql", text: "U10"), File(name: "0001_a.up.sql", text: "U1"), File(name: "1_a.down.sql", text: "D1")]
+        [
+            File(name: "0002_b.down.sql", text: "D2")
+            File(name: "0002_b.up.sql", text: "U2")
+            File(name: "10_c.up.sql", text: "U10")
+            File(name: "0001_a.up.sql", text: "U1")
+            File(name: "1_a.down.sql", text: "D1")
+        ]
     ).must()
 
     assert found.len() == 3

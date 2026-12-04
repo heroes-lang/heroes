@@ -182,7 +182,12 @@ function votes_of(roots: [str], edited: [source.InputFile], inv: argv.Invocation
             if !entry.is_library && !source_extent.faulted(s, index: index) && !(stuck && index == 0)
                 was = source_extent.text_of(s, index: index)
                 out @ out.push(
-                    Vote(root: root, name: entry.name, read: was, proposed: certain.applied_to(said, s, file: index).text)
+                    Vote(
+                        root: root,
+                        name: entry.name,
+                        read: was,
+                        proposed: certain.applied_to(said, s, file: index).text
+                    )
                 )
             index @ index + 1
 

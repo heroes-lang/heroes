@@ -50,7 +50,12 @@ function report(@l: state.LexState, text: str, backslash: i64, literal: i64, ctx
         .backslash =>
             d.message @ opening + "the escapes are " + escape.legal(ctx) + "; write `\\\\` for a literal backslash"
             d.fixes @ d.fixes.push(
-                diag.Fix(title: backslashed.title, replacement: backslashed.replacement, span: span, certainty: .certain)
+                diag.Fix(
+                    title: backslashed.title,
+                    replacement: backslashed.replacement,
+                    span: span,
+                    certainty: .certain
+                )
             )
         .hole h =>
             hole = "{" + text.slice(from: backslash + 2, to: h.close) + "}"
@@ -68,7 +73,12 @@ function report(@l: state.LexState, text: str, backslash: i64, literal: i64, ctx
 
                 if value >= 0 && literal + 1 == backslash && c.end < text.len() && text[c.end] == '\''
                     d.fixes @ d.fixes.push(
-                        diag.Fix(title: "write the number: `" + value.to_str() + "`", replacement: value.to_str(), span: token.Span(start: literal, end: c.end + 1), certainty: .guess)
+                        diag.Fix(
+                            title: "write the number: `" + value.to_str() + "`",
+                            replacement: value.to_str(),
+                            span: token.Span(start: literal, end: c.end + 1),
+                            certainty: .guess
+                        )
                     )
             else
                 d.message @ opening + by_code(value) + "; write `\\\\` for a literal backslash"
@@ -80,18 +90,33 @@ function report(@l: state.LexState, text: str, backslash: i64, literal: i64, ctx
             # often as a character.
             if ctx == .in_str && raw_chars.written_by_code(value)
                 d.fixes @ d.fixes.push(
-                    diag.Fix(title: "write it by its code: `" + raw_chars.escaped(value) + "`", replacement: raw_chars.escaped(value), span: span, certainty: .guess)
+                    diag.Fix(
+                        title: "write it by its code: `" + raw_chars.escaped(value) + "`",
+                        replacement: raw_chars.escaped(value),
+                        span: span,
+                        certainty: .guess
+                    )
                 )
 
             if ctx == .in_str && value >= 0 && value < 32 && escape.letter_of(value).len() > 0
                 d.fixes @ d.fixes.push(
-                    diag.Fix(title: "write it as `" + escape.letter_of(value) + "`", replacement: escape.letter_of(value), span: span, certainty: .guess)
+                    diag.Fix(
+                        title: "write it as `" + escape.letter_of(value) + "`",
+                        replacement: escape.letter_of(value),
+                        span: span,
+                        certainty: .guess
+                    )
                 )
 
             if !one.is_err()
                 itself = as_text(one.must(), in_piece: in_piece)
                 d.fixes @ d.fixes.push(
-                    diag.Fix(title: "write the character itself: " + escape_readings.quoted(itself), replacement: itself, span: span, certainty: .guess)
+                    diag.Fix(
+                        title: "write the character itself: " + escape_readings.quoted(itself),
+                        replacement: itself,
+                        span: span,
+                        certainty: .guess
+                    )
                 )
 
             if ctx == .in_str
@@ -106,7 +131,12 @@ function report(@l: state.LexState, text: str, backslash: i64, literal: i64, ctx
                 d.fixes @ d.fixes.push(backslashed)
         .bare =>
             d.fixes @ d.fixes.push(
-                diag.Fix(title: "drop the backslash: " + escape_readings.quoted(escaped), replacement: escaped, span: span, certainty: .guess)
+                diag.Fix(
+                    title: "drop the backslash: " + escape_readings.quoted(escaped),
+                    replacement: escaped,
+                    span: span,
+                    certainty: .guess
+                )
             )
 
             if ctx == .in_char
@@ -121,7 +151,12 @@ function report(@l: state.LexState, text: str, backslash: i64, literal: i64, ctx
             doubled = escaped + escaped
             d.message @ opening + "a brace is written `" + doubled + "` in an `f\"…\"` literal; write `\\\\` for a literal backslash"
             d.fixes @ d.fixes.push(
-                diag.Fix(title: "write the brace: `" + doubled + "`", replacement: doubled, span: span, certainty: .guess)
+                diag.Fix(
+                    title: "write the brace: `" + doubled + "`",
+                    replacement: doubled,
+                    span: span,
+                    certainty: .guess
+                )
             )
             d.fixes @ d.fixes.push(backslashed)
 

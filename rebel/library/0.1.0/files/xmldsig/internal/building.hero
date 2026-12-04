@@ -49,7 +49,11 @@ function with_prefixes(e: xml.Element, canonical: xml.CanonicalOptions) -> xml.E
             if x.prefixes.len() == 0
                 return e
             listed = xml.with_attribute(
-                xml.with_namespace(xml.element_in(space: names.EXCLUSIVE_SPACE, name: "ec:InclusiveNamespaces"), prefix: "ec", space: names.EXCLUSIVE_SPACE),
+                xml.with_namespace(
+                    xml.element_in(space: names.EXCLUSIVE_SPACE, name: "ec:InclusiveNamespaces"),
+                    prefix: "ec",
+                    space: names.EXCLUSIVE_SPACE
+                ),
                 name: "PrefixList",
                 value: x.prefixes.join(" ")
             )
@@ -95,7 +99,12 @@ function reference_of(doc: xml.Document, place: [i64], enveloped: bool, choice: 
     if enveloped
         transforms @ transforms.push(.element(v: with_algorithm(local: "Transform", uri: names.ENVELOPED)))
     transforms @ transforms.push(
-        .element(v: with_prefixes(e: with_algorithm(local: "Transform", uri: names.canonical_uri(choice.canonical)), canonical: choice.canonical))
+        .element(
+            v: with_prefixes(
+                e: with_algorithm(local: "Transform", uri: names.canonical_uri(choice.canonical)),
+                canonical: choice.canonical
+            )
+        )
     )
     holder: xml.Element @= ds("Transforms")
     holder.children @ transforms
@@ -162,7 +171,12 @@ function prepare(doc: xml.Document, parent: [i64], before: i64, signed: [[i64]],
 
     info: xml.Element @= ds("SignedInfo")
     info_children: [xml.Node] @= [
-        .element(v: with_prefixes(e: with_algorithm(local: "CanonicalizationMethod", uri: names.canonical_uri(choice.canonical)), canonical: choice.canonical))
+        .element(
+            v: with_prefixes(
+                e: with_algorithm(local: "CanonicalizationMethod", uri: names.canonical_uri(choice.canonical)),
+                canonical: choice.canonical
+            )
+        )
         .element(v: with_algorithm(local: "SignatureMethod", uri: choice.method))
     ]
 

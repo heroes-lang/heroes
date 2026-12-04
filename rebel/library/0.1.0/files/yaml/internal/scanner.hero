@@ -27,7 +27,11 @@ function scan(text: str) -> [token.Token]?
         name = source.code_name(to_i64(text[control]).must())
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: control, what: f"the control character {name}, which YAML allows nowhere: between double quotes, write it as an escape")
+            msg: source.said(
+                text: text,
+                at: control,
+                what: f"the control character {name}, which YAML allows nowhere: between double quotes, write it as an escape"
+            )
         )
     tokens: [token.Token] @= []
     indents: [i64] @= []
@@ -56,7 +60,11 @@ function fetch(text: str, @tokens: [token.Token], @indents: [i64], @possible: [l
         if s.flow_level > 0 && spaces <= s.indent
             return fail(
                 code: INVALID,
-                msg: source.said(text: text, at: s.at, what: f"a line inside a flow collection indented {spaces} spaces, where the block holding the collection needs {s.indent + 1} at least")
+                msg: source.said(
+                    text: text,
+                    at: s.at,
+                    what: f"a line inside a flow collection indented {spaces} spaces, where the block holding the collection needs {s.indent + 1} at least"
+                )
             )
 
         if s.flow_level == 0 && tabbed && spaces <= s.indent
@@ -214,7 +222,11 @@ function fetch_directive(text: str, @tokens: [token.Token], indents: [i64] lent,
     if s.flow_level > 0
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: s.at, what: "a directive inside a flow collection, which is never closed before it")
+            msg: source.said(
+                text: text,
+                at: s.at,
+                what: "a directive inside a flow collection, which is never closed before it"
+            )
         )
     layout.unwind(@tokens, indents, @s, -1)
     layout.remove_key(text, @possible, s)?
@@ -237,7 +249,11 @@ function fetch_marker(text: str, @tokens: [token.Token], indents: [i64] lent, @p
     if s.flow_level > 0
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: s.at, what: "a document's marker inside a flow collection, which is never closed before it")
+            msg: source.said(
+                text: text,
+                at: s.at,
+                what: "a document's marker inside a flow collection, which is never closed before it"
+            )
         )
     layout.unwind(@tokens, indents, @s, -1)
     layout.remove_key(text, @possible, s)?
@@ -260,7 +276,11 @@ function fetch_flow_end(text: str, @tokens: [token.Token], @possible: [layout.Si
             "{"
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: s.at, what: f"{source.found(text, s.at)} with no `{opening}` open before it: quote a text that begins with it")
+            msg: source.said(
+                text: text,
+                at: s.at,
+                what: f"{source.found(text, s.at)} with no `{opening}` open before it: quote a text that begins with it"
+            )
         )
     layout.remove_key(text, @possible, s)?
     s.flow_level @ s.flow_level - 1
@@ -280,7 +300,11 @@ function fetch_block_entry(text: str, @tokens: [token.Token], @indents: [i64], @
     if !s.allow_simple_key
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: s.at, what: "a `-` here would begin a list inside a line: a block list's `-` begins a line, or follows a `-`, `?` or `:` that begins one")
+            msg: source.said(
+                text: text,
+                at: s.at,
+                what: "a `-` here would begin a list inside a line: a block list's `-` begins a line, or follows a `-`, `?` or `:` that begins one"
+            )
         )
 
     if layout.add_indent(@indents, @s, s.at - s.line_start)
@@ -297,7 +321,11 @@ function fetch_key(text: str, @tokens: [token.Token], @indents: [i64], @possible
         if !s.allow_simple_key
             return fail(
                 code: INVALID,
-                msg: source.said(text: text, at: s.at, what: "a `?` here would begin a key inside a line: a block map's `?` begins a line, or follows a `-`, `?` or `:` that begins one")
+                msg: source.said(
+                    text: text,
+                    at: s.at,
+                    what: "a `?` here would begin a key inside a line: a block map's `?` begins a line, or follows a `-`, `?` or `:` that begins one"
+                )
             )
 
         if layout.add_indent(@indents, @s, s.at - s.line_start)
@@ -327,7 +355,11 @@ function fetch_value(text: str, @tokens: [token.Token], @indents: [i64], @possib
             if !s.allow_simple_key
                 return fail(
                     code: INVALID,
-                    msg: source.said(text: text, at: s.at, what: "a `:` with no key before it on its line: a key and its `:` stand on one line, and a value on its key's line holds no second key")
+                    msg: source.said(
+                        text: text,
+                        at: s.at,
+                        what: "a `:` with no key before it on its line: a key and its `:` stand on one line, and a value on its key's line holds no second key"
+                    )
                 )
 
             if layout.add_indent(@indents, @s, s.at - s.line_start)

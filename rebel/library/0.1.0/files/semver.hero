@@ -354,7 +354,14 @@ function from_comparators(sets: [[Comparator]]) -> Range
                 .wildcard   => model.WILDCARD
 
             cmps @ cmps.push(
-                ranges.comparator(op: op, major: c.major, minor: c.minor, patch: c.patch, written: c.written, pre: c.pre)
+                ranges.comparator(
+                    op: op,
+                    major: c.major,
+                    minor: c.minor,
+                    patch: c.patch,
+                    written: c.written,
+                    pre: c.pre
+                )
             )
 
         held @ held.push(cmps)

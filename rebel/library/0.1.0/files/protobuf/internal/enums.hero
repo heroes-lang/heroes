@@ -49,5 +49,16 @@ function enum_decl(tokens: [lexer.Token] lent, @at: i64, file: str, scope: str) 
     if values.len() == 0
         return fail(code: "invalid", msg: f"{file}: the enum {syntax.joined(scope: scope, name: name)} holds no value")
     return ok(
-        model.Enum(name: name, full_name: syntax.joined(scope: scope, name: name), file: file, values: values, by_number: {}, by_name: {}, closed: false, reserved_ranges: reserved_ranges, reserved_names: reserved_names, options: options)
+        model.Enum(
+            name: name,
+            full_name: syntax.joined(scope: scope, name: name),
+            file: file,
+            values: values,
+            by_number: {},
+            by_name: {},
+            closed: false,
+            reserved_ranges: reserved_ranges,
+            reserved_names: reserved_names,
+            options: options
+        )
     )

@@ -259,14 +259,18 @@ test "a name a library needs is told with the library, on every linker's report 
     assert owned(link_report.references(gnu), names: ["top"])[0].file == "libtop.a"
     assert owned(link_report.references(gnu_shared), names: ["top"])[0].file == "libtop.so"
     windows = owned(
-        link_report.references("lld-link: error: undefined symbol: base_helper\n>>> referenced by top.lib(top.obj):(top_value)\n"),
+        link_report.references(
+            "lld-link: error: undefined symbol: base_helper\n>>> referenced by top.lib(top.obj):(top_value)\n"
+        ),
         names: ["top"]
     )
     assert windows.len() == 1 && windows[0].file == "top.lib"
 
     # Two libraries of the program, each told with its own names.
     two = owned(
-        link_report.references(gnu + "/usr/bin/ld: a/libcli.a(cli.o): in function `run':\ncli.c:(.text+0x4): undefined reference to `net_open'\n"),
+        link_report.references(
+            gnu + "/usr/bin/ld: a/libcli.a(cli.o): in function `run':\ncli.c:(.text+0x4): undefined reference to `net_open'\n"
+        ),
         names: ["top", "cli"]
     )
     assert two.len() == 2

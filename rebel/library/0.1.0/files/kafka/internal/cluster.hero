@@ -353,7 +353,14 @@ function take_metadata(@r: wire.Reader) -> Described?
             isr = take_ints(@r, what: "a partition's in-sync replicas")?
             offline = take_ints(@r, what: "a partition's offline replicas")?
             partitions @ partitions.push(
-                model.Partition(id: id, leader: leader, leader_epoch: epoch, replicas: replicas, isr: isr, offline: offline)
+                model.Partition(
+                    id: id,
+                    leader: leader,
+                    leader_epoch: epoch,
+                    replicas: replicas,
+                    isr: isr,
+                    offline: offline
+                )
             )
 
         _ = wire.take_i32(@r, what: "a topic's operations")?
@@ -363,7 +370,15 @@ function take_metadata(@r: wire.Reader) -> Described?
 
     _ = wire.take_i32(@r, what: "the cluster's operations")?
     return ok(
-        Described(metadata: model.Metadata(cluster_id: cluster_id, controller_id: controller_id, brokers: brokers, topics: topics), errors: errors_seen)
+        Described(
+            metadata: model.Metadata(
+                cluster_id: cluster_id,
+                controller_id: controller_id,
+                brokers: brokers,
+                topics: topics
+            ),
+            errors: errors_seen
+        )
     )
 
 # An array of int32s.

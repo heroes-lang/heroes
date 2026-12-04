@@ -232,7 +232,11 @@ function cases_in_tree() -> [Case]
 
     for name in CASES
         out @ out.push(
-            Case(name: name, expected: read_file(GOLDENS + name + ".expected"), runs: !read_file(GOLDENS + name + ".hero").is_err())
+            Case(
+                name: name,
+                expected: read_file(GOLDENS + name + ".expected"),
+                runs: !read_file(GOLDENS + name + ".hero").is_err()
+            )
         )
 
     return out
@@ -265,7 +269,11 @@ test "a sentence that loses a claim, a stop re-worded past its moment and a case
 
     # The sentence without its moment, without its words, or not there at all.
     assert strings.contains(
-        s: verdict(spec: strings.split_text(text: spec, separator: "before it switches").join("at once"), c: c, cases: four),
+        s: verdict(
+            spec: strings.split_text(text: spec, separator: "before it switches").join("at once"),
+            c: c,
+            cases: four
+        ),
         substr: "no longer says `before it switches`"
     )
     assert strings.contains(

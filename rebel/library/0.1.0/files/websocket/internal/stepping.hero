@@ -280,7 +280,11 @@ test "step: more before a whole frame, nothing for a ping, data for a text, and 
         .data _ | .nothing | .ended => assert false
 
     s.inbox @ bytes.concat(
-        [handmade.frame(opcode: 9, fin: true, rsv: 0, payload: [], masked: true), whole, handmade.frame(opcode: 8, fin: true, rsv: 0, payload: [3, 232], masked: true)]
+        [
+            handmade.frame(opcode: 9, fin: true, rsv: 0, payload: [], masked: true)
+            whole
+            handmade.frame(opcode: 8, fin: true, rsv: 0, payload: [3, 232], masked: true)
+        ]
     )
 
     match step(@two.second.stream, @s, b: b, parts: false, waits: false).must()

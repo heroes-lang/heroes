@@ -56,7 +56,13 @@ function read(data: [u8]) -> Key?
                     msg: f"COSE key: a P-256 point of {x.len()} and {y.len()} bytes, not 32 and 32"
                 )
             return ok(
-                Key(algorithm: alg, kind: .p256, scheme: .ecdsa_sha256, der: der.ec_key(curve: der.P256, point: point), point: point)
+                Key(
+                    algorithm: alg,
+                    kind: .p256,
+                    scheme: .ecdsa_sha256,
+                    der: der.ec_key(curve: der.P256, point: point),
+                    point: point
+                )
             )
 
         if alg == -35 && crv == 2
@@ -66,7 +72,13 @@ function read(data: [u8]) -> Key?
                     msg: f"COSE key: a P-384 point of {x.len()} and {y.len()} bytes, not 48 and 48"
                 )
             return ok(
-                Key(algorithm: alg, kind: .p384, scheme: .ecdsa_sha384, der: der.ec_key(curve: der.P384, point: point), point: point)
+                Key(
+                    algorithm: alg,
+                    kind: .p384,
+                    scheme: .ecdsa_sha384,
+                    der: der.ec_key(curve: der.P384, point: point),
+                    point: point
+                )
             )
 
         if alg == -36 && crv == 3

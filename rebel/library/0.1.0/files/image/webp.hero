@@ -111,7 +111,17 @@ function decode(data: [u8], limits: image.Limits) -> Webp?
         a: to_u8(p.background[3]).must()
     )
     return ok(
-        Webp(width: p.width, height: p.height, frames: frames, animated: p.animated, loops: p.loops, background: color, icc: p.icc, exif: p.exif, xmp: p.xmp)
+        Webp(
+            width: p.width,
+            height: p.height,
+            frames: frames,
+            animated: p.animated,
+            loops: p.loops,
+            background: color,
+            icc: p.icc,
+            exif: p.exif,
+            xmp: p.xmp
+        )
     )
 
 # The first frame of `data`, its pixels alone.
@@ -284,7 +294,16 @@ function encode(w: Webp) -> [u8]?
         if !w.animated && (f.x != 0 || f.y != 0 || i.width != w.width || i.height != w.height)
             return fail(code: image.INVALID, msg: "a still picture that does not fill its canvas")
         placed @ placed.push(
-            build.Place(pixels: image.convert(i, to: .rgba).pixels, width: i.width, height: i.height, x: f.x, y: f.y, duration: f.duration_ms, replaces: f.replaces, clears: f.clears)
+            build.Place(
+                pixels: image.convert(i, to: .rgba).pixels,
+                width: i.width,
+                height: i.height,
+                x: f.x,
+                y: f.y,
+                duration: f.duration_ms,
+                replaces: f.replaces,
+                clears: f.clears
+            )
         )
 
     bg = [
@@ -294,7 +313,17 @@ function encode(w: Webp) -> [u8]?
         to_i64(w.background.a).must()
     ]
     return ok(
-        build.file_of(width: w.width, height: w.height, frames: placed, animated: w.animated, loops: w.loops, background: bg, icc: w.icc, exif: w.exif, xmp: w.xmp)
+        build.file_of(
+            width: w.width,
+            height: w.height,
+            frames: placed,
+            animated: w.animated,
+            loops: w.loops,
+            background: bg,
+            icc: w.icc,
+            exif: w.exif,
+            xmp: w.xmp
+        )
     )
 
 # `img` as a still lossless WebP file.
@@ -307,7 +336,17 @@ function encode_image(img: image.Image) -> [u8]?
     none: Frame = Frame(image: img, x: 0, y: 0, duration_ms: 0, replaces: true, clears: false)
     clear = image.Color(r: 0, g: 0, b: 0, a: 0)
     return encode(
-        Webp(width: img.width, height: img.height, frames: [none], animated: false, loops: 0, background: clear, icc: [], exif: [], xmp: [])
+        Webp(
+            width: img.width,
+            height: img.height,
+            frames: [none],
+            animated: false,
+            loops: 0,
+            background: clear,
+            icc: [],
+            exif: [],
+            xmp: []
+        )
     )
 
 ## Writing lossily
@@ -633,13 +672,83 @@ test "encode: what no file can hold is refused as invalid"
     slow = Frame(image: img, x: 0, y: 0, duration_ms: 16777216, replaces: true, clears: false)
     bad: [Webp] = [
         Webp(width: 4, height: 4, frames: [], animated: false, loops: 0, background: clear, icc: [], exif: [], xmp: [])
-        Webp(width: 4, height: 4, frames: [frame, frame], animated: false, loops: 0, background: clear, icc: [], exif: [], xmp: [])
-        Webp(width: 4, height: 4, frames: [odd], animated: true, loops: 0, background: clear, icc: [], exif: [], xmp: [])
-        Webp(width: 4, height: 4, frames: [outside], animated: true, loops: 0, background: clear, icc: [], exif: [], xmp: [])
-        Webp(width: 4, height: 4, frames: [slow], animated: true, loops: 0, background: clear, icc: [], exif: [], xmp: [])
-        Webp(width: 4, height: 4, frames: [frame], animated: true, loops: 65536, background: clear, icc: [], exif: [], xmp: [])
-        Webp(width: 0, height: 4, frames: [frame], animated: false, loops: 0, background: clear, icc: [], exif: [], xmp: [])
-        Webp(width: 16385, height: 4, frames: [frame], animated: false, loops: 0, background: clear, icc: [], exif: [], xmp: [])
+        Webp(
+            width: 4,
+            height: 4,
+            frames: [frame, frame],
+            animated: false,
+            loops: 0,
+            background: clear,
+            icc: [],
+            exif: [],
+            xmp: []
+        )
+        Webp(
+            width: 4,
+            height: 4,
+            frames: [odd],
+            animated: true,
+            loops: 0,
+            background: clear,
+            icc: [],
+            exif: [],
+            xmp: []
+        )
+        Webp(
+            width: 4,
+            height: 4,
+            frames: [outside],
+            animated: true,
+            loops: 0,
+            background: clear,
+            icc: [],
+            exif: [],
+            xmp: []
+        )
+        Webp(
+            width: 4,
+            height: 4,
+            frames: [slow],
+            animated: true,
+            loops: 0,
+            background: clear,
+            icc: [],
+            exif: [],
+            xmp: []
+        )
+        Webp(
+            width: 4,
+            height: 4,
+            frames: [frame],
+            animated: true,
+            loops: 65536,
+            background: clear,
+            icc: [],
+            exif: [],
+            xmp: []
+        )
+        Webp(
+            width: 0,
+            height: 4,
+            frames: [frame],
+            animated: false,
+            loops: 0,
+            background: clear,
+            icc: [],
+            exif: [],
+            xmp: []
+        )
+        Webp(
+            width: 16385,
+            height: 4,
+            frames: [frame],
+            animated: false,
+            loops: 0,
+            background: clear,
+            icc: [],
+            exif: [],
+            xmp: []
+        )
     ]
 
     for w in bad

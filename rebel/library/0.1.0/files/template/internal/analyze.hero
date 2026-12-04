@@ -62,7 +62,10 @@ function read_part(@pass: Pass, name: str, start: context.Context, depth: i64) -
     if depth > MAX_INCLUDES
         return fail(
             code: "invalid",
-            msg: lex.of_text(source: part.source, msg: f"`include` reaches deeper than {MAX_INCLUDES} templates, each read in a new place of the page")
+            msg: lex.of_text(
+                source: part.source,
+                msg: f"`include` reaches deeper than {MAX_INCLUDES} templates, each read in a new place of the page"
+            )
         )
     pass.reading[key] @ true
     steps = part.steps
@@ -106,7 +109,11 @@ function read_part(@pass: Pass, name: str, start: context.Context, depth: i64) -
             if c.len() > 1
                 return fail(
                     code: "invalid",
-                    msg: at_step(source: part.source, step: s, msg: f"`clean` would stand where the ways through the template before it are in different places of the page: {ways.apart(a: c[0], b: c[1])}")
+                    msg: at_step(
+                        source: part.source,
+                        step: s,
+                        msg: f"`clean` would stand where the ways through the template before it are in different places of the page: {ways.apart(a: c[0], b: c[1])}"
+                    )
                 )
 
             match context.clean_place(c[0])
@@ -125,12 +132,19 @@ function read_part(@pass: Pass, name: str, start: context.Context, depth: i64) -
         else if c.len() > 1 && s.kind == program.INCLUDE
             return fail(
                 code: "invalid",
-                msg: at_step(source: part.source, step: s, msg: f"an `include` would run where the ways through the template before it are in different places of the page: {ways.apart(a: c[0], b: c[1])}")
+                msg: at_step(
+                    source: part.source,
+                    step: s,
+                    msg: f"an `include` would run where the ways through the template before it are in different places of the page: {ways.apart(a: c[0], b: c[1])}"
+                )
             )
         else if c.len() > 1
             return fail(
                 code: "invalid",
-                msg: lex.of_text(source: part.source, msg: f"at the end of the template {json.quote(name)}, {meeting}: {ways.apart(a: c[0], b: c[1])}")
+                msg: lex.of_text(
+                    source: part.source,
+                    msg: f"at the end of the template {json.quote(name)}, {meeting}: {ways.apart(a: c[0], b: c[1])}"
+                )
             )
         else if s.kind == program.INCLUDE
             after = read_part(@pass, s.callee, start: c[0], depth: depth + 1)?
@@ -140,7 +154,10 @@ function read_part(@pass: Pass, name: str, start: context.Context, depth: i64) -
             match context.meet(a: end, b: c[0])
                 .err e => return fail(
                     code: e.code,
-                    msg: lex.of_text(source: part.source, msg: f"at the end of the template {json.quote(name)}, {e.msg}")
+                    msg: lex.of_text(
+                        source: part.source,
+                        msg: f"at the end of the template {json.quote(name)}, {e.msg}"
+                    )
                 )
                 .ok joined => end @ joined
         else
@@ -198,7 +215,10 @@ function read_part(@pass: Pass, name: str, start: context.Context, depth: i64) -
     if pass.assumed[key].default(false) && end != start
         return fail(
             code: "invalid",
-            msg: lex.of_text(source: part.source, msg: f"the template {json.quote(name)} runs itself, and ends in another place of the page than it begins: {context.describe(end)}, where it began in {context.describe(start)}")
+            msg: lex.of_text(
+                source: part.source,
+                msg: f"the template {json.quote(name)} runs itself, and ends in another place of the page than it begins: {context.describe(end)}, where it began in {context.describe(start)}"
+            )
         )
     return ok(end)
 
@@ -216,7 +236,10 @@ function html(compiled: program.Program, names: [str]) -> program.Program?
             source = compiled.parts[compiled.index[name].must()].source
             return fail(
                 code: "invalid",
-                msg: lex.of_text(source: source, msg: f"the template {json.quote(name)} ends inside {context.describe(end)}: a template closes what its text opens")
+                msg: lex.of_text(
+                    source: source,
+                    msg: f"the template {json.quote(name)} ends inside {context.describe(end)}: a template closes what its text opens"
+                )
             )
 
     return ok(program.Program(parts: pass.parts, index: pass.index))
@@ -726,11 +749,26 @@ test "html: branches that meet in one place, and a loop's body in an attribute, 
 # `false`, observed 2026-11-22; the first five are defect 2657's.
 test "html: an attribute written only where a value is true, the five shapes and those beside, else, a value, a comment and two in a row, as Go's html/template writes it"
     cases: {str: [str]} = {
-        "<select><option{{ if . }} selected{{ end }}>a</option></select>": ["<select><option selected>a</option></select>", "<select><option>a</option></select>"]
-        "<select><option {{ if . }}selected{{ end }}>a</option></select>": ["<select><option selected>a</option></select>", "<select><option >a</option></select>"]
-        "<input type=\"checkbox\"{{ if . }} checked{{ end }}>": ["<input type=\"checkbox\" checked>", "<input type=\"checkbox\">"]
-        "<input type=\"checkbox\" {{ if . }}checked{{ end }}>": ["<input type=\"checkbox\" checked>", "<input type=\"checkbox\" >"]
-        "<input {{ if . }}checked {{ end }}type=\"checkbox\">": ["<input checked type=\"checkbox\">", "<input type=\"checkbox\">"]
+        "<select><option{{ if . }} selected{{ end }}>a</option></select>": [
+            "<select><option selected>a</option></select>"
+            "<select><option>a</option></select>"
+        ]
+        "<select><option {{ if . }}selected{{ end }}>a</option></select>": [
+            "<select><option selected>a</option></select>"
+            "<select><option >a</option></select>"
+        ]
+        "<input type=\"checkbox\"{{ if . }} checked{{ end }}>": [
+            "<input type=\"checkbox\" checked>"
+            "<input type=\"checkbox\">"
+        ]
+        "<input type=\"checkbox\" {{ if . }}checked{{ end }}>": [
+            "<input type=\"checkbox\" checked>"
+            "<input type=\"checkbox\" >"
+        ]
+        "<input {{ if . }}checked {{ end }}type=\"checkbox\">": [
+            "<input checked type=\"checkbox\">"
+            "<input type=\"checkbox\">"
+        ]
         "<option {{ if . }}selected{{ else }}data-x{{ end }}>": ["<option selected>", "<option data-x>"]
         "<option {{ if . }}selected{{ else }}class=\"b\"{{ end }}>": ["<option selected>", "<option class=\"b\">"]
         "<option{{ if . }} selected{{ else }} class=\"b\"{{ end }}>": ["<option selected>", "<option class=\"b\">"]
@@ -739,7 +777,10 @@ test "html: an attribute written only where a value is true, the five shapes and
         "<input{{ if . }} checked{{ end }}{{ if . }} disabled{{ end }}>": ["<input checked disabled>", "<input>"]
         "<input {{ if . }}checked{{ end }} {{ if . }}disabled{{ end }}>": ["<input checked disabled>", "<input  >"]
         "<input{{ if . }} checked{{ end }}/>": ["<input checked/>", "<input/>"]
-        "<input {{ if . }}checked{{ end }} type=\"checkbox\">": ["<input checked type=\"checkbox\">", "<input  type=\"checkbox\">"]
+        "<input {{ if . }}checked{{ end }} type=\"checkbox\">": [
+            "<input checked type=\"checkbox\">"
+            "<input  type=\"checkbox\">"
+        ]
         "<input {{/* a note */}}{{ if . }}checked{{ end }}>": ["<input checked>", "<input >"]
         "<input {{ if . }}checked{{/* a note */}}{{ end }}>": ["<input checked>", "<input >"]
         "<input{{ if . }} checked{{ end }}{{/* a note */}}>": ["<input checked>", "<input>"]
@@ -749,14 +790,20 @@ test "html: an attribute written only where a value is true, the five shapes and
         "<option{{ if . }} selected{{ end }} {{ . }}>": ["<option selected true>", "<option false>"]
         "<input {{ if . }}checked {{ end }}{{ . }}>": ["<input checked true>", "<input false>"]
         "<input {{ if . }}checked{{ end }}>{{ . }}": ["<input checked>true", "<input >false"]
-        "<script{{ if . }} async{{ end }}>var x = {{ . }};</script>": ["<script async>var x =  true ;</script>", "<script>var x =  false ;</script>"]
+        "<script{{ if . }} async{{ end }}>var x = {{ . }};</script>": [
+            "<script async>var x =  true ;</script>"
+            "<script>var x =  false ;</script>"
+        ]
         "<input {{ if . }}checked{{ else }}{{ end }}>": ["<input checked>", "<input >"]
         "<input {{ if . }}{{ else }}checked{{ end }}>": ["<input >", "<input checked>"]
         "<input {{ if . }}checked=\"checked\"{{ end }}>": ["<input checked=\"checked\">", "<input >"]
         "<input {{ if . }}a{{ end }}{{ if . }}b{{ end }}>": ["<input ab>", "<input >"]
         "<input {{ if . }}a{{ end }} b{{ if . }}c{{ end }}>": ["<input a bc>", "<input  b>"]
         "<option{{ if . }}  selected  {{ end }}>": ["<option  selected  >", "<option>"]
-        "<input type=\"checkbox\"{{ if . }}\tchecked{{ end }}>": ["<input type=\"checkbox\"\tchecked>", "<input type=\"checkbox\">"]
+        "<input type=\"checkbox\"{{ if . }}\tchecked{{ end }}>": [
+            "<input type=\"checkbox\"\tchecked>"
+            "<input type=\"checkbox\">"
+        ]
         "<opt{{ if . }}ion{{ end }}>": ["<option>", "<opt>"]
     }
 
@@ -770,8 +817,14 @@ test "html: an attribute written in a loop's body inside a tag, its else, and an
     cases: {str: [str]} = {
         "<input {{ for $x in . }}checked {{ end }}>": ["<input checked checked >", "<input >"]
         "<input{{ for $x in . }} checked{{ end }}>": ["<input checked checked>", "<input>"]
-        "<select>{{ for $x in . }}<option{{ if $x }} selected{{ end }}>x</option>{{ end }}</select>": ["<select><option selected>x</option><option>x</option></select>", "<select></select>"]
-        "<input {{ for $x in . }} checked{{ else }} disabled{{ end }}>": ["<input  checked checked>", "<input  disabled>"]
+        "<select>{{ for $x in . }}<option{{ if $x }} selected{{ end }}>x</option>{{ end }}</select>": [
+            "<select><option selected>x</option><option>x</option></select>"
+            "<select></select>"
+        ]
+        "<input {{ for $x in . }} checked{{ else }} disabled{{ end }}>": [
+            "<input  checked checked>"
+            "<input  disabled>"
+        ]
         "<input{{ for $x in . }} c{{ end }}x>": ["<input c cx>", "<inputx>"]
     }
 

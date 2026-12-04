@@ -141,7 +141,10 @@ function folded(text: str) -> str
             if at > from
                 pieces @ pieces.push(text.slice(from: from, to: at))
             pieces @ pieces.push(
-                "abcdefghijklmnopqrstuvwxyz".slice(from: (text[at] - 'A').to_i64().must(), to: (text[at] - 'A').to_i64().must() + 1)
+                "abcdefghijklmnopqrstuvwxyz".slice(
+                    from: (text[at] - 'A').to_i64().must(),
+                    to: (text[at] - 'A').to_i64().must() + 1
+                )
             )
             from @ at + 1
 

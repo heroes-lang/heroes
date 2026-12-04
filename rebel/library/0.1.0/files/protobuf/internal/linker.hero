@@ -573,7 +573,10 @@ test "read: proto3's facts, a map, the well-known types carried, and editions' f
 
 test "read: each way the files are wrong"
     bad = [
-        {"a.proto": "syntax = \"proto3\";\nimport \"b.proto\";\n", "b.proto": "syntax = \"proto3\";\nimport \"a.proto\";\n"}
+        {
+            "a.proto": "syntax = \"proto3\";\nimport \"b.proto\";\n"
+            "b.proto": "syntax = \"proto3\";\nimport \"a.proto\";\n"
+        }
         {"a.proto": "syntax = \"proto3\";\nmessage A { Missing m = 1; }\n"}
         {"a.proto": "syntax = \"proto3\";\nmessage A { int32 a = 1; int32 b = 1; }\n"}
         {"a.proto": "syntax = \"proto3\";\nmessage A { int32 a = 1; }\nmessage A { int32 b = 1; }\n"}
@@ -583,7 +586,10 @@ test "read: each way the files are wrong"
         {"a.proto": "syntax = \"proto3\";\nmessage A { int32 foo_bar = 1; int32 fooBar = 2; }\n"}
         {"a.proto": "syntax = \"proto2\";\nmessage A { optional int32 a = 1; }\nextend A { optional int32 b = 2; }\n"}
         {"a.proto": "syntax = \"proto3\";\nimport \"c.proto\";\n"}
-        {"a.proto": "syntax = \"proto2\";\nenum E { A = 1; }\n", "b.proto": "syntax = \"proto3\";\nimport \"a.proto\";\nmessage B { E e = 1; }\n"}
+        {
+            "a.proto": "syntax = \"proto2\";\nenum E { A = 1; }\n"
+            "b.proto": "syntax = \"proto3\";\nimport \"a.proto\";\nmessage B { E e = 1; }\n"
+        }
         {"a.proto": "syntax = \"proto2\";\nmessage A { optional int32 a = 1 [default = 1.5]; }\n"}
     ]
 

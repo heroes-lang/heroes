@@ -209,7 +209,12 @@ function plain_row(cells: [str]) -> Row
 
     for c in cells
         shaped @ shaped.push(
-            [listing.Shaped(pieces: runs.pieces_of([runs.Run(text: c, style: plain)], line_style: plain), align: runs.LEFT)]
+            [
+                listing.Shaped(
+                    pieces: runs.pieces_of([runs.Run(text: c, style: plain)], line_style: plain),
+                    align: runs.LEFT
+                )
+            ]
         )
         styles @ styles.push(packed.PLAIN)
 

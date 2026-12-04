@@ -63,7 +63,17 @@ function start_reading(src: zip_read.Source, size: i64, m: zip_read.Member, limi
             why: f"the stored member \"{m.name}\" states {m.compressed} bytes stored and {m.size} bytes of data"
         )
     return ok(
-        Reading(src: src, size: size, m: m, at: start, left: m.compressed, d: compress.decompressor(.raw, limit: m.size), check: hash.start32(.crc32), made: 0, ended: false)
+        Reading(
+            src: src,
+            size: size,
+            m: m,
+            at: start,
+            left: m.compressed,
+            d: compress.decompressor(.raw, limit: m.size),
+            check: hash.start32(.crc32),
+            made: 0,
+            ended: false
+        )
     )
 
 # The next chunk of the member's data, none at its end, where its CRC-32

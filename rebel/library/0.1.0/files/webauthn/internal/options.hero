@@ -102,7 +102,13 @@ function creation(c: Creation) -> str?
     selection["userVerification"] @ .text(v: c.user_verification)
     members: {str: json.Value} @= {
         "rp": .object(members: {"name": .text(v: c.rp_name), "id": .text(v: c.rp_id)})
-        "user": .object(members: {"id": .text(v: bytes.format_base64_url_unpadded(c.user_id)), "name": .text(v: c.user_name), "displayName": .text(v: c.display_name)})
+        "user": .object(
+            members: {
+                "id": .text(v: bytes.format_base64_url_unpadded(c.user_id))
+                "name": .text(v: c.user_name)
+                "displayName": .text(v: c.display_name)
+            }
+        )
         "challenge": .text(v: bytes.format_base64_url_unpadded(c.challenge))
         "pubKeyCredParams": .list(items: params)
         "timeout": .number(v: to_f64(ms_of(c.timeout)?))
@@ -176,10 +182,40 @@ test "creation: the JSON a browser parses, and the refusals"
     assert text == "{\"rp\":{\"name\":\"Example\",\"id\":\"example.org\"},\"user\":{\"id\":\"AQID\",\"name\":\"ada\",\"displayName\":\"Ada\"},\"challenge\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"pubKeyCredParams\":[{\"type\":\"public-key\",\"alg\":-7},{\"type\":\"public-key\",\"alg\":-257}],\"timeout\":60000,\"excludeCredentials\":[{\"type\":\"public-key\",\"id\":\"CQ\",\"transports\":[\"usb\"]}],\"authenticatorSelection\":{\"residentKey\":\"preferred\",\"requireResidentKey\":false,\"userVerification\":\"preferred\"},\"attestation\":\"none\",\"extensions\":{\"credProps\":true}}"
     empty: [u8] = []
     assert creation(
-        Creation(rp_id: "a", rp_name: "a", user_id: empty, user_name: "a", display_name: "a", challenge: c.challenge, timeout: time.milliseconds(1), algorithms: [-7], exclude: nothing, attestation: "none", attachment: "", resident_key: "preferred", user_verification: "preferred", hints: none)
+        Creation(
+            rp_id: "a",
+            rp_name: "a",
+            user_id: empty,
+            user_name: "a",
+            display_name: "a",
+            challenge: c.challenge,
+            timeout: time.milliseconds(1),
+            algorithms: [-7],
+            exclude: nothing,
+            attestation: "none",
+            attachment: "",
+            resident_key: "preferred",
+            user_verification: "preferred",
+            hints: none
+        )
     ).is_err()
     assert creation(
-        Creation(rp_id: "a", rp_name: "a", user_id: [1], user_name: "a", display_name: "a", challenge: [1], timeout: time.milliseconds(1), algorithms: [-7], exclude: nothing, attestation: "none", attachment: "", resident_key: "preferred", user_verification: "preferred", hints: none)
+        Creation(
+            rp_id: "a",
+            rp_name: "a",
+            user_id: [1],
+            user_name: "a",
+            display_name: "a",
+            challenge: [1],
+            timeout: time.milliseconds(1),
+            algorithms: [-7],
+            exclude: nothing,
+            attestation: "none",
+            attachment: "",
+            resident_key: "preferred",
+            user_verification: "preferred",
+            hints: none
+        )
     ).is_err()
 
 test "request: the JSON a browser parses, allowed credentials and hints"

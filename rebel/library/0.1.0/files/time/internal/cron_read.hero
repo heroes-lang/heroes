@@ -119,7 +119,11 @@ function weekdays_of(text: str) -> Weekdays?
         if part == "L"
             return fail(
                 code: INVALID,
-                msg: cron_items.refused(field: field, text: text, why: "\"L\" alone names no weekday: write 5L for the last Friday")
+                msg: cron_items.refused(
+                    field: field,
+                    text: text,
+                    why: "\"L\" alone names no weekday: write 5L for the last Friday"
+                )
             )
         else if hash < part.len()
             day = cron_items.value(s: part.slice(from: 0, to: hash), field: field, text: text)? % 7
@@ -157,7 +161,21 @@ function fields_of(parts: [str]) -> Spec?
     months = cron_items.plain(text: parts[first + 3], field: cron_items.month_field())?
     weekdays = weekdays_of(parts[first + 4])?
     return ok(
-        Spec(seconds: seconds, minutes: minutes.bits, hours: hours.bits, days: days.days, from_last: days.from_last, nearest: days.nearest, months: months.bits, weekdays: weekdays.weekdays, last_weekdays: weekdays.last, nth_weekdays: weekdays.nth, any_day: days.open, any_weekday: weekdays.open, every: 0)
+        Spec(
+            seconds: seconds,
+            minutes: minutes.bits,
+            hours: hours.bits,
+            days: days.days,
+            from_last: days.from_last,
+            nearest: days.nearest,
+            months: months.bits,
+            weekdays: weekdays.weekdays,
+            last_weekdays: weekdays.last,
+            nth_weekdays: weekdays.nth,
+            any_day: days.open,
+            any_weekday: weekdays.open,
+            every: 0
+        )
     )
 
 # The five fields a descriptor stands for, or the empty text for a word that
@@ -188,7 +206,21 @@ function every_of(parts: [str], s: str) -> Spec?
     if delay < SECOND || delay % SECOND != 0
         return fail(code: INVALID, msg: f"\"{s}\": the delay of @every is whole seconds from 1s up")
     return ok(
-        Spec(seconds: 0, minutes: 0, hours: 0, days: 0, from_last: 0, nearest: 0, months: 0, weekdays: 0, last_weekdays: 0, nth_weekdays: 0, any_day: true, any_weekday: true, every: delay)
+        Spec(
+            seconds: 0,
+            minutes: 0,
+            hours: 0,
+            days: 0,
+            from_last: 0,
+            nearest: 0,
+            months: 0,
+            weekdays: 0,
+            last_weekdays: 0,
+            nth_weekdays: 0,
+            any_day: true,
+            any_weekday: true,
+            every: delay
+        )
     )
 
 # What the cron expression `s` allows. Fails `invalid` where it is not five
@@ -264,14 +296,26 @@ test "read: every refusal names its field and its text"
         ["* * 32W * *", "the day of the month field \"32W\": 32 is outside 1 to 31"]
         ["* * 1,,2 * *", "the day of the month field \"1,,2\": an item is empty"]
         ["* * * * MON,", "the day of the week field \"MON,\": an item is empty"]
-        ["@reboot", "\"@reboot\" is no descriptor: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly or @every <duration>"]
-        ["@Yearly", "\"@Yearly\" is no descriptor: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly or @every <duration>"]
-        ["@daily 5", "\"@daily 5\" is no descriptor: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly or @every <duration>"]
+        [
+            "@reboot"
+            "\"@reboot\" is no descriptor: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly or @every <duration>"
+        ]
+        [
+            "@Yearly"
+            "\"@Yearly\" is no descriptor: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly or @every <duration>"
+        ]
+        [
+            "@daily 5"
+            "\"@daily 5\" is no descriptor: @yearly, @annually, @monthly, @weekly, @daily, @midnight, @hourly or @every <duration>"
+        ]
         ["@every", "\"@every\": @every takes one duration, as \"@every 1h30m\""]
         ["@every 500ms", "\"@every 500ms\": the delay of @every is whole seconds from 1s up"]
         ["@every 1500ms", "\"@every 1500ms\": the delay of @every is whole seconds from 1s up"]
         ["@every -1s", "\"@every -1s\": the delay of @every is whole seconds from 1s up"]
-        ["CRON_TZ=Europe/Rome 0 9 * * *", "\"CRON_TZ=Europe/Rome 0 9 * * *\": a zone is given to the search, not written in the expression"]
+        [
+            "CRON_TZ=Europe/Rome 0 9 * * *"
+            "\"CRON_TZ=Europe/Rome 0 9 * * *\": a zone is given to the search, not written in the expression"
+        ]
         ["0 0 ° * *", "the day of the month field \"°\": \"°\" is not a number"]
     ]
 

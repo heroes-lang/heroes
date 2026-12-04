@@ -70,7 +70,10 @@ test "lines_of: an element with sorted attributes, a text, and a comment"
         @t,
         space: dom.HTML,
         name: "p",
-        attributes: [dom.Attr(space: dom.NO_SPACE, name: "z", value: "1"), dom.Attr(space: dom.NO_SPACE, name: "a", value: "2")]
+        attributes: [
+            dom.Attr(space: dom.NO_SPACE, name: "z", value: "1")
+            dom.Attr(space: dom.NO_SPACE, name: "a", value: "2")
+        ]
     )
     dom.append_child(@t, parent: 0, child: p)
     dom.append_child(@t, parent: p, child: dom.add_data(@t, kind: dom.TEXT, data: "x"))

@@ -107,7 +107,15 @@ function head_at(data: [u8] lent, at: i64) -> Found
         key @ data.slice(from: at + size, to: at + size + 4)
         size @ size + 4
     return .head(
-        h: Head(fin: b0 & 128 != 0, rsv: b0 >> 4 & 7, opcode: b0 & 15, masked: masked, key: key, length: length, size: size)
+        h: Head(
+            fin: b0 & 128 != 0,
+            rsv: b0 >> 4 & 7,
+            opcode: b0 & 15,
+            masked: masked,
+            key: key,
+            length: length,
+            size: size
+        )
     )
 
 # The frame of `opcode` holding `payload`, masked with `key` where it holds

@@ -344,7 +344,15 @@ function set_multiple(@s: session.Session, on: bool) -> ()?
 test "run: a statement with a value prepared, run in the binary protocol and closed, every byte as the documentation lays it out"
     prepared: [u8] = [0x00, 0x05, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00]
     answer = server.joined(
-        [server.packet(seq: 1, payload: prepared), server.packet(seq: 2, payload: server.column(name: "?", charset: 63, kind: 253)), server.packet(seq: 3, payload: server.column(name: "name", charset: 45, kind: 253)), server.packet(seq: 1, payload: [1]), server.packet(seq: 2, payload: server.column(name: "name", charset: 45, kind: 253)), server.packet(seq: 3, payload: [0x00, 0x00, 0x02, 'h', 'i']), server.packet(seq: 4, payload: server.end_payload(status: 2))]
+        [
+            server.packet(seq: 1, payload: prepared)
+            server.packet(seq: 2, payload: server.column(name: "?", charset: 63, kind: 253))
+            server.packet(seq: 3, payload: server.column(name: "name", charset: 45, kind: 253))
+            server.packet(seq: 1, payload: [1])
+            server.packet(seq: 2, payload: server.column(name: "name", charset: 45, kind: 253))
+            server.packet(seq: 3, payload: [0x00, 0x00, 0x02, 'h', 'i'])
+            server.packet(seq: 4, payload: server.end_payload(status: 2))
+        ]
     )
     t @= server.scripted(answer, capabilities: server.modern())
     o = run(@t.session, text: "SELECT ? AS name", params: [.text(v: "hi")]).must()
@@ -359,7 +367,11 @@ test "run: a statement with a value prepared, run in the binary protocol and clo
 test "run: a count of values that differs closes the statement and fails invalid"
     prepared: [u8] = [0x00, 0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00]
     answer = server.joined(
-        [server.packet(seq: 1, payload: prepared), server.packet(seq: 2, payload: server.column(name: "?", charset: 63, kind: 253)), server.packet(seq: 3, payload: server.column(name: "?", charset: 63, kind: 253))]
+        [
+            server.packet(seq: 1, payload: prepared)
+            server.packet(seq: 2, payload: server.column(name: "?", charset: 63, kind: 253))
+            server.packet(seq: 3, payload: server.column(name: "?", charset: 63, kind: 253))
+        ]
     )
     t @= server.scripted(answer, capabilities: server.modern())
 
@@ -372,7 +384,14 @@ test "run: a count of values that differs closes the statement and fails invalid
 
 test "query_text: the older EOF packets, several results of a CALL, and an error in the middle of rows"
     old = server.joined(
-        [server.packet(seq: 1, payload: [1]), server.packet(seq: 2, payload: server.column(name: "n", charset: 63, kind: 3)), server.packet(seq: 3, payload: [0xfe, 0, 0, 2, 0]), server.packet(seq: 4, payload: server.text_row(["7"])), server.packet(seq: 5, payload: [0xfe, 0, 0, 10, 0]), server.packet(seq: 6, payload: server.ok_payload(affected: 4, last_id: 0, status: 2))]
+        [
+            server.packet(seq: 1, payload: [1])
+            server.packet(seq: 2, payload: server.column(name: "n", charset: 63, kind: 3))
+            server.packet(seq: 3, payload: [0xfe, 0, 0, 2, 0])
+            server.packet(seq: 4, payload: server.text_row(["7"]))
+            server.packet(seq: 5, payload: [0xfe, 0, 0, 10, 0])
+            server.packet(seq: 6, payload: server.ok_payload(affected: 4, last_id: 0, status: 2))
+        ]
     )
     t @= server.scripted(old, capabilities: handshake.PROTOCOL_41)
     o = query_text(@t.session, text: "CALL p()").must()
@@ -381,7 +400,12 @@ test "query_text: the older EOF packets, several results of a CALL, and an error
     refusal: [u8] @= [0xff, 0xbd, 0x04, '#', '4', '0', '0', '0', '1']
     wire.push_all(out: @refusal, data: bytes.from_text("Deadlock found when trying to get lock"))
     broken = server.joined(
-        [server.packet(seq: 1, payload: [1]), server.packet(seq: 2, payload: server.column(name: "n", charset: 63, kind: 3)), server.packet(seq: 3, payload: server.text_row(["7"])), server.packet(seq: 4, payload: refusal)]
+        [
+            server.packet(seq: 1, payload: [1])
+            server.packet(seq: 2, payload: server.column(name: "n", charset: 63, kind: 3))
+            server.packet(seq: 3, payload: server.text_row(["7"]))
+            server.packet(seq: 4, payload: refusal)
+        ]
     )
     b @= server.scripted(broken, capabilities: server.modern())
 
@@ -394,7 +418,14 @@ test "query_text: the older EOF packets, several results of a CALL, and an error
 
 test "ping and set_multiple: an OK, an EOF, and a packet that is no OK"
     t @= server.scripted(
-        server.joined([server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 2)), server.packet(seq: 1, payload: [0xfe, 0, 0, 2, 0]), server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 2)), server.packet(seq: 1, payload: [0x07])]),
+        server.joined(
+            [
+                server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))
+                server.packet(seq: 1, payload: [0xfe, 0, 0, 2, 0])
+                server.packet(seq: 1, payload: server.ok_payload(affected: 0, last_id: 0, status: 2))
+                server.packet(seq: 1, payload: [0x07])
+            ]
+        ),
         capabilities: server.modern()
     )
     ping(@t.session).must()

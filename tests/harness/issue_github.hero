@@ -121,7 +121,11 @@ function milestones(@s: issue_pace.Session) -> [Milestone]?
 
     for one in listed(@s, path: REPO + "/milestones?state=all")?
         out @ out.push(
-            Milestone(title: json_fields.text_at(of: one, name: "title")?, number: json_fields.whole_at(of: one, name: "number")?, open: json_fields.text_at(of: one, name: "state")? == "open")
+            Milestone(
+                title: json_fields.text_at(of: one, name: "title")?,
+                number: json_fields.whole_at(of: one, name: "number")?,
+                open: json_fields.text_at(of: one, name: "state")? == "open"
+            )
         )
 
     return ok(out)
@@ -150,7 +154,11 @@ function limit(@s: issue_pace.Session) -> Limit?
     if named.is_err()
         return ok(Limit(limit: "", expires: "", origin: ""))
     return ok(
-        Limit(limit: named.must(), expires: json_fields.text_at(of: j, name: "expires_at").default(""), origin: json_fields.text_at(of: j, name: "origin").default(""))
+        Limit(
+            limit: named.must(),
+            expires: json_fields.text_at(of: j, name: "expires_at").default(""),
+            origin: json_fields.text_at(of: j, name: "origin").default("")
+        )
     )
 
 # The issues created at or after `bound`, newest first, every one where `bound`
@@ -197,7 +205,19 @@ function held_of(j: json_read.Json) -> Held?
     if !json_fields.field(of: j, name: "author_association").is_err()
         association @ json_fields.text_at(of: j, name: "author_association")?
     return ok(
-        Held(number: json_fields.whole_at(of: j, name: "number")?, title: json_fields.text_at(of: j, name: "title")?, body: json_fields.text_at(of: j, name: "body")?, association: association, state: json_fields.text_at(of: j, name: "state")?, labels: names.sort(), milestone: milestone, created: json_fields.text_at(of: j, name: "created_at")?, closed: json_fields.text_at(of: j, name: "closed_at")?, comments: json_fields.whole_at(of: j, name: "comments")?, pull: !json_fields.field(of: j, name: "pull_request").is_err())
+        Held(
+            number: json_fields.whole_at(of: j, name: "number")?,
+            title: json_fields.text_at(of: j, name: "title")?,
+            body: json_fields.text_at(of: j, name: "body")?,
+            association: association,
+            state: json_fields.text_at(of: j, name: "state")?,
+            labels: names.sort(),
+            milestone: milestone,
+            created: json_fields.text_at(of: j, name: "created_at")?,
+            closed: json_fields.text_at(of: j, name: "closed_at")?,
+            comments: json_fields.whole_at(of: j, name: "comments")?,
+            pull: !json_fields.field(of: j, name: "pull_request").is_err()
+        )
     )
 
 # An import's answer, read from the body GitHub gave.
@@ -358,7 +378,9 @@ test "an issue is read with its labels sorted, its milestone's title, and a pull
     assert held.body == "Filed 2026-10-03 · closed 2026-10-04\n\nRecord: x"
     assert !held.pull
     bare = held_of(
-        json_read.read_json("{\"number\":4,\"title\":\"t\",\"body\":null,\"state\":\"open\",\"labels\":[],\"milestone\":null,\"created_at\":\"2026-10-12T09:00:00Z\",\"closed_at\":null,\"comments\":0,\"pull_request\":{}}").must()
+        json_read.read_json(
+            "{\"number\":4,\"title\":\"t\",\"body\":null,\"state\":\"open\",\"labels\":[],\"milestone\":null,\"created_at\":\"2026-10-12T09:00:00Z\",\"closed_at\":null,\"comments\":0,\"pull_request\":{}}"
+        ).must()
     ).must()
     assert bare.milestone == ""
     assert bare.body == ""
@@ -398,7 +420,10 @@ test "a list is read a page at a time until a short page, and the issues stop at
         full @ full.push("{\"name\":\"l" + n.to_str() + "\"}")
 
     s: issue_pace.Session @= issue_pace.scripted(
-        [issue_wire.answer(status: 200, headers: [], body: "[" + full.join(",") + "]"), issue_wire.answer(status: 200, headers: [], body: "[{\"name\":\"last\"}]")]
+        [
+            issue_wire.answer(status: 200, headers: [], body: "[" + full.join(",") + "]")
+            issue_wire.answer(status: 200, headers: [], body: "[{\"name\":\"last\"}]")
+        ]
     )
     got_labels = labels(@s).must()
     assert got_labels.len() == 101
@@ -420,7 +445,14 @@ test "a list is read a page at a time until a short page, and the issues stop at
         .err e => assert strings.contains(s: e.msg, substr: "answered 404: Not Found")
 
     v: issue_pace.Session @= issue_pace.scripted(
-        [issue_wire.answer(status: 200, headers: [], body: "{}"), issue_wire.answer(status: 200, headers: [], body: "{\"limit\":\"collaborators_only\",\"origin\":\"repository\",\"expires_at\":\"2026-10-13T10:00:00Z\"}")]
+        [
+            issue_wire.answer(status: 200, headers: [], body: "{}")
+            issue_wire.answer(
+                status: 200,
+                headers: [],
+                body: "{\"limit\":\"collaborators_only\",\"origin\":\"repository\",\"expires_at\":\"2026-10-13T10:00:00Z\"}"
+            )
+        ]
     )
     assert limit(@v).must().limit == ""
     assert limit(@v).must().limit == "collaborators_only"

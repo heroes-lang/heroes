@@ -183,7 +183,15 @@ function given_of(dir: str, work: str, root: str) -> [shell.Variable]?
         name = pair.slice(from: 0, to: cut.must())
         value = swapped(text: pair.slice(from: cut.must() + 1, to: pair.len()), old: "<work>", new: spelled)
         out @ out.push(
-            shell.Variable(name: name, value: case_setting.given_value(name: name, value: value, root: root, windows: shell.exe_suffix() == ".exe"))
+            shell.Variable(
+                name: name,
+                value: case_setting.given_value(
+                    name: name,
+                    value: value,
+                    root: root,
+                    windows: shell.exe_suffix() == ".exe"
+                )
+            )
         )
 
     return ok(out)

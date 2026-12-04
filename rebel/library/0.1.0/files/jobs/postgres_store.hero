@@ -438,7 +438,11 @@ function counts(@db: postgres.Db) -> [jobs.Count]?
 
     for row in found.rows
         out @ out.push(
-            jobs.Count(queue: sql.text_at(row, 0)?, state: jobs.parse_state(sql.text_at(row, 1)?)?, jobs: sql.integer_at(row, 2)?)
+            jobs.Count(
+                queue: sql.text_at(row, 0)?,
+                state: jobs.parse_state(sql.text_at(row, 1)?)?,
+                jobs: sql.integer_at(row, 2)?
+            )
         )
 
     return ok(out)
@@ -1043,14 +1047,22 @@ test "enqueue_due live: first seen nothing, due once enqueued once, called again
             assert ids.len() == 1 && get(@db, ids[0]).must().queue == "reports"
             assert enqueue_due(@db, [nightly, nightly]).must() == []
             kept = sql.integer_at(
-                postgres.query_one(@db, "SELECT (extract(epoch FROM next_at) * 1000000)::bigint FROM rebel_jobs_periodic WHERE name = 'nightly'", []).must(),
+                postgres.query_one(
+                    @db,
+                    "SELECT (extract(epoch FROM next_at) * 1000000)::bigint FROM rebel_jobs_periodic WHERE name = 'nightly'",
+                    []
+                ).must(),
                 0
             ).must()
             assert kept % 86_400_000_000 == 3 * 3_600_000_000
             hourly = jobs.new_periodic(name: "nightly", cron: "0 * * * *", job: job).must()
             assert enqueue_due(@db, [hourly]).must() == []
             moved = sql.integer_at(
-                postgres.query_one(@db, "SELECT (extract(epoch FROM next_at) * 1000000)::bigint FROM rebel_jobs_periodic WHERE name = 'nightly'", []).must(),
+                postgres.query_one(
+                    @db,
+                    "SELECT (extract(epoch FROM next_at) * 1000000)::bigint FROM rebel_jobs_periodic WHERE name = 'nightly'",
+                    []
+                ).must(),
                 0
             ).must()
             assert moved % 3_600_000_000 == 0 && moved <= kept

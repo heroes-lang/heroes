@@ -108,7 +108,14 @@ function header_at(input: [u8] lent, at: i64) -> Header?
     if single
         window @ content_size
     return ok(
-        Header(skippable: false, size: p - at, window: window, dictionary_id: dict_id, content_size: content_size, has_checksum: desc & 4 != 0)
+        Header(
+            skippable: false,
+            size: p - at,
+            window: window,
+            dictionary_id: dict_id,
+            content_size: content_size,
+            has_checksum: desc & 4 != 0
+        )
     )
 
 # Decodes the frame at `at` of `input` onto `out`, which may hold at most

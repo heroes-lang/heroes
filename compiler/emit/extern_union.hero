@@ -227,7 +227,12 @@ function used(p: containers.Program, c: state.Checked, decls: [ast.Decl]) -> Use
                             .record_shape r =>
                                 if group_record(decls, decl: r.decl)
                                     sites @ sites.push(
-                                        Site(decl: r.decl, given: r.given, rest: !c.rested[inst.span.end].is_err(), span: inst.span)
+                                        Site(
+                                            decl: r.decl,
+                                            given: r.given,
+                                            rest: !c.rested[inst.span.end].is_err(),
+                                            span: inst.span
+                                        )
                                     )
                             .map_shape => extern_reach.reach(out: @operated, seen: @seen, c, decls, ty: inst.ty)
                             .case_shape | .array_shape | .ok_shape | .fail_shape | .err_shape => continue

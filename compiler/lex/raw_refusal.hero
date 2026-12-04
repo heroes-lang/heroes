@@ -198,7 +198,12 @@ function told_as(text: str, from: i64, to: i64, holder: Holder) -> diag.Diagnost
     )
     replacement = rewritten(text, from: from, to: to, holder: holder)
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "write each by its " + noun(holder) + ": `" + replacement + "`", replacement: replacement, span: span, certainty: .certain)
+        diag.Fix(
+            title: "write each by its " + noun(holder) + ": `" + replacement + "`",
+            replacement: replacement,
+            span: span,
+            certainty: .certain
+        )
     )
     return d
 
@@ -273,7 +278,12 @@ function tabs(@l: state.LexState, text: str, at: i64, word: str) -> i64
         span: span
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "write it as `\\t`", replacement: repeat("\\t", to_u64(end - at).must()), span: span, certainty: .certain)
+        diag.Fix(
+            title: "write it as `\\t`",
+            replacement: repeat("\\t", to_u64(end - at).must()),
+            span: span,
+            certainty: .certain
+        )
     )
     state.push_diagnostic(@l.diagnostics, d)
     return end
@@ -303,7 +313,12 @@ function in_character(@l: state.LexState, text: str, start: i64, end: i64)
         span: span
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "write the number: `" + code.to_str() + "`", replacement: code.to_str(), span: span, certainty: .certain)
+        diag.Fix(
+            title: "write the number: `" + code.to_str() + "`",
+            replacement: code.to_str(),
+            span: span,
+            certainty: .certain
+        )
     )
     state.push_diagnostic(@l.diagnostics, d)
 

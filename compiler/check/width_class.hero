@@ -84,6 +84,11 @@ function annotated(d: diag.Diagnostic, s: source.Source, cell: resolved.Local, w
         "`" + name + "` is an `i64` from the literal it was born of at " + born + ", and a cell keeps the type it was born with — the width it should hold is written on the declaration"
     ]
     out.fixes @ out.fixes.push(
-        diag.Fix(title: "annotate the cell: `" + name + ": " + width + " @= …`", replacement: ": " + width, span: token.Span(start: cell.name.end, end: cell.name.end), certainty: .guess)
+        diag.Fix(
+            title: "annotate the cell: `" + name + ": " + width + " @= …`",
+            replacement: ": " + width,
+            span: token.Span(start: cell.name.end, end: cell.name.end),
+            certainty: .guess
+        )
     )
     return out

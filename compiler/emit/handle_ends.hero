@@ -44,7 +44,11 @@ function ends(@w: writer.Writer, c: state.Checked, s: source.Source, decls: [ast
                     if entry == "hero_handle_ended"
                         writer.line(
                             @w,
-                            text: handle_place.ended_line(value: value, place: handle_text.with_suffix(place, suffix), life: life)
+                            text: handle_place.ended_line(
+                                value: value,
+                                place: handle_text.with_suffix(place, suffix),
+                                life: life
+                            )
                         )
                     else
                         writer.line(@w, text: "    " + entry + "(" + value + ", " + life + ");")

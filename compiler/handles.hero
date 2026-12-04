@@ -292,7 +292,14 @@ test "all three clauses are load-bearing, and a record with fields is never a ha
     one: [ast.Field] = [ast.Field(name: token.Span(start: 4, end: 5), ty: 0, doc: [])]
 
     assert is_handle_record(
-        .record_decl(fields: empty, header: header, library: none_library(), layer: fail(code: "absent", msg: "no layer"), partial: false, tag: tag)
+        .record_decl(
+            fields: empty,
+            header: header,
+            library: none_library(),
+            layer: fail(code: "absent", msg: "no layer"),
+            partial: false,
+            tag: tag
+        )
     )
 
     # Outside a group there is no header to leave a type opaque.

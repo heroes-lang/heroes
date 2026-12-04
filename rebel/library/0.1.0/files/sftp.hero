@@ -427,7 +427,16 @@ function write_bytes(@c: ssh.Client, @s: Session, path: str, data: [u8]) -> ()?
 function file_info(@c: ssh.Client, @s: Session, file: File) -> Attributes?
     raw = calls.fstat(@c, @s.state, handle: file.handle, asked: f"reading the attributes of \"{file.path}\"")?
     return ok(
-        Attributes(kind: attrs.kind(raw), size: attrs.size(raw), permission: attrs.permission(raw), user: attrs.user(raw), group: attrs.group(raw), written: attrs.written(raw), read: attrs.accessed(raw), extended: attrs.extended(raw))
+        Attributes(
+            kind: attrs.kind(raw),
+            size: attrs.size(raw),
+            permission: attrs.permission(raw),
+            user: attrs.user(raw),
+            group: attrs.group(raw),
+            written: attrs.written(raw),
+            read: attrs.accessed(raw),
+            extended: attrs.extended(raw)
+        )
     )
 
 # Asks the server to write `file`'s bytes to its disk before answering
@@ -526,7 +535,16 @@ function set_file_times(@c: ssh.Client, @s: Session, file: File, written: time.I
 function info(@c: ssh.Client, @s: Session, path: str) -> Attributes?
     raw = calls.stat(@c, @s.state, path: path, follow: true)?
     return ok(
-        Attributes(kind: attrs.kind(raw), size: attrs.size(raw), permission: attrs.permission(raw), user: attrs.user(raw), group: attrs.group(raw), written: attrs.written(raw), read: attrs.accessed(raw), extended: attrs.extended(raw))
+        Attributes(
+            kind: attrs.kind(raw),
+            size: attrs.size(raw),
+            permission: attrs.permission(raw),
+            user: attrs.user(raw),
+            group: attrs.group(raw),
+            written: attrs.written(raw),
+            read: attrs.accessed(raw),
+            extended: attrs.extended(raw)
+        )
     )
 
 # The attributes of what `path` names, of the link itself where it names
@@ -540,7 +558,16 @@ function info(@c: ssh.Client, @s: Session, path: str) -> Attributes?
 function link_info(@c: ssh.Client, @s: Session, path: str) -> Attributes?
     raw = calls.stat(@c, @s.state, path: path, follow: false)?
     return ok(
-        Attributes(kind: attrs.kind(raw), size: attrs.size(raw), permission: attrs.permission(raw), user: attrs.user(raw), group: attrs.group(raw), written: attrs.written(raw), read: attrs.accessed(raw), extended: attrs.extended(raw))
+        Attributes(
+            kind: attrs.kind(raw),
+            size: attrs.size(raw),
+            permission: attrs.permission(raw),
+            user: attrs.user(raw),
+            group: attrs.group(raw),
+            written: attrs.written(raw),
+            read: attrs.accessed(raw),
+            extended: attrs.extended(raw)
+        )
     )
 
 # Sets the permission bits of what `path` names, every link followed.
@@ -946,7 +973,19 @@ function volume(@c: ssh.Client, @s: Session, path: str) -> Volume?
     r @= conn.call(@c, @s.state, @packet, kind: conn.EXTENDED_REPLY, asked: asked)?
     v = calls.space_of(@r, asked: asked)?
     return ok(
-        Volume(total: v.total, free: v.free, available: v.available, block_size: v.block_size, files: v.files, files_free: v.files_free, files_available: v.files_available, id: v.id, read_only: v.read_only, no_setuid: v.no_setuid, name_max: v.name_max)
+        Volume(
+            total: v.total,
+            free: v.free,
+            available: v.available,
+            block_size: v.block_size,
+            files: v.files,
+            files_free: v.files_free,
+            files_available: v.files_available,
+            id: v.id,
+            read_only: v.read_only,
+            no_setuid: v.no_setuid,
+            name_max: v.name_max
+        )
     )
 
 ## Links themselves
@@ -1107,7 +1146,19 @@ function file_volume(@c: ssh.Client, @s: Session, file: File) -> Volume?
     r @= conn.call(@c, @s.state, @packet, kind: conn.EXTENDED_REPLY, asked: asked)?
     v = calls.space_of(@r, asked: asked)?
     return ok(
-        Volume(total: v.total, free: v.free, available: v.available, block_size: v.block_size, files: v.files, files_free: v.files_free, files_available: v.files_available, id: v.id, read_only: v.read_only, no_setuid: v.no_setuid, name_max: v.name_max)
+        Volume(
+            total: v.total,
+            free: v.free,
+            available: v.available,
+            block_size: v.block_size,
+            files: v.files,
+            files_free: v.files_free,
+            files_available: v.files_available,
+            id: v.id,
+            read_only: v.read_only,
+            no_setuid: v.no_setuid,
+            name_max: v.name_max
+        )
     )
 
 test "start and close: version 3, the eleven extensions sftp-server of OpenSSH 10.5p1 lists, two sessions on one client, a session closed refused"

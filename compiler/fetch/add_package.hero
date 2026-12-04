@@ -63,7 +63,11 @@ function added(inv: argv.Invocation, tools: transport.Tools, program: str, c: ca
     for flag in ["--tag", "--as", "--path", "--index"]
         if argv.has(inv, spelling: flag)
             return [
-                told.Said(code: "bad_usage", at: "", said: "`heroes add " + operand + "` adds a package of the entry `" + name + "` to its `packages` line, and takes no `" + flag + "`: the entry's source is its own")
+                told.Said(
+                    code: "bad_usage",
+                    at: "",
+                    said: "`heroes add " + operand + "` adds a package of the entry `" + name + "` to its `packages` line, and takes no `" + flag + "`: the entry's source is its own"
+                )
             ]
 
     if !listing.path_shaped(inside)
@@ -98,7 +102,11 @@ function listed_in_folder(program: str, e: catalogue.Entry, inside: str, wanted:
 
     if !files.is_file(folder + inside + ".hero")
         return [
-            told.Said(code: closure.UNKNOWN, at: "", said: "`" + inside + "` is no package of `" + e.name + "`: its folder, `" + folder + "`, holds no `" + inside + ".hero`")
+            told.Said(
+                code: closure.UNKNOWN,
+                at: "",
+                said: "`" + inside + "` is no package of `" + e.name + "`: its folder, `" + folder + "`, holds no `" + inside + ".hero`"
+            )
         ]
     written = with_line(program: program, name: e.name, packages: wanted)
 
@@ -149,7 +157,11 @@ function placed_and_listed(tools: transport.Tools, program: str, c: catalogue.Ca
     folder = tree.must().folder
     return [
         told.Said(code: "", at: "", said: "added " + e.name + "/" + inside)
-        told.Said(code: "", at: "", said: "placed " + e.name + " " + placing.at_said(e) + " " + folder + closure.counted(folder))
+        told.Said(
+            code: "",
+            at: "",
+            said: "placed " + e.name + " " + placing.at_said(e) + " " + folder + closure.counted(folder)
+        )
         told.Said(code: "", at: "", said: "wrote " + program + catalogue.FILE)
     ]
 

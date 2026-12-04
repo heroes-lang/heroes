@@ -1443,13 +1443,41 @@ constant LEAST_FENCES: i64
 # the reason measured on 2026-10-29 by building it alone and inside a `main`.
 function fragments() -> [Fragment]
     return [
-        Fragment(section: 1, text: "[dependencies.json]\nversion = \"1.4.2\"\nsum = \"sha256-14a856d668dbbf1a29152de3db55b276e1c29cd5599823335de861c4b97da124\"\n\n[dependencies.yaml]\ngit = \"https://git.example.org/ana/yaml\"\ntag = \"v0.3.1\"\ncommit = \"9fceb02d0ae598e95dc970b74767f19372d61af8\"\nsum = \"sha256-cdde804c15d59f1c85f133e063479ca5ecaa27304bbfadbff981caa339274ee9\"\n\n[dependencies.kit]\nversion = \"0.1.0\"\nsum = \"sha256-b0edd05953914a1ba4d3be24c2770ae4206b5edf52ed34843bf7323f16405ccb\"\npackages = [\"csv\", \"json\"]\n", why: "the catalogue `heroes.toml` (panel 235's R5 and R13), a TOML file `compiler/module/catalogue.hero` reads, and no program")
-        Fragment(section: 5, text: "x = 5              # immutable binding, type inferred\nv @= 0             # mutable cell, type inferred too\nv @ v + 1          # re-binding\n", why: "statements, and inside a `main` `x` is bound and never read, which spec § 5 refuses (`unused_binding`)")
-        Fragment(section: 6, text: "match head(names)\n    .ok n  => print(n)\n    .err e => print(e.code)\n", why: "a statement naming `names`, which nothing declares (`unknown_name`); the `head` above it is built")
-        Fragment(section: 7, text: "arithmetic   + - * / %          (both sides one numeric type — never mixed)\n             +                  (str with str: concatenation)\ncomparison   == != < <= > >=    (`< <= > >=`: a number only)\nboolean      && || !            (bool only; && and || short-circuit)\nbitwise      & | ^ ~ << >>      (i64 only; shift count 0..63 or it aborts)\n", why: "the table of the operators, words in columns and not a program; the `rejected` check reads its words")
-        Fragment(section: 8, text: "value = match e\n    .num n  => n.v\n    .sum s  => sum_of(s.children)\n", why: "a statement naming `e` and `sum_of`, which nothing declares, and binding `value`, which nothing reads")
-        Fragment(section: 12, text: "test \"3-4-5 triangle\"\n    assert dist2(a: Point(x: 0, y: 0), b: Point(x: 3, y: 4)) == 25\n", why: "a test of `dist2` and `Point`, which spec § 4's fence declares and this one does not; `tests/golden/run/spec-the-documents-own-example.hero` holds it with them and runs it")
-        Fragment(section: 13, text: "extern \"sqlite3.h\" link \"sqlite3\"\n    constant SQLITE_OK: i64\n    record Db tag sqlite3\n    function sqlite3_open(path: cstr lent, @out: Db acquires sqlite3_close) -> i64\n    function sqlite3_close(db: Db consumes) -> i64 when 0\n", why: "a binding of sqlite3, which the `special` suite builds and runs with a `main` that opens a database, skipped by name where the machine lacks the library")
+        Fragment(
+            section: 1,
+            text: "[dependencies.json]\nversion = \"1.4.2\"\nsum = \"sha256-14a856d668dbbf1a29152de3db55b276e1c29cd5599823335de861c4b97da124\"\n\n[dependencies.yaml]\ngit = \"https://git.example.org/ana/yaml\"\ntag = \"v0.3.1\"\ncommit = \"9fceb02d0ae598e95dc970b74767f19372d61af8\"\nsum = \"sha256-cdde804c15d59f1c85f133e063479ca5ecaa27304bbfadbff981caa339274ee9\"\n\n[dependencies.kit]\nversion = \"0.1.0\"\nsum = \"sha256-b0edd05953914a1ba4d3be24c2770ae4206b5edf52ed34843bf7323f16405ccb\"\npackages = [\"csv\", \"json\"]\n",
+            why: "the catalogue `heroes.toml` (panel 235's R5 and R13), a TOML file `compiler/module/catalogue.hero` reads, and no program"
+        )
+        Fragment(
+            section: 5,
+            text: "x = 5              # immutable binding, type inferred\nv @= 0             # mutable cell, type inferred too\nv @ v + 1          # re-binding\n",
+            why: "statements, and inside a `main` `x` is bound and never read, which spec § 5 refuses (`unused_binding`)"
+        )
+        Fragment(
+            section: 6,
+            text: "match head(names)\n    .ok n  => print(n)\n    .err e => print(e.code)\n",
+            why: "a statement naming `names`, which nothing declares (`unknown_name`); the `head` above it is built"
+        )
+        Fragment(
+            section: 7,
+            text: "arithmetic   + - * / %          (both sides one numeric type — never mixed)\n             +                  (str with str: concatenation)\ncomparison   == != < <= > >=    (`< <= > >=`: a number only)\nboolean      && || !            (bool only; && and || short-circuit)\nbitwise      & | ^ ~ << >>      (i64 only; shift count 0..63 or it aborts)\n",
+            why: "the table of the operators, words in columns and not a program; the `rejected` check reads its words"
+        )
+        Fragment(
+            section: 8,
+            text: "value = match e\n    .num n  => n.v\n    .sum s  => sum_of(s.children)\n",
+            why: "a statement naming `e` and `sum_of`, which nothing declares, and binding `value`, which nothing reads"
+        )
+        Fragment(
+            section: 12,
+            text: "test \"3-4-5 triangle\"\n    assert dist2(a: Point(x: 0, y: 0), b: Point(x: 3, y: 4)) == 25\n",
+            why: "a test of `dist2` and `Point`, which spec § 4's fence declares and this one does not; `tests/golden/run/spec-the-documents-own-example.hero` holds it with them and runs it"
+        )
+        Fragment(
+            section: 13,
+            text: "extern \"sqlite3.h\" link \"sqlite3\"\n    constant SQLITE_OK: i64\n    record Db tag sqlite3\n    function sqlite3_open(path: cstr lent, @out: Db acquires sqlite3_close) -> i64\n    function sqlite3_close(db: Db consumes) -> i64 when 0\n",
+            why: "a binding of sqlite3, which the `special` suite builds and runs with a `main` that opens a database, skipped by name where the machine lacks the library"
+        )
     ]
 
 function fences(@r: report.Report, scratch: str, compiler: str, spec: str)
@@ -1536,7 +1564,10 @@ function fence_plan(found: [SpecFence], listed: [Fragment]) -> FencePlan
 
         if parts.declarations.len() > 0 || statements.len() > 0
             programs @ programs.push(
-                FenceProgram(section: fence.section, text: fence_program(declarations: parts.declarations, statements: statements))
+                FenceProgram(
+                    section: fence.section,
+                    text: fence_program(declarations: parts.declarations, statements: statements)
+                )
             )
 
     for one in listed
@@ -2029,7 +2060,12 @@ function escapes_painted(@r: report.Report, scratch: str, compiler: str, spec: s
                 )
                 return
             said @ said.push(
-                Lexed(escape: escape, literal: literal, read: ran.must().code == 0, named: ran.must().code == 1 && strings.has_prefix(s: escape, prefix: "\\u{") && only_named(ran.must().err))
+                Lexed(
+                    escape: escape,
+                    literal: literal,
+                    read: ran.must().code == 0,
+                    named: ran.must().code == 1 && strings.has_prefix(s: escape, prefix: "\\u{") && only_named(ran.must().err)
+                )
             )
 
     wrong = disagreements(grammar: grammar.must(), spelled: spelled, others: others, said: said)
@@ -3740,8 +3776,14 @@ record Probe
 
 function registry_probes() -> [Probe]
     return [
-        Probe(head: "`return` used as `return;`", program: "function f() -> i64\n    return;\n\nfunction main()\n    print(f())\n")
-        Probe(head: "`return` with no value, in a function with `-> i64`", program: "function f() -> i64\n    return\n\nfunction main()\n    print(f())\n")
+        Probe(
+            head: "`return` used as `return;`",
+            program: "function f() -> i64\n    return;\n\nfunction main()\n    print(f())\n"
+        )
+        Probe(
+            head: "`return` with no value, in a function with `-> i64`",
+            program: "function f() -> i64\n    return\n\nfunction main()\n    print(f())\n"
+        )
     ]
 
 function registered(@r: report.Report, scratch: str, compiler: str)
@@ -4131,7 +4173,11 @@ test "the plugin's manifest names the files it has and the language it declares,
     assert files_named(read) == ["editors/vscode/extension.js", "editors/vscode/language-configuration.json", "editors/vscode/icons/a.svg", "editors/vscode/icons/a.svg", "editors/vscode/syntaxes/g.json"]
     assert wiring_slips(read).len() == 0
     unheld = wiring_slips(
-        json_read.read_json(strings.split_text(text: package, separator: "\"breakpoints\": [{\"language\": \"hero\"}]").join("\"breakpoints\": []")).must()
+        json_read.read_json(
+            strings.split_text(text: package, separator: "\"breakpoints\": [{\"language\": \"hero\"}]").join(
+                "\"breakpoints\": []"
+            )
+        ).must()
     )
     assert unheld.len() == 1
     assert strings.contains(
@@ -4139,7 +4185,11 @@ test "the plugin's manifest names the files it has and the language it declares,
         substr: "declares the language `hero` and `contributes.breakpoints` does not name it"
     )
     misnamed = wiring_slips(
-        json_read.read_json(strings.split_text(text: package, separator: "\"languages\": [\"hero\"]").join("\"languages\": [\"heroes\"]")).must()
+        json_read.read_json(
+            strings.split_text(text: package, separator: "\"languages\": [\"hero\"]").join(
+                "\"languages\": [\"heroes\"]"
+            )
+        ).must()
     )
     assert misnamed.len() == 2
     assert strings.contains(
@@ -4157,7 +4207,11 @@ test "a literal the lexer reads painted otherwise, and one it refuses painted as
     legal = Form(rule: "number", written: "1_000", lexed: "legal")
     assert form_disagreement(form: legal, code: 0, got: textmate.Painted(scope: "constant.numeric.integer.hero", reach: 5)) == ""
     assert strings.contains(
-        s: form_disagreement(form: legal, code: 0, got: textmate.Painted(scope: "constant.numeric.integer.hero", reach: 1)),
+        s: form_disagreement(
+            form: legal,
+            code: 0,
+            got: textmate.Painted(scope: "constant.numeric.integer.hero", reach: 1)
+        ),
         substr: "`1_000` in a number: the lexer reads one literal, and the grammar paints `constant.numeric.integer.hero` over 1 characters"
     )
     refused = Form(rule: "char", written: "'\\'", lexed: "refused")
@@ -4170,11 +4224,19 @@ test "a literal the lexer reads painted otherwise, and one it refuses painted as
     # The table is a premise, and the lexer is asked: a form it reads where
     # the table says refused is red, naming the table.
     assert strings.contains(
-        s: form_disagreement(form: refused, code: 0, got: textmate.Painted(scope: "invalid.illegal.char-literal.hero", reach: 3)),
+        s: form_disagreement(
+            form: refused,
+            code: 0,
+            got: textmate.Painted(scope: "invalid.illegal.char-literal.hero", reach: 3)
+        ),
         substr: "the table says the lexer refuses it"
     )
     assert strings.contains(
-        s: form_disagreement(form: legal, code: 1, got: textmate.Painted(scope: "constant.numeric.integer.hero", reach: 5)),
+        s: form_disagreement(
+            form: legal,
+            code: 1,
+            got: textmate.Painted(scope: "constant.numeric.integer.hero", reach: 5)
+        ),
         substr: "the table says the lexer reads it"
     )
 

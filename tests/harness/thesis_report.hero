@@ -834,11 +834,25 @@ function verdict_of(task: str, arm: str, green: i64, last: str) -> thesis_verdic
         else if green > 0
             outcome @ "compile_error"
         turns @ turns.push(
-            thesis_verdict.Turn(outcome: outcome, codes: [], stop: "end_turn", input: 100, output: 50, cache_read: 0, cache_write: 0)
+            thesis_verdict.Turn(
+                outcome: outcome,
+                codes: [],
+                stop: "end_turn",
+                input: 100,
+                output: 50,
+                cache_read: 0,
+                cache_write: 0
+            )
         )
 
     return thesis_verdict.Verdict(
-        key: thesis_verdict.verdict_key(task_sha: task, model: "claude-haiku-5-5", context_sha: "212264059c985c2e", sample: 1, arm: arm),
+        key: thesis_verdict.verdict_key(
+            task_sha: task,
+            model: "claude-haiku-5-5",
+            context_sha: "212264059c985c2e",
+            sample: 1,
+            arm: arm
+        ),
         task_sha: task,
         model: "claude-haiku-5-5",
         arm: arm,
@@ -877,7 +891,11 @@ test "the excluded leave n and the pairs, silence is read by turn 3, and the mes
         verdict_turns(task: "task0aaaaaaaaaa", arm: "brief", outcomes: ["compile_error", "cases_pass"])
         verdict_turns(task: "task0aaaaaaaaaa", arm: "control", outcomes: ["compiled_wrong"])
         verdict_turns(task: "task1aaaaaaaaaa", arm: "strict", outcomes: ["compile_error", "cases_pass"])
-        verdict_turns(task: "task1aaaaaaaaaa", arm: "brief", outcomes: ["compile_error", "compile_error", "compile_error"])
+        verdict_turns(
+            task: "task1aaaaaaaaaa",
+            arm: "brief",
+            outcomes: ["compile_error", "compile_error", "compile_error"]
+        )
         verdict_turns(task: "task1aaaaaaaaaa", arm: "control", outcomes: ["cases_pass"])
         verdict_turns(task: "task2aaaaaaaaaa", arm: "strict", outcomes: ["transport_error"])
         verdict_turns(task: "task2aaaaaaaaaa", arm: "brief", outcomes: ["cases_pass"])
@@ -913,14 +931,28 @@ function verdict_turns(task: str, arm: str, outcomes: [str]) -> thesis_verdict.V
 
     for i in range(from: 0, to: outcomes.len())
         turns @ turns.push(
-            thesis_verdict.Turn(outcome: outcomes[i], codes: [], stop: "end_turn", input: 100, output: 50, cache_read: 0, cache_write: 0)
+            thesis_verdict.Turn(
+                outcome: outcomes[i],
+                codes: [],
+                stop: "end_turn",
+                input: 100,
+                output: 50,
+                cache_read: 0,
+                cache_write: 0
+            )
         )
 
         if outcomes[i] == "cases_pass" && green == 0
             green @ i + 1
 
     return thesis_verdict.Verdict(
-        key: thesis_verdict.verdict_key(task_sha: task, model: "claude-haiku-5-5", context_sha: "212264059c985c2e", sample: 1, arm: arm),
+        key: thesis_verdict.verdict_key(
+            task_sha: task,
+            model: "claude-haiku-5-5",
+            context_sha: "212264059c985c2e",
+            sample: 1,
+            arm: arm
+        ),
         task_sha: task,
         model: "claude-haiku-5-5",
         arm: arm,
@@ -1036,7 +1068,13 @@ test "a row's prompt tokens hold the cache's reads and writes beside the input, 
         cache_write: 0
     )
     green = thesis_verdict.Verdict(
-        key: thesis_verdict.verdict_key(task_sha: "taskaaaaaaaaaaaa", model: "claude-haiku-5-5", context_sha: "212264059c985c2e", sample: 1, arm: "strict"),
+        key: thesis_verdict.verdict_key(
+            task_sha: "taskaaaaaaaaaaaa",
+            model: "claude-haiku-5-5",
+            context_sha: "212264059c985c2e",
+            sample: 1,
+            arm: "strict"
+        ),
         task_sha: "taskaaaaaaaaaaaa",
         model: "claude-haiku-5-5",
         arm: "strict",
@@ -1047,7 +1085,13 @@ test "a row's prompt tokens hold the cache's reads and writes beside the input, 
         converged: true
     )
     slow = thesis_verdict.Verdict(
-        key: thesis_verdict.verdict_key(task_sha: "taskbbbbbbbbbbbb", model: "claude-haiku-5-5", context_sha: "212264059c985c2e", sample: 1, arm: "strict"),
+        key: thesis_verdict.verdict_key(
+            task_sha: "taskbbbbbbbbbbbb",
+            model: "claude-haiku-5-5",
+            context_sha: "212264059c985c2e",
+            sample: 1,
+            arm: "strict"
+        ),
         task_sha: "taskbbbbbbbbbbbb",
         model: "claude-haiku-5-5",
         arm: "strict",
@@ -1129,13 +1173,29 @@ function sampled(task: str, arm: str, sample: i64, green: bool) -> thesis_verdic
         outcome @ "cases_pass"
         turn @ 1
     return thesis_verdict.Verdict(
-        key: thesis_verdict.verdict_key(task_sha: task, model: "claude-haiku-5-5", context_sha: "212264059c985c2e", sample: sample, arm: arm),
+        key: thesis_verdict.verdict_key(
+            task_sha: task,
+            model: "claude-haiku-5-5",
+            context_sha: "212264059c985c2e",
+            sample: sample,
+            arm: arm
+        ),
         task_sha: task,
         model: "claude-haiku-5-5",
         arm: arm,
         context_sha: "212264059c985c2e",
         sample: sample,
-        turns: [thesis_verdict.Turn(outcome: outcome, codes: [], stop: "end_turn", input: 100, output: 50, cache_read: 0, cache_write: 0)],
+        turns: [
+            thesis_verdict.Turn(
+                outcome: outcome,
+                codes: [],
+                stop: "end_turn",
+                input: 100,
+                output: 50,
+                cache_read: 0,
+                cache_write: 0
+            )
+        ],
         green_turn: turn,
         converged: green
     )
@@ -1184,20 +1244,50 @@ test "the contexts are paired each against the first the provenance lists, by gr
     for task in ["taskaaaaaaaaaaaa", "taskbbbbbbbbbbbb"]
         for sample in [1, 2]
             verdicts @ verdicts.push(
-                thesis_contexts.one_turn(task: task, context: cards, sample: sample, arm: "strict", outcome: "cases_pass")
+                thesis_contexts.one_turn(
+                    task: task,
+                    context: cards,
+                    sample: sample,
+                    arm: "strict",
+                    outcome: "cases_pass"
+                )
             )
 
     verdicts @ verdicts.push(
-        thesis_contexts.one_turn(task: "taskaaaaaaaaaaaa", context: spec, sample: 1, arm: "strict", outcome: "cases_pass")
+        thesis_contexts.one_turn(
+            task: "taskaaaaaaaaaaaa",
+            context: spec,
+            sample: 1,
+            arm: "strict",
+            outcome: "cases_pass"
+        )
     )
     verdicts @ verdicts.push(
-        thesis_contexts.turned(task: "taskaaaaaaaaaaaa", context: spec, sample: 2, arm: "strict", outcomes: ["compile_error", "cases_pass"])
+        thesis_contexts.turned(
+            task: "taskaaaaaaaaaaaa",
+            context: spec,
+            sample: 2,
+            arm: "strict",
+            outcomes: ["compile_error", "cases_pass"]
+        )
     )
     verdicts @ verdicts.push(
-        thesis_contexts.one_turn(task: "taskbbbbbbbbbbbb", context: spec, sample: 1, arm: "strict", outcome: "compile_error")
+        thesis_contexts.one_turn(
+            task: "taskbbbbbbbbbbbb",
+            context: spec,
+            sample: 1,
+            arm: "strict",
+            outcome: "compile_error"
+        )
     )
     verdicts @ verdicts.push(
-        thesis_contexts.one_turn(task: "taskbbbbbbbbbbbb", context: spec, sample: 2, arm: "strict", outcome: "compiled_wrong")
+        thesis_contexts.one_turn(
+            task: "taskbbbbbbbbbbbb",
+            context: spec,
+            sample: 2,
+            arm: "strict",
+            outcome: "compiled_wrong"
+        )
     )
     named = [thesis_contexts.Named(sha: spec, name: "spec"), thesis_contexts.Named(sha: cards, name: "c.md")]
     lines = contexts_lines(groups: grouped(verdicts), named: named, seed: 1)

@@ -98,7 +98,13 @@ function at_constructions(s: source.Source, decls: [ast.Decl], c: state.Checked,
 
             if found < 0
                 gathered @ gathered.push(
-                    Gathered(kind: marker, record_name: parts[0], file: at.must().file, line: at.must().line, names: [name])
+                    Gathered(
+                        kind: marker,
+                        record_name: parts[0],
+                        file: at.must().file,
+                        line: at.must().line,
+                        names: [name]
+                    )
                 )
             else if !listed(gathered[found].names, name)
                 gathered[found].names @ gathered[found].names.push(name)

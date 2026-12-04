@@ -238,7 +238,15 @@ function bound(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.So
         written = source.span_text(s, arg.name.must())
         state.push_diagnostic(
             @c,
-            label_errors.wrong_label(holder: holder, written: written, expected: label, elsewhere: false, doubled: false, others: [], span: arg.name.must())
+            label_errors.wrong_label(
+                holder: holder,
+                written: written,
+                expected: label,
+                elsewhere: false,
+                doubled: false,
+                others: [],
+                span: arg.name.must()
+            )
         )
     walk.check(@c, a, r, s, decls, id: arg.value, expected: table.int_ty_id(c.out.types))
 
@@ -249,7 +257,12 @@ function unlabelled(@c: state.Checker, s: source.Source, name: str, given: [ast.
             label = arg.name.must()
             state.push_diagnostic(
                 @c,
-                label_errors.label_on_builtin(holder: name, written: source.span_text(s, label), elsewhere: false, span: label)
+                label_errors.label_on_builtin(
+                    holder: name,
+                    written: source.span_text(s, label),
+                    elsewhere: false,
+                    span: label
+                )
             )
 
 # Every argument typed, so a mistake inside one is told beside the call's.

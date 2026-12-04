@@ -326,7 +326,17 @@ test "encode: what an icon cannot hold is refused as invalid"
         Ico(kind: .cursor, entries: [Entry(image: small, storage: .bmp, bits: 32, hotspot: outside)])
     ).is_err()
     assert encode(
-        Ico(kind: .icon, entries: [Entry(image: image.blank(width: 0, height: 4, format: .rgba).must(), storage: .bmp, bits: 32, hotspot: none)])
+        Ico(
+            kind: .icon,
+            entries: [
+                Entry(
+                    image: image.blank(width: 0, height: 4, format: .rgba).must(),
+                    storage: .bmp,
+                    bits: 32,
+                    hotspot: none
+                )
+            ]
+        )
     ).is_err()
 
 test "decode: every prefix of a file is refused or read, and no changed byte aborts"
@@ -406,7 +416,13 @@ test "decode_image: the larger of two images"
     large = image.blank(width: 32, height: 32, format: .rgba).must()
     none: Hotspot? = fail(code: NOT_FOUND, msg: "none")
     file = encode(
-        Ico(kind: .icon, entries: [Entry(image: small, storage: .bmp, bits: 32, hotspot: none), Entry(image: large, storage: .png, bits: 32, hotspot: none)])
+        Ico(
+            kind: .icon,
+            entries: [
+                Entry(image: small, storage: .bmp, bits: 32, hotspot: none)
+                Entry(image: large, storage: .png, bits: 32, hotspot: none)
+            ]
+        )
     ).must()
     assert decode_image(file, image.default_limits()).must().width == 32
 

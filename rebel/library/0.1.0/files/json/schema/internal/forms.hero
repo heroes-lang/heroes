@@ -230,7 +230,11 @@ function check(t: model.Table, n: i64, dialect: i64, vocab: i64, place: str) -> 
 
 test "check: schemas in their forms, and one wrong keyword at a time"
     good = table.flatten(
-        [json_of("{\"type\": [\"string\", \"null\"], \"minLength\": 1, \"required\": [\"a\"], \"items\": {}, \"allOf\": [true]}")]
+        [
+            json_of(
+                "{\"type\": [\"string\", \"null\"], \"minLength\": 1, \"required\": [\"a\"], \"items\": {}, \"allOf\": [true]}"
+            )
+        ]
     )
     assert !check(good, n: 0, dialect: model.DRAFT_2020, vocab: model.ALL_VOCABULARIES, place: "#").is_err()
     assert !check(table.flatten([json_of("true")]), n: 0, dialect: model.DRAFT_2020, vocab: model.ALL_VOCABULARIES, place: "#").is_err()

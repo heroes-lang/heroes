@@ -132,7 +132,16 @@ function frame_of(data: [u8] lent, at: i64, end: i64, progressive: bool, limits:
         offset @ offset + c.blocks_w * c.blocks_h * 64
 
     return ok(
-        scan.Frame(width: width, height: height, progressive: progressive, hmax: hmax, vmax: vmax, mcus_x: mcus_x, mcus_y: mcus_y, components: components)
+        scan.Frame(
+            width: width,
+            height: height,
+            progressive: progressive,
+            hmax: hmax,
+            vmax: vmax,
+            mcus_x: mcus_x,
+            mcus_y: mcus_y,
+            components: components
+        )
     )
 
 # The header of the scan whose data runs from `at` to `end`, checked
@@ -313,7 +322,12 @@ function decoded(data: [u8] lent, limits: image.Limits) -> Decoded?
     rgb_ids = frame.components.len() == 3 && frame.components[0].id == 'R' && frame.components[1].id == 'G' && frame.components[2].id == 'B'
     as_rgb = adobe == 0 || adobe < 0 && !jfif && rgb_ids
     return ok(
-        Decoded(image: pixels.image_of(frame, samples: samples, as_rgb: as_rgb), progressive: frame.progressive, exif: exif, icc: icc)
+        Decoded(
+            image: pixels.image_of(frame, samples: samples, as_rgb: as_rgb),
+            progressive: frame.progressive,
+            exif: exif,
+            icc: icc
+        )
     )
 
 # Defines the Huffman tables of the DHT segment whose data runs from `at`

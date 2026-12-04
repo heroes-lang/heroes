@@ -380,7 +380,15 @@ function post_form(c: Config, endpoint: str, form: [url.Pair]) -> http.Response?
 function token_of(r: http.Response, now: time.Instant) -> Token?
     f = wire.read_token(r, now: now)?
     return ok(
-        Token(access_token: f.access_token, token_type: f.token_type, refresh_token: f.refresh_token, expiry: f.expiry, scopes: f.scopes, id_token: f.id_token, members: f.members)
+        Token(
+            access_token: f.access_token,
+            token_type: f.token_type,
+            refresh_token: f.refresh_token,
+            expiry: f.expiry,
+            scopes: f.scopes,
+            id_token: f.id_token,
+            members: f.members
+        )
     )
 
 ## Other grants
@@ -535,7 +543,14 @@ function start_device(c: Config) -> DeviceAuthorization?
     if interval < 0
         interval @ 5
     return ok(
-        DeviceAuthorization(device_code: device_code, user_code: user_code, verification_uri: verification, verification_uri_complete: wire.text_member(members, name: "verification_uri_complete")?, expiry: wire.after(now, seconds: lasts), interval: time.seconds_checked(interval).default(time.max_duration()))
+        DeviceAuthorization(
+            device_code: device_code,
+            user_code: user_code,
+            verification_uri: verification,
+            verification_uri_complete: wire.text_member(members, name: "verification_uri_complete")?,
+            expiry: wire.after(now, seconds: lasts),
+            interval: time.seconds_checked(interval).default(time.max_duration())
+        )
     )
 
 # The token the user's approval gives, the token endpoint asked at the
@@ -699,7 +714,17 @@ function introspect(c: Config, token: str, hint: str) -> Introspection?
     if !members["exp"].is_err()
         expiry @ jose.claim_time(members, name: "exp")?
     return ok(
-        Introspection(active: active, scopes: wire.scopes_of(discovery.text_member(members, name: "scope")?), client_id: discovery.text_member(members, name: "client_id")?, username: discovery.text_member(members, name: "username")?, subject: discovery.text_member(members, name: "sub")?, audiences: audiences, issuer: discovery.text_member(members, name: "iss")?, expiry: expiry, members: members)
+        Introspection(
+            active: active,
+            scopes: wire.scopes_of(discovery.text_member(members, name: "scope")?),
+            client_id: discovery.text_member(members, name: "client_id")?,
+            username: discovery.text_member(members, name: "username")?,
+            subject: discovery.text_member(members, name: "sub")?,
+            audiences: audiences,
+            issuer: discovery.text_member(members, name: "iss")?,
+            expiry: expiry,
+            members: members
+        )
     )
 
 ## Server metadata
@@ -780,7 +805,25 @@ function parse_metadata(text: str, issuer: str) -> Metadata?
             msg: f"the metadata names the issuer \"{got}\", and it was asked for \"{issuer}\" (RFC 8414 § 3.3)"
         )
     return ok(
-        Metadata(issuer: got, authorization_endpoint: discovery.text_member(members, name: "authorization_endpoint")?, token_endpoint: discovery.text_member(members, name: "token_endpoint")?, jwks_uri: discovery.text_member(members, name: "jwks_uri")?, userinfo_endpoint: discovery.text_member(members, name: "userinfo_endpoint")?, revocation_endpoint: discovery.text_member(members, name: "revocation_endpoint")?, introspection_endpoint: discovery.text_member(members, name: "introspection_endpoint")?, device_authorization_endpoint: discovery.text_member(members, name: "device_authorization_endpoint")?, registration_endpoint: discovery.text_member(members, name: "registration_endpoint")?, scopes_supported: discovery.texts_member(members, name: "scopes_supported")?, grant_types_supported: discovery.texts_member(members, name: "grant_types_supported")?, code_challenge_methods_supported: discovery.texts_member(members, name: "code_challenge_methods_supported")?, token_endpoint_auth_methods_supported: discovery.texts_member(members, name: "token_endpoint_auth_methods_supported")?, id_token_signing_alg_values_supported: discovery.texts_member(members, name: "id_token_signing_alg_values_supported")?, authorization_response_iss_parameter_supported: discovery.bool_member(members, name: "authorization_response_iss_parameter_supported")?, client_id_metadata_document_supported: discovery.bool_member(members, name: "client_id_metadata_document_supported")?, members: members)
+        Metadata(
+            issuer: got,
+            authorization_endpoint: discovery.text_member(members, name: "authorization_endpoint")?,
+            token_endpoint: discovery.text_member(members, name: "token_endpoint")?,
+            jwks_uri: discovery.text_member(members, name: "jwks_uri")?,
+            userinfo_endpoint: discovery.text_member(members, name: "userinfo_endpoint")?,
+            revocation_endpoint: discovery.text_member(members, name: "revocation_endpoint")?,
+            introspection_endpoint: discovery.text_member(members, name: "introspection_endpoint")?,
+            device_authorization_endpoint: discovery.text_member(members, name: "device_authorization_endpoint")?,
+            registration_endpoint: discovery.text_member(members, name: "registration_endpoint")?,
+            scopes_supported: discovery.texts_member(members, name: "scopes_supported")?,
+            grant_types_supported: discovery.texts_member(members, name: "grant_types_supported")?,
+            code_challenge_methods_supported: discovery.texts_member(members, name: "code_challenge_methods_supported")?,
+            token_endpoint_auth_methods_supported: discovery.texts_member(members, name: "token_endpoint_auth_methods_supported")?,
+            id_token_signing_alg_values_supported: discovery.texts_member(members, name: "id_token_signing_alg_values_supported")?,
+            authorization_response_iss_parameter_supported: discovery.bool_member(members, name: "authorization_response_iss_parameter_supported")?,
+            client_id_metadata_document_supported: discovery.bool_member(members, name: "client_id_metadata_document_supported")?,
+            members: members
+        )
     )
 
 # `issuer`'s metadata, asked at `metadata_url`, then at
@@ -874,7 +917,15 @@ function parse_resource_metadata(text: str, resource: str) -> ResourceMetadata?
             msg: f"the metadata names the resource \"{got}\", and it was asked for \"{resource}\" (RFC 9728 § 3.3)"
         )
     return ok(
-        ResourceMetadata(resource: got, authorization_servers: discovery.texts_member(members, name: "authorization_servers")?, jwks_uri: discovery.text_member(members, name: "jwks_uri")?, scopes_supported: discovery.texts_member(members, name: "scopes_supported")?, bearer_methods_supported: discovery.texts_member(members, name: "bearer_methods_supported")?, resource_name: discovery.text_member(members, name: "resource_name")?, members: members)
+        ResourceMetadata(
+            resource: got,
+            authorization_servers: discovery.texts_member(members, name: "authorization_servers")?,
+            jwks_uri: discovery.text_member(members, name: "jwks_uri")?,
+            scopes_supported: discovery.texts_member(members, name: "scopes_supported")?,
+            bearer_methods_supported: discovery.texts_member(members, name: "bearer_methods_supported")?,
+            resource_name: discovery.text_member(members, name: "resource_name")?,
+            members: members
+        )
     )
 
 # `resource`'s metadata, asked at `location`, or at `resource_metadata_url`
@@ -1009,7 +1060,17 @@ function parse_client_metadata(text: str, client_id: str) -> ClientMetadata?
             msg: f"a client's metadata document names {method}, an authentication by a secret it cannot hold"
         )
     return ok(
-        ClientMetadata(client_id: got, client_name: discovery.text_member(members, name: "client_name")?, client_uri: discovery.text_member(members, name: "client_uri")?, logo_uri: discovery.text_member(members, name: "logo_uri")?, redirect_uris: discovery.texts_member(members, name: "redirect_uris")?, grant_types: discovery.texts_member(members, name: "grant_types")?, token_endpoint_auth_method: method, jwks_uri: discovery.text_member(members, name: "jwks_uri")?, members: members)
+        ClientMetadata(
+            client_id: got,
+            client_name: discovery.text_member(members, name: "client_name")?,
+            client_uri: discovery.text_member(members, name: "client_uri")?,
+            logo_uri: discovery.text_member(members, name: "logo_uri")?,
+            redirect_uris: discovery.texts_member(members, name: "redirect_uris")?,
+            grant_types: discovery.texts_member(members, name: "grant_types")?,
+            token_endpoint_auth_method: method,
+            jwks_uri: discovery.text_member(members, name: "jwks_uri")?,
+            members: members
+        )
     )
 
 # The metadata document at the URL `client_id`, as a server reads a client
@@ -1075,7 +1136,16 @@ function id_token_rules(metadata: Metadata, client_id: str, nonce: str) -> IdTok
     if metadata.id_token_signing_alg_values_supported.len() == 0
         accepted @ [.rs256]
     return ok(
-        IdTokenRules(issuer: metadata.issuer, client_id: client_id, nonce: nonce, algorithms: accepted, leeway: time.seconds(60), now: time.now()?, max_age: time.max_duration(), access_token: "")
+        IdTokenRules(
+            issuer: metadata.issuer,
+            client_id: client_id,
+            nonce: nonce,
+            algorithms: accepted,
+            leeway: time.seconds(60),
+            now: time.now()?,
+            max_age: time.max_duration(),
+            access_token: ""
+        )
     )
 
 # The ID token `id_token` verified by one of `trusted` and checked by

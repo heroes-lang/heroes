@@ -38,7 +38,18 @@ function start(level: i64, id: i64, head: header.Header, dictionary: [u8]) -> St
     blocks.check_level(level)?
     window = blocks.tail(dictionary, most: blocks.WINDOW)
     return ok(
-        State(level: level, id: id, head: head, dictionary: window, history: window, held: [], content: hash.start_xxh32(0), fed: 0, started: false, ended: false)
+        State(
+            level: level,
+            id: id,
+            head: head,
+            dictionary: window,
+            history: window,
+            held: [],
+            content: hash.start_xxh32(0),
+            fed: 0,
+            started: false,
+            ended: false
+        )
     )
 
 # A compressor at `level` of blocks of id `id` (4 to 7), linked or not,

@@ -119,7 +119,11 @@ function compose(events: [event.Event] lent, text: str, limits: Limits) -> [Docu
             if depth >= limits.max_depth
                 return fail(
                     code: INVALID,
-                    msg: source.said(text: text, at: e.at, what: f"nested deeper than {limits.max_depth} levels, the most this reading allows")
+                    msg: source.said(
+                        text: text,
+                        at: e.at,
+                        what: f"nested deeper than {limits.max_depth} levels, the most this reading allows"
+                    )
                 )
             stack.put(items: @held_frames, top: depth, item: frame)
             stack.put(items: @held_items, top: depth, item: items)
@@ -180,14 +184,22 @@ function compose(events: [event.Event] lent, text: str, limits: Limits) -> [Docu
             if named.size > limits.max_expanded - expanded
                 return fail(
                     code: LIMIT,
-                    msg: source.said(text: text, at: e.at, what: f"the alias `*{e.text}` would make the stream's aliases copy past {limits.max_expanded}, the most this reading allows: each value counts one and each byte of its texts and keys one more")
+                    msg: source.said(
+                        text: text,
+                        at: e.at,
+                        what: f"the alias `*{e.text}` would make the stream's aliases copy past {limits.max_expanded}, the most this reading allows: each value counts one and each byte of its texts and keys one more"
+                    )
                 )
             expanded @ expanded + named.size
 
             if depth + named.depth > limits.max_depth
                 return fail(
                     code: LIMIT,
-                    msg: source.said(text: text, at: e.at, what: f"the alias `*{e.text}` would nest its copy {depth + named.depth} levels deep, past {limits.max_depth}, the most this reading allows")
+                    msg: source.said(
+                        text: text,
+                        at: e.at,
+                        what: f"the alias `*{e.text}` would nest its copy {depth + named.depth} levels deep, past {limits.max_depth}, the most this reading allows"
+                    )
                 )
             placed = Placed(value: named.value, size: named.size, depth: named.depth, at: e.at, spelling: "*" + e.text)
             add(@frame, @items, @members, @seen, @root, depth == 0, placed, text, limits)?
@@ -212,7 +224,11 @@ function copied(e: event.Event, text: str, anchors: {str: Anchored} lent, openin
     if opening[e.text].default(0) > 0
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: e.at, what: f"the alias `*{e.text}` names a node that holds it, and a value cannot hold itself")
+            msg: source.said(
+                text: text,
+                at: e.at,
+                what: f"the alias `*{e.text}` names a node that holds it, and a value cannot hold itself"
+            )
         )
 
     match anchors[e.text]
@@ -220,7 +236,11 @@ function copied(e: event.Event, text: str, anchors: {str: Anchored} lent, openin
         .err _ =>
             return fail(
                 code: INVALID,
-                msg: source.said(text: text, at: e.at, what: f"the alias `*{e.text}` names no anchor `&{e.text}` before it in its document")
+                msg: source.said(
+                    text: text,
+                    at: e.at,
+                    what: f"the alias `*{e.text}` names no anchor `&{e.text}` before it in its document"
+                )
             )
 
 # Places `placed` in the collection open around it, or makes it the
@@ -254,7 +274,11 @@ function add(@frame: Frame, @items: [json.Value], @members: {str: json.Value}, @
                         where = source.position(text, first)
                         return fail(
                             code: INVALID,
-                            msg: source.said(text: text, at: placed.at, what: f"the key \"{t.v}\" is written twice in one map, first at {where}")
+                            msg: source.said(
+                                text: text,
+                                at: placed.at,
+                                what: f"the key \"{t.v}\" is written twice in one map, first at {where}"
+                            )
                         )
                 .err _ => seen[t.v] @ placed.at
 

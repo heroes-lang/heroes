@@ -613,7 +613,14 @@ function check<T>(generate: (function(Source) -> T?), holds: (function(T) -> boo
 
     if run.found
         verdict @ .failed(
-            failure: Failure(found_at: run.found_at, choices: run.best, shown: shown, answer: run.answer, shrinks: run.kept, tries: run.tries)
+            failure: Failure(
+                found_at: run.found_at,
+                choices: run.best,
+                shown: shown,
+                answer: run.answer,
+                shrinks: run.kept,
+                tries: run.tries
+            )
         )
     else if run.gave_up
         verdict @ .gave_up(last: run.last_rejection)
@@ -670,7 +677,14 @@ function check_result<T>(generate: (function(Source) -> T?), holds: (function(T)
 
     if run.found
         verdict @ .failed(
-            failure: Failure(found_at: run.found_at, choices: run.best, shown: shown, answer: run.answer, shrinks: run.kept, tries: run.tries)
+            failure: Failure(
+                found_at: run.found_at,
+                choices: run.best,
+                shown: shown,
+                answer: run.answer,
+                shrinks: run.kept,
+                tries: run.tries
+            )
         )
     else if run.gave_up
         verdict @ .gave_up(last: run.last_rejection)
@@ -725,7 +739,14 @@ function check_equal<T, R>(generate: (function(Source) -> T?), left: (function(T
 
     if run.found
         verdict @ .failed(
-            failure: Failure(found_at: run.found_at, choices: run.best, shown: shown, answer: run.answer, shrinks: run.kept, tries: run.tries)
+            failure: Failure(
+                found_at: run.found_at,
+                choices: run.best,
+                shown: shown,
+                answer: run.answer,
+                shrinks: run.kept,
+                tries: run.tries
+            )
         )
     else if run.gave_up
         verdict @ .gave_up(last: run.last_rejection)

@@ -144,7 +144,13 @@ function walk(scratch: str, compiler: str, dir: str, least: i64, only: str) -> r
         report.keep_failure(
             @r,
             label: "lines",
-            detail: cases.starved_words(skipped: skipped, count: found.len(), noun: "cases", only: only, whole: "running the corpus")
+            detail: cases.starved_words(
+                skipped: skipped,
+                count: found.len(),
+                noun: "cases",
+                only: only,
+                whole: "running the corpus"
+            )
         )
     return ok(r)
 

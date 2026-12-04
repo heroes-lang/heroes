@@ -80,7 +80,18 @@ function parse_clock(s: str) -> Clock?
             msg: f"the date-time \"{s}\" names a time that does not exist (a leap second 60 is not held)"
         )
     return ok(
-        Clock(fields: time.DateTime(year: day.year, month: day.month, day: day.day, hour: hour, minute: minute, second: second, nanosecond: 0), utc: utc)
+        Clock(
+            fields: time.DateTime(
+                year: day.year,
+                month: day.month,
+                day: day.day,
+                hour: hour,
+                minute: minute,
+                second: second,
+                nanosecond: 0
+            ),
+            utc: utc
+        )
     )
 
 # The zone a TZID names.

@@ -20,7 +20,23 @@ function open(@s: session.Session, kind: str, extra: [u8]) -> i64?
     none: [u8] = []
     answers: [bool] = []
     s.channels @ s.channels.push(
-        session.Channel(local: local, remote: 0, confirmed: false, refused: "", out_window: 0, out_packet: 0, in_window: session.WINDOW, output: none, errors: none, ended: false, closed: false, close_sent: false, status: fail(code: "not_found", msg: "the remote program has told no exit status"), signal: fail(code: "not_found", msg: "no signal ended the remote program"), answers: answers)
+        session.Channel(
+            local: local,
+            remote: 0,
+            confirmed: false,
+            refused: "",
+            out_window: 0,
+            out_packet: 0,
+            in_window: session.WINDOW,
+            output: none,
+            errors: none,
+            ended: false,
+            closed: false,
+            close_sent: false,
+            status: fail(code: "not_found", msg: "the remote program has told no exit status"),
+            signal: fail(code: "not_found", msg: "no signal ended the remote program"),
+            answers: answers
+        )
     )
     message: [u8] @= [90]
     wire.put_text(@message, text: kind)
@@ -53,7 +69,23 @@ function accept_offered(@s: session.Session, offer: session.Offered) -> i64?
     none: [u8] = []
     answers: [bool] = []
     s.channels @ s.channels.push(
-        session.Channel(local: local, remote: offer.remote, confirmed: true, refused: "", out_window: offer.window, out_packet: offer.packet, in_window: session.WINDOW, output: none, errors: none, ended: false, closed: false, close_sent: false, status: fail(code: "not_found", msg: "a forwarded connection has no exit status"), signal: fail(code: "not_found", msg: "a forwarded connection has no signal"), answers: answers)
+        session.Channel(
+            local: local,
+            remote: offer.remote,
+            confirmed: true,
+            refused: "",
+            out_window: offer.window,
+            out_packet: offer.packet,
+            in_window: session.WINDOW,
+            output: none,
+            errors: none,
+            ended: false,
+            closed: false,
+            close_sent: false,
+            status: fail(code: "not_found", msg: "a forwarded connection has no exit status"),
+            signal: fail(code: "not_found", msg: "a forwarded connection has no signal"),
+            answers: answers
+        )
     )
     message: [u8] @= [91]
     wire.put_u32(@message, n: offer.remote)

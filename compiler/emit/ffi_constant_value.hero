@@ -72,7 +72,15 @@ function refused(s: source.Source, decls: [ast.Decl], p: containers.Program, c: 
     if !clang_place.offset_of(text: message, needle: EMPTY).is_err()
         words @ "it expands to nothing"
     return ok(
-        told(name: found.name, declared: declared, known: known, words: words, note: note_of(name: found.name, undefined: undefined), spelled: ffi_value.spelled_at(rows, line: line, name: found.name), program: s.files[at.file].name)
+        told(
+            name: found.name,
+            declared: declared,
+            known: known,
+            words: words,
+            note: note_of(name: found.name, undefined: undefined),
+            spelled: ffi_value.spelled_at(rows, line: line, name: found.name),
+            program: s.files[at.file].name
+        )
     )
 
 # The diagnostic: the header's value refused, the header's line that spells

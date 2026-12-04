@@ -124,7 +124,21 @@ function read(a: xml.Element, expect: Expect) -> Reading?
         .err _ => _ = 0
 
     return ok(
-        Reading(id: id, name_id: names.plain(name, what: "the subject's NameID")?, name_id_format: names.attribute_or_empty(name, name: "Format"), name_qualifier: names.attribute_or_empty(name, name: "NameQualifier"), sp_name_qualifier: names.attribute_or_empty(name, name: "SPNameQualifier"), session_index: names.attribute_or_empty(s, name: "SessionIndex"), session_ends: !ends.is_err(), session_end_ms: end_ms, authn_ms: time.unix_milliseconds(authn), authn_context: context, attributes: attributes_of(a)?, expires_ms: expires, one_time_use: one_time)
+        Reading(
+            id: id,
+            name_id: names.plain(name, what: "the subject's NameID")?,
+            name_id_format: names.attribute_or_empty(name, name: "Format"),
+            name_qualifier: names.attribute_or_empty(name, name: "NameQualifier"),
+            sp_name_qualifier: names.attribute_or_empty(name, name: "SPNameQualifier"),
+            session_index: names.attribute_or_empty(s, name: "SessionIndex"),
+            session_ends: !ends.is_err(),
+            session_end_ms: end_ms,
+            authn_ms: time.unix_milliseconds(authn),
+            authn_context: context,
+            attributes: attributes_of(a)?,
+            expires_ms: expires,
+            one_time_use: one_time
+        )
     )
 
 # The `NotOnOrAfter` of the first bearer confirmation of `subject` that holds
@@ -270,7 +284,12 @@ function attributes_of(a: xml.Element) -> [Attribute]?
                     )
 
             out @ out.push(
-                Attribute(name: name, name_format: names.attribute_or_empty(e, name: "NameFormat"), friendly_name: names.attribute_or_empty(e, name: "FriendlyName"), values: values)
+                Attribute(
+                    name: name,
+                    name_format: names.attribute_or_empty(e, name: "NameFormat"),
+                    friendly_name: names.attribute_or_empty(e, name: "FriendlyName"),
+                    values: values
+                )
             )
 
     return ok(out)

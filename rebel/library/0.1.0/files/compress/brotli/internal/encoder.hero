@@ -228,7 +228,12 @@ function coded_of(found: [Command] lent, @distances: [i64]) -> [Coded]
         high = shifted >> width & 1
         code = 16 + 2 * (width - 1) + high
         made @ made.push(
-            Coded(symbol: command_symbol(insert: ic, copy: cc, implied: false), code: code, extra: shifted - (2 + high << width), width: width)
+            Coded(
+                symbol: command_symbol(insert: ic, copy: cc, implied: false),
+                code: code,
+                extra: shifted - (2 + high << width),
+                width: width
+            )
         )
         distances[3] @ distances[2]
         distances[2] @ distances[1]

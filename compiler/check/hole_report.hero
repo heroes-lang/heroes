@@ -122,7 +122,11 @@ function one(g: holes_gather.Gathered, held: {i64: hole_place.Holder}, r: resolv
                 .record_decl rec =>
                     for f in rec.fields
                         fields @ fields.push(
-                            Seen(name: source.span_text(s, f.name), ty: typed_text(c, s, decls, ty: f.ty, letters: none, reader: reader), mutable: false)
+                            Seen(
+                                name: source.span_text(s, f.name),
+                                ty: typed_text(c, s, decls, ty: f.ty, letters: none, reader: reader),
+                                mutable: false
+                            )
                         )
                 .variant_decl v =>
                     of_variant @ true

@@ -152,7 +152,14 @@ function graded(scratch: str, compiler: str, arm: str, answer: str, task: thesis
 
     if binds_c(text)
         return ok(
-            Graded(outcome: "refused_extern", codes: [], message: "the program binds C with `extern`, which the grader never runs", passed: 0, total: task.cases.len(), at_case: "")
+            Graded(
+                outcome: "refused_extern",
+                codes: [],
+                message: "the program binds C with `extern`, which the grader never runs",
+                passed: 0,
+                total: task.cases.len(),
+                at_case: ""
+            )
         )
 
     # The tree goes beside the answer only once the answer's own text has
@@ -169,7 +176,14 @@ function graded(scratch: str, compiler: str, arm: str, answer: str, task: thesis
     if checked.code != 0
         told = shell.run(scratch: scratch, program: compiler, words: check_words(compiler: compiler, arm: arm, json: false).push(path))?
         return ok(
-            Graded(outcome: "compile_error", codes: codes_of(checked.err), message: told.err, passed: 0, total: task.cases.len(), at_case: "")
+            Graded(
+                outcome: "compile_error",
+                codes: codes_of(checked.err),
+                message: told.err,
+                passed: 0,
+                total: task.cases.len(),
+                at_case: ""
+            )
         )
 
     # The sandbox names its paths absolutely, so the binary and every case's
@@ -184,7 +198,14 @@ function graded(scratch: str, compiler: str, arm: str, answer: str, task: thesis
                 Graded(outcome: "hole", codes: [], message: built.err, passed: 0, total: task.cases.len(), at_case: "")
             )
         return ok(
-            Graded(outcome: "build_failed", codes: [], message: built.err, passed: 0, total: task.cases.len(), at_case: "")
+            Graded(
+                outcome: "build_failed",
+                codes: [],
+                message: built.err,
+                passed: 0,
+                total: task.cases.len(),
+                at_case: ""
+            )
         )
 
     sandbox = thesis_sandbox.prepared(scratch: here, binary: binary)?
@@ -195,7 +216,14 @@ function graded(scratch: str, compiler: str, arm: str, answer: str, task: thesis
 
         if verdict.outcome != "cases_pass"
             return ok(
-                Graded(outcome: verdict.outcome, codes: [], message: "case " + one.name + ": " + verdict.message, passed: passed, total: task.cases.len(), at_case: one.name)
+                Graded(
+                    outcome: verdict.outcome,
+                    codes: [],
+                    message: "case " + one.name + ": " + verdict.message,
+                    passed: passed,
+                    total: task.cases.len(),
+                    at_case: one.name
+                )
             )
         passed @ passed + 1
 
@@ -264,16 +292,37 @@ function run_case(scratch: str, sandbox: thesis_sandbox.Sandbox, task: thesis_ta
 
     if ran.code == 124
         return ok(
-            Graded(outcome: "timeout", codes: [], message: "ran past " + seconds.to_str() + " seconds", passed: 0, total: 0, at_case: "")
+            Graded(
+                outcome: "timeout",
+                codes: [],
+                message: "ran past " + seconds.to_str() + " seconds",
+                passed: 0,
+                total: 0,
+                at_case: ""
+            )
         )
 
     if ran.code >= 128
         if strings.contains(s: ran.err, substr: "panic:")
             return ok(
-                Graded(outcome: "abort", codes: [], message: strings.trimmed(text: ran.err), passed: 0, total: 0, at_case: "")
+                Graded(
+                    outcome: "abort",
+                    codes: [],
+                    message: strings.trimmed(text: ran.err),
+                    passed: 0,
+                    total: 0,
+                    at_case: ""
+                )
             )
         return ok(
-            Graded(outcome: "crash", codes: [], message: "ended with status " + ran.code.to_str() + "\n" + ran.err, passed: 0, total: 0, at_case: "")
+            Graded(
+                outcome: "crash",
+                codes: [],
+                message: "ended with status " + ran.code.to_str() + "\n" + ran.err,
+                passed: 0,
+                total: 0,
+                at_case: ""
+            )
         )
     want = expectation.split(one.expected)?
 
@@ -569,7 +618,9 @@ test "a package tree beside the answer: a package compiles, the package's own ex
         scratch: scratch + "/own",
         compiler: compiler,
         arm: "strict",
-        answer: fenced("extern \"math.h\" link \"m\"\n    function sqrt(x: f64) -> f64\n\nfunction main()\n    print(3)\n"),
+        answer: fenced(
+            "extern \"math.h\" link \"m\"\n    function sqrt(x: f64) -> f64\n\nfunction main()\n    print(3)\n"
+        ),
         task: task,
         tree: tree.dir,
         seconds: 5,
@@ -603,7 +654,18 @@ test "a grading child holding the package suite's key runs no program, and says 
         ran = shell.run_given(
             scratch: scratch,
             program: compiler,
-            words: [compiler, "run", "tests/harness/thesis.hero", "--", "grade", scratch + "/answer.md", "--task", scratch + "/task", "--compiler", compiler],
+            words: [
+                compiler
+                "run"
+                "tests/harness/thesis.hero"
+                "--"
+                "grade"
+                scratch + "/answer.md"
+                "--task"
+                scratch + "/task"
+                "--compiler"
+                compiler
+            ],
             given: [shell.Variable(name: name, value: "not-a-key")]
         ).must()
         assert ran.code == 2
@@ -625,8 +687,22 @@ test "fixedbugs: a grading child holding a sixth HEROES_*_KEY runs no program, a
     ran = shell.run_given(
         scratch: scratch,
         program: compiler,
-        words: [compiler, "run", "tests/harness/thesis.hero", "--", "grade", scratch + "/answer.md", "--task", scratch + "/task", "--compiler", compiler],
-        given: [shell.Variable(name: "HEROES_SIXTH_SUITE_KEY", value: "not-a-key"), shell.Variable(name: "HEROES_ANOTHER_SUITE_KEY", value: "not-a-key")]
+        words: [
+            compiler
+            "run"
+            "tests/harness/thesis.hero"
+            "--"
+            "grade"
+            scratch + "/answer.md"
+            "--task"
+            scratch + "/task"
+            "--compiler"
+            compiler
+        ],
+        given: [
+            shell.Variable(name: "HEROES_SIXTH_SUITE_KEY", value: "not-a-key")
+            shell.Variable(name: "HEROES_ANOTHER_SUITE_KEY", value: "not-a-key")
+        ]
     ).must()
     assert ran.code == 2
     assert strings.contains(

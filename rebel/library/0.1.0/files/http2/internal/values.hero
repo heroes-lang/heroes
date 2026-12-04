@@ -142,7 +142,12 @@ function refusal(s: http2.Settings) -> str
 test "apply: each known setting, an unknown one ignored, and the order kept"
     got = apply(
         initial(),
-        list: [http2.Setting(id: 3, value: 100), http2.Setting(id: 99, value: 7), http2.Setting(id: 4, value: 1), http2.Setting(id: 4, value: 2147483647)]
+        list: [
+            http2.Setting(id: 3, value: 100)
+            http2.Setting(id: 99, value: 7)
+            http2.Setting(id: 4, value: 1)
+            http2.Setting(id: 4, value: 2147483647)
+        ]
     )
     assert got.why == ""
     assert got.settings.max_concurrent_streams == 100
@@ -179,5 +184,11 @@ function default_options() -> http2.Options
     return http2.Options(
         settings: s,
         connection_window: 16777216,
-        limits: http2.Limits(header_block_bytes: 131072, header_frames: 64, resets_per_second: 100, control_per_second: 1000, body_bytes: 10485760)
+        limits: http2.Limits(
+            header_block_bytes: 131072,
+            header_frames: 64,
+            resets_per_second: 100,
+            control_per_second: 1000,
+            body_bytes: 10485760
+        )
     )

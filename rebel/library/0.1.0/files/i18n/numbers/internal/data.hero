@@ -117,7 +117,15 @@ function profile(locale: i18n.Locale, system: str) -> Profile?
         numbers @ numbers.push(value)
 
     return ok(
-        Profile(system: chosen, digits: digits, symbols: strings.split(s: number_tables.SYMBOLS[numbers[0]], sep: FIELD), patterns: strings.split(s: number_tables.PATTERNS[numbers[1]], sep: FIELD), short: pieces(text: number_tables.COMPACTS[numbers[2]], separator: ENTRY), long: pieces(text: number_tables.COMPACTS[numbers[3]], separator: ENTRY), locale: index)
+        Profile(
+            system: chosen,
+            digits: digits,
+            symbols: strings.split(s: number_tables.SYMBOLS[numbers[0]], sep: FIELD),
+            patterns: strings.split(s: number_tables.PATTERNS[numbers[1]], sep: FIELD),
+            short: pieces(text: number_tables.COMPACTS[numbers[2]], separator: ENTRY),
+            long: pieces(text: number_tables.COMPACTS[numbers[3]], separator: ENTRY),
+            locale: index
+        )
     )
 
 # The symbol, narrow symbol and code of `code` in the currency block at

@@ -98,7 +98,12 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
                 if told_at[found.must().binding.span.start].is_err()
                     told_at[found.must().binding.span.start] @ true
                     out @ out.push(
-                        words.through(found.must(), pair: pair, own_file: side.file, says_layer: says_layer(decls, group: found.must().binding.header))
+                        words.through(
+                            found.must(),
+                            pair: pair,
+                            own_file: side.file,
+                            says_layer: says_layer(decls, group: found.must().binding.header)
+                        )
                     )
             else if !two_ways.same_type(one: pair.own.type, other: pair.layer.type) && told_at[side.span.start].is_err()
                 told_at[side.span.start] @ true

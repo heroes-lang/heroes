@@ -51,10 +51,16 @@ function placed_tree(@ledger: staging.Ledger, tools: transport.Tools, e: catalog
 
     if e.git.len() > 0
         return ok(
-            Placed(folder: git_source.fetched(@ledger, tools, e: e, program: program, root: root, index: index, listed: listed)?, fetched: true)
+            Placed(
+                folder: git_source.fetched(@ledger, tools, e: e, program: program, root: root, index: index, listed: listed)?,
+                fetched: true
+            )
         )
     return ok(
-        Placed(folder: index_source.fetched(@ledger, tools, e: e, program: program, root: root, index: index, listed: listed)?, fetched: true)
+        Placed(
+            folder: index_source.fetched(@ledger, tools, e: e, program: program, root: root, index: index, listed: listed)?,
+            fetched: true
+        )
     )
 
 # The catalogue a placed tree holds, `catalogue.read`'s empty one where it

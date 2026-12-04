@@ -318,7 +318,12 @@ test "await_reply: a delivery for a consumer held while the answer is awaited, t
     w @= fixture.wired()
     io.write(
         w.peer,
-        data: bytes.concat([fixture.delivery(channel: 1, tag: 1, body: [7]), fixture.method(channel: 1, class_id: 60, method_id: 11, fields: [])])
+        data: bytes.concat(
+            [
+                fixture.delivery(channel: 1, tag: 1, body: [7])
+                fixture.method(channel: 1, class_id: 60, method_id: 11, fields: [])
+            ]
+        )
     ).must()
     answer = await_reply(
         @w.session,
@@ -333,7 +338,12 @@ test "await_reply and call_get: a delivery read behind the answer is held, nothi
     w @= fixture.wired()
     io.write(
         w.peer,
-        data: bytes.concat([fixture.method(channel: 1, class_id: 60, method_id: 11, fields: []), fixture.delivery(channel: 1, tag: 1, body: [7])])
+        data: bytes.concat(
+            [
+                fixture.method(channel: 1, class_id: 60, method_id: 11, fields: [])
+                fixture.delivery(channel: 1, tag: 1, body: [7])
+            ]
+        )
     ).must()
     answer = await_reply(
         @w.session,
@@ -345,7 +355,12 @@ test "await_reply and call_get: a delivery read behind the answer is held, nothi
     assert w.session.at == w.session.buf.len()
     io.write(
         w.peer,
-        data: bytes.concat([fixture.method(channel: 1, class_id: 60, method_id: 72, fields: [0]), fixture.delivery(channel: 1, tag: 2, body: [8])])
+        data: bytes.concat(
+            [
+                fixture.method(channel: 1, class_id: 60, method_id: 72, fields: [0])
+                fixture.delivery(channel: 1, tag: 2, body: [8])
+            ]
+        )
     ).must()
 
     match call_get(@w.session, n: 1, payload: [0, 60, 0, 70, 0, 0, 1, 'q', 0])
@@ -358,7 +373,9 @@ test "next_delivery, next_return, next_confirmation and settle_all: a delivery r
     w @= fixture.wired()
     io.write(
         w.peer,
-        data: bytes.concat([fixture.delivery(channel: 1, tag: 1, body: [1]), fixture.delivery(channel: 1, tag: 2, body: [2])])
+        data: bytes.concat(
+            [fixture.delivery(channel: 1, tag: 1, body: [1]), fixture.delivery(channel: 1, tag: 2, body: [2])]
+        )
     ).must()
     assert next_delivery(@w.session, until: deadline(2000)).must().tag == 1 && state.held(w.session) == 1
     assert next_delivery(@w.session, until: deadline(2000)).must().tag == 2
@@ -373,14 +390,24 @@ test "next_delivery, next_return, next_confirmation and settle_all: a delivery r
     ack: [u8] = [0, 0, 0, 0, 0, 0, 0, 1, 0]
     io.write(
         w.peer,
-        data: bytes.concat([fixture.method(channel: 1, class_id: 60, method_id: 80, fields: ack), fixture.delivery(channel: 1, tag: 4, body: [5])])
+        data: bytes.concat(
+            [
+                fixture.method(channel: 1, class_id: 60, method_id: 80, fields: ack)
+                fixture.delivery(channel: 1, tag: 4, body: [5])
+            ]
+        )
     ).must()
     assert next_confirmation(@w.session, n: 1, until: deadline(2000)).must().tag == 1 && state.held(w.session) == 1
     assert next_delivery(@w.session, until: deadline(2000)).must().tag == 4
     second: [u8] = [0, 0, 0, 0, 0, 0, 0, 2, 0]
     io.write(
         w.peer,
-        data: bytes.concat([fixture.method(channel: 1, class_id: 60, method_id: 80, fields: second), fixture.delivery(channel: 1, tag: 5, body: [6])])
+        data: bytes.concat(
+            [
+                fixture.method(channel: 1, class_id: 60, method_id: 80, fields: second)
+                fixture.delivery(channel: 1, tag: 5, body: [6])
+            ]
+        )
     ).must()
     assert settle_all(@w.session, n: 1, until: deadline(2000)).must() == [] && state.held(w.session) == 1
     assert w.session.at == w.session.buf.len()
@@ -394,7 +421,13 @@ test "settle_all: deliveries past the most held behind the confirmation lose the
     acked: [u8] = [0, 0, 0, 0, 0, 0, 0, 1, 0]
     io.write(
         w.peer,
-        data: bytes.concat([fixture.method(channel: 1, class_id: 60, method_id: 80, fields: acked), fixture.delivery(channel: 1, tag: 1, body: [1]), fixture.delivery(channel: 1, tag: 2, body: [2])])
+        data: bytes.concat(
+            [
+                fixture.method(channel: 1, class_id: 60, method_id: 80, fields: acked)
+                fixture.delivery(channel: 1, tag: 1, body: [1])
+                fixture.delivery(channel: 1, tag: 2, body: [2])
+            ]
+        )
     ).must()
     assert settle_all(@w.session, n: 1, until: deadline(2000)).must() == [] && !w.session.open
 
@@ -444,7 +477,9 @@ test "next_delivery, next_confirmation, settle_all, call_get: what is held taken
     w @= fixture.wired()
     io.write(
         w.peer,
-        data: bytes.concat([fixture.delivery(channel: 1, tag: 1, body: [1]), fixture.delivery(channel: 1, tag: 2, body: [2])])
+        data: bytes.concat(
+            [fixture.delivery(channel: 1, tag: 1, body: [1]), fixture.delivery(channel: 1, tag: 2, body: [2])]
+        )
     ).must()
     assert next_delivery(@w.session, until: deadline(2000)).must().tag == 1
     assert next_delivery(@w.session, until: deadline(2000)).must().tag == 2

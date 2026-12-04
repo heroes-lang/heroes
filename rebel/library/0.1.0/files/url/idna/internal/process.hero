@@ -84,7 +84,12 @@ function converted(host: str, checks: criteria.Checks) -> [[i64]]?
                 if p >= 0x80
                     return fail(
                         code: INVALID,
-                        msg: label_fault(host: host, number: number, label: label, fault: f"begins with \"xn--\" and holds {written.code_name(p)}, above ASCII (P4)")
+                        msg: label_fault(
+                            host: host,
+                            number: number,
+                            label: label,
+                            fault: f"begins with \"xn--\" and holds {written.code_name(p)}, above ASCII (P4)"
+                        )
                     )
 
             match punycode.decode(ascii_of(label, from: 4))
@@ -98,14 +103,24 @@ function converted(host: str, checks: criteria.Checks) -> [[i64]]?
                     if ascii
                         return fail(
                             code: INVALID,
-                            msg: label_fault(host: host, number: number, label: label, fault: "is Punycode that writes nothing above ASCII (P4)")
+                            msg: label_fault(
+                                host: host,
+                                number: number,
+                                label: label,
+                                fault: "is Punycode that writes nothing above ASCII (P4)"
+                            )
                         )
                     fault = criteria.verdict(decoded, checks: checks, transitional: false)
 
                     if fault != ""
                         return fail(
                             code: INVALID,
-                            msg: label_fault(host: host, number: number, label: decoded, fault: f"written {written.shown(label)} {fault}")
+                            msg: label_fault(
+                                host: host,
+                                number: number,
+                                label: decoded,
+                                fault: f"written {written.shown(label)} {fault}"
+                            )
                         )
                     checked @ checked.push(labels.len())
                     labels @ labels.push(decoded)
@@ -113,7 +128,12 @@ function converted(host: str, checks: criteria.Checks) -> [[i64]]?
                     if !checks.ignore_invalid_punycode
                         return fail(
                             code: INVALID,
-                            msg: label_fault(host: host, number: number, label: label, fault: f"is Punycode that does not decode: {e.msg} (P4)")
+                            msg: label_fault(
+                                host: host,
+                                number: number,
+                                label: label,
+                                fault: f"is Punycode that does not decode: {e.msg} (P4)"
+                            )
                         )
                     labels @ labels.push(label)
         else

@@ -153,7 +153,16 @@ function header_of(data: [u8] lent) -> Header?
             palette @ palette.push(data[at])
 
     return ok(
-        Header(width: width, height: height, top_down: top_down, bits: bits, compression: compression, offset: offset, masks: masks, palette: palette)
+        Header(
+            width: width,
+            height: height,
+            top_down: top_down,
+            bits: bits,
+            compression: compression,
+            offset: offset,
+            masks: masks,
+            palette: palette
+        )
     )
 
 # The value of the field `mask` in `v`, scaled to 0 to 255, rounded; 255

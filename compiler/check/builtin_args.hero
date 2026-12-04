@@ -74,7 +74,12 @@ function check_label(@c: state.Checker, s: source.Source, name: str, position: i
         elsewhere = !entry.is_err() && labels.names_a_position(entry.must().params, text)
         state.push_diagnostic(
             @c,
-            label_errors.label_on_builtin(holder: name, written: text, elsewhere: elsewhere, span: token.Span(start: label.start, end: value_span.start))
+            label_errors.label_on_builtin(
+                holder: name,
+                written: text,
+                elsewhere: elsewhere,
+                span: token.Span(start: label.start, end: value_span.start)
+            )
         )
         return
     labels.check_label(@c, s, name: name, position: position, written: written, value_span: value_span, taken: taken)

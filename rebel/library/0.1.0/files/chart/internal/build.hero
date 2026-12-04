@@ -247,11 +247,27 @@ function bars(categories: i64, names: [str] lent, values: [[f64]] lent, palette:
 
                 if horizontal
                     shapes @ shapes.push(
-                        .box(x0: low, x1: high, y0: across, y1: across + width, color: color, gap_x: false, gap_y: !stacked)
+                        .box(
+                            x0: low,
+                            x1: high,
+                            y0: across,
+                            y1: across + width,
+                            color: color,
+                            gap_x: false,
+                            gap_y: !stacked
+                        )
                     )
                 else
                     shapes @ shapes.push(
-                        .box(x0: across, x1: across + width, y0: low, y1: high, color: color, gap_x: !stacked, gap_y: false)
+                        .box(
+                            x0: across,
+                            x1: across + width,
+                            y0: low,
+                            y1: high,
+                            color: color,
+                            gap_x: !stacked,
+                            gap_y: false
+                        )
                     )
 
     return ok(Built(shapes: shapes, entries: entries))

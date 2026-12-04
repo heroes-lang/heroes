@@ -291,7 +291,13 @@ function bound_of(module: rebel_tree.Module, package: str) -> [Bound]
             header @ ""
         else if header.len() > 0 && strings.has_prefix(s: row, prefix: "    function ")
             out @ out.push(
-                Bound(header: header, name: name_of(row.slice(from: 13, to: row.len())), path: module.path, line: line, package: package)
+                Bound(
+                    header: header,
+                    name: name_of(row.slice(from: 13, to: row.len())),
+                    path: module.path,
+                    line: line,
+                    package: package
+                )
             )
 
     return out
@@ -455,7 +461,11 @@ test "two packages of one layer binding one C function or holding one body are a
 
     assert bound.len() == 4 && bound[0].line == 4
     layers = rebel_tree.by_package(
-        [rebel_tree.Row(package: "os", layer: 0, line: 1), rebel_tree.Row(package: "path", layer: 0, line: 2), rebel_tree.Row(package: "io", layer: 2, line: 3)]
+        [
+            rebel_tree.Row(package: "os", layer: 0, line: 1)
+            rebel_tree.Row(package: "path", layer: 0, line: 2)
+            rebel_tree.Row(package: "io", layer: 2, line: 3)
+        ]
     )
     nothing: [Shared] = []
     found = one_layer(shared_bodies: nothing, bound: bound, layers: layers)

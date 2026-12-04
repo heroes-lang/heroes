@@ -274,7 +274,12 @@ function subquery(query: Select) -> Expr
 
     for o in query.order_by
         order_by @ order_by.push(
-            statements.order_piece(o.by.part, descending: o.descending, nulls_first: o.nulls == .first, nulls_last: o.nulls == .last)
+            statements.order_piece(
+                o.by.part,
+                descending: o.descending,
+                nulls_first: o.nulls == .first,
+                nulls_last: o.nulls == .last
+            )
         )
 
     for c in query.combined
@@ -290,7 +295,12 @@ function subquery(query: Select) -> Expr
         own = c.query.order_by.len() > 0 || !c.query.limit.is_err() || !c.query.offset.is_err()
         postgres_only = c.operation == .intersect_all || c.operation == .except_all
         combined @ combined.push(
-            statements.combined_piece(keyword: keyword, select: whole.slice(from: 1, to: whole.len() - 1), postgres_only: postgres_only, own_order: own)
+            statements.combined_piece(
+                keyword: keyword,
+                select: whole.slice(from: 1, to: whole.len() - 1),
+                postgres_only: postgres_only,
+                own_order: own
+            )
         )
 
     parts = statements.SelectParts(
@@ -414,7 +424,11 @@ function not_equal(name: str, value: sql.Value) -> Condition
 # See also `less_or_equal`, `between`.
 function less(name: str, value: sql.Value) -> Condition
     return Condition(
-        clause: clauses.compared(left: clauses.column_part(name), how: .ordered(symbol: "<"), right: clauses.parameter_part(value))
+        clause: clauses.compared(
+            left: clauses.column_part(name),
+            how: .ordered(symbol: "<"),
+            right: clauses.parameter_part(value)
+        )
     )
 
 # Whether the column `name` holds at most `value`: `"age" <= $1`.
@@ -425,7 +439,11 @@ function less(name: str, value: sql.Value) -> Condition
 # See also `less`.
 function less_or_equal(name: str, value: sql.Value) -> Condition
     return Condition(
-        clause: clauses.compared(left: clauses.column_part(name), how: .ordered(symbol: "<="), right: clauses.parameter_part(value))
+        clause: clauses.compared(
+            left: clauses.column_part(name),
+            how: .ordered(symbol: "<="),
+            right: clauses.parameter_part(value)
+        )
     )
 
 # Whether the column `name` holds more than `value`: `"age" > $1`.
@@ -436,7 +454,11 @@ function less_or_equal(name: str, value: sql.Value) -> Condition
 # See also `greater_or_equal`.
 function greater(name: str, value: sql.Value) -> Condition
     return Condition(
-        clause: clauses.compared(left: clauses.column_part(name), how: .ordered(symbol: ">"), right: clauses.parameter_part(value))
+        clause: clauses.compared(
+            left: clauses.column_part(name),
+            how: .ordered(symbol: ">"),
+            right: clauses.parameter_part(value)
+        )
     )
 
 # Whether the column `name` holds at least `value`: `"age" >= $1`.
@@ -447,7 +469,11 @@ function greater(name: str, value: sql.Value) -> Condition
 # See also `greater`.
 function greater_or_equal(name: str, value: sql.Value) -> Condition
     return Condition(
-        clause: clauses.compared(left: clauses.column_part(name), how: .ordered(symbol: ">="), right: clauses.parameter_part(value))
+        clause: clauses.compared(
+            left: clauses.column_part(name),
+            how: .ordered(symbol: ">="),
+            right: clauses.parameter_part(value)
+        )
     )
 
 # Whether the text in the column `name` matches `pattern`: `"name" LIKE $1 ESCAPE
@@ -464,7 +490,11 @@ function greater_or_equal(name: str, value: sql.Value) -> Condition
 # `compare`.
 function like(name: str, pattern: str) -> Condition
     return Condition(
-        clause: clauses.compared(left: clauses.column_part(name), how: .like, right: clauses.parameter_part(.text(v: pattern)))
+        clause: clauses.compared(
+            left: clauses.column_part(name),
+            how: .like,
+            right: clauses.parameter_part(.text(v: pattern))
+        )
     )
 
 # `text` with a backslash before each `%`, `_` and backslash, so that
@@ -507,7 +537,11 @@ function in_values(name: str, values: [sql.Value]) -> Condition
 # A `NULL` bound fails `to_sql` `invalid`. See also `less`, `greater`.
 function between(name: str, low: sql.Value, high: sql.Value) -> Condition
     return Condition(
-        clause: clauses.between_clause(subject: clauses.column_part(name), low: clauses.parameter_part(low), high: clauses.parameter_part(high))
+        clause: clauses.between_clause(
+            subject: clauses.column_part(name),
+            low: clauses.parameter_part(low),
+            high: clauses.parameter_part(high)
+        )
     )
 
 # Whether two columns hold the same value: `"users"."id" =
@@ -1197,7 +1231,11 @@ test "compare and operation: other operators, a question mark for SQLite, an ali
         .err e => assert e.msg == "an expression with another name (AS) stands only among the columns of a SELECT or of a RETURNING"
 
     q.where @ [
-        compare(left: operation(left: column("a"), operator: "+", right: column("b")), op: .like, right: parameter(.text(v: "x")))
+        compare(
+            left: operation(left: column("a"), operator: "+", right: column("b")),
+            op: .like,
+            right: parameter(.text(v: "x"))
+        )
     ]
     assert to_sql(.select(query: q), .postgres).must().text == "SELECT \"id\" FROM \"docs\" WHERE (\"a\" + \"b\") LIKE $1 ESCAPE $2"
 
@@ -1375,7 +1413,11 @@ test "count_all: count(*)"
 test "cast: a parameter as a uuid"
     q @= select(from: "users", columns: [column("name")])
     q.where @ [
-        compare(left: column("id"), op: .equal, right: cast(parameter(.text(v: "8f14e45f-ceea-467a-9c4e-0f3a8e6b6a1d")), type_name: "uuid"))
+        compare(
+            left: column("id"),
+            op: .equal,
+            right: cast(parameter(.text(v: "8f14e45f-ceea-467a-9c4e-0f3a8e6b6a1d")), type_name: "uuid")
+        )
     ]
     assert to_sql(.select(query: q), .postgres).must().text == "SELECT \"name\" FROM \"users\" WHERE \"id\" = CAST($1 AS uuid)"
 
@@ -1492,7 +1534,11 @@ test "columns_equal: a join's condition"
 test "compare: an expression equal to a value"
     q @= select(from: "users", columns: [column("id")])
     q.where @ [
-        compare(left: call("lower", arguments: [column("email")]), op: .equal, right: parameter(.text(v: "z@example.org")))
+        compare(
+            left: call("lower", arguments: [column("email")]),
+            op: .equal,
+            right: parameter(.text(v: "z@example.org"))
+        )
     ]
     assert to_sql(.select(query: q), .postgres).must().text == "SELECT \"id\" FROM \"users\" WHERE lower(\"email\") = $1"
 

@@ -23,7 +23,16 @@ function public_status(st: status.Status) -> imap.Status
 # `st` as one line for a person, as `flow.shown` writes a status.
 function shown(st: imap.Status) -> str
     return flow.shown(
-        status.Status(condition: st.condition, code: st.code, args: st.args, capabilities: [], flags: [], value: 0, sets: [], text: st.text)
+        status.Status(
+            condition: st.condition,
+            code: st.code,
+            args: st.args,
+            capabilities: [],
+            flags: [],
+            value: 0,
+            sets: [],
+            text: st.text
+        )
     )
 
 # Enables `names` and answers those the server enabled.
@@ -127,7 +136,16 @@ function mailbox_status(@c: flow.Conn, name: str) -> imap.MailboxStatus?
             .counts k =>
                 n = k.counts.items
                 return ok(
-                    imap.MailboxStatus(name: name, messages: n["MESSAGES"].default(-1), recent: n["RECENT"].default(-1), uid_next: n["UIDNEXT"].default(-1), uid_validity: n["UIDVALIDITY"].default(-1), unseen: n["UNSEEN"].default(-1), deleted: n["DELETED"].default(-1), size: n["SIZE"].default(-1))
+                    imap.MailboxStatus(
+                        name: name,
+                        messages: n["MESSAGES"].default(-1),
+                        recent: n["RECENT"].default(-1),
+                        uid_next: n["UIDNEXT"].default(-1),
+                        uid_validity: n["UIDVALIDITY"].default(-1),
+                        unseen: n["UNSEEN"].default(-1),
+                        deleted: n["DELETED"].default(-1),
+                        size: n["SIZE"].default(-1)
+                    )
                 )
             .condition _ | .capability _ | .enabled _ | .list _ | .lsub _ | .search _ | .esearch _ | .flags _ | .exists _ | .recent _ | .expunge _ | .fetch _ | .other _ => _ = 0
 

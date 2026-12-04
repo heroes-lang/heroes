@@ -125,10 +125,24 @@ function of_group(stderr: str, s: source.Source, decls: [ast.Decl], runtime: str
 
         if !two.is_err()
             return [
-                headers_together.told(s, one: two.must().one, other: two.must().other, message: one.first.message, added: two.must().added)
+                headers_together.told(
+                    s,
+                    one: two.must().one,
+                    other: two.must().other,
+                    message: one.first.message,
+                    added: two.must().added
+                )
             ]
         return [
-            header_refused.told(s, rows: one.rows, first: one.first, steps: one.steps, at: one.at, group: one.group, notes: one.notes)
+            header_refused.told(
+                s,
+                rows: one.rows,
+                first: one.first,
+                steps: one.steps,
+                at: one.at,
+                group: one.group,
+                notes: one.notes
+            )
         ]
     noted = outside(stderr: stderr, s: s, decls: decls, runtime: runtime, group: group)
 

@@ -244,7 +244,12 @@ function judged_files(main: str, calc: str) -> resolved.Resolved
     inputs: [source.InputFile] = [
         source.user_file(name: "main.hero", text: main)
         source.InputFile(name: "calc.hero", module: "calc", text: calc, is_library: false)
-        source.InputFile(name: source.LIBRARY_FILE, module: source.LIBRARY_MODULE, text: library_source.text(), is_library: true)
+        source.InputFile(
+            name: source.LIBRARY_FILE,
+            module: source.LIBRARY_MODULE,
+            text: library_source.text(),
+            is_library: true
+        )
     ]
     return judged_source(source.from_files(inputs))
 

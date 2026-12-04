@@ -86,7 +86,11 @@ function after_a_jump(@c: state.Checker, a: ast.Ast, s: source.Source, body: ast
             left_at = source.elsewhere(s, here: a.stmts[sid].span.start, there: a.stmts[jumped].span.start)
             state.push_diagnostic(
                 @c,
-                flow_errors.unreachable_statement(word: jump_word(a, at: jumped), left_at: left_at, span: a.stmts[sid].span)
+                flow_errors.unreachable_statement(
+                    word: jump_word(a, at: jumped),
+                    left_at: left_at,
+                    span: a.stmts[sid].span
+                )
             )
             return
 

@@ -182,7 +182,11 @@ function success_says(@c: state.Checker, s: source.Source, decls: [ast.Decl], fd
     if !ends
         state.push_diagnostic(
             @c,
-            success_without_end(name: name, handle_result: !fd.retains_result.is_err() || !fd.acquires_result.is_err(), span: mark)
+            success_without_end(
+                name: name,
+                handle_result: !fd.retains_result.is_err() || !fd.acquires_result.is_err(),
+                span: mark
+            )
         )
         return
     literal = source.span_text(s, mark)
@@ -206,14 +210,22 @@ function success_says(@c: state.Checker, s: source.Source, decls: [ast.Decl], fd
     if kind == "unit"
         state.push_diagnostic(
             @c,
-            diag.new_diagnostic(code: "when_on_void", message: "`when` compares the result of `" + name + "` with a value, and `" + name + "` returns nothing: a call that cannot say whether it succeeded ends, transfers and retains unconditionally, so drop the clause", span: mark)
+            diag.new_diagnostic(
+                code: "when_on_void",
+                message: "`when` compares the result of `" + name + "` with a value, and `" + name + "` returns nothing: a call that cannot say whether it succeeded ends, transfers and retains unconditionally, so drop the clause",
+                span: mark
+            )
         )
         return
 
     if kind == "other" || kind == "int" && is_bool || kind == "bool" && !is_bool
         state.push_diagnostic(
             @c,
-            diag.new_diagnostic(code: "success_value_type", message: "`when " + literal + "` compares the result of `" + name + "` with a value of another type: the result is `" + state.show(c, s, decls, written.must()) + "`, and the clause takes an integer literal for an integer result and `true` or `false` for a `bool`", span: mark)
+            diag.new_diagnostic(
+                code: "success_value_type",
+                message: "`when " + literal + "` compares the result of `" + name + "` with a value of another type: the result is `" + state.show(c, s, decls, written.must()) + "`, and the clause takes an integer literal for an integer result and `true` or `false` for a `bool`",
+                span: mark
+            )
         )
         return
 

@@ -62,10 +62,24 @@ function frame_of(data: [u8] lent, limits: image.Limits) -> Raw?
                 rgb @ rgb.push(d.pixels[i * 4 + c])
 
         return ok(
-            Raw(image: image.from_pixels(width: d.width, height: d.height, format: .rgb, pixels: rgb)?, x: 0, y: 0, duration: 0, replaces: true, clears: false)
+            Raw(
+                image: image.from_pixels(width: d.width, height: d.height, format: .rgb, pixels: rgb)?,
+                x: 0,
+                y: 0,
+                duration: 0,
+                replaces: true,
+                clears: false
+            )
         )
     return ok(
-        Raw(image: image.from_pixels(width: d.width, height: d.height, format: .rgba, pixels: d.pixels)?, x: 0, y: 0, duration: 0, replaces: true, clears: false)
+        Raw(
+            image: image.from_pixels(width: d.width, height: d.height, format: .rgba, pixels: d.pixels)?,
+            x: 0,
+            y: 0,
+            duration: 0,
+            replaces: true,
+            clears: false
+        )
     )
 
 # The frame of the VP8 chunk payload `data`, with the alpha of the ALPH
@@ -84,7 +98,14 @@ function lossy_frame(data: [u8] lent, alph: [u8] lent, with_alpha: bool, limits:
     else
         .rgb
     return ok(
-        Raw(image: image.from_pixels(width: planes.width, height: planes.height, format: format, pixels: px)?, x: 0, y: 0, duration: 0, replaces: true, clears: false)
+        Raw(
+            image: image.from_pixels(width: planes.width, height: planes.height, format: format, pixels: px)?,
+            x: 0,
+            y: 0,
+            duration: 0,
+            replaces: true,
+            clears: false
+        )
     )
 
 # The frame of the ANMF chunk payload `d` on a canvas of `canvas_width` by
@@ -155,13 +176,33 @@ function parse(data: [u8] lent, limits: image.Limits) -> Parsed?
     if first.tag == "VP8L"
         f = frame_of(first.data, limits: limits)?
         return ok(
-            Parsed(width: f.image.width, height: f.image.height, frames: [f], animated: false, loops: 0, background: [0, 0, 0, 0], icc: [], exif: [], xmp: [])
+            Parsed(
+                width: f.image.width,
+                height: f.image.height,
+                frames: [f],
+                animated: false,
+                loops: 0,
+                background: [0, 0, 0, 0],
+                icc: [],
+                exif: [],
+                xmp: []
+            )
         )
 
     if first.tag == "VP8 "
         f = lossy_frame(data: first.data, alph: [], with_alpha: false, limits: limits)?
         return ok(
-            Parsed(width: f.image.width, height: f.image.height, frames: [f], animated: false, loops: 0, background: [0, 0, 0, 0], icc: [], exif: [], xmp: [])
+            Parsed(
+                width: f.image.width,
+                height: f.image.height,
+                frames: [f],
+                animated: false,
+                loops: 0,
+                background: [0, 0, 0, 0],
+                icc: [],
+                exif: [],
+                xmp: []
+            )
         )
 
     if first.tag != "VP8X" || first.data.len() < 10

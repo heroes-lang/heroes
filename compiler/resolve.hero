@@ -257,8 +257,16 @@ test "an @ no parameter takes asks nothing of the name it marks"
     )
     assert past.diagnostics.len() == 0
     inputs: [source.InputFile] = [
-        source.user_file(name: "main.hero", text: "use calc\n\nfunction main()\n    n = 1\n    calc(@n)\n    print(n)\n")
-        source.InputFile(name: "calc.hero", module: "calc", text: "function one() -> i64\n    return 1\n", is_library: false)
+        source.user_file(
+            name: "main.hero",
+            text: "use calc\n\nfunction main()\n    n = 1\n    calc(@n)\n    print(n)\n"
+        )
+        source.InputFile(
+            name: "calc.hero",
+            module: "calc",
+            text: "function one() -> i64\n    return 1\n",
+            is_library: false
+        )
     ]
     s = source.from_files(inputs)
     p = parse.parse_source(s)

@@ -53,7 +53,15 @@ function refused_own(stderr: str, s: source.Source, decls: [ast.Decl], runtime: 
         return none
     one = read.must()
     return [
-        header_refused.told(s, rows: one.rows, first: one.first, steps: one.steps, at: one.at, group: one.group, notes: one.notes)
+        header_refused.told(
+            s,
+            rows: one.rows,
+            first: one.first,
+            steps: one.steps,
+            at: one.at,
+            group: one.group,
+            notes: one.notes
+        )
     ]
 
 # A header clang refused in a unit that compiles alone, and the earlier
@@ -85,5 +93,12 @@ function refused_after(stderr: str, s: source.Source, decls: [ast.Decl], runtime
         added @ added.push(header_refused.adds(note, directory: directory))
 
     return [
-        headers_together.after(s, refused: side, earlier: earlier.span, earlier_header: earlier.header, message: one.first.message, added: added)
+        headers_together.after(
+            s,
+            refused: side,
+            earlier: earlier.span,
+            earlier_header: earlier.header,
+            message: one.first.message,
+            added: added
+        )
     ]

@@ -230,7 +230,14 @@ function parsed(data: [u8] lent, limits: image.Limits) -> Parsed?
     if frames.len() == 0
         return fail(code: image.INVALID, msg: "the file holds no frame")
     return ok(
-        Parsed(width: width, height: height, palette: palette, background: to_i64(data[11]).must(), loop_count: loop_count, frames: frames)
+        Parsed(
+            width: width,
+            height: height,
+            palette: palette,
+            background: to_i64(data[11]).must(),
+            loop_count: loop_count,
+            frames: frames
+        )
     )
 
 # Whether the first bytes of `body` spell `name`.

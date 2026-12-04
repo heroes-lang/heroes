@@ -118,7 +118,15 @@ function read_back(msg: str) -> Failure?
     if retryable
         wait @ numbers.parse_int(parts[4])?
     return ok(
-        Failure(status: status, kind: parts[1], code: parts[2], message: halves.after, request_id: parts[3], retryable: retryable, wait_ms: wait)
+        Failure(
+            status: status,
+            kind: parts[1],
+            code: parts[2],
+            message: halves.after,
+            request_id: parts[3],
+            retryable: retryable,
+            wait_ms: wait
+        )
     )
 
 # At most `most` bytes of `s`, cut where a character begins.

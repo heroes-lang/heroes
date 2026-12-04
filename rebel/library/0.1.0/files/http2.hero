@@ -239,7 +239,11 @@ function encode_frame(f: Frame) -> [u8]?
         )
         .priority p => .priority(
             stream: p.stream,
-            priority: Priority(exclusive: p.priority.exclusive, depends_on: p.priority.depends_on, weight: p.priority.weight)
+            priority: Priority(
+                exclusive: p.priority.exclusive,
+                depends_on: p.priority.depends_on,
+                weight: p.priority.weight
+            )
         )
         .rst_stream r => .rst_stream(stream: r.stream, error: r.error)
         .settings s =>
@@ -303,7 +307,11 @@ function decode_frame(data: [u8], max_size: i64) -> Frame?
         )
         .priority p => .priority(
             stream: p.stream,
-            priority: Priority(exclusive: p.priority.exclusive, depends_on: p.priority.depends_on, weight: p.priority.weight)
+            priority: Priority(
+                exclusive: p.priority.exclusive,
+                depends_on: p.priority.depends_on,
+                weight: p.priority.weight
+            )
         )
         .rst_stream r => .rst_stream(stream: r.stream, error: r.error)
         .settings s =>
@@ -675,7 +683,15 @@ function apply_settings(before: Settings, list: [Setting]) -> Settings?
         inner @ inner.push(Setting(id: one.id, value: one.value))
 
     a = values.apply(
-        Settings(header_table_size: before.header_table_size, enable_push: before.enable_push, max_concurrent_streams: before.max_concurrent_streams, initial_window_size: before.initial_window_size, max_frame_size: before.max_frame_size, max_header_list_size: before.max_header_list_size, enable_connect_protocol: before.enable_connect_protocol),
+        Settings(
+            header_table_size: before.header_table_size,
+            enable_push: before.enable_push,
+            max_concurrent_streams: before.max_concurrent_streams,
+            initial_window_size: before.initial_window_size,
+            max_frame_size: before.max_frame_size,
+            max_header_list_size: before.max_header_list_size,
+            enable_connect_protocol: before.enable_connect_protocol
+        ),
         list: inner
     )
 
@@ -683,7 +699,15 @@ function apply_settings(before: Settings, list: [Setting]) -> Settings?
         return fail(code: INVALID, msg: f"applying settings: {frames.describe(a.error)}: {a.why}")
     n = a.settings
     return ok(
-        Settings(header_table_size: n.header_table_size, enable_push: n.enable_push, max_concurrent_streams: n.max_concurrent_streams, initial_window_size: n.initial_window_size, max_frame_size: n.max_frame_size, max_header_list_size: n.max_header_list_size, enable_connect_protocol: n.enable_connect_protocol)
+        Settings(
+            header_table_size: n.header_table_size,
+            enable_push: n.enable_push,
+            max_concurrent_streams: n.max_concurrent_streams,
+            initial_window_size: n.initial_window_size,
+            max_frame_size: n.max_frame_size,
+            max_header_list_size: n.max_header_list_size,
+            enable_connect_protocol: n.enable_connect_protocol
+        )
     )
 
 # The settings a SETTINGS frame sends to make `initial_settings()` into `s`:
@@ -751,9 +775,23 @@ function default_options() -> Options
     o = values.default_options()
     l = o.limits
     return Options(
-        settings: Settings(header_table_size: o.settings.header_table_size, enable_push: o.settings.enable_push, max_concurrent_streams: o.settings.max_concurrent_streams, initial_window_size: o.settings.initial_window_size, max_frame_size: o.settings.max_frame_size, max_header_list_size: o.settings.max_header_list_size, enable_connect_protocol: o.settings.enable_connect_protocol),
+        settings: Settings(
+            header_table_size: o.settings.header_table_size,
+            enable_push: o.settings.enable_push,
+            max_concurrent_streams: o.settings.max_concurrent_streams,
+            initial_window_size: o.settings.initial_window_size,
+            max_frame_size: o.settings.max_frame_size,
+            max_header_list_size: o.settings.max_header_list_size,
+            enable_connect_protocol: o.settings.enable_connect_protocol
+        ),
         connection_window: o.connection_window,
-        limits: Limits(header_block_bytes: l.header_block_bytes, header_frames: l.header_frames, resets_per_second: l.resets_per_second, control_per_second: l.control_per_second, body_bytes: l.body_bytes)
+        limits: Limits(
+            header_block_bytes: l.header_block_bytes,
+            header_frames: l.header_frames,
+            resets_per_second: l.resets_per_second,
+            control_per_second: l.control_per_second,
+            body_bytes: l.body_bytes
+        )
     )
 
 ## A session: the protocol with no stream under it
@@ -892,7 +930,28 @@ record Session
 # See also `server_session`, `receive`.
 function client_session(options: Options) -> Session
     return Session(
-        state: engine.make(client: true, options: Options(settings: Settings(header_table_size: options.settings.header_table_size, enable_push: options.settings.enable_push, max_concurrent_streams: options.settings.max_concurrent_streams, initial_window_size: options.settings.initial_window_size, max_frame_size: options.settings.max_frame_size, max_header_list_size: options.settings.max_header_list_size, enable_connect_protocol: options.settings.enable_connect_protocol), connection_window: options.connection_window, limits: Limits(header_block_bytes: options.limits.header_block_bytes, header_frames: options.limits.header_frames, resets_per_second: options.limits.resets_per_second, control_per_second: options.limits.control_per_second, body_bytes: options.limits.body_bytes)))
+        state: engine.make(
+            client: true,
+            options: Options(
+                settings: Settings(
+                    header_table_size: options.settings.header_table_size,
+                    enable_push: options.settings.enable_push,
+                    max_concurrent_streams: options.settings.max_concurrent_streams,
+                    initial_window_size: options.settings.initial_window_size,
+                    max_frame_size: options.settings.max_frame_size,
+                    max_header_list_size: options.settings.max_header_list_size,
+                    enable_connect_protocol: options.settings.enable_connect_protocol
+                ),
+                connection_window: options.connection_window,
+                limits: Limits(
+                    header_block_bytes: options.limits.header_block_bytes,
+                    header_frames: options.limits.header_frames,
+                    resets_per_second: options.limits.resets_per_second,
+                    control_per_second: options.limits.control_per_second,
+                    body_bytes: options.limits.body_bytes
+                )
+            )
+        )
     )
 
 # A server's session: its first SETTINGS and the connection's WINDOW_UPDATE
@@ -905,7 +964,28 @@ function client_session(options: Options) -> Session
 # See also `client_session`, `receive`.
 function server_session(options: Options) -> Session
     return Session(
-        state: engine.make(client: false, options: Options(settings: Settings(header_table_size: options.settings.header_table_size, enable_push: options.settings.enable_push, max_concurrent_streams: options.settings.max_concurrent_streams, initial_window_size: options.settings.initial_window_size, max_frame_size: options.settings.max_frame_size, max_header_list_size: options.settings.max_header_list_size, enable_connect_protocol: options.settings.enable_connect_protocol), connection_window: options.connection_window, limits: Limits(header_block_bytes: options.limits.header_block_bytes, header_frames: options.limits.header_frames, resets_per_second: options.limits.resets_per_second, control_per_second: options.limits.control_per_second, body_bytes: options.limits.body_bytes)))
+        state: engine.make(
+            client: false,
+            options: Options(
+                settings: Settings(
+                    header_table_size: options.settings.header_table_size,
+                    enable_push: options.settings.enable_push,
+                    max_concurrent_streams: options.settings.max_concurrent_streams,
+                    initial_window_size: options.settings.initial_window_size,
+                    max_frame_size: options.settings.max_frame_size,
+                    max_header_list_size: options.settings.max_header_list_size,
+                    enable_connect_protocol: options.settings.enable_connect_protocol
+                ),
+                connection_window: options.connection_window,
+                limits: Limits(
+                    header_block_bytes: options.limits.header_block_bytes,
+                    header_frames: options.limits.header_frames,
+                    resets_per_second: options.limits.resets_per_second,
+                    control_per_second: options.limits.control_per_second,
+                    body_bytes: options.limits.body_bytes
+                )
+            )
+        )
     )
 
 # The events `data` makes, reading it after the bytes held from before:
@@ -971,7 +1051,15 @@ function receive(@s: Session, data: [u8], now: time.Mark) -> [Event]?
             .data d  => .data(stream: d.stream, data: d.data, end_stream: d.end_stream)
             .reset r => .reset(stream: r.stream, error: r.error, remote: r.remote)
             .settings changed => .settings(
-                settings: Settings(header_table_size: changed.settings.header_table_size, enable_push: changed.settings.enable_push, max_concurrent_streams: changed.settings.max_concurrent_streams, initial_window_size: changed.settings.initial_window_size, max_frame_size: changed.settings.max_frame_size, max_header_list_size: changed.settings.max_header_list_size, enable_connect_protocol: changed.settings.enable_connect_protocol)
+                settings: Settings(
+                    header_table_size: changed.settings.header_table_size,
+                    enable_push: changed.settings.enable_push,
+                    max_concurrent_streams: changed.settings.max_concurrent_streams,
+                    initial_window_size: changed.settings.initial_window_size,
+                    max_frame_size: changed.settings.max_frame_size,
+                    max_header_list_size: changed.settings.max_header_list_size,
+                    enable_connect_protocol: changed.settings.enable_connect_protocol
+                )
             )
             .settings_acked => .settings_acked
             .ping p         => .ping(data: p.data)
@@ -1101,7 +1189,15 @@ function send_ping(@s: Session, data: [u8]) -> ()?
 function change_settings(@s: Session, settings: Settings) -> ()?
     return sending.change_settings(
         @s.state,
-        settings: Settings(header_table_size: settings.header_table_size, enable_push: settings.enable_push, max_concurrent_streams: settings.max_concurrent_streams, initial_window_size: settings.initial_window_size, max_frame_size: settings.max_frame_size, max_header_list_size: settings.max_header_list_size, enable_connect_protocol: settings.enable_connect_protocol)
+        settings: Settings(
+            header_table_size: settings.header_table_size,
+            enable_push: settings.enable_push,
+            max_concurrent_streams: settings.max_concurrent_streams,
+            initial_window_size: settings.initial_window_size,
+            max_frame_size: settings.max_frame_size,
+            max_header_list_size: settings.max_header_list_size,
+            enable_connect_protocol: settings.enable_connect_protocol
+        )
     )
 
 # Sends GOAWAY: no stream the peer opens after those it opened already will
@@ -1436,7 +1532,15 @@ function read_event_of(@c: Conn, stream: i64) -> Event?
         .data d  => .data(stream: d.stream, data: d.data, end_stream: d.end_stream)
         .reset r => .reset(stream: r.stream, error: r.error, remote: r.remote)
         .settings changed => .settings(
-            settings: Settings(header_table_size: changed.settings.header_table_size, enable_push: changed.settings.enable_push, max_concurrent_streams: changed.settings.max_concurrent_streams, initial_window_size: changed.settings.initial_window_size, max_frame_size: changed.settings.max_frame_size, max_header_list_size: changed.settings.max_header_list_size, enable_connect_protocol: changed.settings.enable_connect_protocol)
+            settings: Settings(
+                header_table_size: changed.settings.header_table_size,
+                enable_push: changed.settings.enable_push,
+                max_concurrent_streams: changed.settings.max_concurrent_streams,
+                initial_window_size: changed.settings.initial_window_size,
+                max_frame_size: changed.settings.max_frame_size,
+                max_header_list_size: changed.settings.max_header_list_size,
+                enable_connect_protocol: changed.settings.enable_connect_protocol
+            )
         )
         .settings_acked => .settings_acked
         .ping p         => .ping(data: p.data)
@@ -1638,7 +1742,17 @@ function next_request(@c: Conn) -> Request?
         trailers @ trailers.push(Field(name: f.name, value: f.value, sensitive: f.sensitive))
 
     return ok(
-        Request(method: got.method, scheme: got.scheme, authority: got.authority, path: got.path, protocol: got.protocol, headers: headers, body: got.body, trailers: trailers, stream: got.stream)
+        Request(
+            method: got.method,
+            scheme: got.scheme,
+            authority: got.authority,
+            path: got.path,
+            protocol: got.protocol,
+            headers: headers,
+            body: got.body,
+            trailers: trailers,
+            stream: got.stream
+        )
     )
 
 # A server's: writes `response` on `stream`, its head, its body and its
@@ -2042,7 +2156,11 @@ test "receive: a GET read by a server"
     _ = receive(@c, data: take_output(@s), now: time.Mark(nanoseconds: 0)).must()
     id = open_stream(
         @c,
-        headers: [Field(name: ":method", value: "GET", sensitive: false), Field(name: ":scheme", value: "https", sensitive: false), Field(name: ":path", value: "/", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "GET", sensitive: false)
+            Field(name: ":scheme", value: "https", sensitive: false)
+            Field(name: ":path", value: "/", sensitive: false)
+        ],
         end_stream: true
     ).must()
     events = receive(@s, data: take_output(@c), now: time.Mark(nanoseconds: 0)).must()
@@ -2073,7 +2191,11 @@ test "send_headers: a 204 that ends its stream"
     _ = receive(@c, data: take_output(@s), now: time.Mark(nanoseconds: 0)).must()
     id = open_stream(
         @c,
-        headers: [Field(name: ":method", value: "GET", sensitive: false), Field(name: ":scheme", value: "https", sensitive: false), Field(name: ":path", value: "/", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "GET", sensitive: false)
+            Field(name: ":scheme", value: "https", sensitive: false)
+            Field(name: ":path", value: "/", sensitive: false)
+        ],
         end_stream: true
     ).must()
     _ = receive(@s, data: take_output(@c), now: time.Mark(nanoseconds: 0)).must()
@@ -2094,7 +2216,11 @@ test "send_data: a body of five bytes, taken whole"
     _ = receive(@c, data: take_output(@s), now: time.Mark(nanoseconds: 0)).must()
     id = open_stream(
         @c,
-        headers: [Field(name: ":method", value: "POST", sensitive: false), Field(name: ":scheme", value: "https", sensitive: false), Field(name: ":path", value: "/", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "POST", sensitive: false)
+            Field(name: ":scheme", value: "https", sensitive: false)
+            Field(name: ":path", value: "/", sensitive: false)
+        ],
         end_stream: false
     ).must()
     assert send_data(@c, stream: id, data: bytes.from_text("hello"), end_stream: true).must() == 5
@@ -2109,7 +2235,11 @@ test "acknowledge: five bytes given back, a sixth refused"
     _ = receive(@c, data: take_output(@s), now: time.Mark(nanoseconds: 0)).must()
     id = open_stream(
         @c,
-        headers: [Field(name: ":method", value: "POST", sensitive: false), Field(name: ":scheme", value: "https", sensitive: false), Field(name: ":path", value: "/", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "POST", sensitive: false)
+            Field(name: ":scheme", value: "https", sensitive: false)
+            Field(name: ":path", value: "/", sensitive: false)
+        ],
         end_stream: false
     ).must()
     _ = send_data(@c, stream: id, data: bytes.from_text("hello"), end_stream: true).must()
@@ -2125,7 +2255,11 @@ test "reset_stream: a client cancels its request"
     _ = receive(@c, data: take_output(@s), now: time.Mark(nanoseconds: 0)).must()
     id = open_stream(
         @c,
-        headers: [Field(name: ":method", value: "GET", sensitive: false), Field(name: ":scheme", value: "https", sensitive: false), Field(name: ":path", value: "/", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "GET", sensitive: false)
+            Field(name: ":scheme", value: "https", sensitive: false)
+            Field(name: ":path", value: "/", sensitive: false)
+        ],
         end_stream: true
     ).must()
     _ = receive(@s, data: take_output(@c), now: time.Mark(nanoseconds: 0)).must()
@@ -2171,7 +2305,11 @@ test "state_of: half closed by the client, and idle past it"
     c @= client_session(default_options())
     id = open_stream(
         @c,
-        headers: [Field(name: ":method", value: "GET", sensitive: false), Field(name: ":scheme", value: "https", sensitive: false), Field(name: ":path", value: "/", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "GET", sensitive: false)
+            Field(name: ":scheme", value: "https", sensitive: false)
+            Field(name: ":path", value: "/", sensitive: false)
+        ],
         end_stream: true
     ).must()
     assert state_of(c, stream: id) == .half_closed_local
@@ -2213,7 +2351,11 @@ test "has_room: one stream allowed, then none"
     assert has_room(c)
     _ = open_stream(
         @c,
-        headers: [Field(name: ":method", value: "GET", sensitive: false), Field(name: ":scheme", value: "https", sensitive: false), Field(name: ":path", value: "/", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "GET", sensitive: false)
+            Field(name: ":scheme", value: "https", sensitive: false)
+            Field(name: ":path", value: "/", sensitive: false)
+        ],
         end_stream: true
     ).must()
     assert !has_room(c)
@@ -2235,7 +2377,17 @@ test "connect: a GET over TLS, ALPN choosing h2"
     ).must()
     r = round_trip(
         @c,
-        r: Request(method: "GET", scheme: "https", authority: "localhost", path: "/tls", protocol: "", headers: [], body: [], trailers: [], stream: 0)
+        r: Request(
+            method: "GET",
+            scheme: "https",
+            authority: "localhost",
+            path: "/tls",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 0
+        )
     ).must()
     assert r.status == 200 && r.body == bytes.from_text("hello /tls")
     close(@c).must()
@@ -2254,7 +2406,17 @@ test "connect_plain: a GET over h2c"
     ).must()
     r = round_trip(
         @c,
-        r: Request(method: "GET", scheme: "http", authority: "localhost", path: "/a", protocol: "", headers: [], body: [], trailers: [], stream: 0)
+        r: Request(
+            method: "GET",
+            scheme: "http",
+            authority: "localhost",
+            path: "/a",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 0
+        )
     ).must()
     assert r.status == 200 && r.trailers == [Field(name: "x-length", value: "0", sensitive: false)]
     close(@c).must()
@@ -2271,7 +2433,17 @@ test "client: over a connection net made"
     assert io.is_closed(stream)
     r = round_trip(
         @c,
-        r: Request(method: "POST", scheme: "http", authority: "localhost", path: "/up", protocol: "", headers: [], body: bytes.from_text("abc"), trailers: [], stream: 0)
+        r: Request(
+            method: "POST",
+            scheme: "http",
+            authority: "localhost",
+            path: "/up",
+            protocol: "",
+            headers: [],
+            body: bytes.from_text("abc"),
+            trailers: [],
+            stream: 0
+        )
     ).must()
     assert r.status == 200
     close(@c).must()
@@ -2325,7 +2497,11 @@ test "read_event: a response read event by event"
     ).must()
     id = start_stream(
         @c,
-        headers: [Field(name: ":method", value: "GET", sensitive: false), Field(name: ":scheme", value: "http", sensitive: false), Field(name: ":path", value: "/e", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "GET", sensitive: false)
+            Field(name: ":scheme", value: "http", sensitive: false)
+            Field(name: ":path", value: "/e", sensitive: false)
+        ],
         end_stream: true
     ).must()
     first = read_event(@c).must()
@@ -2373,7 +2549,11 @@ test "start_stream: a POST whose body follows"
     ).must()
     id = start_stream(
         @c,
-        headers: [Field(name: ":method", value: "POST", sensitive: false), Field(name: ":scheme", value: "http", sensitive: false), Field(name: ":path", value: "/s", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "POST", sensitive: false)
+            Field(name: ":scheme", value: "http", sensitive: false)
+            Field(name: ":path", value: "/s", sensitive: false)
+        ],
         end_stream: false
     ).must()
     write_data(@c, stream: id, data: bytes.from_text("12345"), end_stream: true).must()
@@ -2395,7 +2575,11 @@ test "write_headers: trailers end a request"
     ).must()
     id = start_stream(
         @c,
-        headers: [Field(name: ":method", value: "POST", sensitive: false), Field(name: ":scheme", value: "http", sensitive: false), Field(name: ":path", value: "/t", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "POST", sensitive: false)
+            Field(name: ":scheme", value: "http", sensitive: false)
+            Field(name: ":path", value: "/t", sensitive: false)
+        ],
         end_stream: false
     ).must()
     write_data(@c, stream: id, data: [1, 2], end_stream: false).must()
@@ -2423,7 +2607,11 @@ test "write_data: a body past the server's bound, answered 413"
     ).must()
     id = start_stream(
         @c,
-        headers: [Field(name: ":method", value: "PUT", sensitive: false), Field(name: ":scheme", value: "http", sensitive: false), Field(name: ":path", value: "/big", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "PUT", sensitive: false)
+            Field(name: ":scheme", value: "http", sensitive: false)
+            Field(name: ":path", value: "/big", sensitive: false)
+        ],
         end_stream: false
     ).must()
 
@@ -2434,7 +2622,17 @@ test "write_data: a body past the server's bound, answered 413"
     assert finish(@c, stream: id).must().status == 413
     after = round_trip(
         @c,
-        r: Request(method: "GET", scheme: "http", authority: "h", path: "/after", protocol: "", headers: [], body: [], trailers: [], stream: 0)
+        r: Request(
+            method: "GET",
+            scheme: "http",
+            authority: "h",
+            path: "/after",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 0
+        )
     ).must()
     assert after.status == 200
     close(@c).must()
@@ -2453,7 +2651,11 @@ test "write_reset: a request cancelled"
     ).must()
     id = start_stream(
         @c,
-        headers: [Field(name: ":method", value: "GET", sensitive: false), Field(name: ":scheme", value: "http", sensitive: false), Field(name: ":path", value: "/r", sensitive: false)],
+        headers: [
+            Field(name: ":method", value: "GET", sensitive: false)
+            Field(name: ":scheme", value: "http", sensitive: false)
+            Field(name: ":path", value: "/r", sensitive: false)
+        ],
         end_stream: true
     ).must()
     write_reset(@c, stream: id, error: CANCEL).must()
@@ -2475,7 +2677,17 @@ test "ping: answered before any request"
     ping(@c, data: [7, 7, 7, 7, 7, 7, 7, 7]).must()
     _ = round_trip(
         @c,
-        r: Request(method: "GET", scheme: "http", authority: "h", path: "/p", protocol: "", headers: [], body: [], trailers: [], stream: 0)
+        r: Request(
+            method: "GET",
+            scheme: "http",
+            authority: "h",
+            path: "/p",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 0
+        )
     ).must()
     close(@c).must()
     assert threads.wait_text(@serving) == "GET /p 0"
@@ -2494,11 +2706,31 @@ test "start: two requests on one connection at once"
     ).must()
     a = start(
         @c,
-        r: Request(method: "GET", scheme: "http", authority: "h", path: "/one", protocol: "", headers: [], body: [], trailers: [], stream: 0)
+        r: Request(
+            method: "GET",
+            scheme: "http",
+            authority: "h",
+            path: "/one",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 0
+        )
     ).must()
     b = start(
         @c,
-        r: Request(method: "GET", scheme: "http", authority: "h", path: "/two", protocol: "", headers: [], body: [], trailers: [], stream: 0)
+        r: Request(
+            method: "GET",
+            scheme: "http",
+            authority: "h",
+            path: "/two",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 0
+        )
     ).must()
     assert finish(@c, stream: b).must().body == bytes.from_text("hello /two")
     assert finish(@c, stream: a).must().body == bytes.from_text("hello /one")
@@ -2518,7 +2750,17 @@ test "finish: a response's body and trailers"
     ).must()
     id = start(
         @c,
-        r: Request(method: "GET", scheme: "http", authority: "h", path: "/f", protocol: "", headers: [], body: [], trailers: [], stream: 0)
+        r: Request(
+            method: "GET",
+            scheme: "http",
+            authority: "h",
+            path: "/f",
+            protocol: "",
+            headers: [],
+            body: [],
+            trailers: [],
+            stream: 0
+        )
     ).must()
     r = finish(@c, stream: id).must()
     assert r.body == bytes.from_text("hello /f") && r.trailers.len() == 1
@@ -2538,7 +2780,17 @@ test "round_trip: a POST and its answer"
     ).must()
     r = round_trip(
         @c,
-        r: Request(method: "POST", scheme: "http", authority: "h", path: "/rt", protocol: "", headers: [Field(name: "content-type", value: "text/plain", sensitive: false)], body: bytes.from_text("hi"), trailers: [], stream: 0)
+        r: Request(
+            method: "POST",
+            scheme: "http",
+            authority: "h",
+            path: "/rt",
+            protocol: "",
+            headers: [Field(name: "content-type", value: "text/plain", sensitive: false)],
+            body: bytes.from_text("hi"),
+            trailers: [],
+            stream: 0
+        )
     ).must()
     assert r.status == 200 && r.body == bytes.from_text("hello /rt")
     close(@c).must()
@@ -2570,7 +2822,12 @@ test "answer: a response with trailers"
     answer(
         @c,
         stream: r.stream,
-        response: Response(status: 200, headers: [], body: bytes.from_text("body"), trailers: [Field(name: "x-done", value: "1", sensitive: false)])
+        response: Response(
+            status: 200,
+            headers: [],
+            body: bytes.from_text("body"),
+            trailers: [Field(name: "x-done", value: "1", sensitive: false)]
+        )
     ).must()
     assert threads.wait_text(@calling) == "200 body"
     close(@c).must()
@@ -2616,7 +2873,20 @@ test "accept_stream: the second request's head, the first's held"
             answer(
                 @c,
                 stream: r.stream,
-                response: fixture.respond_text(text: "seen", r: Request(method: r.method, scheme: r.scheme, authority: r.authority, path: r.path, protocol: "", headers: [], body: [], trailers: [], stream: r.stream))
+                response: fixture.respond_text(
+                    text: "seen",
+                    r: Request(
+                        method: r.method,
+                        scheme: r.scheme,
+                        authority: r.authority,
+                        path: r.path,
+                        protocol: "",
+                        headers: [],
+                        body: [],
+                        trailers: [],
+                        stream: r.stream
+                    )
+                )
             ).must()
         .response _ | .informational _ | .trailers _ | .data _ | .reset _ | .window _ | .settings _ | .settings_acked | .ping _ | .pong _ | .goaway _ => assert false
 

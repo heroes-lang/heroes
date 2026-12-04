@@ -80,7 +80,14 @@ function header_of(d: [u8] lent) -> Header?
     else
         used
     return ok(
-        Header(width: width, height: rows / 2, bits: bits, colors: colors, palette_at: size, pixels_at: size + colors * 4)
+        Header(
+            width: width,
+            height: rows / 2,
+            bits: bits,
+            colors: colors,
+            palette_at: size,
+            pixels_at: size + colors * 4
+        )
     )
 
 # The bytes of one row of `width` pixels of `bits` bits, padded to four.

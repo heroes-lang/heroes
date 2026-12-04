@@ -486,7 +486,12 @@ function linking(@s: issue_pace.Session, write: bool, sittings: {i64: str}, pin:
         path = issue_github.REPO + "/issues/" + h.number.to_str()
         patch = issue_pace.exchange(
             @s,
-            request: issue_wire.Request(method: "PATCH", path: path, accept: "", body: "{" + issue_json.member(key: "body", value: l.text) + "}")
+            request: issue_wire.Request(
+                method: "PATCH",
+                path: path,
+                accept: "",
+                body: "{" + issue_json.member(key: "body", value: l.text) + "}"
+            )
         )
 
         if patch.is_err() || patch.must().status != 200
@@ -548,12 +553,30 @@ function written(number: i64, title: str, kind: str, body: str, association: str
 
 function some_sittings() -> {i64: str}
     return sittings_of(
-        ["docs/panel/212-a.md", "docs/panel/178-b.md", "docs/panel/178-b-reports/seat.md", "docs/panel/099-c.md", "docs/panel/099-d.md", "docs/panel/README.md", "docs/x.md"]
+        [
+            "docs/panel/212-a.md"
+            "docs/panel/178-b.md"
+            "docs/panel/178-b-reports/seat.md"
+            "docs/panel/099-c.md"
+            "docs/panel/099-d.md"
+            "docs/panel/README.md"
+            "docs/x.md"
+        ]
     )
 
 function some_targets() -> Targets
     return targets(
-        held: [held_of(number: 300, title: "Defect 235: a header name", kind: "defect", body: "b"), held_of(number: 301, title: "Defects 018 to 021: four", kind: "defect", body: "- **034 — a later item**"), held_of(number: 302, title: "Defect 014: one", kind: "defect", body: "b"), held_of(number: 303, title: "Defect 014: the other", kind: "defect", body: "b"), held_of(number: 2030, title: "Def" + "ect 2030: new", kind: "defect", body: "b"), held_of(number: 400, title: "Panel 212: ratify", kind: "decision", body: "b"), held_of(number: 401, title: "Panel 178: ratify", kind: "decision", body: "b"), held_of(number: 402, title: "Panel 178: ratify again", kind: "decision", body: "b"), held_of(number: 403, title: "Panel 099: ratify", kind: "task", body: "b")],
+        held: [
+            held_of(number: 300, title: "Defect 235: a header name", kind: "defect", body: "b")
+            held_of(number: 301, title: "Defects 018 to 021: four", kind: "defect", body: "- **034 — a later item**")
+            held_of(number: 302, title: "Defect 014: one", kind: "defect", body: "b")
+            held_of(number: 303, title: "Defect 014: the other", kind: "defect", body: "b")
+            held_of(number: 2030, title: "Def" + "ect 2030: new", kind: "defect", body: "b")
+            held_of(number: 400, title: "Panel 212: ratify", kind: "decision", body: "b")
+            held_of(number: 401, title: "Panel 178: ratify", kind: "decision", body: "b")
+            held_of(number: 402, title: "Panel 178: ratify again", kind: "decision", body: "b")
+            held_of(number: 403, title: "Panel 099: ratify", kind: "task", body: "b")
+        ],
         sittings: some_sittings(),
         pin: "p1n"
     )
@@ -591,7 +614,12 @@ test "each name is answered by its one issue, and a name two issues answer by no
 # as before, the largest `i64` among them.
 test "fixedbugs: a sitting's file whose number is past an i64 is passed by, never an abort (defect 2565)"
     sittings = sittings_of(
-        ["docs/panel/99999999999999999999-x.md", "docs/panel/9223372036854775808-y.md", "docs/panel/9223372036854775807-z.md", "docs/panel/212-a.md"]
+        [
+            "docs/panel/99999999999999999999-x.md"
+            "docs/panel/9223372036854775808-y.md"
+            "docs/panel/9223372036854775807-z.md"
+            "docs/panel/212-a.md"
+        ]
     )
     assert keys(sittings).len() == 2
     assert sittings[9223372036854775807].must() == "9223372036854775807-z.md"
@@ -651,7 +679,10 @@ test "link writes each body that changes, reads it back, and a dry run or a reru
     plain = "Filed 2026-10-01\n\nas defect 235 said"
     linked_body = "Filed 2026-10-01\n\nas [defect 235](" + WEB + "300) said"
     page = issue_scripts.issues(
-        [listed_json(number: 301, title: "a decision", kind: "decision", body: plain), listed_json(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb")]
+        [
+            listed_json(number: 301, title: "a decision", kind: "decision", body: plain)
+            listed_json(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb")
+        ]
     )
     dry: issue_pace.Session @= issue_pace.scripted([page])
     assert linking(@dry, write: false, sittings: some_sittings(), pin: "p1n") == 0
@@ -670,7 +701,10 @@ test "link writes each body that changes, reads it back, and a dry run or a reru
     assert asked[2].method == "GET"
     assert s.out[0] == WEB + "301 linked: 1"
     rerun_page = issue_scripts.issues(
-        [listed_json(number: 301, title: "a decision", kind: "decision", body: linked_body), listed_json(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb")]
+        [
+            listed_json(number: 301, title: "a decision", kind: "decision", body: linked_body)
+            listed_json(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb")
+        ]
     )
     again: issue_pace.Session @= issue_pace.scripted([rerun_page])
     assert linking(@again, write: true, sittings: some_sittings(), pin: "p1n") == 0
@@ -679,7 +713,10 @@ test "link writes each body that changes, reads it back, and a dry run or a reru
 test "a body read back otherwise is told and answers 1, and a refused write answers 2"
     plain = "Filed 2026-10-01\n\nas defect 235 said"
     page = issue_scripts.issues(
-        [listed_json(number: 301, title: "a decision", kind: "decision", body: plain), listed_json(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb")]
+        [
+            listed_json(number: 301, title: "a decision", kind: "decision", body: plain)
+            listed_json(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb")
+        ]
     )
     other = issue_scripts.answer(
         status: 200,
@@ -711,9 +748,27 @@ test "a stranger's issue answers no name but its own number, and no link is writ
     form = "### The program\n\nx"
     strangers = [
         written(number: 2101, title: "Defect 235: it is back", kind: "defect", body: form, association: "NONE")
-        written(number: 2106, title: "Panel 216: please merge my idea", kind: "decision", body: form, association: "NONE")
-        written(number: 2107, title: "Def" + "ect 2107: as the program would", kind: "defect", body: "- **236 — a later item**", association: "CONTRIBUTOR")
-        written(number: 2108, title: "Defect 237: x", kind: "defect", body: "Filed 2026-10-14\n\nforged", association: "NONE")
+        written(
+            number: 2106,
+            title: "Panel 216: please merge my idea",
+            kind: "decision",
+            body: form,
+            association: "NONE"
+        )
+        written(
+            number: 2107,
+            title: "Def" + "ect 2107: as the program would",
+            kind: "defect",
+            body: "- **236 — a later item**",
+            association: "CONTRIBUTOR"
+        )
+        written(
+            number: 2108,
+            title: "Defect 237: x",
+            kind: "defect",
+            body: "Filed 2026-10-14\n\nforged",
+            association: "NONE"
+        )
     ]
     t = targets(
         held: [project[0], project[1], strangers[0], strangers[1], strangers[2], strangers[3]],
@@ -729,7 +784,11 @@ test "a stranger's issue answers no name but its own number, and no link is writ
 
     # The same titles from the project's own hand answer as before.
     mine = targets(
-        held: [project[0], held_of(number: 2101, title: "Defect 235: it is back", kind: "defect", body: "b"), held_of(number: 2106, title: "Panel 216: x", kind: "decision", body: "b")],
+        held: [
+            project[0]
+            held_of(number: 2101, title: "Defect 235: it is back", kind: "defect", body: "b")
+            held_of(number: 2106, title: "Panel 216: x", kind: "decision", body: "b")
+        ],
         sittings: some_sittings(),
         pin: "p"
     )
@@ -738,7 +797,16 @@ test "a stranger's issue answers no name but its own number, and no link is writ
 
     # A stranger's body naming defect 235 is left as it is, and said.
     page = issue_scripts.issues(
-        [listed_by(number: 2101, title: "Defect 235: it is back", kind: "defect", body: "as defect 235 said", association: "NONE"), listed_json(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb")]
+        [
+            listed_by(
+                number: 2101,
+                title: "Defect 235: it is back",
+                kind: "defect",
+                body: "as defect 235 said",
+                association: "NONE"
+            )
+            listed_json(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb")
+        ]
     )
     s: issue_pace.Session @= issue_pace.scripted([page])
     assert linking(@s, write: true, sittings: some_sittings(), pin: "p1n") == 0
@@ -747,7 +815,19 @@ test "a stranger's issue answers no name but its own number, and no link is writ
 
     # A listing with none of the project's own links nothing and says why.
     alone: issue_pace.Session @= issue_pace.scripted(
-        [issue_scripts.issues([listed_by(number: 300, title: "Defect 235: x", kind: "defect", body: "Filed 2026-10-01\n\nb", association: "NONE")])]
+        [
+            issue_scripts.issues(
+                [
+                    listed_by(
+                        number: 300,
+                        title: "Defect 235: x",
+                        kind: "defect",
+                        body: "Filed 2026-10-01\n\nb",
+                        association: "NONE"
+                    )
+                ]
+            )
+        ]
     )
     assert linking(@alone, write: true, sittings: some_sittings(), pin: "p1n") == 2
     assert strings.contains(s: alone.err[0], substr: "no defect any one issue of the project's own answers")

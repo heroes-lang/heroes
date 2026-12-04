@@ -188,9 +188,21 @@ function kept() -> [Kept]
         Kept(check: "twins", key: "compare in path, strings", why: TWO_MEANINGS)
         Kept(check: "twins", key: "copy in fs/acl, fs/xattr", why: TWO_MEANINGS)
         Kept(check: "twins", key: "decode in image/bmp, image/netpbm", why: ONE_API_BY_DESIGN)
-        Kept(check: "twins", key: "decode_image in image/bmp, image/gif, image/ico, image/jpeg, image/netpbm, image/png, image/tiff, image/webp", why: ONE_API_BY_DESIGN)
-        Kept(check: "twins", key: "decompress in compress/brotli, compress/bzip2, compress/lz4, compress/xz, compress/zstd", why: ONE_API_BY_DESIGN)
-        Kept(check: "twins", key: "encoding in tokenizer/tables/cl100k_base, tokenizer/tables/o200k_base, tokenizer/tables/o200k_harmony", why: ONE_API_BY_DESIGN)
+        Kept(
+            check: "twins",
+            key: "decode_image in image/bmp, image/gif, image/ico, image/jpeg, image/netpbm, image/png, image/tiff, image/webp",
+            why: ONE_API_BY_DESIGN
+        )
+        Kept(
+            check: "twins",
+            key: "decompress in compress/brotli, compress/bzip2, compress/lz4, compress/xz, compress/zstd",
+            why: ONE_API_BY_DESIGN
+        )
+        Kept(
+            check: "twins",
+            key: "encoding in tokenizer/tables/cl100k_base, tokenizer/tables/o200k_base, tokenizer/tables/o200k_harmony",
+            why: ONE_API_BY_DESIGN
+        )
         Kept(check: "twins", key: "error_name in http2, kafka", why: TWO_MEANINGS)
         Kept(check: "twins", key: "escape in html, regex", why: TWO_MEANINGS)
         Kept(check: "twins", key: "format in json, yaml", why: FORMATS_OF_ONE_VALUE)
@@ -250,85 +262,317 @@ function kept() -> [Kept]
         Kept(check: "unlisted", key: "no ledger tokenizer/tables/o200k_base", why: TABLES_OF_A_PACKAGE)
         Kept(check: "unlisted", key: "no row tokenizer/tables/o200k_harmony", why: TABLES_OF_A_PACKAGE)
         Kept(check: "unlisted", key: "no ledger tokenizer/tables/o200k_harmony", why: TABLES_OF_A_PACKAGE)
-        Kept(check: "bodies", key: "amqp/internal/link.ms_of, mqtt/internal/link.ms_of, nats/internal/link.ms_of, redis/internal/session.whole_ms", why: SPANS_TO_DOORS)
+        Kept(
+            check: "bodies",
+            key: "amqp/internal/link.ms_of, mqtt/internal/link.ms_of, nats/internal/link.ms_of, redis/internal/session.whole_ms",
+            why: SPANS_TO_DOORS
+        )
         Kept(check: "bodies", key: "amqp/internal/link.read, kafka/internal/link.read", why: NO_PUBLIC_HOME)
         Kept(check: "bodies", key: "amqp/internal/link.close, kafka/internal/link.close", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "amqp/internal/link.seconds_of, mqtt/internal/link.seconds_of, nats/internal/link.seconds_of, s3/internal/transport.seconds_of, web/internal/webhooks.whole_seconds", why: SPANS_TO_DOORS)
+        Kept(
+            check: "bodies",
+            key: "amqp/internal/link.seconds_of, mqtt/internal/link.seconds_of, nats/internal/link.seconds_of, s3/internal/transport.seconds_of, web/internal/webhooks.whole_seconds",
+            why: SPANS_TO_DOORS
+        )
         Kept(check: "bodies", key: "big/internal/limbs.trimmed, numbers/internal/big.trimmed", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "big/internal/limbs.compare, numbers/internal/big.compare, stats/internal/big.compare", why: NO_PUBLIC_HOME)
+        Kept(
+            check: "bodies",
+            key: "big/internal/limbs.compare, numbers/internal/big.compare, stats/internal/big.compare",
+            why: NO_PUBLIC_HOME
+        )
         Kept(check: "bodies", key: "bytes.compile_patterns, strings.compile_patterns", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "bytes.compile_patterns_ignoring_case_ascii, strings.compile_patterns_ignoring_case_ascii", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "bytes/internal/automaton.child, strings/internal/automaton.child", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "bytes/internal/automaton.step, strings/internal/automaton.step", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "bytes/internal/automaton.edge_of, strings/internal/automaton.edge_of", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "bytes/internal/automaton.build, strings/internal/automaton.build", why: NO_PUBLIC_HOME)
+        Kept(
+            check: "bodies",
+            key: "bytes.compile_patterns_ignoring_case_ascii, strings.compile_patterns_ignoring_case_ascii",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "bytes/internal/automaton.child, strings/internal/automaton.child",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "bytes/internal/automaton.step, strings/internal/automaton.step",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "bytes/internal/automaton.edge_of, strings/internal/automaton.edge_of",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "bytes/internal/automaton.build, strings/internal/automaton.build",
+            why: NO_PUBLIC_HOME
+        )
         Kept(check: "bodies", key: "bytes/internal/multi.wins, strings/internal/multi.wins", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "bytes/internal/trimming.trim_prefix_all, strings/internal/trimming.trim_prefix_all", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "bytes/internal/trimming.trim_suffix_all, strings/internal/trimming.trim_suffix_all", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "cbor/internal/convert.advance, msgpack/internal/convert.advance", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "cbor/internal/convert.pointer_at, msgpack/internal/convert.pointer_at", why: NO_PUBLIC_HOME)
+        Kept(
+            check: "bodies",
+            key: "bytes/internal/trimming.trim_prefix_all, strings/internal/trimming.trim_prefix_all",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "bytes/internal/trimming.trim_suffix_all, strings/internal/trimming.trim_suffix_all",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "cbor/internal/convert.advance, msgpack/internal/convert.advance",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "cbor/internal/convert.pointer_at, msgpack/internal/convert.pointer_at",
+            why: NO_PUBLIC_HOME
+        )
         Kept(check: "bodies", key: "compress.write, compress/lz4.write", why: NO_PUBLIC_HOME)
         Kept(check: "bodies", key: "compress.read_rest, compress/lz4.read_rest", why: NO_PUBLIC_HOME)
         Kept(check: "bodies", key: "compress/lz4/internal/fast.lane, hash/internal/xxhash.lane32", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "containers/internal/samples.roll, graphs/internal/samples.roll", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "crypto/keypairs/internal/failure.words, crypto/seal/internal/failure.words", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "crypto/keypairs/internal/failure.last, crypto/seal/internal/failure.last", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "crypto/keypairs/internal/operations.close, crypto/seal/internal/sealing.close", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "csv/internal/scan.line_end_len, toml/internal/scalar.line_end_len", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "dns/internal/canned.told, http/internal/canned.told, jsonrpc/internal/fixture.told, llm/anthropic/internal/canned.told, llm/openai/internal/canned.told, mcp/internal/fixture.told, oauth2/internal/loopback.told", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "dns/internal/transport.try_ms, ldap/internal/session.net_ms, mail/imap/internal/wire.net_ms, mail/smtp/internal/wire.net_ms", why: SPANS_TO_DOORS)
-        Kept(check: "bodies", key: "graphql/internal/lexer.hex_digit, grpc/internal/texts.value_of_digit, i18n/internal/po_file.hex_value, ldap/internal/dn.hex_value, pdf/internal/parse.hex_value, protobuf/internal/lexer.hex_value, xlsx/internal/text.hex_value", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "grpc/internal/fixture.told, http2/internal/fixture.told, ldap/internal/fake.told, mail/smtp/internal/fake.told, sql/postgres/internal/tls_peer.told, tls/internal/loopback.told", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "html/sanitize/internal/values.is_integer, regex/internal/template.all_digits", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "http/internal/policy.ms_of, llm/anthropic/internal/transport.deadline_ms_of, llm/openai/internal/transport.deadline_ms_of, s3/internal/transport.deadline_ms_of, websocket/internal/engine.ms_of", why: SPANS_TO_DOORS)
-        Kept(check: "bodies", key: "http/internal/socks.has_zero, keyring/internal/names.has_zero, os/internal/codes.has_zero, serial/internal/calls.holds_zero, sql/mysql/internal/wire.has_zero, sql/postgres/internal/wire.has_zero, tls/internal/text.has_zero", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "ical/internal/tree.open_one, openapi/internal/shape.push_item, url/internal/paths.put", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "image/png/internal/samples.format_named, image/tiff/internal/expect.format_named", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "jobs/postgres_store/internal/buckets.changed, jobs/redis_store/internal/buckets.changed", why: EACH_STORE_ITS_CALLS)
+        Kept(
+            check: "bodies",
+            key: "containers/internal/samples.roll, graphs/internal/samples.roll",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "crypto/keypairs/internal/failure.words, crypto/seal/internal/failure.words",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "crypto/keypairs/internal/failure.last, crypto/seal/internal/failure.last",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "crypto/keypairs/internal/operations.close, crypto/seal/internal/sealing.close",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "csv/internal/scan.line_end_len, toml/internal/scalar.line_end_len",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "dns/internal/canned.told, http/internal/canned.told, jsonrpc/internal/fixture.told, llm/anthropic/internal/canned.told, llm/openai/internal/canned.told, mcp/internal/fixture.told, oauth2/internal/loopback.told",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "dns/internal/transport.try_ms, ldap/internal/session.net_ms, mail/imap/internal/wire.net_ms, mail/smtp/internal/wire.net_ms",
+            why: SPANS_TO_DOORS
+        )
+        Kept(
+            check: "bodies",
+            key: "graphql/internal/lexer.hex_digit, grpc/internal/texts.value_of_digit, i18n/internal/po_file.hex_value, ldap/internal/dn.hex_value, pdf/internal/parse.hex_value, protobuf/internal/lexer.hex_value, xlsx/internal/text.hex_value",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "grpc/internal/fixture.told, http2/internal/fixture.told, ldap/internal/fake.told, mail/smtp/internal/fake.told, sql/postgres/internal/tls_peer.told, tls/internal/loopback.told",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "html/sanitize/internal/values.is_integer, regex/internal/template.all_digits",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "http/internal/policy.ms_of, llm/anthropic/internal/transport.deadline_ms_of, llm/openai/internal/transport.deadline_ms_of, s3/internal/transport.deadline_ms_of, websocket/internal/engine.ms_of",
+            why: SPANS_TO_DOORS
+        )
+        Kept(
+            check: "bodies",
+            key: "http/internal/socks.has_zero, keyring/internal/names.has_zero, os/internal/codes.has_zero, serial/internal/calls.holds_zero, sql/mysql/internal/wire.has_zero, sql/postgres/internal/wire.has_zero, tls/internal/text.has_zero",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "ical/internal/tree.open_one, openapi/internal/shape.push_item, url/internal/paths.put",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "image/png/internal/samples.format_named, image/tiff/internal/expect.format_named",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "jobs/postgres_store/internal/buckets.changed, jobs/redis_store/internal/buckets.changed",
+            why: EACH_STORE_ITS_CALLS
+        )
         Kept(check: "bodies", key: "json.format_indented, xml.format_indented", why: NO_PUBLIC_HOME)
         Kept(check: "bodies", key: "json/internal/scan.position, yaml/internal/source.position", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "json/jq/internal/dates.month_names, time/internal/forms.month_names", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "kafka/internal/live.silent_port, mongodb/internal/fixture.silent_port", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "ldap/internal/fake.quiet_port, tls/internal/loopback.quiet_port", why: TEST_FIXTURES)
+        Kept(
+            check: "bodies",
+            key: "json/jq/internal/dates.month_names, time/internal/forms.month_names",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "kafka/internal/live.silent_port, mongodb/internal/fixture.silent_port",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "ldap/internal/fake.quiet_port, tls/internal/loopback.quiet_port",
+            why: TEST_FIXTURES
+        )
         Kept(check: "bodies", key: "ldap/internal/fake.start, mail/smtp/internal/fake.start", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "llm/anthropic/internal/canned.json_answer, llm/openai/internal/canned.json_answer", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "llm/anthropic/internal/canned.events, llm/openai/internal/canned.events", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "llm/anthropic/internal/canned.start, llm/openai/internal/canned.start", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "llm/anthropic/internal/canned.serve, llm/openai/internal/canned.serve", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "llm/anthropic/internal/failures.word, llm/openai/internal/failures.word", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/failures.cut, llm/openai/internal/failures.cut", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/fields.text_at, llm/openai/internal/fields.text_at", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/fields.object, llm/openai/internal/fields.object", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/fields.with_member, llm/openai/internal/fields.with_member", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/fields.only, llm/openai/internal/fields.only", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/transport.request_of, llm/openai/internal/transport.request_of", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/transport.read_body, llm/openai/internal/transport.read_body", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/transport.attempt_open, llm/openai/internal/transport.attempt_open", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "llm/anthropic/internal/transport.headed, llm/openai/internal/transport.headed", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "mail/internal/params.hex_value, mail/internal/transfer.hex_value, mail/internal/words.hex_value, sql/postgres/internal/target.hex_of", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "mail/imap/internal/signin.is_loopback, mail/smtp/internal/protocol.is_loopback", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "markdown/internal/html_reading.put_work, web/internal/tree.put", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "mcp/internal/fixture.silent_port, net/internal/fixture.silent_port", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "mqtt/internal/dialing.closed_failure, nats/internal/session.closed_failure", why: NO_PUBLIC_HOME)
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/canned.json_answer, llm/openai/internal/canned.json_answer",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/canned.events, llm/openai/internal/canned.events",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/canned.start, llm/openai/internal/canned.start",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/canned.serve, llm/openai/internal/canned.serve",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/failures.word, llm/openai/internal/failures.word",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/failures.cut, llm/openai/internal/failures.cut",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/fields.text_at, llm/openai/internal/fields.text_at",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/fields.object, llm/openai/internal/fields.object",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/fields.with_member, llm/openai/internal/fields.with_member",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/fields.only, llm/openai/internal/fields.only",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/transport.request_of, llm/openai/internal/transport.request_of",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/transport.read_body, llm/openai/internal/transport.read_body",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/transport.attempt_open, llm/openai/internal/transport.attempt_open",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "llm/anthropic/internal/transport.headed, llm/openai/internal/transport.headed",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "mail/internal/params.hex_value, mail/internal/transfer.hex_value, mail/internal/words.hex_value, sql/postgres/internal/target.hex_of",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "mail/imap/internal/signin.is_loopback, mail/smtp/internal/protocol.is_loopback",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "markdown/internal/html_reading.put_work, web/internal/tree.put",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "mcp/internal/fixture.silent_port, net/internal/fixture.silent_port",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "mqtt/internal/dialing.closed_failure, nats/internal/session.closed_failure",
+            why: NO_PUBLIC_HOME
+        )
         Kept(check: "bodies", key: "mqtt/internal/link.none_ms_of, nats/internal/link.none_ms_of", why: SPANS_TO_DOORS)
         Kept(check: "bodies", key: "mqtt/internal/link.read, nats/internal/link.read", why: NO_PUBLIC_HOME)
         Kept(check: "bodies", key: "mqtt/internal/link.write, nats/internal/link.write", why: NO_PUBLIC_HOME)
         Kept(check: "bodies", key: "mqtt/internal/link.close, nats/internal/link.close", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "openapi/internal/shape.found_of, template/internal/values.kind_named", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "path/internal/relation.length_order, semver/internal/order.compare_numbers", why: NO_PUBLIC_HOME)
+        Kept(
+            check: "bodies",
+            key: "openapi/internal/shape.found_of, template/internal/values.kind_named",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "path/internal/relation.length_order, semver/internal/order.compare_numbers",
+            why: NO_PUBLIC_HOME
+        )
         Kept(check: "bodies", key: "qr/internal/bits.char_width, url/internal/classes.char_width", why: A_TOTAL_STEP)
-        Kept(check: "bodies", key: "redis/internal/session.send, sql/postgres/internal/session.send", why: NO_PUBLIC_HOME)
+        Kept(
+            check: "bodies",
+            key: "redis/internal/session.send, sql/postgres/internal/session.send",
+            why: NO_PUBLIC_HOME
+        )
         Kept(check: "bodies", key: "search/internal/store.need, vectors/internal/store.need", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "search/internal/store.take_low, vectors/internal/store.take_low", why: NO_PUBLIC_HOME)
+        Kept(
+            check: "bodies",
+            key: "search/internal/store.take_low, vectors/internal/store.take_low",
+            why: NO_PUBLIC_HOME
+        )
         Kept(check: "bodies", key: "sql/mysql.options, sql/postgres.options", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "sql/mysql/internal/script.finish, sql/postgres/internal/script.finish", why: TEST_FIXTURES)
-        Kept(check: "bodies", key: "sql/mysql/internal/wire.push_cstr, sql/postgres/internal/wire.push_cstr", why: NO_PUBLIC_HOME)
-        Kept(check: "bodies", key: "sql/odbc/internal/values.zero_at, sql/sqlite/internal/values.zero_at", why: NO_PUBLIC_HOME)
+        Kept(
+            check: "bodies",
+            key: "sql/mysql/internal/script.finish, sql/postgres/internal/script.finish",
+            why: TEST_FIXTURES
+        )
+        Kept(
+            check: "bodies",
+            key: "sql/mysql/internal/wire.push_cstr, sql/postgres/internal/wire.push_cstr",
+            why: NO_PUBLIC_HOME
+        )
+        Kept(
+            check: "bodies",
+            key: "sql/odbc/internal/values.zero_at, sql/sqlite/internal/values.zero_at",
+            why: NO_PUBLIC_HOME
+        )
         Kept(check: "bodies", key: "sftp/internal/wire.read_byte, ssh/internal/wire.read_byte", why: NO_PUBLIC_HOME)
         Kept(check: "bodies", key: "sftp/internal/wire.take, ssh/internal/wire.take", why: NO_PUBLIC_HOME)
         Kept(check: "bodies", key: "sftp/internal/wire.u32_of, ssh/internal/wire.u32_of", why: READ_IN_PLACE)
-        Kept(check: "bodies", key: "time/internal/cron_next.changes_up_to, unicode/internal/search.count_at_or_below, unicode/names/internal/naming.count_at_or_below, unicode/normalize/internal/lookup.count_at_or_below, unicode/segment/internal/text.count_at_or_below", why: A_DIRECT_COMPARISON)
-        Kept(check: "bodies", key: "unicode/internal/utf8.len_of, unicode/segment/internal/text.utf8_len", why: A_TOTAL_STEP)
+        Kept(
+            check: "bodies",
+            key: "time/internal/cron_next.changes_up_to, unicode/internal/search.count_at_or_below, unicode/names/internal/naming.count_at_or_below, unicode/normalize/internal/lookup.count_at_or_below, unicode/segment/internal/text.count_at_or_below",
+            why: A_DIRECT_COMPARISON
+        )
+        Kept(
+            check: "bodies",
+            key: "unicode/internal/utf8.len_of, unicode/segment/internal/text.utf8_len",
+            why: A_TOTAL_STEP
+        )
         Kept(check: "one-layer", key: "amqp & kafka", why: ONE_LAYER)
         Kept(check: "one-layer", key: "amqp & redis", why: SPANS_TO_DOORS)
         Kept(check: "one-layer", key: "bytes & strings", why: ONE_LAYER)

@@ -103,7 +103,13 @@ function field_index(@names: {i64: {str: i64}}, decls: [ast.Decl], c: state.Chec
                 .variant_decl v =>
                     one_case = v.cases[vc.at]
                     return found(
-                        named_fields.index_of(@names, s, key: named_fields.case_key(one_case), fields: one_case.fields, name: wanted)
+                        named_fields.index_of(
+                            @names,
+                            s,
+                            key: named_fields.case_key(one_case),
+                            fields: one_case.fields,
+                            name: wanted
+                        )
                     )
                 .constant_decl | .function_decl | .record_decl | .test_decl => return fail(
                     code: "absent",

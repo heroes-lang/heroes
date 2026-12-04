@@ -130,7 +130,12 @@ function call_of(line: str) -> Call?
     mark = symbolized.decimal(line.slice(from: 5, to: a))?
     count = symbolized.decimal(line.slice(from: a + 1, to: b))?
     return ok(
-        Call(mark: mark, times: count, address: line.slice(from: b + 1, to: c), name: line.slice(from: c + 1, to: line.len()))
+        Call(
+            mark: mark,
+            times: count,
+            address: line.slice(from: b + 1, to: c),
+            name: line.slice(from: c + 1, to: line.len())
+        )
     )
 
 # The lines told beneath the report: resolved where a symbolizer answers
@@ -350,27 +355,45 @@ test "a C name is spelled as the runtime spells it"
 test "a frame holding the place leaves out its calls up to the place, and a thunk or C is never told"
     t = Told(
         spellings: {},
-        calls: [Call(mark: 2, times: 1, address: "0x10", name: "deep.outer"), Call(mark: 1, times: 1, address: "0x20", name: "deep.main")],
+        calls: [
+            Call(mark: 2, times: 1, address: "0x10", name: "deep.outer")
+            Call(mark: 1, times: 1, address: "0x20", name: "deep.main")
+        ],
         beyond: 0,
         cut: false
     )
     levels: [[symbolized.Level]] = [
-        [symbolized.Level(callee: "hero_index_checked", place: "heroes_runtime.h:300"), symbolized.Level(callee: "h_deep_pick", place: "deep.hero:3"), symbolized.Level(callee: "h_deep_middle", place: "deep.hero:6"), symbolized.Level(callee: "through", place: "deep.h:4"), symbolized.Level(callee: "h_deep_outer", place: "deep.hero:10")]
-        [symbolized.Level(callee: "h_0cb_deep_main", place: "deep.c:90"), symbolized.Level(callee: "h_deep_main", place: "deep.hero:14")]
+        [
+            symbolized.Level(callee: "hero_index_checked", place: "heroes_runtime.h:300")
+            symbolized.Level(callee: "h_deep_pick", place: "deep.hero:3")
+            symbolized.Level(callee: "h_deep_middle", place: "deep.hero:6")
+            symbolized.Level(callee: "through", place: "deep.h:4")
+            symbolized.Level(callee: "h_deep_outer", place: "deep.hero:10")
+        ]
+        [
+            symbolized.Level(callee: "h_0cb_deep_main", place: "deep.c:90")
+            symbolized.Level(callee: "h_deep_main", place: "deep.hero:14")
+        ]
     ]
     assert told_with(t, levels: levels, at: Naming(folder: "", here: "")) == ["  called from deep.hero:6, in deep.middle", "  called from deep.hero:10, in deep.outer", "  called from deep.hero:14, in deep.main"]
 
 test "a thunk's frame the symbolizer names alone is told as the runtime tells it"
     t = Told(
         spellings: {},
-        calls: [Call(mark: 0, times: 1, address: "0x8", name: "t.digit"), Call(mark: 1, times: 1, address: "0x24e5b", name: "t.worker")],
+        calls: [
+            Call(mark: 0, times: 1, address: "0x8", name: "t.digit")
+            Call(mark: 1, times: 1, address: "0x24e5b", name: "t.worker")
+        ],
         beyond: 0,
         cut: false
     )
     alone: [[symbolized.Level]] = [[symbolized.Level(callee: "h_0rcb_t_worker", place: "t.hero:15")]]
     assert told_with(t, levels: alone, at: Naming(folder: "", here: "")) == ["  called from 0x24e5b, in t.worker"]
     read: [[symbolized.Level]] = [
-        [symbolized.Level(callee: "h_t_worker", place: "t.hero:15"), symbolized.Level(callee: "h_0rcb_t_worker", place: "t.c:113")]
+        [
+            symbolized.Level(callee: "h_t_worker", place: "t.hero:15")
+            symbolized.Level(callee: "h_0rcb_t_worker", place: "t.c:113")
+        ]
     ]
     assert told_with(t, levels: read, at: Naming(folder: "", here: "")) == ["  called from t.hero:15, in t.worker"]
     assert !glue_only([])
@@ -386,7 +409,10 @@ test "a frame under the library's own stop leaves out the library's levels and t
 test "where no symbolizer answers, the runtime's own lines are told, a recursion's count and the calls past the kept"
     t = Told(
         spellings: {},
-        calls: [Call(mark: 0, times: 1, address: "0x8", name: "deep.pick"), Call(mark: 1, times: 7, address: "0x10", name: "deep.down")],
+        calls: [
+            Call(mark: 0, times: 1, address: "0x8", name: "deep.pick")
+            Call(mark: 1, times: 7, address: "0x10", name: "deep.down")
+        ],
         beyond: 2,
         cut: false
     )

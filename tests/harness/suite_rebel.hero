@@ -146,7 +146,17 @@ function read_tree(scratch: str, compiler: str) -> Read?
     commands = rebel_new.told(rules.must())
     refused = rebel_new.refused(scratch: scratch, compiler: compiler, commands: commands)?
     return ok(
-        Read(root: root, modules: modules, ledgers: ledgers, rows: rebel_tree.rows_of(rules.must()), named: rebel_tree.named_uses(rules.must()), references: references, programs: programs, commands: commands, refused: refused)
+        Read(
+            root: root,
+            modules: modules,
+            ledgers: ledgers,
+            rows: rebel_tree.rows_of(rules.must()),
+            named: rebel_tree.named_uses(rules.must()),
+            references: references,
+            programs: programs,
+            commands: commands,
+            refused: refused
+        )
     )
 
 # Every finding of every instrument over the tree read, in the order of the
@@ -393,7 +403,10 @@ test "a finding not kept fails, a kept one passes, and a kept one gone fails"
     judged(
         @r,
         found: found,
-        keeping: [rebel_kept.Kept(check: "layers", key: "b", why: "kept"), rebel_kept.Kept(check: "names", key: "gone", why: "kept")]
+        keeping: [
+            rebel_kept.Kept(check: "layers", key: "b", why: "kept")
+            rebel_kept.Kept(check: "names", key: "gone", why: "kept")
+        ]
     )
     assert r.failed == 2
     assert r.passed == CHECKS.len() - 2
@@ -402,7 +415,10 @@ test "a finding not kept fails, a kept one passes, and a kept one gone fails"
     judged(
         @clean,
         found: found,
-        keeping: [rebel_kept.Kept(check: "codes", key: "a", why: "k"), rebel_kept.Kept(check: "layers", key: "b", why: "k")]
+        keeping: [
+            rebel_kept.Kept(check: "codes", key: "a", why: "k")
+            rebel_kept.Kept(check: "layers", key: "b", why: "k")
+        ]
     )
     assert clean.failed == 0 && clean.passed == CHECKS.len()
 

@@ -286,7 +286,15 @@ function time_pattern(locale: i18n.Locale, style: DateStyle) -> str
 
             if wanted != "" && twelve_now == twelve_wanted
                 return strings.replace_all(
-                    s: strings.replace_all(s: strings.replace_all(s: strings.replace_all(s: pattern, old: "h", new: wanted), old: "H", new: wanted), old: "K", new: wanted),
+                    s: strings.replace_all(
+                        s: strings.replace_all(
+                            s: strings.replace_all(s: pattern, old: "h", new: wanted),
+                            old: "H",
+                            new: wanted
+                        ),
+                        old: "K",
+                        new: wanted
+                    ),
                     old: "k",
                     new: wanted
                 )

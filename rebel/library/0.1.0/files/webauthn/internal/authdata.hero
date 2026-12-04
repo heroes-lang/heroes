@@ -93,7 +93,20 @@ function read(data: [u8]) -> Parsed?
     if at != data.len()
         return fail(code: codes.INVALID, msg: f"{data.len() - at} bytes follow the authenticator data")
     return ok(
-        Parsed(rp_id_hash: der.part(data: data, from: 0, to: 32), user_present: flags & 0x01 != 0, user_verified: flags & 0x04 != 0, backup_eligible: flags & 0x08 != 0, backed_up: flags & 0x10 != 0, attested: attested, has_extensions: has_extensions, sign_count: count, aaguid: aaguid, credential_id: id, public_key: key, extensions: extensions)
+        Parsed(
+            rp_id_hash: der.part(data: data, from: 0, to: 32),
+            user_present: flags & 0x01 != 0,
+            user_verified: flags & 0x04 != 0,
+            backup_eligible: flags & 0x08 != 0,
+            backed_up: flags & 0x10 != 0,
+            attested: attested,
+            has_extensions: has_extensions,
+            sign_count: count,
+            aaguid: aaguid,
+            credential_id: id,
+            public_key: key,
+            extensions: extensions
+        )
     )
 
 ## Tests

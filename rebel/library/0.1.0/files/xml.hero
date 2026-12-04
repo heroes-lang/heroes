@@ -470,7 +470,13 @@ function format_with(doc: Document, options: FormatOptions) -> str?
                             .element _ | .comment _ | .instruction _ => markup @ true
 
                     walked @ walked.push(
-                        event.start(prefix: e.name.prefix, local: e.name.local, space: e.name.space, attributes: attributes, laid: markup && !mixed)
+                        event.start(
+                            prefix: e.name.prefix,
+                            local: e.name.local,
+                            space: e.name.space,
+                            attributes: attributes,
+                            laid: markup && !mixed
+                        )
                     )
                     stack.put(items: @left, top: top, item: .text(v: ""))
                     stack.put(items: @closing, top: top, item: true)
@@ -728,7 +734,13 @@ function canonicalize_at(doc: Document, place: [i64], options: CanonicalOptions)
                         )
 
                     walked_events @ walked_events.push(
-                        event.start(prefix: x.v.name.prefix, local: x.v.name.local, space: x.v.name.space, attributes: attributes, laid: false)
+                        event.start(
+                            prefix: x.v.name.prefix,
+                            local: x.v.name.local,
+                            space: x.v.name.space,
+                            attributes: attributes,
+                            laid: false
+                        )
                     )
                     stack.put(items: @left, top: top, item: .text(v: ""))
                     stack.put(items: @closing, top: top, item: true)
@@ -742,7 +754,13 @@ function canonicalize_at(doc: Document, place: [i64], options: CanonicalOptions)
                         top @ top + 1
 
     return ok(
-        canonical.element_text(above: above, events: walked_events, method: method, listed: listed, comments: options.comments)
+        canonical.element_text(
+            above: above,
+            events: walked_events,
+            method: method,
+            listed: listed,
+            comments: options.comments
+        )
     )
 
 ## Building a tree

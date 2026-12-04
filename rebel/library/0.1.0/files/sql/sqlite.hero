@@ -107,7 +107,14 @@ function open(path: str) -> Db?
     flags = hero_sqlite3.SQLITE_OPEN_READWRITE | hero_sqlite3.SQLITE_OPEN_CREATE | hero_sqlite3.SQLITE_OPEN_EXRESCODE
     made = connections.open_connection(path, flags: flags, wait_ms: 5000)?
     return ok(
-        Db(connection: made.connection, path: path, transaction_open: false, busy_timeout: time.seconds(5), cached: [], prepared: 0)
+        Db(
+            connection: made.connection,
+            path: path,
+            transaction_open: false,
+            busy_timeout: time.seconds(5),
+            cached: [],
+            prepared: 0
+        )
     )
 
 # A connection to the database in the file at `path` that reads and never
@@ -123,7 +130,14 @@ function open_read_only(path: str) -> Db?
     flags = hero_sqlite3.SQLITE_OPEN_READONLY | hero_sqlite3.SQLITE_OPEN_EXRESCODE
     made = connections.open_connection(path, flags: flags, wait_ms: 5000)?
     return ok(
-        Db(connection: made.connection, path: path, transaction_open: false, busy_timeout: time.seconds(5), cached: [], prepared: 0)
+        Db(
+            connection: made.connection,
+            path: path,
+            transaction_open: false,
+            busy_timeout: time.seconds(5),
+            cached: [],
+            prepared: 0
+        )
     )
 
 # A connection to a new database in memory, empty, which no other connection
@@ -399,7 +413,12 @@ function prepare(@db: Db, statement: str) -> Statement?
     made = statements.compile(db.connection, statement)?
     db.prepared @ db.prepared + 1
     return ok(
-        Statement(compiled: made.compiled, text: statement, parameter_count: hero_sqlite3.parameter_count(made.compiled), columns: running.columns_of(made.compiled))
+        Statement(
+            compiled: made.compiled,
+            text: statement,
+            parameter_count: hero_sqlite3.parameter_count(made.compiled),
+            columns: running.columns_of(made.compiled)
+        )
     )
 
 # Runs `prepared` with `params` bound to its placeholders, as `exec` runs a
@@ -710,7 +729,14 @@ test "query and query_one: columns and their declared types, rows in order, no r
     _ = exec(
         @db,
         insert,
-        [.boolean(v: false), .integer(v: -9223372036854775807 - 1), .float(v: -0.0), .text(v: "città"), .blob(v: [0, 1, 255]), .instant(v: at)]
+        [
+            .boolean(v: false)
+            .integer(v: -9223372036854775807 - 1)
+            .float(v: -0.0)
+            .text(v: "città")
+            .blob(v: [0, 1, 255])
+            .instant(v: at)
+        ]
     ).must()
     _ = exec(@db, insert, [.null_value, .null_value, .null_value, .null_value, .null_value, .null_value]).must()
     answer = query(@db, "SELECT b, n, x, s, data, at FROM v ORDER BY id", []).must()

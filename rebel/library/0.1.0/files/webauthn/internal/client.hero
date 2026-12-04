@@ -110,7 +110,9 @@ test "read: the three members, the optional two, and the refusals"
     assert c.kind == "webauthn.get" && c.challenge == [0, 1, 2] && c.origin == "https://example.org"
     assert !c.cross_origin && c.top_origin == ""
     framed = read(
-        bytes.from_text("{\"type\":\"t\",\"challenge\":\"\",\"origin\":\"o\",\"crossOrigin\":true,\"topOrigin\":\"https://a.example\"}")
+        bytes.from_text(
+            "{\"type\":\"t\",\"challenge\":\"\",\"origin\":\"o\",\"crossOrigin\":true,\"topOrigin\":\"https://a.example\"}"
+        )
     ).must()
     assert framed.cross_origin && framed.top_origin == "https://a.example"
 

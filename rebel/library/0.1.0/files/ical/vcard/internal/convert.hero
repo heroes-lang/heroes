@@ -141,7 +141,12 @@ function card_to(card: vcard.Card) -> ical.Component?
         return fail(code: ical.INVALID, msg: f"the card's version {card.version} is none of 3.0 and 4.0")
     lines: [ical.Line] @= []
     lines @ lines.push(
-        fields.line_of(group: fail(code: ical.NOT_FOUND, msg: "no group"), name: "VERSION", params: [], value: card.version)
+        fields.line_of(
+            group: fail(code: ical.NOT_FOUND, msg: "no group"),
+            name: "VERSION",
+            params: [],
+            value: card.version
+        )
     )
 
     for f in card.formatted_names
@@ -169,7 +174,12 @@ function card_to(card: vcard.Card) -> ical.Component?
     for a in card.addresses
         parts = fields.value_of_components([a.po_box, a.extended, a.street, a.locality, a.region, a.postal_code, a.country])?
         lines @ lines.push(
-            fields.line_of(group: a.group, name: "ADR", params: fields.params_of(types: a.types, params: a.params), value: parts)
+            fields.line_of(
+                group: a.group,
+                name: "ADR",
+                params: fields.params_of(types: a.types, params: a.params),
+                value: parts
+            )
         )
 
     for o in card.organizations
@@ -199,12 +209,22 @@ function card_to(card: vcard.Card) -> ical.Component?
             shown @ shown.push(escapes.escape(v)?)
 
         lines @ lines.push(
-            fields.line_of(group: fail(code: ical.NOT_FOUND, msg: "no group"), name: "CATEGORIES", params: [], value: shown.join(","))
+            fields.line_of(
+                group: fail(code: ical.NOT_FOUND, msg: "no group"),
+                name: "CATEGORIES",
+                params: [],
+                value: shown.join(",")
+            )
         )
 
     match card.uid
         .ok u  => lines @ lines.push(
-            fields.line_of(group: fail(code: ical.NOT_FOUND, msg: "no group"), name: "UID", params: [], value: escapes.escape(u)?)
+            fields.line_of(
+                group: fail(code: ical.NOT_FOUND, msg: "no group"),
+                name: "UID",
+                params: [],
+                value: escapes.escape(u)?
+            )
         )
         .err _ => _ = 0
 

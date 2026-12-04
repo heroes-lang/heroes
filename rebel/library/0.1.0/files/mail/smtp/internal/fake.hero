@@ -65,7 +65,10 @@ function script(name: str) -> [Turn]
         ]
         "starttls" => [
             turn(expect: "EHLO client.test", reply: ehlo_reply("250 AUTH XOAUTH2 PLAIN\r\n"))
-            turn(expect: "AUTH XOAUTH2 dXNlcj1hbmFAZXhhbXBsZS5vcmcBYXV0aD1CZWFyZXIgeWEyOS50b2tlbgEB", reply: "235 ok\r\n")
+            turn(
+                expect: "AUTH XOAUTH2 dXNlcj1hbmFAZXhhbXBsZS5vcmcBYXV0aD1CZWFyZXIgeWEyOS50b2tlbgEB",
+                reply: "235 ok\r\n"
+            )
             turn(expect: "MAIL FROM:<ana@example.org>", reply: "250 ok\r\n")
             turn(expect: "RCPT TO:<bob@example.org>", reply: "250 ok\r\n")
             data

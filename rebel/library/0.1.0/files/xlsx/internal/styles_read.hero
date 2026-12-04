@@ -395,7 +395,16 @@ function borders_of(root: xml.Element, palette: [str], theme: [str]) -> [BorderP
         top = edge_of(b, side: "top", palette: palette, theme: theme)
         bottom = edge_of(b, side: "bottom", palette: palette, theme: theme)
         found @ found.push(
-            BorderPart(left_line: left[0], left_color: left[1], right_line: right[0], right_color: right[1], top_line: top[0], top_color: top[1], bottom_line: bottom[0], bottom_color: bottom[1])
+            BorderPart(
+                left_line: left[0],
+                left_color: left[1],
+                right_line: right[0],
+                right_color: right[1],
+                top_line: top[0],
+                top_color: top[1],
+                bottom_line: bottom[0],
+                bottom_color: bottom[1]
+            )
         )
 
     return found

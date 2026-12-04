@@ -52,7 +52,9 @@ function attributes_of(name: str, rest: [asn1.Value]) -> [asn1.Value]
 
     if name != ""
         out @ out.push(
-            .sequence(items: [.oid(v: asn1.Oid(dotted: reading.FRIENDLY_NAME)), .set(items: [.text(kind: .bmp, v: name)])])
+            .sequence(
+                items: [.oid(v: asn1.Oid(dotted: reading.FRIENDLY_NAME)), .set(items: [.text(kind: .bmp, v: name)])]
+            )
         )
 
     for one in rest
@@ -64,20 +66,29 @@ function attributes_of(name: str, rest: [asn1.Value]) -> [asn1.Value]
 # OpenSSL, Python and Windows write it.
 function local_key_id(certificate: x509.Certificate) -> asn1.Value
     return .sequence(
-        items: [.oid(v: asn1.Oid(dotted: reading.LOCAL_KEY_ID)), .set(items: [.octet_string(v: crypto.sha1(certificate.der))])]
+        items: [
+            .oid(v: asn1.Oid(dotted: reading.LOCAL_KEY_ID))
+            .set(items: [.octet_string(v: crypto.sha1(certificate.der))])
+        ]
     )
 
 # Oracle's trustedKeyUsage for `ANY_EXTENDED_KEY_USAGE`, as `keytool
 # -importcert` writes it.
 function trusted() -> asn1.Value
     return .sequence(
-        items: [.oid(v: asn1.Oid(dotted: reading.TRUSTED_KEY_USAGE)), .set(items: [.oid(v: asn1.Oid(dotted: ANY_EXTENDED_KEY_USAGE))])]
+        items: [
+            .oid(v: asn1.Oid(dotted: reading.TRUSTED_KEY_USAGE))
+            .set(items: [.oid(v: asn1.Oid(dotted: ANY_EXTENDED_KEY_USAGE))])
+        ]
     )
 
 # The certificate bag of `certificate`, with `attributes`.
 function certificate_bag(certificate: x509.Certificate, attributes: [asn1.Value]) -> asn1.Value
     value: asn1.Value = .sequence(
-        items: [.oid(v: asn1.Oid(dotted: reading.X509_CERTIFICATE)), asn1.tagged(v: .octet_string(v: certificate.der), number: 0)]
+        items: [
+            .oid(v: asn1.Oid(dotted: reading.X509_CERTIFICATE))
+            asn1.tagged(v: .octet_string(v: certificate.der), number: 0)
+        ]
     )
     return bags.bag(kind: bags.CERT_BAG, value: value, attributes: attributes)
 

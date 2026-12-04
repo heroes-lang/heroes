@@ -151,26 +151,61 @@ function resolved(base: str, reference: str) -> str
 
     if r.scheme != ""
         return written(
-            Parts(scheme: r.scheme, has_authority: r.has_authority, authority: r.authority, path: without_dots(r.path), has_query: r.has_query, query: r.query)
+            Parts(
+                scheme: r.scheme,
+                has_authority: r.has_authority,
+                authority: r.authority,
+                path: without_dots(r.path),
+                has_query: r.has_query,
+                query: r.query
+            )
         )
 
     if r.has_authority
         return written(
-            Parts(scheme: b.scheme, has_authority: true, authority: r.authority, path: without_dots(r.path), has_query: r.has_query, query: r.query)
+            Parts(
+                scheme: b.scheme,
+                has_authority: true,
+                authority: r.authority,
+                path: without_dots(r.path),
+                has_query: r.has_query,
+                query: r.query
+            )
         )
 
     if r.path == ""
         if r.has_query
             return written(
-                Parts(scheme: b.scheme, has_authority: b.has_authority, authority: b.authority, path: b.path, has_query: true, query: r.query)
+                Parts(
+                    scheme: b.scheme,
+                    has_authority: b.has_authority,
+                    authority: b.authority,
+                    path: b.path,
+                    has_query: true,
+                    query: r.query
+                )
             )
         return written(
-            Parts(scheme: b.scheme, has_authority: b.has_authority, authority: b.authority, path: b.path, has_query: b.has_query, query: b.query)
+            Parts(
+                scheme: b.scheme,
+                has_authority: b.has_authority,
+                authority: b.authority,
+                path: b.path,
+                has_query: b.has_query,
+                query: b.query
+            )
         )
 
     if r.path[0] == '/'
         return written(
-            Parts(scheme: b.scheme, has_authority: b.has_authority, authority: b.authority, path: without_dots(r.path), has_query: r.has_query, query: r.query)
+            Parts(
+                scheme: b.scheme,
+                has_authority: b.has_authority,
+                authority: b.authority,
+                path: without_dots(r.path),
+                has_query: r.has_query,
+                query: r.query
+            )
         )
 
     base_path = if b.path == ".." || strings.has_suffix(s: b.path, suffix: "/..")
@@ -183,7 +218,14 @@ function resolved(base: str, reference: str) -> str
     else
         base_path.slice(from: 0, to: last_slash(base_path) + 1) + r.path
     return written(
-        Parts(scheme: b.scheme, has_authority: b.has_authority, authority: b.authority, path: without_dots(merged), has_query: r.has_query, query: r.query)
+        Parts(
+            scheme: b.scheme,
+            has_authority: b.has_authority,
+            authority: b.authority,
+            path: without_dots(merged),
+            has_query: r.has_query,
+            query: r.query
+        )
     )
 
 # The index of the last `/` in `s`, -1 where it holds none.

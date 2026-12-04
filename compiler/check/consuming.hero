@@ -140,7 +140,14 @@ function refuse_borrowed(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s:
             span = a.exprs[given[one.at].value].span
             state.push_diagnostic(
                 @c,
-                refusal(borrowed: source.span_text(s, param.name), owner: source.span_text(s, decls[param.owner].name), lent: read_lend.lent_param(decls, param), callee: callee, one: one, span: span)
+                refusal(
+                    borrowed: source.span_text(s, param.name),
+                    owner: source.span_text(s, decls[param.owner].name),
+                    lent: read_lend.lent_param(decls, param),
+                    callee: callee,
+                    one: one,
+                    span: span
+                )
             )
 
 # The dotted call: its receiver is the call's first argument (spec § 9, `x.f(y)`

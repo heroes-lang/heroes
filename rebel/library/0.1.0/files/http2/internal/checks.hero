@@ -199,7 +199,15 @@ function request(fields: [http2.Field] lent, extended: bool) -> Request
         if (scheme == "http" || scheme == "https") && path != "*" && path[0] != '/'
             return Request(head: empty, why: f"a `:path` \"{path}\" that begins with no `/`")
     return Request(
-        head: RequestHead(method: method, scheme: scheme, authority: authority, path: path, protocol: protocol, headers: rest.headers, length: rest.length),
+        head: RequestHead(
+            method: method,
+            scheme: scheme,
+            authority: authority,
+            path: path,
+            protocol: protocol,
+            headers: rest.headers,
+            length: rest.length
+        ),
         why: ""
     )
 
@@ -239,7 +247,13 @@ function plain(name: str, value: str) -> http2.Field
 
 test "request: a GET, a CONNECT, an extended CONNECT, and the fields kept"
     got = request(
-        [plain(name: ":method", value: "GET"), plain(name: ":scheme", value: "https"), plain(name: ":path", value: "/a?b"), plain(name: ":authority", value: "x"), plain(name: "accept", value: "*/*")],
+        [
+            plain(name: ":method", value: "GET")
+            plain(name: ":scheme", value: "https")
+            plain(name: ":path", value: "/a?b")
+            plain(name: ":authority", value: "x")
+            plain(name: "accept", value: "*/*")
+        ],
         extended: false
     )
     assert got.why == ""

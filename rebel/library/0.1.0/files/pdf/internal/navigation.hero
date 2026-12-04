@@ -323,21 +323,43 @@ function test_store(objects: {i64: model.Obj}, leaves: [store.Leaf]) -> store.St
 
 test "goal_of: an explicit destination, a named one in the name tree, a page none has"
     names: model.Obj = .dict(
-        entries: {"Names": .array(items: [.text(value: bytes.from_text("ch1")), .array(items: [.reference(number: 5, generation: 0), .name(value: "FitH"), .integer(value: 400)])])}
+        entries: {
+            "Names": .array(
+                items: [
+                    .text(value: bytes.from_text("ch1"))
+                    .array(items: [.reference(number: 5, generation: 0), .name(value: "FitH"), .integer(value: 400)])
+                ]
+            )
+        }
     )
     objects: {i64: model.Obj} = {
         1: .dict(entries: {"Names": .dict(entries: {"Dests": .reference(number: 9, generation: 0)})})
         9: names
     }
     leaves = [
-        store.Leaf(number: 5, entries: {"MediaBox": .array(items: [.integer(value: 0), .integer(value: 0), .integer(value: 100), .integer(value: 200)])})
+        store.Leaf(
+            number: 5,
+            entries: {
+                "MediaBox": .array(
+                    items: [.integer(value: 0), .integer(value: 0), .integer(value: 100), .integer(value: 200)]
+                )
+            }
+        )
     ]
     st = test_store(objects, leaves: leaves)
     pages = page_numbers(st)
     explicit = goal_of(
         st,
         pages: pages,
-        dest: .array(items: [.reference(number: 5, generation: 0), .name(value: "XYZ"), .null_value, .integer(value: 150), .null_value])
+        dest: .array(
+            items: [
+                .reference(number: 5, generation: 0)
+                .name(value: "XYZ")
+                .null_value
+                .integer(value: 150)
+                .null_value
+            ]
+        )
     )
     assert explicit.kind == 0 && explicit.index == 0 && explicit.top == 150.0
     fit = goal_of(st, pages: pages, dest: .array(items: [.reference(number: 5, generation: 0), .name(value: "Fit")]))
@@ -351,9 +373,20 @@ test "outline: depth first, a cycle read once, an item that is no dictionary"
     objects: {i64: model.Obj} = {
         1: .dict(entries: {"Outlines": .reference(number: 2, generation: 0)})
         2: .dict(entries: {"First": .reference(number: 3, generation: 0)})
-        3: .dict(entries: {"Title": .text(value: bytes.from_text("A")), "First": .reference(number: 4, generation: 0), "Next": .reference(number: 5, generation: 0)})
+        3: .dict(
+            entries: {
+                "Title": .text(value: bytes.from_text("A"))
+                "First": .reference(number: 4, generation: 0)
+                "Next": .reference(number: 5, generation: 0)
+            }
+        )
         4: .dict(entries: {"Title": .text(value: bytes.from_text("A.1")), "Next": .reference(number: 3, generation: 0)})
-        5: .dict(entries: {"Title": .text(value: [0xfe, 0xff, 0x00, 0x42]), "A": .dict(entries: {"S": .name(value: "URI"), "URI": .text(value: bytes.from_text("http://x"))})})
+        5: .dict(
+            entries: {
+                "Title": .text(value: [0xfe, 0xff, 0x00, 0x42])
+                "A": .dict(entries: {"S": .name(value: "URI"), "URI": .text(value: bytes.from_text("http://x"))})
+            }
+        )
     }
     marks = outline(test_store(objects, leaves: [])).must()
     assert marks.len() == 3 && marks[0].title == "A" && marks[1].title == "A.1" && marks[1].level == 1 && marks[2].title == "B"

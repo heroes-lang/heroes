@@ -136,7 +136,14 @@ function read_greeting(payload: [u8]) -> Greeting?
     if capabilities & PLUGIN_AUTH != 0 && !wire.at_end(c)
         plugin @ wire.read_cstr(@c)?
     return ok(
-        Greeting(server_version: server_version, connection_id: connection_id, scramble: scramble, capabilities: capabilities, status: status, plugin: plugin)
+        Greeting(
+            server_version: server_version,
+            connection_id: connection_id,
+            scramble: scramble,
+            capabilities: capabilities,
+            status: status,
+            plugin: plugin
+        )
     )
 
 # `data` without its last byte where that byte is zero, as a scramble's

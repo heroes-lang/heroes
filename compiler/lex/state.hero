@@ -345,7 +345,11 @@ test "error recovery records why and keeps lexing"
     l.pos @ 3
     error_token(
         @l,
-        diag.new_diagnostic(code: "unexpected_character", message: "`€` is not part of the language's syntax", span: token.Span(start: 0, end: 3))
+        diag.new_diagnostic(
+            code: "unexpected_character",
+            message: "`€` is not part of the language's syntax",
+            span: token.Span(start: 0, end: 3)
+        )
     )
     assert l.diagnostics.len() == 1
     assert l.tokens[0].kind == .error

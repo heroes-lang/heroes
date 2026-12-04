@@ -440,7 +440,12 @@ test "format: a rule built by a program is held to the same checks, and a zoned 
     zoned = ical.Recur(
         freq: .daily,
         interval: 1,
-        end: .until(when: .zoned(local: time.DateTime(year: 2026, month: 1, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0), zone: zone)),
+        end: .until(
+            when: .zoned(
+                local: time.DateTime(year: 2026, month: 1, day: 1, hour: 0, minute: 0, second: 0, nanosecond: 0),
+                zone: zone
+            )
+        ),
         by_second: [],
         by_minute: [],
         by_hour: [],

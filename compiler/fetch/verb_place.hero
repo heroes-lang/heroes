@@ -25,7 +25,11 @@ function program_of(inv: argv.Invocation) -> str?
     if folder.is_err() && placed_files.folder_within(".")
         return fail(
             code: "bad_usage",
-            msg: placed_files.here_refused(writes: "the program's folder, the one this command runs in with no `-C`,", place: "./", instead: "run it from a folder outside them, or name one with `-C`")
+            msg: placed_files.here_refused(
+                writes: "the program's folder, the one this command runs in with no `-C`,",
+                place: "./",
+                instead: "run it from a folder outside them, or name one with `-C`"
+            )
         )
 
     if folder.is_err()

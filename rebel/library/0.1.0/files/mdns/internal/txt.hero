@@ -105,7 +105,11 @@ function decode(texts: [[u8]]) -> [Attribute]
 
 test "encode: values, an empty value, a key alone, and the empty record"
     got = encode(
-        [Attribute(key: "txtvers", value: ok(bytes.from_text("1"))), Attribute(key: "empty", value: ok([])), Attribute(key: "flag", value: fail(code: failure.NOT_FOUND, msg: "none"))]
+        [
+            Attribute(key: "txtvers", value: ok(bytes.from_text("1")))
+            Attribute(key: "empty", value: ok([]))
+            Attribute(key: "flag", value: fail(code: failure.NOT_FOUND, msg: "none"))
+        ]
     ).must()
     assert got == [bytes.from_text("txtvers=1"), bytes.from_text("empty="), bytes.from_text("flag")]
     assert encode([]).must() == [[]]
@@ -120,7 +124,15 @@ test "encode: a key that is wrong, one standing twice in another case, and a str
 
 test "decode: what RFC 6763 section 6.4 passes over, and the first of a key kept"
     got = decode(
-        [[], bytes.from_text("=hidden"), bytes.from_text("A=1"), bytes.from_text("a=2"), bytes.from_text("b==x"), bytes.from_text("c"), [100, 255, 61, 1]]
+        [
+            []
+            bytes.from_text("=hidden")
+            bytes.from_text("A=1")
+            bytes.from_text("a=2")
+            bytes.from_text("b==x")
+            bytes.from_text("c")
+            [100, 255, 61, 1]
+        ]
     )
     assert got.len() == 3
     assert got[0].key == "A" && got[0].value.must() == bytes.from_text("1")

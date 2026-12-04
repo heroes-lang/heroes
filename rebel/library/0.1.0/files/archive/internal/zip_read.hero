@@ -280,7 +280,20 @@ function parse_member(data: [u8] lent, at: i64, base: i64, where: i64) -> Member
     if size < 0 || compressed < 0 || offset < 0
         return codes.invalid_at(at: where, why: "a member whose size or offset passes what an i64 holds")
     return ok(
-        Member(name: name, comment: comment, method: le(data, at: at + 10, width: 2), flags: flags, crc: le(data, at: at + 16, width: 4), compressed: compressed, size: size, offset: base + offset, modified: modified, made_by: le(data, at: at + 4, width: 2), external: le(data, at: at + 38, width: 4), extra: extra)
+        Member(
+            name: name,
+            comment: comment,
+            method: le(data, at: at + 10, width: 2),
+            flags: flags,
+            crc: le(data, at: at + 16, width: 4),
+            compressed: compressed,
+            size: size,
+            offset: base + offset,
+            modified: modified,
+            made_by: le(data, at: at + 4, width: 2),
+            external: le(data, at: at + 38, width: 4),
+            extra: extra
+        )
     )
 
 test "le: two, four and eight bytes, the lowest first"

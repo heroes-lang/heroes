@@ -207,7 +207,22 @@ function started(program: str, arguments: [str], env: environment.Given, dir: st
                     name: f"the output of \"{program}\""
                 )
             return ok(
-                Started(proc: p, input: end_of(p, which: hero_proc.HERO_PROC_INPUT, asked_for: in_end.kind == hero_proc.HERO_PROC_STDIO_PIPE, name: f"the input of \"{program}\""), output: output_end, error: end_of(p, which: hero_proc.HERO_PROC_ERROR, asked_for: !merged && error.kind == hero_proc.HERO_PROC_STDIO_PIPE, name: f"the error of \"{program}\""))
+                Started(
+                    proc: p,
+                    input: end_of(
+                        p,
+                        which: hero_proc.HERO_PROC_INPUT,
+                        asked_for: in_end.kind == hero_proc.HERO_PROC_STDIO_PIPE,
+                        name: f"the input of \"{program}\""
+                    ),
+                    output: output_end,
+                    error: end_of(
+                        p,
+                        which: hero_proc.HERO_PROC_ERROR,
+                        asked_for: !merged && error.kind == hero_proc.HERO_PROC_STDIO_PIPE,
+                        name: f"the error of \"{program}\""
+                    )
+                )
             )
 
 # Closes each of `input`, `output` and `error` that is open, all three

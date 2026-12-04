@@ -125,7 +125,16 @@ function read(data: [u8] lent, at: i64, base: i64) -> Header?
             why: f"a header checksum of {found}, where the header's bytes give {expected}"
         )
     return ok(
-        Header(size: size, linked: flags & 0x20 == 0, block_checksum: flags & 0x10 != 0, content_checksum: flags & 4 != 0, has_size: flags & 8 != 0, content_size: content_size, dictionary_id: dictionary_id, block_most: most_of(id))
+        Header(
+            size: size,
+            linked: flags & 0x20 == 0,
+            block_checksum: flags & 0x10 != 0,
+            content_checksum: flags & 4 != 0,
+            has_size: flags & 8 != 0,
+            content_size: content_size,
+            dictionary_id: dictionary_id,
+            block_most: most_of(id)
+        )
     )
 
 # The header `h` says, its magic first, added to `out`; `id` is its block

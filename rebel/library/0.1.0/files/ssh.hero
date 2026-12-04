@@ -225,7 +225,10 @@ function fingerprint_md5(key: PublicKey) -> str
 function parse_private_key(text: str) -> PrivateKey?
     found = keyfile.parse(text)?
     return ok(
-        PrivateKey(key: found.key, public: PublicKey(key_type: blobs.parts_of(found.blob)?.key_type, blob: found.blob, comment: found.comment))
+        PrivateKey(
+            key: found.key,
+            public: PublicKey(key_type: blobs.parts_of(found.blob)?.key_type, blob: found.blob, comment: found.comment)
+        )
     )
 
 # `key` written as OpenSSH's own file with no passphrase, as `ssh-keygen`
@@ -271,7 +274,10 @@ function private_key_of(@key: keypairs.PrivateKey, comment: str) -> PrivateKey?
 
     match keyfile.blob_of_key(held)
         .ok blob => return ok(
-            PrivateKey(key: held, public: PublicKey(key_type: blobs.parts_of(blob)?.key_type, blob: blob, comment: comment))
+            PrivateKey(
+                key: held,
+                public: PublicKey(key_type: blobs.parts_of(blob)?.key_type, blob: blob, comment: comment)
+            )
         )
         .err e =>
             closing @= held

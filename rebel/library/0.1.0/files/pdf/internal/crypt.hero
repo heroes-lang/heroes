@@ -120,7 +120,12 @@ function file_key(pad: [u8], p: Params) -> [u8]
     input @= joined(data: pad, more: p.owner)
     input @ joined(
         data: input,
-        more: [to_u8(p32 & 0xff).must(), to_u8(p32 >> 8 & 0xff).must(), to_u8(p32 >> 16 & 0xff).must(), to_u8(p32 >> 24 & 0xff).must()]
+        more: [
+            to_u8(p32 & 0xff).must()
+            to_u8(p32 >> 8 & 0xff).must()
+            to_u8(p32 >> 16 & 0xff).must()
+            to_u8(p32 >> 24 & 0xff).must()
+        ]
     )
     input @ joined(data: input, more: p.id)
 
@@ -274,7 +279,13 @@ function object_key(h: Handler, number: i64, generation: i64) -> [u8]
         return []
     input = joined(
         data: h.key,
-        more: [to_u8(number & 0xff).must(), to_u8(number >> 8 & 0xff).must(), to_u8(number >> 16 & 0xff).must(), to_u8(generation & 0xff).must(), to_u8(generation >> 8 & 0xff).must()]
+        more: [
+            to_u8(number & 0xff).must()
+            to_u8(number >> 8 & 0xff).must()
+            to_u8(number >> 16 & 0xff).must()
+            to_u8(generation & 0xff).must()
+            to_u8(generation >> 8 & 0xff).must()
+        ]
     )
     return first(crypto.md5(input), n: h.key.len() + 5)
 

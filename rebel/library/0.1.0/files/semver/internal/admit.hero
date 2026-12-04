@@ -194,7 +194,10 @@ test "lowest_possible: nothing below 0.0.0, and a pre-release only a bound names
     nothing = [[model.Cmp(op: model.LESS, major: 0, minor: 0, patch: 0, written: 3, pre: [])]]
     assert lowest_possible(nothing).is_err()
     between = [
-        [model.Cmp(op: model.GREATER, major: 1, minor: 2, patch: 2, written: 3, pre: []), model.Cmp(op: model.LESS, major: 1, minor: 2, patch: 3, written: 3, pre: ["beta"])]
+        [
+            model.Cmp(op: model.GREATER, major: 1, minor: 2, patch: 2, written: 3, pre: [])
+            model.Cmp(op: model.LESS, major: 1, minor: 2, patch: 3, written: 3, pre: ["beta"])
+        ]
     ]
     assert lowest_possible(between).must().pre == ["0"]
 

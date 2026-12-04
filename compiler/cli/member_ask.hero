@@ -131,7 +131,17 @@ function inside(s: source.Source, decl: ast.Decl, read: [layout_text.Member]) ->
                 # holder empty, since none holds it.
                 if at.is_err()
                     out @ out.push(
-                        Found(key: owner + " " + name, nested: ffi_asked.Nested(holder: "", kind: "", named: "", field_type: "", outside: outside, members: others(read, top: top, holder: "")))
+                        Found(
+                            key: owner + " " + name,
+                            nested: ffi_asked.Nested(
+                                holder: "",
+                                kind: "",
+                                named: "",
+                                field_type: "",
+                                outside: outside,
+                                members: others(read, top: top, holder: "")
+                            )
+                        )
                     )
                     continue
                 path = read[at.must()].path
@@ -141,7 +151,17 @@ function inside(s: source.Source, decl: ast.Decl, read: [layout_text.Member]) ->
                 if held.is_err()
                     continue
                 out @ out.push(
-                    Found(key: owner + " " + name, nested: ffi_asked.Nested(holder: holder, kind: kind_of(read[held.must()].type_text), named: named_of(read[held.must()].type_text), field_type: plain(read[at.must()].type_text), outside: outside, members: others(read, top: top, holder: holder)))
+                    Found(
+                        key: owner + " " + name,
+                        nested: ffi_asked.Nested(
+                            holder: holder,
+                            kind: kind_of(read[held.must()].type_text),
+                            named: named_of(read[held.must()].type_text),
+                            field_type: plain(read[at.must()].type_text),
+                            outside: outside,
+                            members: others(read, top: top, holder: holder)
+                        )
+                    )
                 )
         .constant_decl | .function_decl | .variant_decl | .test_decl => return out
 

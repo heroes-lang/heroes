@@ -200,7 +200,10 @@ function dump_of(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
     publish.write_whole(path: unit, text: text, keyed: true)?
     said = publish.private_name(dir + "/defined-stdout.txt")
     line = response_file.carried(
-        line: strings.with_all(list: ["clang", "-fsyntax-only", "-fno-color-diagnostics", "-Xclang", "-ast-dump"], more: probe.words),
+        line: strings.with_all(
+            list: ["clang", "-fsyntax-only", "-fno-color-diagnostics", "-Xclang", "-ast-dump"],
+            more: probe.words
+        ),
         dir: dir
     )
     ran = process.run(program: "clang", words: line.push(unit), out: said, err: process.discard())

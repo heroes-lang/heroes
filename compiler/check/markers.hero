@@ -77,7 +77,11 @@ function refused_as_value(@c: state.Checker, s: source.Source, decls: [ast.Decl]
                 if p.mutable
                     state.push_diagnostic(
                         @c,
-                        data_errors.mutable_parameter_as_value(name: source.span_text(s, span), param: source.span_text(s, p.name), span: span)
+                        data_errors.mutable_parameter_as_value(
+                            name: source.span_text(s, span),
+                            param: source.span_text(s, p.name),
+                            span: span
+                        )
                     )
                     return true
 
@@ -87,7 +91,11 @@ function refused_as_value(@c: state.Checker, s: source.Source, decls: [ast.Decl]
                 if p.lent && !p.mutable && !pointer_crossed(c, p)
                     state.push_diagnostic(
                         @c,
-                        data_errors.lent_parameter_as_value(name: source.span_text(s, span), param: source.span_text(s, p.name), span: span)
+                        data_errors.lent_parameter_as_value(
+                            name: source.span_text(s, span),
+                            param: source.span_text(s, p.name),
+                            span: span
+                        )
                     )
                     return true
         .constant_decl | .record_decl | .variant_decl | .test_decl => return false
@@ -142,5 +150,10 @@ function through_a_value(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s:
     if arg.mutable != wants
         state.push_diagnostic(
             @c,
-            data_errors.marker_mismatch(name: callee, wants: wants, blocked: blocked(a, r, s, arg.value), span: a.exprs[arg.value].span)
+            data_errors.marker_mismatch(
+                name: callee,
+                wants: wants,
+                blocked: blocked(a, r, s, arg.value),
+                span: a.exprs[arg.value].span
+            )
         )

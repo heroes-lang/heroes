@@ -30,11 +30,57 @@ record Program
 
 function programs() -> [Program]
     return [
-        Program(name: "util-own", files: [["main.hero", "extern \"util.h\"\n    constant HERO_UTIL: i64\n\nfunction main()\n    print(HERO_UTIL)\n"], ["util.h", "#define HERO_UTIL 7\n"]], prints: "7")
-        Program(name: "stdio-group", files: [["main.hero", "extern \"stdio.h\"\n    constant SEEK_END: i64\n\nfunction main()\n    print(SEEK_END)\n"], ["stdio.h", "#include_next <stdio.h>\n#undef SEEK_END\n#define SEEK_END 99\n"]], prints: "99")
-        Program(name: "lib-clean", files: [["main.hero", "extern \"lib.h\"\n    constant SEEK_END: i64\n    function lib_end() -> i64\n\nfunction main()\n    print(SEEK_END)\n    print(lib_end())\n"], ["lib.h", "#include <stdio.h>\nstatic inline long long lib_end(void) { return SEEK_END * 2; }\n"]], prints: "2\n4")
-        Program(name: "sibling", files: [["main.hero", MONEY], ["money.h", "#include <money_types.h>\n#define MONEY_CENTS ((long long)MONEY_UNIT * 100)\n"], ["money_types.h", "#define MONEY_UNIT 1250\n"]], prints: "125000")
-        Program(name: "sibling-quoted", files: [["main.hero", MONEY], ["money.h", "#include \"time.h\"\n#define MONEY_CENTS ((long long)MONEY_UNIT * 100)\n"], ["time.h", "#define MONEY_UNIT 1250\n"]], prints: "125000")
+        Program(
+            name: "util-own",
+            files: [
+                [
+                    "main.hero"
+                    "extern \"util.h\"\n    constant HERO_UTIL: i64\n\nfunction main()\n    print(HERO_UTIL)\n"
+                ]
+                ["util.h", "#define HERO_UTIL 7\n"]
+            ],
+            prints: "7"
+        )
+        Program(
+            name: "stdio-group",
+            files: [
+                [
+                    "main.hero"
+                    "extern \"stdio.h\"\n    constant SEEK_END: i64\n\nfunction main()\n    print(SEEK_END)\n"
+                ]
+                ["stdio.h", "#include_next <stdio.h>\n#undef SEEK_END\n#define SEEK_END 99\n"]
+            ],
+            prints: "99"
+        )
+        Program(
+            name: "lib-clean",
+            files: [
+                [
+                    "main.hero"
+                    "extern \"lib.h\"\n    constant SEEK_END: i64\n    function lib_end() -> i64\n\nfunction main()\n    print(SEEK_END)\n    print(lib_end())\n"
+                ]
+                ["lib.h", "#include <stdio.h>\nstatic inline long long lib_end(void) { return SEEK_END * 2; }\n"]
+            ],
+            prints: "2\n4"
+        )
+        Program(
+            name: "sibling",
+            files: [
+                ["main.hero", MONEY]
+                ["money.h", "#include <money_types.h>\n#define MONEY_CENTS ((long long)MONEY_UNIT * 100)\n"]
+                ["money_types.h", "#define MONEY_UNIT 1250\n"]
+            ],
+            prints: "125000"
+        )
+        Program(
+            name: "sibling-quoted",
+            files: [
+                ["main.hero", MONEY]
+                ["money.h", "#include \"time.h\"\n#define MONEY_CENTS ((long long)MONEY_UNIT * 100)\n"]
+                ["time.h", "#define MONEY_UNIT 1250\n"]
+            ],
+            prints: "125000"
+        )
     ]
 
 constant MONEY: str

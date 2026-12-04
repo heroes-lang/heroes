@@ -167,7 +167,10 @@ function floated(@r: gen_rng.Rng, n: i64) -> gen_tree.Shape
         c: c,
         includes: [],
         lines: lines,
-        printed: [rendered(got), rendered(after) + " " + truncated(after).to_str() + " " + less(x: after, y: x).to_str()],
+        printed: [
+            rendered(got)
+            rendered(after) + " " + truncated(after).to_str() + " " + less(x: after, y: x).to_str()
+        ],
         driver: driver,
         proved: [scaled(got).to_str()],
         hero: [],

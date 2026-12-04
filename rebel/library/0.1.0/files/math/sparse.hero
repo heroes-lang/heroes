@@ -427,7 +427,12 @@ function pagerank(links: Matrix, damping: f64, tolerance: f64, most_iterations: 
             return fail(code: INVALID, msg: f"a link's weight of {v}, where a weight is a finite number of 0 or more")
 
     return ok(
-        compressed.iterate(normalize_rows(links), damping: damping, tolerance: tolerance, most_iterations: most_iterations)
+        compressed.iterate(
+            normalize_rows(links),
+            damping: damping,
+            tolerance: tolerance,
+            most_iterations: most_iterations
+        )
     )
 
 ## Tests
@@ -456,7 +461,11 @@ test "value_at, entries_of, identity: every place of a row of three entries, the
     m = from_triplets(
         rows: 2,
         columns: 5,
-        triplets: [Triplet(row: 1, column: 4, value: 4.0), Triplet(row: 1, column: 0, value: 1.0), Triplet(row: 1, column: 2, value: 2.0)]
+        triplets: [
+            Triplet(row: 1, column: 4, value: 4.0)
+            Triplet(row: 1, column: 0, value: 1.0)
+            Triplet(row: 1, column: 2, value: 2.0)
+        ]
     ).must()
     got: [f64] @= []
 
@@ -472,7 +481,11 @@ test "transpose: a rectangle twice gives itself back, empty rows and columns, an
     m = from_triplets(
         rows: 3,
         columns: 4,
-        triplets: [Triplet(row: 0, column: 3, value: 1.0), Triplet(row: 2, column: 0, value: 2.0), Triplet(row: 2, column: 3, value: 3.0)]
+        triplets: [
+            Triplet(row: 0, column: 3, value: 1.0)
+            Triplet(row: 2, column: 0, value: 2.0)
+            Triplet(row: 2, column: 3, value: 3.0)
+        ]
     ).must()
     t = transpose(m)
     assert t.rows == 4 && t.columns == 3
@@ -485,7 +498,11 @@ test "multiply_vector: a rectangle, zeros, an empty row, a vector of the wrong l
     m = from_triplets(
         rows: 3,
         columns: 2,
-        triplets: [Triplet(row: 0, column: 0, value: 2.0), Triplet(row: 0, column: 1, value: -1.0), Triplet(row: 2, column: 1, value: 0.5)]
+        triplets: [
+            Triplet(row: 0, column: 0, value: 2.0)
+            Triplet(row: 0, column: 1, value: -1.0)
+            Triplet(row: 2, column: 1, value: 0.5)
+        ]
     ).must()
     assert multiply_vector(m, v: [3.0, 4.0]).must() == [2.0, 0.0, 2.0]
 
@@ -500,7 +517,12 @@ test "row_sums, column_sums, scale_rows and normalize_rows: an empty row left, a
     m = from_triplets(
         rows: 3,
         columns: 2,
-        triplets: [Triplet(row: 0, column: 0, value: 1.0), Triplet(row: 0, column: 1, value: 3.0), Triplet(row: 2, column: 0, value: 1.0), Triplet(row: 2, column: 1, value: -1.0)]
+        triplets: [
+            Triplet(row: 0, column: 0, value: 1.0)
+            Triplet(row: 0, column: 1, value: 3.0)
+            Triplet(row: 2, column: 0, value: 1.0)
+            Triplet(row: 2, column: 1, value: -1.0)
+        ]
     ).must()
     assert row_sums(m) == [4.0, 0.0, 0.0] && column_sums(m) == [2.0, 2.0]
     assert entries_of(normalize_rows(m)) == [Triplet(row: 0, column: 0, value: 0.25), Triplet(row: 0, column: 1, value: 0.75), Triplet(row: 2, column: 0, value: 1.0), Triplet(row: 2, column: 1, value: -1.0)]
@@ -525,14 +547,28 @@ test "steady_state: two chains to their exact states, a periodic chain that neve
     two = from_triplets(
         rows: 2,
         columns: 2,
-        triplets: [Triplet(row: 0, column: 0, value: 0.9), Triplet(row: 0, column: 1, value: 0.1), Triplet(row: 1, column: 0, value: 0.5), Triplet(row: 1, column: 1, value: 0.5)]
+        triplets: [
+            Triplet(row: 0, column: 0, value: 0.9)
+            Triplet(row: 0, column: 1, value: 0.1)
+            Triplet(row: 1, column: 0, value: 0.5)
+            Triplet(row: 1, column: 1, value: 0.5)
+        ]
     ).must()
     settled = steady_state(two, tolerance: 0.00000000000010, most_iterations: 1000).must()
     assert settled.change < 0.00000000000010 && closeness.close_to(a: settled.vector, b: [5.0 / 6.0, 1.0 / 6.0], within: 0.0000000000010)
     three = from_triplets(
         rows: 3,
         columns: 3,
-        triplets: [Triplet(row: 0, column: 0, value: 0.5), Triplet(row: 0, column: 1, value: 0.25), Triplet(row: 0, column: 2, value: 0.25), Triplet(row: 1, column: 0, value: 1.0 / 3.0), Triplet(row: 1, column: 1, value: 1.0 / 3.0), Triplet(row: 1, column: 2, value: 1.0 / 3.0), Triplet(row: 2, column: 1, value: 0.5), Triplet(row: 2, column: 2, value: 0.5)]
+        triplets: [
+            Triplet(row: 0, column: 0, value: 0.5)
+            Triplet(row: 0, column: 1, value: 0.25)
+            Triplet(row: 0, column: 2, value: 0.25)
+            Triplet(row: 1, column: 0, value: 1.0 / 3.0)
+            Triplet(row: 1, column: 1, value: 1.0 / 3.0)
+            Triplet(row: 1, column: 2, value: 1.0 / 3.0)
+            Triplet(row: 2, column: 1, value: 0.5)
+            Triplet(row: 2, column: 2, value: 0.5)
+        ]
     ).must()
     assert closeness.close_to(
         a: steady_state(three, tolerance: 0.000000000000010, most_iterations: 1000).must().vector,
@@ -542,7 +578,12 @@ test "steady_state: two chains to their exact states, a periodic chain that neve
     swings = from_triplets(
         rows: 3,
         columns: 3,
-        triplets: [Triplet(row: 0, column: 1, value: 1.0), Triplet(row: 1, column: 0, value: 0.5), Triplet(row: 1, column: 2, value: 0.5), Triplet(row: 2, column: 1, value: 1.0)]
+        triplets: [
+            Triplet(row: 0, column: 1, value: 1.0)
+            Triplet(row: 1, column: 0, value: 0.5)
+            Triplet(row: 1, column: 2, value: 0.5)
+            Triplet(row: 2, column: 1, value: 1.0)
+        ]
     ).must()
     swung = steady_state(swings, tolerance: 0.0000000000010, most_iterations: 50).must()
     assert swung.iterations == 50 && swung.change > 0.5
@@ -578,7 +619,14 @@ test "pagerank: five pages with one that links nowhere and one nothing links to,
     five = from_triplets(
         rows: 5,
         columns: 5,
-        triplets: [Triplet(row: 0, column: 1, value: 1.0), Triplet(row: 0, column: 2, value: 1.0), Triplet(row: 1, column: 2, value: 1.0), Triplet(row: 2, column: 0, value: 1.0), Triplet(row: 3, column: 2, value: 1.0), Triplet(row: 3, column: 4, value: 1.0)]
+        triplets: [
+            Triplet(row: 0, column: 1, value: 1.0)
+            Triplet(row: 0, column: 2, value: 1.0)
+            Triplet(row: 1, column: 2, value: 1.0)
+            Triplet(row: 2, column: 0, value: 1.0)
+            Triplet(row: 3, column: 2, value: 1.0)
+            Triplet(row: 3, column: 4, value: 1.0)
+        ]
     ).must()
     ranks = pagerank(five, damping: 0.85, tolerance: 0.000000000000010, most_iterations: 1000).must()
     assert ranks.change < 0.000000000000010
@@ -590,7 +638,13 @@ test "pagerank: five pages with one that links nowhere and one nothing links to,
     weighted = from_triplets(
         rows: 3,
         columns: 3,
-        triplets: [Triplet(row: 0, column: 1, value: 2.0), Triplet(row: 0, column: 2, value: 1.0), Triplet(row: 1, column: 0, value: 1.0), Triplet(row: 2, column: 0, value: 1.0), Triplet(row: 2, column: 1, value: 1.0)]
+        triplets: [
+            Triplet(row: 0, column: 1, value: 2.0)
+            Triplet(row: 0, column: 2, value: 1.0)
+            Triplet(row: 1, column: 0, value: 1.0)
+            Triplet(row: 2, column: 0, value: 1.0)
+            Triplet(row: 2, column: 1, value: 1.0)
+        ]
     ).must()
     assert closeness.close_to(
         a: pagerank(weighted, damping: 0.85, tolerance: 0.000000000000010, most_iterations: 1000).must().vector,
@@ -739,7 +793,12 @@ test "steady_state: sunny and rainy days"
     weather = from_triplets(
         rows: 2,
         columns: 2,
-        triplets: [Triplet(row: 0, column: 0, value: 0.9), Triplet(row: 0, column: 1, value: 0.1), Triplet(row: 1, column: 0, value: 0.5), Triplet(row: 1, column: 1, value: 0.5)]
+        triplets: [
+            Triplet(row: 0, column: 0, value: 0.9)
+            Triplet(row: 0, column: 1, value: 0.1)
+            Triplet(row: 1, column: 0, value: 0.5)
+            Triplet(row: 1, column: 1, value: 0.5)
+        ]
     ).must()
     days = steady_state(weather, tolerance: 0.0000000000010, most_iterations: 1000).must()
     assert math.abs(days.vector[0] - 5.0 / 6.0) < 0.0000000010
@@ -749,7 +808,11 @@ test "pagerank: three pages"
     links = from_triplets(
         rows: 3,
         columns: 3,
-        triplets: [Triplet(row: 0, column: 2, value: 1.0), Triplet(row: 1, column: 2, value: 1.0), Triplet(row: 2, column: 0, value: 1.0)]
+        triplets: [
+            Triplet(row: 0, column: 2, value: 1.0)
+            Triplet(row: 1, column: 2, value: 1.0)
+            Triplet(row: 2, column: 0, value: 1.0)
+        ]
     ).must()
     ranks = pagerank(links, damping: 0.85, tolerance: 0.00000000010, most_iterations: 100).must().vector
     assert ranks[2] > ranks[0] && ranks[0] > ranks[1]

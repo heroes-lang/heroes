@@ -162,7 +162,12 @@ function test_declaration(@c: cursor.Cursor, @a: ast.Ast, @decls: [ast.Decl], te
         return
     body = b.must()
     decls @ decls.push(
-        ast.Decl(name: name, doc: doc, span: token.Span(start: keyword.start, end: body.span.end), kind: .test_decl(body: body))
+        ast.Decl(
+            name: name,
+            doc: doc,
+            span: token.Span(start: keyword.start, end: body.span.end),
+            kind: .test_decl(body: body)
+        )
     )
 
 ## record
@@ -248,7 +253,12 @@ function variant_declaration(@c: cursor.Cursor, @a: ast.Ast, @decls: [ast.Decl],
     if cases.len() > 0
         finish @ cases[cases.len() - 1].name
     decls @ decls.push(
-        ast.Decl(name: hd.name, doc: hd.doc, span: token.Span(start: hd.keyword.start, end: finish.end), kind: .variant_decl(cases: cases))
+        ast.Decl(
+            name: hd.name,
+            doc: hd.doc,
+            span: token.Span(start: hd.keyword.start, end: finish.end),
+            kind: .variant_decl(cases: cases)
+        )
     )
 
 ## Tests

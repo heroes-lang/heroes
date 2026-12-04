@@ -80,7 +80,13 @@ function open_file(der: [u8], password: str) -> Opened?
             checked = macs.check(v: mac, password: password, content: pfx.content)?
             found = bags.bags_of(content: pfx.content, passwords: [checked.password], checked: true)?
             return ok(
-                Opened(bags: found, mac: true, pbmac1: checked.pbmac1, digest: checked.digest, iterations: checked.iterations)
+                Opened(
+                    bags: found,
+                    mac: true,
+                    pbmac1: checked.pbmac1,
+                    digest: checked.digest,
+                    iterations: checked.iterations
+                )
             )
         .err _ =>
             passwords: [schemes.Password] @= []

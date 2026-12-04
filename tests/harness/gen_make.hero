@@ -100,7 +100,11 @@ function statement(@g: gen_expr.Gen, @s: gen_expr.Scope, @env: gen_eval.Env, id:
         s.bfields @ s.bfields.push("r" + n + ".f")
         shown(
             @g,
-            parts: [gen_expr.named(@g, op: "field", name: "r" + n + ".a"), gen_expr.named(@g, op: "field", name: "r" + n + ".b"), gen_expr.named(@g, op: "bfield", name: "r" + n + ".f")],
+            parts: [
+                gen_expr.named(@g, op: "field", name: "r" + n + ".a")
+                gen_expr.named(@g, op: "field", name: "r" + n + ".b")
+                gen_expr.named(@g, op: "bfield", name: "r" + n + ".f")
+            ],
             @env
         )
     else if k < 60

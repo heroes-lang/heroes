@@ -171,7 +171,10 @@ function script_sent(world: World, request: Request) -> Answered
     if w.at >= w.script.len()
         return Answered(
             world: w,
-            reply: failed(why: "the script holds no answer for " + request.method + " " + request.path, sent: request.method != "GET")
+            reply: failed(
+                why: "the script holds no answer for " + request.method + " " + request.path,
+                sent: request.method != "GET"
+            )
         )
     got = w.script[w.at]
     w.at @ w.at + 1

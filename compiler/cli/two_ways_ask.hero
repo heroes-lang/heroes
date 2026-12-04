@@ -152,7 +152,10 @@ function asked_of(dir: str, text: str, words: [str]) -> str?
     publish.write_whole(path: path, text: text, keyed: true)?
     err = publish.private_name(dir + "/two-ways-stderr.txt")
     line = response_file.carried(
-        line: strings.with_all(list: ["clang", "-fsyntax-only", "-ferror-limit=0", "-fno-caret-diagnostics", MICROSOFT_WORD], more: words),
+        line: strings.with_all(
+            list: ["clang", "-fsyntax-only", "-ferror-limit=0", "-fno-caret-diagnostics", MICROSOFT_WORD],
+            more: words
+        ),
         dir: dir
     )
     ran = process.run(program: "clang", words: line.push(path), out: process.discard(), err: err)

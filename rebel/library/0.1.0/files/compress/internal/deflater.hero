@@ -97,7 +97,24 @@ function start(wrap: i64, level: i64, strategy: i64, window_bits: i64, dictionar
     if level == 0
         level_used @ 1
     return ok(
-        State(wrap: wrap, level: level, config: matcher.config_for(level: level_used, strategy: strategy, window: window), data: data, base: 0, pos: data.len(), floor: 0, chains: matcher.empty_chains(from: 0, expected: -1), syms: [], freqs: blocks.empty_freqs(), block_start: data.len(), out: out, sink: bitout.empty(), check: check, size: 0, ended: false)
+        State(
+            wrap: wrap,
+            level: level,
+            config: matcher.config_for(level: level_used, strategy: strategy, window: window),
+            data: data,
+            base: 0,
+            pos: data.len(),
+            floor: 0,
+            chains: matcher.empty_chains(from: 0, expected: -1),
+            syms: [],
+            freqs: blocks.empty_freqs(),
+            block_start: data.len(),
+            out: out,
+            sink: bitout.empty(),
+            check: check,
+            size: 0,
+            ended: false
+        )
     )
 
 # Sizes `st`'s tables to a stream of `total` bytes, the dictionary kept

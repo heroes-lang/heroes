@@ -132,7 +132,12 @@ function told(a: ast.Ast, s: source.Source, decls: [ast.Decl], out: resolved.Res
 
     if marker.end > marker.start
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "remove the `@`: `" + name + "` is read, never written", replacement: "", span: marker, certainty: .guess)
+            diag.Fix(
+                title: "remove the `@`: `" + name + "` is read, never written",
+                replacement: "",
+                span: marker,
+                certainty: .guess
+            )
         )
     return by_itself(a, s, out: out, at: at, d: d)
 
@@ -153,7 +158,12 @@ function lent_fix(a: ast.Ast, s: source.Source, decls: [ast.Decl], out: resolved
                     name = source.span_text(s, p.name)
                     typed = source.span_text(s, a.types[p.ty].span)
                     return ok(
-                        diag.Fix(title: "take it read-only in place, the caller's own cell and no copy: `" + name + ": " + typed + " lent`, with no `@` at the calls", replacement: name + ": " + typed + " lent", span: token.Span(start: marker.start, end: a.types[p.ty].span.end), certainty: .guess)
+                        diag.Fix(
+                            title: "take it read-only in place, the caller's own cell and no copy: `" + name + ": " + typed + " lent`, with no `@` at the calls",
+                            replacement: name + ": " + typed + " lent",
+                            span: token.Span(start: marker.start, end: a.types[p.ty].span.end),
+                            certainty: .guess
+                        )
                     )
         .constant_decl | .record_decl | .variant_decl | .test_decl => return fail(code: "none", msg: "not a function")
 
@@ -186,7 +196,12 @@ function written_back(a: ast.Ast, s: source.Source, decls: [ast.Decl], out: reso
 
     end = line_end(s, at: st.span.end)
     return ok(
-        diag.Fix(title: title, replacement: "\n" + indent + line, span: token.Span(start: end, end: end), certainty: .guess)
+        diag.Fix(
+            title: title,
+            replacement: "\n" + indent + line,
+            span: token.Span(start: end, end: end),
+            certainty: .guess
+        )
     )
 
 # The cell of the parameter's declaration bound `m @= l` from it by name.

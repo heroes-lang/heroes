@@ -89,7 +89,10 @@ function field(c: state.Checked, s: source.Source, decls: [ast.Decl], owner: i64
     if written.is_err()
         return fail(code: "none", msg: "the field's type was never lowered")
     return ok(
-        FieldRead(member: mangle.field_of(foreign: foreign, name: source.span_text(s, fields[index].name)), ty: written.must())
+        FieldRead(
+            member: mangle.field_of(foreign: foreign, name: source.span_text(s, fields[index].name)),
+            ty: written.must()
+        )
     )
 
 # The C lvalue a slot is reached by: its own local, or, for an `@`
@@ -210,7 +213,13 @@ function reached(c: state.Checked, names: ctype.Names?, s: source.Source, decls:
                             return Reached(lvalue: so_far + NOT_AN_LVALUE, unshares: unshares)
                         unshares @ unshares.push("hero_array_unshare(&(" + so_far + "));")
                         parts @ [
-                            array_read.place(spelling: spelled.must(), base: so_far, index: index, pure: pure, where: where)
+                            array_read.place(
+                                spelling: spelled.must(),
+                                base: so_far,
+                                index: index,
+                                pure: pure,
+                                where: where
+                            )
                         ]
                         ty @ arr.element
                         pure @ false

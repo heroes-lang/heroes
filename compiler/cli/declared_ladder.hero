@@ -156,7 +156,12 @@ function renamed_question(groups: [str], header: str, asked: [Asked]) -> Questio
     for one in asked
         appended(
             lines: @lines,
-            more: ["#if !defined(" + one.name + ")", "#define " + one.name + " " + RENAMED + one.name, "#define " + RENAMED + "held_" + one.name, "#endif"]
+            more: [
+                "#if !defined(" + one.name + ")"
+                "#define " + one.name + " " + RENAMED + one.name
+                "#define " + RENAMED + "held_" + one.name
+                "#endif"
+            ]
         )
 
     appended(lines: @lines, more: c_text.includes([header]))

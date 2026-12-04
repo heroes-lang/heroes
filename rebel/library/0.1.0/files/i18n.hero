@@ -118,7 +118,14 @@ record LanguageRange
 function parse_locale(tag: str) -> Locale?
     p = locale_syntax.parse(tag)?
     return ok(
-        Locale(language: p.language, script: p.script, region: p.region, variants: p.variants, extensions: p.extensions, private_use: p.private_use)
+        Locale(
+            language: p.language,
+            script: p.script,
+            region: p.region,
+            variants: p.variants,
+            extensions: p.extensions,
+            private_use: p.private_use
+        )
     )
 
 # `locale` written as a BCP 47 tag: its parts joined by `-` in their
@@ -130,7 +137,14 @@ function parse_locale(tag: str) -> Locale?
 # fields hold well-formed subtags. See also `parse_locale`, `format_posix`.
 function format_locale(locale: Locale) -> str
     return locale_syntax.format(
-        locale_syntax.Parts(language: locale.language, script: locale.script, region: locale.region, variants: locale.variants, extensions: locale.extensions, private_use: locale.private_use)
+        locale_syntax.Parts(
+            language: locale.language,
+            script: locale.script,
+            region: locale.region,
+            variants: locale.variants,
+            extensions: locale.extensions,
+            private_use: locale.private_use
+        )
     )
 
 # A POSIX locale name, as the environment's `LANG` holds it, read as a
@@ -147,7 +161,14 @@ function format_locale(locale: Locale) -> str
 function parse_posix(name: str) -> Locale?
     p = locale_syntax.parse_posix(name)?
     return ok(
-        Locale(language: p.language, script: p.script, region: p.region, variants: p.variants, extensions: p.extensions, private_use: p.private_use)
+        Locale(
+            language: p.language,
+            script: p.script,
+            region: p.region,
+            variants: p.variants,
+            extensions: p.extensions,
+            private_use: p.private_use
+        )
     )
 
 # `locale` as a POSIX locale name with no code set: `de_DE`, `sr_RS@latin`.
@@ -159,7 +180,14 @@ function parse_posix(name: str) -> Locale?
 # also `parse_posix`.
 function format_posix(locale: Locale) -> str
     return locale_syntax.to_posix(
-        locale_syntax.Parts(language: locale.language, script: locale.script, region: locale.region, variants: locale.variants, extensions: locale.extensions, private_use: locale.private_use)
+        locale_syntax.Parts(
+            language: locale.language,
+            script: locale.script,
+            region: locale.region,
+            variants: locale.variants,
+            extensions: locale.extensions,
+            private_use: locale.private_use
+        )
     )
 
 # The value of a Unicode locale keyword of `locale`, read from its `u`
@@ -203,7 +231,14 @@ function with_unicode_keyword(locale: Locale, key: str, value: str) -> Locale?
     subtags = locale_syntax.with_keyword(locale_syntax.unicode_subtags(parts), key: key, value: value)?
     p = locale_syntax.with_unicode_subtags(parts, subtags: subtags)
     return ok(
-        Locale(language: p.language, script: p.script, region: p.region, variants: p.variants, extensions: p.extensions, private_use: p.private_use)
+        Locale(
+            language: p.language,
+            script: p.script,
+            region: p.region,
+            variants: p.variants,
+            extensions: p.extensions,
+            private_use: p.private_use
+        )
     )
 
 # The locale CLDR's data inherits from after `locale`: `en-AU` from
@@ -225,7 +260,14 @@ function parent_of(locale: Locale) -> Locale?
     )
     p = matching.parent(parts)?
     return ok(
-        Locale(language: p.language, script: p.script, region: p.region, variants: p.variants, extensions: p.extensions, private_use: p.private_use)
+        Locale(
+            language: p.language,
+            script: p.script,
+            region: p.region,
+            variants: p.variants,
+            extensions: p.extensions,
+            private_use: p.private_use
+        )
     )
 
 # The locales CLDR's data is looked up in for `locale`, the most particular
@@ -252,7 +294,14 @@ function fallback_chain(locale: Locale) -> [Locale]
 
     for p in matching.chain(parts)
         out @ out.push(
-            Locale(language: p.language, script: p.script, region: p.region, variants: p.variants, extensions: p.extensions, private_use: p.private_use)
+            Locale(
+                language: p.language,
+                script: p.script,
+                region: p.region,
+                variants: p.variants,
+                extensions: p.extensions,
+                private_use: p.private_use
+            )
         )
 
     return out
@@ -558,7 +607,11 @@ function plural_ranges(locale: Locale) -> [PluralRange]
     for row in strings.split(s: text, sep: ";")
         names = strings.split(s: row, sep: " ")
         out @ out.push(
-            PluralRange(start: parse_plural_name(names[0]).must(), end: parse_plural_name(names[1]).must(), result: parse_plural_name(names[2]).must())
+            PluralRange(
+                start: parse_plural_name(names[0]).must(),
+                end: parse_plural_name(names[1]).must(),
+                result: parse_plural_name(names[2]).must()
+            )
         )
 
     return out
@@ -778,7 +831,18 @@ function parse_po(text: str) -> Catalog?
 
     for e in po_file.parse(text)?
         messages @ messages.push(
-            Message(context: po_file.context_of(e), id: e.id, plural_id: po_file.plural_of(e), translations: e.translations, comments: e.comments, extracted_comments: e.extracted_comments, references: e.references, flags: e.flags, previous: e.previous, obsolete: e.obsolete)
+            Message(
+                context: po_file.context_of(e),
+                id: e.id,
+                plural_id: po_file.plural_of(e),
+                translations: e.translations,
+                comments: e.comments,
+                extracted_comments: e.extracted_comments,
+                references: e.references,
+                flags: e.flags,
+                previous: e.previous,
+                obsolete: e.obsolete
+            )
         )
 
     return new_catalog(messages)
@@ -796,7 +860,20 @@ function format_po(catalog: Catalog) -> str
 
     for m in catalog.messages
         entries @ entries.push(
-            po_file.Entry(has_context: !m.context.is_err(), context: m.context.default(""), id: m.id, has_plural: !m.plural_id.is_err(), plural_id: m.plural_id.default(""), translations: m.translations, comments: m.comments, extracted_comments: m.extracted_comments, references: m.references, flags: m.flags, previous: m.previous, obsolete: m.obsolete)
+            po_file.Entry(
+                has_context: !m.context.is_err(),
+                context: m.context.default(""),
+                id: m.id,
+                has_plural: !m.plural_id.is_err(),
+                plural_id: m.plural_id.default(""),
+                translations: m.translations,
+                comments: m.comments,
+                extracted_comments: m.extracted_comments,
+                references: m.references,
+                flags: m.flags,
+                previous: m.previous,
+                obsolete: m.obsolete
+            )
         )
 
     return po_file.format(entries)
@@ -815,7 +892,18 @@ function decode_mo(data: [u8]) -> Catalog?
 
     for e in mo_file.decode(data)?
         messages @ messages.push(
-            Message(context: po_file.context_of(e), id: e.id, plural_id: po_file.plural_of(e), translations: e.translations, comments: e.comments, extracted_comments: e.extracted_comments, references: e.references, flags: e.flags, previous: e.previous, obsolete: e.obsolete)
+            Message(
+                context: po_file.context_of(e),
+                id: e.id,
+                plural_id: po_file.plural_of(e),
+                translations: e.translations,
+                comments: e.comments,
+                extracted_comments: e.extracted_comments,
+                references: e.references,
+                flags: e.flags,
+                previous: e.previous,
+                obsolete: e.obsolete
+            )
         )
 
     return new_catalog(messages)
@@ -834,7 +922,20 @@ function encode_mo(catalog: Catalog) -> [u8]
 
     for m in catalog.messages
         entries @ entries.push(
-            po_file.Entry(has_context: !m.context.is_err(), context: m.context.default(""), id: m.id, has_plural: !m.plural_id.is_err(), plural_id: m.plural_id.default(""), translations: m.translations, comments: m.comments, extracted_comments: m.extracted_comments, references: m.references, flags: m.flags, previous: m.previous, obsolete: m.obsolete)
+            po_file.Entry(
+                has_context: !m.context.is_err(),
+                context: m.context.default(""),
+                id: m.id,
+                has_plural: !m.plural_id.is_err(),
+                plural_id: m.plural_id.default(""),
+                translations: m.translations,
+                comments: m.comments,
+                extracted_comments: m.extracted_comments,
+                references: m.references,
+                flags: m.flags,
+                previous: m.previous,
+                obsolete: m.obsolete
+            )
         )
 
     return mo_file.encode(entries)

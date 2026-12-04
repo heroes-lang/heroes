@@ -201,7 +201,14 @@ function fallbacks(named: [str], sites: [strata.Sites], missing: [[str]], pairs:
                     known[k] @ true
 
             out @ out.push(
-                Pair(a: mutant.key_of(found[0]), b: mutant.key_of(found[1]), a_op: a_op, b_op: b_op, file: found[0].file, fallback: true)
+                Pair(
+                    a: mutant.key_of(found[0]),
+                    b: mutant.key_of(found[1]),
+                    a_op: a_op,
+                    b_op: b_op,
+                    file: found[0].file,
+                    fallback: true
+                )
             )
 
     return Paired(pairs: out, extra: extra)

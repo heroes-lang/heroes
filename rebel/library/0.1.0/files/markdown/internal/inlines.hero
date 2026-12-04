@@ -255,7 +255,16 @@ function delimiter_run(@nodes: [tree.Node], @st: State, @delims: [emphasis.Delim
         return
     at = delims.len()
     delims @ delims.push(
-        emphasis.Delim(mark: mark, count: count, orig: count, node: node, prev: st.head, next: tree.NONE, can_open: can_open, can_close: can_close)
+        emphasis.Delim(
+            mark: mark,
+            count: count,
+            orig: count,
+            node: node,
+            prev: st.head,
+            next: tree.NONE,
+            can_open: can_open,
+            can_close: can_close
+        )
     )
 
     if st.head != tree.NONE

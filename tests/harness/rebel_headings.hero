@@ -53,7 +53,13 @@ function misplaced(face: str, text: str) -> [Headed]
 
         if name.len() > 0 && heading != "Codes"
             out @ out.push(
-                Headed(face: face, line: at + 1, rule: "codes", name: name, said: "`" + name + "`, a code of README § A4, stands under `## " + heading + "`, and every code of a face stands under `## Codes` (README § A7)")
+                Headed(
+                    face: face,
+                    line: at + 1,
+                    rule: "codes",
+                    name: name,
+                    said: "`" + name + "`, a code of README § A4, stands under `## " + heading + "`, and every code of a face stands under `## Codes` (README § A7)"
+                )
             )
 
     return out
@@ -146,12 +152,24 @@ function unsaid(face: str, text: str, blocks: [rebel_ledgers.Block]) -> [Headed]
 
     if owed.len() > 0 && last.text != owed
         out @ out.push(
-            Headed(face: face, line: last.line, rule: "pending", name: "", said: "its ledger holds `pending` blocks, so the module comment's last paragraph reads, as one sentence (README § A7): " + owed)
+            Headed(
+                face: face,
+                line: last.line,
+                rule: "pending",
+                name: "",
+                said: "its ledger holds `pending` blocks, so the module comment's last paragraph reads, as one sentence (README § A7): " + owed
+            )
         )
 
     if owed.len() == 0 && strings.has_prefix(s: last.text, prefix: OPENING)
         out @ out.push(
-            Headed(face: face, line: last.line, rule: "pending", name: "", said: "its ledger holds no `pending` block, and the module comment still says what is not written yet: take the paragraph out")
+            Headed(
+                face: face,
+                line: last.line,
+                rule: "pending",
+                name: "",
+                said: "its ledger holds no `pending` block, and the module comment still says what is not written yet: take the paragraph out"
+            )
         )
 
     return out

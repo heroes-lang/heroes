@@ -400,7 +400,12 @@ function bounds_of(f: Font lent, glyph: i64) -> Box?
         return fail(code: INVALID, msg: f"glyph {glyph} holds {span[1]} bytes, its header needs 10")
     d = f.state.data
     return ok(
-        Box(left: to_f64(bin.i16_at(d, at: span[0] + 2)), bottom: to_f64(bin.i16_at(d, at: span[0] + 4)), right: to_f64(bin.i16_at(d, at: span[0] + 6)), top: to_f64(bin.i16_at(d, at: span[0] + 8)))
+        Box(
+            left: to_f64(bin.i16_at(d, at: span[0] + 2)),
+            bottom: to_f64(bin.i16_at(d, at: span[0] + 4)),
+            right: to_f64(bin.i16_at(d, at: span[0] + 6)),
+            top: to_f64(bin.i16_at(d, at: span[0] + 8))
+        )
     )
 
 # One step of an outline. Every coordinate is in font units, x to the right of
@@ -492,11 +497,23 @@ function outline_of(f: Font lent, glyph: i64) -> Outline?
             out @ out.push(.line(x: path.coords[k], y: path.coords[k + 1]))
         else if op == shapes.QUAD
             out @ out.push(
-                .quad(control_x: path.coords[k], control_y: path.coords[k + 1], x: path.coords[k + 2], y: path.coords[k + 3])
+                .quad(
+                    control_x: path.coords[k],
+                    control_y: path.coords[k + 1],
+                    x: path.coords[k + 2],
+                    y: path.coords[k + 3]
+                )
             )
         else if op == shapes.CUBIC
             out @ out.push(
-                .cubic(control1_x: path.coords[k], control1_y: path.coords[k + 1], control2_x: path.coords[k + 2], control2_y: path.coords[k + 3], x: path.coords[k + 4], y: path.coords[k + 5])
+                .cubic(
+                    control1_x: path.coords[k],
+                    control1_y: path.coords[k + 1],
+                    control2_x: path.coords[k + 2],
+                    control2_y: path.coords[k + 3],
+                    x: path.coords[k + 4],
+                    y: path.coords[k + 5]
+                )
             )
         else
             out @ out.push(.close)
@@ -532,7 +549,14 @@ function to_cubics(o: Outline) -> Outline
                 out @ out.push(s)
             .quad q =>
                 out @ out.push(
-                    .cubic(control1_x: x + 2.0 * (q.control_x - x) / 3.0, control1_y: y + 2.0 * (q.control_y - y) / 3.0, control2_x: q.x + 2.0 * (q.control_x - q.x) / 3.0, control2_y: q.y + 2.0 * (q.control_y - q.y) / 3.0, x: q.x, y: q.y)
+                    .cubic(
+                        control1_x: x + 2.0 * (q.control_x - x) / 3.0,
+                        control1_y: y + 2.0 * (q.control_y - y) / 3.0,
+                        control2_x: q.x + 2.0 * (q.control_x - q.x) / 3.0,
+                        control2_y: q.y + 2.0 * (q.control_y - q.y) / 3.0,
+                        x: q.x,
+                        y: q.y
+                    )
                 )
                 x @ q.x
                 y @ q.y

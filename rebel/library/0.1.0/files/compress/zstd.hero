@@ -183,7 +183,13 @@ function frame_info(data: [u8]) -> FrameInfo?
 
     if h.skippable
         return ok(
-            FrameInfo(content_size: .known(bytes: 0), window_size: 0, dictionary_id: 0, has_checksum: false, is_skippable: true)
+            FrameInfo(
+                content_size: .known(bytes: 0),
+                window_size: 0,
+                dictionary_id: 0,
+                has_checksum: false,
+                is_skippable: true
+            )
         )
     size: ContentSize @= .unknown
 
@@ -197,7 +203,13 @@ function frame_info(data: [u8]) -> FrameInfo?
     if h.window >= 0
         window @ to_u64(h.window).must()
     return ok(
-        FrameInfo(content_size: size, window_size: window, dictionary_id: to_u32(h.dictionary_id).must(), has_checksum: h.has_checksum, is_skippable: false)
+        FrameInfo(
+            content_size: size,
+            window_size: window,
+            dictionary_id: to_u32(h.dictionary_id).must(),
+            has_checksum: h.has_checksum,
+            is_skippable: false
+        )
     )
 
 # How many bytes the frame at the start of `data` takes, its blocks walked

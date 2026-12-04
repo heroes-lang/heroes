@@ -275,7 +275,14 @@ function verdicts_of(text: str) -> [rebel_apps_run.Verdict]?
         if f.len() != 6
             return fail(code: "malformed", msg: "a verdict of " + f.len().to_str() + " fields, where one holds 6")
         out @ out.push(
-            rebel_apps_run.Verdict(name: f[0], outcome: f[1], said: f[2], detail: f[3], built: strings.to_number(f[4])?, ran: strings.to_number(f[5])?)
+            rebel_apps_run.Verdict(
+                name: f[0],
+                outcome: f[1],
+                said: f[2],
+                detail: f[3],
+                built: strings.to_number(f[4])?,
+                ran: strings.to_number(f[5])?
+            )
         )
 
     return ok(out)
@@ -498,8 +505,22 @@ test "platform: one of the three, or other, and this machine's is one of the thr
 test "told: a line per program, the coverage, each failure's detail, then the count; and what holds"
     verdicts = [
         rebel_apps_run.Verdict(name: "a", outcome: "ok", said: "application", detail: "", built: 3, ran: 1)
-        rebel_apps_run.Verdict(name: "b", outcome: "SKIP", said: "on windows: no Ed25519", detail: "", built: 2, ran: -1)
-        rebel_apps_run.Verdict(name: "c", outcome: "FAIL", said: "twin: printed something else", detail: "one\ntwo", built: 5, ran: 1)
+        rebel_apps_run.Verdict(
+            name: "b",
+            outcome: "SKIP",
+            said: "on windows: no Ed25519",
+            detail: "",
+            built: 2,
+            ran: -1
+        )
+        rebel_apps_run.Verdict(
+            name: "c",
+            outcome: "FAIL",
+            said: "twin: printed something else",
+            detail: "one\ntwo",
+            built: 5,
+            ran: 1
+        )
     ]
     whole = Covered(faces: ["x", "y"], applications: 2, unused: [], refused: "", partial: false)
     lines = told(verdicts: verdicts, covered: whole)

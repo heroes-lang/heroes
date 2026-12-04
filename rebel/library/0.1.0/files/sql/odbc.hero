@@ -196,7 +196,13 @@ function open(opts: Options) -> Db?
             if c == nullptr
                 return failure.last()
             return ok(
-                Db(connection: c, name: connection_text.hidden(t.text), transaction_open: false, query_timeout: opts.query_timeout, prepared: 0)
+                Db(
+                    connection: c,
+                    name: connection_text.hidden(t.text),
+                    transaction_open: false,
+                    query_timeout: opts.query_timeout,
+                    prepared: 0
+                )
             )
         .data_source d =>
             if !values.zero_at(d.name).is_err() || !values.zero_at(d.user).is_err() || !values.zero_at(d.password).is_err()
@@ -460,7 +466,23 @@ function info_of(db: Db) -> Info?
     running.live(db.connection, name: db.name)?
     c = db.connection
     return ok(
-        Info(dbms_name: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DBMS_NAME).default(""), dbms_version: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DBMS_VERSION).default(""), driver_name: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DRIVER_NAME).default(""), driver_version: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DRIVER_VERSION).default(""), odbc_version: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DRIVER_ODBC_VERSION).default(""), manager_version: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_MANAGER_VERSION).default(""), data_source: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DATA_SOURCE_NAME).default(""), database: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DATABASE_NAME).default(""), server: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_SERVER_NAME).default(""), user: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_USER_NAME).default(""), identifier_quote: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_IDENTIFIER_QUOTE).default(""), search_escape: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_SEARCH_ESCAPE).default(""), keywords: fill.info_list(c, which: hero_odbc.HERO_ODBC_INFO_KEYWORDS), multiple_results: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_MULTIPLE_RESULTS).default("") == "Y", read_only: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_READ_ONLY).default("") == "Y")
+        Info(
+            dbms_name: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DBMS_NAME).default(""),
+            dbms_version: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DBMS_VERSION).default(""),
+            driver_name: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DRIVER_NAME).default(""),
+            driver_version: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DRIVER_VERSION).default(""),
+            odbc_version: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DRIVER_ODBC_VERSION).default(""),
+            manager_version: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_MANAGER_VERSION).default(""),
+            data_source: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DATA_SOURCE_NAME).default(""),
+            database: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_DATABASE_NAME).default(""),
+            server: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_SERVER_NAME).default(""),
+            user: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_USER_NAME).default(""),
+            identifier_quote: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_IDENTIFIER_QUOTE).default(""),
+            search_escape: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_SEARCH_ESCAPE).default(""),
+            keywords: fill.info_list(c, which: hero_odbc.HERO_ODBC_INFO_KEYWORDS),
+            multiple_results: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_MULTIPLE_RESULTS).default("") == "Y",
+            read_only: fill.info_text(c, which: hero_odbc.HERO_ODBC_INFO_READ_ONLY).default("") == "Y"
+        )
     )
 
 ## Running a statement
@@ -1524,7 +1546,14 @@ test "open live against the PostgreSQL server REBEL_ODBC_POSTGRES names, through
             _ = exec(
                 @db,
                 insert,
-                [.boolean(v: true), .integer(v: -9223372036854775807 - 1), .float(v: 0.25), .text(v: "città"), .blob(v: [0, 1, 255]), .instant(v: at)]
+                [
+                    .boolean(v: true)
+                    .integer(v: -9223372036854775807 - 1)
+                    .float(v: 0.25)
+                    .text(v: "città")
+                    .blob(v: [0, 1, 255])
+                    .instant(v: at)
+                ]
             ).must()
             row = query_one(@db, "SELECT b, n, x, s, data, at FROM rebel_odbc_v", []).must()
             assert sql.integer_named(row, "n").must() == -9223372036854775807 - 1

@@ -159,7 +159,15 @@ function encode(img: image.Image, plain: bool) -> [u8]?
     else
         255
     return ok(
-        write.written(kind: kind, width: img.width, height: img.height, depth: depth, maxval: maxval, samples: samples, tuple: tuple)
+        write.written(
+            kind: kind,
+            width: img.width,
+            height: img.height,
+            depth: depth,
+            maxval: maxval,
+            samples: samples,
+            tuple: tuple
+        )
     )
 
 # `img` as a PBM bitmap: black (1) where its gray, by `image.convert`, is

@@ -110,7 +110,17 @@ function printers_of(list: [u8]) -> [printing.Printer]?
 
     for f in grouped(split(list)?, per: 9)?
         out @ out.push(
-            printing.Printer(name: f[0], description: f[1], location: f[2], model: f[3], state: state_named(f[4])?, reasons: keywords(f[5]), message: f[6], accepting: f[7] == "1", is_default: f[8] == "1")
+            printing.Printer(
+                name: f[0],
+                description: f[1],
+                location: f[2],
+                model: f[3],
+                state: state_named(f[4])?,
+                reasons: keywords(f[5]),
+                message: f[6],
+                accepting: f[7] == "1",
+                is_default: f[8] == "1"
+            )
         )
 
     return ok(out)
@@ -134,7 +144,17 @@ function papers_of(list: [u8]) -> [printing.Paper]?
 
     for f in grouped(split(list)?, per: 9)?
         out @ out.push(
-            printing.Paper(name: f[0], label: f[1], width_mm: millimetres(field: f[2], what: "a paper's width")?, height_mm: millimetres(field: f[3], what: "a paper's height")?, left_mm: millimetres(field: f[4], what: "a paper's left margin")?, right_mm: millimetres(field: f[5], what: "a paper's right margin")?, top_mm: millimetres(field: f[6], what: "a paper's top margin")?, bottom_mm: millimetres(field: f[7], what: "a paper's bottom margin")?, is_default: f[8] == "1")
+            printing.Paper(
+                name: f[0],
+                label: f[1],
+                width_mm: millimetres(field: f[2], what: "a paper's width")?,
+                height_mm: millimetres(field: f[3], what: "a paper's height")?,
+                left_mm: millimetres(field: f[4], what: "a paper's left margin")?,
+                right_mm: millimetres(field: f[5], what: "a paper's right margin")?,
+                top_mm: millimetres(field: f[6], what: "a paper's top margin")?,
+                bottom_mm: millimetres(field: f[7], what: "a paper's bottom margin")?,
+                is_default: f[8] == "1"
+            )
         )
 
     return ok(out)
@@ -155,7 +175,11 @@ function capabilities_of(list: [u8]) -> printing.Capabilities?
         )
     f = items[0]
     return ok(
-        printing.Capabilities(two_sided: f[0] == "1", color: f[1] == "1", copies_most: number_of(field: f[2], what: "the most copies")?)
+        printing.Capabilities(
+            two_sided: f[0] == "1",
+            color: f[1] == "1",
+            copies_most: number_of(field: f[2], what: "the most copies")?
+        )
     )
 
 # A job's status, as its list writes it.
@@ -170,7 +194,12 @@ function status_of(list: [u8]) -> printing.Status?
         return fail(code: printing.FAILED, msg: f"the layer wrote {items.len()} states of one job, not one")
     f = items[0]
     return ok(
-        printing.Status(state: job_state_named(f[0])?, reasons: keywords(f[1]), message: f[2], pages_printed: number_of(field: f[3], what: "the pages printed")?)
+        printing.Status(
+            state: job_state_named(f[0])?,
+            reasons: keywords(f[1]),
+            message: f[2],
+            pages_printed: number_of(field: f[3], what: "the pages printed")?
+        )
     )
 
 # The jobs a list of numbers writes, each on `printer`.
@@ -246,7 +275,26 @@ test "state_named and job_state_named: every word, and one the layer never write
 test "printers_of: none, two printers as the layer writes them, and a list one field short"
     assert printers_of([]).must().len() == 0
     list = listed(
-        ["office", "Office laser", "Hall", "Acme 9", "stopped", "media-empty,offline-report", "Out of paper", "1", "0", "home", "home", "", "", "idle", "", "", "0", "1"]
+        [
+            "office"
+            "Office laser"
+            "Hall"
+            "Acme 9"
+            "stopped"
+            "media-empty,offline-report"
+            "Out of paper"
+            "1"
+            "0"
+            "home"
+            "home"
+            ""
+            ""
+            "idle"
+            ""
+            ""
+            "0"
+            "1"
+        ]
     )
     got = printers_of(list).must()
     assert got.len() == 2

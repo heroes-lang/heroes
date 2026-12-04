@@ -131,7 +131,12 @@ function write(c: state.Checked, names: ctype.Names, s: source.Source, decls: [a
                     if !last
                         return fail(code: "none", msg: "a map step must end the walk")
                     lines @ lines.push(
-                        stop_place.around(s, f, offset: site, statement: "hero_map_set_at(&(" + lvalue + "), &" + mangle.value(ix.value) + ", &" + mangle.value(value) + ", &" + stop_place.HERE + ");")
+                        stop_place.around(
+                            s,
+                            f,
+                            offset: site,
+                            statement: "hero_map_set_at(&(" + lvalue + "), &" + mangle.value(ix.value) + ", &" + mangle.value(value) + ", &" + stop_place.HERE + ");"
+                        )
                     )
                     return ok(lines)
 

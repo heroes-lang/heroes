@@ -31,7 +31,11 @@ function out_of_trees(program: str, home: str) -> ()?
         return ok()
     return fail(
         code: "bad_usage",
-        msg: placed_files.here_refused(writes: "a run's staging folder, under `" + home + "/`,", place: folder_shown(program), instead: "a package is placed for a program outside them")
+        msg: placed_files.here_refused(
+            writes: "a run's staging folder, under `" + home + "/`,",
+            place: folder_shown(program),
+            instead: "a package is placed for a program outside them"
+        )
     )
 
 # The program's folder as a place a refusal shows: `./` for the current one.

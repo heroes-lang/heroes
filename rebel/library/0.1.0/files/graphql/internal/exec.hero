@@ -192,7 +192,16 @@ function start(t: tree.Tree, m: model.Model, operation_name: str, given: json.Va
         return s
     add_slot(
         @s.slots,
-        slot: Slot(parent: -1, key: "", index: -1, kind: PENDING, value: .null_value, first: -1, count: 0, nullable: true)
+        slot: Slot(
+            parent: -1,
+            key: "",
+            index: -1,
+            kind: PENDING,
+            value: .null_value,
+            first: -1,
+            count: 0,
+            nullable: true
+        )
     )
     made = expand(@s, slot: 0, type_name: root_type, nodes: [n], parent: root)
 
@@ -246,12 +255,29 @@ function expand(@s: State, slot: i64, type_name: str, nodes: [i64], parent: json
                 at = s.slots.len()
                 add_slot(
                     @s.slots,
-                    slot: Slot(parent: slot, key: key, index: -1, kind: PENDING, value: .null_value, first: -1, count: 0, nullable: !model.is_non_null(f.type))
+                    slot: Slot(
+                        parent: slot,
+                        key: key,
+                        index: -1,
+                        kind: PENDING,
+                        value: .null_value,
+                        first: -1,
+                        count: 0,
+                        nullable: !model.is_non_null(f.type)
+                    )
                 )
                 made @ made.push(s.tasks.len())
                 add_task(
                     @s.tasks,
-                    task: Task(slot: at, type_name: type_name, field_name: name, fields: fields, parent: parent, return_type: f.type, arguments: {})
+                    task: Task(
+                        slot: at,
+                        type_name: type_name,
+                        field_name: name,
+                        fields: fields,
+                        parent: parent,
+                        return_type: f.type,
+                        arguments: {}
+                    )
                 )
                 count @ count + 1
             .err _ => _ = 0
@@ -404,7 +430,13 @@ function resolve_inside(@s: State, id: i64) -> i64
         complete(
             @s,
             id: id,
-            value: introspect.resolve(s.model, type_name: task.type_name, field_name: task.field_name, arguments: coerced.values, parent: task.parent)
+            value: introspect.resolve(
+                s.model,
+                type_name: task.type_name,
+                field_name: task.field_name,
+                arguments: coerced.values,
+                parent: task.parent
+            )
         )
         return RESOLVED
 
@@ -493,7 +525,16 @@ function complete(@s: State, id: i64, value: json.Value)
             while k < items.len()
                 add_slot(
                     @s.slots,
-                    slot: Slot(parent: at, key: "", index: k, kind: PENDING, value: .null_value, first: -1, count: 0, nullable: !model.is_non_null(item_type))
+                    slot: Slot(
+                        parent: at,
+                        key: "",
+                        index: k,
+                        kind: PENDING,
+                        value: .null_value,
+                        first: -1,
+                        count: 0,
+                        nullable: !model.is_non_null(item_type)
+                    )
                 )
                 k @ k + 1
 

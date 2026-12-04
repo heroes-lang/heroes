@@ -219,7 +219,14 @@ function rows_of(bytes: [u8] lent, asked: str) -> Rows?
             .err _ => return fail(code: NOT_TEXT, msg: f"{asked}: the id of the entry at {at / count + 1} is not UTF-8")
 
         rows @ rows.push(
-            Row(who: number_of(fields[at], asked: asked)?, deny: number_of(fields[at + 1], asked: asked)? == 1, rights: number_of(fields[at + 2], asked: asked)?, flags: number_of(fields[at + 3], asked: asked)?, id: id, name: octets.to_text_lossy(fields[at + 5]))
+            Row(
+                who: number_of(fields[at], asked: asked)?,
+                deny: number_of(fields[at + 1], asked: asked)? == 1,
+                rights: number_of(fields[at + 2], asked: asked)?,
+                flags: number_of(fields[at + 3], asked: asked)?,
+                id: id,
+                name: octets.to_text_lossy(fields[at + 5])
+            )
         )
         at @ at + count
 
@@ -303,7 +310,14 @@ function acl_of(found: Rows) -> acl.Acl
 
     for row in found.rows
         entries @ entries.push(
-            acl.Entry(who: who_of(row.who), deny: row.deny, rights: row.rights, flags: row.flags, id: row.id, name: row.name)
+            acl.Entry(
+                who: who_of(row.who),
+                deny: row.deny,
+                rights: row.rights,
+                flags: row.flags,
+                id: row.id,
+                name: row.name
+            )
         )
 
     return acl.Acl(protected: found.protected, entries: entries)

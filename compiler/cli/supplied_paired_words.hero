@@ -50,7 +50,13 @@ function told(message: str, s: source.Source, decls: [ast.Decl]) -> [diag.Diagno
                 names: [f[3]],
                 defined: f[4],
                 library: f[5],
-                halves: Halves(header_folder: parts[0], header: parts[1], library_folder: parts[2], variable: parts[3], package: parts[4])
+                halves: Halves(
+                    header_folder: parts[0],
+                    header: parts[1],
+                    library_folder: parts[2],
+                    variable: parts[3],
+                    package: parts[4]
+                )
             )
         else if !supplied_names.named_in(held.must().names, name: f[3])
             told_of[key] @ Told(

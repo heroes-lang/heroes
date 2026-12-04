@@ -715,7 +715,13 @@ variant Step
 function start(schema: Schema, r: Request, root: json.Value, limits: Limits) -> Execution
     if r.query.len() > limits.bytes
         return Execution(
-            state: exec.refused([tree.err_of(f"Syntax Error: Document of {r.query.len()} bytes is past the limit of {limits.bytes}. Parsing aborted.")])
+            state: exec.refused(
+                [
+                    tree.err_of(
+                        f"Syntax Error: Document of {r.query.len()} bytes is past the limit of {limits.bytes}. Parsing aborted."
+                    )
+                ]
+            )
         )
     got = parser.parse(
         r.query,
@@ -766,7 +772,14 @@ function start_document(schema: Schema, document: Document, operation_name: str,
     if errors.len() > 0
         return Execution(state: exec.refused(errors))
     return Execution(
-        state: exec.start(document.tree, m: schema.model, operation_name: operation_name, given: variables, root: root, suggest_names: limits.introspection)
+        state: exec.start(
+            document.tree,
+            m: schema.model,
+            operation_name: operation_name,
+            given: variables,
+            root: root,
+            suggest_names: limits.introspection
+        )
     )
 
 # The next step of `e`: the fields ready to be resolved, or the response.
@@ -800,14 +813,26 @@ function next_step(@e: Execution) -> Step
         else
             e.state.data
         return .done(
-            response: Response(data: wire.began(data, has_data: e.state.has_data), errors: errors, extensions: .null_value)
+            response: Response(
+                data: wire.began(data, has_data: e.state.has_data),
+                errors: errors,
+                extensions: .null_value
+            )
         )
     fields: [Field] @= []
 
     for id in ids
         task = e.state.tasks[id]
         fields @ fields.push(
-            Field(id: id, type_name: task.type_name, field_name: task.field_name, arguments: task.arguments, parent: task.parent, path: exec.path_of(e.state, at: task.slot), return_type: task.return_type)
+            Field(
+                id: id,
+                type_name: task.type_name,
+                field_name: task.field_name,
+                arguments: task.arguments,
+                parent: task.parent,
+                path: exec.path_of(e.state, at: task.slot),
+                return_type: task.return_type
+            )
         )
 
     return .resolve(fields: fields)
@@ -1067,7 +1092,11 @@ function refusal_http(r: http.Request, code: str, msg: str) -> http.Response
     if code == LIMIT
         return http.respond_text(status: http.STATUS_CONTENT_TOO_LARGE, text: msg)
     body = format_response(
-        Response(data: wire.not_begun(), errors: [Error(message: msg, locations: [], path: [], extensions: .null_value)], extensions: .null_value)
+        Response(
+            data: wire.not_begun(),
+            errors: [Error(message: msg, locations: [], path: [], extensions: .null_value)],
+            extensions: .null_value
+        )
     ).must()
     media = wire.media_accepted(r).default(wire.APPLICATION_JSON)
     return http.respond(
@@ -1497,8 +1526,14 @@ test "parse_message and format_message: every message of the protocol, read back
         .ping(payload: .null_value)
         .pong(payload: .null_value)
         .subscribe(id: "1", request: fixture.spec_request("subscription { reviewAdded { stars } }"))
-        .next(id: "1", response: Response(data: ok(json.parse("{\"a\": 1}").must()), errors: [], extensions: .null_value))
-        .error(id: "1", errors: [Error(message: "no", locations: [Location(line: 1, column: 2)], path: [], extensions: .null_value)])
+        .next(
+            id: "1",
+            response: Response(data: ok(json.parse("{\"a\": 1}").must()), errors: [], extensions: .null_value)
+        )
+        .error(
+            id: "1",
+            errors: [Error(message: "no", locations: [Location(line: 1, column: 2)], path: [], extensions: .null_value)]
+        )
         .complete(id: "1")
     ]
 

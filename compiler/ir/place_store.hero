@@ -338,7 +338,12 @@ test "defect 381: a branch between the load and the push still grows in place, a
     tail: [ir.Inst] = [whole[2], whole[3]]
     f.blocks @ [
         containers.Block(preds: [], insts: head, term: .branch(cond: 0, then_to: 1, else_to: 2), note: "test")
-        containers.Block(preds: [0], insts: tail, term: .return_term(value: fail(code: "none", msg: "bare")), note: "test")
+        containers.Block(
+            preds: [0],
+            insts: tail,
+            term: .return_term(value: fail(code: "none", msg: "bare")),
+            note: "test"
+        )
         containers.Block(preds: [0], insts: [], term: .unreachable, note: "test")
     ]
     assert op_names(rewrite(f)) == ["lit", "push_owned"]
@@ -350,7 +355,12 @@ test "defect 381: a branch between the load and the push still grows in place, a
     g.blocks[0].term @ .jump(to: 3)
     g.blocks[2].preds @ [3]
     g.blocks @ g.blocks.push(
-        containers.Block(preds: [0], insts: [inst(dest: fail(code: "none", msg: "void"), op: .store(place: bare(0), value: 0), ty: 0)], term: .branch(cond: 0, then_to: 1, else_to: 2), note: "test")
+        containers.Block(
+            preds: [0],
+            insts: [inst(dest: fail(code: "none", msg: "void"), op: .store(place: bare(0), value: 0), ty: 0)],
+            term: .branch(cond: 0, then_to: 1, else_to: 2),
+            note: "test"
+        )
     )
     g.blocks[1].preds @ [3]
     assert op_names(rewrite(g)) == ["lit", "load", "call", "store", "store"]
@@ -377,11 +387,20 @@ function accumulator() -> containers.Function
     body: [ir.Inst] = [
         inst(dest: ok(0), op: .lit(value: .bool_const(value: false)), ty: 0)
         inst(dest: ok(1), op: .load(place: bare(0)), ty: 0)
-        inst(dest: ok(2), op: .call(callee: .builtin_fn(at: push_index()), arguments: ir.Run(start: 0, length: 2), variadic: false), ty: 0)
+        inst(
+            dest: ok(2),
+            op: .call(callee: .builtin_fn(at: push_index()), arguments: ir.Run(start: 0, length: 2), variadic: false),
+            ty: 0
+        )
         inst(dest: fail(code: "none", msg: "void"), op: .store(place: bare(0), value: 2), ty: 0)
     ]
     f.blocks @ [
-        containers.Block(preds: [], insts: body, term: .return_term(value: fail(code: "none", msg: "bare")), note: "test")
+        containers.Block(
+            preds: [],
+            insts: body,
+            term: .return_term(value: fail(code: "none", msg: "bare")),
+            note: "test"
+        )
     ]
     return f
 

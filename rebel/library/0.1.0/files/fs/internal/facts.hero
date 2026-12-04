@@ -78,7 +78,14 @@ function of(at: str, through: bool, asked: str) -> Facts?
     if answer < 0
         return codes.disk_failed(asked: asked)
     return ok(
-        Facts(kind: index_of_kind(numbers[hero_disk.HERO_DISK_FACT_KIND]), size: numbers[hero_disk.HERO_DISK_FACT_SIZE], permission: numbers[hero_disk.HERO_DISK_FACT_PERMISSION], written: time.Instant(unix_nanoseconds: numbers[hero_disk.HERO_DISK_FACT_WRITTEN]), read: time.Instant(unix_nanoseconds: numbers[hero_disk.HERO_DISK_FACT_READ]), links: numbers[hero_disk.HERO_DISK_FACT_LINKS])
+        Facts(
+            kind: index_of_kind(numbers[hero_disk.HERO_DISK_FACT_KIND]),
+            size: numbers[hero_disk.HERO_DISK_FACT_SIZE],
+            permission: numbers[hero_disk.HERO_DISK_FACT_PERMISSION],
+            written: time.Instant(unix_nanoseconds: numbers[hero_disk.HERO_DISK_FACT_WRITTEN]),
+            read: time.Instant(unix_nanoseconds: numbers[hero_disk.HERO_DISK_FACT_READ]),
+            links: numbers[hero_disk.HERO_DISK_FACT_LINKS]
+        )
     )
 
 # The kind of what `at` names, or `NOTHING` where nothing is there or a part

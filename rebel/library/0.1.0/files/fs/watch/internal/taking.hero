@@ -110,7 +110,11 @@ function taken(w: hero_watch.Watch, limit_ns: i64, watched: str, asked: str) -> 
 
         if path.ok && from.ok
             out @ out.push(
-                watch.Event(path: path.text, change: change_of(kind: numbers[0], from: from.text), directory: numbers[1] == 1)
+                watch.Event(
+                    path: path.text,
+                    change: change_of(kind: numbers[0], from: from.text),
+                    directory: numbers[1] == 1
+                )
             )
         else
             out @ out.push(watch.Event(path: watched, change: .overflow, directory: false))

@@ -185,7 +185,11 @@ function format(locale: i18n.Locale, units_of: [i64], counts: [i64], width: i64)
         if once && at == 0 || negative && !once
             number @ data.minus + number
         elements @ elements.push(
-            strings.replace_all(s: unit_pattern(units, width: width, unit: units_of[at], category: category), old: "{0}", new: number)
+            strings.replace_all(
+                s: unit_pattern(units, width: width, unit: units_of[at], category: category),
+                old: "{0}",
+                new: number
+            )
         )
         at @ at + 1
 

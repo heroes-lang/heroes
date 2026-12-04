@@ -446,7 +446,11 @@ test "parse fails limit: a body, a part, a head and a count past their bounds, e
 
 test "parse fails not_text: a head that is not UTF-8"
     body = bytes.concat(
-        [bytes.from_text("--B\r\nContent-Disposition: form-data; name=\""), [255], bytes.from_text("\"\r\n\r\n1\r\n--B--\r\n")]
+        [
+            bytes.from_text("--B\r\nContent-Disposition: form-data; name=\"")
+            [255]
+            bytes.from_text("\"\r\n\r\n1\r\n--B--\r\n")
+        ]
     )
 
     match parse(body, boundary: "B", bounds: wide())

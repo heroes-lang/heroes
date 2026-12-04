@@ -280,7 +280,15 @@ function add_months(nanoseconds: i64, months: i64) -> i64?
     if day > last
         day @ last
     return to_nanoseconds(
-        c: Civil(year: year, month: month, day: day, hour: c.hour, minute: c.minute, second: c.second, nanosecond: c.nanosecond),
+        c: Civil(
+            year: year,
+            month: month,
+            day: day,
+            hour: c.hour,
+            minute: c.minute,
+            second: c.second,
+            nanosecond: c.nanosecond
+        ),
         offset: 0
     )
 

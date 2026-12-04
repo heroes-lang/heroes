@@ -123,13 +123,21 @@ function breaks_folded(text: str, opened: i64, at: i64, indent: i64, escaped: bo
         where = source.position(text, opened)
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: line_start, what: f"a document's marker inside the text quoted at {where}, which is never closed before it")
+            msg: source.said(
+                text: text,
+                at: line_start,
+                what: f"a document's marker inside the text quoted at {where}, which is never closed before it"
+            )
         )
 
     if spaces <= indent
         return fail(
             code: INVALID,
-            msg: source.said(text: text, at: k, what: f"a line of a quoted text indented {spaces} spaces, where the block holding it needs {indent + 1} at least")
+            msg: source.said(
+                text: text,
+                at: k,
+                what: f"a line of a quoted text indented {spaces} spaces, where the block holding it needs {indent + 1} at least"
+            )
         )
 
     if escaped
@@ -163,7 +171,11 @@ function escape(text: str, at: i64) -> token.Lexeme?
             escaped = text.slice(from: at, to: at + 2 + digits)
             return fail(
                 code: INVALID,
-                msg: source.said(text: text, at: at, what: f"`{escaped}` names no character: a surrogate, or past U+10FFFF; write a character past U+FFFF as one `\\U` escape")
+                msg: source.said(
+                    text: text,
+                    at: at,
+                    what: f"`{escaped}` names no character: a surrogate, or past U+10FFFF; write a character past U+FFFF as one `\\U` escape"
+                )
             )
         return ok(token.Lexeme(value: unicode.from_code_point(n)?, end: at + 2 + digits))
     simple = simple_escape(c)
@@ -171,7 +183,11 @@ function escape(text: str, at: i64) -> token.Lexeme?
     if simple.is_err()
         return fail(
             code: INVALID,
-            msg: source.expected(text: text, at: at + 1, what: "an escape after `\\`: one of `0`, `a`, `b`, `t`, `n`, `v`, `f`, `r`, `e`, a space, `\"`, `/`, `\\`, `N`, `_`, `L`, `P`, `x`, `u`, `U` and a tab")
+            msg: source.expected(
+                text: text,
+                at: at + 1,
+                what: "an escape after `\\`: one of `0`, `a`, `b`, `t`, `n`, `v`, `f`, `r`, `e`, a space, `\"`, `/`, `\\`, `N`, `_`, `L`, `P`, `x`, `u`, `U` and a tab"
+            )
         )
     return ok(token.Lexeme(value: simple.must(), end: at + 2))
 
@@ -229,7 +245,11 @@ function hex(text: str, at: i64, digits: i64) -> i64?
         if i >= text.len() || !source.is_hex_digit(text[i])
             return fail(
                 code: INVALID,
-                msg: source.expected(text: text, at: i, what: f"{digits} hexadecimal digits after `{text.slice(from: at - 2, to: at)}`")
+                msg: source.expected(
+                    text: text,
+                    at: i,
+                    what: f"{digits} hexadecimal digits after `{text.slice(from: at - 2, to: at)}`"
+                )
             )
         i @ i + 1
 

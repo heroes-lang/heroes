@@ -151,7 +151,11 @@ function face_of(path: str, text: str) -> Face
                 )
             else
                 constants @ constants.push(
-                    Named(name: module_docs.name_after(text: row, start: 9), value: value.must(), said: first_said(module_docs.doc_above(rows: rows, at: at)))
+                    Named(
+                        name: module_docs.name_after(text: row, start: 9),
+                        value: value.must(),
+                        said: first_said(module_docs.doc_above(rows: rows, at: at))
+                    )
                 )
         else if strings.has_prefix(s: row, prefix: "extern ")
             if header.len() > 0
@@ -257,7 +261,12 @@ function bound_in(rows: [str], at: i64) -> [Bound]
                 under @ under + 1
 
             out @ out.push(
-                .bound_record(name: module_docs.name_after(text: row, start: 7), written: row, fields: fields, said: first_said(member_doc(rows: rows, at: below)))
+                .bound_record(
+                    name: module_docs.name_after(text: row, start: 7),
+                    written: row,
+                    fields: fields,
+                    said: first_said(member_doc(rows: rows, at: below))
+                )
             )
         below @ below + 1
 
@@ -382,7 +391,15 @@ function callable_at(rows: [str], at: i64) -> Callable?
 
     doc = module_docs.paragraphs(module_docs.doc_above(rows: rows, at: at))
     return ok(
-        Callable(name: name, written: written, generics: generics, params: params, result: strings.without_prefix(text: tail, prefix: " -> "), doc: doc.join(" "), said: first_said(module_docs.doc_above(rows: rows, at: at)))
+        Callable(
+            name: name,
+            written: written,
+            generics: generics,
+            params: params,
+            result: strings.without_prefix(text: tail, prefix: " -> "),
+            doc: doc.join(" "),
+            said: first_said(module_docs.doc_above(rows: rows, at: at))
+        )
     )
 
 # A parameter or a field, `[@]name: Type [lent]`, read.

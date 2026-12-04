@@ -203,7 +203,13 @@ function scored(sources: [Program], only: str, library: str) -> Run
                             survived @ survived.push(site.must())
 
         scores @ scores.push(
-            Score(operator: operator.id, mutants: mutants, excluded: excluded, killed_strict: strict, killed_permissive: permissive)
+            Score(
+                operator: operator.id,
+                mutants: mutants,
+                excluded: excluded,
+                killed_strict: strict,
+                killed_permissive: permissive
+            )
         )
 
     return Run(scores: scores, survivors: survived)
@@ -232,7 +238,13 @@ function locate(operator: str, file: str, original: str, mutant: str) -> Survivo
     while at < longest
         if at >= before.len() || at >= after.len() || before[at] != after[at]
             return ok(
-                Survivor(operator: operator, file: file, line: at + 1, before: at_line(lines: before, at: at), after: at_line(lines: after, at: at))
+                Survivor(
+                    operator: operator,
+                    file: file,
+                    line: at + 1,
+                    before: at_line(lines: before, at: at),
+                    after: at_line(lines: after, at: at)
+                )
             )
         at @ at + 1
 

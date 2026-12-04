@@ -160,10 +160,20 @@ function without_f(text: str, span: token.Span, at: PlainHole, bound: [PlainHole
         span: token.Span(start: at.open, end: at.close + 1)
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "write the `f`: " + escape_readings.quoted(written), replacement: written, span: span, certainty: .guess)
+        diag.Fix(
+            title: "write the `f`: " + escape_readings.quoted(written),
+            replacement: written,
+            span: span,
+            certainty: .guess
+        )
     )
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "keep the braces as text: " + escape_readings.quoted(kept), replacement: kept, span: span, certainty: .guess)
+        diag.Fix(
+            title: "keep the braces as text: " + escape_readings.quoted(kept),
+            replacement: kept,
+            span: span,
+            certainty: .guess
+        )
     )
     return d
 

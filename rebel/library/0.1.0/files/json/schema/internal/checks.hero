@@ -130,7 +130,10 @@ function numeric(@out: [Problem], t: model.Table, n: i64, x: f64)
 
     if multiple >= 0 && !is_multiple(x: x, m: table.number_of(t, n: multiple))
         out @ out.push(
-            Problem(keyword: "multipleOf", message: f"{shown(.number(v: x))} is no multiple of {shown(t.values[multiple])}")
+            Problem(
+                keyword: "multipleOf",
+                message: f"{shown(.number(v: x))} is no multiple of {shown(t.values[multiple])}"
+            )
         )
     bounds = ["maximum", "exclusiveMaximum", "minimum", "exclusiveMinimum"]
     words = [
@@ -262,7 +265,10 @@ function problems(c: model.Compiled, n: i64, v: json.Value) -> [Problem]
 
             if !found
                 out @ out.push(
-                    Problem(keyword: "enum", message: f"{shown(v)}, which is none of the {t.counts[listed]} values enum allows")
+                    Problem(
+                        keyword: "enum",
+                        message: f"{shown(v)}, which is none of the {t.counts[listed]} values enum allows"
+                    )
                 )
         fixed = table.member(t, n: n, name: "const")
 
@@ -332,7 +338,10 @@ function problems(c: model.Compiled, n: i64, v: json.Value) -> [Problem]
                                     else
                                         "dependentRequired"
                                     out @ out.push(
-                                        Problem(keyword: word, message: f"no member \"{name}\", which the member \"{t.keys[k]}\" requires")
+                                        Problem(
+                                            keyword: word,
+                                            message: f"no member \"{name}\", which the member \"{t.keys[k]}\" requires"
+                                        )
                                     )
             .null_value | .boolean _ => _ = 0
     format = table.member(t, n: n, name: "format")

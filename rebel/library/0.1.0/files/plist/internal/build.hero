@@ -149,7 +149,11 @@ function integer_event(n: i64) -> event.Event
 
 test "value_of and events_of: a nested value goes out and comes back as it was"
     v: plist.Value = .dictionary(
-        entries: [plist.Entry(key: "a", value: .list(items: [.unsigned(v: 1), .negative(v: -2), .real(v: 1.5)])), plist.Entry(key: "b", value: .dictionary(entries: [plist.Entry(key: "c", value: .boolean(v: true))])), plist.Entry(key: "d", value: .text(v: "é"))]
+        entries: [
+            plist.Entry(key: "a", value: .list(items: [.unsigned(v: 1), .negative(v: -2), .real(v: 1.5)]))
+            plist.Entry(key: "b", value: .dictionary(entries: [plist.Entry(key: "c", value: .boolean(v: true))]))
+            plist.Entry(key: "d", value: .text(v: "é"))
+        ]
     )
     events = events_of(v)
     assert events.len() == 12

@@ -168,7 +168,14 @@ function pieces(st: store.Store lent, page: {str: model.Obj}) -> [Piece]?
     frames: [Frame] @= []
     add_frame(
         @frames,
-        f: Frame(ops: content.ops_of(first, depth: st.bounds.depth)?, at: 0, fonts: store.resolve(st.objects, o: model.entry(resources, key: "Font")), xobjects: store.resolve(st.objects, o: model.entry(resources, key: "XObject")), saved: 0, form: 0)
+        f: Frame(
+            ops: content.ops_of(first, depth: st.bounds.depth)?,
+            at: 0,
+            fonts: store.resolve(st.objects, o: model.entry(resources, key: "Font")),
+            xobjects: store.resolve(st.objects, o: model.entry(resources, key: "XObject")),
+            saved: 0,
+            form: 0
+        )
     )
     states: [Gs] @= []
     gs @= Gs(ctm: identity(), font: -1, size: 0.0, tc: 0.0, tw: 0.0, th: 1.0, tl: 0.0, rise: 0.0)
@@ -311,12 +318,21 @@ function pieces(st: store.Store lent, page: {str: model.Obj}) -> [Piece]?
                     frames[k].xobjects
                 add_state(@states, g: gs)
                 gs.ctm @ mul(
-                    m: matrix_of(model.items_or_none(store.resolve(st.objects, o: entries["Matrix"].default(.null_value)))),
+                    m: matrix_of(
+                        model.items_or_none(store.resolve(st.objects, o: entries["Matrix"].default(.null_value)))
+                    ),
                     n: gs.ctm
                 )
                 add_frame(
                     @frames,
-                    f: Frame(ops: content.ops_of(data, depth: st.bounds.depth)?, at: 0, fonts: fonts_dict, xobjects: xobjects, saved: states.len(), form: number)
+                    f: Frame(
+                        ops: content.ops_of(data, depth: st.bounds.depth)?,
+                        at: 0,
+                        fonts: fonts_dict,
+                        xobjects: xobjects,
+                        saved: states.len(),
+                        form: number
+                    )
                 )
 
     return ok(out)

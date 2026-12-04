@@ -76,7 +76,13 @@ function devices_of(bytes: [u8] lent) -> [audio.Device]
                     else
                         .output
                     out @ out.push(
-                        audio.Device(id: fields[at + 2], name: fields[at + 3], direction: direction, is_default: fields[at + 1] == "default", format: audio.Format(encoding: encoding, rate: rate, channels: channels, speakers: 0))
+                        audio.Device(
+                            id: fields[at + 2],
+                            name: fields[at + 3],
+                            direction: direction,
+                            is_default: fields[at + 1] == "default",
+                            format: audio.Format(encoding: encoding, rate: rate, channels: channels, speakers: 0)
+                        )
                     )
             .err _ => _ = 0
 

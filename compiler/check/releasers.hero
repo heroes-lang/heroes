@@ -75,7 +75,12 @@ function sets_name_releasers(@c: state.Checker, s: source.Source, decls: [ast.De
                             if !found.survives
                                 state.push_diagnostic(
                                     @c,
-                                    transfer_without_receiver(param: source.span_text(s, p.name), name: source.span_text(s, decl.name), dying: found.dying, span: p.transfers.must())
+                                    transfer_without_receiver(
+                                        param: source.span_text(s, p.name),
+                                        name: source.span_text(s, decl.name),
+                                        dying: found.dying,
+                                        span: p.transfers.must()
+                                    )
                                 )
                     index @ index + 1
             .constant_decl | .record_decl | .variant_decl | .test_decl => continue
@@ -161,7 +166,12 @@ function releaser_reads(@c: state.Checker, s: source.Source, decls: [ast.Decl], 
         if !ends_a_life(c, s, decls, named: named, reached: reached, from: mark.must())
             state.push_diagnostic(
                 @c,
-                unread_releaser(word: word, named: named, handle: source.span_text(s, decls[reached.decl].name), span: spans[index])
+                unread_releaser(
+                    word: word,
+                    named: named,
+                    handle: source.span_text(s, decls[reached.decl].name),
+                    span: spans[index]
+                )
             )
         index @ index + 1
 

@@ -105,7 +105,11 @@ function prepared(endpoint: str, auth: Auth, form: [url.Pair]) -> http.Request?
 
     if auth.method == "basic"
         return ok(
-            http.with_basic_auth(r, user: url.escape_query(auth.client_id), password: url.escape_query(auth.client_secret))
+            http.with_basic_auth(
+                r,
+                user: url.escape_query(auth.client_id),
+                password: url.escape_query(auth.client_secret)
+            )
         )
     return ok(r)
 
@@ -236,7 +240,15 @@ function read_token(response: http.Response, now: time.Instant) -> Fields?
     if kind == "" || bytes.equals_ignoring_case_ascii(a: bytes.from_text(kind), b: bytes.from_text("bearer"))
         kind @ "Bearer"
     return ok(
-        Fields(access_token: access, token_type: kind, refresh_token: text_member(members, name: "refresh_token")?, expiry: after(now, seconds: seconds_member(members, name: "expires_in")?), scopes: scopes_of(text_member(members, name: "scope")?), id_token: text_member(members, name: "id_token")?, members: members)
+        Fields(
+            access_token: access,
+            token_type: kind,
+            refresh_token: text_member(members, name: "refresh_token")?,
+            expiry: after(now, seconds: seconds_member(members, name: "expires_in")?),
+            scopes: scopes_of(text_member(members, name: "scope")?),
+            id_token: text_member(members, name: "id_token")?,
+            members: members
+        )
     )
 
 # The answer to `form` POSTed to `endpoint` through `transport`.
@@ -316,7 +328,9 @@ test "read_token: RFC 6749 § 5.1's answer, a type in lower case, expires_in as 
     lower = http.respond(
         200,
         content_type: "application/json",
-        body: bytes.from_text("{\"access_token\":\"a\",\"token_type\":\"bearer\",\"expires_in\":\"60\",\"scope\":\"x y\"}")
+        body: bytes.from_text(
+            "{\"access_token\":\"a\",\"token_type\":\"bearer\",\"expires_in\":\"60\",\"scope\":\"x y\"}"
+        )
     )
     l = read_token(lower, now: now).must()
     assert l.token_type == "Bearer" && time.unix_seconds(l.expiry) == 1060 && l.scopes == ["x", "y"]
@@ -341,7 +355,11 @@ test "read_token: RFC 6749 § 5.2's error told, no access token, a body that is 
     ).is_err()
     assert read_token(http.respond(200, content_type: "text/plain", body: bytes.from_text("ok")), now: now).is_err()
     assert read_token(
-        http.respond(200, content_type: "application/json", body: bytes.from_text("{\"access_token\":\"a\",\"expires_in\":-5}")),
+        http.respond(
+            200,
+            content_type: "application/json",
+            body: bytes.from_text("{\"access_token\":\"a\",\"expires_in\":-5}")
+        ),
         now: now
     ).is_err()
 

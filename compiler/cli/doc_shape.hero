@@ -166,7 +166,10 @@ function parameter_line(s: source.Source, span: token.Span) -> ParamLine?
     if at == head.len() || at + 1 >= line.len() || line[at + 1] != ':'
         return none
     return ok(
-        ParamLine(name: line.slice(from: head.len(), to: at), at: token.Span(start: span.start + head.len(), end: span.start + at))
+        ParamLine(
+            name: line.slice(from: head.len(), to: at),
+            at: token.Span(start: span.start + head.len(), end: span.start + at)
+        )
     )
 
 # `r` for a line's `@r`, "" for a name with no mode mark.
@@ -237,7 +240,12 @@ function unknown(one: ParamLine, owed: [Owed], offer: i64, function_name: str) -
 
     if offer >= 0
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "name `" + owed[offer].name + "`, the parameter no line names", replacement: owed[offer].name, span: one.at, certainty: .guess)
+            diag.Fix(
+                title: "name `" + owed[offer].name + "`, the parameter no line names",
+                replacement: owed[offer].name,
+                span: one.at,
+                certainty: .guess
+            )
         )
     return d
 

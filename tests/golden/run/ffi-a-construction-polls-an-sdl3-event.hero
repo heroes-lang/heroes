@@ -46,7 +46,15 @@ extern "SDL3/SDL.h" pkgconfig "sdl3"
 function main()
     print(SDL_Init(flags: 0x4000))
     sent: SDL_Event @= SDL_Event(
-        user: SDL_UserEvent(type: 0x8000, reserved: 0, timestamp: 0, windowID: 0, code: 42, data1: nullptr, data2: nullptr)
+        user: SDL_UserEvent(
+            type: 0x8000,
+            reserved: 0,
+            timestamp: 0,
+            windowID: 0,
+            code: 42,
+            data1: nullptr,
+            data2: nullptr
+        )
     )
     print(SDL_PushEvent(@sent))
     found: bool @= false

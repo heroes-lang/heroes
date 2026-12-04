@@ -100,7 +100,11 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
                         msg: "the catalogue of `" + e.name + "` needs the index's `" + r.name + "`, and the program's catalogue names another package `" + r.name + "`: an index package keeps the index's name, so the program's own entry is the one to rename"
                     )
                 picks @ picks.push(
-                    Pick(entry: renamed(from_program(r: r, of: e), name: free_name(picks, wanted: r.name)), identity: id, for_whom: e.name)
+                    Pick(
+                        entry: renamed(from_program(r: r, of: e), name: free_name(picks, wanted: r.name)),
+                        identity: id,
+                        for_whom: e.name
+                    )
                 )
                 pending @ pending.push(picks.len() - 1)
             else if raised(held: picks[found].entry, by: r, of: e)?

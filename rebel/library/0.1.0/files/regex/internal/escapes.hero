@@ -63,12 +63,28 @@ function escape_at(pattern: str, at: i64, in_class: bool) -> Escaped?
 
     if letter == 'd' || letter == 'w' || letter == 's'
         return ok(
-            Escaped(escape: .members(ranges: sets.perl_class(letter), categories: none, not_categories: none, negated: false), next: next)
+            Escaped(
+                escape: .members(
+                    ranges: sets.perl_class(letter),
+                    categories: none,
+                    not_categories: none,
+                    negated: false
+                ),
+                next: next
+            )
         )
 
     if letter == 'D' || letter == 'W' || letter == 'S'
         return ok(
-            Escaped(escape: .members(ranges: sets.perl_class(letter + 32), categories: none, not_categories: none, negated: true), next: next)
+            Escaped(
+                escape: .members(
+                    ranges: sets.perl_class(letter + 32),
+                    categories: none,
+                    not_categories: none,
+                    negated: true
+                ),
+                next: next
+            )
         )
 
     if letter == 'p' || letter == 'P'
@@ -258,7 +274,10 @@ function category_at(pattern: str, at: i64, negated: bool) -> Escaped?
     none: [i64] = []
     others: [str] = []
     return ok(
-        Escaped(escape: .members(ranges: none, categories: [name], not_categories: others, negated: negated != outside), next: next)
+        Escaped(
+            escape: .members(ranges: none, categories: [name], not_categories: others, negated: negated != outside),
+            next: next
+        )
     )
 
 # `s` with a `\` before each character a pattern reads specially, which is

@@ -216,7 +216,12 @@ function format(rows: [[str]]) -> str
 function format_with(rows: [[str]], options: WriteOptions) -> str
     return write.rows_text(
         rows,
-        write.new_style(separator: options.separator, quote: options.quote, quote_all: options.quote_all, line_end: options.line_end)
+        write.new_style(
+            separator: options.separator,
+            quote: options.quote,
+            quote_all: options.quote_all,
+            line_end: options.line_end
+        )
     )
 
 # One row written as `options` say, its line end after it.
@@ -228,7 +233,12 @@ function format_with(rows: [[str]], options: WriteOptions) -> str
 function format_row(row: [str], options: WriteOptions) -> str
     return write.row_text(
         row,
-        write.new_style(separator: options.separator, quote: options.quote, quote_all: options.quote_all, line_end: options.line_end)
+        write.new_style(
+            separator: options.separator,
+            quote: options.quote,
+            quote_all: options.quote_all,
+            line_end: options.line_end
+        )
     )
 
 # A header and the records under it written as `options` say, the header

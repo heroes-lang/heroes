@@ -281,7 +281,16 @@ function read_value(text: str, @at: i64, @nodes: [Node], depth: i64) -> i64?
             v = scalar.read_scalar(text, at)?
             at @ v.end
             nodes @ nodes.push(
-                Node(kind: v.kind, keys: [], children: [], value: v, explicit: false, frozen: false, of_tables: false, depth: here)
+                Node(
+                    kind: v.kind,
+                    keys: [],
+                    children: [],
+                    value: v,
+                    explicit: false,
+                    frozen: false,
+                    of_tables: false,
+                    depth: here
+                )
             )
             done @ nodes.len() - 1
 

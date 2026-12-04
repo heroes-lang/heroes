@@ -137,7 +137,16 @@ function certificate_der(parts: Parts, signer: keypairs.PrivateKey, scheme: keyp
         )
     writing.refuse_duplicates(extensions)?
     body: asn1.Value = .sequence(
-        items: [asn1.tagged(.integer(v: 2), number: 0), serial, schemes.identifier(scheme), issuer, .sequence(items: [before, after]), subject, key, asn1.tagged(.sequence(items: extensions), number: 3)]
+        items: [
+            asn1.tagged(.integer(v: 2), number: 0)
+            serial
+            schemes.identifier(scheme)
+            issuer
+            .sequence(items: [before, after])
+            subject
+            key
+            asn1.tagged(.sequence(items: extensions), number: 3)
+        ]
     )
     return schemes.signed(signer, scheme: scheme, body: body)
 
@@ -166,7 +175,9 @@ function request_der(subject: [u8], key: [u8], extensions: [asn1.Value], attribu
 
     if extensions.len() > 0
         asked @ asked.push(
-            .sequence(items: [.oid(v: asn1.Oid(dotted: EXTENSION_REQUEST)), .set(items: [.sequence(items: extensions)])])
+            .sequence(
+                items: [.oid(v: asn1.Oid(dotted: EXTENSION_REQUEST)), .set(items: [.sequence(items: extensions)])]
+            )
         )
 
     for id in writing.identifiers_of(attributes)?

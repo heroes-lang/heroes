@@ -78,7 +78,16 @@ function lines_of(tokens: [token.Token], lexed: lexer.LexOutput) -> [Line]
             at @ at + 1
 
         out @ out.push(
-            Line(from: from, to: tokens[end].span.start, after: word_after(tokens, at: end), belows: belows, owns: owns, own_ends: own_ends, causes: causes, statements: statements)
+            Line(
+                from: from,
+                to: tokens[end].span.start,
+                after: word_after(tokens, at: end),
+                belows: belows,
+                owns: owns,
+                own_ends: own_ends,
+                causes: causes,
+                statements: statements
+            )
         )
 
     return out

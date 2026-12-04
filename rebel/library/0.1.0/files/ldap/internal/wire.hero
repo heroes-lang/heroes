@@ -423,17 +423,23 @@ test "decode and outcome: a bind's answer, a referral, a notice of disconnection
     assert bound.id == 1 && bound.number == BIND_RESPONSE && bound.controls == []
     assert outcome(bound.op).must() == Outcome(code: 49, matched: "", message: "invalid credentials", referrals: [])
     referred = decode(
-        bytes.parse_hex("30410201026b3c0a010a04000400a33304316c6461703a2f2f6f746865722e6578616d706c652e6f72672f636e3d416e612c64633d6578616d706c652c64633d6f7267").must()
+        bytes.parse_hex(
+            "30410201026b3c0a010a04000400a33304316c6461703a2f2f6f746865722e6578616d706c652e6f72672f636e3d416e612c64633d6578616d706c652c64633d6f7267"
+        ).must()
     ).must()
     assert outcome(referred.op).must().referrals == ["ldap://other.example.org/cn=Ana,dc=example,dc=org"]
     notice = decode(
-        bytes.parse_hex("3031020100782c0a01340400040d7368757474696e6720646f776e8a16312e332e362e312e342e312e313436362e3230303336").must()
+        bytes.parse_hex(
+            "3031020100782c0a01340400040d7368757474696e6720646f776e8a16312e332e362e312e342e312e313436362e3230303336"
+        ).must()
     ).must()
     assert notice.id == 0 && outcome(notice.op).must().code == 52
     assert bytes.to_text(extra(notice.op, number: 10).must()).must() == "1.3.6.1.4.1.1466.20036"
     assert extra(notice.op, number: 11).is_err()
     paged = decode(
-        bytes.parse_hex("303302010265070a010004000400a02530230416312e322e3834302e3131333535362e312e342e3331390409300702010004026331").must()
+        bytes.parse_hex(
+            "303302010265070a010004000400a02530230416312e322e3834302e3131333535362e312e342e3331390409300702010004026331"
+        ).must()
     ).must()
     assert paged.controls.len() == 1 && paged.controls[0].oid == "1.2.840.113556.1.4.319" && !paged.controls[0].critical
     assert decode(bytes.parse_hex("3000").must()).is_err()

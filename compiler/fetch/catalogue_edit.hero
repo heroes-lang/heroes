@@ -293,7 +293,11 @@ test "an entry that moved changes in its own lines, its comment kept, and every 
     before = "# the program's packages\n[dependencies.json]  # the parser\nversion = \"1.4.2\"  # pinned for the release\nsum = \"sha256-" + "a".repeat(64.to_u64().must()) + "\"\n\n# the folder I am writing\n[dependencies.mine]\npath = \"../mine\"\n"
     after = edited(
         text: before,
-        entries: [entry(name: "json", version: "1.5.0", sum: "sha256-" + "b".repeat(64.to_u64().must())), catalogue.Entry(name: "mine", version: "", git: "", tag: "", commit: "", path: "../mine", sum: ""), entry(name: "rebel", version: "0.1.0", sum: "sha256-" + "d".repeat(64.to_u64().must()))],
+        entries: [
+            entry(name: "json", version: "1.5.0", sum: "sha256-" + "b".repeat(64.to_u64().must()))
+            catalogue.Entry(name: "mine", version: "", git: "", tag: "", commit: "", path: "../mine", sum: "")
+            entry(name: "rebel", version: "0.1.0", sum: "sha256-" + "d".repeat(64.to_u64().must()))
+        ],
         index: ""
     )
     assert after == "# the program's packages\n[dependencies.json]  # the parser\nversion = \"1.5.0\"  # pinned for the release\nsum = \"sha256-" + "b".repeat(64.to_u64().must()) + "\"\n\n# the folder I am writing\n[dependencies.mine]\npath = \"../mine\"\n\n[dependencies.rebel]\nversion = \"0.1.0\"\nsum = \"sha256-" + "d".repeat(64.to_u64().must()) + "\"\n"
@@ -309,7 +313,10 @@ test "a catalogue whose lines end with a return keeps them, every line it adds e
     before = "index = \"file://../idx\"\r\n\r\n[dependencies.json]\r\nversion = \"1.4.2\"  # pinned\r\nsum = \"sha256-" + "a".repeat(64.to_u64().must()) + "\"\r\n"
     after = edited(
         text: before,
-        entries: [entry(name: "json", version: "1.5.0", sum: "sha256-" + "b".repeat(64.to_u64().must())), entry(name: "rebel", version: "0.1.0", sum: "sha256-" + "d".repeat(64.to_u64().must()))],
+        entries: [
+            entry(name: "json", version: "1.5.0", sum: "sha256-" + "b".repeat(64.to_u64().must()))
+            entry(name: "rebel", version: "0.1.0", sum: "sha256-" + "d".repeat(64.to_u64().must()))
+        ],
         index: ""
     )
     assert after == "index = \"file://../idx\"\r\n\r\n[dependencies.json]\r\nversion = \"1.5.0\"  # pinned\r\nsum = \"sha256-" + "b".repeat(64.to_u64().must()) + "\"\r\n\r\n[dependencies.rebel]\r\nversion = \"0.1.0\"\r\nsum = \"sha256-" + "d".repeat(64.to_u64().must()) + "\"\r\n"

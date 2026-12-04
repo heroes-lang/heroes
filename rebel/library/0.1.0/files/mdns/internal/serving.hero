@@ -49,7 +49,10 @@ function legacy_of(held: [message.Held]) -> [message.Held]
         if ttl > hosting.LEGACY_TTL
             ttl @ hosting.LEGACY_TTL
         out @ out.push(
-            message.Held(item: dns.Record(name: h.item.name, class_code: h.item.class_code, ttl: ttl, data: h.item.data), flush: false)
+            message.Held(
+                item: dns.Record(name: h.item.name, class_code: h.item.class_code, ttl: ttl, data: h.item.data),
+                flush: false
+            )
         )
 
     return out
@@ -318,7 +321,10 @@ test "serve: a service published on the loopback is found by a querier, changed,
     kind = "_hero-test._tcp.local."
     session.ask(
         querier,
-        questions: [session.plain(kind, type_code: dns.TYPE_PTR), session.plain("_blue._sub._hero-test._tcp.local.", type_code: dns.TYPE_PTR)]
+        questions: [
+            session.plain(kind, type_code: dns.TYPE_PTR)
+            session.plain("_blue._sub._hero-test._tcp.local.", type_code: dns.TYPE_PTR)
+        ]
     ).must()
     served = serve(@responder, wait_ms: 500).must()
     assert served.len() == 0

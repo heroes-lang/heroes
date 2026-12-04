@@ -51,7 +51,20 @@ function tell(failed: ()?, art: compile.Artifact, s: source.Source, t: toolchain
 
     for one in units
         readings @ readings.push(
-            whose.reading(one.failed, art, s, t, under: under, answered: answered, struct_tags: struct_tags, asked: asked, asking: probing.holding(planned.probings, modules: [one.module]), unit_headers: headers_of(planned: planned, modules: [one.module]), library: library, refused: REFUSED)
+            whose.reading(
+                one.failed,
+                art,
+                s,
+                t,
+                under: under,
+                answered: answered,
+                struct_tags: struct_tags,
+                asked: asked,
+                asking: probing.holding(planned.probings, modules: [one.module]),
+                unit_headers: headers_of(planned: planned, modules: [one.module]),
+                library: library,
+                refused: REFUSED
+            )
         )
 
     return whose.tell(merged(readings), s: s, beside: beside)

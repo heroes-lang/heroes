@@ -126,24 +126,55 @@ test "run: Parse, Bind, Describe, Execute and Sync in one write, a row answered"
     wire.push_cstr(@fields, "n")
     wire.push_all(out: @fields, data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 0, 4, 255, 255, 255, 255, 0, 0])
     t @= script.scripted(
-        script.joined([script.msg(kind: '1', body: []), script.msg(kind: '2', body: []), script.msg(kind: 'T', body: fields), script.msg(kind: 'D', body: [0, 1, 0, 0, 0, 2, '4', '2']), script.msg(kind: 'C', body: script.cstrs(["SELECT 1"])), script.msg(kind: 'Z', body: ['I'])])
+        script.joined(
+            [
+                script.msg(kind: '1', body: [])
+                script.msg(kind: '2', body: [])
+                script.msg(kind: 'T', body: fields)
+                script.msg(kind: 'D', body: [0, 1, 0, 0, 0, 2, '4', '2'])
+                script.msg(kind: 'C', body: script.cstrs(["SELECT 1"]))
+                script.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
     a = run(@t.session, statement: "SELECT $1::int4 AS n", params: [.integer(v: 42)]).must()
     assert a.fields == [backend.Field(name: "n", type_oid: 23)]
     assert a.rows == [[.given(data: ['4', '2'])]]
     written = script.finish(@t)
     want = script.joined(
-        [frontend.parse(name: "", text: "SELECT $1::int4 AS n", types: [21]), frontend.bind(portal: "", statement: "", formats: [0], bound: [.given(data: ['4', '2'])], result_formats: []), frontend.describe(kind: 'P', name: ""), frontend.execute(portal: "", max_rows: 0), frontend.sync(), frontend.terminate()]
+        [
+            frontend.parse(name: "", text: "SELECT $1::int4 AS n", types: [21])
+            frontend.bind(
+                portal: "",
+                statement: "",
+                formats: [0],
+                bound: [.given(data: ['4', '2'])],
+                result_formats: []
+            )
+            frontend.describe(kind: 'P', name: "")
+            frontend.execute(portal: "", max_rows: 0)
+            frontend.sync()
+            frontend.terminate()
+        ]
     )
     assert written == want
 
 test "collect: an error in the middle is told after ReadyForQuery, and the session goes on"
     missing = script.msg(
         kind: 'E',
-        body: script.report_body([["S", "ERROR"], ["V", "ERROR"], ["C", "42P01"], ["M", "relation \"nope\" does not exist"], ["P", "15"]])
+        body: script.report_body(
+            [["S", "ERROR"], ["V", "ERROR"], ["C", "42P01"], ["M", "relation \"nope\" does not exist"], ["P", "15"]]
+        )
     )
     t @= script.scripted(
-        script.joined([missing, script.msg(kind: 'Z', body: ['E']), script.msg(kind: 'I', body: []), script.msg(kind: 'Z', body: ['E'])])
+        script.joined(
+            [
+                missing
+                script.msg(kind: 'Z', body: ['E'])
+                script.msg(kind: 'I', body: [])
+                script.msg(kind: 'Z', body: ['E'])
+            ]
+        )
     )
 
     match run(@t.session, statement: "SELECT * FROM nope", params: [])
@@ -157,14 +188,25 @@ test "collect: an error in the middle is told after ReadyForQuery, and the sessi
 test "collect: a notice kept, then a FATAL ends the session and the next request fails closed"
     notice = script.msg(
         kind: 'N',
-        body: script.report_body([["S", "NOTICE"], ["V", "NOTICE"], ["C", "00000"], ["M", "table \"t\" does not exist, skipping"]])
+        body: script.report_body(
+            [["S", "NOTICE"], ["V", "NOTICE"], ["C", "00000"], ["M", "table \"t\" does not exist, skipping"]]
+        )
     )
     fatal = script.msg(
         kind: 'E',
-        body: script.report_body([["V", "FATAL"], ["C", "57P01"], ["M", "terminating connection due to administrator command"]])
+        body: script.report_body(
+            [["V", "FATAL"], ["C", "57P01"], ["M", "terminating connection due to administrator command"]]
+        )
     )
     t @= script.scripted(
-        script.joined([notice, script.msg(kind: 'C', body: script.cstrs(["DROP TABLE"])), script.msg(kind: 'Z', body: ['I']), fatal])
+        script.joined(
+            [
+                notice
+                script.msg(kind: 'C', body: script.cstrs(["DROP TABLE"]))
+                script.msg(kind: 'Z', body: ['I'])
+                fatal
+            ]
+        )
     )
     assert simple(@t.session, text: "DROP TABLE IF EXISTS t").must().tag == "DROP TABLE"
     assert t.session.notices.len() == 1 && t.session.notices[0].message == "table \"t\" does not exist, skipping"
@@ -212,7 +254,11 @@ test "collect: COPY FROM STDIN answered with a CopyFail and told unsupported"
 
     written = script.finish(@t)
     want = script.joined(
-        [frontend.query("COPY t FROM STDIN"), frontend.copy_fail("COPY FROM STDIN is not spoken by this driver"), frontend.terminate()]
+        [
+            frontend.query("COPY t FROM STDIN")
+            frontend.copy_fail("COPY FROM STDIN is not spoken by this driver")
+            frontend.terminate()
+        ]
     )
     assert written == want
 
@@ -221,7 +267,20 @@ test "prepare and run_prepared: the placeholders' types and the columns kept, th
     wire.push_cstr(@fields, "name")
     wire.push_all(out: @fields, data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 255, 255, 255, 255, 255, 255, 0, 0])
     t @= script.scripted(
-        script.joined([script.msg(kind: '1', body: []), script.msg(kind: 't', body: [0, 1, 0, 0, 0, 23]), script.msg(kind: 'T', body: fields), script.msg(kind: 'Z', body: ['I']), script.msg(kind: '2', body: []), script.msg(kind: 'D', body: [0, 1, 0, 0, 0, 1, 'x']), script.msg(kind: 'C', body: script.cstrs(["SELECT 1"])), script.msg(kind: 'Z', body: ['I']), script.msg(kind: '3', body: []), script.msg(kind: 'Z', body: ['I'])])
+        script.joined(
+            [
+                script.msg(kind: '1', body: [])
+                script.msg(kind: 't', body: [0, 1, 0, 0, 0, 23])
+                script.msg(kind: 'T', body: fields)
+                script.msg(kind: 'Z', body: ['I'])
+                script.msg(kind: '2', body: [])
+                script.msg(kind: 'D', body: [0, 1, 0, 0, 0, 1, 'x'])
+                script.msg(kind: 'C', body: script.cstrs(["SELECT 1"]))
+                script.msg(kind: 'Z', body: ['I'])
+                script.msg(kind: '3', body: [])
+                script.msg(kind: 'Z', body: ['I'])
+            ]
+        )
     )
     p = prepare(@t.session, name: "rebel_1", statement: "SELECT name FROM t WHERE id = $1").must()
     assert p.parameter_types == [23] && p.fields == [backend.Field(name: "name", type_oid: 25)]
@@ -230,7 +289,23 @@ test "prepare and run_prepared: the placeholders' types and the columns kept, th
     assert close_statement(@t.session, name: "rebel_1").is_err() == false
     written = script.finish(@t)
     want = script.joined(
-        [frontend.parse(name: "rebel_1", text: "SELECT name FROM t WHERE id = $1", types: []), frontend.describe(kind: 'S', name: "rebel_1"), frontend.sync(), frontend.bind(portal: "", statement: "rebel_1", formats: [0], bound: [.given(data: ['7'])], result_formats: []), frontend.execute(portal: "", max_rows: 0), frontend.sync(), frontend.close(kind: 'S', name: "rebel_1"), frontend.sync(), frontend.terminate()]
+        [
+            frontend.parse(name: "rebel_1", text: "SELECT name FROM t WHERE id = $1", types: [])
+            frontend.describe(kind: 'S', name: "rebel_1")
+            frontend.sync()
+            frontend.bind(
+                portal: "",
+                statement: "rebel_1",
+                formats: [0],
+                bound: [.given(data: ['7'])],
+                result_formats: []
+            )
+            frontend.execute(portal: "", max_rows: 0)
+            frontend.sync()
+            frontend.close(kind: 'S', name: "rebel_1")
+            frontend.sync()
+            frontend.terminate()
+        ]
     )
     assert written == want
 

@@ -1116,7 +1116,17 @@ test "format: compact_format_options, every kind, as Python writes with separato
 
 test "format: nan and the infinities fail, where Python's default writes them"
     nan = number_of(
-        parse_with("NaN", ParseOptions(max_depth: 1, duplicate_keys: false, control_characters: false, lone_surrogates: false, non_finite: true, exact_integers: false)).must()
+        parse_with(
+            "NaN",
+            ParseOptions(
+                max_depth: 1,
+                duplicate_keys: false,
+                control_characters: false,
+                lone_surrogates: false,
+                non_finite: true,
+                exact_integers: false
+            )
+        ).must()
     ).must()
 
     match format(.list(items: [.number(v: nan)]))

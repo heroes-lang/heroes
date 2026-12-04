@@ -58,7 +58,27 @@ record State
 function begin(o: transport.Opened, limits: http.Limits, idle_ms: i64) -> State?
     events = http.event_reader(o.head, limits: limits)?
     return ok(
-        State(opened: o, events: events, idle_ms: idle_ms, ended: false, finished: false, head: .object(members: {}), usage: .null_value, choices: [], finishes: [], content: [], content_owner: [], refusal: [], refusal_owner: [], call_owner: [], call_index: [], call_id: [], call_name: [], arguments: [], argument_owner: [])
+        State(
+            opened: o,
+            events: events,
+            idle_ms: idle_ms,
+            ended: false,
+            finished: false,
+            head: .object(members: {}),
+            usage: .null_value,
+            choices: [],
+            finishes: [],
+            content: [],
+            content_owner: [],
+            refusal: [],
+            refusal_owner: [],
+            call_owner: [],
+            call_index: [],
+            call_id: [],
+            call_name: [],
+            arguments: [],
+            argument_owner: []
+        )
     )
 
 # Adds `s` to `xs`, the caller's own.
@@ -139,7 +159,15 @@ function apply(@st: State, v: json.Value) -> ()?
         status = failures.status_of_kind(parts[0])
         retryable = failures.is_retryable(status)
         return transport.told(
-            failures.Failure(status: status, kind: parts[0], code: parts[1], message: parts[2], request_id: "-", retryable: retryable, wait_ms: 0)
+            failures.Failure(
+                status: status,
+                kind: parts[0],
+                code: parts[1],
+                message: parts[2],
+                request_id: "-",
+                retryable: retryable,
+                wait_ms: 0
+            )
         )
 
     if fields.text_at(st.head, key: "id") == ""
@@ -243,10 +271,16 @@ function completion_json(st: State lent) -> json.Value
             if st.call_owner[k] == at
                 function_part = fields.object(
                     names: ["name", "arguments"],
-                    values: [fields.text(st.call_name[k]), fields.text(joined(st.arguments, owners: st.argument_owner, owner: k))]
+                    values: [
+                        fields.text(st.call_name[k])
+                        fields.text(joined(st.arguments, owners: st.argument_owner, owner: k))
+                    ]
                 )
                 calls @ calls.push(
-                    fields.object(names: ["id", "type", "function"], values: [fields.text(st.call_id[k]), fields.text("function"), function_part])
+                    fields.object(
+                        names: ["id", "type", "function"],
+                        values: [fields.text(st.call_id[k]), fields.text("function"), function_part]
+                    )
                 )
             k @ k + 1
 
@@ -270,7 +304,10 @@ function completion_json(st: State lent) -> json.Value
             reason @ fields.text(st.finishes[at])
         message = fields.object(names: names, values: values)
         choices @ choices.push(
-            fields.object(names: ["index", "message", "finish_reason"], values: [fields.number(st.choices[at]), message, reason])
+            fields.object(
+                names: ["index", "message", "finish_reason"],
+                values: [fields.number(st.choices[at]), message, reason]
+            )
         )
         at @ at + 1
 

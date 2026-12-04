@@ -499,7 +499,19 @@ function register(@registry: Registry, d: Desc) -> ()?
 
     return store.register(
         @registry.store,
-        f: store.Family(name: d.name, help: d.help, unit: d.unit, kind: kind, labels: d.labels, const_names: const_names, const_values: const_values, buckets: d.buckets, quantiles: quantiles, errors: errors, states: d.states)
+        f: store.Family(
+            name: d.name,
+            help: d.help,
+            unit: d.unit,
+            kind: kind,
+            labels: d.labels,
+            const_names: const_names,
+            const_values: const_values,
+            buckets: d.buckets,
+            quantiles: quantiles,
+            errors: errors,
+            states: d.states
+        )
     )
 
 # Takes the family `name` and every series of it out of `registry`.
@@ -540,7 +552,17 @@ function desc_of(registry: Registry lent, name: str) -> Desc?
         .unknown   => .unknown
 
     return ok(
-        Desc(name: f.name, help: f.help, unit: f.unit, kind: kind, labels: f.labels, const_labels: const_labels, buckets: f.buckets, quantiles: quantiles, states: f.states)
+        Desc(
+            name: f.name,
+            help: f.help,
+            unit: f.unit,
+            kind: kind,
+            labels: f.labels,
+            const_labels: const_labels,
+            buckets: f.buckets,
+            quantiles: quantiles,
+            states: f.states
+        )
     )
 
 ## Recording
@@ -1092,11 +1114,19 @@ function respond(registry: Registry lent, r: http.Request) -> http.Response
 
     if chosen == posting.OFFER_OPENMETRICS
         return http.with_compression(
-            http.respond(status: http.STATUS_OK, content_type: CONTENT_TYPE_OPENMETRICS, body: bytes.from_text(format_openmetrics(families))),
+            http.respond(
+                status: http.STATUS_OK,
+                content_type: CONTENT_TYPE_OPENMETRICS,
+                body: bytes.from_text(format_openmetrics(families))
+            ),
             r: r
         )
     return http.with_compression(
-        http.respond(status: http.STATUS_OK, content_type: CONTENT_TYPE_TEXT, body: bytes.from_text(format_text(families))),
+        http.respond(
+            status: http.STATUS_OK,
+            content_type: CONTENT_TYPE_TEXT,
+            body: bytes.from_text(format_text(families))
+        ),
         r: r
     )
 
@@ -1121,7 +1151,12 @@ function register_http(@registry: Registry) -> ()?
     register(@registry, d: counter(name: HTTP_REQUESTS, help: "Requests answered, by status and method.", labels: ["code", "method"]))?
     return register(
         @registry,
-        d: histogram(name: HTTP_DURATION, help: "How long requests took to answer, in seconds, by status and method.", labels: ["code", "method"], buckets: DEFAULT_BUCKETS)
+        d: histogram(
+            name: HTTP_DURATION,
+            help: "How long requests took to answer, in seconds, by status and method.",
+            labels: ["code", "method"],
+            buckets: DEFAULT_BUCKETS
+        )
     )
 
 # Records one request answered: 1 in `HTTP_REQUESTS` and its duration in
@@ -1759,11 +1794,21 @@ test "register: quantiles out of range, an error of 0 or 1, a quantile twice, or
     ).is_err()
     assert register(
         @r,
-        d: summary(name: "s", help: "", labels: [], quantiles: [Quantile(quantile: 0.5, error: 0.1), Quantile(quantile: 0.5, error: 0.01)])
+        d: summary(
+            name: "s",
+            help: "",
+            labels: [],
+            quantiles: [Quantile(quantile: 0.5, error: 0.1), Quantile(quantile: 0.5, error: 0.01)]
+        )
     ).is_err()
     register(
         @r,
-        d: summary(name: "s", help: "", labels: [], quantiles: [Quantile(quantile: 0.9, error: 0.01), Quantile(quantile: 0.5, error: 0.05)])
+        d: summary(
+            name: "s",
+            help: "",
+            labels: [],
+            quantiles: [Quantile(quantile: 0.9, error: 0.01), Quantile(quantile: 0.5, error: 0.05)]
+        )
     ).must()
     assert desc_of(r, name: "s").must().quantiles[0].quantile == 0.5
 
@@ -1832,7 +1877,12 @@ test "quantile_of: a summary of 1 to 1,000, each quantile within its error, and 
     r @= new_registry()
     register(
         @r,
-        d: summary(name: "s", help: "", labels: ["k"], quantiles: [Quantile(quantile: 0.5, error: 0.05), Quantile(quantile: 0.99, error: 0.001)])
+        d: summary(
+            name: "s",
+            help: "",
+            labels: ["k"],
+            quantiles: [Quantile(quantile: 0.5, error: 0.05), Quantile(quantile: 0.99, error: 0.001)]
+        )
     ).must()
 
     for i in range(from: 1, to: 1_001)
@@ -1951,7 +2001,10 @@ test "respond: the 0.0.4 format by default, OpenMetrics where Prometheus asks it
     assert bytes.to_text(plain.body).must() == format_text(gather(r))
     asking @= http.request(method: "GET", target: "/metrics").must()
     asking.headers @ [
-        http.Header(name: "Accept", value: "application/openmetrics-text;version=1.0.0,application/openmetrics-text;version=0.0.1;q=0.75,text/plain;version=0.0.4;q=0.5,*/*;q=0.1")
+        http.Header(
+            name: "Accept",
+            value: "application/openmetrics-text;version=1.0.0,application/openmetrics-text;version=0.0.1;q=0.75,text/plain;version=0.0.4;q=0.5,*/*;q=0.1"
+        )
     ]
     om = respond(r, r: asking)
     assert http.value_of(om.headers, name: "Content-Type").must() == CONTENT_TYPE_OPENMETRICS

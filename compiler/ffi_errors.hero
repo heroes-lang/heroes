@@ -140,7 +140,12 @@ function lent_shape(parameter: str, function_name: str, why: str, text: str, wor
 
     if !word.is_err()
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "delete `lent`", replacement: "", span: word_taken_out(text, word: word.must()), certainty: .certain)
+            diag.Fix(
+                title: "delete `lent`",
+                replacement: "",
+                span: word_taken_out(text, word: word.must()),
+                certainty: .certain
+            )
         )
     return d
 

@@ -117,7 +117,12 @@ test "within: changes before the first second set the first type, one past the l
     a = tzif.Kind(offset: 0, daylight: false, abbreviation: "A")
     b = tzif.Kind(offset: 60, daylight: false, abbreviation: "B")
     built = within(
-        [zone_rule.Step(at: FIRST_SECOND - 5, kind: b), zone_rule.Step(at: 0, kind: b), zone_rule.Step(at: 10, kind: a), zone_rule.Step(at: LAST_SECOND + 1, kind: b)],
+        [
+            zone_rule.Step(at: FIRST_SECOND - 5, kind: b)
+            zone_rule.Step(at: 0, kind: b)
+            zone_rule.Step(at: 10, kind: a)
+            zone_rule.Step(at: LAST_SECOND + 1, kind: b)
+        ],
         first: a
     )
     assert built.first == b

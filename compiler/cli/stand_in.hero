@@ -64,7 +64,15 @@ function shadows(paths: [str], named: [str], others: [str]) -> [Shadow]
 
         if folder.len() > 0
             out @ out.push(
-                Shadow(path: written, folder: folder, named: relative(path: path, dir: folder), reader: "", quoted: "", written: "", asked: false)
+                Shadow(
+                    path: written,
+                    folder: folder,
+                    named: relative(path: path, dir: folder),
+                    reader: "",
+                    quoted: "",
+                    written: "",
+                    asked: false
+                )
             )
 
     return out
@@ -118,7 +126,14 @@ function twin(others: [str], name: str) -> bool
 # relative or absolute, is told with the library's name it took.
 test "a listed file is the named folder's only where the longest directory holding it is one the program named"
     got = shadows(
-        paths: ["./stdint.h", "/usr/include/stdint.h", "inc/sys/cdefs.h", "runtime/heroes_unit.h", "/usr/include/math.h", "/opt/pkg/include/stdbool.h"],
+        paths: [
+            "./stdint.h"
+            "/usr/include/stdint.h"
+            "inc/sys/cdefs.h"
+            "runtime/heroes_unit.h"
+            "/usr/include/math.h"
+            "/opt/pkg/include/stdbool.h"
+        ],
         named: [".", "inc", "/", "/usr/include", "/opt/pkg/include"],
         others: ["runtime", "/usr/include"]
     )

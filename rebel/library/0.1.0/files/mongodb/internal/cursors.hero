@@ -48,7 +48,18 @@ function of_reply(reply: bson.Document, database: str, batch_size: i64, max_awai
         .err _ => b.namespace
 
     return ok(
-        Cursor(id: b.id, database: database, collection: collection, batch: b.documents, at: 0, batch_size: batch_size, max_await_ms: max_await_ms, resume_token: b.resume_token, batch_token: b.resume_token, is_stream: is_stream)
+        Cursor(
+            id: b.id,
+            database: database,
+            collection: collection,
+            batch: b.documents,
+            at: 0,
+            batch_size: batch_size,
+            max_await_ms: max_await_ms,
+            resume_token: b.resume_token,
+            batch_token: b.resume_token,
+            is_stream: is_stream
+        )
     )
 
 # The `getMore` that asks for `c`'s next batch.
@@ -138,7 +149,10 @@ function close(@s: session.State, @c: Cursor) -> ()?
     id = c.id
     c.id @ 0
     body = bson.Document(
-        fields: [bson.Field(name: "killCursors", value: .text(v: c.collection)), bson.Field(name: "cursors", value: .array(items: [.int64(v: id)]))]
+        fields: [
+            bson.Field(name: "killCursors", value: .text(v: c.collection))
+            bson.Field(name: "cursors", value: .array(items: [.int64(v: id)]))
+        ]
     )
     _ = ops.plain(@s, database: c.database, body: body)?
     return ok()

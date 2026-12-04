@@ -170,7 +170,15 @@ function bindings_say_which(@c: state.Checker, s: source.Source, decls: [ast.Dec
                         if fd.value.acquires_result.is_err() && fd.value.retains_result.is_err() && !fd.value.borrows_result
                             state.push_diagnostic(
                                 @c,
-                                refusal_for(c, s, decls, handle: result_handle.must().decl, producer: decl.name, route: result_handle.must().path, at: decl.name)
+                                refusal_for(
+                                    c,
+                                    s,
+                                    decls,
+                                    handle: result_handle.must().decl,
+                                    producer: decl.name,
+                                    route: result_handle.must().path,
+                                    at: decl.name
+                                )
                             )
 
                     for p in fd.value.params
@@ -193,14 +201,29 @@ function bindings_say_which(@c: state.Checker, s: source.Source, decls: [ast.Dec
                                     word @ "transfers"
                                 state.push_diagnostic(
                                     @c,
-                                    cell_cannot_end(word: word, param: source.span_text(s, p.name), producer: source.span_text(s, decl.name), handle: source.span_text(s, decls[behind.must().decl].name), route: behind.must().path, span: p.name)
+                                    cell_cannot_end(
+                                        word: word,
+                                        param: source.span_text(s, p.name),
+                                        producer: source.span_text(s, decl.name),
+                                        handle: source.span_text(s, decls[behind.must().decl].name),
+                                        route: behind.must().path,
+                                        span: p.name
+                                    )
                                 )
                                 continue
 
                             if !taken[behind.must().decl].is_err() && p.acquires.is_err() && p.retains.is_err() && !p.borrows
                                 state.push_diagnostic(
                                     @c,
-                                    refusal_for(c, s, decls, handle: behind.must().decl, producer: decl.name, route: behind.must().path, at: p.name)
+                                    refusal_for(
+                                        c,
+                                        s,
+                                        decls,
+                                        handle: behind.must().decl,
+                                        producer: decl.name,
+                                        route: behind.must().path,
+                                        at: p.name
+                                    )
                                 )
             .constant_decl | .record_decl | .variant_decl | .test_decl => continue
 

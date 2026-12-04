@@ -172,7 +172,14 @@ function at_group(s: source.Source, decls: [ast.Decl], one: refused_files.Refuse
 
         if !span.is_err() && emit_externs.unquoted(s, span: span.must()) == found.name
             return ok(
-                diagnostic(one: one, found: found, whose: " this group links", span: span.must(), library: library, linked: linked)
+                diagnostic(
+                    one: one,
+                    found: found,
+                    whose: " this group links",
+                    span: span.must(),
+                    library: library,
+                    linked: linked
+                )
             )
 
     asked: {str: bool} @= {}
@@ -191,7 +198,14 @@ function at_group(s: source.Source, decls: [ast.Decl], one: refused_files.Refuse
             if pkgconfig_missing.answers(pkgconfig: package, build: build, lacked: lacked)
                 whose = ", which `pkg-config` answered for `" + library_needs.shown(package) + "` with `-l" + library_needs.shown(found.name) + "`"
                 return ok(
-                    diagnostic(one: one, found: found, whose: whose, span: span.must(), library: library, linked: linked)
+                    diagnostic(
+                        one: one,
+                        found: found,
+                        whose: whose,
+                        span: span.must(),
+                        library: library,
+                        linked: linked
+                    )
                 )
 
     return fail(code: "none", msg: "no group of the program links " + found.name)

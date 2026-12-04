@@ -83,7 +83,22 @@ function asked(body: str, tag: str) -> str?
         return fail(code: "no_scratch", msg: "cannot write " + into)
     ran = process.run(
         program: "curl",
-        words: ["curl", "--silent", "--show-error", "--variable", "%" + KEY_NAME, "--expand-header", "x-api-key: {{" + KEY_NAME + "}}", "--header", "anthropic-version: 2023-06-01", "--header", "content-type: application/json", "--data-binary", "@" + into, ENDPOINT],
+        words: [
+            "curl"
+            "--silent"
+            "--show-error"
+            "--variable"
+            "%" + KEY_NAME
+            "--expand-header"
+            "x-api-key: {{" + KEY_NAME + "}}"
+            "--header"
+            "anthropic-version: 2023-06-01"
+            "--header"
+            "content-type: application/json"
+            "--data-binary"
+            "@" + into
+            ENDPOINT
+        ],
         out: back,
         err: said
     )
@@ -218,7 +233,14 @@ function refreshed(text: str, spec: bool, vendored: i64) -> [str]?
     if whole.is_err()
         return fail(code: "not_asked", msg: why_count(whole))
     return ok(
-        count_tokens.constants(tokens: whole.must() - offset.must(), model: count_tokens.PINNED_MODEL, taken: when.must(), of: text, spec: spec, vendored: vendored)
+        count_tokens.constants(
+            tokens: whole.must() - offset.must(),
+            model: count_tokens.PINNED_MODEL,
+            taken: when.must(),
+            of: text,
+            spec: spec,
+            vendored: vendored
+        )
     )
 
 # The three failure readers. One per fallible type, which is the idiom here

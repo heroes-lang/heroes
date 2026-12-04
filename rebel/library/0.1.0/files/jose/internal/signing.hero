@@ -94,7 +94,10 @@ function sign(input: [u8], key: jose.Key, facts: algorithms.Facts) -> [u8]?
 function verify(input: [u8], signature: [u8], key: jose.Key, facts: algorithms.Facts) -> bool?
     if facts.family == "hmac"
         return ok(
-            crypto.equals_constant_time(a: signature, b: crypto.hmac(facts.digest, key: key.material["k"].must(), data: input))
+            crypto.equals_constant_time(
+                a: signature,
+                b: crypto.hmac(facts.digest, key: key.material["k"].must(), data: input)
+            )
         )
     public = forms.public_der(key)?
     held: [u8] @= signature
@@ -115,7 +118,9 @@ test "bit_length: none, a zero, leading zeros, a byte's top bit"
 
 test "sign and verify: RFC 7515 Appendix A.1's HMAC, its key, input and signature"
     key = jwk.read(
-        json_of("{\"kty\":\"oct\",\"k\":\"AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75aKtMN3Yj0iPS4hcgUuTwjAzZr1Z9CAow\"}")
+        json_of(
+            "{\"kty\":\"oct\",\"k\":\"AyM1SysPpbyDfgZld3umj1qzKObwVMkoqQ-EstJQLr_T-1qS0gZH75aKtMN3Yj0iPS4hcgUuTwjAzZr1Z9CAow\"}"
+        )
     ).must()
     facts = algorithms.signature("HS256").must()
     input = bytes_of(
@@ -137,7 +142,9 @@ test "serves: the wrong type, the wrong curve, a short secret, a public key sign
     assert serves(long, facts: algorithms.signature("HS384").must(), operation: "verify").is_err()
     assert !serves(long, facts: algorithms.signature("HS256").must(), operation: "verify").is_err()
     ec = jwk.read(
-        json_of("{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU\",\"y\":\"x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0\"}")
+        json_of(
+            "{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU\",\"y\":\"x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0\"}"
+        )
     ).must()
     assert serves(ec, facts: algorithms.signature("ES384").must(), operation: "verify").is_err()
     assert !serves(ec, facts: algorithms.signature("ES256").must(), operation: "verify").is_err()
@@ -145,7 +152,9 @@ test "serves: the wrong type, the wrong curve, a short secret, a public key sign
 
 test "sign and verify: ES256 by a P-256 key read from its JWK, RFC 7515 Appendix A.3's key"
     key = jwk.read(
-        json_of("{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU\",\"y\":\"x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0\",\"d\":\"jpsQnnGQmL-YBIffH1136cspYG6-0iY7X1fCE9-E9LI\"}")
+        json_of(
+            "{\"kty\":\"EC\",\"crv\":\"P-256\",\"x\":\"f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU\",\"y\":\"x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0\",\"d\":\"jpsQnnGQmL-YBIffH1136cspYG6-0iY7X1fCE9-E9LI\"}"
+        )
     ).must()
     facts = algorithms.signature("ES256").must()
     input = bytes_of(

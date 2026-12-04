@@ -199,7 +199,18 @@ function data_of(der: [u8]) -> Data?
                 ids.within(r: x509.decode_certificate(asn1.encode_der(one)?), what: "a certificate carried")?
             )
     return ok(
-        Data(tbs: der.slice(from: spans[0].start, to: spans[0].end), responder_name: responder_name, responder_key: responder_key, produced_at: ids.moment(v: data[at + 1], what: "producedAt")?, entries: entries, nonce: ids.nonce_of(extensions)?, extensions: extensions, signature_algorithm: ids.within(r: x509.to_algorithm(fields[1]), what: "the signature's algorithm")?, signature: bits.bytes, certificates: certificates)
+        Data(
+            tbs: der.slice(from: spans[0].start, to: spans[0].end),
+            responder_name: responder_name,
+            responder_key: responder_key,
+            produced_at: ids.moment(v: data[at + 1], what: "producedAt")?,
+            entries: entries,
+            nonce: ids.nonce_of(extensions)?,
+            extensions: extensions,
+            signature_algorithm: ids.within(r: x509.to_algorithm(fields[1]), what: "the signature's algorithm")?,
+            signature: bits.bytes,
+            certificates: certificates
+        )
     )
 
 # The SingleResponse `v` holds.
@@ -249,5 +260,13 @@ function entry_of(v: asn1.Value) -> Entry?
     if at < fields.len()
         return fail(code: "invalid", msg: "a SingleResponse holds an element out of place")
     return ok(
-        Entry(id: id, state: tag.number, revoked_at: revoked_at, reason: reason, this_update: ids.moment(v: fields[2], what: "thisUpdate")?, next_update: next_update, extensions: extensions)
+        Entry(
+            id: id,
+            state: tag.number,
+            revoked_at: revoked_at,
+            reason: reason,
+            this_update: ids.moment(v: fields[2], what: "thisUpdate")?,
+            next_update: next_update,
+            extensions: extensions
+        )
     )

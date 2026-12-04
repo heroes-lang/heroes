@@ -247,7 +247,14 @@ function encode_message(m: Message, options: WriteOptions) -> [u8]?
             converted @ converted.push(field_lines.Field(name: f.name, value: f.value))
 
         nodes @ nodes.push(
-            tree.Node(fields: converted, body: current.body, preamble: current.preamble, epilogue: current.epilogue, defects: [], parts: current.parts.len())
+            tree.Node(
+                fields: converted,
+                body: current.body,
+                preamble: current.preamble,
+                epilogue: current.epilogue,
+                defects: [],
+                parts: current.parts.len()
+            )
         )
         k: i64 @= current.parts.len() - 1
 

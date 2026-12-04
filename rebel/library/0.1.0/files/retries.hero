@@ -130,7 +130,14 @@ function with_jitter(policy: Backoff, jitter: Jitter) -> Backoff?
         .none | .full | .equal | .decorrelated => _ = 0
 
     return ok(
-        Backoff(first: policy.first, multiplier: policy.multiplier, longest: policy.longest, jitter: jitter, attempts: policy.attempts, total: policy.total)
+        Backoff(
+            first: policy.first,
+            multiplier: policy.multiplier,
+            longest: policy.longest,
+            jitter: jitter,
+            attempts: policy.attempts,
+            total: policy.total
+        )
     )
 
 # `policy` giving up once `attempts` attempts in all are made.
@@ -144,7 +151,14 @@ function with_attempts(policy: Backoff, attempts: i64) -> Backoff?
     if attempts < 0
         return fail(code: INVALID, msg: f"the attempts allowed, {attempts}, are below 0")
     return ok(
-        Backoff(first: policy.first, multiplier: policy.multiplier, longest: policy.longest, jitter: policy.jitter, attempts: attempts, total: policy.total)
+        Backoff(
+            first: policy.first,
+            multiplier: policy.multiplier,
+            longest: policy.longest,
+            jitter: policy.jitter,
+            attempts: attempts,
+            total: policy.total
+        )
     )
 
 # `policy` giving up where the next wait would end more than `total` after
@@ -158,7 +172,14 @@ function with_total(policy: Backoff, total: time.Duration) -> Backoff?
     if total.nanoseconds < 0
         return fail(code: INVALID, msg: f"the total time allowed, {time.format_duration(total)}, is below zero")
     return ok(
-        Backoff(first: policy.first, multiplier: policy.multiplier, longest: policy.longest, jitter: policy.jitter, attempts: policy.attempts, total: total)
+        Backoff(
+            first: policy.first,
+            multiplier: policy.multiplier,
+            longest: policy.longest,
+            jitter: policy.jitter,
+            attempts: policy.attempts,
+            total: total
+        )
     )
 
 # The wait after `failures` failures in a row: `first` times `multiplier` to
@@ -306,7 +327,9 @@ function next_wait(@retry: Retry, spent: time.Duration, fraction: f64) -> time.D
 # `next_wait`.
 function parse_retry_after(s: str, received: time.Instant, longest: time.Duration) -> time.Duration?
     return ok(
-        time.Duration(nanoseconds: retry_after.wait_of(s: s, now: received.unix_nanoseconds, longest: longest.nanoseconds)?)
+        time.Duration(
+            nanoseconds: retry_after.wait_of(s: s, now: received.unix_nanoseconds, longest: longest.nanoseconds)?
+        )
     )
 
 ## Circuit breakers
@@ -404,7 +427,15 @@ function with_trials(policy: BreakerPolicy, trials: i64, successes: i64) -> Brea
     if successes < 1 || successes > trials
         return fail(code: INVALID, msg: f"the successes that close the breaker, {successes}, are outside 1 to {trials}")
     return ok(
-        BreakerPolicy(failures: policy.failures, open_for: policy.open_for, trials: trials, successes: successes, ratio: policy.ratio, window: policy.window, least_calls: policy.least_calls)
+        BreakerPolicy(
+            failures: policy.failures,
+            open_for: policy.open_for,
+            trials: trials,
+            successes: successes,
+            ratio: policy.ratio,
+            window: policy.window,
+            least_calls: policy.least_calls
+        )
     )
 
 # `policy` also opening where, in the last `window`, at least `least_calls`
@@ -429,7 +460,15 @@ function with_failure_ratio(policy: BreakerPolicy, ratio: f64, window: time.Dura
     if least_calls < 1
         return fail(code: INVALID, msg: f"the calls the window must hold, {least_calls}, are below 1")
     return ok(
-        BreakerPolicy(failures: policy.failures, open_for: policy.open_for, trials: policy.trials, successes: policy.successes, ratio: ratio, window: window, least_calls: least_calls)
+        BreakerPolicy(
+            failures: policy.failures,
+            open_for: policy.open_for,
+            trials: policy.trials,
+            successes: policy.successes,
+            ratio: ratio,
+            window: window,
+            least_calls: least_calls
+        )
     )
 
 # A closed breaker following `policy`, having seen nothing.

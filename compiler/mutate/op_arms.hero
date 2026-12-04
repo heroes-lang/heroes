@@ -45,7 +45,16 @@ function arm_spelled(op: str, spelled: str, p: model.Program, @out: [mutant.Muta
         if s.head
             context @ "arm-block"
         out @ out.push(
-            op_base.mk(op: op, p, anchor: tokens.anchor(a), hunks: [op_base.line_edit(no: a.line, text: op_base.splice(text: text, c0: c0, c1: a.c1, put: spelled))], context: context, stmts: [s.sid])
+            op_base.mk(
+                op: op,
+                p,
+                anchor: tokens.anchor(a),
+                hunks: [
+                    op_base.line_edit(no: a.line, text: op_base.splice(text: text, c0: c0, c1: a.c1, put: spelled))
+                ],
+                context: context,
+                stmts: [s.sid]
+            )
         )
 
 function arm_default(p: model.Program, @out: [mutant.Mutant])
@@ -67,7 +76,14 @@ function payload_parens(p: model.Program, @out: [mutant.Mutant])
         text = model.line(p, no: n.line).text
         new = op_base.cut(text, from: 0, to: toks[1].c1) + "(" + n.text + ")" + op_base.cut(text, from: n.c1, to: text.len())
         out @ out.push(
-            op_base.mk(op: "payload-parens", p, anchor: tokens.anchor(n), hunks: [op_base.line_edit(no: n.line, text: new)], context: "arm", stmts: [s.sid])
+            op_base.mk(
+                op: "payload-parens",
+                p,
+                anchor: tokens.anchor(n),
+                hunks: [op_base.line_edit(no: n.line, text: new)],
+                context: "arm",
+                stmts: [s.sid]
+            )
         )
 
 function pattern_comma(p: model.Program, @out: [mutant.Mutant])
@@ -89,7 +105,16 @@ function pattern_comma(p: model.Program, @out: [mutant.Mutant])
                 if t.c0 > 0 && text[t.c0 - 1] == ' '
                     c0 @ t.c0 - 1
                 out @ out.push(
-                    op_base.mk(op: "pattern-comma", p, anchor: tokens.anchor(t), hunks: [op_base.line_edit(no: t.line, text: op_base.splice(text: text, c0: c0, c1: t.c1, put: ","))], context: "arm", stmts: [s.sid])
+                    op_base.mk(
+                        op: "pattern-comma",
+                        p,
+                        anchor: tokens.anchor(t),
+                        hunks: [
+                            op_base.line_edit(no: t.line, text: op_base.splice(text: text, c0: c0, c1: t.c1, put: ","))
+                        ],
+                        context: "arm",
+                        stmts: [s.sid]
+                    )
                 )
                 break
 
@@ -125,7 +150,14 @@ function arms_at_margin(p: model.Program, @out: [mutant.Mutant])
 
         h = mutant.Hunk(start: s.block_first - 1, end: s.block_last, lines: new, site: site)
         out @ out.push(
-            op_base.mk(op: "arms-at-margin", p, anchor: "S" + s.first.to_str(), hunks: [h], context: s.kind, stmts: [s.sid])
+            op_base.mk(
+                op: "arms-at-margin",
+                p,
+                anchor: "S" + s.first.to_str(),
+                hunks: [h],
+                context: s.kind,
+                stmts: [s.sid]
+            )
         )
 
 ## The family's ids

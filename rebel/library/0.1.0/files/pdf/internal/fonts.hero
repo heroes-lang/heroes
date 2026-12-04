@@ -130,7 +130,9 @@ function build(st: store.Store lent, font: model.Obj) -> Decoder
     if subtype == "Type0"
         descendant = store.resolve(
             st.objects,
-            o: model.default_first(model.items_or_none(store.resolve(st.objects, o: model.entry(font, key: "DescendantFonts"))))
+            o: model.default_first(
+                model.items_or_none(store.resolve(st.objects, o: model.entry(font, key: "DescendantFonts")))
+            )
         )
         dw = model.number_or(store.resolve(st.objects, o: model.entry(descendant, key: "DW")), fallback: 1000.0)
         w = model.items_or_none(store.resolve(st.objects, o: model.entry(descendant, key: "W")))
@@ -162,7 +164,11 @@ function build(st: store.Store lent, font: model.Obj) -> Decoder
                     last = model.integer_or(next, fallback: -1)
                     add_run(
                         @runs,
-                        r: Run(low: first, high: last, width: model.number_or(store.resolve(st.objects, o: w[i + 2]), fallback: dw))
+                        r: Run(
+                            low: first,
+                            high: last,
+                            width: model.number_or(store.resolve(st.objects, o: w[i + 2]), fallback: dw)
+                        )
                     )
                     i @ i + 3
 
@@ -342,7 +348,17 @@ test "untagged and has_suffix: a subset's tag dropped, a name without one kept"
 
 test "build and decode: a standard font by WinAnsi with its AFM widths, differences, the euro"
     font: model.Obj = .dict(
-        entries: {"Type": .name(value: "Font"), "Subtype": .name(value: "Type1"), "BaseFont": .name(value: "Helvetica"), "Encoding": .dict(entries: {"BaseEncoding": .name(value: "WinAnsiEncoding"), "Differences": .array(items: [.integer(value: 65), .name(value: "B"), .name(value: "uni00E9")])})}
+        entries: {
+            "Type": .name(value: "Font")
+            "Subtype": .name(value: "Type1")
+            "BaseFont": .name(value: "Helvetica")
+            "Encoding": .dict(
+                entries: {
+                    "BaseEncoding": .name(value: "WinAnsiEncoding")
+                    "Differences": .array(items: [.integer(value: 65), .name(value: "B"), .name(value: "uni00E9")])
+                }
+            )
+        }
     )
     d = build(no_file(), font: font)
     glyphs_shown = decode(d, s: [65, 66, 0x80, 32])
@@ -351,15 +367,35 @@ test "build and decode: a standard font by WinAnsi with its AFM widths, differen
 
 test "build and decode: a composite font with Identity-H, its widths, no ToUnicode"
     descendant: model.Obj = .dict(
-        entries: {"W": .array(items: [.integer(value: 1), .array(items: [.integer(value: 500), .integer(value: 600)]), .integer(value: 10), .integer(value: 20), .integer(value: 300)]), "DW": .integer(value: 900)}
+        entries: {
+            "W": .array(
+                items: [
+                    .integer(value: 1)
+                    .array(items: [.integer(value: 500), .integer(value: 600)])
+                    .integer(value: 10)
+                    .integer(value: 20)
+                    .integer(value: 300)
+                ]
+            )
+            "DW": .integer(value: 900)
+        }
     )
     font: model.Obj = .dict(
-        entries: {"Subtype": .name(value: "Type0"), "BaseFont": .name(value: "X"), "Encoding": .name(value: "Identity-H"), "DescendantFonts": .array(items: [descendant])}
+        entries: {
+            "Subtype": .name(value: "Type0")
+            "BaseFont": .name(value: "X")
+            "Encoding": .name(value: "Identity-H")
+            "DescendantFonts": .array(items: [descendant])
+        }
     )
     d = build(no_file(), font: font)
     shown = decode(d, s: [0, 2, 0, 15, 0, 99])
     assert shown.len() == 3 && shown[0].width == 600.0 && shown[1].width == 300.0 && shown[2].width == 900.0 && shown[0].text == ""
     ucs: model.Obj = .dict(
-        entries: {"Subtype": .name(value: "Type0"), "Encoding": .name(value: "UniJIS-UCS2-H"), "DescendantFonts": .array(items: [descendant])}
+        entries: {
+            "Subtype": .name(value: "Type0")
+            "Encoding": .name(value: "UniJIS-UCS2-H")
+            "DescendantFonts": .array(items: [descendant])
+        }
     )
     assert decode(build(no_file(), font: ucs), s: [0x30, 0x42])[0].text == "あ"

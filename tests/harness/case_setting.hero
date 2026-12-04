@@ -263,7 +263,15 @@ function given_all(s: Setting, root: str, windows: bool) -> [shell.Variable]
         cut = strings.index_of(text: pair, needle: "=").must()
         name = pair.slice(from: 0, to: cut)
         out @ out.push(
-            shell.Variable(name: name, value: given_value(name: name, value: pair.slice(from: cut + 1, to: pair.len()), root: root, windows: windows))
+            shell.Variable(
+                name: name,
+                value: given_value(
+                    name: name,
+                    value: pair.slice(from: cut + 1, to: pair.len()),
+                    root: root,
+                    windows: windows
+                )
+            )
         )
 
     return out

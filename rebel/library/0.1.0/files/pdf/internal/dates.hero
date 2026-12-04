@@ -111,7 +111,15 @@ function parse(s: str) -> Parts?
     if at != s.len()
         return codes.invalid(why: f"\"{s}\" is not a PDF date: something follows its offset")
     return ok(
-        Parts(year: year, month: parts[0], day: parts[1], hour: parts[2], minute: parts[3], second: parts[4], offset: offset)
+        Parts(
+            year: year,
+            month: parts[0],
+            day: parts[1],
+            hour: parts[2],
+            minute: parts[3],
+            second: parts[4],
+            offset: offset
+        )
     )
 
 test "two and format: one digit and two, a year of fewer than four digits"

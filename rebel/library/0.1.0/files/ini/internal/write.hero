@@ -150,7 +150,10 @@ test "text_of: Python's layout, an empty value, a value of two lines, a bare key
 
 test "text_of: no space around the delimiter, a colon, keys before any header, an empty line inside a value"
     r = read.Read(
-        parts: [part_of(name: "", items: [item_of(key: "k", value: "1")]), part_of(name: "a", items: [item_of(key: "j", value: "x\n\ny")])],
+        parts: [
+            part_of(name: "", items: [item_of(key: "k", value: "1")])
+            part_of(name: "a", items: [item_of(key: "j", value: "x\n\ny")])
+        ],
         closing: []
     )
     assert text_of(r, new_style(delimiter: ":", spaced: false)).must() == "k:1\n\n[a]\nj:x\n\t\n\ty\n\n"

@@ -381,7 +381,26 @@ function info_of(fields: {str: str}) -> Info?
         )
 
     return ok(
-        Info(id: stored.integer_of(fields, "id")?, kind: stored.text_of(fields, "kind")?, payload: stored.json_of(fields, "payload")?, queue: stored.text_of(fields, "queue")?, priority: stored.integer_of(fields, "priority")?, state: parse_state(stored.text_of(fields, "state")?)?, attempt: stored.integer_of(fields, "attempt")?, max_attempts: stored.integer_of(fields, "max_attempts")?, unique_key: stored.text_of(fields, "unique_key")?, created_at: time.from_unix_microseconds(stored.integer_of(fields, "created_at")?)?, run_at: time.from_unix_microseconds(stored.integer_of(fields, "run_at")?)?, attempted_at: stored.instant_of(fields, "attempted_at"), finished_at: stored.instant_of(fields, "finished_at"), lease_until: stored.instant_of(fields, "lease_until"), worker: stored.text_of(fields, "worker")?, cancel_requested: stored.flag_of(fields, "cancel_requested")?, errors: errors, output: stored.json_of(fields, "output")?)
+        Info(
+            id: stored.integer_of(fields, "id")?,
+            kind: stored.text_of(fields, "kind")?,
+            payload: stored.json_of(fields, "payload")?,
+            queue: stored.text_of(fields, "queue")?,
+            priority: stored.integer_of(fields, "priority")?,
+            state: parse_state(stored.text_of(fields, "state")?)?,
+            attempt: stored.integer_of(fields, "attempt")?,
+            max_attempts: stored.integer_of(fields, "max_attempts")?,
+            unique_key: stored.text_of(fields, "unique_key")?,
+            created_at: time.from_unix_microseconds(stored.integer_of(fields, "created_at")?)?,
+            run_at: time.from_unix_microseconds(stored.integer_of(fields, "run_at")?)?,
+            attempted_at: stored.instant_of(fields, "attempted_at"),
+            finished_at: stored.instant_of(fields, "finished_at"),
+            lease_until: stored.instant_of(fields, "lease_until"),
+            worker: stored.text_of(fields, "worker")?,
+            cancel_requested: stored.flag_of(fields, "cancel_requested")?,
+            errors: errors,
+            output: stored.json_of(fields, "output")?
+        )
     )
 
 ## Workers
@@ -732,7 +751,13 @@ function sometimes(first: i64, every: i64, interval: time.Duration) -> Sometimes
             msg: f"a Sometimes of first {first}, every {every} and interval {time.format_duration(interval)} holds a number below 0"
         )
     return ok(
-        Sometimes(first: first, every: every, interval: interval, count: 0, last: fail(code: NOT_FOUND, msg: "no call was due yet"))
+        Sometimes(
+            first: first,
+            every: every,
+            interval: interval,
+            count: 0,
+            last: fail(code: NOT_FOUND, msg: "no call was due yet")
+        )
     )
 
 # Whether the next call is due, and the state after it.

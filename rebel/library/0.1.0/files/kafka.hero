@@ -629,7 +629,14 @@ function metadata(@c: Client, topics: [str]) -> Metadata?
 
         for p in t.partitions
             parts @ parts.push(
-                Partition(id: p.id, leader: p.leader, leader_epoch: p.leader_epoch, replicas: p.replicas, isr: p.isr, offline: p.offline)
+                Partition(
+                    id: p.id,
+                    leader: p.leader,
+                    leader_epoch: p.leader_epoch,
+                    replicas: p.replicas,
+                    isr: p.isr,
+                    offline: p.offline
+                )
             )
 
         out @ out.push(Topic(name: t.name, internal: t.internal, partitions: parts))
@@ -817,12 +824,24 @@ function produce(@c: Client, topic: str, partition: i64, messages: [Message]) ->
             headers @ headers.push(model.Header(key: h.key, value: h.value))
 
         inner @ inner.push(
-            model.Message(topic: topic, partition: partition, offset: -1, timestamp_ms: link.ms_of_instant(m.timestamp), key: m.key, value: m.value, headers: headers)
+            model.Message(
+                topic: topic,
+                partition: partition,
+                offset: -1,
+                timestamp_ms: link.ms_of_instant(m.timestamp),
+                key: m.key,
+                value: m.value,
+                headers: headers
+            )
         )
 
     p = producing.produce(@c.session, topic: topic, partition: partition, messages: inner)?
     return ok(
-        Produced(base_offset: p.base_offset, log_append_time: link.instant_of(p.log_append_time_ms, what: "the answer"), log_start_offset: p.log_start_offset)
+        Produced(
+            base_offset: p.base_offset,
+            log_append_time: link.instant_of(p.log_append_time_ms, what: "the answer"),
+            log_start_offset: p.log_start_offset
+        )
     )
 
 # Writes each message of `messages` to its topic and partition, a batch for
@@ -847,7 +866,15 @@ function send(@c: Client, messages: [Message]) -> [Message]?
             headers @ headers.push(model.Header(key: h.key, value: h.value))
 
         inner @ inner.push(
-            model.Message(topic: m.topic, partition: m.partition, offset: -1, timestamp_ms: link.ms_of_instant(m.timestamp), key: m.key, value: m.value, headers: headers)
+            model.Message(
+                topic: m.topic,
+                partition: m.partition,
+                offset: -1,
+                timestamp_ms: link.ms_of_instant(m.timestamp),
+                key: m.key,
+                value: m.value,
+                headers: headers
+            )
         )
 
     sent = producing.send(@c.session, messages: inner)?
@@ -891,11 +918,25 @@ function fetch(@c: Client, topic: str, partition: i64, offset: i64, wait: time.D
             headers @ headers.push(Header(key: h.key, value: h.value))
 
         out @ out.push(
-            Message(topic: m.topic, partition: m.partition, offset: m.offset, timestamp: link.instant_of(m.timestamp_ms, what: "the message"), key: m.key, value: m.value, headers: headers)
+            Message(
+                topic: m.topic,
+                partition: m.partition,
+                offset: m.offset,
+                timestamp: link.instant_of(m.timestamp_ms, what: "the message"),
+                key: m.key,
+                value: m.value,
+                headers: headers
+            )
         )
 
     return ok(
-        Fetched(messages: out, high_watermark: f.high_watermark, last_stable_offset: f.last_stable_offset, log_start_offset: f.log_start_offset, next_offset: f.next_offset)
+        Fetched(
+            messages: out,
+            high_watermark: f.high_watermark,
+            last_stable_offset: f.last_stable_offset,
+            log_start_offset: f.log_start_offset,
+            next_offset: f.next_offset
+        )
     )
 
 # The offset of the first message of `partition` of `topic` written at
@@ -1008,11 +1049,24 @@ function describe_group(@c: Client, group_id: str) -> GroupDescription?
             assigned @ assigned.push(TopicPartition(topic: p.topic, partition: p.partition))
 
         members @ members.push(
-            GroupMember(member_id: m.member_id, group_instance_id: m.group_instance_id, client_id: m.client_id, client_host: m.client_host, topics: m.topics, assignment: assigned)
+            GroupMember(
+                member_id: m.member_id,
+                group_instance_id: m.group_instance_id,
+                client_id: m.client_id,
+                client_host: m.client_host,
+                topics: m.topics,
+                assignment: assigned
+            )
         )
 
     return ok(
-        GroupDescription(group_id: d.group_id, state: d.state, protocol_type: d.protocol_type, protocol: d.protocol, members: members)
+        GroupDescription(
+            group_id: d.group_id,
+            state: d.state,
+            protocol_type: d.protocol_type,
+            protocol: d.protocol,
+            members: members
+        )
     )
 
 # Deletes the groups `group_ids` and the offsets they keep.
@@ -1147,7 +1201,15 @@ function poll(@k: Consumer, wait: time.Duration) -> [Message]?
             headers @ headers.push(Header(key: h.key, value: h.value))
 
         out @ out.push(
-            Message(topic: m.topic, partition: m.partition, offset: m.offset, timestamp: link.instant_of(m.timestamp_ms, what: "the message"), key: m.key, value: m.value, headers: headers)
+            Message(
+                topic: m.topic,
+                partition: m.partition,
+                offset: m.offset,
+                timestamp: link.instant_of(m.timestamp_ms, what: "the message"),
+                key: m.key,
+                value: m.value,
+                headers: headers
+            )
         )
 
     return ok(out)
@@ -1305,7 +1367,15 @@ function encode_batch(messages: [Message], compression: Compression) -> [u8]?
             headers @ headers.push(model.Header(key: h.key, value: h.value))
 
         inner @ inner.push(
-            model.Message(topic: m.topic, partition: m.partition, offset: -1, timestamp_ms: link.ms_of_instant(m.timestamp), key: m.key, value: m.value, headers: headers)
+            model.Message(
+                topic: m.topic,
+                partition: m.partition,
+                offset: -1,
+                timestamp_ms: link.ms_of_instant(m.timestamp),
+                key: m.key,
+                value: m.value,
+                headers: headers
+            )
         )
 
     how: model.Compression = match compression
@@ -1334,7 +1404,15 @@ function decode_batches(data: [u8]) -> [Message]?
             headers @ headers.push(Header(key: h.key, value: h.value))
 
         out @ out.push(
-            Message(topic: "", partition: -1, offset: m.offset, timestamp: link.instant_of(m.timestamp_ms, what: "the message"), key: m.key, value: m.value, headers: headers)
+            Message(
+                topic: "",
+                partition: -1,
+                offset: m.offset,
+                timestamp: link.instant_of(m.timestamp_ms, what: "the message"),
+                key: m.key,
+                value: m.value,
+                headers: headers
+            )
         )
 
     return ok(out)
@@ -1482,7 +1560,10 @@ test "connect live, against the brokers REBEL_KAFKA_BROKERS names: topics made a
             commit_offsets(
                 @c,
                 group_id: group,
-                offsets: [Offset(topic: topic, partition: 1, offset: 7, metadata: "seen"), Offset(topic: topic, partition: 2, offset: 3, metadata: "")]
+                offsets: [
+                    Offset(topic: topic, partition: 1, offset: 7, metadata: "seen")
+                    Offset(topic: topic, partition: 2, offset: 3, metadata: "")
+                ]
             ).must()
             kept = fetch_offsets(@c, group_id: group).must()
             assert kept.len() == 2 && kept[0].offset == 7 && kept[0].metadata == "seen" && kept[1].partition == 2

@@ -217,7 +217,12 @@ function batch_of(reply: bson.Document) -> Batch?
         .err _ => bson.Document(fields: [])
 
     return ok(
-        Batch(id: int_at(cursor, name: "id", otherwise: 0), namespace: text_at(cursor, name: "ns"), documents: documents, resume_token: token)
+        Batch(
+            id: int_at(cursor, name: "id", otherwise: 0),
+            namespace: text_at(cursor, name: "ns"),
+            documents: documents,
+            resume_token: token
+        )
     )
 
 # The document a `findAndModify` answers under `value`. Fails `not_found`
@@ -264,7 +269,9 @@ test "code_of and labels_of: a message with no brackets, and one with a code and
 
 test "batch_of: a first batch, a next batch, and a reply with no cursor"
     first = batch_of(
-        bson.parse_json("{\"cursor\": {\"id\": {\"$numberLong\": \"42\"}, \"ns\": \"d.c\", \"firstBatch\": [{\"a\": 1}]}, \"ok\": 1}").must()
+        bson.parse_json(
+            "{\"cursor\": {\"id\": {\"$numberLong\": \"42\"}, \"ns\": \"d.c\", \"firstBatch\": [{\"a\": 1}]}, \"ok\": 1}"
+        ).must()
     ).must()
     assert first.id == 42 && first.namespace == "d.c" && first.documents.len() == 1
     next = batch_of(

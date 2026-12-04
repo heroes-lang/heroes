@@ -162,7 +162,11 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
             )
             answered @ header_types.answered(wanted, types: types, sugar: sugar)
             verdict = kept.read(
-                verdict_path(dir: dir, sum: known.must(), check_text: header_types.check_unit(headers, wanted, types: types, sugar: sugar, open: open))
+                verdict_path(
+                    dir: dir,
+                    sum: known.must(),
+                    check_text: header_types.check_unit(headers, wanted, types: types, sugar: sugar, open: open)
+                )
             )
 
             if !verdict.is_err()
@@ -313,7 +317,20 @@ test "the pointee check publishes its answer and its verdict before the record t
         s,
         parsed.decls,
         answered: @first_answers,
-        probe: probing(t, low.program, s, parsed.decls, under: compiling.Compiling(level: "-O0", sanitize: false, search_include: none, pkgconfig_flags: none, runtime: t.runtime, source_dir: ""))
+        probe: probing(
+            t,
+            low.program,
+            s,
+            parsed.decls,
+            under: compiling.Compiling(
+                level: "-O0",
+                sanitize: false,
+                search_include: none,
+                pkgconfig_flags: none,
+                runtime: t.runtime,
+                source_dir: ""
+            )
+        )
     )
     assert first.is_err()
     records: i64 @= 0
@@ -345,7 +362,20 @@ test "the pointee check publishes its answer and its verdict before the record t
         s,
         parsed.decls,
         answered: @second_answers,
-        probe: probing(t, low.program, s, parsed.decls, under: compiling.Compiling(level: "-O0", sanitize: false, search_include: none, pkgconfig_flags: none, runtime: t.runtime, source_dir: ""))
+        probe: probing(
+            t,
+            low.program,
+            s,
+            parsed.decls,
+            under: compiling.Compiling(
+                level: "-O0",
+                sanitize: false,
+                search_include: none,
+                pkgconfig_flags: none,
+                runtime: t.runtime,
+                source_dir: ""
+            )
+        )
     )
     assert failure_text(second) == failure_text(first)
     assert second_answers.len() == first_answers.len()
@@ -382,7 +412,20 @@ test "a package's -D reaches the pointee check, and its verdict is keyed by the 
         s,
         parsed.decls,
         answered: @narrow_answers,
-        probe: probing(t, low.program, s, parsed.decls, under: compiling.Compiling(level: "-O0", sanitize: false, search_include: [headers_at], pkgconfig_flags: none, runtime: t.runtime, source_dir: ""))
+        probe: probing(
+            t,
+            low.program,
+            s,
+            parsed.decls,
+            under: compiling.Compiling(
+                level: "-O0",
+                sanitize: false,
+                search_include: [headers_at],
+                pkgconfig_flags: none,
+                runtime: t.runtime,
+                source_dir: ""
+            )
+        )
     )
     assert narrow.is_err()
 
@@ -395,7 +438,20 @@ test "a package's -D reaches the pointee check, and its verdict is keyed by the 
         s,
         parsed.decls,
         answered: @wide_answers,
-        probe: probing(t, low.program, s, parsed.decls, under: compiling.Compiling(level: "-O0", sanitize: false, search_include: [headers_at], pkgconfig_flags: ["-DHERO_WIDE", "-lz"], runtime: t.runtime, source_dir: ""))
+        probe: probing(
+            t,
+            low.program,
+            s,
+            parsed.decls,
+            under: compiling.Compiling(
+                level: "-O0",
+                sanitize: false,
+                search_include: [headers_at],
+                pkgconfig_flags: ["-DHERO_WIDE", "-lz"],
+                runtime: t.runtime,
+                source_dir: ""
+            )
+        )
     )
     assert !wide.is_err()
 
@@ -410,7 +466,20 @@ test "a package's -D reaches the pointee check, and its verdict is keyed by the 
         s,
         parsed.decls,
         answered: @again_answers,
-        probe: probing(t, low.program, s, parsed.decls, under: compiling.Compiling(level: "-O0", sanitize: false, search_include: [headers_at], pkgconfig_flags: ["-DHERO_WIDE"], runtime: t.runtime, source_dir: ""))
+        probe: probing(
+            t,
+            low.program,
+            s,
+            parsed.decls,
+            under: compiling.Compiling(
+                level: "-O0",
+                sanitize: false,
+                search_include: [headers_at],
+                pkgconfig_flags: ["-DHERO_WIDE"],
+                runtime: t.runtime,
+                source_dir: ""
+            )
+        )
     )
     assert !again.is_err()
     assert process.files_under(t.build).must().len() == held
@@ -462,7 +531,20 @@ test "the pointee check asks each directory's own header, and one that appears e
                 s,
                 parsed.decls,
                 answered: @answers,
-                probe: probing(t, low.program, s, parsed.decls, under: compiling.Compiling(level: "-O0", sanitize: false, search_include: none, pkgconfig_flags: none, runtime: t.runtime, source_dir: dir))
+                probe: probing(
+                    t,
+                    low.program,
+                    s,
+                    parsed.decls,
+                    under: compiling.Compiling(
+                        level: "-O0",
+                        sanitize: false,
+                        search_include: none,
+                        pkgconfig_flags: none,
+                        runtime: t.runtime,
+                        source_dir: dir
+                    )
+                )
             )
             assert asked.is_err() == (dir == wide)
 

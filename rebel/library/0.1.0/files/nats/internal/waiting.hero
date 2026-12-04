@@ -363,7 +363,16 @@ test "request: an older reply dropped, the reply to its own inbox, then no respo
     r @= fixture.rig("MSG _INBOX.T.0 7 1\r\nx\r\nMSG _INBOX.T.1 7 2\r\nok\r\n")
     state.put_sub(
         @r.session.subs,
-        sub: state.Sub(sid: 7, subject: "_INBOX.T.*", queue: "", most: 0, delivered: 0, dropped: 0, pending: 0, internal: true)
+        sub: state.Sub(
+            sid: 7,
+            subject: "_INBOX.T.*",
+            queue: "",
+            most: 0,
+            delivered: 0,
+            dropped: 0,
+            pending: 0,
+            internal: true
+        )
     )
     r.session.mux_sid @ 7
     r.session.mux_prefix @ "_INBOX.T"
@@ -419,7 +428,16 @@ test "request: a message read behind its reply is held, and a loop on poll takes
     _ = session.subscribe(@r.session, subject: "a", queue: "", internal: false).must()
     state.put_sub(
         @r.session.subs,
-        sub: state.Sub(sid: 7, subject: "_INBOX.T.*", queue: "", most: 0, delivered: 0, dropped: 0, pending: 0, internal: true)
+        sub: state.Sub(
+            sid: 7,
+            subject: "_INBOX.T.*",
+            queue: "",
+            most: 0,
+            delivered: 0,
+            dropped: 0,
+            pending: 0,
+            internal: true
+        )
     )
     r.session.mux_sid @ 7
     r.session.mux_prefix @ "_INBOX.T"

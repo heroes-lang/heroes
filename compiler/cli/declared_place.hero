@@ -60,7 +60,13 @@ function question(groups: [str], header: str, asked: [ladder.Asked]) -> ladder.Q
         else
             ladder.appended(
                 lines: @lines,
-                more: ["#if defined(" + one.name + ")", "#define " + one.name + " hero_placed_" + one.name + mark, "#else", other, "#endif"]
+                more: [
+                    "#if defined(" + one.name + ")"
+                    "#define " + one.name + " hero_placed_" + one.name + mark
+                    "#else"
+                    other
+                    "#endif"
+                ]
             )
         at @ at + 1
 

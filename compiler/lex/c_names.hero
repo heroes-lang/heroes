@@ -218,7 +218,11 @@ function keyword_named(text: str, span: token.Span, @outline: text_outline.Outli
 
     word = text.slice(from: span.start, to: span.end)
     return ok(
-        diag.new_diagnostic(code: code, message: told(word: word, place: place, header: header_of(text, span, @outline), keyword: true), span: span)
+        diag.new_diagnostic(
+            code: code,
+            message: told(word: word, place: place, header: header_of(text, span, @outline), keyword: true),
+            span: span
+        )
     )
 
 # A word another language spells, which the lexer refuses, at `span` where a
@@ -229,7 +233,12 @@ function foreign_named(text: str, span: token.Span, @outline: text_outline.Outli
     if found.is_err()
         return fail(code: "none", msg: "no C name stands here")
     return ok(
-        told(word: text.slice(from: span.start, to: span.end), place: found.must(), header: header_of(text, span, @outline), keyword: false)
+        told(
+            word: text.slice(from: span.start, to: span.end),
+            place: found.must(),
+            header: header_of(text, span, @outline),
+            keyword: false
+        )
     )
 
 # What is said of `word`, naming what `place` says in a group whose header is

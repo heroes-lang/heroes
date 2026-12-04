@@ -91,7 +91,9 @@ function told(t: toolchain.Toolchain, units: [value_run.Unit], level: str, p: co
                         out @ out.push(d)
                 .err e => return Told(
                     found: out,
-                    broken: ok("internal error: the constants of module `" + one.module + "` could not be read from clang's front end: " + e.msg)
+                    broken: ok(
+                        "internal error: the constants of module `" + one.module + "` could not be read from clang's front end: " + e.msg
+                    )
                 )
 
             continue

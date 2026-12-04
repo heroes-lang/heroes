@@ -38,7 +38,11 @@ function unique_operation_names(t: tree.Tree lent, @run: vcontext.Run, n: i64)
     match run.operation_names[node.name]
         .ok first => vcontext.report(
             @run,
-            e: tree.err_bytes(t, message: f"There can be only one operation named \"{node.name}\".", offsets: [first, node.name_at])
+            e: tree.err_bytes(
+                t,
+                message: f"There can be only one operation named \"{node.name}\".",
+                offsets: [first, node.name_at]
+            )
         )
         .err _ => run.operation_names[node.name] @ node.name_at
 
@@ -150,12 +154,20 @@ function fragment_on_composite(t: tree.Tree lent, m: model.Model lent, @run: vco
     if node.kind == tree.INLINE_FRAGMENT
         vcontext.report(
             @run,
-            e: tree.err_bytes(t, message: f"Fragment cannot condition on non composite type \"{node.type}\".", offsets: [node.type_start])
+            e: tree.err_bytes(
+                t,
+                message: f"Fragment cannot condition on non composite type \"{node.type}\".",
+                offsets: [node.type_start]
+            )
         )
     else
         vcontext.report(
             @run,
-            e: tree.err_bytes(t, message: f"Fragment \"{node.name}\" cannot condition on non composite type \"{node.type}\".", offsets: [node.type_start])
+            e: tree.err_bytes(
+                t,
+                message: f"Fragment \"{node.name}\" cannot condition on non composite type \"{node.type}\".",
+                offsets: [node.type_start]
+            )
         )
 
 # Reports a variable whose type is not an input type.
@@ -166,7 +178,11 @@ function variable_is_input(t: tree.Tree lent, m: model.Model lent, @run: vcontex
     if model.has_type(m, name: named) && !model.is_input_name(m, name: named)
         vcontext.report(
             @run,
-            e: tree.err_bytes(t, message: f"Variable \"${node.name}\" cannot be non-input type \"{node.type}\".", offsets: [node.type_start])
+            e: tree.err_bytes(
+                t,
+                message: f"Variable \"${node.name}\" cannot be non-input type \"{node.type}\".",
+                offsets: [node.type_start]
+            )
         )
 
 # Reports a leaf with a selection, and a field of fields without one.
@@ -182,12 +198,20 @@ function scalar_leafs(t: tree.Tree lent, m: model.Model lent, info: typeinfo.Inf
         if set >= 0
             vcontext.report(
                 @run,
-                e: tree.err_at(t, message: f"Field \"{node.name}\" must not have a selection since type \"{type}\" has no subfields.", nodes: [set])
+                e: tree.err_at(
+                    t,
+                    message: f"Field \"{node.name}\" must not have a selection since type \"{type}\" has no subfields.",
+                    nodes: [set]
+                )
             )
     else if set < 0
         vcontext.report(
             @run,
-            e: tree.err_at(t, message: f"Field \"{node.name}\" of type \"{type}\" must have a selection of subfields. Did you mean \"{node.name} {{ ... }}\"?", nodes: [n])
+            e: tree.err_at(
+                t,
+                message: f"Field \"{node.name}\" of type \"{type}\" must have a selection of subfields. Did you mean \"{node.name} {{ ... }}\"?",
+                nodes: [n]
+            )
         )
 
 # Reports a field its parent type does not define, with what it may have
@@ -298,7 +322,11 @@ function unique_fragment_names(t: tree.Tree lent, @run: vcontext.Run, n: i64)
     match run.fragment_names[node.name]
         .ok first => vcontext.report(
             @run,
-            e: tree.err_bytes(t, message: f"There can be only one fragment named \"{node.name}\".", offsets: [first, node.name_at])
+            e: tree.err_bytes(
+                t,
+                message: f"There can be only one fragment named \"{node.name}\".",
+                offsets: [first, node.name_at]
+            )
         )
         .err _ => run.fragment_names[node.name] @ node.name_at
 
@@ -357,7 +385,11 @@ function possible_fragment_spread(t: tree.Tree lent, m: model.Model lent, info: 
         if model.is_composite_name(m, name: type) && model.is_composite_name(m, name: parent) && !do_types_overlap(m, a: type, b: parent)
             vcontext.report(
                 @run,
-                e: tree.err_at(t, message: f"Fragment cannot be spread here as objects of type \"{parent}\" can never be of type \"{type}\".", nodes: [n])
+                e: tree.err_at(
+                    t,
+                    message: f"Fragment cannot be spread here as objects of type \"{parent}\" can never be of type \"{type}\".",
+                    nodes: [n]
+                )
             )
         return
 
@@ -370,7 +402,11 @@ function possible_fragment_spread(t: tree.Tree lent, m: model.Model lent, info: 
     if model.is_composite_name(m, name: type) && model.is_composite_name(m, name: parent) && !do_types_overlap(m, a: type, b: parent)
         vcontext.report(
             @run,
-            e: tree.err_at(t, message: f"Fragment \"{node.name}\" cannot be spread here as objects of type \"{parent}\" can never be of type \"{type}\".", nodes: [n])
+            e: tree.err_at(
+                t,
+                message: f"Fragment \"{node.name}\" cannot be spread here as objects of type \"{parent}\" can never be of type \"{type}\".",
+                nodes: [n]
+            )
         )
 
 # Reports each cycle of fragment spreads that starts from the fragment at

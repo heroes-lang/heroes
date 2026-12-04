@@ -236,7 +236,14 @@ function read(data: [u8] lent, depth: i64) -> CMap?
                     if low.len() >= 1 && low.len() <= 4 && low.len() == high.len() && value_of(low) <= value_of(high)
                         add_span(
                             @m.cid_ranges,
-                            s: Span(size: low.len(), low: value_of(low), high: value_of(high), points: [], texts: [], cid: model.integer_or(operands[i + 2], fallback: 0))
+                            s: Span(
+                                size: low.len(),
+                                low: value_of(low),
+                                high: value_of(high),
+                                points: [],
+                                texts: [],
+                                cid: model.integer_or(operands[i + 2], fallback: 0)
+                            )
                         )
                     i @ i + 3
             else if w == "usecmap"

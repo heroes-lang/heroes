@@ -279,7 +279,12 @@ test "apply: confirmations one at a time and several at once, a refusal counted"
     nacked: [u8] = [0, 0, 0, 0, 0, 0, 0, 4, 0]
     io.write(
         w.peer,
-        data: bytes.concat([fixture.method(channel: 1, class_id: 60, method_id: 80, fields: acked), fixture.method(channel: 1, class_id: 60, method_id: 120, fields: nacked)])
+        data: bytes.concat(
+            [
+                fixture.method(channel: 1, class_id: 60, method_id: 80, fields: acked)
+                fixture.method(channel: 1, class_id: 60, method_id: 120, fields: nacked)
+            ]
+        )
     ).must()
     reading.fill(@w.session).must()
     _ = apply(@w.session, t: reading.taken(@w.session).must()).must()
@@ -326,7 +331,9 @@ test "check_held: the deliveries past the bound lose the connection with limit"
     w.session.options.most_held @ 1
     io.write(
         w.peer,
-        data: bytes.concat([fixture.delivery(channel: 1, tag: 1, body: [1]), fixture.delivery(channel: 1, tag: 2, body: [2])])
+        data: bytes.concat(
+            [fixture.delivery(channel: 1, tag: 1, body: [1]), fixture.delivery(channel: 1, tag: 2, body: [2])]
+        )
     ).must()
     failed: bool @= false
     rounds: i64 @= 0
@@ -353,7 +360,14 @@ test "taken, apply: a delivery's method, header and body held as one, a heartbea
     w @= fixture.wired()
     io.write(
         w.peer,
-        data: bytes.concat([fixture.delivery(channel: 1, tag: 7, body: [1, 2, 3]), frames.heartbeat(), fixture.delivery(channel: 1, tag: 8, body: []), fixture.delivery(channel: 3, tag: 9, body: [5])])
+        data: bytes.concat(
+            [
+                fixture.delivery(channel: 1, tag: 7, body: [1, 2, 3])
+                frames.heartbeat()
+                fixture.delivery(channel: 1, tag: 8, body: [])
+                fixture.delivery(channel: 3, tag: 9, body: [5])
+            ]
+        )
     ).must()
     events: i64 @= 0
 

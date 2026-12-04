@@ -275,17 +275,29 @@ function check_limits(t: tree.Tree lent, fragments: {str: i64} lent, most_fields
 
         if total.fields > most_fields
             errors @ errors.push(
-                tree.err_at(t, message: f"{who} selects more than {most_fields} fields once its fragments are spread.", nodes: [n])
+                tree.err_at(
+                    t,
+                    message: f"{who} selects more than {most_fields} fields once its fragments are spread.",
+                    nodes: [n]
+                )
             )
 
         if total.aliases > most_aliases
             errors @ errors.push(
-                tree.err_at(t, message: f"{who} holds more than {most_aliases} aliases once its fragments are spread.", nodes: [n])
+                tree.err_at(
+                    t,
+                    message: f"{who} holds more than {most_aliases} aliases once its fragments are spread.",
+                    nodes: [n]
+                )
             )
 
         if total.depth > most_depth
             errors @ errors.push(
-                tree.err_at(t, message: f"{who} nests more than {most_depth} levels once its fragments are spread.", nodes: [n])
+                tree.err_at(
+                    t,
+                    message: f"{who} nests more than {most_depth} levels once its fragments are spread.",
+                    nodes: [n]
+                )
             )
 
     return errors

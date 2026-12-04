@@ -271,7 +271,14 @@ test "rows and first_row: floats at their edges, a NaN stored as NULL, no row, a
     row = first_row(
         connection,
         numbers,
-        [.float(v: nan), .float(v: -0.0), .float(v: 1.0 / 0.0), .integer(v: 9223372036854775807), .integer(v: -9223372036854775807 - 1), .float(v: 0.1 + 0.2)]
+        [
+            .float(v: nan)
+            .float(v: -0.0)
+            .float(v: 1.0 / 0.0)
+            .integer(v: 9223372036854775807)
+            .integer(v: -9223372036854775807 - 1)
+            .float(v: 0.1 + 0.2)
+        ]
     ).must()
     assert row.values[0] == .null_value
     assert sql.float_at(row, 1).must() == 0.0

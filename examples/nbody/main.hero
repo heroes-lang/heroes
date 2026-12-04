@@ -167,7 +167,15 @@ function offset_momentum(bodies: [Body]) -> [Body]
 
     first = bodies[0]
     out: [Body] @= [
-        Body(x: first.x, y: first.y, z: first.z, vx: -px / solar_mass(), vy: -py / solar_mass(), vz: -pz / solar_mass(), mass: first.mass)
+        Body(
+            x: first.x,
+            y: first.y,
+            z: first.z,
+            vx: -px / solar_mass(),
+            vy: -py / solar_mass(),
+            vz: -pz / solar_mass(),
+            mass: first.mass
+        )
     ]
     at: i64 @= 1
 

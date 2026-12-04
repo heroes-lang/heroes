@@ -54,7 +54,11 @@ function read_start_tag(text: str, at: i64) -> StartTag?
             .ok first =>
                 return fail(
                     code: scan.INVALID,
-                    msg: scan.said(text: text, at: next, what: f"the attribute `{name}` is written twice on <{raw}>, first at {scan.position(text: text, at: first)}")
+                    msg: scan.said(
+                        text: text,
+                        at: next,
+                        what: f"the attribute `{name}` is written twice on <{raw}>, first at {scan.position(text: text, at: first)}"
+                    )
                 )
             .err _ => seen[name] @ next
 
@@ -92,7 +96,11 @@ function qname_end(text: str, at: i64, what: str) -> i64?
     if !characters.is_qname(name)
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: at, what: f"`{name}` is not a name Namespaces in XML 1.0 reads: one colon at most, between two names")
+            msg: scan.said(
+                text: text,
+                at: at,
+                what: f"`{name}` is not a name Namespaces in XML 1.0 reads: one colon at most, between two names"
+            )
         )
     return ok(end)
 

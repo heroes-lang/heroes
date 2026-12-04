@@ -206,7 +206,15 @@ function written(tools: transport.Tools, index: address.Address, name: str, vers
         if code_of(asked) == "absent"
             return fail(
                 code: "absent",
-                msg: unserved(tools, index: index, name: name, version: version, sum: sum, scratch: s.folder, was: why(asked))
+                msg: unserved(
+                    tools,
+                    index: index,
+                    name: name,
+                    version: version,
+                    sum: sum,
+                    scratch: s.folder,
+                    was: why(asked)
+                )
             )
         return fail(code: code_of(asked), msg: why(asked))
     text = reading.text_of(listed)

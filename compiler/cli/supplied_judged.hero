@@ -209,7 +209,14 @@ function layer_judged(bound: [Bound], needs: [LayerNeed], runtime: [str], named:
         if theirs.len() == 0 || bound_there(bound, name: need.name, libraries: theirs)
             continue
         out @ out.push(
-            marker(kind: LAYER + need.member, decl: -1, name: need.name, file: from.must(), library: theirs[0], order: order)
+            marker(
+                kind: LAYER + need.member,
+                decl: -1,
+                name: need.name,
+                file: from.must(),
+                library: theirs[0],
+                order: order
+            )
         )
 
     return out
@@ -240,7 +247,14 @@ function layer_whole(bound: [Bound], needs: [LayerNeed], runtime: [str], named: 
         for need in needs
             if need.name == d.name
                 out @ out.push(
-                    marker(kind: LAYER + need.member, decl: -1, name: d.name, file: d.files.join("|"), library: libraries[0], order: "whole")
+                    marker(
+                        kind: LAYER + need.member,
+                        decl: -1,
+                        name: d.name,
+                        file: d.files.join("|"),
+                        library: libraries[0],
+                        order: "whole"
+                    )
                 )
 
     return out

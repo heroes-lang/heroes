@@ -159,7 +159,14 @@ test "request: the line, Host first, framing replaced, Connection: close, Conten
         wire.Field(name: "Content-Length", value: "99")
     ]
     got = wire.text_of(
-        request(method: "POST", target: "/a?b", host: "example.com:8080", fields: fields, content: [104, 105], closing: true).must()
+        request(
+            method: "POST",
+            target: "/a?b",
+            host: "example.com:8080",
+            fields: fields,
+            content: [104, 105],
+            closing: true
+        ).must()
     )
     assert got == "POST /a?b HTTP/1.1\r\nHost: example.com:8080\r\nAccept: */*\r\nConnection: close\r\nContent-Length: 2\r\n\r\nhi"
     assert wire.text_of(request(method: "GET", target: "/", host: "h", fields: [], content: [], closing: false).must()) == "GET / HTTP/1.1\r\nHost: h\r\n\r\n"

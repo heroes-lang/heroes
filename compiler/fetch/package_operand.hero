@@ -73,14 +73,22 @@ function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, oper
 
     if name.len() < head.len()
         return [
-            told.Said(code: "bad_usage", at: "", said: "`" + operand + "` writes a version inside a package's name, and a package of an entry is placed at the entry's own version: `" + first + "` writes the entry at that version, and then " + listed)
+            told.Said(
+                code: "bad_usage",
+                at: "",
+                said: "`" + operand + "` writes a version inside a package's name, and a package of an entry is placed at the entry's own version: `" + first + "` writes the entry at that version, and then " + listed
+            )
         ]
     held: str @= "there is no catalogue `" + program + catalogue.FILE + "` to hold it"
 
     if c.file.len() > 0
         held @ "the catalogue `" + c.file + "` holds no entry `" + name + "`" + entries_said(c)
     return [
-        told.Said(code: "unknown_entry", at: "", said: "`" + operand + "` names the package `" + inside + "` of the entry `" + name + "`, and " + held + ": `" + first + "` writes the entry from the index, `heroes add --path <folder> --as " + name + "` from a folder of yours, or a git address with `--tag` and `--as " + name + "` from git; then " + listed)
+        told.Said(
+            code: "unknown_entry",
+            at: "",
+            said: "`" + operand + "` names the package `" + inside + "` of the entry `" + name + "`, and " + held + ": `" + first + "` writes the entry from the index, `heroes add --path <folder> --as " + name + "` from a folder of yours, or a git address with `--tag` and `--as " + name + "` from git; then " + listed
+        )
     ]
 
 # The entries a catalogue holds, as a refusal names them after its file.
@@ -126,7 +134,11 @@ function private_refused(name: str, inside: str) -> [told.Said]
     if held.len() > 0
         then @ "a program names what `" + owner + "` offers, and `heroes add " + name + "/" + held + "` lists it"
     return [
-        told.Said(code: "private_module", at: "", said: "`<" + name + ">/" + inside + "` is private to `" + owner + "`: " + placed_use.PRIVATE_RULE + ", so no program's `use` writes it and no `packages` line lists it; " + then)
+        told.Said(
+            code: "private_module",
+            at: "",
+            said: "`<" + name + ">/" + inside + "` is private to `" + owner + "`: " + placed_use.PRIVATE_RULE + ", so no program's `use` writes it and no `packages` line lists it; " + then
+        )
     ]
 
 # Where the operand's first `/` stands, -1 where it holds none.

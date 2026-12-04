@@ -58,7 +58,12 @@ function arrive(method: str, target: url.Url, fields: [wire.Field], content: [u8
 
     if end > bounds.head_bytes
         return ok(
-            refused(none, target: target, status: 431, why: f"reading a request: its head passes the limit of {bounds.head_bytes} bytes")
+            refused(
+                none,
+                target: target,
+                status: 431,
+                why: f"reading a request: its head passes the limit of {bounds.head_bytes} bytes"
+            )
         )
 
     h = match wire.parse_request(data.slice(from: 0, to: end), most_fields: bounds.field_count)
@@ -95,7 +100,12 @@ function arrive(method: str, target: url.Url, fields: [wire.Field], content: [u8
 
     if content.len() > bounds.body_bytes
         return ok(
-            refused(h, target: target, status: 413, why: f"reading a request: its body passes the limit of {bounds.body_bytes} bytes")
+            refused(
+                h,
+                target: target,
+                status: 413,
+                why: f"reading a request: its body passes the limit of {bounds.body_bytes} bytes"
+            )
         )
     return ok(Arrived(head: h, target: served, content: content, closing: read.closes(h), status: 0, why: ""))
 

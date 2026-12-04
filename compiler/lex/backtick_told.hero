@@ -65,7 +65,12 @@ function template(text: str, from: i64, to: i64) -> diag.Diagnostic
 
     if !rewritten.is_err()
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "write it as `" + rewritten.must() + "`", replacement: rewritten.must(), span: span, certainty: .guess)
+            diag.Fix(
+                title: "write it as `" + rewritten.must() + "`",
+                replacement: rewritten.must(),
+                span: span,
+                certainty: .guess
+            )
         )
     return d
 

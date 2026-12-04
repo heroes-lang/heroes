@@ -1253,7 +1253,12 @@ function message_of(r: Reply) -> Message?
 
         if kind == "pmessage" && items.len() == 4
             return ok(
-                Message(kind: kind, pattern: text_of(items[1])?, channel: text_of(items[2])?, payload: bytes_of(items[3])?)
+                Message(
+                    kind: kind,
+                    pattern: text_of(items[1])?,
+                    channel: text_of(items[2])?,
+                    payload: bytes_of(items[3])?
+                )
             )
     return fail(code: INVALID, msg: "the reply carries no message")
 
@@ -1439,7 +1444,9 @@ test "decode: each type of the documentation, RESP2's nulls, a map, nested array
     nested = decode(bytes.from_text("*2\r\n*3\r\n:1\r\n:2\r\n:3\r\n*2\r\n+Hello\r\n-World\r\n")).must()
     assert nested == .array(items: [.array(items: [.integer(v: 1), .integer(v: 2), .integer(v: 3)]), .array(items: [.simple(v: "Hello"), .error(code: "", message: "World")])])
     noted = decode(
-        bytes.from_text("|1\r\n+key-popularity\r\n%2\r\n$1\r\na\r\n,0.1923\r\n$1\r\nb\r\n,0.0012\r\n*2\r\n:2039123\r\n:9543892\r\n")
+        bytes.from_text(
+            "|1\r\n+key-popularity\r\n%2\r\n$1\r\na\r\n,0.1923\r\n$1\r\nb\r\n,0.0012\r\n*2\r\n:2039123\r\n:9543892\r\n"
+        )
     ).must()
     assert noted == .array(items: [.integer(v: 2039123), .integer(v: 9543892)])
     assert decode(bytes.from_text("~2\r\n+a\r\n+b\r\n")).must() == .set(items: [.simple(v: "a"), .simple(v: "b")])
@@ -2197,7 +2204,13 @@ test "receive: a message published by another client"
 # The message of a push.
 test "message_of: a push of a channel's message"
     m = message_of(
-        .pushed(items: [.bulk(v: bytes.from_text("message")), .bulk(v: bytes.from_text("ch")), .bulk(v: bytes.from_text("hi"))])
+        .pushed(
+            items: [
+                .bulk(v: bytes.from_text("message"))
+                .bulk(v: bytes.from_text("ch"))
+                .bulk(v: bytes.from_text("hi"))
+            ]
+        )
     ).must()
     assert m.channel == "ch" && m.payload == bytes.from_text("hi")
 

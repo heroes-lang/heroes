@@ -1825,7 +1825,16 @@ function pages_of(f: File) -> [Page]
         if turn % 90 != 0
             turn @ 0
         out @ out.push(
-            Page(index: i, media_box: media, crop_box: crop, bleed_box: bleed, trim_box: trim, art_box: art, rotation: turn, object: Object(state: .dict(entries: leaf.entries)))
+            Page(
+                index: i,
+                media_box: media,
+                crop_box: crop,
+                bleed_box: bleed,
+                trim_box: trim,
+                art_box: art,
+                rotation: turn,
+                object: Object(state: .dict(entries: leaf.entries))
+            )
         )
         i @ i + 1
 

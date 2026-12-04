@@ -52,7 +52,12 @@ function field(name: str, value: [u8]) -> [u8]
 # - `line`: the message.
 function journal(identifier: str, level: i64, line: str) -> [u8]
     return bytes.concat(
-        [field("MESSAGE", value: bytes.from_text(line)), field("PRIORITY", value: bytes.from_text(f"{level}")), field("SYSLOG_FACILITY", value: bytes.from_text(f"{FACILITY}")), field("SYSLOG_IDENTIFIER", value: bytes.from_text(identifier))]
+        [
+            field("MESSAGE", value: bytes.from_text(line))
+            field("PRIORITY", value: bytes.from_text(f"{level}"))
+            field("SYSLOG_FACILITY", value: bytes.from_text(f"{FACILITY}"))
+            field("SYSLOG_IDENTIFIER", value: bytes.from_text(identifier))
+        ]
     )
 
 # The classic syslog line of one line, stamped with `at`, the machine's local

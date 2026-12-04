@@ -344,7 +344,13 @@ function serve(l: net.Listener, proxy: ReverseProxy) -> Served?
     got = relay.serve(l, plan: plan, workers: proxy.workers)?
     t = got.tally
     return ok(
-        Served(connections: got.connections, requests: t.requests, relayed: t.relayed, refused: t.refused, switched: t.switched)
+        Served(
+            connections: got.connections,
+            requests: t.requests,
+            relayed: t.relayed,
+            refused: t.refused,
+            switched: t.switched
+        )
     )
 
 # Serves the client on `stream` as `serve` serves each connection, on

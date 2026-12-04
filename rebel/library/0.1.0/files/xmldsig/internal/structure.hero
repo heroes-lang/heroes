@@ -182,7 +182,15 @@ function plan_of(doc: xml.Document, at: [i64]) -> Plan?
     place: [i64] @= at
     place @ place.push(kids[0])
     return ok(
-        Plan(signed_info: place, canonical: canonical, method: method, hmac_bits: hmac_bits, refs: refs, value: value, key_info: key_info)
+        Plan(
+            signed_info: place,
+            canonical: canonical,
+            method: method,
+            hmac_bits: hmac_bits,
+            refs: refs,
+            value: value,
+            key_info: key_info
+        )
     )
 
 # The `HMACOutputLength` inside the signature method `e`, -1 where there is

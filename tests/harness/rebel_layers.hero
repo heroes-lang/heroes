@@ -76,7 +76,12 @@ function broken(rows: [rebel_tree.Row], modules: [rebel_tree.Module]) -> [Placed
 
             if folder.len() == 0
                 out @ out.push(
-                    Placed(path: m.path, line: 0, key: "no row holds " + m.path, said: "no row of README § A1 holds this module, so its layer cannot be asked")
+                    Placed(
+                        path: m.path,
+                        line: 0,
+                        key: "no row holds " + m.path,
+                        said: "no row of README § A1 holds this module, so its layer cannot be asked"
+                    )
                 )
                 continue
             own @ folder
@@ -106,7 +111,12 @@ function broken(rows: [rebel_tree.Row], modules: [rebel_tree.Module]) -> [Placed
         other = by[halves[1]].must().layer
         held = places[pair].must()
         out @ out.push(
-            Placed(path: halves[0], line: 0, key: pair, said: "`" + halves[0] + "`, layer " + mine.to_str() + ", uses `" + halves[1] + "`, layer " + other.to_str() + ", in " + held.len().to_str() + " `use` lines: " + held.join(", "))
+            Placed(
+                path: halves[0],
+                line: 0,
+                key: pair,
+                said: "`" + halves[0] + "`, layer " + mine.to_str() + ", uses `" + halves[1] + "`, layer " + other.to_str() + ", in " + held.len().to_str() + " `use` lines: " + held.join(", ")
+            )
         )
 
     return out
@@ -138,7 +148,12 @@ function unlisted(rows: [rebel_tree.Row], modules: [rebel_tree.Module], ledgers:
 
         if !rebel_tree.is_floor(m.path) && group > 0
             out @ out.push(
-                Placed(path: m.path, line: group, key: "floor misnamed " + m.path, said: "a floor, its `extern` group binding C, and not named `hero_<x>` (README § A2)")
+                Placed(
+                    path: m.path,
+                    line: group,
+                    key: "floor misnamed " + m.path,
+                    said: "a floor, its `extern` group binding C, and not named `hero_<x>` (README § A2)"
+                )
             )
             continue
 
@@ -148,25 +163,45 @@ function unlisted(rows: [rebel_tree.Row], modules: [rebel_tree.Module], ledgers:
 
         if by[m.path].is_err()
             out @ out.push(
-                Placed(path: m.path, line: 0, key: "no row " + m.path, said: "a face a program names, and no row of README § A1")
+                Placed(
+                    path: m.path,
+                    line: 0,
+                    key: "no row " + m.path,
+                    said: "a face a program names, and no row of README § A1"
+                )
             )
 
         if held[m.path].is_err()
             out @ out.push(
-                Placed(path: m.path, line: 0, key: "no ledger " + m.path, said: "a face a program names, and no `" + m.path + ".ledger` (README § A8)")
+                Placed(
+                    path: m.path,
+                    line: 0,
+                    key: "no ledger " + m.path,
+                    said: "a face a program names, and no `" + m.path + ".ledger` (README § A8)"
+                )
             )
 
     for row in rows
         if faces[row.package].is_err()
             out @ out.push(
-                Placed(path: rebel_tree.RULES, line: row.line, key: "no face " + row.package, said: "the row `" + row.package + "` names no face")
+                Placed(
+                    path: rebel_tree.RULES,
+                    line: row.line,
+                    key: "no face " + row.package,
+                    said: "the row `" + row.package + "` names no face"
+                )
             )
 
         # A face with no ledger is told above, by its path; a row with neither
         # is told here.
         if held[row.package].is_err() && faces[row.package].is_err()
             out @ out.push(
-                Placed(path: rebel_tree.RULES, line: row.line, key: "row without ledger " + row.package, said: "the row `" + row.package + "` names no ledger")
+                Placed(
+                    path: rebel_tree.RULES,
+                    line: row.line,
+                    key: "row without ledger " + row.package,
+                    said: "the row `" + row.package + "` names no ledger"
+                )
             )
 
     return out
@@ -213,7 +248,12 @@ function undeclared(rows: [rebel_tree.Row], named: {str: [str]}, modules: [rebel
 
         if lacks.len() + idle.len() > 0
             out @ out.push(
-                Placed(path: rebel_tree.RULES, line: row.line, key: "may use " + row.package, said: "the row `" + row.package + "` names in its column \"may use\" " + told_list(idle) + " that no module of it uses, and not " + told_list(lacks) + " that its modules use")
+                Placed(
+                    path: rebel_tree.RULES,
+                    line: row.line,
+                    key: "may use " + row.package,
+                    said: "the row `" + row.package + "` names in its column \"may use\" " + told_list(idle) + " that no module of it uses, and not " + told_list(lacks) + " that its modules use"
+                )
             )
 
     return out
@@ -275,7 +315,10 @@ test "a folder's shared module stands at the lowest layer of the folder's rows"
 
 test "a `use` of a package of a layer not below its own is found, a private module's too"
     modules = [
-        rebel_tree.Module(path: "compress/zstd/internal/frame", text: "# F.\n\nuse bytes\nuse compress/internal/codes\nuse compress/zstd/internal/bits\n")
+        rebel_tree.Module(
+            path: "compress/zstd/internal/frame",
+            text: "# F.\n\nuse bytes\nuse compress/internal/codes\nuse compress/zstd/internal/bits\n"
+        )
         rebel_tree.Module(path: "compress/zstd", text: "# Z.\n\nuse compress/internal/huffman\n")
         rebel_tree.Module(path: "compress", text: "# C.\n\nuse bytes\nuse compress/internal/codes\nuse io\n")
         rebel_tree.Module(path: "io", text: "# I.\n\nuse compress/zstd as z\n")

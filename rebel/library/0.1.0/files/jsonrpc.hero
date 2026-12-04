@@ -1259,7 +1259,11 @@ test "read_http, respond_http, refusal_http: a call, a batch, a notification, an
     answered = http.exchange(call_body, handler: fixture.spec_over_http).must()
     assert answered.status == 200 && http.text_of(answered).must() == "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":19}"
     notified = http.exchange(
-        http.with_body(post, content_type: "application/json", body: bytes.from_text("{\"jsonrpc\":\"2.0\",\"method\":\"update\"}")),
+        http.with_body(
+            post,
+            content_type: "application/json",
+            body: bytes.from_text("{\"jsonrpc\":\"2.0\",\"method\":\"update\"}")
+        ),
         handler: fixture.spec_over_http
     ).must()
     assert notified.status == 204
@@ -1500,7 +1504,10 @@ test "call_batch: two calls in one batch"
     c @= new_client(reading: two.first.stream, writing: two.first.stream, framing: .lines, limits: default_limits())
     replies = call_batch(
         @c,
-        calls: [Call(method: "a", params: .null_value, notification: false), Call(method: "b", params: .null_value, notification: false)]
+        calls: [
+            Call(method: "a", params: .null_value, notification: false)
+            Call(method: "b", params: .null_value, notification: false)
+        ]
     ).must()
     assert replies == [.result(value: .number(v: 1.0)), .result(value: .number(v: 2.0))]
     io.close(@c.reader.stream).must()

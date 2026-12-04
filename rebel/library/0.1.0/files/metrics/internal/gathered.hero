@@ -79,30 +79,60 @@ function samples_of(s: store.Store lent, f: store.Family, members: [i64]) -> [Ou
                 for i in range(from: 0, to: f.buckets.len())
                     running @ running + series.counts[i]
                     out @ out.push(
-                        sample(name: f.name + "_bucket", pairs: pairs, extra: "le", extra_value: floats.text_form(f.buckets[i]), value: to_f64(running))
+                        sample(
+                            name: f.name + "_bucket",
+                            pairs: pairs,
+                            extra: "le",
+                            extra_value: floats.text_form(f.buckets[i]),
+                            value: to_f64(running)
+                        )
                     )
 
                 running @ running + series.counts[f.buckets.len()]
                 out @ out.push(
-                    sample(name: f.name + "_bucket", pairs: pairs, extra: "le", extra_value: "+Inf", value: to_f64(running))
+                    sample(
+                        name: f.name + "_bucket",
+                        pairs: pairs,
+                        extra: "le",
+                        extra_value: "+Inf",
+                        value: to_f64(running)
+                    )
                 )
                 out @ out.push(
                     sample(name: f.name + "_sum", pairs: pairs, extra: "", extra_value: "", value: series.sum)
                 )
                 out @ out.push(
-                    sample(name: f.name + "_count", pairs: pairs, extra: "", extra_value: "", value: to_f64(series.count))
+                    sample(
+                        name: f.name + "_count",
+                        pairs: pairs,
+                        extra: "",
+                        extra_value: "",
+                        value: to_f64(series.count)
+                    )
                 )
             .summary =>
                 for q in f.quantiles
                     out @ out.push(
-                        sample(name: f.name, pairs: pairs, extra: "quantile", extra_value: floats.text_form(q), value: ckms.query(series.stream, q: q))
+                        sample(
+                            name: f.name,
+                            pairs: pairs,
+                            extra: "quantile",
+                            extra_value: floats.text_form(q),
+                            value: ckms.query(series.stream, q: q)
+                        )
                     )
 
                 out @ out.push(
                     sample(name: f.name + "_sum", pairs: pairs, extra: "", extra_value: "", value: series.sum)
                 )
                 out @ out.push(
-                    sample(name: f.name + "_count", pairs: pairs, extra: "", extra_value: "", value: to_f64(series.count))
+                    sample(
+                        name: f.name + "_count",
+                        pairs: pairs,
+                        extra: "",
+                        extra_value: "",
+                        value: to_f64(series.count)
+                    )
                 )
 
     return out

@@ -325,7 +325,14 @@ function describe_group(@s: state.Session, group_id: str) -> model.GroupDescript
             []
 
         members @ members.push(
-            model.GroupMember(member_id: member_id, group_instance_id: instance, client_id: client_id, client_host: host, topics: topics, assignment: assigned)
+            model.GroupMember(
+                member_id: member_id,
+                group_instance_id: instance,
+                client_id: client_id,
+                client_host: host,
+                topics: topics,
+                assignment: assigned
+            )
         )
 
     _ = wire.take_i32(@r, what: "a group's operations")?
@@ -333,7 +340,13 @@ function describe_group(@s: state.Session, group_id: str) -> model.GroupDescript
     if error != 0
         return errors.failure(error, what: f"describing the group \"{group_id}\"", said_too: "")
     return ok(
-        model.GroupDescription(group_id: id, state: group_state, protocol_type: kind, protocol: assignor, members: members)
+        model.GroupDescription(
+            group_id: id,
+            state: group_state,
+            protocol_type: kind,
+            protocol: assignor,
+            members: members
+        )
     )
 
 # Deletes the groups `group_ids`, each at its coordinator.

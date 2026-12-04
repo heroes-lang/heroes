@@ -30,7 +30,11 @@ function read(text: str, max_depth: i64) -> Reading?
     if bad < text.len()
         return fail(
             code: scan.INVALID,
-            msg: scan.said(text: text, at: bad, what: f"{scan.found(text: text, at: bad)} is a character XML cannot hold")
+            msg: scan.said(
+                text: text,
+                at: bad,
+                what: f"{scan.found(text: text, at: bad)} is a character XML cannot hold"
+            )
         )
     i: i64 @= 0
 
@@ -65,7 +69,11 @@ function read(text: str, max_depth: i64) -> Reading?
             if typed
                 return fail(
                     code: scan.INVALID,
-                    msg: scan.said(text: text, at: next, what: "a second document type declaration, where a document has one at most")
+                    msg: scan.said(
+                        text: text,
+                        at: next,
+                        what: "a second document type declaration, where a document has one at most"
+                    )
                 )
             i @ doctype.read_doctype(text: text, at: next)?
             typed @ true
@@ -97,7 +105,11 @@ function read(text: str, max_depth: i64) -> Reading?
         else
             return fail(
                 code: scan.INVALID,
-                msg: scan.expected(text: text, at: next, what: "the end of the text, a comment or an instruction after the root")
+                msg: scan.expected(
+                    text: text,
+                    at: next,
+                    what: "the end of the text, a comment or an instruction after the root"
+                )
             )
 
     return ok(Reading(prolog: prolog, events: events))

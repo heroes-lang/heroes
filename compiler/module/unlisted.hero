@@ -60,7 +60,13 @@ function told(s: source.Source, uses: [ast.Use], found: [diag.Diagnostic]) -> [d
 
         if listing.has(s.reached.listings, entry: entry) && !listing.names(listing.of(s.reached.listings, entry: entry), wanted: inside)
             out @ out.push(
-                refused(s, entry: entry, inside: inside, listed: listing.of(s.reached.listings, entry: entry), span: used.name)
+                refused(
+                    s,
+                    entry: entry,
+                    inside: inside,
+                    listed: listing.of(s.reached.listings, entry: entry),
+                    span: used.name
+                )
             )
 
     return out
@@ -108,7 +114,11 @@ function part_lacks(package: reached.Package, inside: str, span: token.Span) -> 
     for line in keys(fingerprint.kept_lines(kept))
         if fingerprint.name_of(line) == inside + ".hero"
             return [
-                diag.new_diagnostic(code: "package_unread", message: "`<" + package.alias + ">/" + inside + "` is a module of the package `" + package.alias + "`, and its tree at `" + package.root + "` does not hold it: a tree placed by the entry's `packages` line holds what that line named when it was placed and the modules those use — " + repair, span: span)
+                diag.new_diagnostic(
+                    code: "package_unread",
+                    message: "`<" + package.alias + ">/" + inside + "` is a module of the package `" + package.alias + "`, and its tree at `" + package.root + "` does not hold it: a tree placed by the entry's `packages` line holds what that line named when it was placed and the modules those use — " + repair,
+                    span: span
+                )
             ]
 
     return []

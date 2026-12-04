@@ -231,7 +231,10 @@ function scan(data: [u8], at: i64) -> Scanned?
         if kind == '=' && (n < 4 || data[after + 3] != ':')
             return fail(code: INVALID, msg: f"the reply's verbatim string at byte {at} has no format")
         return ok(
-            Scanned(complete: true, token: Token(kind: kind, count: 0, data: data.slice(from: after, to: after + n), next: after + n + 2))
+            Scanned(
+                complete: true,
+                token: Token(kind: kind, count: 0, data: data.slice(from: after, to: after + n), next: after + n + 2)
+            )
         )
 
     if kind == '*' || kind == '%' || kind == '~' || kind == '|' || kind == '>'

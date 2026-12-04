@@ -113,7 +113,12 @@ function refused(@c: state.Checker, s: source.Source, decls: [ast.Decl], ty: i64
     if carried >= 0
         state.push_diagnostic(
             @c,
-            ffi_errors.ffi_callback_carries(callback: state.show(c, s, decls, ty), carried: state.show(c, s, decls, carried), what: what, span: span)
+            ffi_errors.ffi_callback_carries(
+                callback: state.show(c, s, decls, ty),
+                carried: state.show(c, s, decls, carried),
+                what: what,
+                span: span
+            )
         )
         return
     state.push_diagnostic(

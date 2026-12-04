@@ -169,7 +169,13 @@ record Code
 function make(text: str, level: Level) -> Code?
     symbol = build.from_text(text, build.level_index(letter_of(level)))?
     return ok(
-        Code(version: symbol.version, level: LEVELS[symbol.level], mask: symbol.mask, size: symbol.size, modules: build.rows(symbol))
+        Code(
+            version: symbol.version,
+            level: LEVELS[symbol.level],
+            mask: symbol.mask,
+            size: symbol.size,
+            modules: build.rows(symbol)
+        )
     )
 
 # The smallest QR code of `data` at `level`, one byte segment.
@@ -183,7 +189,13 @@ function make_bytes(data: [u8], level: Level) -> Code?
     pieces = [bits.Piece(mode: 2, data: data, number: 0)]
     symbol = build.from_pieces(pieces: pieces, level: build.level_index(letter_of(level)), least: 1, most: 40, boost: false)?
     return ok(
-        Code(version: symbol.version, level: LEVELS[symbol.level], mask: symbol.mask, size: symbol.size, modules: build.rows(symbol))
+        Code(
+            version: symbol.version,
+            level: LEVELS[symbol.level],
+            mask: symbol.mask,
+            size: symbol.size,
+            modules: build.rows(symbol)
+        )
     )
 
 # The QR code of `segments` in their order, the smallest version `options`
@@ -214,7 +226,13 @@ function make_segments(segments: [Segment], options: Options) -> Code?
     level = build.level_index(letter_of(options.level))
     symbol = build.from_pieces(pieces: pieces, level: level, least: options.min_version, most: options.max_version, boost: options.boost)?
     return ok(
-        Code(version: symbol.version, level: LEVELS[symbol.level], mask: symbol.mask, size: symbol.size, modules: build.rows(symbol))
+        Code(
+            version: symbol.version,
+            level: LEVELS[symbol.level],
+            mask: symbol.mask,
+            size: symbol.size,
+            modules: build.rows(symbol)
+        )
     )
 
 # The segments that write `text` in the fewest bits for a version of
@@ -258,7 +276,13 @@ function make_sequence(text: str, level: Level, count: i64) -> [Code]?
 
     for symbol in build.sequence(text: text, level: build.level_index(letter_of(level)), count: count)?
         out @ out.push(
-            Code(version: symbol.version, level: LEVELS[symbol.level], mask: symbol.mask, size: symbol.size, modules: build.rows(symbol))
+            Code(
+                version: symbol.version,
+                level: LEVELS[symbol.level],
+                mask: symbol.mask,
+                size: symbol.size,
+                modules: build.rows(symbol)
+            )
         )
 
     return ok(out)
@@ -303,7 +327,13 @@ function with_mask(code: Code, mask: i64) -> Code?
     )
     symbol = build.remask(before, mask)
     return ok(
-        Code(version: symbol.version, level: LEVELS[symbol.level], mask: symbol.mask, size: symbol.size, modules: build.rows(symbol))
+        Code(
+            version: symbol.version,
+            level: LEVELS[symbol.level],
+            mask: symbol.mask,
+            size: symbol.size,
+            modules: build.rows(symbol)
+        )
     )
 
 # The penalty score of `code` by the standard's four rules: runs of five or

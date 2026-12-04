@@ -101,7 +101,16 @@ function read_all(data: [u8] lent, limits: image.Limits) -> Read?
         img = page.image_of(data, h: h, l: l)?
         subfile = ifd.int_or(data, h: h, entries: dir.entries, tag: 254, fallback: 0)?
         pages @ pages.push(
-            Decoded(image: img, l: l, reduced: subfile & 1 == 1, resolution: resolution_of(data, h: h, entries: dir.entries), description: text_tag(data, entries: dir.entries, tag: 270), software: text_tag(data, entries: dir.entries, tag: 305), date_time: text_tag(data, entries: dir.entries, tag: 306), icc: icc_of(data, entries: dir.entries))
+            Decoded(
+                image: img,
+                l: l,
+                reduced: subfile & 1 == 1,
+                resolution: resolution_of(data, h: h, entries: dir.entries),
+                description: text_tag(data, entries: dir.entries, tag: 270),
+                software: text_tag(data, entries: dir.entries, tag: 305),
+                date_time: text_tag(data, entries: dir.entries, tag: 306),
+                icc: icc_of(data, entries: dir.entries)
+            )
         )
         next @ dir.next
 

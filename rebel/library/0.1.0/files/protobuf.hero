@@ -694,7 +694,26 @@ function parse_schema_texts(texts: {str: str}) -> Schema?
         else
             .optional
         made_fields @ made_fields.push(
-            Field(name: f.name, full_name: f.full_name, json_name: f.json_name, number: f.number, kind: kind, cardinality: cardinality, type_name: f.type_name, has_presence: f.presence, packed: f.packed, is_map: f.is_map, oneof: oneof_names[k], proto3_optional: f.proto3_optional, default_value: fallback, has_default: f.has_default, validate_utf8: f.validate_utf8, closed_enum: f.closed_enum, extendee: f.extendee, options: options)
+            Field(
+                name: f.name,
+                full_name: f.full_name,
+                json_name: f.json_name,
+                number: f.number,
+                kind: kind,
+                cardinality: cardinality,
+                type_name: f.type_name,
+                has_presence: f.presence,
+                packed: f.packed,
+                is_map: f.is_map,
+                oneof: oneof_names[k],
+                proto3_optional: f.proto3_optional,
+                default_value: fallback,
+                has_default: f.has_default,
+                validate_utf8: f.validate_utf8,
+                closed_enum: f.closed_enum,
+                extendee: f.extendee,
+                options: options
+            )
         )
 
     messages: {str: MessageType} @= {}
@@ -739,7 +758,13 @@ function parse_schema_texts(texts: {str: str}) -> Schema?
                 members @ members.push(m.fields[k].name)
 
             oneofs @ oneofs.push(
-                Oneof(name: one.name, full_name: one.full_name, synthetic: one.synthetic, fields: members, options: settings.slice(from: starts[d], to: starts[d + 1]))
+                Oneof(
+                    name: one.name,
+                    full_name: one.full_name,
+                    synthetic: one.synthetic,
+                    fields: members,
+                    options: settings.slice(from: starts[d], to: starts[d + 1])
+                )
             )
             d @ d + 1
 
@@ -768,7 +793,11 @@ function parse_schema_texts(texts: {str: str}) -> Schema?
 
         for v in e.values
             values @ values.push(
-                EnumValue(name: v.name, number: to_i32(v.number).must(), options: settings.slice(from: starts[d], to: starts[d + 1]))
+                EnumValue(
+                    name: v.name,
+                    number: to_i32(v.number).must(),
+                    options: settings.slice(from: starts[d], to: starts[d + 1])
+                )
             )
             d @ d + 1
 
@@ -798,7 +827,15 @@ function parse_schema_texts(texts: {str: str}) -> Schema?
 
         for method in s.methods
             methods @ methods.push(
-                Method(name: method.name, full_name: method.full_name, input_type: method.input_type, output_type: method.output_type, client_streaming: method.client_streaming, server_streaming: method.server_streaming, options: settings.slice(from: starts[d], to: starts[d + 1]))
+                Method(
+                    name: method.name,
+                    full_name: method.full_name,
+                    input_type: method.input_type,
+                    output_type: method.output_type,
+                    client_streaming: method.client_streaming,
+                    server_streaming: method.server_streaming,
+                    options: settings.slice(from: starts[d], to: starts[d + 1])
+                )
             )
             d @ d + 1
 
@@ -836,7 +873,14 @@ function parse_schema_texts(texts: {str: str}) -> Schema?
         d @ d + 1
 
     return ok(
-        Schema(files: files, messages: messages, enums: enums, services: services, extensions: extensions, compiled: compiled)
+        Schema(
+            files: files,
+            messages: messages,
+            enums: enums,
+            services: services,
+            extensions: extensions,
+            compiled: compiled
+        )
     )
 
 # The field `field` of the message type `type_name`, an extension's full name
@@ -2827,7 +2871,9 @@ test "to_json and from_json: Timestamp, Duration, a wrapper, FieldMask, Empty, a
     m = from_json(
         schema,
         type_name: "t.All",
-        v: json.parse("{\"ts\":\"1972-01-01T10:00:20.021Z\",\"du\":\"-1.5s\",\"w64\":\"7\",\"fm\":\"a.bC,d\",\"em\":{},\"wb\":\"\",\"wf\":0}").must()
+        v: json.parse(
+            "{\"ts\":\"1972-01-01T10:00:20.021Z\",\"du\":\"-1.5s\",\"w64\":\"7\",\"fm\":\"a.bC,d\",\"em\":{},\"wb\":\"\",\"wf\":0}"
+        ).must()
     ).must()
     assert bytes.format_hex(encode(schema, m: m).must()) == "da010a08b4e78b1e10c0de810ae2011608ffffffffffffffffff011080b6ca91feffffffff0182020208078a020a0a05612e625f630a0164920200b20200ba0200"
     assert json.format(to_json(schema, m: m).must()).must() == "{\"ts\":\"1972-01-01T10:00:20.021Z\",\"du\":\"-1.500s\",\"w64\":\"7\",\"fm\":\"a.bC,d\",\"em\":{},\"wb\":\"\",\"wf\":0}"
@@ -2860,7 +2906,9 @@ test "to_json and from_json: a message, a list of messages, maps of int and bool
     m = from_json(
         schema,
         type_name: "t.All",
-        v: json.parse("{\"inner\":{\"a\":5,\"s\":\"x\"},\"rm\":[{\"a\":1},{}],\"mi\":{\"-1\":{\"a\":2},\"3\":{}},\"mb\":{\"true\":\"t\",\"false\":\"f\"},\"rc\":[\"RED\",2,7]}").must()
+        v: json.parse(
+            "{\"inner\":{\"a\":5,\"s\":\"x\"},\"rm\":[{\"a\":1},{}],\"mi\":{\"-1\":{\"a\":2},\"3\":{}},\"mb\":{\"true\":\"t\",\"false\":\"f\"},\"rc\":[\"RED\",2,7]}"
+        ).must()
     ).must()
     assert bytes.format_hex(encode(schema, m: m).must()) == "8a01050805120178a201020801a20100b2010f08ffffffffffffffffff0112020802b20104080312009a0203010207aa02050800120166aa02050801120174"
     assert json.format(to_json(schema, m: m).must()).must() == "{\"inner\":{\"a\":5,\"s\":\"x\"},\"rm\":[{\"a\":1},{}],\"mi\":{\"-1\":{\"a\":2},\"3\":{}},\"rc\":[\"RED\",\"BLUE\",7],\"mb\":{\"false\":\"f\",\"true\":\"t\"}}"

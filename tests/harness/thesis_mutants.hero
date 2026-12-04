@@ -243,7 +243,9 @@ test "a mutant's three lines read, and every other shape is refused by its line"
         substr: "b.hero says `# strict: compile_error`"
     )
     assert strings.contains(
-        s: refusal(read_mutant(name: "c.hero", text: "# mistake: x\n# strict: compiled_wrong 4\n# control: cases_pass\n")),
+        s: refusal(
+            read_mutant(name: "c.hero", text: "# mistake: x\n# strict: compiled_wrong 4\n# control: cases_pass\n")
+        ),
         substr: "c.hero says"
     )
     assert strings.contains(
@@ -255,11 +257,15 @@ test "a mutant's three lines read, and every other shape is refused by its line"
         substr: "e.hero says `# control: cases_pass`"
     )
     assert strings.contains(
-        s: refusal(read_mutant(name: "f.hero", text: "# mistake: x\n# strict: cases_pass now\n# control: cases_pass\n")),
+        s: refusal(
+            read_mutant(name: "f.hero", text: "# mistake: x\n# strict: cases_pass now\n# control: cases_pass\n")
+        ),
         substr: "f.hero says"
     )
     assert strings.contains(
-        s: refusal(read_mutant(name: "g.hero", text: "# mistake: x\n# strict: crashed case 2\n# control: cases_pass\n")),
+        s: refusal(
+            read_mutant(name: "g.hero", text: "# mistake: x\n# strict: crashed case 2\n# control: cases_pass\n")
+        ),
         substr: "g.hero says"
     )
 

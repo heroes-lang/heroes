@@ -1101,7 +1101,29 @@ function next_return(@c: Connection, wait: time.Duration) -> Return?
     r = waiting.next_return(@c.session, until: waiting.deadline(wait_ms))?
     v = r.message
     return ok(
-        Return(channel: Channel(id: r.channel), code: r.code, text: r.text, exchange: r.exchange, routing_key: r.routing_key, message: Message(content_type: v.content_type, content_encoding: v.content_encoding, headers: decode_table(v.headers).default([]), delivery_mode: v.delivery_mode, priority: v.priority, correlation_id: v.correlation_id, reply_to: v.reply_to, expiration: v.expiration, message_id: v.message_id, timestamp: v.timestamp, message_type: v.message_type, user_id: v.user_id, app_id: v.app_id, body: v.body))
+        Return(
+            channel: Channel(id: r.channel),
+            code: r.code,
+            text: r.text,
+            exchange: r.exchange,
+            routing_key: r.routing_key,
+            message: Message(
+                content_type: v.content_type,
+                content_encoding: v.content_encoding,
+                headers: decode_table(v.headers).default([]),
+                delivery_mode: v.delivery_mode,
+                priority: v.priority,
+                correlation_id: v.correlation_id,
+                reply_to: v.reply_to,
+                expiration: v.expiration,
+                message_id: v.message_id,
+                timestamp: v.timestamp,
+                message_type: v.message_type,
+                user_id: v.user_id,
+                app_id: v.app_id,
+                body: v.body
+            )
+        )
     )
 
 ## Consuming
@@ -1156,7 +1178,31 @@ function next_delivery(@c: Connection, wait: time.Duration) -> Delivery?
     d = waiting.next_delivery(@c.session, until: waiting.deadline(link.ms_of(wait)))?
     v = d.message
     return ok(
-        Delivery(channel: Channel(id: d.channel), consumer_tag: d.consumer_tag, tag: d.tag, redelivered: d.redelivered, exchange: d.exchange, routing_key: d.routing_key, remaining: d.remaining, message: Message(content_type: v.content_type, content_encoding: v.content_encoding, headers: decode_table(v.headers).default([]), delivery_mode: v.delivery_mode, priority: v.priority, correlation_id: v.correlation_id, reply_to: v.reply_to, expiration: v.expiration, message_id: v.message_id, timestamp: v.timestamp, message_type: v.message_type, user_id: v.user_id, app_id: v.app_id, body: v.body))
+        Delivery(
+            channel: Channel(id: d.channel),
+            consumer_tag: d.consumer_tag,
+            tag: d.tag,
+            redelivered: d.redelivered,
+            exchange: d.exchange,
+            routing_key: d.routing_key,
+            remaining: d.remaining,
+            message: Message(
+                content_type: v.content_type,
+                content_encoding: v.content_encoding,
+                headers: decode_table(v.headers).default([]),
+                delivery_mode: v.delivery_mode,
+                priority: v.priority,
+                correlation_id: v.correlation_id,
+                reply_to: v.reply_to,
+                expiration: v.expiration,
+                message_id: v.message_id,
+                timestamp: v.timestamp,
+                message_type: v.message_type,
+                user_id: v.user_id,
+                app_id: v.app_id,
+                body: v.body
+            )
+        )
     )
 
 # Takes one message from the queue `queue_name` (`basic.get`).
@@ -1172,7 +1218,31 @@ function get(@c: Connection, channel: Channel, queue_name: str, auto_ack: bool) 
     d = waiting.call_get(@c.session, n: channel.id, payload: encoding.get(queue_name, no_ack: auto_ack)?)?
     v = d.message
     return ok(
-        Delivery(channel: Channel(id: d.channel), consumer_tag: d.consumer_tag, tag: d.tag, redelivered: d.redelivered, exchange: d.exchange, routing_key: d.routing_key, remaining: d.remaining, message: Message(content_type: v.content_type, content_encoding: v.content_encoding, headers: decode_table(v.headers).default([]), delivery_mode: v.delivery_mode, priority: v.priority, correlation_id: v.correlation_id, reply_to: v.reply_to, expiration: v.expiration, message_id: v.message_id, timestamp: v.timestamp, message_type: v.message_type, user_id: v.user_id, app_id: v.app_id, body: v.body))
+        Delivery(
+            channel: Channel(id: d.channel),
+            consumer_tag: d.consumer_tag,
+            tag: d.tag,
+            redelivered: d.redelivered,
+            exchange: d.exchange,
+            routing_key: d.routing_key,
+            remaining: d.remaining,
+            message: Message(
+                content_type: v.content_type,
+                content_encoding: v.content_encoding,
+                headers: decode_table(v.headers).default([]),
+                delivery_mode: v.delivery_mode,
+                priority: v.priority,
+                correlation_id: v.correlation_id,
+                reply_to: v.reply_to,
+                expiration: v.expiration,
+                message_id: v.message_id,
+                timestamp: v.timestamp,
+                message_type: v.message_type,
+                user_id: v.user_id,
+                app_id: v.app_id,
+                body: v.body
+            )
+        )
     )
 
 # Acknowledges `d`: the server forgets it.
@@ -1941,7 +2011,12 @@ test "wait_confirms, held_of, read_ready: a delivery read behind the confirmatio
     acked: [u8] = [0, 0, 0, 0, 0, 0, 0, 1, 0]
     io.write(
         w.peer,
-        data: bytes.concat([fixture.method(channel: 1, class_id: 60, method_id: 80, fields: acked), fixture.delivery(channel: 1, tag: 1, body: [7])])
+        data: bytes.concat(
+            [
+                fixture.method(channel: 1, class_id: 60, method_id: 80, fields: acked)
+                fixture.delivery(channel: 1, tag: 1, body: [7])
+            ]
+        )
     ).must()
     wait_confirms(@c, channel: Channel(id: 1), wait: time.seconds(2)).must()
     assert held_of(c) == 1
@@ -1989,7 +2064,19 @@ test "connect live, against the server REBEL_AMQP_URL names: the handshake, a qu
             m.content_encoding @ "identity"
             m.headers @ [
                 Field(name: "n", value: .int32(v: 7))
-                Field(name: "t", value: .table(fields: [Field(name: "a", value: .array(items: [.text(v: "x"), .int64(v: -1), .float64(v: 2.5), .void, .binary(v: [0, 255])]))]))
+                Field(
+                    name: "t",
+                    value: .table(
+                        fields: [
+                            Field(
+                                name: "a",
+                                value: .array(
+                                    items: [.text(v: "x"), .int64(v: -1), .float64(v: 2.5), .void, .binary(v: [0, 255])]
+                                )
+                            )
+                        ]
+                    )
+                )
             ]
             m.delivery_mode @ PERSISTENT
             m.priority @ 3

@@ -197,7 +197,23 @@ function rows_in(text: str) -> [Row]?
                 msg: "line " + line.to_str() + ": `" + taken + "` is not a day written YYYY-MM-DD"
             )
         rows @ rows.push(
-            Row(taken: taken, tree: cells[column(cells: head, name: "tree")?], sources: cells[column(cells: head, name: "sources")?], check_ms: cell_seconds(cells: cells, at: column(cells: head, name: "check")?, line: line)?, check_spread_ms: cell_seconds(cells: cells, at: column(cells: head, name: "check spread")?, line: line)?, check_kept: cells[column(cells: head, name: "check kept")?], seed_ms: cell_seconds(cells: cells, at: column(cells: head, name: "seed")?, line: line)?, seed_spread_ms: cell_seconds(cells: cells, at: column(cells: head, name: "seed spread")?, line: line)?, seed_kept: cells[column(cells: head, name: "seed kept")?], build_ms: cell_seconds(cells: cells, at: column(cells: head, name: "build")?, line: line)?, build_spread_ms: cell_seconds(cells: cells, at: column(cells: head, name: "build spread")?, line: line)?, build_kept: cells[column(cells: head, name: "build kept")?], load: cells[column(cells: head, name: "load")?], toolchain: cells[column(cells: head, name: "toolchain")?], note: cells[column(cells: head, name: "note")?])
+            Row(
+                taken: taken,
+                tree: cells[column(cells: head, name: "tree")?],
+                sources: cells[column(cells: head, name: "sources")?],
+                check_ms: cell_seconds(cells: cells, at: column(cells: head, name: "check")?, line: line)?,
+                check_spread_ms: cell_seconds(cells: cells, at: column(cells: head, name: "check spread")?, line: line)?,
+                check_kept: cells[column(cells: head, name: "check kept")?],
+                seed_ms: cell_seconds(cells: cells, at: column(cells: head, name: "seed")?, line: line)?,
+                seed_spread_ms: cell_seconds(cells: cells, at: column(cells: head, name: "seed spread")?, line: line)?,
+                seed_kept: cells[column(cells: head, name: "seed kept")?],
+                build_ms: cell_seconds(cells: cells, at: column(cells: head, name: "build")?, line: line)?,
+                build_spread_ms: cell_seconds(cells: cells, at: column(cells: head, name: "build spread")?, line: line)?,
+                build_kept: cells[column(cells: head, name: "build kept")?],
+                load: cells[column(cells: head, name: "load")?],
+                toolchain: cells[column(cells: head, name: "toolchain")?],
+                note: cells[column(cells: head, name: "note")?]
+            )
         )
         at @ at + 1
 

@@ -178,7 +178,13 @@ function signed_of(face: package_face.Face, text: str) -> [Signed]
         result = qualified(ty: f.result, binding: face.binding, local: local, generics: generics)
         signature = "<" + generics.len().to_str() + ">(" + parts.join(", ") + ") -> " + result
         out @ out.push(
-            Signed(face: face.path, name: f.name, signature: signature, written: f.written, line: line_of(rows: rows, written: "function " + f.written))
+            Signed(
+                face: face.path,
+                name: f.name,
+                signature: signature,
+                written: f.written,
+                line: line_of(rows: rows, written: "function " + f.written)
+            )
         )
 
     return out

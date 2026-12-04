@@ -267,7 +267,15 @@ function row(m: Mutant, key: str, extent: [i64], stmt_lines: [[i64]], for_pairs:
 
     for h in m.hunks
         hunks @ hunks.push(
-            .fields(names: ["start", "end", "new", "site"], values: [json_fields.whole(h.start), json_fields.whole(h.end), json_fields.strings(h.lines), json_fields.wholes(h.site)])
+            .fields(
+                names: ["start", "end", "new", "site"],
+                values: [
+                    json_fields.whole(h.start)
+                    json_fields.whole(h.end)
+                    json_fields.strings(h.lines)
+                    json_fields.wholes(h.site)
+                ]
+            )
         )
 
     spans: [json_read.Json] @= []
@@ -340,7 +348,14 @@ test "a mutant that writes its lines back unchanged changes nothing, and two tha
     assert !compatible(a: other, b: same)
     assert compatible(
         a: other,
-        b: made(op: "o", file: "f", anchor: "L3", hunks: [hunk(start: 2, end: 3, lines: ["C"])], context: "c", stmts: [])
+        b: made(
+            op: "o",
+            file: "f",
+            anchor: "L3",
+            hunks: [hunk(start: 2, end: 3, lines: ["C"])],
+            context: "c",
+            stmts: []
+        )
     )
 
 test "a site is the hunks' own lines and the statement's, a replaced line standing for every new one"

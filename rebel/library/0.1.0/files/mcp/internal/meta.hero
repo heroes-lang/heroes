@@ -128,7 +128,14 @@ function read(params: json.Value) -> Parts?
         .err _ => _ = 0
 
     return ok(
-        Parts(protocol_version: version, client_info: info, capabilities: capabilities, progress_token: token, log_level: level, members: meta)
+        Parts(
+            protocol_version: version,
+            client_info: info,
+            capabilities: capabilities,
+            progress_token: token,
+            log_level: level,
+            members: meta
+        )
     )
 
 # Whether `names` holds `name`.

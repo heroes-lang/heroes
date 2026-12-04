@@ -201,11 +201,20 @@ function spellings() -> [Spelling]
         Spelling(file: build, heard: "\"" + PACKAGE_CODE + "\"")
         Spelling(file: build, heard: "\"" + PACKAGE_HEAD + "\"")
         Spelling(file: build, heard: "\"`\" + header + \"" + HEADER_CLOSE + HEADER_LOOKED + "\"")
-        Spelling(file: reach, heard: "\"`\" + missing + \"" + HEADER_CLOSE + OWNER_OPEN + "\" + owner.header + \"" + OWNER_CLOSE + OWNER_TAIL + "\"")
-        Spelling(file: "compiler/emit/ffi_lookup.hero", heard: "\"" + strings.without_suffix(text: PACKAGE_MARK, suffix: "`") + "\"")
+        Spelling(
+            file: reach,
+            heard: "\"`\" + missing + \"" + HEADER_CLOSE + OWNER_OPEN + "\" + owner.header + \"" + OWNER_CLOSE + OWNER_TAIL + "\""
+        )
+        Spelling(
+            file: "compiler/emit/ffi_lookup.hero",
+            heard: "\"" + strings.without_suffix(text: PACKAGE_MARK, suffix: "`") + "\""
+        )
         Spelling(file: answer, heard: "\"" + PACKAGE_MARK + "\" + pkgconfig + \"" + PACKAGE_CLOSE + "\"")
         Spelling(file: answer, heard: "\"" + PACKAGE_MARK + "\" + pkgconfig + \"" + INSTALLED_CLOSE + "\"")
-        Spelling(file: answer, heard: "\"" + PACKAGE_MARK + "\" + pkgconfig + \"" + UNASKED_CLOSE + as_written(TOOL_OPEN) + "\" + pkgconfig + \"" + as_written(TOOL_CLOSE) + "\\n  " + TOOL_WAY + "\"")
+        Spelling(
+            file: answer,
+            heard: "\"" + PACKAGE_MARK + "\" + pkgconfig + \"" + UNASKED_CLOSE + as_written(TOOL_OPEN) + "\" + pkgconfig + \"" + as_written(TOOL_CLOSE) + "\\n  " + TOOL_WAY + "\""
+        )
         Spelling(file: answer, heard: "\"\\n  " + SAID + "\"")
         Spelling(file: answer, heard: "\"\\n  " + NO_REASON + "\"")
         Spelling(file: answer, heard: "\"\\n  " + NOT_INSTALLED_WAY + "\"")
@@ -1580,7 +1589,14 @@ test "fixedbugs: what the compiler writes for a library a machine lacks is read 
     # declaration, and the same reached through a header the group names.
     direct = dir + "/direct.hero"
     told = absences(
-        built_said(scratch: scratch, compiler: compiler, path: direct, source: "extern \"" + NOWHERE + "\"\n" + calling, bin: "", alone: false).must()
+        built_said(
+            scratch: scratch,
+            compiler: compiler,
+            path: direct,
+            source: "extern \"" + NOWHERE + "\"\n" + calling,
+            bin: "",
+            alone: false
+        ).must()
     )
     assert told.len() == 1
     assert told[0].kind == "header"
@@ -1591,7 +1607,14 @@ test "fixedbugs: what the compiler writes for a library a machine lacks is read 
     assert told[0].line == 2
     assert !write_file(path: dir + "/outer328.h", text: "#include \"" + NOWHERE + "\"\nint seven(void);\n").is_err()
     through = absences(
-        built_said(scratch: scratch, compiler: compiler, path: dir + "/through.hero", source: "extern \"outer328.h\"\n" + calling, bin: "", alone: false).must()
+        built_said(
+            scratch: scratch,
+            compiler: compiler,
+            path: dir + "/through.hero",
+            source: "extern \"outer328.h\"\n" + calling,
+            bin: "",
+            alone: false
+        ).must()
     )
     assert through.len() == 1
     assert through[0].name == NOWHERE
@@ -2370,10 +2393,19 @@ test "a name a linked library needs and nothing defines is told at its group or 
 # package's record by value.
 function include2636_files() -> [Written]
     return [
-        Written(name: "inc/inc2636.h", text: "#include <stdint.h>\ntypedef struct inc_pair { int64_t a; int64_t b; } inc_pair;\nint64_t inc_sum(int64_t a, int64_t b);\n")
-        Written(name: "bind/bind.hero", text: "extern \"inc2636.h\" link \"inc2636\"\n    record Pair tag inc_pair\n        a: i64\n        b: i64\n    function inc_sum(a: i64, b: i64) -> i64\n\nfunction make(a: i64, b: i64) -> Pair\n    return Pair(a: a, b: b)\n\nfunction sum(p: Pair) -> i64\n    return inc_sum(a: p.a, b: p.b)\n")
+        Written(
+            name: "inc/inc2636.h",
+            text: "#include <stdint.h>\ntypedef struct inc_pair { int64_t a; int64_t b; } inc_pair;\nint64_t inc_sum(int64_t a, int64_t b);\n"
+        )
+        Written(
+            name: "bind/bind.hero",
+            text: "extern \"inc2636.h\" link \"inc2636\"\n    record Pair tag inc_pair\n        a: i64\n        b: i64\n    function inc_sum(a: i64, b: i64) -> i64\n\nfunction make(a: i64, b: i64) -> Pair\n    return Pair(a: a, b: b)\n\nfunction sum(p: Pair) -> i64\n    return inc_sum(a: p.a, b: p.b)\n"
+        )
         Written(name: "heroes.toml", text: "[dependencies.bind]\npath = \"bind\"\n")
-        Written(name: "main.hero", text: "use <bind>/bind\n\nfunction main()\n    p: bind.Pair = bind.make(a: 3, b: 4)\n    print(bind.sum(p))\n")
+        Written(
+            name: "main.hero",
+            text: "use <bind>/bind\n\nfunction main()\n    p: bind.Pair = bind.make(a: 3, b: 4)\n    print(bind.sum(p))\n"
+        )
     ]
 
 # DEFECT 2636, asked of the compiler itself: a `path` package binds a
@@ -2405,7 +2437,17 @@ test "a header a package binds and does not ship, and its library, each of a fol
     flags = shell.run(
         scratch: scratch,
         program: compiler,
-        words: [compiler, "build", dir + "/main.hero", "--include", dir + "/inc", "--library", dir + "/lib", "-o", dir + "/flags.out"]
+        words: [
+            compiler
+            "build"
+            dir + "/main.hero"
+            "--include"
+            dir + "/inc"
+            "--library"
+            dir + "/lib"
+            "-o"
+            dir + "/flags.out"
+        ]
     ).must()
     assert !strings.contains(s: flags.err, substr: "error")
     assert flags.code == 0
@@ -2414,7 +2456,10 @@ test "a header a package binds and does not ship, and its library, each of a fol
         scratch: scratch,
         program: compiler,
         words: [compiler, "build", dir + "/main.hero", "-o", dir + "/variables.out"],
-        given: [shell.Variable(name: "CPATH", value: dir + "/inc"), shell.Variable(name: "LIBRARY_PATH", value: dir + "/lib")]
+        given: [
+            shell.Variable(name: "CPATH", value: dir + "/inc")
+            shell.Variable(name: "LIBRARY_PATH", value: dir + "/lib")
+        ]
     ).must()
     assert variables.code == 0
     assert ran_out(scratch: scratch, binary: dir + "/variables.out") == "107\n"

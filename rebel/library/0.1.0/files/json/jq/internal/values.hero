@@ -172,7 +172,13 @@ function order_within(a: json.Value, b: json.Value, budget: i64) -> Ordered?
                             top @ push_pending(
                                 @left,
                                 top: top,
-                                p: Pending(a: .null_value, b: .null_value, lengths: true, left: x.items.len(), right: y.items.len())
+                                p: Pending(
+                                    a: .null_value,
+                                    b: .null_value,
+                                    lengths: true,
+                                    left: x.items.len(),
+                                    right: y.items.len()
+                                )
                             )
 
                             shorter = if x.items.len() < y.items.len()

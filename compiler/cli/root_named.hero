@@ -212,7 +212,12 @@ function naming(values: {str: str}, line: [str], link: bool, path: str) -> Namin
 
     if edits && read_under(a, values, appended: UNROOTED, sdk: false) != folder
         return ok(
-            Naming(variable: room_sysroot.EDITS, flag: flag_asked(a, values, folder: folder), folder: folder, read: folder)
+            Naming(
+                variable: room_sysroot.EDITS,
+                flag: flag_asked(a, values, folder: folder),
+                folder: folder,
+                read: folder
+            )
         )
 
     if named.len() > 0 && read_under(a, values, appended: "", sdk: true) != folder
@@ -220,7 +225,12 @@ function naming(values: {str: str}, line: [str], link: bool, path: str) -> Namin
 
     if edits && named.len() > 0 && read_under(a, values, appended: UNROOTED, sdk: true) != folder
         return ok(
-            Naming(variable: room_sysroot.EDITS, flag: flag_asked(a, values, folder: folder), folder: folder, read: folder)
+            Naming(
+                variable: room_sysroot.EDITS,
+                flag: flag_asked(a, values, folder: folder),
+                folder: folder,
+                read: folder
+            )
         )
     return fail(code: "unnamed", msg: "the environment names no SDK clang reads")
 
