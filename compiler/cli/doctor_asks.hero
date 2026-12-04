@@ -12,6 +12,7 @@
 # defect 2485 the probes made `build/` there before the cache's row was
 # asked, and the row said *nothing was written* beside the empty folder.
 
+use cli/clang_died
 use cli/environment
 use cli/os_reason
 use cli/process
@@ -45,17 +46,34 @@ function aside() -> str?
         return ok(value)
     return ok("/tmp")
 
-# A row's words: what the program answered, the reason it was not asked
-# where it was not (`unasked`), why it did not start where it is there or the
-# machine refused it (`unstarted`, defect 3074), or `otherwise` where nothing
-# of its name stood, or it ran and could not answer.
+# A row's words: what the program answered, or why it gave no answer in that
+# answer's own words: not asked (`unasked`), not started where it is there or
+# the machine refused it (`unstarted`, defect 3074), started and failed
+# (`failed`, defect 3085), or no folder for its answer made. `otherwise`, the
+# row's *not found* and its way to install, only where nothing of its name
+# stood where the start looked (`none`). Until defect 3085 every answer but
+# the first two was `otherwise`: a clang that ran and exited 1, and one whose
+# `build/` could not be made, were *not found — install a C toolchain*.
 function told(answer: str?, otherwise: str) -> str
     match answer
         .ok said => return said
         .err e =>
-            if e.code == "unasked" || e.code == "unstarted"
-                return e.msg
-            return otherwise
+            if e.code == "none"
+                return otherwise
+            return e.msg
+
+# Whether `answer` is a probe's whose program is not on this machine.
+function nowhere(answer: str?) -> bool
+    match answer
+        .ok    => return false
+        .err e => return e.code == "none"
+
+# Whether `answer` is a probe's whose program started and gave no answer
+# (defect 3085).
+function ran_failed(answer: str?) -> bool
+    match answer
+        .ok    => return false
+        .err e => return e.code == "failed"
 
 # Whether `answer` is a probe's that was not asked, nothing given to write in.
 function unasked(answer: str?) -> bool
@@ -111,9 +129,14 @@ function refused_start(program: str, ran: process.Ran) -> str?
 # and the caller is the one command whose whole job is to tell an
 # author which of the two they are looking at.
 #
-# stderr is discarded rather than shown: a `--version` probe that
-# complains is a probe that failed, and its complaint is noise on a
-# report about the machine. The answer lands under a private name
+# **A program that started and gave no answer is told by what it did**
+# (defect 3085, 2026-12-04): its exit or the signal that ended it, with the
+# first line it wrote on its errors, which is kept for that alone; a silence;
+# or an answer that could not be read back. Each is `failed`, never `none`,
+# which until then they all were, and every row told them as *not found*: a
+# clang first on the PATH that ran, said `clang: broken` and exited 1 was
+# *not found — install a C toolchain*. An answer whose first line is blank is
+# no answer. The answer and the errors land under private names
 # (`cli/publish.hero`) in `scratch`, removed once read: it was
 # `build/doctor-out.txt` for every doctor in the tree until 2026-09-30
 # (defect 134), so two at once could read each other's `uname` as a clang
@@ -121,20 +144,45 @@ function refused_start(program: str, ran: process.Ran) -> str?
 function capture(program: str, words: [str], scratch: str?) -> str?
     dir = scratch?
     out_path = publish.private_name(dir + "/heroes-doctor-out.txt")
+    err_path = publish.private_name(dir + "/heroes-doctor-err.txt")
     process.mkdir_all(dir)?
-    ran = process.run(program: program, words: words, out: out_path, err: process.discard())
+    ran = process.run(program: program, words: words, out: out_path, err: err_path)
     said = read_back.words(out_path)
+    complaint = read_back.words(err_path).default("")
     publish.discard(out_path)
+    publish.discard(err_path)
 
     if !ran.started
         return refused_start(program: program, ran: ran)
+    asked = "`" + words.join(" ") + "`"
+
+    if ran.signal != 0
+        return fail(code: "failed", msg: asked + " was " + clang_died.ending(ran.signal) + on_errors(complaint))
 
     if ran.code != 0
-        return fail(code: "none", msg: "the command could not run")
+        return fail(code: "failed", msg: asked + " exited " + ran.code.to_str() + on_errors(complaint))
 
-    if said.is_err()
-        return fail(code: "none", msg: "nothing was said")
-    return ok(first_line(said.must()))
+    match said
+        .err e => return fail(code: "failed", msg: asked + " exited 0, and its answer could not be read back: " + e.msg)
+        .ok text =>
+            if first_line(text).len() == 0
+                return fail(code: "failed", msg: asked + " exited 0 and said nothing on its first line")
+            return ok(first_line(text))
+
+# The clause a failed probe's message ends with: the first line it wrote on
+# its errors that is not blank, or that it wrote none.
+function on_errors(complaint: str) -> str
+    run: [str] @= []
+
+    for ch in (complaint + "\n").chars()
+        if ch != "\n"
+            run @ run.push(ch)
+        else if trim_ends(run.join("")).len() > 0
+            return ", saying `" + trim_ends(run.join("")) + "` on its errors"
+        else
+            run @ []
+
+    return ", saying nothing on its errors"
 
 function first_line(text: str) -> str
     run: [str] @= []
@@ -292,4 +340,64 @@ test "a program that is there and cannot start is told by its file and why, neve
     shelf = process.run(program: folder, words: [folder], out: process.discard(), err: process.discard())
     assert !shelf.started && shelf.found == folder
     assert told(refused_start(program: "clang", ran: shelf), otherwise: row) == row
+    assert !process.remove_tree(dir).is_err()
+
+# Defect 3085: a program that started and gave no answer is told by what it
+# did, never by the row's *not found*: its exit and the first line it wrote
+# on its errors, or its silence. Two programs of a few lines, compiled here,
+# answer as such a clang would on every platform. A folder for the answers
+# that could not be made is told by why; and off Windows, which starts no
+# script by its first line, an answer gone before it was read is told so.
+test "a probe that ran and gave no answer is told by what it did, never as not found (defect 3085)"
+    dir = "build/selftest-doctor-asks-3085"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    row = "not found — install a C toolchain"
+    shapes = [
+        [
+            "broken"
+            "fputs(\"\\nclang: broken\\n\", stderr); return 1;"
+            " exited 1, saying `clang: broken` on its errors"
+        ]
+        ["silent", "return 0;", " exited 0 and said nothing on its first line"]
+    ]
+
+    for shape in shapes
+        unit = dir + "/" + shape[0] + ".c"
+        program = dir + "/" + shape[0] + process.exe_suffix()
+        assert !write_file(path: unit, text: "#include <stdio.h>\nint main(void) { " + shape[1] + " }\n").is_err()
+        built = process.run(
+            program: "clang",
+            words: ["clang", unit, "-o", program],
+            out: process.discard(),
+            err: process.discard()
+        )
+        assert built.started && built.code == 0
+        answer = capture(program: program, words: [program, "--version"], scratch: ok(dir))
+        assert !unasked(answer) && !unstarted(answer)
+        assert told(answer, otherwise: row) == "`" + program + " --version`" + shape[2]
+
+    assert !write_file(path: dir + "/a-file", text: "x").is_err()
+    under = told(
+        capture(program: "clang", words: ["clang", "--version"], scratch: ok(dir + "/a-file/answers")),
+        otherwise: row
+    )
+    made = "could not create the directory " + dir + "/a-file/answers: "
+    assert under.len() > made.len() && under.slice(from: 0, to: made.len()) == made
+
+    if process.exe_suffix() == ".exe"
+        assert !process.remove_tree(dir).is_err()
+        return
+    gone = dir + "/gone"
+    assert !write_file(path: gone, text: "#!/bin/sh\nrm -f " + dir + "/heroes-doctor-out.txt.*\necho clang\n").is_err()
+    made_755 = process.run(
+        program: "chmod",
+        words: ["chmod", "755", gone],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert made_755.started && made_755.code == 0
+    lost = told(capture(program: gone, words: [gone, "--version"], scratch: ok(dir)), otherwise: row)
+    read = "`" + gone + " --version` exited 0, and its answer could not be read back: no file at " + dir + "/heroes-doctor-out.txt."
+    assert lost.len() > read.len() && lost.slice(from: 0, to: read.len()) == read
     assert !process.remove_tree(dir).is_err()

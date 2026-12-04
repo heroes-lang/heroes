@@ -212,10 +212,13 @@ function swift_row(scratch: str?) -> Check?
         )
     )
 
-# The swiftc row where `xcode-select` named no folder: not asked where it did
-# not start, which the row above tells (defect 3074), else no Command Line
-# Tools; until then a stranded `xcode-select` was told *there being no Command
-# Line Tools* on a Mac that had them.
+# The swiftc row where `xcode-select` named no folder, swiftc never asked: not
+# started, which the row above tells (defect 3074); not on this machine, or
+# started and named none, which the row above tells too, with the way to the
+# Command Line Tools (defect 3085); and any other reason in its own words.
+# Until defect 3074 a stranded `xcode-select` was told *not found, there being
+# no Command Line Tools* on a Mac that had them, and until defect 3085 so were
+# one that exited 1 and one not on the PATH.
 function swift_without(clt: str?) -> Check
     if doctor_asks.unstarted(clt)
         return Check(
@@ -223,7 +226,14 @@ function swift_without(clt: str?) -> Check
             ok: false,
             detail: "not asked: `xcode-select` could not be started, as the row above says"
         )
-    return Check(name: "swiftc", ok: false, detail: "not found, there being no Command Line Tools — " + SWIFT_ADVICE)
+
+    if doctor_asks.nowhere(clt) || doctor_asks.ran_failed(clt)
+        return Check(
+            name: "swiftc",
+            ok: false,
+            detail: "not asked: `xcode-select -p` named no folder, as the row above says — " + SWIFT_ADVICE
+        )
+    return Check(name: "swiftc", ok: false, detail: doctor_asks.told(clt, otherwise: ""))
 
 constant SWIFT_ADVICE: str
     "the platform layer compiles its Swift members with it, for a program that reaches CryptoKit's ciphers or AppKit's windows; the Command Line Tools carry it: `xcode-select --install`"
@@ -519,9 +529,28 @@ test "a row whose program did not start says why, and the rows after it never sa
     none: str? = fail(code: "none", msg: "xcode-select is not on this machine")
     assert swift_without(unstarted).detail == "not asked: `xcode-select` could not be started, as the row above says"
     assert !swift_without(unstarted).ok
-    assert swift_without(none).detail == "not found, there being no Command Line Tools — " + SWIFT_ADVICE
+    assert swift_without(none).detail == "not asked: `xcode-select -p` named no folder, as the row above says — " + SWIFT_ADVICE
     assert doctor_asks.told(unstarted, otherwise: "not found") == "xcode-select is on this machine, at `/x/xcode-select`, and could not be started"
     assert doctor_asks.told(none, otherwise: "not found") == "not found"
     clang: str? = fail(code: "unstarted", msg: "clang could not be started, so nothing was linked")
     assert msvc_row(clang).detail == "clang could not be started, so nothing was linked"
     assert !strings.holds(text: msvc_row(clang).detail, needle: "Visual Studio")
+
+# Defect 3085: where `xcode-select` named no folder, because it is not on this
+# machine or ran and named none, swiftc was never asked, and its row says so
+# with the way to the Command Line Tools, never *not found*; a reason nothing
+# was asked is told in its own words.
+test "the swiftc row never says swiftc is not found where `xcode-select` named no folder (defect 3085)"
+    failed: str? = fail(
+        code: "failed",
+        msg: "`xcode-select -p` exited 2, saying `xcode-select: error: unable to get active developer directory` on its errors"
+    )
+    none: str? = fail(code: "none", msg: "xcode-select is not on this machine")
+
+    for clt in [failed, none]
+        assert !swift_without(clt).ok
+        assert swift_without(clt).detail == "not asked: `xcode-select -p` named no folder, as the row above says — " + SWIFT_ADVICE
+
+    folder: str? = fail(code: "unasked", msg: "not asked: no folder")
+    assert swift_without(folder).detail == "not asked: no folder"
+    assert doctor_asks.told(failed, otherwise: "not found — run `xcode-select --install`") == "`xcode-select -p` exited 2, saying `xcode-select: error: unable to get active developer directory` on its errors"
