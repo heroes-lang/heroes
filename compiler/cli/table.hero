@@ -104,14 +104,26 @@ function commands() -> [Command]
     parse_flags: [Flag] = [plain(spelling: "--dump-ast", what: "print the syntax tree")]
     check_flags: [Flag] = [
         plain(spelling: "--dump-scopes", what: "print the symbols and every binding")
-        plain(spelling: "--json", what: "write the diagnostics, and the program's holes with whether that list is whole, to stderr as JSON, schema 2 (design.md §4.17), instead of text; with --apply, print the program inside a JSON document of the same schema, on stdout")
+        plain(
+            spelling: "--json",
+            what: "write the diagnostics, and the program's holes with whether that list is whole, to stderr as JSON, schema 2 (design.md §4.17), instead of text; with --apply, print the program inside a JSON document of the same schema, on stdout"
+        )
         plain(spelling: "--brief", what: "one line per diagnostic instead of the full form")
-        plain(spelling: "--permissive", what: "drop the diagnostics that exist for the thesis — the control arm of Part 11's measurement")
+        plain(
+            spelling: "--permissive",
+            what: "drop the diagnostics that exist for the thesis — the control arm of Part 11's measurement"
+        )
         plain(spelling: "--apply", what: "print the program with every certain fix applied")
-        plain(spelling: "--in-place", what: "with --apply, rewrite the file instead of printing it; with --json as well, the document is printed all the same; given a directory, rewrite each file every program under it agrees on, so name the trees a migration means, never one holding records or cases wrong on purpose")
+        plain(
+            spelling: "--in-place",
+            what: "with --apply, rewrite the file instead of printing it; with --json as well, the document is printed all the same; given a directory, rewrite each file every program under it agrees on, so name the trees a migration means, never one holding records or cases wrong on purpose"
+        )
     ]
     build_flags: [Flag] = [
-        plain(spelling: "--permissive", what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)")
+        plain(
+            spelling: "--permissive",
+            what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)"
+        )
         plain(spelling: "--dump-ir", what: "print the lowered three-address IR and stop")
         plain(spelling: "--emit-c", what: "print the generated C11 and stop, instead of compiling it")
         valued(spelling: "-o", what: "write the artifact here instead of under build/")
@@ -122,7 +134,10 @@ function commands() -> [Command]
         plain(spelling: "-O2", what: "compile at -O2")
     ]
     run_flags: [Flag] = [
-        plain(spelling: "--permissive", what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)")
+        plain(
+            spelling: "--permissive",
+            what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)"
+        )
         valued(spelling: "-o", what: "keep the binary here as well as running it")
         search_path(spelling: "--include", what: "search this directory for an `extern` group's header; may repeat")
         search_path(spelling: "--library", what: "search this directory for a `link` library; may repeat")
@@ -131,16 +146,26 @@ function commands() -> [Command]
         plain(spelling: "-O2", what: "compile at -O2 (the default here)")
     ]
     test_flags: [Flag] = [
-        plain(spelling: "--permissive", what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)")
+        plain(
+            spelling: "--permissive",
+            what: "drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)"
+        )
         search_path(spelling: "--include", what: "search this directory for an `extern` group's header; may repeat")
         search_path(spelling: "--library", what: "search this directory for a `link` library; may repeat")
         plain(spelling: "--sanitize", what: "compile with -fsanitize=address,undefined -fno-sanitize=function")
         plain(spelling: "-O0", what: "compile at -O0 (the default here)")
         plain(spelling: "-O2", what: "compile at -O2")
-        named(spelling: "--only", what: "run only the tests whose title holds this text; none holding it is exit 2 (issue 1075, panel 018)", placeholder: "text")
+        named(
+            spelling: "--only",
+            what: "run only the tests whose title holds this text; none holding it is exit 2 (issue 1075, panel 018)",
+            placeholder: "text"
+        )
     ]
     fmt_flags: [Flag] = [
-        plain(spelling: "--in-place", what: "rewrite the file instead of printing it; prints nothing, and refuses a file it cannot parse")
+        plain(
+            spelling: "--in-place",
+            what: "rewrite the file instead of printing it; prints nothing, and refuses a file it cannot parse"
+        )
     ]
     no_flags: [Flag] = []
 
@@ -148,35 +173,90 @@ function commands() -> [Command]
     # (panel 235's R11): the program's folder each acts in, and `add`'s ways
     # of naming a package.
     add_flags: [Flag] = [
-        named(spelling: "--tag", what: "the tag a git address is added at; its commit is read and recorded beside it", placeholder: "tag")
-        named(spelling: "--path", what: "add the folder of a package being developed, read where it stands and never fetched", placeholder: "folder")
-        named(spelling: "--as", what: "the entry's name for a git address or a folder, where its last part will not do", placeholder: "name")
-        named(spelling: "--index", what: "the index a name is read from, written as the catalogue's `index` line where it has none", placeholder: "address")
-        named(spelling: "-C", what: "the program's folder, where its heroes.toml is (default: the current folder)", placeholder: "folder")
+        named(
+            spelling: "--tag",
+            what: "the tag a git address is added at; its commit is read and recorded beside it",
+            placeholder: "tag"
+        )
+        named(
+            spelling: "--path",
+            what: "add the folder of a package being developed, read where it stands and never fetched",
+            placeholder: "folder"
+        )
+        named(
+            spelling: "--as",
+            what: "the entry's name for a git address or a folder, where its last part will not do",
+            placeholder: "name"
+        )
+        named(
+            spelling: "--index",
+            what: "the index a name is read from, written as the catalogue's `index` line where it has none",
+            placeholder: "address"
+        )
+        named(
+            spelling: "-C",
+            what: "the program's folder, where its heroes.toml is (default: the current folder)",
+            placeholder: "folder"
+        )
     ]
     fetch_flags: [Flag] = [
-        named(spelling: "-C", what: "the program's folder, where its heroes.toml is (default: the current folder)", placeholder: "folder")
+        named(
+            spelling: "-C",
+            what: "the program's folder, where its heroes.toml is (default: the current folder)",
+            placeholder: "folder"
+        )
     ]
 
     # The verb that writes a new program or package (panel 244's R2): the kind
     # a flag, a program by default, and the folder the new one is made in.
     new_flags: [Flag] = [
-        plain(spelling: "--package", what: "write a package instead: its face module, `<name>.hero`, with its tests, and a private module under `<name>/internal/`")
-        named(spelling: "-C", what: "the folder the new one is made in (default: the current folder)", placeholder: "folder")
+        plain(
+            spelling: "--package",
+            what: "write a package instead: its face module, `<name>.hero`, with its tests, and a private module under `<name>/internal/`"
+        )
+        named(
+            spelling: "-C",
+            what: "the folder the new one is made in (default: the current folder)",
+            placeholder: "folder"
+        )
     ]
     mutate_flags: [Flag] = [
         plain(spelling: "--survivors", what: "print the mutants the compiler accepted, not only the rates")
         valued(spelling: "--operator", what: "score this operator alone, by its id")
-        plain(spelling: "--recovery", what: "replay the frozen plan of planted mistakes in the folder named (default: tests/golden/recovery) instead of scoring the metric (panel 187's R2)")
+        plain(
+            spelling: "--recovery",
+            what: "replay the frozen plan of planted mistakes in the folder named (default: tests/golden/recovery) instead of scoring the metric (panel 187's R2)"
+        )
         valued(spelling: "--compiler", what: "with --recovery, the compiler that judges the plan's mistakes")
-        valued(spelling: "-o", what: "with --recovery, the folder a run writes its records to, which must be new, or the run --compare reads")
-        valued(spelling: "--compare", what: "with --recovery, read the run in -o against this earlier one, the base, and name every mutant that moved")
-        valued(spelling: "--cut", what: "with --recovery, cut a new plan from the programs of this folder, an exported commit, lexed and judged by --compiler, into the new folder -o")
+        valued(
+            spelling: "-o",
+            what: "with --recovery, the folder a run writes its records to, which must be new, or the run --compare reads"
+        )
+        valued(
+            spelling: "--compare",
+            what: "with --recovery, read the run in -o against this earlier one, the base, and name every mutant that moved"
+        )
+        valued(
+            spelling: "--cut",
+            what: "with --recovery, cut a new plan from the programs of this folder, an exported commit, lexed and judged by --compiler, into the new folder -o"
+        )
     ]
     probe_flags: [Flag] = [
-        named(spelling: "--family", what: "make that family's variants alone: single, multi, bracket, paren, ends, columns or texts", placeholder: "name")
-        named(spelling: "--stride", what: "judge one variant in that many of each family, the first included, and count them all", placeholder: "count")
-        named(spelling: "--offset", what: "with --stride, start that many variants on, so the runs of each offset below the stride judge every variant once", placeholder: "count")
+        named(
+            spelling: "--family",
+            what: "make that family's variants alone: single, multi, bracket, paren, ends, columns or texts",
+            placeholder: "name"
+        )
+        named(
+            spelling: "--stride",
+            what: "judge one variant in that many of each family, the first included, and count them all",
+            placeholder: "count"
+        )
+        named(
+            spelling: "--offset",
+            what: "with --stride, start that many variants on, so the runs of each offset below the stride judge every variant once",
+            placeholder: "count"
+        )
     ]
 
     # The one flag in this table that reaches the network, beside the two
@@ -186,25 +266,112 @@ function commands() -> [Command]
     # would be red on every fork's pull request forever, because the
     # repository is public and GitHub passes no secret to a fork.
     measure_flags: [Flag] = [
-        plain(spelling: "--refresh", what: "ask the model's own tokeniser and print the constants to paste (needs ANTHROPIC_API_KEY and curl 8.3.0)")
+        plain(
+            spelling: "--refresh",
+            what: "ask the model's own tokeniser and print the constants to paste (needs ANTHROPIC_API_KEY and curl 8.3.0)"
+        )
     ]
     return [
         Command(tag: .lex_cmd, name: "lex", operand: .file_operand, flags: lex_flags, summary: "check the token stream")
         Command(tag: .parse_cmd, name: "parse", operand: .file_operand, flags: parse_flags, summary: "check the syntax")
-        Command(tag: .check_cmd, name: "check", operand: .file_operand, flags: check_flags, summary: "check names and types")
-        Command(tag: .doc_cmd, name: "doc", operand: .module_operand, flags: no_flags, summary: "print a module's reference, a `.hero` file or `<name>/<module>` through heroes.toml: each declaration's signature, what documents it, the call a program writes and its examples; refuses a comment whose parameter lines do not name each parameter once, in order")
-        Command(tag: .build_cmd, name: "build", operand: .file_operand, flags: build_flags, summary: "compile to a native binary")
-        Command(tag: .run_cmd, name: "run", operand: .file_operand, flags: run_flags, summary: "compile and execute (the dev loop, -O2); `-- a b` passes a and b to the program")
-        Command(tag: .test_cmd, name: "test", operand: .file_operand, flags: test_flags, summary: "run the file's `test` blocks")
-        Command(tag: .fmt_cmd, name: "fmt", operand: .file_operand, flags: fmt_flags, summary: "print the canonical form")
-        Command(tag: .add_cmd, name: "add", operand: .package_operand, flags: add_flags, summary: "add a package to the program's heroes.toml: a name from the index, a git address with --tag, a folder with --path, or <entry>/<path>, one package of an entry publishing several, to that entry's packages line; writes every package of the build with its sum, and places each")
-        Command(tag: .fetch_cmd, name: "fetch", operand: .no_operand, flags: fetch_flags, summary: "place every package heroes.toml names under heroes.packages/, each checked against its sum; build, check and run never fetch")
-        Command(tag: .new_cmd, name: "new", operand: .name_operand, flags: new_flags, summary: "write a new program, its main.hero, into a new folder named for it, or with --package a new package; refuses a name already there, and then writes nothing")
-        Command(tag: .doctor_cmd, name: "doctor", operand: .no_operand, flags: no_flags, summary: "check the toolchain (clang, CLT, arch, runtime, cache)")
-        Command(tag: .mutate_cmd, name: "mutate", operand: .optional_operand, flags: mutate_flags, summary: "metric 3: make one plausible mistake per site and count what the compiler catches (default: examples/)")
-        Command(tag: .probe_cmd, name: "probe", operand: .optional_operand, flags: probe_flags, summary: "put a comment at every place one can stand in each file, format every variant, and judge that `fmt` keeps each comment where it was (default: the formatter's fixture directories)")
-        Command(tag: .measure_cmd, name: "measure", operand: .optional_operand, flags: measure_flags, summary: "count a spec file against its ceiling (default: spec/heroes-spec.md)")
-        Command(tag: .grammar_cmd, name: "grammar", operand: .no_operand, flags: no_flags, summary: "print the terminals and the precedence, from the compiler's own tables")
+        Command(
+            tag: .check_cmd,
+            name: "check",
+            operand: .file_operand,
+            flags: check_flags,
+            summary: "check names and types"
+        )
+        Command(
+            tag: .doc_cmd,
+            name: "doc",
+            operand: .module_operand,
+            flags: no_flags,
+            summary: "print a module's reference, a `.hero` file or `<name>/<module>` through heroes.toml: each declaration's signature, what documents it, the call a program writes and its examples; refuses a comment whose parameter lines do not name each parameter once, in order"
+        )
+        Command(
+            tag: .build_cmd,
+            name: "build",
+            operand: .file_operand,
+            flags: build_flags,
+            summary: "compile to a native binary"
+        )
+        Command(
+            tag: .run_cmd,
+            name: "run",
+            operand: .file_operand,
+            flags: run_flags,
+            summary: "compile and execute (the dev loop, -O2); `-- a b` passes a and b to the program"
+        )
+        Command(
+            tag: .test_cmd,
+            name: "test",
+            operand: .file_operand,
+            flags: test_flags,
+            summary: "run the file's `test` blocks"
+        )
+        Command(
+            tag: .fmt_cmd,
+            name: "fmt",
+            operand: .file_operand,
+            flags: fmt_flags,
+            summary: "print the canonical form"
+        )
+        Command(
+            tag: .add_cmd,
+            name: "add",
+            operand: .package_operand,
+            flags: add_flags,
+            summary: "add a package to the program's heroes.toml: a name from the index, a git address with --tag, a folder with --path, or <entry>/<path>, one package of an entry publishing several, to that entry's packages line; writes every package of the build with its sum, and places each"
+        )
+        Command(
+            tag: .fetch_cmd,
+            name: "fetch",
+            operand: .no_operand,
+            flags: fetch_flags,
+            summary: "place every package heroes.toml names under heroes.packages/, each checked against its sum; build, check and run never fetch"
+        )
+        Command(
+            tag: .new_cmd,
+            name: "new",
+            operand: .name_operand,
+            flags: new_flags,
+            summary: "write a new program, its main.hero, into a new folder named for it, or with --package a new package; refuses a name already there, and then writes nothing"
+        )
+        Command(
+            tag: .doctor_cmd,
+            name: "doctor",
+            operand: .no_operand,
+            flags: no_flags,
+            summary: "check the toolchain (clang, CLT, arch, runtime, cache)"
+        )
+        Command(
+            tag: .mutate_cmd,
+            name: "mutate",
+            operand: .optional_operand,
+            flags: mutate_flags,
+            summary: "metric 3: make one plausible mistake per site and count what the compiler catches (default: examples/)"
+        )
+        Command(
+            tag: .probe_cmd,
+            name: "probe",
+            operand: .optional_operand,
+            flags: probe_flags,
+            summary: "put a comment at every place one can stand in each file, format every variant, and judge that `fmt` keeps each comment where it was (default: the formatter's fixture directories)"
+        )
+        Command(
+            tag: .measure_cmd,
+            name: "measure",
+            operand: .optional_operand,
+            flags: measure_flags,
+            summary: "count a spec file against its ceiling (default: spec/heroes-spec.md)"
+        )
+        Command(
+            tag: .grammar_cmd,
+            name: "grammar",
+            operand: .no_operand,
+            flags: no_flags,
+            summary: "print the terminals and the precedence, from the compiler's own tables"
+        )
         Command(tag: .this_cmd, name: "this", operand: .no_operand, flags: no_flags, summary: "print The Zen of Heroes")
     ]
 

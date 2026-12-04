@@ -20,6 +20,7 @@ use cli/check_json
 use cli/holes_json
 use cli/io
 use cli/layer_said
+use cli/strings
 use cli/table as cli_table
 use diag
 use diag_render
@@ -55,7 +56,13 @@ function run(s: source.Source, inv: argv.Invocation) -> cli_table.Exit
     if !stop_g.is_err()
         return stop_g.must()
     out = rename_fit.judged(
-        resolve.resolve_as(parsed.tree, s, parsed.decls, parsed.uses, permissive: argv.has(inv, spelling: "--permissive")),
+        resolve.resolve_as(
+            parsed.tree,
+            s,
+            parsed.decls,
+            parsed.uses,
+            permissive: argv.has(inv, spelling: "--permissive")
+        ),
         s,
         parsed
     )
@@ -263,7 +270,13 @@ function said_at(s: source.Source, inv: argv.Invocation, stage: i64) -> [diag.Di
     if graph.len() > 0 || stage == 2
         return at_stage(said: graph, found: 2, stage: stage)
     out = rename_fit.judged(
-        resolve.resolve_as(parsed.tree, s, parsed.decls, parsed.uses, permissive: argv.has(inv, spelling: "--permissive")),
+        resolve.resolve_as(
+            parsed.tree,
+            s,
+            parsed.decls,
+            parsed.uses,
+            permissive: argv.has(inv, spelling: "--permissive")
+        ),
         s,
         parsed
     )
@@ -327,7 +340,7 @@ test "stages stop on the first noise, apply repairs, holes stay exit 0"
     fs = source.new_source(name: "t.hero", text: fixable)
     parsed = parse.parse(fs.text)
     repaired = certain.applied(parsed.diagnostics, fs).text
-    assert has_text(text: repaired, needle: "function main()")
+    assert strings.holds(text: repaired, needle: "function main()")
 
     # And nowhere else (defect 133's second round): `fn = 3` in a body was
     # repaired to `function = 3`, a program the parser refuses, and this test
@@ -406,7 +419,7 @@ test "a module used without its use line is told the line, once (defect 2292)"
     out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
     assert out.diagnostics.len() == 1
     assert out.diagnostics[0].code == "unknown_name"
-    assert has_text(text: out.diagnostics[0].message, needle: "`use selftest_strs2292`")
+    assert strings.holds(text: out.diagnostics[0].message, needle: "`use selftest_strs2292`")
     assert out.diagnostics[0].fixes[0].certainty == .guess
     assert out.diagnostics[0].fixes[0].replacement == "use selftest_strs2292\n"
 
@@ -416,10 +429,10 @@ test "the json schema leads with its version and escapes its strings"
     parsed = parse.parse_source(s)
     out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
     got = check_json.json(out.diagnostics, s, holes: holes_json.unknown())
-    assert has_text(text: got, needle: "{\n  \"schema\": 2,\n  \"kind\": \"diagnostics\",\n  \"read\": [\n")
-    assert has_text(text: got, needle: "\"code\": \"unused_binding\"")
-    assert has_text(text: got, needle: "\"file\": \"t.hero\"")
-    assert has_text(text: got, needle: "  ],\n  \"holes\": [],\n  \"holes_complete\": false\n}\n")
+    assert strings.holds(text: got, needle: "{\n  \"schema\": 2,\n  \"kind\": \"diagnostics\",\n  \"read\": [\n")
+    assert strings.holds(text: got, needle: "\"code\": \"unused_binding\"")
+    assert strings.holds(text: got, needle: "\"file\": \"t.hero\"")
+    assert strings.holds(text: got, needle: "  ],\n  \"holes\": [],\n  \"holes_complete\": false\n}\n")
 
 # Panel 193's R8: the help says the schema the writer writes and the stream
 # it writes to, held to `check_json.SCHEMA` so the two cannot part: stderr
@@ -433,36 +446,9 @@ test "the help names the answer's schema and its stream"
                 if f.spelling == "--json"
                     said @ f.what
 
-    assert has_text(text: said, needle: "schema " + check_json.SCHEMA.to_str())
-    assert has_text(text: said, needle: "stderr")
-    assert has_text(
+    assert strings.holds(text: said, needle: "schema " + check_json.SCHEMA.to_str())
+    assert strings.holds(text: said, needle: "stderr")
+    assert strings.holds(
         text: said,
         needle: "with --apply, print the program inside a JSON document of the same schema, on stdout"
     )
-
-function has_text(text: str, needle: str) -> bool
-    cs = text.chars()
-    needle_cs = needle.chars()
-
-    if needle_cs.len() == 0
-        return true
-
-    if needle_cs.len() > cs.len()
-        return false
-    start: i64 @= 0
-
-    while start <= cs.len() - needle_cs.len()
-        matched: bool @= true
-        offset: i64 @= 0
-
-        while offset < needle_cs.len()
-            if cs[start + offset] != needle_cs[offset]
-                matched @ false
-                break
-            offset @ offset + 1
-
-        if matched
-            return true
-        start @ start + 1
-
-    return false

@@ -142,7 +142,7 @@ function told_of(refs: [link_report.Reference], names: [str], s: source.Source, 
 
             if found.is_err()
                 return fail(code: "none", msg: "no header explains `" + name + "`")
-            findings @ merged(findings, one: found.must())
+            findings @ needs_told.merged(findings, one: found.must())
 
     out: [diag.Diagnostic] @= []
 
@@ -220,13 +220,29 @@ function explained(asked: Asked, name: str, s: source.Source, decls: [ast.Decl],
 
             if macro == name
                 return ok(
-                    needs_told.Finding(span: bound.must().span, header: bound.must().header, binding: binding, macro: macro, body: fail(code: "none", msg: "a macro"), file: "", names: [name])
+                    needs_told.Finding(
+                        span: bound.must().span,
+                        header: bound.must().header,
+                        binding: binding,
+                        macro: macro,
+                        body: fail(code: "none", msg: "a macro"),
+                        file: "",
+                        names: [name]
+                    )
                 )
-        body = reaching(asked.bodies, from: start, name: name)
+        body = header_bodies.reaching(asked.bodies, from: start, name: name)
 
         if !body.is_err()
             return ok(
-                needs_told.Finding(span: bound.must().span, header: bound.must().header, binding: binding, macro: macro, body: body, file: shown(s, decls, file: body.must().file), names: [name])
+                needs_told.Finding(
+                    span: bound.must().span,
+                    header: bound.must().header,
+                    binding: binding,
+                    macro: macro,
+                    body: body,
+                    file: shown(s, decls, file: body.must().file),
+                    names: [name]
+                )
             )
 
     for body in asked.bodies
@@ -235,7 +251,15 @@ function explained(asked: Asked, name: str, s: source.Source, decls: [ast.Decl],
 
             if !group.is_err()
                 return ok(
-                    needs_told.Finding(span: group.must().span, header: group.must().header, binding: "", macro: "", body: ok(body), file: group.must().header, names: [name])
+                    needs_told.Finding(
+                        span: group.must().span,
+                        header: group.must().header,
+                        binding: "",
+                        macro: "",
+                        body: ok(body),
+                        file: group.must().header,
+                        names: [name]
+                    )
                 )
 
             for header in headers
@@ -243,7 +267,15 @@ function explained(asked: Asked, name: str, s: source.Source, decls: [ast.Decl],
 
                 if !first.is_err()
                     return ok(
-                        needs_told.Finding(span: first.must().span, header: first.must().header, binding: "", macro: "", body: ok(body), file: shown(s, decls, file: body.file), names: [name])
+                        needs_told.Finding(
+                            span: first.must().span,
+                            header: first.must().header,
+                            binding: "",
+                            macro: "",
+                            body: ok(body),
+                            file: shown(s, decls, file: body.file),
+                            names: [name]
+                        )
                     )
 
     return fail(code: "none", msg: "no text of the headers names it")
@@ -293,48 +325,6 @@ function shown(s: source.Source, decls: [ast.Decl], file: str) -> str
         return group.must().header
     return group_file.plain(file)
 
-# The body `from` reaches through the bodies the header list defines, itself
-# first, that names `name`, breadth first; absent where none does.
-function reaching(bodies: [header_bodies.Body], from: str, name: str) -> header_bodies.Body?
-    queue: [str] @= [from]
-    seen: {str: bool} @= {}
-    seen[from] @ true
-    at: i64 @= 0
-
-    while at < queue.len()
-        body = header_bodies.body_of(bodies, name: queue[at])
-        at @ at + 1
-
-        if body.is_err()
-            continue
-
-        if header_bodies.refers(body.must(), name: name)
-            return body
-
-        for callee in body.must().calls
-            if seen[callee].is_err()
-                seen[callee] @ true
-                queue @ queue.push(callee)
-
-    return fail(code: "none", msg: "no body it reaches names it")
-
-# `findings` with `one` added: its names joined to a finding told at the same
-# place through the same text.
-function merged(findings: [needs_told.Finding], one: needs_told.Finding) -> [needs_told.Finding]
-    out: [needs_told.Finding] @= findings
-
-    for i in range(from: 0, to: out.len())
-        if out[i].span.start == one.span.start && out[i].macro == one.macro && body_name(out[i]) == body_name(one)
-            out[i].names @ strings.with_all(list: out[i].names, more: one.names)
-            return out
-
-    return out.push(one)
-
-function body_name(one: needs_told.Finding) -> str
-    if one.body.is_err()
-        return ""
-    return one.body.must().name
-
 ## Tests
 
 test "the body a binding reaches through the header's functions names the missing name (defect 2372)"
@@ -369,12 +359,12 @@ test "the body a binding reaches through the header's functions names the missin
         writes: []
     )
     bodies = [mid, top, loop]
-    assert reaching(bodies, from: "top_fast", name: "base_helper").must().name == "top_fast"
-    assert reaching(bodies, from: "top_fast", name: "base_count").must().name == "top_fast"
-    assert reaching(bodies, from: "top_fast", name: "base_two").must().name == "mid"
-    assert reaching(bodies, from: "mid", name: "base_helper").is_err()
-    assert reaching(bodies, from: "loop", name: "base_two").is_err()
-    assert reaching(bodies, from: "nothing", name: "base_two").is_err()
+    assert header_bodies.reaching(bodies, from: "top_fast", name: "base_helper").must().name == "top_fast"
+    assert header_bodies.reaching(bodies, from: "top_fast", name: "base_count").must().name == "top_fast"
+    assert header_bodies.reaching(bodies, from: "top_fast", name: "base_two").must().name == "mid"
+    assert header_bodies.reaching(bodies, from: "mid", name: "base_helper").is_err()
+    assert header_bodies.reaching(bodies, from: "loop", name: "base_two").is_err()
+    assert header_bodies.reaching(bodies, from: "nothing", name: "base_two").is_err()
 
 constant TEXT: str
     "extern \"fast.h\" link \"top\"\n    function top_fast() -> i32\n\nfunction main()\n    print(top_fast())\n"

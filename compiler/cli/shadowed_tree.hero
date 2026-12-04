@@ -54,7 +54,7 @@
 #   question the listing's headers write finds it, the landed rule refuses it
 #   wherever a named folder found it.
 
-use cli/deps
+use cli/include_depth
 use cli/order_trial
 use cli/package_reads
 use cli/process
@@ -90,49 +90,6 @@ function text(headers: [str]) -> str
         lines @ lines.push(line)
 
     return lines.join("\n") + "\n"
-
-# One line of clang's `-H`: how deep the file was included, and its path as
-# clang wrote it.
-record Entry
-    depth: i64
-    path: str
-
-# The `-H` lines of what clang said: one or more dots, a space, a path,
-# written as a C string literal's text (`unwritten`).
-function entries(said: str) -> [Entry]
-    out: [Entry] @= []
-
-    for row in deps.lines(said)
-        line = clang_place.without_return(row)
-        dots: i64 @= 0
-
-        while dots < line.len() && line[dots] == '.'
-            dots @ dots + 1
-
-        if dots > 0 && dots + 1 < line.len() && line[dots] == ' '
-            out @ out.push(Entry(depth: dots, path: unwritten(line.slice(from: dots + 1, to: line.len()))))
-
-    return out
-
-# **A path as `-H` writes it, read back**: clang writes each path as a C
-# string literal's text (`Lexer::Stringify`), a `\` before a `\` or a `"`, so
-# on Windows `build\\evil\\lib.h` is `build\evil\lib.h`, which the refusal
-# named `build/evil//lib.h` and could not open to read its includes until
-# then (defect 2359, measured on the Windows box with clang 23.1.1).
-function unwritten(path: str) -> str
-    pieces: [str] @= []
-    start: i64 @= 0
-    at: i64 @= 0
-
-    while at < path.len()
-        if path[at] == '\\' && at + 1 < path.len() && (path[at + 1] == '\\' || path[at + 1] == '"')
-            pieces @ pieces.push(path.slice(from: start, to: at))
-            start @ at + 1
-            at @ at + 2
-        else
-            at @ at + 1
-
-    return pieces.push(path.slice(from: start, to: path.len())).join("")
 
 # What the rule reads of a unit's search: the headers the groups name;
 # `named` and `others` as `stand_in.finder` reads them, `others[0]` the
@@ -172,7 +129,7 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
     # file's includer is the entry one level up.
     chain: [str] @= [""]
 
-    for one in entries(said)
+    for one in include_depth.entries(said)
         while chain.len() > one.depth
             chain @ chain.slice(from: 0, to: chain.len() - 1)
 
@@ -196,7 +153,15 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
             if !told.is_err()
                 told_of[path] @ true
                 out @ out.push(
-                    stand_in.Shadow(path: one.path, folder: folder, named: name, reader: told.must().reader, quoted: told.must().quoted, written: told.must().written, asked: false)
+                    stand_in.Shadow(
+                        path: one.path,
+                        folder: folder,
+                        named: name,
+                        reader: told.must().reader,
+                        quoted: told.must().quoted,
+                        written: told.must().written,
+                        asked: false
+                    )
                 )
 
     # The headers' questions, read once and only where a file is only asked
@@ -232,7 +197,15 @@ function shadows(said: str, paths: [str], search: Search) -> [stand_in.Shadow]
                 told = asked_reader(asking.must(), path: path, folder: folder, search: search)
                 seen[path] @ true
                 out @ out.push(
-                    stand_in.Shadow(path: written, folder: folder, named: name, reader: told.reader, quoted: told.quoted, written: told.written, asked: true)
+                    stand_in.Shadow(
+                        path: written,
+                        folder: folder,
+                        named: name,
+                        reader: told.reader,
+                        quoted: told.quoted,
+                        written: told.written,
+                        asked: true
+                    )
                 )
 
     return out
@@ -274,7 +247,7 @@ record Reader
 
 # Why a file `name` of the named folder `folder`, included by `reader`, is
 # refused, or none where it is the program's own or a library's.
-function refused(one: Entry, reader: str, name: str, folder: str, search: Search) -> Reader?
+function refused(one: include_depth.Entry, reader: str, name: str, folder: str, search: Search) -> Reader?
     if one.depth == 1
         if of_group(path: one.path, groups: search.groups)
             return fail(code: "own", msg: "the header a group names")
@@ -354,7 +327,12 @@ test "a file of a named folder is told by who included it, and a group's own hea
     got = shadows(
         said: said,
         paths: [root + "/src/time.h", root + "/src/locale.h", root + "/src/absent.h"],
-        search: Search(groups: ["money.h", "stdio.h", "quoted.h"], named: [root + "/src"], others: [root + "/rt", root + "/sdk"], libraries: [])
+        search: Search(
+            groups: ["money.h", "stdio.h", "quoted.h"],
+            named: [root + "/src"],
+            others: [root + "/rt", root + "/sdk"],
+            libraries: []
+        )
     )
     assert got.len() == 4
     assert got[0].named == "heroes_unit.h" && got[0].reader == "" && !got[0].asked
@@ -364,10 +342,12 @@ test "a file of a named folder is told by who included it, and a group's own hea
     # A file `-M` lists and `-H` shows entered nowhere is one a header only
     # asks after (defect 2356); one `-MG` lists and no folder holds is none.
     assert got[3].named == "locale.h" && got[3].asked && got[3].reader == ""
-    assert entries("x\n.. a/b.h\n.\n...c\n")[0].depth == 2 && entries("x\n.. a/b.h\n").len() == 1
+    assert include_depth.entries("x\n.. a/b.h\n.\n...c\n")[0].depth == 2 && include_depth.entries("x\n.. a/b.h\n").len() == 1
 
     # Windows' paths come back as clang wrote them, each `\` once (defect 2359).
-    windows = entries(". build\\\\evil\\\\lib.h\r\n.. C:\\\\Program Files\\\\Kits\\\\stdio.h\r\n.. a\\\"b.h\n")
+    windows = include_depth.entries(
+        ". build\\\\evil\\\\lib.h\r\n.. C:\\\\Program Files\\\\Kits\\\\stdio.h\r\n.. a\\\"b.h\n"
+    )
     assert windows[0].path == "build\\evil\\lib.h" && windows[1].path == "C:\\Program Files\\Kits\\stdio.h" && windows[2].path == "a\"b.h"
     assert clang_place.slashed(windows[0].path) == "build/evil/lib.h"
     assert of_group(path: "inc/./x.h", groups: ["./x.h"]) && of_group(path: "inc/sub/x.h", groups: ["sub/x.h"]) && !of_group(path: "inc/ax.h", groups: ["x.h"])
@@ -396,7 +376,7 @@ test "a nested header's sibling named in quotes from its own folder is its own, 
     assert !write_file(path: root + "/src/sys/timeb.h", text: "#define TIMEB_OWN 21\n").is_err()
     named = [root + "/src"]
     others = [root + "/rt", root + "/sdk"]
-    file = Entry(depth: 2, path: root + "/src/sys/timeb.h")
+    file = include_depth.Entry(depth: 2, path: root + "/src/sys/timeb.h")
     verdicts = [
         ["sys/clock.h", "#include \"timeb.h\"\n", "own"]
         ["sys/dot.h", "#  include \"./timeb.h\"\n", "own"]
@@ -471,7 +451,12 @@ test "a file of a folder only pkg-config names is the library's, but where its n
     got = shadows(
         said: lines.join("\n") + "\n",
         paths: [root + "/lib/k/opt.h", root + "/lib/stdbool.h"],
-        search: Search(groups: ["own.h", "stdio.h", "two.h"], named: [root + "/src", root + "/lib", root + "/inc"], others: [root + "/rt", root + "/sdk"], libraries: [root + "/lib"])
+        search: Search(
+            groups: ["own.h", "stdio.h", "two.h"],
+            named: [root + "/src", root + "/lib", root + "/inc"],
+            others: [root + "/rt", root + "/sdk"],
+            libraries: [root + "/lib"]
+        )
     )
     assert got.len() == 6
     assert got[0].named == "stdio.h" && got[0].folder == root + "/lib" && got[0].reader == "`" + root + "/src/own.h`"
