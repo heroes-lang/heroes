@@ -450,6 +450,35 @@ test "an Apple target's layer seals by its CryptoKit member, which only a progra
     )
     assert !process.remove_tree(dir).is_err()
 
+# **A program deriving a key by PBKDF2 takes that member alone** (defect
+# 2687): until 2026-12-04 PBKDF2 stood in `hero_crypto.c`, so the linker took
+# that member whole into every program reaching Rebel's `crypto`, one that
+# only digested included, and on an Apple target with it the Security and
+# CoreFoundation frameworks and the CryptoKit member's Swift. A program
+# deriving RFC 7914's second key through `hero_crypto_pbkdf2.h` gets it where
+# the machine computes PBKDF2 (a Linux machine with no `libcrypto.so.3` says
+# so instead), reaches no member written in Swift, and takes
+# `hero_crypto_pbkdf2` and no other member. On an MSVC target a binary holds
+# no symbol table, so what it took is the Windows box's to read, as the
+# links' test above says.
+test "a program deriving by PBKDF2 takes its own member alone, never hero_crypto nor its CryptoKit member (defect 2687)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    dir = "build/selftest-layer-pbkdf2-2687"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert layer_reach.reached(t, named: ["hero_crypto_pbkdf2.h"]).must().len() == 0
+    deriving = linked_program(
+        t,
+        dir: dir,
+        name: "deriving",
+        body: "#include \"hero_crypto_pbkdf2.h\"\n#include <string.h>\nint main(void) {\n    static const unsigned char want[64] = { 0x4d, 0xdc, 0xd8, 0xf6, 0x0b, 0x98, 0xbe, 0x21, 0x83, 0x0c, 0xee, 0x5e, 0xf2, 0x27, 0x01, 0xf9, 0x64, 0x1a, 0x44, 0x18, 0xd0, 0x4c, 0x04, 0x14, 0xae, 0xff, 0x08, 0x87, 0x6b, 0x34, 0xab, 0x56, 0xa1, 0xd4, 0x25, 0xa1, 0x22, 0x58, 0x33, 0x54, 0x9a, 0xdb, 0x84, 0x1b, 0x51, 0xc9, 0xb3, 0x17, 0x6a, 0x27, 0x2b, 0xde, 0xbb, 0xa1, 0xd0, 0x78, 0x47, 0x8f, 0x62, 0xb3, 0x97, 0xf3, 0x3c, 0x8d };\n    unsigned char key[64];\n    int64_t made = hero_crypto_pbkdf2(HERO_CRYPTO_PBKDF2_SHA256, \"Password\", 8, \"NaCl\", 4, 80000, key, 64);\n    if (hero_crypto_pbkdf2_offers(HERO_CRYPTO_PBKDF2_SHA256) != 1) {\n        return made == -1 && hero_crypto_pbkdf2_last_error() == HERO_CRYPTO_PBKDF2_UNSUPPORTED ? 0 : 1;\n    }\n    return made == 64 && memcmp(key, want, 64) == 0 && hero_crypto_pbkdf2_last_error() == HERO_CRYPTO_PBKDF2_OK ? 0 : 1;\n}\n"
+    )
+
+    if !link_flags.msvc(t.target)
+        archived = archive(t, level: "-O0", sanitize: false, swift: layer_reach.no_members()).must()[0]
+        assert taken(members: defined_by(t, path: archived), by: defined_by(t, path: deriving)) == ["hero_crypto_pbkdf2"]
+    assert !process.remove_tree(dir).is_err()
+
 # **Two cold builds in one `build/` write one archive, and the cache serves
 # only the one its archiver wrote.** The key and the listing name one archive
 # in every `build/`; within one, every archive of the members is one set of
