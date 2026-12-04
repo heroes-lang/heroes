@@ -56,3 +56,15 @@ built. And its tree-sitter grammar, which Helix, Neovim and Zed read, "should
 never reject a program the compiler accepts" and is checked over every source
 file of the repository; here that check would be `heroes lex` over the tree,
 as the site's highlighter is held to it.
+
+## Retired into M-served-editors, 2026-12-03
+
+**Retired 2026-12-03 into M-served-editors**, by the author's instruction of that day
+(`docs/roadmap/scheduling.md`): this row and M-lsp-server are one,
+`docs/roadmap/milestones/M-served-editors.md`. Two of this page's four bullets landed before
+the merger, as its correction of 2026-10-14 says (debugging through `lldb-dap`, a `.vsix` that
+installs by hand); the client of `heroes lsp`, the quick fixes from `certain` fixes, formatting
+on save and `heroes doctor` as the health check are M-served-editors' work, and so are the
+three things read in Goose's extension on 2026-10-25. The debugging ruling stands here at its
+date, *`lldb-dap` composes, this project writes no debug adapter*, and
+`editors/vscode/extension.js` goes on citing this page for it.

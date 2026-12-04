@@ -167,12 +167,12 @@ working is a calculator, spread over four modules, with its own tests.
 
 | working today | not yet |
 |---|---|
-| lexer, parser, formatter, resolver, bidirectional type checker | a second backend, the proof that the IR is not C in disguise |
-| three-address IR with basic blocks, ownership pass, C11 emission, one `.c` per module behind a build cache | an LSP server, the program an editor asks for errors as you type; the VS Code extension in `editors/vscode/` highlights `.hero` files, runs `check`, `build`, `run` and `test` as tasks, and debugs a program through lldb with Heroes' own value formatters |
-| value semantics with copy-on-write, refcounted `str`/`[T]`/`{K: V}` | a comparison with other languages, which the thesis's measurement below leaves for later |
-| generics by monomorphisation, function values, `T?`, `test`/`assert` | an installer of any kind: a tap, a manifest, a flake, an image |
-| packages: a catalogue, `heroes.toml`, that names each dependency with the fingerprint of every file it holds, checked at every build, and `heroes add` and `heroes fetch` to fill it | a compatibility promise, which is why the version stays below `1.0.0` |
-| threads, isolated, with a stack guard that speaks on every one | the two books of `docs/records/book/`: how this language came to be, and the guide as a book you would find in a shop |
+| lexer, parser, formatter, resolver, bidirectional type checker | an LSP server, the program an editor asks for errors as you type; the VS Code extension in `editors/vscode/` highlights `.hero` files, runs `check`, `build`, `run` and `test` as tasks, and debugs a program through lldb with Heroes' own value formatters |
+| three-address IR with basic blocks, ownership pass, C11 emission, one `.c` per module behind a build cache | a comparison with other languages, which the thesis's measurement below leaves for later |
+| value semantics with copy-on-write, refcounted `str`/`[T]`/`{K: V}` | an installer of any kind: a tap, a manifest, a flake, an image |
+| generics by monomorphisation, function values, `T?`, `test`/`assert` | a compatibility promise, which is why the version stays below `1.0.0` |
+| packages: a catalogue, `heroes.toml`, that names each dependency with the fingerprint of every file it holds, checked at every build, and `heroes add` and `heroes fetch` to fill it | the guide, as a book you would find in a shop, written from `docs/records/book/` |
+| threads, isolated, with a stack guard that speaks on every one | |
 | an FFI that binds raylib, SDL, SQLite and curl with no shim, a callback from C running on a stack of the runtime's own | |
 | `read_file`/`write_file`, `args()`, `exit(code)` | |
 | `heroes doc`, a module's reference printed from its own comments, with the call a program writes and its examples | |

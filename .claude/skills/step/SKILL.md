@@ -203,6 +203,17 @@ Milestone close — the checklist (this is its only copy):
   rule, an `adjacent` one counting as `blocking` from its second tag, and a
   feature or a task did not: on 2026-10-14, 44 of the 49 open were filed in
   September against a tree that had since closed rows 33 to 65;
+- **leave none of the milestone's own issues open** (author instruction
+  2026-12-03, meant as: *I want to reach zero open issues at the end*;
+  M-homed-issues, `docs/roadmap/scheduling.md`'s entry of that day): `heroes
+  run tests/harness/issues.hero -- open --milestone <its name>` lists nothing
+  when the tag is placed. An item the milestone did not do is moved to the
+  row that owes it, by `edit` and a dated comment saying why it is that
+  row's, or closed with its refusal written and the fact that would bring it
+  back; never left where it is, and never moved to the next row because it is
+  next. On 2026-12-03, 78 of the 103 open issues named
+  M-rebel-packages-manager, the row then next, whose own work was one
+  feature, 2315;
 - **WRITE** the milestone's `/learn` offers as questions of `docs/learn/`
   (walkthrough, golden ratification, mutation drill, exit-quiz), and **do not
   put them to the author**. `/learn` is never convened by the assistant, not at

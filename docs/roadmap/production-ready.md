@@ -68,3 +68,13 @@ M-arm-platform closed on 2026-09-18.
   § Appendix — Historical grounding, the Go bullet's *five years after 1.0*;
   and the sweep's *no occurrence of deprecation* was true of the 3,612 lines it
   read, design.md naming a C header's deprecation mark since (§4.19, panel 208).
+
+**Corrected 2026-12-03** (the chain's re-ordering of that day,
+`docs/roadmap/scheduling.md`):
+
+- **Row 9's owner is one row to come**: M-lsp-server and M-vscode-extension
+  were retired into M-served-editors, row 88; M-doc-generator had been
+  retired into M-rebel-library on 2026-11-15, where `heroes doc` was built.
+- **Row 10's *both books* is one row to come**: M-journey-book left the
+  chain, the journey being the author's own book, written and kept up by
+  them, and the guide is M-guide-book, row 93.

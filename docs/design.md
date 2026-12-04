@@ -629,12 +629,28 @@ declarations against reality. Since FFI ease is a founding constraint and not a 
 backend is now **C emission** (§3.1; decided in panel 001), and the three points that managed the
 tension become:
 
-1. **The internal IR stays clean and backend-agnostic** — a claim that is only redeemable by
-   actually building a second backend, which is why the QBE backend is *scheduled* post-fixpoint
-   (Part 7 item 14) rather than left as "maybe".
+1. **No code generator but the C emitter reads the IR** (Part 6, *A code generator that reads this
+   compiler's IR*; panel 265, 2026-12-03). Until that day this point read *The internal IR stays
+   clean and backend-agnostic — a claim that is only redeemable by actually building a second
+   backend, which is why the QBE backend is scheduled post-fixpoint (Part 7 item 14) rather than
+   left as "maybe"*: the claim was decision 6's first reason for scheduling QBE (whose item is 15),
+   and it was withdrawn with that backend, which the author refused. What is true of the IR,
+   measured that day: no module of `compiler/ir/` has a `use` line naming one of `compiler/emit/`;
+   the chain of `use` lines reaches four of them, `key_pointer`, `synth`, `synth_places` and
+   `worklist`, every path through `checker`, which asks them for walks of a type and not for C
+   (`python3 -I docs/panel/265-reports/critic-closure.py .`: 428 modules, 4 under `emit/`, and 0
+   with `checker` cut); `compiler/ir/emissions.hero` keeps the rule *IR instructions, not C: the C
+   backend is `compiler/emit/`*, and `compiler/ir/verify.hero` justifies one of its invariants by
+   the C emitter's labels, so the IR's shape carries choices made for C that it does not state.
+   What a compiled program means is checked against a second implementation of the language's
+   semantics, `tests/harness/gen_eval.hero` (panel 231's R1), over the generator's subset, and
+   against every run golden's `.expected`.
 2. **A thin C shim remains standard practice** for C++ libraries and awkward struct-passing: a `.c`
-   file exposing plain functions, compiled by `heroes cc`, linked in. `inline` functions and
-   `#define` constants are now reachable directly, so shims are for the hard cases only. A
+   file exposing plain functions, compiled by a route §4.19 leaves undecided (panel 036 deferred
+   both `heroes cc` and a `compile "shim.c"` clause; until 2026-12-03 this point said *compiled by
+   `heroes cc`*, which is no verb), linked in. `inline` functions and `#define` constants are now
+   reachable directly, because clang compiles the C that reaches them, which is why Part 6 refuses
+   a second code generator from the IR (panel 265), so shims are for the hard cases only. A
    function-like macro is not: it has no parameter types for clang to hold a declaration to, and it
    is reached through a `static inline` function in a header of the program's own that calls it,
    bound like any function and compiled with the program's own unit (panel 185 R1, 2026-10-02;
@@ -697,9 +713,12 @@ State these plainly so nobody drifts:
   the program's own.
 - **Not a systems language.** This is a high-level language with an excellent C FFI. Low-level work
   is delegated to C. The runtime itself will be written in C.
-- **Not for the web, for a long time.** Frontend needs a wasm backend (a separate project, and wasm
-  can't call native C libraries, which breaks the founding premise). Backend needs concurrency,
-  which doesn't exist yet. See Part 9.
+- **Not for the web, for a long time.** Frontend needs a wasm target, the emitted C compiled to
+  wasm by a C compiler: the runtime must be ported first (`runtime/runtime.c` read 577 errors for
+  `wasm32-wasi` on 2026-12-03, panel 265), and wasm can't call native C libraries, which breaks the
+  founding premise for a program that binds one; whether and how is M-online-compiler's question.
+  A wasm code generator from the IR is refused (Part 6); until 2026-12-03 this bullet said *a wasm
+  backend (a separate project ...)*. Backend needs concurrency, which doesn't exist yet. See Part 9.
 - **No concurrency in v1.** This is the largest gap and it is deliberate.
 - **Typed variable inspection stops at the values: no author's names, and no rendering inside the
   stopped process.** Line-level debugging works at every level: generated C
@@ -863,35 +882,58 @@ under C emission this is entirely clang's problem, which is part of the point.
 
 Document these so they don't get relitigated:
 
-- **QBE** (`https://c9x.me/compile/`) — the primary backend for most of the design process, and the
-  scheduled second backend now (Part 7 item 14). "LLVM but simple": ~12k lines of C, textual SSA IL
-  readable in an evening, a fuzz-tested C ABI, register allocation, and non-SSA temporaries (you
-  never construct SSA or emit `phi`). Its `arm64_apple` target handles Mach-O symbols and Apple's
-  on-stack variadics. Rejected as primary for the reason §1.11 records: **no headers** — every FFI
-  signature transcribed by hand with nothing verifying it, macros and `inline` functions
-  unreachable, and no DWARF. It was originally chosen *for the learning value* (contact with basic
-  blocks and registers); that lesson now lives in the scheduled second backend, `clang -S`, and the
-  hand-written spikes. Reference implementations if that day comes: `cproc` by Michael Forney, and
-  chapter 63 of DoctorWkt's *A Compiler Writing Journey*.
+- **QBE** (`https://c9x.me/compile/`) — the primary backend for most of the design process, rejected
+  as primary at panel 001 and as a second backend by the author on 2026-12-03 (Part 6, *A code
+  generator that reads this compiler's IR*; panel 265). "LLVM but simple": in its release 1.3
+  (2026-06-01) 16,104 lines of C in 37 files, its tests and tools left out (13,186 in 1.2; panel
+  265's critic, counted from the release tarballs), a textual SSA IL, a fuzz-tested C ABI, register
+  allocation, and non-SSA temporaries (you never construct SSA or emit `phi`). It targets amd64
+  (Linux, macOS and, since 1.3, Windows), arm64 and riscv64; its `arm64_apple` target handles Mach-O
+  symbols and Apple's on-stack variadics. Rejected as primary for the reason §1.11 records: **no
+  headers on the route from this IR** — QBE's IL has no way to include a C header, so every FFI
+  signature would be transcribed by hand with nothing verifying it, and macros and `inline`
+  functions are unreachable; `cproc` by Michael Forney, a C front end over QBE, reads headers
+  itself, which is why M-standalone-compiler may weigh it as a C compiler. Its debug information is
+  line tables, through the `dbgfile` and `dbgloc` directives since 1.2; no DWARF for variables or
+  types was found on its pages (read 2026-12-03). It was originally chosen *for the learning value*
+  (contact with basic blocks and registers), and decision 6 kept that lesson as its second reason
+  for a second backend; the hand-written spikes left the tree on 2026-10-25, and where the lesson
+  goes now is the author's (CLAUDE.md § 4), asked with panel 265. Chapter 63 of DoctorWkt's *A
+  Compiler Writing Journey* writes a QBE backend for teaching. Until 2026-12-03 this bullet called
+  QBE *the scheduled second backend now (Part 7 item 14)*, gave it *~12k lines of C* and *no DWARF*,
+  and named reference implementations *if that day comes*.
 - **LLVM (C++ API)** — rejected. It does not solve the FFI, it makes it worse: LLVM IR sits *below*
   the ABI, so you decide struct passing, varargs and alignment yourself. Plus a multi-GB dependency
   with an API that churns every release, mandatory SSA construction, and manual DWARF.
 - **LLVM IR as text (`.ll` → `clang file.ll`)** — viable, and interesting for learning SSA, since
-  you can inspect passes with `opt`. Still leaves ABI work. A possible future third backend.
+  you can inspect passes with `opt`. Still leaves ABI work. Refused as a code generator from the IR
+  by Part 6's row (panel 265, 2026-12-03; until that day: *A possible future third backend*).
 - **MIR** (~20k lines, C API, ~70% of `gcc -O2`), **libgccjit** (excellent ABI handling, but GPL and
   requires `--enable-host-shared`), **Cranelift** (good, but really wants a Rust frontend; note
   that its reputation for "memory optimisation" is a misreading — it's optimised for *compile speed*
   and verifiability, and its memory work is about wasm linear-memory bounds checks, not about your
   language's memory model).
-- **wasm** — interesting as a future backend (sandboxing, runs in browser, and structured
-  control flow makes for a genuinely instructive relooper problem). Rejected as primary because
-  **wasm cannot call native C libraries**, which destroys the "don't write a stdlib" premise.
+- **wasm** — rejected as primary because **wasm cannot call native C libraries**, which destroys
+  the "don't write a stdlib" premise; a wasm code generator from the IR is refused by Part 6's row
+  (panel 265, 2026-12-03; until that day this bullet opened *interesting as a future backend
+  (sandboxing, runs in browser, and structured control flow makes for a genuinely instructive
+  relooper problem)*). The emitted C compiled to wasm by a C compiler is a target, not a backend,
+  and M-online-compiler's question: on 2026-12-03 the emitted C of `examples/nbody` and
+  `examples/sqlite` compiled to `wasm32-wasi` objects with their bindings checked (`zig cc`), and
+  the runtime did not (577 errors).
 
 **Why C11 emission won** (formerly "Emitting C99 — the fallback"): zero ABI work,
 `#include <sqlite3.h>` gives the FFI for free *with verification*, `#line` gives debugging, and the
 lineage is the strongest in the business — the first C++ was `cfront`, a C emitter, as were Nim,
-Vala, Chicken Scheme, Cython and early Haskell. The compile toolchain is clang only (`tcc` is not
-usable on Apple Silicon; `zig cc` remains interesting for future cross-compilation).
+Vala, Chicken Scheme, Cython and early Haskell. The compile toolchain is clang only. TinyCC builds
+and passes its tests on Apple Silicon by its own CI (`test-aarch64-osx` on `macos-15`, read
+2026-12-03), and names no `__builtin_add_overflow` and no `__builtin_classify_type`, both of which
+this emitter writes, so the C it could compile would be a second emission
+(`docs/roadmap/milestones/M-standalone-compiler.md`); `zig cc` compiles the emitted C for other
+targets with its bindings checked (panel 265), and whether a program crosses to a machine its
+compiler does not run on is M-microcontroller-verdict's question (decision 820 refused
+cross-compilation on 2026-09-03). Until 2026-12-03 this sentence read *(`tcc` is not usable on
+Apple Silicon; `zig cc` remains interesting for future cross-compilation)*.
 
 ### 3.3 The compiler must be a library
 
@@ -3660,6 +3702,7 @@ in `tests/golden/`; where it is a measurement, it belongs in `docs/measurements/
 | An INFERRED release obligation — the compiler deduces that a call hands a handle over because the binding elsewhere declares a releaser for that type, so no mark is written on the acquiring call | **refused because twelve of nineteen real headers make it wrong, and the wrongness it produces is a compelled free** (panel 148, 2026-09-14, M-marked-acquisition; ratified 2026-09-14). **The count is the refusal and it was taken from headers rather than argued**: in twelve of nineteen libraries surveyed, the same library declares BOTH a releaser for a type AND a function handing back a *borrowed* instance of that same type, so an inference keyed on *this type has a releaser* marks the borrowed one too. `SSL_get0_peer_certificate` and `SSL_get1_peer_certificate` are **adjacent lines** in `openssl/ssl.h`, differ by one digit in their names, return the identical C type, and are opposite in ownership — and a probe taking both through one function type compiles with **zero warnings under `-Weverything`**, so clang cannot separate them either. The ffi seat then stopped arguing and reproduced the corruption **twice** against real libraries. **What makes this a refusal and not a price** is the direction of the error: an inference that is wrong does not omit a release, it COMPELS one the program does not own, which is §1.12's corruption rather than §1.12's leak, and CLAUDE.md § Precedence rank 3 settles it. **The falsifier, and it is the ffi seat's own words**: a rule, derivable from header text alone, separating `SSL_get0_peer_certificate` from `SSL_get1_peer_certificate`, with a measured false-acquire rate of **zero** across the twelve. Produce one and this row becomes a cost argument. **What this row does NOT refuse**: the obligation itself. It is written rather than inferred, and `acquires <releaser>` names the function that ends the life — panel 148's R2, in the language since 2026-09-14 |
 | A mark (`acquires`, `borrows`, `consumes`) on a `ptr`, or on any result or parameter whose type reaches no handle | **refused because the word cannot be read there, and a word nobody reads is a comment that looks like a guarantee** (panel 150 R3, ratified 2026-09-15; `error[unread_mark]`). `check/acquiring.hero` keys its map on the handle's DECLARATION and a `ptr` has none, so `malloc(size: u64) -> ptr acquires sqlite3_notafunction` checked at exit 0 and the pointer leaked at exit 0 with zero diagnostics on every platform — the silent half of defect 037. Obeying the word was measured to be worse than ignoring it: `fopen(…) -> ptr acquires free`, released with `free`, is *attempting free on address which was not malloc()-ed* under the sanitizer, and the two `netdb.h` releasers swapped are a `SEGV` inside `freeaddrinfo`. Not widened to `ptr`, because the type system holds no pointee for one and the rule that reads the mark has nothing to key on. **What a program does instead**: name the C type the pointer stands for — `record Block tag void` is `void *`, `record AI tag addrinfo` is `struct addrinfo *` since the same day — and every mark on it is read. **The falsifier**: a program that is correct, needs the mark, and has no handle spelling. `one_tag_one_type` caps `tag void` at one per program, so two opaque `void *` families bound in one program — `malloc`/`free` beside `dlopen`/`dlclose`, say — is that program: the second family is a `ptr` with no mark, which is what it was in effect before this row. The day such a program is written and needed, this row is wrong and the row above it about the tag is where the answer would go |
 | Line coverage (`heroes cover`, a per-line executed/not-executed report) | **refused because on a §1.11 program the number measures the glue and reports it as the program** — the first row here whose subject is a tool rather than a language form, which is why the column head above says *or tool* (panel 144, 2026-09-13; M-deferral-ledger's last item, where the answer was owed because the word `coverage` occurs **once** in this document, at :132, meaning *spec* coverage, and **zero** times in `spec/heroes-spec.md`, so a production reader finds a silence rather than a ruling). Instrumented rather than argued: a real SQLite binding compiled with `clang -fprofile-instr-generate -fcoverage-mapping` and linked against real `-lsqlite3` executed eight SQLite entry points, prepared and stepped a 65 KB statement and bound 65 532 values — and **`sqlite3` appears 0 times in the `llvm-cov` report**, while **all 8 `hero_ffi_probe_*` functions read 0.00%**, they being emitted so clang type-checks an argument list and never called. So the instrument reports 0% on the lines that do the checking and nothing at all about the library that, by §1.11, **is** the program. `heroes mutate` is the instrument this language already has and it reaches where coverage cannot: over the two pure bindings, 79 mutants, 66 killed, **not one survivor at a C call site**, **44 of 44** one-character edits to `extern` names dead at compile time, and the two constructs mutation cannot reach — the `cstr` lend and the `owned` freer — are compile errors by construction. **Two falsifiers, the first stronger**: an instrument that attributes executed regions to the C library a Heroes program calls, without that program building the library from source — name one and this becomes a cost argument rather than an honesty one; **or** a defect class `mutate` cannot reach because no operator produces it **which a covered-line report would have named** — a line no test runs carrying a defect no operator kills. The second was the ledger's own and **half-fired** at this sitting: `compiler/mutate/edits.hero:322-323` returns `""` for every arithmetic and relational operator, so `i < n` → `i <= n` is unreachable by mutation, but that defect sits on a line that ran in a test that passed, so coverage is blind to it too. It argues for a sixteenth operator, not for a tool. Either falsifier's home is `docs/measurements/`. **This refuses the per-line report and nothing else**: §132's spec coverage and M-corpus-coverage, closed 2026-09-02, are two practices this project performs under that word |
+| A code generator that reads this compiler's IR and writes anything but C (QBE's IL, LLVM's `.ll`, wasm, machine code) | **refused because the C clang checks against the headers is the C that runs, and a header's doors, macros and `inline` functions, the runtime's own `heroes_runtime.h` among them, are reached only by compiling C** (§1.11 points 2 and 3, spec § 13): a second generator would either transcribe what clang read, so that what runs is not what was checked, or compile a C unit beside itself for every crossing, which is this route with a second one to keep in step. QBE by the author's word of 2026-12-03, *never*, given when asked whether it meant *not now*; `.ll` and wasm from the IR by panel 265 in its own name. **What would make it wrong**: a robustness class (§1.12), or a program the compiler needs, that the emitted C cannot close or express, with the C-level remedies tried named in `docs/measurements/`, and that a code generator from the IR can; its witness is a program in `tests/golden/` that aborts wrongly, corrupts memory or cannot be built on the C route. The nearest candidates on the row's day, neither a witness, are a frame sized by a whole function's body (feature 813; panel 107's row, scored 2026-12-03, 2 of the compiler's 13,908 functions over 65,536 bytes of frame at `-O0`), and the guaranteed tail call, which C as clang reads it expresses (`musttail`, 100,000,000 calls at `-O0`). **A bound on the reason, not a falsifier**: a route that keeps clang reading every header and generates the code otherwise, every binding refused today still refused, makes this row a cost argument rather than a robustness one. **And a question it leaves to another row**: whether a program crosses to a machine its compiler does not run on is M-microcontroller-verdict's (decision 820 refused cross-compilation, 2026-09-03); if a crossing is admitted, a target no C compiler generates code for and another generator does is a second falsifier, and this row is read again. **This refuses a second code generator from the IR and nothing else**: not a C compiler below the emitter, whatever it is built on (clang, `zig cc`, GCC, TinyCC, cproc on QBE), which is §3.2's question and M-standalone-compiler's and M-microcontroller-verdict's, spec § 13 holding each to clang's reading of the header or to a spec change paid under §1.6; not a second emission of C from the IR for another C compiler, owed an instrument that its boundary's lines are the ones clang checked; not a consumer of the IR that writes no code (`compiler/cli/`'s questions to clang, `compiler/ir/verify.hero`, an interpreter, which would need a Principle 0 ticket of its own); and not the emitted C compiled to wasm by a C compiler, M-online-compiler's question, which needs the runtime ported first (577 errors for `wasm32-wasi` on 2026-12-03) (panel 265, 2026-12-03; provisional, the author's ratification pending) |
 
 **What the closures row rests on, since a refusal is held to a feature's standard** (§12 of
 CLAUDE.md; panel 119, and every number below was run on 2026-09-08 rather than recalled).
@@ -4262,12 +4305,17 @@ are *on* the closure list.
     away), and three judges measured against it — 256 `private` markers against 355 `export` over
     this compiler's own tree, and a binding module is public by construction, so `export` is 20/20
     lines on libm and 287/287 on SQLite for zero bytes of object code.
-15. **The QBE backend — scheduled, post-fixpoint.** Not "if and when": one backend proves nothing
+15. ~~**The QBE backend — scheduled, post-fixpoint.** Not "if and when": one backend proves nothing
     about the IR's claimed agnosticism, and QBE carries the register-allocation and instruction-
     selection lesson this project originally wanted (~500 lines from the same IR; see §3.2 for what
     QBE is). Later still: LLVM textual `.ll`, or wasm (which brings sandboxing and the browser, and
     the genuinely instructive relooper problem). Emitting C, QBE and `.ll` in parallel is also the
-    best way to understand what they have in common.
+    best way to understand what they have in common.~~ **Left this list for Part 6 at panel 265,
+    2026-12-03** (the author's *never*, given when asked whether taking M-qbe-backend out of the
+    chain meant *not now*; `docs/panel/265-no-code-generator-but-the-c-emitter-reads-the-ir-refused-with-the-one-falsifier-the-c-route-can-show-and-the-claims-that-rested-on-a-second-backend-withdrawn.md`), refused with its falsifier in the row, `.ll` and wasm from the IR with it; provisional,
+    the author's ratification pending. The number stays 15 because Part 7's numbers are cited. Its
+    *~500 lines from the same IR* was an estimate of 2026-08: `compiler/emit/` was 47,404 lines in
+    191 files, and `compiler/emit.hero` 435 more, on 2026-12-03.
 16. **Symmetric variant syntax — v2** (panel 035's historian; author decision 2026-08-12, taken in
     `/decide` over the alternative). Today the language is **asymmetric**: `.case(field: value)`
     builds and `.case name` matches. ML, Haskell, OCaml and Rust all use one syntax for both, which
@@ -4801,9 +4849,10 @@ would let it. That shape also reaches a `ptr` in a file with **no `extern` group
 file-level mark cannot. Generalising it is **M-handle-verdict's**, and the three defects open on
 2026-09-13 are the three things `ptr` does not carry: a pointee type, identity, ownership.
 
-**On the web, be honest with the author:** it is far away. Frontend requires a wasm backend, which
-breaks the native-FFI premise. Backend requires concurrency, plus sockets, TLS, HTTP and an
-ecosystem. One bright spot: **JSON is an excellent fit** — a JSON value is literally a `variant` with
+**On the web, be honest with the author:** it is far away. Frontend requires a wasm target, the
+emitted C compiled to wasm, which breaks the native-FFI premise for a program that binds a native
+library (Part 2; until 2026-12-03 this sentence said *a wasm backend*, panel 265).
+Backend requires concurrency, plus sockets, TLS, HTTP and an ecosystem. One bright spot: **JSON is an excellent fit** — a JSON value is literally a `variant` with
 payload, and parsers come out well in this language. But it is a library you would write yourself,
 like everything else. The web will arrive through the FFI or not at all, and forcing the language
 toward it now would break the simplicity that is its only competitive advantage.

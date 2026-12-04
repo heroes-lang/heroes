@@ -558,6 +558,72 @@ none either, a module's directory being no part of what a program means (spec
 § 1: a `use` starts at the directory of the file compiled). § The chain holds
 93 rows with no gap, by a count over the table.
 
+**2026-12-03, the scheduled rows re-ordered by the author's instruction**, given
+in conversation and meant as: *let us reason about the roadmap ahead; something
+is missing that triages all the open issues; look again at the other steps,
+whether they make sense, whether they should be revised, merged or split; I
+would take out the QBE backend, and the journey book because I have already
+done it, and perhaps the LSP server with the VS Code extension, you think it
+over, with a rough estimate of the complexity; and remember I want to reduce
+the open issues, to reach zero at the end*. What was counted before anything
+was proposed, on GitHub that afternoon: 103 issues open, 52 defects (2
+`blocking`, 39 `adjacent`, 11 `improvement`), 38 tasks and 13 features, no
+decision; 78 of the 103 named M-rebel-packages-manager, whose own work is one
+feature, 2315; and M-rechecked-issues, row 71, had started from 57 open and
+closed at 49, 42 of them left open with a dated comment. The coordinator's
+proposal and the author's answers of the same hour:
+
+- **M-homed-issues enters at 79 and opens there.** Every open issue is run
+  again against the tree and left closed, repaired or on the row that owes it;
+  every open defect is repaired; and a row's close leaves none of its own
+  issues open (`/step`'s checklist). Batch 40, which the author opened the
+  same afternoon over the 38 `adjacent` defects that placing
+  `m-compiler-layout` would have aged into `blocking`, is its first repairs.
+- **M-qbe-backend leaves the chain for good**, the author's answer *never* to
+  the question whether taking it out meant not now. design.md Part 7 item 15
+  calls it *scheduled, post-fixpoint*, and §1.11 rests *the IR stays clean and
+  backend-agnostic* on that schedule, so both sentences go to a sitting
+  (CLAUDE.md § 4) and the row's page is retired into none. Task 938 is that
+  sitting's reading; feature 813, every local hoisted so that a recursive frame
+  is sized by the whole body, is true whatever the backend and is given its
+  outcome by M-homed-issues.
+- **M-journey-book leaves the chain**, the author's word, meant as: *I have
+  already done it, and I keep updating it as I go*. The book is the author's
+  own, so no row owes it, and its page is retired into none. The beat each
+  close writes (CLAUDE.md § 14) stays owed, by the author's answer: it is the
+  book's material still.
+- **M-lsp-server and M-vscode-extension are retired into M-served-editors**,
+  which enters at 88, before the gate by the author's answer: the server has
+  one client and is tested only through it, and two of the extension's four
+  parts have landed (debugging through `lldb-dap`, a `.vsix` that installs).
+- **M-published-packages enters at 82, split from M-package-index**, which
+  keeps the index a package is fetched from. The author's order of 2026-11-17,
+  the static half first and then the service that publishes, stands between
+  the two rows, and the author kept the publishing before the gate, against
+  the coordinator's proposal to put it behind.
+- **M-promised-surface enters at 85, split from M-publication-gate**: issues
+  2263 to 2267, 2269, 2303, 2637 and 2640 are work on what `1.0.0` promises,
+  none of it an outward act, and the gate's page says its items get worse the
+  longer they wait. The gate keeps 2268 and 1004, the channels' outward act
+  and `v1.0.0`, and gains one condition: no issue of the project's own open.
+- **M-standalone-compiler moves behind the gate, to 91**, by the author's
+  answer, which turns their placing of 2026-10-26, *immediately before
+  M-install-channels*. The channels are built from the seed with clang a
+  dependency, as M-install-channels' page says they are today.
+- **What keeps its place in the order**: M-rebel-packages-manager (80),
+  M-package-index (81), M-compared-languages (83), M-deployable-binary (84),
+  M-install-channels (86), M-online-compiler (87), M-publication-gate (89),
+  M-launch-posts (90), M-microcontroller-verdict (92) and M-guide-book (93).
+  Of the four rows the author put behind the gate on 2026-09-15, two have left
+  the chain and two remain, M-standalone-compiler ahead of them.
+
+The sizes the proposal carried are inferences from the dates of closed rows,
+never measurements, and each new row's page says its own. No sitting for the
+scheduling: a scheduling changes no language
+(https://github.com/heroes-lang/heroes/issues/820); the sitting is for what
+design.md says of the QBE backend. § The chain holds 93 rows with no gap, by a
+count over the table: 78 `done`, one `**OPEN**` and 14 `scheduled`.
+
 ---
 
 **What used to stand under the ROADMAP lives in `docs/roadmap/`** since

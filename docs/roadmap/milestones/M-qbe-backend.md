@@ -20,3 +20,28 @@ thresholds, generated C text, or diagnostic wording." The fixpoint here
 compares emitted C byte for byte, which a second backend cannot share, so the
 sitting that opens this row writes that contract first, before a line of the
 backend.
+
+## Retired into none, 2026-12-03
+
+**Retired 2026-12-03 into none**, by the author's answer of that day, *never*, given to the
+question whether taking this backend out of the chain meant not now or never
+(`docs/roadmap/scheduling.md`, the entry of 2026-12-03). No milestone takes this row's work, so
+the page has no row and owes none (`records/homes`). What it argued stands at its dates and is
+not answered by leaving: *as long as exactly one backend exists, "the IR is target-agnostic" is
+an assertion no artifact tests* is as true without this row as it was with it, and design.md
+still says the opposite of the author's answer in two places, Part 7 item 15, *scheduled,
+post-fixpoint*, and §1.11, which rests *the IR stays clean and backend-agnostic* on that
+schedule. Both sentences go to a sitting (CLAUDE.md § 4), whose file under `docs/panel/` is
+where the refusal and the fact that would make it wrong are written. The row's two issues: task
+938, *the QBE the sitting will meet is not the one panel 001 rejected*, is that sitting's
+reading; feature 813, *every local is hoisted, so a recursive frame is sized by the whole body*,
+is about the C the compiler emits today, whatever the backend, and M-homed-issues gives it its
+outcome.
+
+**The sitting sat on 2026-12-03, panel 265** (`docs/panel/265-no-code-generator-but-the-c-emitter-reads-the-ir-refused-with-the-one-falsifier-the-c-route-can-show-and-the-claims-that-rested-on-a-second-backend-withdrawn.md`, provisional, decision
+issue 3065 awaiting the author's reading). design.md Part 6 now refuses every code generator
+that reads this compiler's IR and writes anything but C, with the falsifier the C route can show;
+Part 7 item 15 is struck and left for Part 6; §1.11's *backend-agnostic* claim is withdrawn and
+the IR's measured facts stand in its place (`fa301b7ce`). Task 938 closed with that commit;
+feature 813 stays on M-homed-issues, the home the sitting confirmed; and this row's GitHub
+milestone holds no open issue, closing it being the author's write.

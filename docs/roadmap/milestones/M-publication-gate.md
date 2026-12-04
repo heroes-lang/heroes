@@ -95,3 +95,21 @@ so this row is 87 and M-launch-posts 88; M-compatibility-promise stays at 74.
 
 **Renumbered 2026-11-07**: M-package-index entered the chain at row 78,
 so this row is 88 and M-launch-posts 89.
+
+**2026-12-03, nine of this row's issues leave it for M-promised-surface**,
+entered at row 85 by the chain's re-ordering of that day
+(`docs/roadmap/scheduling.md`): issues 2263 to 2267, 2269, 2303, 2637 and
+2640, work on what `1.0.0` promises, built and tested in private, which this
+page's own first paragraph says gets worse the longer it waits. This row is
+89, after M-served-editors, and keeps the outward act and what it rests on:
+task 2268, the paragraph published in `README.md` and on the site; task 1004,
+the trademark question; the channels made public; and `v1.0.0`. **It gains one
+condition, the author's of that day**, meant as: *I want to reach zero open
+issues at the end*. The gate is passed over no open issue of the project's
+own, `heroes run tests/harness/issues.hero -- open` listing none: what is
+meant for after the launch is written on the page of the row that owes it and
+its issue closed with that page named, never left open across the gate.
+M-launch-posts is row 90. Of the four rows the author put behind the gate on
+2026-09-15, M-qbe-backend and M-journey-book left the chain this day and
+M-microcontroller-verdict and M-guide-book remain, at 92 and 93, with
+M-standalone-compiler ahead of them at 91.

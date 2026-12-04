@@ -44,3 +44,19 @@ premise:
   launched as programs and the index read over HTTP. Which Rebel packages
   replace each, and on which platforms, is read from Rebel's ledgers at the
   opening, never from this page.
+
+**2026-12-03, row 80, and what is not its own leaves it.** M-homed-issues
+entered at row 79 by the author's instruction of that day
+(`docs/roadmap/scheduling.md`) and this row follows it; M-package-index is row
+81. On that day 78 of the 103 open issues named this row's GitHub milestone,
+all 52 open defects with 19 tasks and 7 features (`heroes run
+tests/harness/issues.hero -- open --json`, read at 18:29), and its own work is
+one of them, feature 2315. M-homed-issues gives each of the other 77 its
+outcome, so this row opens over its own list. **Its opening is a measurement
+before it is a build**: the first question above run, whether any placement of
+Rebel's packages meets panel 242's R2, with the closure of 2026-11-17 counted
+again on the day. A reading that none does is put to the author with its
+numbers, and the row then closes on a written refusal of 2315 and the fact
+that would bring it back. Its size is about a day that way and about a week
+the other, an inference from the dates of closed rows and never a
+measurement.
