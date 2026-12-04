@@ -436,7 +436,25 @@ function opened_as(path: str, why: i64, fed_too: bool) -> bool
             return true
         print(f"reason {why}: \"{path}\" opened")
         return false
+
+    # Opened, then refused by the layer as no port: this user may open the
+    # file (root, in the Linux image, measured).
+    if fed_too && hero_serial.last_why() == 0 && hero_serial.last_error() == hero_serial.HERO_SERIAL_NOT_A_PORT
+        return true
     return made(why)
+
+# A pseudo-terminal's port side opened twice: the first open holds it alone
+# (`TIOCEXCL`), and Linux refuses the second EBUSY, root's in the image too,
+# whose Docker leaves it no CAP_SYS_ADMIN (measured); Darwin opens it again.
+function held() -> bool
+    c @= hero_serial.pseudo()
+    first @= port_of(c)
+    second @= port_of(c)
+    every = c != nullptr && first != nullptr && second == nullptr && made(hero_serial.HERO_SERIAL_WHY_HELD)
+    _ = hero_stream.close(@second)
+    _ = hero_stream.close(@first)
+    _ = hero_stream.close(@c)
+    return every
 
 # The scratch folder of the walk, made.
 function place() -> str
@@ -528,6 +546,9 @@ function walked(why: i64, at: str) -> bool
 
     if on_linux() && (why == hero_serial.HERO_SERIAL_WHY_KEPT || why == hero_serial.HERO_SERIAL_WHY_SPEED)
         return linux_setting(why)
+
+    if on_linux() && why == hero_serial.HERO_SERIAL_WHY_HELD
+        return held()
     return true
 
 # Whether every row of the table this platform holds is walked, each reason
