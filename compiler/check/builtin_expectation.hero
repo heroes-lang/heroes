@@ -1,0 +1,88 @@
+# What a built-in expects of an argument before the argument is typed
+# (design.md §4.3, §4.5, §4.20; panel 054, defect 2251): the walk asks it
+# for each argument of a built-in call (`walk.hero`'s built-in arm) and
+# checks the argument against the answer, where without one it would
+# synthesise it; `check/given_width.hero` asks the language's own widths
+# after the check, to say whose width a literal took.
+#
+# Moved out of `check/builtins.hero` unchanged with defect 2881, whose
+# reformat took that module past its decided ceiling. The two questions are
+# asked before the call is typed and the list's rules after it, and neither
+# calls the other.
+
+use check/state
+use check/table
+use resolved
+
+# What a built-in expects of its next argument, given the types of the ones
+# `before` it, the receiver's first — absent where the rule has nothing to
+# say and the argument must be synthesised instead. This exists so the
+# ⇐-only forms are writable inside a built-in call: `out.push(.num(v: 1))`
+# is the shape design.md's own appendix uses six times.
+function expectation(c: state.Checker, name: str, before: [i64]) -> i64?
+    index = before.len()
+
+    if index == 0
+        return fail(code: "absent", msg: "the first argument is synthesised")
+    first = before[0]
+
+    if name == "push" && index == 1
+        match table.get(c.out.types, first)
+            .array a => return ok(a.element)
+            .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit | .thread_ty | .mailbox_ty => return fail(
+                code: "absent",
+                msg: "not an array"
+            )
+            .fixed | .map | .fallible | .function_ty | .named => return fail(code: "absent", msg: "not an array")
+            .case_ty | .failure | .generic | .error           => return fail(code: "absent", msg: "not an array")
+
+    if name == "default" && index == 1
+        match table.get(c.out.types, first)
+            .fallible o => return ok(o.payload)
+            .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit | .thread_ty | .mailbox_ty => return fail(
+                code: "absent",
+                msg: "not fallible"
+            )
+            .fixed | .map | .array | .function_ty | .named => return fail(code: "absent", msg: "not fallible")
+            .case_ty | .failure | .generic | .error        => return fail(code: "absent", msg: "not fallible")
+    return fixed_expectation(c, name, index: index)
+
+# What a built-in expects of its index-th argument whatever the first is: a
+# type the language gives it and no program changes, so a literal past an
+# integer one is offered no wider type (defect 2251, `check/given_width`).
+function fixed_expectation(c: state.Checker, name: str, index: i64) -> i64?
+    if name == "join" && index == 1
+        return ok(table.str_ty(c.out.types))
+
+    # repeat's count is a u64, so the literal in `repeat("-", 40)` takes
+    # that width from here rather than defaulting to i64 (panel 054).
+    if name == "repeat" && index == 1
+        return table.lookup(c.out.types, .int_ty(kind: .u64))
+
+    if name == "slice" && (index == 1 || index == 2)
+        return ok(table.int_ty_id(c.out.types))
+    return fail(code: "absent", msg: "no expectation for this argument")
+
+## Tests
+
+function fresh() -> state.Checker
+    r: resolved.Resolved = resolved.new_resolved()
+    return state.new_checker(out_of: r, expr_count: 0)
+
+test "an expectation is handed down where the ⇐-only forms need one"
+    c: state.Checker @= fresh()
+    int_id = table.int_ty_id(c.out.types)
+    xs = table.intern(@c.out.types, .array(element: int_id))
+    assert expectation(c, "push", before: [xs]).must() == int_id
+    assert expectation(c, "push", before: []).is_err()
+    assert expectation(c, "slice", before: [xs, int_id]).must() == int_id
+    u64_id = table.intern(@c.out.types, .int_ty(kind: .u64))
+    assert expectation(c, "repeat", before: [table.str_ty(c.out.types)]).must() == u64_id
+    assert expectation(c, "len", before: [xs]).is_err()
+
+    # The language's widths answer whatever the first argument is; push's and
+    # default's are the program's, read from its first (defect 2251).
+    assert fixed_expectation(c, "repeat", index: 1).must() == u64_id
+    assert fixed_expectation(c, "slice", index: 1).must() == int_id
+    assert fixed_expectation(c, "push", index: 1).is_err()
+    assert fixed_expectation(c, "default", index: 1).is_err()

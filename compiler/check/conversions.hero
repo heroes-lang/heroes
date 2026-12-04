@@ -1,0 +1,120 @@
+# The conversions, the family of built-ins whose result type is a function
+# of the name (design.md §4.3, §4.6, §4.20; panels 042, 044, 060, 090):
+# `to_<width>` for each integer width, `to_f64` and `to_f32`, and `to_str`.
+# Port of heroes/src/types/conversions.rs in the Rust bootstrap at
+# `m-bootstrap-archive`, moved out of `check/builtins.hero` unchanged with
+# defect 2881, whose reformat took that module past its decided ceiling. The
+# list asks this family first (`builtins.builtin_call`) and nothing here calls
+# the list back, so the family stands alone; `arg_error` below is the list's
+# own refusal, the one `lend_types.refused_operand` keeps too, held here so
+# no ring of modules is drawn for three lines.
+#
+# Port note on the contract: Rust's conversions return
+# Option<Option<TyId>> — and `T??` is the one nesting Heroes' parser
+# refuses. Measured before reshaping: the INNER None is never produced
+# (an arity miss falls to the not-a-conversion arm), so the port is two
+# plain fallibles — fail means "not mine, caller continues", ok carries
+# the answer, the silent error id included.
+
+use ast
+use bytes
+use check/state
+use check/table
+use source
+use token
+use value_errors
+use widths
+
+# fail = this name is not a conversion, go on to the list.
+function conversion_call(@c: state.Checker, s: source.Source, decls: [ast.Decl], name: str, given: [i64], span: token.Span) -> i64?
+    target_kind = int_width_of(name)
+
+    if !target_kind.is_err() && given.len() == 1
+        one = given[0]
+        kind = target_kind.must()
+
+        # Either float width, not just f64 (panel 060 C3): truncation
+        # toward zero and the same fallible result — nothing about the
+        # rule depends on which width the source was.
+        from_float = is_float(c, one) && widths.int_name(kind) == "i64"
+
+        if !from_float && !is_int(c, one)
+            allowed: str @= "an integer"
+
+            if widths.int_name(kind) == "i64"
+                allowed @ "an integer or a float"
+            return ok(arg_error(@c, s, decls, name: name, allowed: allowed, got: one, span: span))
+        target = table.intern(@c.out.types, .int_ty(kind: kind))
+
+        # T? at every pair, including the ones that cannot fail (author
+        # ratification 2026-08-13): one rule, no invention — Zig's
+        # math.cast returns ?T unconditionally — and reversibility said
+        # this was the cheap moment.
+        return ok(table.intern(@c.out.types, .fallible(payload: target)))
+
+    # The two float conversions, and both are infallible (panel 060):
+    # nothing fails to fit a float — too large is inf, too small a
+    # subnormal or zero, and all three are values of the type. Rounding
+    # is NOT a failure, and that is the honest cost: to_f32 loses
+    # precision silently, exactly as C's (float) does.
+    if name == "to_f64" && given.len() == 1
+        if is_int(c, given[0]) || is_float(c, given[0])
+            return ok(table.f64_ty(c.out.types))
+        return ok(arg_error(@c, s, decls, name: "to_f64", allowed: "an integer or a float", got: given[0], span: span))
+
+    if name == "to_f32" && given.len() == 1
+        if is_int(c, given[0]) || is_float(c, given[0])
+            return ok(table.intern(@c.out.types, .float_ty(kind: .f32)))
+        return ok(arg_error(@c, s, decls, name: "to_f32", allowed: "an integer or a float", got: given[0], span: span))
+
+    if name == "to_str" && given.len() == 1
+        # A `cstr` is not here: it aborted where `spec § 11 Built-ins` promised it could not (panel 090).
+        keeps = match table.get(c.out.types, given[0])
+            .int_ty | .float_ty | .bool | .str => true
+            .cstr | .ptr | .unit | .array | .fixed | .map | .fallible | .function_ty | .named | .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
+
+        if keeps
+            return ok(table.str_ty(c.out.types))
+        return ok(
+            arg_error(
+                @c,
+                s,
+                decls,
+                name: "to_str",
+                allowed: "an integer, a float, `bool` or `str`",
+                got: given[0],
+                span: span
+            )
+        )
+    return fail(code: "not_a_conversion", msg: "this name is the list's, not the family's")
+
+# The width `to_<name>` converts to, when the suffix names one.
+function int_width_of(name: str) -> widths.IntKind?
+    if name.len() <= 3 || !bytes.bytes_at(text: name, at: 0, needle: "to_")
+        return fail(code: "absent", msg: "not a conversion name")
+    suffix = name.slice(from: 3, to: name.len())
+
+    for k in widths.int_kinds()
+        if widths.int_name(k) == suffix
+            return ok(k)
+
+    return fail(code: "absent", msg: "no width has this name")
+
+function is_int(c: state.Checker, ty: i64) -> bool
+    return match table.get(c.out.types, ty)
+        .int_ty                                                            => true
+        .float_ty | .bool | .str | .ptr | .cstr | .unit | .array           => false
+        .fixed | .map | .fallible | .function_ty | .named                  => false
+        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
+
+function is_float(c: state.Checker, ty: i64) -> bool
+    return match table.get(c.out.types, ty)
+        .float_ty                                                          => true
+        .int_ty | .bool | .str | .ptr | .cstr | .unit | .array             => false
+        .fixed | .map | .fallible | .function_ty | .named                  => false
+        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
+
+function arg_error(@c: state.Checker, s: source.Source, decls: [ast.Decl], name: str, allowed: str, got: i64, span: token.Span) -> i64
+    shown = state.show(c, s, decls, got)
+    state.push_diagnostic(@c, value_errors.bad_operand(op: name, allowed: allowed, got: shown, span: span))
+    return state.error_ty_of(c)

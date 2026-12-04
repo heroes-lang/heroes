@@ -578,16 +578,32 @@ constant CEILING: i64
 # asked by the resolver's other modules, 22 of which `use` it, so a cut would
 # rename their calls and lighten no reader, the record and its stack being
 # the one concern its own doc names.
+# **Three rows moved 2026-12-03, for defect 2881's reformat** (batch 40, lane
+# b40-split-check): the formatter that opens an argument or an element whose
+# own line would pass 120 columns grew three of these files, each measured by
+# this suite's counter after `heroes fmt --in-place`. `compiler/check/walk.hero`
+# 1899 -> **1821**: it read 2037, and the constructions, a record's, a case's
+# and `ok`/`fail`'s, left it for `check/constructions.hero`, a ring with the
+# walk as `check/thread_ops.hero` is (panel 252's R1); the row is lowered to
+# what the file measures, since a ceiling left above it is room nobody sees.
+# `compiler/check/builtins.hero` LEAVES the table: it read 403, and the
+# conversions (`check/conversions.hero`) and what a built-in expects of an
+# argument before it is typed (`check/builtin_expectation.hero`) left it at
+# 280, under §11's own 300. `compiler/check/table.hero` 414 -> **419**, 2881's
+# formatter, no code added: one call in `intern_function` opened over five
+# lines. The row's reason stands, the canonical key and the arenas it owns
+# being the one thing the file holds, and the only lines a move could take
+# without a ring are panel 261's mode run, which that landing put beside the
+# names' run on purpose: a cut sized to the number, not a seam.
 constant DECIDED: [str]
     [
-        "compiler/check/walk.hero 1899"
+        "compiler/check/walk.hero 1821"
         "compiler/print/fmt.hero 1175"
         "compiler/ir/flatten.hero 1297"
         "compiler/grammar_expr.hero 1085"
         "compiler/ir/print.hero 470"
         "compiler/ast.hero 553"
-        "compiler/check/table.hero 414"
-        "compiler/check/builtins.hero 378"
+        "compiler/check/table.hero 419"
         "compiler/ir/mono.hero 390"
         "compiler/emit/ctype.hero 404"
         "compiler/emit/structural.hero 335"
@@ -1413,7 +1429,11 @@ test "the ceiling is per file, and a decided file keeps its own"
     # **21 -> 22 on 2026-11-19**, panel 253's R4: `library_source.hero`
     # arrives for the library's `skip_test`, an ADDITION, one constant whose
     # rows are the library's text. The reason is above DECIDED.
-    assert DECIDED.len() == 22
+    #
+    # **22 -> 21 on 2026-12-03**, batch 40: `check/builtins.hero` LEAVES, cut
+    # from 403 to 280 for defect 2881's reformat, the good direction. The
+    # reason is above DECIDED.
+    assert DECIDED.len() == 21
 
 # DEFECT 209, held as a test (2026-10-04): a narrowed walk that selects no
 # module records nothing, where it read one pass, and one that selects a module

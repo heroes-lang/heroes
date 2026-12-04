@@ -62,7 +62,7 @@ function fits(@t: table.Types, wanted: i64, got: i64) -> bool
             # A run of the wrong LENGTH is a different shape and not a blank; a
             # run of length ZERO is a type that names nothing anywhere, which is
             # every declared function with no two parameters of one type
-            # (`check/labels.hero`'s `declared_labels`). Refusing that made every
+            # (`check/function_value.hero`'s `declared_labels`). Refusing that made every
             # written type carrying a name at a position nothing can confuse
             # UNINHABITED — panel 130's spec-warden, which built its own compiler
             # and ran `(function(item: i64) -> i64)` rather than reading for it.
@@ -261,7 +261,7 @@ function names_alone(t: table.Types, written: {i64: i64}, nameless: i64, named: 
 # single fact §4.9 rests on, since defect 026 for a function TYPE as well as for
 # a declaration. The rule that makes a name mandatory in the type
 # (`check/type_labels.hero`), the names a declaration's type carries
-# (`check/labels.declared_labels`) and the two calls that owe a label, by name
+# (`check/function_value.declared_labels`) and the two calls that owe a label, by name
 # and through a value (`check/walk.hero`), all ask it HERE, so none can answer
 # it differently — and answering per position is what lets a type name the
 # two `u64` of `qsort` and leave its `ptr` alone. Each type is counted once,
