@@ -1270,8 +1270,8 @@ function format_status(status: Status) -> str
 # bit lets someone run it. On Windows they are this program's folder, the
 # working folder, the system's folders, then PATH; a file runs where it is a
 # file. A file found may still be refused at the start: by the rights of the
-# user who runs it, where the interpreter it names is not there, or on Windows
-# as a batch file.
+# user who runs it, where the interpreter it names is not there or its path
+# cannot be followed, or on Windows as a batch file.
 function path_of(program: str) -> str?
     return search.located(program)
 
@@ -1430,6 +1430,29 @@ test "run: a program that is there and whose interpreter is not fails invalid, n
                 s: e.msg,
                 prefix: f"starting \"{tool}\": \"{tool}\" is there and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error "
             )
+
+    assert fixture.cleared(folder)
+
+# Defect 3089: the code a program matches on. A program that is there and
+# whose interpreter's path loops, or holds a name of 300 bytes, fails
+# `invalid` with its file, never `failed`, nor `limit`, *no process or
+# descriptor left*. POSIX's alone: Windows starts no script by its first line.
+test "run: a program whose interpreter's path cannot be followed fails invalid, never failed or limit (defect 3089)"
+    if fixture.on_windows()
+        return
+    none: [str] = []
+    folder = fixture.scratch("run-unreached")
+    assert fixture.linked(target: fixture.absolute(folder + "/loop2"), name: folder + "/loop1")
+    assert fixture.linked(target: fixture.absolute(folder + "/loop1"), name: folder + "/loop2")
+    looping = fixture.interpreted(folder: folder, name: "looping", interpreter: fixture.absolute(folder + "/loop1"))
+    long = fixture.interpreted(folder: folder, name: "long", interpreter: "/" + repeat("a", 300) + "/sh")
+
+    for tool in [looping, long]
+        match run(command(tool, none))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert strings.has_prefix(s: e.msg, prefix: f"starting \"{tool}\": \"{tool}\" ")
 
     assert fixture.cleared(folder)
 

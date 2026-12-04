@@ -84,6 +84,15 @@ int64_t hero_frame_records_asked(void);
  * can take away. */
 int64_t hero_apple_system(void);
 
+/* The architecture this runtime is compiled for, by the name `uname -m` gives
+ * it where the system has that program: `x86_64`, `arm64` on an Apple system
+ * and `aarch64` elsewhere, `i386`, `arm`, `riscv64`, `loongarch64`, `s390x`,
+ * `ppc64le`, `ppc64`, `arm64ec`; "" for one it has no name for (defect 3086,
+ * `parts/run.c`, bound by `compiler/cli/doctor_asks.hero`). The compile's
+ * answer, as `hero_apple_system` is, which `heroes doctor` asked of `uname`
+ * until then, on a Windows prompt that has none. */
+HeroStr hero_compiled_architecture(void);
+
 /* The binary32 nearest a decimal's value, read once in the C locale
  * (`parts/f32-literal.c`, bound by `compiler/emit/literal.hero`, defect 2276): what an
  * `f32` literal holds. A double narrowed to a float rounds twice, and at a

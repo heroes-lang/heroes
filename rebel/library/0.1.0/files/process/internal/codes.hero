@@ -6,6 +6,13 @@ use os/hero_disk
 use process/hero_proc
 use process/internal/fixture
 
+# The numbers this system gives a path that cannot be followed, from its own
+# `errno.h`: ELOOP is 62 on macOS and 40 on Linux (measured, defect 3089).
+extern "errno.h"
+    constant ENOTDIR: i64
+    constant ELOOP: i64
+    constant ENAMETOOLONG: i64
+
 constant NOT_FOUND: str
     "not_found"
 
@@ -113,13 +120,34 @@ function last<T>(asked: str, program: str, dir: str) -> T?
 # is the code the floor's other file that is no program this system starts
 # fails with, another machine's program or a script with no `#!` line, and
 # the message names the file and what it lacks. `found` is the file the start
-# tried, "" where the floor named none.
+# tried, "" where the floor named none. **And one whose interpreter's path
+# cannot be followed is told so, by its reason** (defect 3089): it was `limit`,
+# *no process or descriptor left*, where a name in that path was too long, and
+# `failed` where its links looped.
 function stranded(program: str, found: str, os_number: i64) -> str
-    lacking = f"the interpreter it names, a script's `#!` program or a program's loader, is not there (system error {os_number})"
+    lacking = f"{unreached(os_number)} (system error {os_number})"
 
     if found == "" || found == program
         return f"\"{program}\" is there and does not start: {lacking}"
     return f"\"{program}\" is there, at \"{found}\", and does not start: {lacking}"
+
+# How the interpreter a file names could not be reached, by the system's
+# reason `os_number`, which the floor answers for it (defect 3089): not there,
+# 2; its path through a file, ENOTDIR; through links that loop or, on Linux,
+# scripts nested past the interpreters the system follows, ELOOP; a name in it
+# past what the system takes, ENAMETOOLONG; each this system's own number.
+function unreached(os_number: i64) -> str
+    named = "the interpreter it names, a script's `#!` program or a program's loader,"
+
+    if os_number == ENOTDIR
+        return f"the path of {named} runs through a file as if it were a folder"
+
+    if os_number == ELOOP
+        return f"the path of {named} runs through links that loop, or through more interpreters than the system follows"
+
+    if os_number == ENAMETOOLONG
+        return f"the path of {named} holds a name longer than this system takes"
+    return f"{named} is not there"
 
 # The file the floor's last start found and could not start, its path as the
 # start handed it to the system; "" where the floor names none, or its bytes
@@ -259,7 +287,7 @@ test "last: the floor's refusals as codes, a program that is not there, a folder
 
 test "stranded: a program that is there named by its path, and by a name with the file the start tried"
     assert stranded(program: "./tool", found: "", os_number: 2) == "\"./tool\" is there and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error 2)"
-    assert stranded(program: "./tool", found: "./tool", os_number: 20) == "\"./tool\" is there and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error 20)"
+    assert stranded(program: "./tool", found: "./tool", os_number: ENOTDIR) == f"\"./tool\" is there and does not start: the path of the interpreter it names, a script's `#!` program or a program's loader, runs through a file as if it were a folder (system error {ENOTDIR})"
     assert stranded(program: "tool", found: "/opt/bin/tool", os_number: 2) == "\"tool\" is there, at \"/opt/bin/tool\", and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error 2)"
 
 # Defect 3075: a program that is there and whose interpreter is not fails
@@ -290,5 +318,52 @@ test "last: a program that is there and whose interpreter is not fails `invalid`
             assert fixture.ends_with(text: whole, tail: "/" + tool) && whole.len() > tool.len()
             assert e.code == INVALID
             assert e.msg == "t: " + stranded(program: tool, found: whole, os_number: hero_proc.last_os_error())
+
+    assert fixture.cleared(place)
+
+# Defect 3089: a program that is there and whose interpreter's path cannot be
+# followed fails `invalid`, its file named and the reason worded, as one whose
+# interpreter is not there does (defect 3075): never `failed`, the system's
+# refusal with no file, for a `#!` line naming a link of a loop, nor `limit`,
+# *no process or descriptor left*, for one naming a folder whose name is 300
+# bytes; by its path, and with a working folder, which the start makes whole.
+# Linux reads no `#!` line that long and answers 8, no program it starts,
+# `invalid` too (measured in the Linux arm64 image). POSIX's alone: Windows
+# starts no script by its first line.
+test "last: a program whose interpreter's path loops or holds a name too long fails `invalid`, its file named, never `failed` or `limit` (defect 3089)"
+    tool = "./tool"
+    loops = "runs through links that loop, or through more interpreters than the system follows"
+    assert stranded(program: tool, found: "", os_number: ELOOP) == f"\"./tool\" is there and does not start: the path of the interpreter it names, a script's `#!` program or a program's loader, {loops} (system error {ELOOP})"
+    assert stranded(program: tool, found: "", os_number: ENAMETOOLONG) == f"\"./tool\" is there and does not start: the path of the interpreter it names, a script's `#!` program or a program's loader, holds a name longer than this system takes (system error {ENAMETOOLONG})"
+
+    if fixture.on_windows()
+        return
+    place = fixture.scratch("codes-unreached")
+    assert fixture.linked(target: fixture.absolute(place + "/loop2"), name: place + "/loop1")
+    assert fixture.linked(target: fixture.absolute(place + "/loop1"), name: place + "/loop2")
+    looping = fixture.interpreted(folder: place, name: "looping", interpreter: fixture.absolute(place + "/loop1"))
+    long = fixture.interpreted(folder: place, name: "long", interpreter: "/" + repeat("a", 300) + "/sh")
+
+    for dir in ["", fixture.a_folder()]
+        match refused_start(program: looping, dir: dir)
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert hero_proc.last_error() == hero_proc.HERO_PROC_NO_INTERPRETER
+                assert hero_proc.last_os_error() == ELOOP
+                assert e.msg == "t: " + stranded(program: looping, found: found_file(), os_number: ELOOP)
+                assert found_file() == looping || dir != "" && fixture.ends_with(text: found_file(), tail: "/" + looping)
+
+        match refused_start(program: long, dir: dir)
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+
+                if fixture.on_linux()
+                    assert hero_proc.last_error() == hero_proc.HERO_PROC_NOT_A_PROGRAM
+                else
+                    assert hero_proc.last_error() == hero_proc.HERO_PROC_NO_INTERPRETER
+                    assert hero_proc.last_os_error() == ENAMETOOLONG
+                    assert e.msg == "t: " + stranded(program: long, found: found_file(), os_number: ENAMETOOLONG)
 
     assert fixture.cleared(place)

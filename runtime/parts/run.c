@@ -367,6 +367,44 @@ int64_t hero_apple_system(void) {
 #endif
 }
 
+/* THE ARCHITECTURE THIS RUNTIME IS COMPILED FOR (`hero_compiler.h`, defect
+ * 3086): the compile's answer, as the system above is, where `heroes doctor`
+ * asked `uname -m`, and a prompt with no `uname` (Windows without Git's
+ * tools) read `FAIL` and exit 2. The macros are the ones clang predefines for
+ * each target, read with `clang --target=<t> -dM -E` on 2026-12-04: the GNU
+ * names on the MSVC targets too, and `arm64ec` defining `__x86_64__` and
+ * `_M_X64` beside `_M_ARM64EC`, so it is asked first. Each name is the one
+ * `uname -m` gives where the system has it, Apple's `arm64` and Linux's
+ * `aarch64` among them. Its falsifier is `compiler/cli/doctor.hero`'s test of
+ * the arch row, which holds it to `uname -m` where that answers. */
+HeroStr hero_compiled_architecture(void) {
+#if defined(_M_ARM64EC)
+    return hero_str_from_cstr("arm64ec");
+#elif defined(__x86_64__)
+    return hero_str_from_cstr("x86_64");
+#elif defined(__aarch64__) && defined(__APPLE__)
+    return hero_str_from_cstr("arm64");
+#elif defined(__aarch64__)
+    return hero_str_from_cstr("aarch64");
+#elif defined(__i386__)
+    return hero_str_from_cstr("i386");
+#elif defined(__arm__)
+    return hero_str_from_cstr("arm");
+#elif defined(__riscv) && __riscv_xlen == 64
+    return hero_str_from_cstr("riscv64");
+#elif defined(__loongarch_lp64)
+    return hero_str_from_cstr("loongarch64");
+#elif defined(__s390x__)
+    return hero_str_from_cstr("s390x");
+#elif defined(__powerpc64__) && defined(__LITTLE_ENDIAN__)
+    return hero_str_from_cstr("ppc64le");
+#elif defined(__powerpc64__)
+    return hero_str_from_cstr("ppc64");
+#else
+    return hero_str_empty();
+#endif
+}
+
 int64_t hero_os_pid(void) {
 #if defined(_WIN32)
     return (int64_t)GetCurrentProcessId();
