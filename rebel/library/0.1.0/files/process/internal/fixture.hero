@@ -22,6 +22,7 @@ extern "hero_os.h"
     function hero_fs_mkdir_all(path: cstr lent) -> i64
     function hero_dir_remove_tree(path: cstr lent) -> i64
     function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
+    function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
 
 # Whether the tests run on Windows.
 function on_windows() -> bool
@@ -305,10 +306,29 @@ function cleared(folder: str) -> bool
 # POSIX's `execve` answers `ENOENT` for, as for no file; its path. POSIX's
 # alone: Windows starts no script by its first line.
 function stranded(folder: str) -> str
-    path = folder + "/stranded"
-    assert !write_file(path: path, text: "#!/nonexistent/rebel-no-shell\necho stranded\n").is_err()
+    return interpreted(folder: folder, name: "stranded", interpreter: "/nonexistent/rebel-no-shell")
+
+# A program in `folder` named `name` that is there and whose `#!` line names
+# `interpreter`, a script of mode 755 that echoes its name; its path (defect
+# 3089). POSIX's alone.
+function interpreted(folder: str, name: str, interpreter: str) -> str
+    path = folder + "/" + name
+    assert !write_file(path: path, text: f"#!{interpreter}\necho {name}\n").is_err()
     assert hero_fs_set_mode(path.cstr(), mode: 493) == HERO_OS_OK
     return path
+
+# Whether the tests run on Linux, whose `execve` reads no `#!` line past 256
+# bytes (defect 3089).
+function on_linux() -> bool
+    return os.system() == .linux
+
+# `path`, relative to the folder the tests run from, as a whole path.
+function absolute(path: str) -> str
+    return os.working_dir().must() + "/" + path
+
+# Whether a link was made at `name` to `target`, which need not be there.
+function linked(target: str, name: str) -> bool
+    return hero_fs_symlink(target: target.cstr(), name: name.cstr()) == HERO_OS_OK
 
 test "patient: a wait begun now asks again, one whose deadline has passed does not"
     assert patient(wait_deadline())

@@ -108,13 +108,16 @@ typedef struct hero_proc hero_proc;
  * named by a process of it that runs or is stopped (`hero_proc_signal`,
  * `hero_proc_give_terminal`, a start joining a group). */
 #define HERO_PROC_ENDED 15
-/* The file is there, and the interpreter it names is not: a script whose `#!`
- * line names a program nothing stands at, or a program whose loader is not
- * (an ELF program's `PT_INTERP`). POSIX's `execve` answers `ENOENT` for it,
- * or `ENOTDIR` where the interpreter's path runs through a file, exactly as
- * for a file that is not there; the layer tells them apart by the file its
+/* The file is there, and the interpreter it names is not, or cannot be
+ * reached by its path: a script whose `#!` line names a program nothing
+ * stands at, or a program whose loader is not (an ELF program's
+ * `PT_INTERP`). POSIX's `execve` answers `ENOENT` for it, `ENOTDIR` where the
+ * interpreter's path runs through a file, `ELOOP` where its links loop or,
+ * on Linux, scripts are nested past the interpreters it follows, and
+ * `ENAMETOOLONG` where a name in it is past what the system takes, exactly as
+ * for a file whose own path is so; the layer tells them apart by the file its
  * search found, which `stat` finds there after the refusal, and the
- * platform's number is the one `execve` answered (defect 3075).
+ * platform's number is the one `execve` answered (defects 3075 and 3089).
  * `hero_proc_last_found` names the file. Never on Windows, which starts no
  * script by its first line and tells a missing DLL by the child's own exit. */
 #define HERO_PROC_NO_INTERPRETER 16
@@ -170,8 +173,9 @@ typedef struct hero_proc hero_proc;
  * On Windows the search is the system's own: this program's folder, this
  * process's folder and the system's folders, then `PATH`, and a name with no
  * extension is tried as `.exe`. One that is not there is
- * `HERO_PROC_NOT_FOUND`, and one that is there and whose interpreter is not
- * `HERO_PROC_NO_INTERPRETER`. The child's first word is `program` as written.
+ * `HERO_PROC_NOT_FOUND`, and one that is there and whose interpreter is not,
+ * or cannot be reached by its path, `HERO_PROC_NO_INTERPRETER`. The child's
+ * first word is `program` as written.
  *
  * THE ARGUMENTS, WHICH NEED NO QUOTING: `arguments` is `arguments_count`
  * bytes holding each argument followed by one zero byte, in order, so an

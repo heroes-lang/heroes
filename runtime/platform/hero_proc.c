@@ -88,9 +88,10 @@
  * library, also one whose `posix_spawn` reports a failed `execve` only as a
  * child that exits 127. With a folder the path found is written whole, since
  * the child reads it after it has entered the folder. And a file found that
- * the system then answers `ENOENT` or `ENOTDIR` for is no missing program but
- * one whose interpreter is missing, `HERO_PROC_NO_INTERPRETER`, the file kept
- * for `hero_proc_last_found` (defect 3075, `hero_proc_fail_absent`).
+ * the system then answers `ENOENT`, `ENOTDIR`, `ELOOP` or `ENAMETOOLONG` for
+ * is no missing program but one whose interpreter cannot be reached,
+ * `HERO_PROC_NO_INTERPRETER`, the file kept for `hero_proc_last_found`
+ * (defects 3075 and 3089, `hero_proc_fail_absent`).
  *
  * DARWIN HAS NO CALL THAT MAKES A PIPE CLOSE-ON-EXEC IN ONE STEP, so between
  * `pipe` and `fcntl` another thread's child could inherit an end and hold it
@@ -1564,8 +1565,23 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
     return true;
 }
 
-/* **A START THE SYSTEM ANSWERED `ENOENT` OR `ENOTDIR` IS NO MISSING PROGRAM
- * WHERE ITS FILE IS THERE** (defect 3075, 2026-12-04). POSIX's `execve`
+/* **WHETHER `execve`'S ANSWER CAN BE OF A PATH THE FILE NAMES TO START IT**,
+ * a script's `#!` program or a program's loader, as well as of the file's own
+ * (defect 3089, 2026-12-04): `ENOENT` and `ENOTDIR` (defect 3075); `ELOOP`,
+ * that path's links looping, or on Linux scripts nested past the interpreters
+ * it follows (40 for a fifth, measured in the Linux arm64 image); and
+ * `ENAMETOOLONG`, a name in that path past what the system takes (63 on this
+ * Mac for a `#!` line naming a folder of 300 bytes). The last two were told as
+ * the system's own until then, `HERO_PROC_LIMIT`, *no process or descriptor
+ * left*, and `HERO_PROC_OTHER`; `E2BIG`, `EMFILE` and the rest of their kind
+ * stay `HERO_PROC_LIMIT`. */
+static bool hero_proc_unreached(int failed) {
+    return failed == ENOENT || failed == ENOTDIR || failed == ELOOP || failed == ENAMETOOLONG;
+}
+
+/* **A START THE SYSTEM ANSWERED WITH A PATH IT COULD NOT FOLLOW IS NO MISSING
+ * PROGRAM WHERE ITS FILE IS THERE** (defect 3075, 2026-12-04; every reason of
+ * `hero_proc_unreached` since defect 3089). POSIX's `execve`
  * answers `ENOENT` for a file whose interpreter is not there, a script's `#!`
  * program or an ELF program's loader, exactly as for no file (Linux's
  * execve(2): "The file pathname or a script or ELF interpreter does not
@@ -1578,7 +1594,10 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
  * that sets the child's folder answers `ENOENT` for a folder gone since it was
  * asked as well, so the folder is asked again first, its failure the folder's
  * (`hero_proc_folder_ok` sets it); and `stat` follows a link, so a link to
- * nothing is no file. `failed` is the system's answer, kept as its number. */
+ * nothing is no file. `failed` is the system's answer, kept as its number. A
+ * file `stat` no longer finds, gone since the search or its own path past
+ * following, is a program that is not there, `HERO_PROC_NOT_FOUND`, whatever
+ * the reason. */
 static void hero_proc_fail_absent(const char *path, const char *where, int failed) {
     struct stat is;
 
@@ -1586,7 +1605,7 @@ static void hero_proc_fail_absent(const char *path, const char *where, int faile
         return;
     }
     if (stat(path, &is) != 0) {
-        hero_proc_failed_with((int64_t)failed);
+        hero_proc_fail(HERO_PROC_NOT_FOUND, (int64_t)failed);
         return;
     }
     size_t length = strlen(path);
@@ -1950,7 +1969,7 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
             hero_proc_fail(HERO_PROC_NOT_A_DIRECTORY, (int64_t)failed);
         } else if (stage == HERO_PROC_STAGE_GROUP) {
             hero_proc_fail(HERO_PROC_DENIED, (int64_t)failed);
-        } else if (stage == HERO_PROC_STAGE_PROGRAM && (failed == ENOENT || failed == ENOTDIR)) {
+        } else if (stage == HERO_PROC_STAGE_PROGRAM && hero_proc_unreached(failed)) {
             hero_proc_fail_absent(path, where, failed);
         } else {
             hero_proc_failed_with((int64_t)failed);
