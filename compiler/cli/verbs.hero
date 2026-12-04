@@ -30,6 +30,7 @@ use cli/symbolized
 use cli/table as cli_table
 use cli/test_outcome
 use cli/toolchain
+use escape
 use library_source
 use module/reading as file_reading
 use source
@@ -186,11 +187,18 @@ function run_test(path: str, s: source.Source, inv: argv.Invocation, t: toolchai
     # `--only` runs the tests whose title holds its text, each by its index
     # as the binary takes it (issue 1075, panel 018): two titles may share
     # the text, and each is run. One selecting none is refused, a run that
-    # tested nothing being no green.
+    # tested nothing being no green. **The title is the string's value**
+    # (defect 3102): `titles` are the literals as the source spells them,
+    # quotes and escapes included, which the line printed for each test
+    # keeps, and `--only` asked that spelling, so `-q"uote` was told no test
+    # held it of the test titled `"-q\"uote"`, whose title is that string
+    # (spec § 4's `"test" string`, § 2's escapes). Neither the spec nor the
+    # flag's help says the spelling is the contract, so the value, what a
+    # reader types for the title, is matched.
     only = argv.value_of(inv, spelling: "--only")
 
     for title in titles
-        if !only.is_err() && !strings.holds(text: title, needle: only.must())
+        if !only.is_err() && !title_holds(title: title, text: only.must())
             index @ index + 1
             continue
         ran @ ran + 1
@@ -234,6 +242,11 @@ function run_test(path: str, s: source.Source, inv: argv.Invocation, t: toolchai
     # same code a diagnostic gets, and for the same reason: the tool
     # worked. So is a run whose every test skipped, which tested nothing.
     return .diagnostics_exit
+
+# Whether the test titled `title`, its literal as the source spells it,
+# holds `text` in its title, the string's value (defect 3102).
+function title_holds(title: str, text: str) -> bool
+    return strings.holds(text: escape.unescape(title), needle: text)
 
 # **A failure carries a message, and this used to throw it away.**
 # `produce` fails with an `e.msg` explaining what went wrong — clang's
@@ -399,3 +412,18 @@ function objects_under(dir: str) -> [str]
 function bytes_long(path: str) -> i64
     read = file_reading.source_text(path).must()
     return read.text.len() - 2 * read.faults.len()
+
+# Defect 3102: `--only` asks a title's value, the string its literal makes,
+# never the literal's spelling: `-q"uote` is held by the test titled
+# `"-q\"uote"`, and the spelling's backslash is in no title; the same for a
+# backslash written `\\` and a tab written `\t`.
+test "--only asks the title's value, never its spelling (defect 3102)"
+    assert title_holds(title: "\"-q\\\"uote\"", text: "-q\"uote")
+    assert !title_holds(title: "\"-q\\\"uote\"", text: "-q\\\"uote")
+    assert title_holds(title: "\"-back\\\\slash\"", text: "-back\\slash")
+    assert !title_holds(title: "\"-back\\\\slash\"", text: "-back\\\\slash")
+    assert title_holds(title: "\"-tab\\there\"", text: "-tab\there")
+    assert !title_holds(title: "\"-tab\\there\"", text: "\\t")
+    assert title_holds(title: "\"3-4-5 triangle\"", text: "4-5")
+    assert !title_holds(title: "\"3-4-5 triangle\"", text: "\"3")
+    assert title_holds(title: "\"esc \\u{1b} here\"", text: "\u{1b}")

@@ -254,7 +254,8 @@ function dash_hints_typed(scratch: str, compiler: str, @r: report.Report)
 
     # `--only`'s hint runs the one test of that title, and `-o`'s writes the
     # file of that name.
-    for title in ONLY3096
+    for pair in ONLY3096
+        title = pair[0]
         hint = dash_hint(scratch: scratch, compiler: compiler, words: [compiler, "test", titles, "--only", title])
 
         if hint.is_err()
@@ -266,7 +267,7 @@ function dash_hints_typed(scratch: str, compiler: str, @r: report.Report)
                 typed: typing + " test " + sh_word(titles) + " " + hint.must()
             )
 
-            if ran.is_err() || ran.must().code != 0 || !strings.contains(s: ran.must().out, substr: "ok   \"" + title + "\"\n1 test, all passed\n")
+            if ran.is_err() || ran.must().code != 0 || !strings.contains(s: ran.must().out, substr: "ok   \"" + pair[1] + "\"\n1 test, all passed\n")
                 wrong @ wrong.push(
                     "  `test --only` typed as `" + hint.must() + "` did not run the test `" + title + "` alone: " + shell.ending(ran)
                 )
@@ -380,25 +381,27 @@ constant DASHED3096: [str]
         "-[x]?"
     ]
 
-# The titles of `quoted3096/titles.hero` as `--only` matches them, the source's
-# spelling: each opens with `-` and holds a character a POSIX shell reads.
-constant ONLY3096: [str]
+# The titles of `quoted3096/titles.hero`, each the string's value, which
+# `--only` matches (defect 3102), and as the source spells it, which the line
+# a run prints for the test keeps: each opens with `-` and holds a character
+# a POSIX shell reads.
+constant ONLY3096: [[str]]
     [
-        "--help is the help"
-        "-it's here"
-        "-$HOME stays"
-        "-back\\\\slash"
-        "-tab\\there"
-        "-a;b and c"
-        "-{x,y} braces"
-        "-*star"
-        "-q\\\"uote"
-        "-é accent"
-        "-a|b&c"
-        "-`x` ticks"
-        "-(paren) <angle>"
-        "-~tilde #hash !bang"
-        "-[set]? =eq"
+        ["--help is the help", "--help is the help"]
+        ["-it's here", "-it's here"]
+        ["-$HOME stays", "-$HOME stays"]
+        ["-back\\slash", "-back\\\\slash"]
+        ["-tab\there", "-tab\\there"]
+        ["-a;b and c", "-a;b and c"]
+        ["-{x,y} braces", "-{x,y} braces"]
+        ["-*star", "-*star"]
+        ["-q\"uote", "-q\\\"uote"]
+        ["-é accent", "-é accent"]
+        ["-a|b&c", "-a|b&c"]
+        ["-`x` ticks", "-`x` ticks"]
+        ["-(paren) <angle>", "-(paren) <angle>"]
+        ["-~tilde #hash !bang", "-~tilde #hash !bang"]
+        ["-[set]? =eq", "-[set]? =eq"]
     ]
 
 # The form a dash refusal names, read from between its `, or `` ` `` and
