@@ -451,23 +451,24 @@ record Guess
 # The method, in order. A byte order mark answers with confidence 1; so do the
 # empty bytes and bytes that are ASCII with no NUL and no escape, as UTF-8.
 # Otherwise each encoding that reads the bytes with no error gives a reading,
-# and each reading is charged for what text seldom holds: a control, private-
-# use or unassigned character; a symbol touching a letter, or punctuation, a
-# space or a number inside a word; a word that changes script or goes from a
-# small letter to a capital; the letters no single language's alphabet holds,
-# and letters far from that language's proportions, both measured on macOS's
-# localized text of 28 languages; a Chinese, Japanese or Korean character
-# outside the first level of its standards, the commonest; kana in Chinese or
-# Korean, Hangul in Chinese or Japanese, Japanese with no kana, Hangul words
-# longer than words are, and Chinese characters spaced like words. A reading
-# is worth less the more it is charged for each character above ASCII, and its
-# confidence is its share of the worth of every reading, the charges counted
-# against the bytes above ASCII alone, and a language's proportions weighing
-# no more ASCII letters than its own text holds, so lines of ASCII added
-# before or after them do not thin the charges out (defects 2678 and 3055).
-# UTF-8 that reads with no error and holds a character above ASCII comes
-# first. See also
-# `detect_all`, `decode`.
+# and each reading is charged for what text seldom holds: a control, private-use
+# or unassigned character; a symbol touching a letter, or punctuation, a space
+# or a number inside a word; a word that changes script or goes from a small
+# letter to a capital; the letters no single language's alphabet holds, and
+# letters far from that language's proportions, both measured on macOS's
+# localized text of 28 languages, a combining mark being part of the letter
+# before it, composed with it as NFC composes them; a mark no letter carries, or
+# one of another script than its letter's; a Chinese, Japanese or Korean
+# character outside the first level of its standards, the commonest; kana in
+# Chinese or Korean, Hangul in Chinese or Japanese, Japanese with no kana,
+# Hangul words longer than words are, and Chinese characters spaced like words.
+# A reading is worth less the more it is charged for each character above ASCII,
+# and its confidence is its share of the worth of every reading, the charges
+# counted against the bytes above ASCII alone, and a language's proportions
+# weighing no more ASCII letters than its own text holds, so lines of ASCII
+# added before or after them do not thin the charges out (defects 2678, 3055 and
+# 3067). UTF-8 that reads with no error and holds a character above ASCII comes
+# first. See also `detect_all`, `decode`.
 function detect(data: [u8]) -> Guess
     best = guess.ranked(data)[0]
     return Guess(encoding: registry.name(best.number), confidence: best.confidence)
