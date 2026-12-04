@@ -1,7 +1,8 @@
 # The platform layer's printers, `hero_printing.h`, bound thin: one function
 # per C function, each answering what C answers, in C's order. Where a call
-# fails it answers -1, and `last_error` then names the kind, `last_message` the
-# system's own words. Rebel's floor of `printing` (`rebel/examples/README.md`
+# fails it answers -1, and `last_error` then names the kind, `last_why` the
+# reason, a row of the floor's one table with its own words (`why_words`),
+# and `last_message` the layer's or the system's own words. Rebel's floor of `printing` (`rebel/examples/README.md`
 # § A2): no policy stands here, and the face above it turns every kind into a
 # code and every list of fields into records.
 #
@@ -24,6 +25,141 @@ extern "hero_printing.h" layer
     constant HERO_PRINTING_LIMIT: i64
     constant HERO_PRINTING_UNSUPPORTED: i64
     constant HERO_PRINTING_OTHER: i64
+    # Where a call met the reason it failed for (lane b41-errno-sys): every
+    # stage, CUPS's library, then each call of CUPS's and of the spooler's.
+    constant HERO_PRINTING_AT_EVERY: i64
+    constant HERO_PRINTING_AT_LAYER: i64
+    constant HERO_PRINTING_AT_LIST: i64
+    constant HERO_PRINTING_AT_PRINTER: i64
+    constant HERO_PRINTING_AT_CREATE: i64
+    constant HERO_PRINTING_AT_SEND: i64
+    constant HERO_PRINTING_AT_FINISH: i64
+    constant HERO_PRINTING_AT_JOB: i64
+    constant HERO_PRINTING_AT_JOBS: i64
+    constant HERO_PRINTING_AT_CANCEL: i64
+    constant HERO_PRINTING_AT_TEXT: i64
+    constant HERO_PRINTING_AT_OPEN: i64
+    constant HERO_PRINTING_AT_PAPERS: i64
+    constant HERO_PRINTING_AT_SETTINGS: i64
+    constant HERO_PRINTING_AT_ABILITIES: i64
+    constant HERO_PRINTING_AT_JOB_SETTINGS: i64
+    constant HERO_PRINTING_AT_MEASURE: i64
+    constant HERO_PRINTING_AT_TICKET: i64
+    constant HERO_PRINTING_AT_THREAD: i64
+    constant HERO_PRINTING_AT_APARTMENT: i64
+    constant HERO_PRINTING_AT_DOCUMENT: i64
+    constant HERO_PRINTING_AT_LOAD: i64
+    constant HERO_PRINTING_AT_DRAWING: i64
+    constant HERO_PRINTING_AT_SPOOL: i64
+    constant HERO_PRINTING_AT_PAGES: i64
+    constant HERO_PRINTING_AT_NUMBER: i64
+    constant HERO_PRINTING_AT_PRINT: i64
+    # Why a call failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_PRINTING_WHY_LIBRARY_ABSENT: i64
+    constant HERO_PRINTING_WHY_LIBRARY_OLD: i64
+    constant HERO_PRINTING_WHY_BAD_REQUEST: i64
+    constant HERO_PRINTING_WHY_FORBIDDEN: i64
+    constant HERO_PRINTING_WHY_NOT_AUTHENTICATED: i64
+    constant HERO_PRINTING_WHY_NOT_AUTHORIZED: i64
+    constant HERO_PRINTING_WHY_REQUEST_TIMEOUT: i64
+    constant HERO_PRINTING_WHY_PRINTER_GONE: i64
+    constant HERO_PRINTING_WHY_VALUE_TOO_LONG: i64
+    constant HERO_PRINTING_WHY_URI_SCHEME: i64
+    constant HERO_PRINTING_WHY_CHARSET: i64
+    constant HERO_PRINTING_WHY_COMPRESSION: i64
+    constant HERO_PRINTING_WHY_DOCUMENT_ACCESS: i64
+    constant HERO_PRINTING_WHY_INTERNAL: i64
+    constant HERO_PRINTING_WHY_OPERATION: i64
+    constant HERO_PRINTING_WHY_NO_SCHEDULER: i64
+    constant HERO_PRINTING_WHY_VERSION: i64
+    constant HERO_PRINTING_WHY_DEVICE: i64
+    constant HERO_PRINTING_WHY_TEMPORARY: i64
+    constant HERO_PRINTING_WHY_BUSY: i64
+    constant HERO_PRINTING_WHY_ACCOUNT_INFO: i64
+    constant HERO_PRINTING_WHY_ACCOUNT_CLOSED: i64
+    constant HERO_PRINTING_WHY_ACCOUNT_LIMIT: i64
+    constant HERO_PRINTING_WHY_ACCOUNT_REFUSED: i64
+    constant HERO_PRINTING_WHY_AUTH_CANCELED: i64
+    constant HERO_PRINTING_WHY_PKI: i64
+    constant HERO_PRINTING_WHY_UPGRADE: i64
+    constant HERO_PRINTING_WHY_LIST_REFUSED: i64
+    constant HERO_PRINTING_WHY_PRINTER_SILENT: i64
+    constant HERO_PRINTING_WHY_PRINTER_REFUSED: i64
+    constant HERO_PRINTING_WHY_NOT_ACCEPTING: i64
+    constant HERO_PRINTING_WHY_SETTING_REFUSED: i64
+    constant HERO_PRINTING_WHY_CONFLICTING: i64
+    constant HERO_PRINTING_WHY_TOO_MANY_JOBS: i64
+    constant HERO_PRINTING_WHY_DEACTIVATED: i64
+    constant HERO_PRINTING_WHY_CREATE_REFUSED: i64
+    constant HERO_PRINTING_WHY_CONNECTION: i64
+    constant HERO_PRINTING_WHY_SEND_UNAUTHORIZED: i64
+    constant HERO_PRINTING_WHY_SEND_FORBIDDEN: i64
+    constant HERO_PRINTING_WHY_TOO_LARGE: i64
+    constant HERO_PRINTING_WHY_SEND_CANCELED: i64
+    constant HERO_PRINTING_WHY_SEND_PKI: i64
+    constant HERO_PRINTING_WHY_SEND_REFUSED: i64
+    constant HERO_PRINTING_WHY_FORMAT: i64
+    constant HERO_PRINTING_WHY_ENTITY: i64
+    constant HERO_PRINTING_WHY_DOCUMENT_ERROR: i64
+    constant HERO_PRINTING_WHY_PASSWORD: i64
+    constant HERO_PRINTING_WHY_DOCUMENT_PERMISSION: i64
+    constant HERO_PRINTING_WHY_DOCUMENT_SECURITY: i64
+    constant HERO_PRINTING_WHY_UNPRINTABLE: i64
+    constant HERO_PRINTING_WHY_TOO_MANY_DOCUMENTS: i64
+    constant HERO_PRINTING_WHY_JOB_CANCELED: i64
+    constant HERO_PRINTING_WHY_MULTIPLE: i64
+    constant HERO_PRINTING_WHY_FINISH_REFUSED: i64
+    constant HERO_PRINTING_WHY_JOB_GONE: i64
+    constant HERO_PRINTING_WHY_JOB_REFUSED: i64
+    constant HERO_PRINTING_WHY_JOBS_REFUSED: i64
+    constant HERO_PRINTING_WHY_NOT_POSSIBLE: i64
+    constant HERO_PRINTING_WHY_CANCEL_REFUSED: i64
+    constant HERO_PRINTING_WHY_NO_MEMORY: i64
+    constant HERO_PRINTING_WHY_DENIED: i64
+    constant HERO_PRINTING_WHY_UNKNOWN_PRINTER: i64
+    constant HERO_PRINTING_WHY_SPOOLER_DOWN: i64
+    constant HERO_PRINTING_WHY_DRIVER_FILE: i64
+    constant HERO_PRINTING_WHY_HR_NO_MEMORY: i64
+    constant HERO_PRINTING_WHY_HR_DENIED: i64
+    constant HERO_PRINTING_WHY_HR_UNKNOWN_PRINTER: i64
+    constant HERO_PRINTING_WHY_CLASS_MISSING: i64
+    constant HERO_PRINTING_WHY_NO_INTERFACE: i64
+    constant HERO_PRINTING_WHY_NOT_UTF8: i64
+    constant HERO_PRINTING_WHY_TEXT_ROOM: i64
+    constant HERO_PRINTING_WHY_TEXT_FLAGS: i64
+    constant HERO_PRINTING_WHY_TEXT_ARGUMENT: i64
+    constant HERO_PRINTING_WHY_TEXT_REFUSED: i64
+    constant HERO_PRINTING_WHY_OPEN_NO_PRINTER: i64
+    constant HERO_PRINTING_WHY_OPEN_REFUSED: i64
+    constant HERO_PRINTING_WHY_CANCEL_GONE: i64
+    constant HERO_PRINTING_WHY_PAPERS_SILENT: i64
+    constant HERO_PRINTING_WHY_PAPERS_REFUSED: i64
+    constant HERO_PRINTING_WHY_SETTINGS_SILENT: i64
+    constant HERO_PRINTING_WHY_SETTINGS_REFUSED: i64
+    constant HERO_PRINTING_WHY_ABILITIES_SILENT: i64
+    constant HERO_PRINTING_WHY_ABILITIES_REFUSED: i64
+    constant HERO_PRINTING_WHY_JOB_SETTINGS_SILENT: i64
+    constant HERO_PRINTING_WHY_JOB_SETTINGS_REFUSED: i64
+    constant HERO_PRINTING_WHY_MEASURE_SILENT: i64
+    constant HERO_PRINTING_WHY_MEASURE_REFUSED: i64
+    constant HERO_PRINTING_WHY_TICKET_REFUSED: i64
+    constant HERO_PRINTING_WHY_THREAD_NO_RESOURCES: i64
+    constant HERO_PRINTING_WHY_THREAD_REFUSED: i64
+    constant HERO_PRINTING_WHY_APARTMENT_MODE: i64
+    constant HERO_PRINTING_WHY_APARTMENT_REFUSED: i64
+    constant HERO_PRINTING_WHY_DOCUMENT_REFUSED: i64
+    constant HERO_PRINTING_WHY_LOAD_SLOW: i64
+    constant HERO_PRINTING_WHY_LOAD_CANCELLED: i64
+    constant HERO_PRINTING_WHY_LOAD_REFUSED: i64
+    constant HERO_PRINTING_WHY_DRAWING_REFUSED: i64
+    constant HERO_PRINTING_WHY_SPOOL_REFUSED: i64
+    constant HERO_PRINTING_WHY_PAGES_FORMAT: i64
+    constant HERO_PRINTING_WHY_PAGES_CLOSED: i64
+    constant HERO_PRINTING_WHY_PAGES_ARGUMENT: i64
+    constant HERO_PRINTING_WHY_PAGES_REFUSED: i64
+    constant HERO_PRINTING_WHY_NUMBER_UNTOLD: i64
+    constant HERO_PRINTING_WHY_PRINT_UNTOLD: i64
     # The most bytes a name holds, the most copies and page ranges a job asks.
     constant HERO_PRINTING_NAME_MOST: i64
     constant HERO_PRINTING_COPIES_MOST: i64
@@ -55,6 +191,12 @@ extern "hero_printing.h" layer
     function hero_printing_last_error() -> i64
     function hero_printing_last_os_error() -> i64
     function hero_printing_last_message(@buffer: [u8] counted_by n lent, n: u64) -> i64
+    function hero_printing_last_why() -> i64
+    function hero_printing_whys() -> i64
+    function hero_printing_why_at(row: i64) -> i64
+    function hero_printing_why_of(stage: i64, number: i64) -> i64
+    function hero_printing_why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    function hero_printing_why_words(why: i64, number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
 
 # The bytes the list of this machine's printers takes, its fields written into
 # `buffer` where they fit in `n`; or -1. It leaves `buffer` `n` bytes long.
@@ -169,18 +311,72 @@ function last_error() -> i64
     return hero_printing_last_error()
 
 # The system's number for the last failure on this thread: IPP's status on
-# CUPS, the Win32 error or the HRESULT on Windows; 0 where the layer refused
-# the call itself.
+# CUPS (HTTP's while a document is sent), the Win32 error or the HRESULT on
+# Windows as an unsigned 32-bit number; 0 where the layer refused the call
+# itself.
 function last_os_error() -> i64
     return hero_printing_last_os_error()
 
 # The length of the words of the last failure on this thread, written into
-# `buffer` where they fit in `n`. It leaves `buffer` `n` bytes long.
+# `buffer` where they fit in `n`: the layer's own where the failure has no
+# reason; where it has one, the system's own words where its row is its
+# stage's last or CUPS's library's, and none, 0, for every other row. It
+# leaves `buffer` `n` bytes long.
 #
 # - `buffer`: where the words are written, UTF-8; left `n` long.
 # - `n`: the bytes `buffer` holds.
 function last_message(@buffer: [u8], n: u64) -> i64
     return hero_printing_last_message(@buffer, n: n)
+
+# The reason of the last call's failure on this thread, a
+# `HERO_PRINTING_WHY_*`; 0 where it did not fail, or failed for a refusal the
+# layer words itself.
+function last_why() -> i64
+    return hero_printing_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of its
+# own.
+function whys() -> i64
+    return hero_printing_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_printing_why_at(row)
+
+# The reason the floor gives the platform's number `number` at the stage
+# `stage`: the stage's row of that number, then the row every stage shares,
+# then the stage's last row; 0 for a stage this platform does not meet.
+#
+# - `stage`: a `HERO_PRINTING_AT_*`.
+# - `number`: the platform's number.
+function why_of(stage: i64, number: i64) -> i64
+    return hero_printing_why_of(stage: stage, number: number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_PRINTING_WHY_*`.
+# - `stage`: set to the row's `HERO_PRINTING_AT_*`.
+# - `number`: set to the row's number, the system's, or 0 at the layer.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    return hero_printing_why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `number` in them, into
+# `buffer`, with no zero after them: their length in bytes, an answer greater
+# than `n` saying the buffer was short, which then holds nothing; -1 where
+# this platform holds no row for `why`.
+#
+# - `why`: a `HERO_PRINTING_WHY_*`.
+# - `number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_printing_why_words(why: why, number: number, @buffer, n: n)
 
 test "printers: the length alone, asked with no room, is the list's or -1 with a kind"
     room: [u8] @= []

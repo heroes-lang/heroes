@@ -118,6 +118,53 @@ typedef struct {
 #define HERO_IPP_TOO_MANY_JOBS 0x050B
 #define HERO_IPP_TOO_MANY_DOCUMENTS 0x050C
 #define HERO_IPP_AUTHENTICATION_CANCELED 0x1000
+/* The statuses the member's table of reasons names (lane b41-errno-sys,
+ * 2026-12-04, `hero_printing_reasons`), RFC 8011's Appendix B and CUPS's
+ * additions, and the HTTP statuses the calls that send a document answer.
+ * Held to CUPS's names on this Mac's SDK (CUPS 2.3.4) by
+ * `logs/b41/errno-sys/printing/probe/names.c` on that day; the project's
+ * check (`tests/runtime/hero_printing_cups.c`) holds the ones above. */
+#define HERO_IPP_BAD_REQUEST 0x0400
+#define HERO_IPP_NOT_POSSIBLE 0x0404
+#define HERO_IPP_TIMEOUT 0x0405
+#define HERO_IPP_ENTITY_TOO_LARGE 0x0408
+#define HERO_IPP_VALUE_TOO_LONG 0x0409
+#define HERO_IPP_URI_SCHEME 0x040C
+#define HERO_IPP_CHARSET 0x040D
+#define HERO_IPP_CONFLICTING 0x040E
+#define HERO_IPP_COMPRESSION_UNSUPPORTED 0x040F
+#define HERO_IPP_COMPRESSION_ERROR 0x0410
+#define HERO_IPP_FORMAT_ERROR 0x0411
+#define HERO_IPP_DOCUMENT_ACCESS 0x0412
+#define HERO_IPP_DOCUMENT_PASSWORD 0x0418
+#define HERO_IPP_DOCUMENT_PERMISSION 0x0419
+#define HERO_IPP_DOCUMENT_SECURITY 0x041A
+#define HERO_IPP_DOCUMENT_UNPRINTABLE 0x041B
+#define HERO_IPP_ACCOUNT_INFO 0x041C
+#define HERO_IPP_ACCOUNT_CLOSED 0x041D
+#define HERO_IPP_ACCOUNT_LIMIT 0x041E
+#define HERO_IPP_ACCOUNT_AUTHORIZATION 0x041F
+#define HERO_CUPS_ACCOUNT_INFO 0x049C
+#define HERO_CUPS_ACCOUNT_CLOSED 0x049D
+#define HERO_CUPS_ACCOUNT_LIMIT 0x049E
+#define HERO_CUPS_ACCOUNT_AUTHORIZATION 0x049F
+#define HERO_IPP_INTERNAL 0x0500
+#define HERO_IPP_VERSION_UNSUPPORTED 0x0503
+#define HERO_IPP_DEVICE 0x0504
+#define HERO_IPP_TEMPORARY 0x0505
+#define HERO_IPP_NOT_ACCEPTING_JOBS 0x0506
+#define HERO_IPP_BUSY 0x0507
+#define HERO_IPP_JOB_CANCELED 0x0508
+#define HERO_IPP_MULTIPLE_DOCUMENTS 0x0509
+#define HERO_IPP_DEACTIVATED 0x050A
+#define HERO_IPP_PKI 0x1001
+#define HERO_IPP_UPGRADE_REQUIRED 0x1002
+#define HERO_HTTP_STATUS_ERROR (-1)
+#define HERO_HTTP_STATUS_UNAUTHORIZED 401
+#define HERO_HTTP_STATUS_FORBIDDEN 403
+#define HERO_HTTP_STATUS_TOO_LARGE 413
+#define HERO_HTTP_STATUS_AUTHORIZATION_CANCELED 1000
+#define HERO_HTTP_STATUS_PKI_ERROR 1001
 
 /* The functions of libcups the member calls, each its slot in the table, the
  * name `dlsym` finds it by, what it returns and what it takes. An `http_t *`

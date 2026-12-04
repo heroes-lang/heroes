@@ -1,8 +1,13 @@
 # A failure of the floor `printing/hero_printing` turned into the face's code
-# (README § A4) and a message saying what was asked, then the system's own
-# words.
+# (README § A4) and a message saying what was asked, then why. **A failure the
+# system gave is told by its reason, a row of the floor's one table** (lane
+# b41-errno-sys): the row's kind gives the code (`code_of`) and its words the
+# message (`said`), the system's own words after them where the floor kept
+# some (a stage's last row, CUPS's library); a refusal the layer words itself
+# is told by its words (`words`).
 
 use bytes
+use os
 use printing
 use printing/hero_printing
 
@@ -39,12 +44,54 @@ function words() -> str
         return bytes.to_text_lossy(room)
     return bytes.to_text_lossy(room.slice(from: 0, to: got))
 
-# The last failure on this thread as a `T?`, its message `asked` then the
-# system's words.
+# The words the floor kept for the last failure on this thread, "" where it
+# kept none.
+function kept_words() -> str
+    room: [u8] @= []
+    got = hero_printing.last_message(@room, n: 1024)
+
+    if got <= 0 || got > 1024
+        return ""
+    return bytes.to_text_lossy(room.slice(from: 0, to: got))
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+#
+# - `why`: a `HERO_PRINTING_WHY_*`.
+# - `number`: the system's number.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_printing.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_printing.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
+
+# The last failure on this thread as a `T?`, its message `asked` then why: its
+# reason's words, the system's own after them where the floor kept some, or
+# the layer's own words where it has no reason.
 #
 # - `asked`: what the call was asked, for the message.
 function last<T>(asked: str) -> T?
     code = code_of(hero_printing.last_error())
+    why = hero_printing.last_why()
+
+    if why != 0
+        reason = said(why: why, number: hero_printing.last_os_error())
+        system = kept_words()
+
+        if reason != "" && system != ""
+            return fail(code: code, msg: f"{asked}: {reason}, \"{system}\"")
+
+        if reason != ""
+            return fail(code: code, msg: f"{asked}: {reason}")
     return fail(code: code, msg: f"{asked}: {words()}")
 
 test "code_of: every kind of the floor is a code of README § A4, an unknown one failed"
@@ -64,3 +111,46 @@ test "last: the floor's refusal of a wait past an hour becomes invalid, its mess
     match got
         .ok _  => assert false
         .err e => assert e.code == printing.INVALID && e.msg == "waiting: a wait of 3600001 ms was asked, where it is 0 to an hour"
+
+test "last: a page range past the last page a job may name is invalid, told by its page and the bound, never out of order (lane b41-errno-sys)"
+    pdf: [u8] @= [37, 80, 68, 70, 45]
+    ranges: [i64] @= [1, 3000000000]
+    got = hero_printing.submit(
+        printer: "heroes-no-such-printer-b41",
+        title: "t",
+        @pdf,
+        size: 5,
+        copies: 1,
+        media: "",
+        orientation: hero_printing.HERO_PRINTING_PORTRAIT,
+        sides: hero_printing.HERO_PRINTING_ONE_SIDED,
+        color: hero_printing.HERO_PRINTING_COLOR_DEFAULT,
+        collate: 1,
+        @ranges,
+        range_count: 2
+    )
+    assert got == -1
+    told: i64? = last("t")
+
+    match told
+        .ok _ => assert false
+        .err e =>
+            assert e.code == printing.INVALID
+            assert e.msg == "t: page range 1-3000000000 names page 3000000000, past 2147483647, the last page a job may name"
+
+test "last: a printer the layer's own search does not find is not found by its words, no system's number told (lane b41-errno-sys)"
+    if os.system() == .windows
+        skip_test(reason: "the spooler, not the layer, refuses a name it does not know: the floor's table tells it")
+    room: [u8] @= []
+    assert hero_printing.papers("heroes-no-such-printer-b41", @room, n: 0) == -1
+
+    if hero_printing.last_error() == hero_printing.HERO_PRINTING_UNSUPPORTED
+        skip_test(reason: "this machine has no print system this layer reaches")
+    assert hero_printing.last_os_error() == 0 && hero_printing.last_why() == 0
+    told: i64? = last("t")
+
+    match told
+        .ok _ => assert false
+        .err e =>
+            assert e.code == printing.NOT_FOUND
+            assert e.msg == "t: no printer named \"heroes-no-such-printer-b41\""

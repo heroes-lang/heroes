@@ -26,7 +26,8 @@
 # program's stop is asked (`os.ask_stop`).
 #
 # It fails with `invalid`, `not_found`, `permission`, `limit`, `unsupported`,
-# `timeout`, `stopped` and `failed` (README § A4).
+# `timeout`, `stopped` and `failed` (README § A4), each failure the system
+# gave told by its reason, its message naming the cause.
 #
 # Not written yet, each a `pending` block of its ledger: a document in the
 # printer's own language sent as it is; the print quality, pages per sheet,
@@ -40,6 +41,7 @@ use printing/internal/failure
 use printing/internal/fields
 use printing/internal/text
 use printing/internal/trial
+use printing/internal/whys
 
 ## Codes
 
@@ -69,9 +71,10 @@ constant LIMIT: str
     "limit"
 
 # This machine has no print system the package reaches (Linux with no CUPS
-# library, or no scheduler running), or the printer takes no such setting
-# (two sides on a printer of one, colour on one of grey). Every function that
-# reaches the system fails with it.
+# library or one older than CUPS 2.0, no scheduler answering, Windows' spooler
+# stopped), or the printer takes no such setting or does not say it does (two
+# sides on a printer of one, colour on one of grey, PDF on one that takes
+# none). Every function that reaches the system fails with it.
 constant UNSUPPORTED: str
     "unsupported"
 
@@ -559,6 +562,13 @@ function wait(job: Job, within_ms: i64) -> Status?
 
         if os.is_stop_asked()
             return fail(code: STOPPED, msg: f"{asked}: the program's stop was asked")
+
+# The floor's one table of the reasons a call fails for (lane b41-errno-sys):
+# the walk makes the reason this machine gives a job no scheduler holds,
+# feeds the classifier every row, and asserts each code and each message
+# whole (`printing/internal/whys`). It prints nothing.
+test "the floor's one table: every reason a call of the print system fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-sys)"
+    assert whys.walked_all()
 
 ## Examples
 
