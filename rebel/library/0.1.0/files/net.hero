@@ -59,36 +59,44 @@ use net/internal/ranges
 use net/internal/scan
 use net/internal/sockets
 use net/internal/udp
+use net/internal/whys
 use strings
 
 ## Codes
 
-# A name the resolver knows no address for, or an address it knows no name
-# for.
+# A name the resolver knows not, or knows with no address (of the family
+# asked), or an address it knows no name for; a network interface named that
+# no interface has.
 constant NOT_FOUND: str
     failure.NOT_FOUND
 
 # The input is not what the function reads, a text that is no address, a port
-# outside 0 to 65535, a negative deadline, or an address this machine cannot
-# listen on or reach; the message says where.
+# outside 0 to 65535, a negative deadline, an address none of this machine's
+# own to listen on, a connection to port 0, a datagram longer than the system
+# sends as one, or an option's value the system does not take; the message
+# says where.
 constant INVALID: str
     failure.INVALID
 
-# Something listens on that address and port already.
+# Another socket holds that address and port already, or the socket is in
+# that multicast group already.
 constant EXISTS: str
     failure.EXISTS
 
 # The system refuses this to the program: a port below 1024 without the
-# right, or a firewall's refusal.
+# right, a firewall's or another rule of the system's refusal, a broadcast
+# address without the broadcast option, an echo socket this user may not make.
 constant PERMISSION: str
     failure.PERMISSION
 
-# The other end is closed: nothing listens where a connection was asked, the
-# peer reset the connection, or the listener or socket is closed already.
+# The other end is closed: nothing listens where a connection was asked or a
+# datagram went, the peer reset or dropped the connection, the socket is
+# connected to nothing, or the listener or socket is closed already.
 constant CLOSED: str
     failure.CLOSED
 
-# The time allowed ran out while a call waited.
+# The time allowed ran out while a call waited: the deadline given, or the
+# time the system gives a connection or an echo.
 constant TIMEOUT: str
     failure.TIMEOUT
 
@@ -97,7 +105,9 @@ constant TIMEOUT: str
 constant STOPPED: str
     failure.STOPPED
 
-# The process or the machine has no socket, descriptor or memory left.
+# This program has no descriptor or socket left, the machine no open file,
+# buffer, memory or local port, or the resolver no memory; the message says
+# which.
 constant LIMIT: str
     failure.LIMIT
 
@@ -107,12 +117,15 @@ constant DOES_NOT_FIT: str
     failure.DOES_NOT_FIT
 
 # The system refused for a reason none of the other codes names: no route to
-# the host among them. The message carries the system's own number.
+# the host, a network down, the resolver's servers not answering, among them.
+# The message says which and carries the system's own number.
 constant FAILED: str
     failure.FAILED
 
 # This system has no such thing for a program: `ping`'s ICMP socket, where
-# the system lets no program without privileges make one of that family.
+# the system lets no program without privileges make one of that family; an
+# address family the machine has not set up (IPv6 or IPv4); an option the
+# socket has not.
 constant UNSUPPORTED: str
     failure.UNSUPPORTED
 
@@ -1636,6 +1649,12 @@ function ping(host: str, sequence: i64, size: i64, timeout_ms: i64) -> Echo?
 
 ## Tests
 
+# The floor's one table of the reasons a call fails for (lane b41-errno-net):
+# the walk makes each row this machine can make, feeds the classifier the
+# rest, and asserts each code and each message whole (`net/internal/whys`).
+test "the floor's one table: every reason a call fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-net)"
+    assert whys.walked_all()
+
 test "parse_host and format_host: text read and written back as Go and Python write it"
     for written in [["1.2.3.4", "1.2.3.4"], ["::", "::"], ["0:0:0:0:0:0:0:1", "::1"], ["ABCD:EF01::", "abcd:ef01::"], ["2001:db8:0:0:1:0:0:1", "2001:db8::1:0:0:1"], ["::ffff:0:0", "::ffff:0.0.0.0"], ["::1.2.3.4", "::102:304"], ["fe80::1%eth0", "fe80::1%eth0"]]
         assert format_host(parse_host(written[0]).must()) == written[1]
@@ -1957,8 +1976,12 @@ test "FOREVER and the time 0: a byte there is read, a read and an accept that wo
 
 test "connect: a name nobody has fails not_found, and nothing is left open"
     match connect("no-such-host.invalid", port: 80, deadline_ms: 0)
-        .ok _  => assert false
-        .err e => assert e.code == NOT_FOUND && e.msg == "connecting to no-such-host.invalid:80: looking up \"no-such-host.invalid\": the resolver knows no address for it"
+        .ok _ => assert false
+        .err e =>
+            # The resolver's row, its own number after the words (lane
+            # b41-errno-net): EAI_NONAME, 8 on Darwin, -2 on Linux.
+            number = hero_net.last_os_error()
+            assert e.code == NOT_FOUND && e.msg == f"connecting to no-such-host.invalid:80: looking up \"no-such-host.invalid\": the resolver knows no such name (system error {number})"
 
 test "connect_timeout: a listener reached within its time, a time below 0, an address that never answers, and a name nobody has"
     l @= listen("127.0.0.1", port: 0).must()

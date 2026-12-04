@@ -5,6 +5,7 @@
 # module past its ceiling: this file is what the parser says, `argv.hero` how
 # it reads a line against the table.
 
+use cli/shell_quote
 use cli/table as cli_table
 
 # The operand as a usage line shows it, the help's form: `<file.hero>` where
@@ -39,13 +40,54 @@ function missing_operand(command: cli_table.Command) -> str
         .module_operand => return "`" + command.name + "` needs a module: " + module_forms(command)
         .file_operand | .optional_operand | .package_operand | .no_operand => return "`" + command.name + "` needs a file: `heroes " + command.name + " <file.hero>`"
 
-# A second operand, told as the package or the folder it is, not *one file*.
-function second_operand(command: cli_table.Command, first: str, second: str) -> str
+# More than one operand, told as the package or the folder it is, not *one
+# file*, with how many were given and which (defect 3095): `words` is every
+# operand of the line in its order, as `cli/argv.hero` reads it. The refusal
+# stopped at the second and said *two were given* whatever followed, so
+# `heroes test args.hero is the help`, four, was counted two, a count that is
+# the message's point.
+function operands_given(command: cli_table.Command, words: [str]) -> str
+    given = count_said(words.len()) + ", " + listed(words)
+
     match command.operand
-        .name_operand => return "`" + command.name + "` makes one folder, and was given two names, `" + first + "` and `" + second + "`: `heroes " + command.name + " <name>`"
-        .package_operand => return "`" + command.name + "` adds one package at a time, and was given two, `" + first + "` and `" + second + "`: run `heroes " + command.name + "` once for each"
-        .module_operand => return "`" + command.name + "` reads one module, and was given two, `" + first + "` and `" + second + "`: run `heroes " + command.name + "` once for each"
-        .file_operand | .optional_operand | .no_operand => return "`" + command.name + "` takes one file, and two were given"
+        .name_operand => return "`" + command.name + "` makes one folder, and was given " + count_said(words.len()) + " names, " + listed(words) + ": `heroes " + command.name + " <name>`"
+        .package_operand => return "`" + command.name + "` adds one package at a time, and was given " + given + ": run `heroes " + command.name + "` once for each"
+        .module_operand => return "`" + command.name + "` reads one module, and was given " + given + ": run `heroes " + command.name + "` once for each"
+        .file_operand | .optional_operand | .no_operand => return "`" + command.name + "` takes one file, and was given " + given + ": `heroes " + command.name + operand_said(command) + "`"
+
+# How many words a refusal names, in words up to twelve and in digits after.
+function count_said(count: i64) -> str
+    if count >= 0 && count < COUNTS.len()
+        return COUNTS[count]
+    return count.to_str()
+
+constant COUNTS: [str]
+    ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+
+# The words a line was given, each named, the last after `and`, an empty one
+# told as such; past `SHOWN`, the first ones and how many more, the count said
+# before them having named the whole.
+function listed(words: [str]) -> str
+    names: [str] @= []
+
+    for one in words
+        names @ names.push(word_named(one))
+
+    if names.len() > SHOWN
+        return names.slice(from: 0, to: SHOWN - 1).join(", ") + " and " + (names.len() - SHOWN + 1).to_str() + " more"
+
+    if names.len() < 2
+        return names.join("")
+    return names.slice(from: 0, to: names.len() - 1).join(", ") + " and " + names[names.len() - 1]
+
+# The most words a refusal names one by one.
+constant SHOWN: i64
+    6
+
+function word_named(word: str) -> str
+    if word.len() == 0
+        return "an empty word"
+    return "`" + word + "`"
 
 # The two forms of a module the help's `<module>` stands for.
 function module_forms(command: cli_table.Command) -> str
@@ -55,11 +97,14 @@ function module_forms(command: cli_table.Command) -> str
 # is and never as a file: `heroes fetch json` was told *`fetch` takes no
 # file*, naming the wrong kind of operand. `fetch`, whose word is most often a
 # package meant for `add`, is told what it places and the verb that adds one.
-function no_operand(command: cli_table.Command, given: str) -> str
-    word: str @= "`" + given + "`"
+# `given` is every operand of the line, each named, with their count where
+# there are more than one (defect 3095): the first alone was named, so
+# `heroes doctor a b c` was told it had been given `a`.
+function no_operand(command: cli_table.Command, given: [str]) -> str
+    word: str @= listed(given)
 
-    if given.len() == 0
-        word @ "an empty word"
+    if given.len() > 1
+        word @ count_said(given.len()) + " words, " + word
     takes: str @= "takes nothing after its name"
 
     if command.flags.len() > 0
@@ -115,7 +160,10 @@ function value_missing(command: cli_table.Command, flag: cli_table.Flag) -> str
 # `fetch`, with no form named: one would write a file under a flag's name. Any
 # other word is told it opens with `-`, and the form that gives such a value is
 # named only where the flag's reader takes one: after `=` for a long flag,
-# after `./` for a short flag's path or folder.
+# after `./` for a short flag's path or folder. The form is a command typed as
+# shown, so the value it gives is written as a POSIX shell hands it over whole
+# (defect 3096): `--only=--help is the help`, printed bare, reached `heroes` as
+# four words.
 function value_dashed(command: cli_table.Command, flag: cli_table.Flag, next: str) -> str
     if own_word(command, word: next)
         return value_missing(command, flag: flag)
@@ -126,10 +174,10 @@ function value_dashed(command: cli_table.Command, flag: cli_table.Flag, next: st
         return said
 
     if long(flag)
-        return said + ", or `" + flag.spelling + "=" + next + "`" + one
+        return said + ", or `" + flag.spelling + "=" + shell_quote.word(next) + "`" + one
 
     if flag.placeholder == "path" || flag.placeholder == "folder"
-        return said + ", or `" + flag.spelling + " ./" + next + "`" + one
+        return said + ", or `" + flag.spelling + " " + shell_quote.word("./" + next) + "`" + one
     return said
 
 # Whether `word` is one `command` reads as its own: one of its flags, given a
@@ -313,7 +361,7 @@ test "a dashed word after a value flag is told by what it is to the command, the
 
             if c.name == "test" && f.spelling == "--only"
                 assert value_dashed(c, flag: f, next: "--sanitize") == "`--only` needs a text: `heroes test <file.hero> --only <text>`"
-                assert value_dashed(c, flag: f, next: "--help is the help") == "`--only` needs a text, and the word after it, `--help is the help`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only=--help is the help` for a text that opens with `-`"
+                assert value_dashed(c, flag: f, next: "--help is the help") == "`--only` needs a text, and the word after it, `--help is the help`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only='--help is the help'` for a text that opens with `-`"
                 asked @ asked + 1
 
             if c.name == "fetch" && f.spelling == "-C"
@@ -322,17 +370,50 @@ test "a dashed word after a value flag is told by what it is to the command, the
 
     assert asked == 4
 
+# Defect 3096: the form a dashed refusal names is a command typed as shown, and
+# printed its value bare, so `--only=--help is the help` reached `heroes` as
+# four words. The value stands as it is only where a POSIX shell reads no
+# character of it, and is single-quoted elsewhere, `./` inside the quotes for a
+# short flag's path or folder, the quoted word being the value the flag
+# receives. Asked of every flag of the table whose refusal names a form, then
+# of the defect's shapes on `--only` and `-o`; what `/bin/sh` makes of each
+# hint is the `surface` suite's witness, which runs them.
+test "the form a dashed refusal names quotes its value where a POSIX shell would read it (defect 3096)"
+    asked: i64 @= 0
+
+    for c in cli_table.commands()
+        for f in c.flags
+            if f.value && held(DASH_TAKEN, one: f.placeholder)
+                head = "`" + f.spelling + "` needs " + with_article(f.placeholder) + ", and the word after it, `-a b`, opens with `-` and is read as a flag: " + usage_of(c, flag: f) + ", or `"
+                tail = "` for " + with_article(f.placeholder) + " that opens with `-`"
+
+                if long(f)
+                    assert value_dashed(c, flag: f, next: "-a b") == head + f.spelling + "='-a b'" + tail
+                else
+                    assert value_dashed(c, flag: f, next: "-a b") == head + f.spelling + " './-a b'" + tail
+                asked @ asked + 1
+
+            if c.name == "test" && f.spelling == "--only"
+                for pair in [["-x", "-x"], ["--help is the help", "'--help is the help'"], ["-it's", "'-it'\\''s'"], ["-$HOME", "'-$HOME'"], ["-a\\b", "'-a\\b'"], ["-a\nb", "'-a\nb'"], ["-a;b", "'-a;b'"], ["-é", "'-é'"]]
+                    assert value_dashed(c, flag: f, next: pair[0]) == "`--only` needs a text, and the word after it, `" + pair[0] + "`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only=" + pair[1] + "` for a text that opens with `-`"
+
+            if c.name == "build" && f.spelling == "-o"
+                for pair in [["-x", "./-x"], ["--help is the help", "'./--help is the help'"], ["-it's", "'./-it'\\''s'"], ["-a\"b", "'./-a\"b'"]]
+                    assert value_dashed(c, flag: f, next: pair[0]) == "`-o` needs a path, and the word after it, `" + pair[0] + "`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o " + pair[1] + "` for a path that opens with `-`"
+
+    assert asked == 17
+
 test "a word given to a command that takes none is named as the word it is (defect 2542)"
     asked: i64 @= 0
 
     for c in cli_table.commands()
         if c.name == "fetch"
-            assert no_operand(c, given: "json") == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
+            assert no_operand(c, given: ["json"]) == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
             asked @ asked + 1
 
         if c.name == "doctor"
-            assert no_operand(c, given: "x.hero") == "`doctor` takes nothing after its name, and was given `x.hero`: `heroes doctor`"
-            assert no_operand(c, given: "") == "`doctor` takes nothing after its name, and was given an empty word: `heroes doctor`"
+            assert no_operand(c, given: ["x.hero"]) == "`doctor` takes nothing after its name, and was given `x.hero`: `heroes doctor`"
+            assert no_operand(c, given: [""]) == "`doctor` takes nothing after its name, and was given an empty word: `heroes doctor`"
             asked @ asked + 1
 
     assert asked == 2

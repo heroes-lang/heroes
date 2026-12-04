@@ -48,6 +48,7 @@
 
 #include "hero_handle_tag.h"
 #include "hero_layer_alloc.h"
+#include "hero_layer_reasons.h"
 #include "hero_net.h"
 #include "hero_stream_net.h"
 #include "hero_time.h"
@@ -82,6 +83,7 @@
 #include <Security/Security.h>
 #include <arpa/inet.h>
 #include <dispatch/dispatch.h>
+#include <dns_sd.h>
 #include <errno.h>
 #include <netdb.h>
 #include <pthread.h>
@@ -105,6 +107,10 @@ __asm__(".linker_option \"-framework\", \"CoreFoundation\"");
 static _Thread_local int64_t hero_tls_kind;
 static _Thread_local int64_t hero_tls_os;
 static _Thread_local char hero_tls_words[HERO_TLS_WORDS_MOST];
+/* The reason of the last failure in this member's own table, and the row of
+ * `hero_net.c`'s table it was told by, 0 for none of either. */
+static _Thread_local int64_t hero_tls_why;
+static _Thread_local int64_t hero_tls_net_why;
 
 /* `text` copied into `into`, `most` bytes with the zero, cut where a
  * character ends; answers the length copied. */
@@ -134,7 +140,30 @@ static size_t hero_tls_copy_text(char *into, size_t most, const char *text) {
 static void hero_tls_said(int64_t kind, int64_t os, const char *words) {
     hero_tls_kind = kind;
     hero_tls_os = os;
+    hero_tls_why = 0;
+    hero_tls_net_why = 0;
     (void)hero_tls_copy_text(hero_tls_words, sizeof hero_tls_words, words);
+}
+
+/* The failure this call answers, told by a row: `why` of this member's own
+ * table or `net_why` of `hero_net.c`'s, whose words `words` are. */
+static void hero_tls_said_why(int64_t kind, int64_t os, const char *words, int64_t why, int64_t net_why) {
+    hero_tls_said(kind, os, words);
+    hero_tls_why = why;
+    hero_tls_net_why = net_why;
+}
+
+/* The words of `hero_net.c`'s row `net_why` with the number `os`, into `out`
+ * (`most` bytes with its zero); false, nothing written, where that table holds
+ * no such row or its words do not fit. */
+static bool hero_tls_net_row_words(int64_t net_why, int64_t os, char *out, size_t most) {
+    int64_t length = net_why == 0 || most == 0 ? -1 : hero_net_why_words(net_why, os, out, (uint64_t)(most - 1));
+
+    if (length < 0 || (uint64_t)length > (uint64_t)(most - 1)) {
+        return false;
+    }
+    out[length] = '\0';
+    return true;
 }
 
 static void hero_tls_fine(void) {
@@ -147,6 +176,80 @@ int64_t hero_tls_last_error(void) {
 
 int64_t hero_tls_last_os_error(void) {
     return hero_tls_os;
+}
+
+/* -- WHY A CALL FAILED: THIS MEMBER'S OWN TABLE ---------------------------- */
+
+/* **WHAT THIS MEMBER CLASSES ITSELF OF A SYSTEM'S NUMBERS, ONE ROW EACH** (lane
+ * b41-errno-net, 2026-12-04; `platform/hero_layer_reasons.h`). A socket's
+ * reasons are `hero_net.c`'s rows, told by their words (`hero_tls_net_why`).
+ * Until then the Apple arm told every answer of Network.framework's DNS
+ * domain *the host name has no address*, `not_found`, a resolver that timed
+ * out, found no router or was kept from the name by the local network
+ * privacy among them; and its POSIX numbers by `strerror`, beside a switch
+ * of its own that copied `hero_net.c`'s kinds. The numbers are `dns_sd.h`'s
+ * (macOS 27.2.1 SDK, read 2026-12-04); `HERO_TLS_AT_NAME` alone. */
+#if defined(__APPLE__)
+static const hero_reason hero_tls_reasons[] = {
+    {HERO_TLS_WHY_NO_SUCH_NAME, HERO_TLS_AT_NAME, HERO_TLS_NOT_FOUND, true, kDNSServiceErr_NoSuchName, HERO_REASON_NONE,
+     "the resolver knows no such name (DNS error {number})"},
+    {HERO_TLS_WHY_NO_SUCH_RECORD, HERO_TLS_AT_NAME, HERO_TLS_NOT_FOUND, true, kDNSServiceErr_NoSuchRecord,
+     HERO_REASON_NONE, "the resolver knows the name, and it holds no address of the kind asked (DNS error {number})"},
+    {HERO_TLS_WHY_NAME_TIMED_OUT, HERO_TLS_AT_NAME, HERO_TLS_OTHER, true, kDNSServiceErr_Timeout, HERO_REASON_NONE,
+     "the resolver could not answer in its time: the name's servers did not reply, or the network is down; "
+     "asking again later may answer (DNS error {number})"},
+    {HERO_TLS_WHY_NO_ROUTER, HERO_TLS_AT_NAME, HERO_TLS_UNREACHABLE, true, kDNSServiceErr_NoRouter, HERO_REASON_NONE,
+     "the resolver finds no router set up: this machine reaches no network now (DNS error {number})"},
+    {HERO_TLS_WHY_NAME_MEMORY, HERO_TLS_AT_NAME, HERO_TLS_LIMIT, true, kDNSServiceErr_NoMemory, HERO_REASON_NONE,
+     "the resolver had no memory left (DNS error {number})"},
+    {HERO_TLS_WHY_NOT_RUNNING, HERO_TLS_AT_NAME, HERO_TLS_OTHER, true, kDNSServiceErr_ServiceNotRunning,
+     HERO_REASON_NONE, "this system's resolver, its mDNSResponder, is not running (DNS error {number})"},
+    {HERO_TLS_WHY_NAME_DENIED, HERO_TLS_AT_NAME, HERO_TLS_DENIED, true, kDNSServiceErr_PolicyDenied,
+     HERO_REASON_NONE,
+     "a policy of this system's, its local network privacy among them, keeps this program from the name (DNS "
+     "error {number})"},
+    {HERO_TLS_WHY_NAME_NOT_PERMITTED, HERO_TLS_AT_NAME, HERO_TLS_DENIED, true, kDNSServiceErr_NotPermitted,
+     HERO_REASON_NONE, "the system does not permit this program to resolve the name (DNS error {number})"},
+    {HERO_TLS_WHY_NAME_REFUSED_BY_SERVERS, HERO_TLS_AT_NAME, HERO_TLS_OTHER, true, kDNSServiceErr_Refused,
+     HERO_REASON_NONE, "the name's servers refused to answer (DNS error {number})"},
+    {HERO_TLS_WHY_NAME_DEFUNCT, HERO_TLS_AT_NAME, HERO_TLS_OTHER, true, kDNSServiceErr_DefunctConnection,
+     HERO_REASON_NONE, "the resolver's connection to its daemon ended (DNS error {number})"},
+    {HERO_TLS_WHY_NAME_FAILED, HERO_TLS_AT_NAME, HERO_TLS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the resolver failed (DNS error {number})"},
+};
+#define HERO_TLS_REASONS (sizeof hero_tls_reasons / sizeof hero_tls_reasons[0])
+#define HERO_TLS_TABLE hero_tls_reasons
+#else
+#define HERO_TLS_REASONS ((size_t)0)
+#define HERO_TLS_TABLE ((const hero_reason *)NULL)
+#endif
+
+int64_t hero_tls_last_why(void) {
+    return hero_tls_why;
+}
+
+int64_t hero_tls_last_net_why(void) {
+    return hero_tls_net_why;
+}
+
+int64_t hero_tls_whys(void) {
+    return (int64_t)HERO_TLS_REASONS;
+}
+
+int64_t hero_tls_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_TLS_REASONS ? HERO_TLS_TABLE[row].why : 0;
+}
+
+int64_t hero_tls_why_of(int64_t stage, int64_t number) {
+    return hero_reason_of(HERO_TLS_TABLE, HERO_TLS_REASONS, stage, number);
+}
+
+int64_t hero_tls_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(HERO_TLS_TABLE, HERO_TLS_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_tls_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(HERO_TLS_TABLE, HERO_TLS_REASONS, why), number, buffer, count);
 }
 
 int64_t hero_tls_last_message(void *buffer, uint64_t count) {
@@ -1035,8 +1138,8 @@ int64_t hero_tls_close_listener(hero_tls_listener *l) {
 
 /* -- WHAT A CONNECTION'S FAILURE IS CALLED ---------------------------------- */
 
-#if !defined(__APPLE__)
-/* A socket's kind of failure as this layer's. */
+/* A socket's kind of failure as this layer's, on every arm: the Apple arm's
+ * POSIX numbers are told by `hero_net.c`'s rows too (lane b41-errno-net). */
 static int64_t hero_tls_from_net(int64_t kind) {
     switch (kind) {
     case HERO_NET_INVALID:
@@ -1063,10 +1166,14 @@ static int64_t hero_tls_from_net(int64_t kind) {
         return HERO_TLS_DENIED;
     case HERO_NET_STOPPED:
         return HERO_TLS_STOPPED;
+    case HERO_NET_UNSUPPORTED:
+        return HERO_TLS_UNSUPPORTED;
     default:
         return HERO_TLS_OTHER;
     }
 }
+
+#if !defined(__APPLE__)
 
 /* A stream's kind of failure, met while a handshake read or wrote, as this
  * layer's. */
@@ -1114,6 +1221,22 @@ static const char *hero_tls_net_words(int64_t kind) {
     default:
         return "the connection failed";
     }
+}
+
+/* The failure `kind` of a socket's call `hero_net.c` just answered: told by
+ * that member's row, its words and its number (lane b41-errno-net), and by
+ * this member's words for the kind where the socket's failure has no row (a
+ * deadline, the stop, a handle). */
+static void hero_tls_net_said(int64_t kind) {
+    int64_t os = hero_net_last_os_error();
+    int64_t net_why = hero_net_last_why();
+    char words[HERO_TLS_WORDS_MOST];
+
+    if (hero_tls_net_row_words(net_why, os, words, sizeof words)) {
+        hero_tls_said_why(kind, os, words, 0, net_why);
+        return;
+    }
+    hero_tls_said(kind, os, hero_tls_net_words(kind));
 }
 #endif
 
@@ -3569,9 +3692,8 @@ static int64_t hero_tls_end(hero_stream *s, void *address, uint64_t address_coun
     (void)hero_stream_release(session->inner);
     (void)hero_stream_release(s);
     if (answer < 0) {
-        int64_t tls_kind = hero_tls_from_net(kind);
-
-        hero_tls_said(tls_kind, os, hero_tls_net_words(tls_kind));
+        (void)os;
+        hero_tls_net_said(hero_tls_from_net(kind));
         return -1;
     }
     hero_tls_fine();
@@ -3690,9 +3812,11 @@ static int64_t hero_tls_exchange_on(hero_net_socket *socket, const hero_tls_scri
                 int64_t wrote = hero_net_send(socket, bytes + sent, length - sent);
 
                 if (wrote <= 0) {
-                    int64_t kind = wrote == 0 ? HERO_TLS_CLOSED_PEER : hero_tls_from_net(hero_net_last_error());
-
-                    hero_tls_said(kind, hero_net_last_os_error(), hero_tls_net_words(kind));
+                    if (wrote == 0) {
+                        hero_tls_said(HERO_TLS_CLOSED_PEER, hero_net_last_os_error(), hero_tls_net_words(HERO_TLS_CLOSED_PEER));
+                    } else {
+                        hero_tls_net_said(hero_tls_from_net(hero_net_last_error()));
+                    }
                     hero_layer_free(e);
                     return -1;
                 }
@@ -3709,9 +3833,7 @@ static int64_t hero_tls_exchange_on(hero_net_socket *socket, const hero_tls_scri
                 hero_tls_exchange_closed(e);
                 hero_tls_said(e->failed_kind, 0, e->words);
             } else {
-                int64_t kind = hero_tls_from_net(hero_net_last_error());
-
-                hero_tls_said(kind, hero_net_last_os_error(), hero_tls_net_words(kind));
+                hero_tls_net_said(hero_tls_from_net(hero_net_last_error()));
             }
             hero_layer_free(e);
             return -1;
@@ -3802,9 +3924,16 @@ static hero_stream *hero_tls_connect_with(const char *host, int64_t port, int64_
     socket = hero_net_connect_within(host, port, ms);
     if (socket == NULL) {
         int64_t kind = hero_tls_from_net(hero_net_last_error());
+        int64_t os = hero_net_last_os_error();
+        int64_t net_why = hero_net_last_why();
+        char words[HERO_TLS_WORDS_MOST];
 
         hero_tls_engine_free(e);
-        hero_tls_said(kind, hero_net_last_os_error(), hero_tls_net_words(kind));
+        if (hero_tls_net_row_words(net_why, os, words, sizeof words)) {
+            hero_tls_said_why(kind, os, words, 0, net_why);
+        } else {
+            hero_tls_said(kind, os, hero_tls_net_words(kind));
+        }
         return NULL;
     }
     /* What is left of the time bounds the exchange and the handshake; none
@@ -3897,9 +4026,7 @@ static hero_tls_listener *hero_tls_listen_with(const char *address, int64_t port
     }
     spot->socket = hero_net_listen(address, port);
     if (spot->socket == NULL) {
-        int64_t kind = hero_tls_from_net(hero_net_last_error());
-
-        hero_tls_said(kind, hero_net_last_os_error(), hero_tls_net_words(kind));
+        hero_tls_net_said(hero_tls_from_net(hero_net_last_error()));
         hero_tls_spot_free(spot);
         return NULL;
     }
@@ -3990,9 +4117,15 @@ hero_stream *hero_tls_accept(hero_tls_listener *l, int64_t ms) {
     if (socket == NULL) {
         int64_t kind = hero_tls_closing(slot) ? HERO_TLS_NOT_OPEN : hero_tls_from_net(hero_net_last_error());
         int64_t os = hero_net_last_os_error();
+        int64_t net_why = hero_net_last_why();
+        char words[HERO_TLS_WORDS_MOST];
 
         hero_tls_leave(slot);
-        hero_tls_said(kind, os, kind == HERO_TLS_NOT_OPEN ? "the TLS listener was closed" : hero_tls_net_words(kind));
+        if (kind != HERO_TLS_NOT_OPEN && hero_tls_net_row_words(net_why, os, words, sizeof words)) {
+            hero_tls_said_why(kind, os, words, 0, net_why);
+        } else {
+            hero_tls_said(kind, os, kind == HERO_TLS_NOT_OPEN ? "the TLS listener was closed" : hero_tls_net_words(kind));
+        }
         return NULL;
     }
     e = hero_tls_engine_new(spot->config, NULL);
@@ -4066,10 +4199,13 @@ typedef struct hero_tls_apple {
     pthread_mutex_t lock;
     int state;
     int64_t refs;
-    /* Why the connection failed, and what the verify block refused. */
+    /* Why the connection failed, and what the verify block refused; the row
+     * it was told by, of this member's own table or of `hero_net.c`'s. */
     int64_t kind;
     int64_t os;
     char words[HERO_TLS_WORDS_MOST];
+    int64_t why;
+    int64_t net_why;
     /* Whether it failed with POSIX's EINVAL, Darwin's answer to a connect
      * the system gave the very port it connects to
      * (`hero_tls_connect_with`). */
@@ -4200,12 +4336,14 @@ static int64_t hero_tls_trust_kind(CFIndex code) {
 
 /* The connection's own failure as this layer's kind, with words. Under the
  * state's lock. */
-static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error) {
+static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error, int64_t stage) {
     nw_error_domain_t domain = error == NULL ? nw_error_domain_invalid : nw_error_get_error_domain(error);
     int code = error == NULL ? 0 : nw_error_get_error_code(error);
     char words[HERO_TLS_WORDS_MOST];
 
     a->os = code;
+    a->why = 0;
+    a->net_why = 0;
     if (a->cert_kind != HERO_TLS_OK) {
         a->kind = a->cert_kind;
         a->os = a->cert_os;
@@ -4264,14 +4402,39 @@ static void hero_tls_apple_failed(hero_tls_apple *a, nw_error_t error) {
             a->kind = HERO_TLS_OTHER;
             break;
         }
+        if (a->kind != HERO_TLS_PREAMBLE) {
+            /* The kind of `hero_net.c`'s row for the number at the stage, the
+             * words below that row's: until then a switch of this arm's own
+             * copied that member's kinds, and an unlisted number was other. */
+            int64_t net_kind = hero_net_why_kind(hero_net_why_of(stage, code), NULL, NULL, NULL);
+
+            if (net_kind >= 0) {
+                a->kind = hero_tls_from_net(net_kind);
+            }
+        }
         if (a->kind == HERO_TLS_PREAMBLE) {
             (void)snprintf(words, sizeof words, "the exchange before TLS was not met: a step's answer was not the one expected, or passed its bound");
+        } else if (hero_tls_net_row_words(hero_net_why_of(stage, code), code, words, sizeof words)) {
+            /* A socket's number, told by `hero_net.c`'s row at the stage a
+             * connection or a listener stands at (lane b41-errno-net). */
+            a->net_why = hero_net_why_of(stage, code);
         } else {
             (void)snprintf(words, sizeof words, "%s", strerror(code));
         }
     } else if (domain == nw_error_domain_dns) {
-        a->kind = HERO_TLS_NOT_FOUND;
-        (void)snprintf(words, sizeof words, "the host name has no address (DNS error %d)", code);
+        /* The resolver's answer, told by this member's own row (lane
+         * b41-errno-net): until then every one was *the host name has no
+         * address*, `not_found`. */
+        const hero_reason *row = hero_reason_row(hero_tls_reasons, HERO_TLS_REASONS, hero_tls_why_of(HERO_TLS_AT_NAME, code));
+
+        a->kind = row != NULL ? row->kind : HERO_TLS_OTHER;
+        a->why = row != NULL ? row->why : 0;
+        if (row == NULL || hero_reason_words(row, code, words, sizeof words - 1) > (int64_t)(sizeof words - 1)) {
+            (void)snprintf(words, sizeof words, "the resolver failed (DNS error %d)", code);
+            a->why = 0;
+        } else {
+            words[hero_reason_words(row, code, words, sizeof words - 1)] = '\0';
+        }
     } else if (domain == nw_error_domain_tls) {
         CFStringRef text = SecCopyErrorMessageString((OSStatus)code, NULL);
         char said[HERO_TLS_WORDS_MOST];
@@ -4404,7 +4567,7 @@ static void hero_tls_apple_watch(hero_tls_apple *a) {
              * no route), which Network.framework would retry when the
              * network changes: the program is answered at once instead. */
             if (a->state == HERO_TLS_APPLE_WAITING || a->state == HERO_TLS_APPLE_READY) {
-                hero_tls_apple_failed(a, error);
+                hero_tls_apple_failed(a, error, HERO_NET_AT_CONNECT);
                 a->state = HERO_TLS_APPLE_FAILED;
             }
             break;
@@ -4738,7 +4901,7 @@ static hero_stream *hero_tls_apple_give_up(hero_tls_apple *a, int settled) {
         hero_tls_said(HERO_TLS_TIMED_OUT, 0, "the time given passed first");
     } else {
         (void)pthread_mutex_lock(&a->lock);
-        hero_tls_said(a->kind == HERO_TLS_OK ? HERO_TLS_OTHER : a->kind, a->os, a->words);
+        hero_tls_said_why(a->kind == HERO_TLS_OK ? HERO_TLS_OTHER : a->kind, a->os, a->words, a->why, a->net_why);
         (void)pthread_mutex_unlock(&a->lock);
     }
     nw_connection_cancel(a->connection);
@@ -5396,6 +5559,9 @@ struct hero_tls_spot {
     int64_t kind;
     int64_t os;
     char words[HERO_TLS_WORDS_MOST];
+    /* The row the failure was told by: this member's own, or `hero_net.c`'s. */
+    int64_t why;
+    int64_t net_why;
     nw_connection_t waiting[HERO_TLS_WAITING_MOST];
     size_t head;
     size_t count;
@@ -5658,9 +5824,11 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
             hero_tls_apple helper_failed;
 
             memset(&helper_failed, 0, sizeof helper_failed);
-            hero_tls_apple_failed(&helper_failed, error);
+            hero_tls_apple_failed(&helper_failed, error, HERO_NET_AT_BIND);
             spot->kind = helper_failed.kind;
             spot->os = helper_failed.os;
+            spot->why = helper_failed.why;
+            spot->net_why = helper_failed.net_why;
             (void)hero_tls_copy_text(spot->words, sizeof spot->words, helper_failed.words);
             spot->state = HERO_TLS_APPLE_FAILED;
         } else if (state == nw_listener_state_cancelled) {
@@ -5693,7 +5861,7 @@ static hero_tls_listener *hero_tls_listen_made(const char *address, int64_t port
             hero_tls_said(HERO_TLS_STOPPED, 0, "the program was asked to stop");
         } else {
             (void)pthread_mutex_lock(&spot->lock);
-            hero_tls_said(spot->kind == HERO_TLS_OK ? HERO_TLS_OTHER : spot->kind, spot->os, spot->words);
+            hero_tls_said_why(spot->kind == HERO_TLS_OK ? HERO_TLS_OTHER : spot->kind, spot->os, spot->words, spot->why, spot->net_why);
             (void)pthread_mutex_unlock(&spot->lock);
         }
         hero_tls_spot_free(spot);

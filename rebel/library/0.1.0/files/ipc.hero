@@ -50,6 +50,7 @@ use ipc/internal/messages
 use ipc/internal/names
 use ipc/internal/shared
 use ipc/internal/waits
+use ipc/internal/whys
 use os
 use process
 use time
@@ -73,16 +74,20 @@ constant EXISTS: str
     "exists"
 
 # The system refuses this to the program: the name's permission is another's,
-# or a lock's file is no regular file of one name.
+# a folder on a path is not this user's to search, the path stands on a file
+# system mounted read-only, a rule of the system's refuses it, or a lock's
+# file is no regular file of one name.
 constant PERMISSION: str
     "permission"
 
 # An argument outside what the function reads: a name outside the rule, a
-# path longer than a socket's address holds, a path a connect is given where
-# something stands that is no socket and no folder (a file, a FIFO, a
-# device), a size or an offset outside the memory, a time below zero, a
-# message past its most, a lock asked again or released
-# by a thread that does not hold it.
+# path longer than a socket's address holds, a path the system does not take
+# (its links loop, or it or a name in it is longer than the system takes), a
+# path a connect is given where something stands that is no socket and no
+# folder (a file, a FIFO, a device, a socket of another kind), a size the
+# system refuses for memory, a size or an offset outside the memory, a time
+# below zero, a message past its most, a lock asked again or released by a
+# thread that does not hold it.
 constant INVALID: str
     "invalid"
 
@@ -106,12 +111,17 @@ constant TIMEOUT: str
 constant STOPPED: str
     "stopped"
 
-# The process or the machine has no descriptor, handle, memory or room left.
+# This program has no descriptor or handle left, the machine no open file,
+# memory, buffer or room for the object, a listener's queue is full, or a
+# semaphore holds as many as the system lets it count; the message says
+# which.
 constant LIMIT: str
     "limit"
 
 # This platform has no such thing: an abstract name off Linux, a named pipe
-# off Windows.
+# off Windows, a kernel made without POSIX's shared memory or semaphores, a
+# local socket on a Windows before 10 1803, a lock on a file system that keeps
+# none.
 constant UNSUPPORTED: str
     "unsupported"
 
@@ -725,6 +735,12 @@ function remove_lock(name: str) -> ()?
     return waits.remove_lock(name)
 
 ## Tests
+
+# The floor's one table of the reasons a call fails for (lane b41-errno-net):
+# the walk makes each row this machine can make, feeds the classifier the
+# rest, and asserts each code and each message whole (`ipc/internal/whys`).
+test "the floor's one table: every reason a call fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-net)"
+    assert whys.walked_all()
 
 test "two processes: a child connects to a listener, and a message goes there and back"
     if across.is_child()

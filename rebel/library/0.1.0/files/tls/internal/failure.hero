@@ -116,9 +116,17 @@ function words() -> str
 
 # The floor's last failure on this thread as a `T?` whose message begins
 # with `asked`. It is called right after the call that failed.
+#
+# **A failure told by a row, of this member's own table or of `net`'s, is
+# that row's words alone** (lane b41-errno-net): a socket's reason reads as
+# `net` tells it, the system's number after the words; the code is the
+# kind's, as every other failure's.
 function last<T>(asked: str) -> T?
     found = told(hero_tls.last_error())
     said = words()
+
+    if said != "" && (hero_tls.last_why() != 0 || hero_tls.last_net_why() != 0)
+        return fail(code: found.code, msg: asked + ": " + said)
 
     if said == ""
         return fail(code: found.code, msg: asked + ": " + found.why)

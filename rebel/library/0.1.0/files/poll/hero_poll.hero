@@ -32,6 +32,47 @@ extern "hero_poll.h" layer
     constant HERO_POLL_UNSUPPORTED: i64
     constant HERO_POLL_STOPPED: i64
     constant HERO_POLL_OTHER: i64
+    constant HERO_POLL_DENIED: i64
+    # Where a call met the reason it failed for (lane b41-errno-net): every
+    # stage, the layer's own bounds, the set's queue, a watch, a set's
+    # doorbell, the signals' descriptor, the wait.
+    constant HERO_POLL_AT_EVERY: i64
+    constant HERO_POLL_AT_LAYER: i64
+    constant HERO_POLL_AT_MAKE: i64
+    constant HERO_POLL_AT_WATCH: i64
+    constant HERO_POLL_AT_DOOR: i64
+    constant HERO_POLL_AT_SIGNALS: i64
+    constant HERO_POLL_AT_WAIT: i64
+    # Why a call failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_POLL_WHY_SETS_FULL: i64
+    constant HERO_POLL_WHY_SET_FULL: i64
+    constant HERO_POLL_WHY_NO_DESCRIPTOR: i64
+    constant HERO_POLL_WHY_NO_OPEN_FILE: i64
+    constant HERO_POLL_WHY_NO_MEMORY: i64
+    constant HERO_POLL_WHY_NO_RESOURCES: i64
+    constant HERO_POLL_WHY_NO_BUFFERS: i64
+    constant HERO_POLL_WHY_INTERRUPTED: i64
+    constant HERO_POLL_WHY_FAULT: i64
+    constant HERO_POLL_WHY_BAD_DESCRIPTOR: i64
+    constant HERO_POLL_WHY_BAD_ARGUMENT: i64
+    constant HERO_POLL_WHY_NETWORK_DOWN: i64
+    constant HERO_POLL_WHY_MAKE_REFUSED: i64
+    constant HERO_POLL_WHY_UNWATCHABLE: i64
+    constant HERO_POLL_WHY_WATCH_DENIED: i64
+    constant HERO_POLL_WHY_TWICE: i64
+    constant HERO_POLL_WHY_WATCHES: i64
+    constant HERO_POLL_WHY_LOOP: i64
+    constant HERO_POLL_WHY_UNWATCHED: i64
+    constant HERO_POLL_WHY_NO_PROCESS: i64
+    constant HERO_POLL_WHY_HELD: i64
+    constant HERO_POLL_WHY_NOT_A_SOCKET: i64
+    constant HERO_POLL_WHY_WATCH_REFUSED: i64
+    constant HERO_POLL_WHY_DOOR_DEVICE: i64
+    constant HERO_POLL_WHY_DOOR_REFUSED: i64
+    constant HERO_POLL_WHY_SIGNALS_REFUSED: i64
+    constant HERO_POLL_WHY_WAIT_REFUSED: i64
+    constant HERO_POLL_WHY_CLOCK: i64
     # The bits of what an entry waits for and of what a wait answers.
     constant HERO_POLL_READ: i64
     constant HERO_POLL_WRITE: i64
@@ -55,6 +96,12 @@ extern "hero_poll.h" layer
     function hero_poll_close(set: Set consumes) -> i64
     function hero_poll_last_error() -> i64
     function hero_poll_last_os_error() -> i64
+    function hero_poll_last_why() -> i64
+    function hero_poll_whys() -> i64
+    function hero_poll_why_at(row: i64) -> i64
+    function hero_poll_why_of(stage: i64, number: i64) -> i64
+    function hero_poll_why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    function hero_poll_why_words(why: i64, number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
 
 # A new set holding at most `most` entries, or `nullptr`: 1 to
 # `HERO_POLL_MOST`, else `HERO_POLL_INVALID`; `HERO_POLL_LIMIT` where the
@@ -188,6 +235,55 @@ function last_error() -> i64
 # The platform's own number for that failure, 0 where the layer refused.
 function last_os_error() -> i64
     return hero_poll_last_os_error()
+
+# The reason of the last call's failure on this thread, a `HERO_POLL_WHY_*`;
+# 0 where it did not fail, or failed on an argument, a handle or a key.
+function last_why() -> i64
+    return hero_poll_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of
+# its own.
+function whys() -> i64
+    return hero_poll_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_poll_why_at(row)
+
+# The reason the floor gives the platform's number `number` at the stage
+# `stage`: the stage's row of that number, then the row every stage shares,
+# then the stage's last row; 0 for a stage this platform does not meet.
+#
+# - `stage`: a `HERO_POLL_AT_*`.
+# - `number`: the platform's number.
+function why_of(stage: i64, number: i64) -> i64
+    return hero_poll_why_of(stage: stage, number: number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_POLL_WHY_*`.
+# - `stage`: set to the row's `HERO_POLL_AT_*`.
+# - `number`: set to the row's number, the system's, or 0 at the layer.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    return hero_poll_why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `number` in them, into
+# `buffer`, with no zero after them: their length in bytes, an answer greater
+# than `n` saying the buffer was short, which then holds nothing; -1 where
+# this platform holds no row for `why`.
+#
+# - `why`: a `HERO_POLL_WHY_*`.
+# - `number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_poll_why_words(why: why, number: number, @buffer, n: n)
 
 ## The tests: the edges first
 

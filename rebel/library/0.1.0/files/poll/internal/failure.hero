@@ -1,7 +1,11 @@
 # The codes `poll` fails with, and the one place a kind of the floor
 # `poll/hero_poll` becomes one: every failure of a set's call is built here,
 # its message saying what was asked and what the system answered (README
-# § A4).
+# § A4). **A failure the system gave, or one of the layer's own two bounds, is
+# told by its reason, a row of the floor's one table** (lane b41-errno-net):
+# the row's kind gives the code (`code_of`) and its words the message
+# (`said`); the words by kind alone (`told`) are a refusal of an argument, a
+# handle, a key or the stop, which no row holds.
 
 use poll/hero_poll
 
@@ -16,6 +20,9 @@ constant NOT_FOUND: str
 
 constant LIMIT: str
     "limit"
+
+constant PERMISSION: str
+    "permission"
 
 constant UNSUPPORTED: str
     "unsupported"
@@ -46,7 +53,10 @@ function told(kind: i64, os_error: i64) -> Told
         return Told(code: NOT_FOUND, why: "the key names no entry of this set")
 
     if kind == hero_poll.HERO_POLL_LIMIT
-        return Told(code: LIMIT, why: "the set holds the most entries it was made for, or the process has no room left")
+        return Told(code: LIMIT, why: "the set, or the system, has no room left for it")
+
+    if kind == hero_poll.HERO_POLL_DENIED
+        return Told(code: PERMISSION, why: "the system refuses the watch to this program")
 
     if kind == hero_poll.HERO_POLL_UNSUPPORTED
         return Told(code: UNSUPPORTED, why: "this system cannot wait on what the stream stands on")
@@ -59,8 +69,40 @@ function told(kind: i64, os_error: i64) -> Told
 # The failure the floor's last call on this thread named, as a `T?`, its
 # message `asked` then what was answered.
 function last<T>(asked: str) -> T?
-    t = told(kind: hero_poll.last_error(), os_error: hero_poll.last_os_error())
+    kind = hero_poll.last_error()
+    os_error = hero_poll.last_os_error()
+    why = hero_poll.last_why()
+
+    if why != 0
+        words = said(why: why, number: os_error)
+
+        if words != ""
+            return fail(code: code_of(kind), msg: f"{asked}: {words}")
+    t = told(kind: kind, os_error: os_error)
     return fail(code: t.code, msg: f"{asked}: {t.why}")
+
+# The code a row's kind fails with: Rebel's closed vocabulary
+# (`rebel/examples/README.md` § A4), the one meaning each code has in every
+# package.
+function code_of(kind: i64) -> str
+    return told(kind: kind, os_error: 0).code
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_poll.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_poll.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # A failure of `code` the face itself finds before the floor is asked, its
 # message `asked` then `why`.
@@ -89,6 +131,7 @@ test "told: every kind of the floor is a code of README § A4, and an unknown on
     assert told(kind: hero_poll.HERO_POLL_LIMIT, os_error: 0).code == LIMIT
     assert told(kind: hero_poll.HERO_POLL_UNSUPPORTED, os_error: 0).code == UNSUPPORTED
     assert told(kind: hero_poll.HERO_POLL_STOPPED, os_error: 0).code == STOPPED
+    assert told(kind: hero_poll.HERO_POLL_DENIED, os_error: 13).code == PERMISSION
     assert told(kind: hero_poll.HERO_POLL_OTHER, os_error: 9).code == FAILED
     assert told(kind: hero_poll.HERO_POLL_OTHER, os_error: 9).why == "the system refused, its error number 9"
     assert told(kind: 99, os_error: -1).code == FAILED

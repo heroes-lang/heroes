@@ -1,6 +1,6 @@
 # Rebel 0.1.0: every package, for a program that uses it
 
-Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,150 functions, 1,064 records, 414 variants and 1,607 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
+Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,150 functions, 1,064 records, 414 variants and 1,608 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
 
 ## How to take Rebel
 
@@ -3609,17 +3609,17 @@ Layer 3, named `use <rebel>/net`, [its reference](https://heroes-lang.org/rebel/
 
 The network: TCP connections and listeners, UDP datagrams, names looked up, an echo asked by ICMP (`ping`), and addresses as values.
 
-- `constant NOT_FOUND: str`, value `failure.NOT_FOUND`: A name the resolver knows no address for, or an address it knows no name for.
-- `constant INVALID: str`, value `failure.INVALID`: The input is not what the function reads, a text that is no address, a port outside 0 to 65535, a negative deadline, or an address this machine cannot listen on or reach; the message says where.
-- `constant EXISTS: str`, value `failure.EXISTS`: Something listens on that address and port already.
-- `constant PERMISSION: str`, value `failure.PERMISSION`: The system refuses this to the program: a port below 1024 without the right, or a firewall's refusal.
-- `constant CLOSED: str`, value `failure.CLOSED`: The other end is closed: nothing listens where a connection was asked, the peer reset the connection, or the listener or socket is closed already.
-- `constant TIMEOUT: str`, value `failure.TIMEOUT`: The time allowed ran out while a call waited.
+- `constant NOT_FOUND: str`, value `failure.NOT_FOUND`: A name the resolver knows not, or knows with no address (of the family asked), or an address it knows no name for; a network interface named that no interface has.
+- `constant INVALID: str`, value `failure.INVALID`: The input is not what the function reads, a text that is no address, a port outside 0 to 65535, a negative deadline, an address none of this machine's own to listen on, a connection to port 0, a datagram longer than the system sends as one, or an option's value the system does not take; the message says where.
+- `constant EXISTS: str`, value `failure.EXISTS`: Another socket holds that address and port already, or the socket is in that multicast group already.
+- `constant PERMISSION: str`, value `failure.PERMISSION`: The system refuses this to the program: a port below 1024 without the right, a firewall's or another rule of the system's refusal, a broadcast address without the broadcast option, an echo socket this user may not make.
+- `constant CLOSED: str`, value `failure.CLOSED`: The other end is closed: nothing listens where a connection was asked or a datagram went, the peer reset or dropped the connection, the socket is connected to nothing, or the listener or socket is closed already.
+- `constant TIMEOUT: str`, value `failure.TIMEOUT`: The time allowed ran out while a call waited: the deadline given, or the time the system gives a connection or an echo.
 - `constant STOPPED: str`, value `failure.STOPPED`: The program was asked to stop while a call waited (`os.catch_stop`, `os.ask_stop`).
-- `constant LIMIT: str`, value `failure.LIMIT`: The process or the machine has no socket, descriptor or memory left.
+- `constant LIMIT: str`, value `failure.LIMIT`: This program has no descriptor or socket left, the machine no open file, buffer, memory or local port, or the resolver no memory; the message says which.
 - `constant DOES_NOT_FIT: str`, value `failure.DOES_NOT_FIT`: An address past the last one, or before the first, or a count of addresses past `u64`.
-- `constant FAILED: str`, value `failure.FAILED`: The system refused for a reason none of the other codes names: no route to the host among them.
-- `constant UNSUPPORTED: str`, value `failure.UNSUPPORTED`: This system has no such thing for a program: `ping`'s ICMP socket, where the system lets no program without privileges make one of that family.
+- `constant FAILED: str`, value `failure.FAILED`: The system refused for a reason none of the other codes names: no route to the host, a network down, the resolver's servers not answering, among them.
+- `constant UNSUPPORTED: str`, value `failure.UNSUPPORTED`: This system has no such thing for a program: `ping`'s ICMP socket, where the system lets no program without privileges make one of that family; an address family the machine has not set up (IPv6 or IPv4); an option the socket has not.
 - `constant FOREVER: i64`, value `-1`: What every `deadline_ms` and `timeout_ms` here takes for no limit: a wait that ends only when what it waits for comes, the stop is asked or the other end closes.
 - `record Listener(socket: hero_net.Socket, address: Address)`: A socket listening for TCP connections.
 - `record Conn(stream: io.Stream, local: Address, remote: Address)`: A TCP connection.
@@ -4272,13 +4272,13 @@ Layer 3, named `use <rebel>/serial`, [its reference](https://heroes-lang.org/reb
 
 Serial ports: the ports this machine has, a port opened as an `io.Stream` that `io`'s functions read and write, its settings (speed, size of a character, parity, stop bits, flow control) set and read back, its timeouts, its modem lines, a break sent, its buffers emptied or waited for, and a pseudo-terminal that stands for a port where there is no hardware.
 
-- `constant NOT_FOUND: str`, value `failure.NOT_FOUND`: A path that names nothing: `open` of a port that is not there.
-- `constant PERMISSION: str`, value `failure.PERMISSION`: The system refuses the port to this program: its permissions, or another program has it open.
-- `constant INVALID: str`, value `failure.INVALID`: An argument outside what the function reads, or a path that is no serial port (a file, a folder, the null device).
+- `constant NOT_FOUND: str`, value `failure.NOT_FOUND`: A path that names nothing: `open` of a port that is not there, a path that runs through a file, a device file whose device is not there; the list of ports where this system has no `/dev`.
+- `constant PERMISSION: str`, value `failure.PERMISSION`: The system refuses the port to this program: its permissions, a file protected so that none may write it, a file system mounted read-only, or another program has it open (alone, as this package opens every port).
+- `constant INVALID: str`, value `failure.INVALID`: An argument outside what the function reads, a path the system does not take (its links loop, or it or a name in it is longer than the system takes), or a path that is no serial port (a file, a folder, a socket's file, the null device).
 - `constant CLOSED: str`, value `failure.CLOSED`: The stream is closed, or the port's device is gone.
 - `constant TIMEOUT: str`, value `failure.TIMEOUT`: A drain waited past the write timeout.
 - `constant STOPPED: str`, value `failure.STOPPED`: The program was asked to stop while a drain or a break waited.
-- `constant LIMIT: str`, value `failure.LIMIT`: The process or the machine has no descriptor, handle or memory left.
+- `constant LIMIT: str`, value `failure.LIMIT`: This program has no descriptor or handle left, the machine no open file, memory or pseudo-terminal, or the layer no room for another stream; the message says which.
 - `constant UNSUPPORTED: str`, value `failure.UNSUPPORTED`: This platform, or this port, has no such thing: a setting it has no word for or did not keep, the modem lines of a pseudo-terminal, a pseudo-terminal on Windows.
 - `constant FAILED: str`, value `failure.FAILED`: The system refused for a reason none of the other codes names; the message carries the system's own number.
 - `variant Parity = .none | .odd | .even | .mark | .space`: A port's parity: the bit each character carries beside its data bits.
@@ -4732,10 +4732,11 @@ Waiting on many connections, listeners, datagram sockets, streams and timers at 
 - `constant INVALID: str`, value `"invalid"`: An argument out of its range: a size, a time below zero, an interest a timer cannot have.
 - `constant CLOSED: str`, value `"closed"`: The set, or the connection, listener or stream handed, is closed.
 - `constant NOT_FOUND: str`, value `"not_found"`: A key that names no entry of the set: removed already, or another set's.
-- `constant LIMIT: str`, value `"limit"`: The set holds the most entries it was made for, or the process has no room for another set.
-- `constant UNSUPPORTED: str`, value `"unsupported"`: This system cannot wait on what the stream stands on: a pipe or a console on Windows, a device such as `/dev/null`.
+- `constant LIMIT: str`, value `"limit"`: The set holds the most entries it was made for; this program's sets hold as many entries, or are as many, as the layer keeps for a process; or the system has no descriptor, open file or memory left for a set's queue, a watch or its doorbell, or on Linux no watch left for this user (its `max_user_watches`).
+- `constant UNSUPPORTED: str`, value `"unsupported"`: This system cannot wait on what the stream stands on: a pipe or a console on Windows, a device such as `/dev/null`; on Linux a descriptor the set waits on already, in another entry; on Windows a socket that stands in another set whose handle was handed out.
+- `constant PERMISSION: str`, value `"permission"`: The system refuses this program a watch: on Darwin a filter it will not register for it, a rule of the system's.
 - `constant STOPPED: str`, value `"stopped"`: The program was asked to stop (`os.catch_stop`, `os.ask_stop`).
-- `constant FAILED: str`, value `"failed"`: The system's wait failed for a reason none of the above names; the message carries its number.
+- `constant FAILED: str`, value `"failed"`: The system refused for a reason none of the above names: its wait, a set's queue, a watch or a doorbell; the message says which and carries its number.
 - `record Set(handle: hero_poll.Set, most: i64)`: A set of entries waited on together.
 - `variant Interest = .read | .write | .read_write`: What an entry waits for.
 - `record Event(key: i64, readable: bool, writable: bool, hangup: bool, error: bool, due: i64)`: One entry found ready by a wait, and what for.
@@ -4748,7 +4749,7 @@ Waiting on many connections, listeners, datagram sockets, streams and timers at 
 - `function add_stream(set: Set, s: io.Stream, interest: Interest) -> i64?`, called `poll.add_stream(set, s, interest)`: Adds the stream `s` to the set, waiting for what `interest` says, and answers the entry's key: a connection's stream is waited on as its socket, a pipe, a terminal, a serial port, a pseudo-terminal's controlling side and a local channel of `ipc` as what they stand on, and a regular file is ready at every wait. Fails `closed`, `limit`, `unsupported`.
 - `function add_timer(set: Set, first: time.Duration, every: time.Duration) -> i64?`, called `poll.add_timer(set, first: first, every: every)`: Adds a timer to the set, due once `first` has passed and then every `every`, and answers its key; a timer fallen due is told by `wait` with `due`, the times it fell due. Fails `invalid`, `closed`, `limit`.
 - `function add_signals(set: Set) -> i64?`, called `poll.add_signals(set)`: Adds the signals the program counts to the set, and answers the entry's key: told readable while a signal `os.count_signal` counts has come and `os.take_signals` has not taken it, so a loop that takes every count it keeps at each event waits again quietly, and one that leaves a count is told it again at every wait, as everything still ready is. Fails `closed`, `limit`, `unsupported`, `failed`, `invalid`.
-- `function add_mailbox<T>(set: Set, m: (mailbox T)) -> i64?`, called `poll.add_mailbox(set, m)`: Adds a mailbox to the set, so a thread waiting on sockets, streams and timers is woken by a value another thread sends: told `readable` while a receive on it would not wait, because it holds a value, is closed or answers `stopped`, and told again at every wait until the program takes what it holds. Fails `closed`, `limit`, `failed`, `invalid`. What each call must give its type parameters: `T` reaches no `ptr` and no `cstr`: `(mailbox T)` makes it cross between threads, line 319; `T` is not `()`: `(mailbox T)` is a mailbox of it, line 319.
+- `function add_mailbox<T>(set: Set, m: (mailbox T)) -> i64?`, called `poll.add_mailbox(set, m)`: Adds a mailbox to the set, so a thread waiting on sockets, streams and timers is woken by a value another thread sends: told `readable` while a receive on it would not wait, because it holds a value, is closed or answers `stopped`, and told again at every wait until the program takes what it holds. Fails `closed`, `limit`, `failed`, `invalid`. What each call must give its type parameters: `T` reaches no `ptr` and no `cstr`: `(mailbox T)` makes it cross between threads, line 335; `T` is not `()`: `(mailbox T)` is a mailbox of it, line 335.
 - `function reset_timer(set: Set, key: i64, first: time.Duration, every: time.Duration) -> ()?`, called `poll.reset_timer(set, key, first: first, every: every)`: Sets the timer `key` again from now, as `add_timer` sets one. Fails `invalid`, `not_found`, `closed`.
 - `function change(set: Set, key: i64, interest: Interest) -> ()?`, called `poll.change(set, key, interest)`: Makes the entry `key` wait for what `interest` says from now. Fails `invalid`, `not_found`, `closed`.
 - `function remove(set: Set, key: i64) -> ()?`, called `poll.remove(set, key)`: Takes the entry `key` out of the set, letting go of what it held, which stays open and the program's. Fails `not_found`, `closed`.
@@ -8061,14 +8062,14 @@ Communication between the processes of one machine: a local channel by name, rea
 - `constant NOT_FOUND: str`, value `"not_found"`: A name that names nothing: no memory, semaphore or lock of that name, a Windows pipe no listener has, or memory its maker has not sized yet.
 - `constant FILE_NOT_FOUND: str`, value `"file_not_found"`: A path that names nothing: no file at the path a connect is given, or no folder where a listener's socket file would be made; the language's own code for it.
 - `constant EXISTS: str`, value `"exists"`: A name taken already: a file at a listener's path, a listener on a name, memory or a semaphore of that name, on Windows an object of any kind.
-- `constant PERMISSION: str`, value `"permission"`: The system refuses this to the program: the name's permission is another's, or a lock's file is no regular file of one name.
-- `constant INVALID: str`, value `"invalid"`: An argument outside what the function reads: a name outside the rule, a path longer than a socket's address holds, a path a connect is given where something stands that is no socket and no folder (a file, a FIFO, a device), a size or an offset outside the memory, a time below zero, a message past its most, a lock asked again or released by a thread that does not hold it.
+- `constant PERMISSION: str`, value `"permission"`: The system refuses this to the program: the name's permission is another's, a folder on a path is not this user's to search, the path stands on a file system mounted read-only, a rule of the system's refuses it, or a lock's file is no regular file of one name.
+- `constant INVALID: str`, value `"invalid"`: An argument outside what the function reads: a name outside the rule, a path longer than a socket's address holds, a path the system does not take (its links loop, or it or a name in it is longer than the system takes), a path a connect is given where something stands that is no socket and no folder (a file, a FIFO, a device, a socket of another kind), a size the system refuses for memory, a size or an offset outside the memory, a time below zero, a message past its most, a lock asked again or released by a thread that does not hold it.
 - `constant IS_A_DIRECTORY: str`, value `"is_a_directory"`: A folder is at the path a connect is given, where a listener's socket file would be.
 - `constant CLOSED: str`, value `"closed"`: The listener, memory, semaphore or lock is closed, or the channel's other end is gone, or it ended before a whole message, or nothing listens where a connect asks: a socket file a process that died left, an abstract name no listener has.
 - `constant TIMEOUT: str`, value `"timeout"`: The bound a wait was given passed first.
 - `constant STOPPED: str`, value `"stopped"`: The program was asked to stop while a call waited.
-- `constant LIMIT: str`, value `"limit"`: The process or the machine has no descriptor, handle, memory or room left.
-- `constant UNSUPPORTED: str`, value `"unsupported"`: This platform has no such thing: an abstract name off Linux, a named pipe off Windows.
+- `constant LIMIT: str`, value `"limit"`: This program has no descriptor or handle left, the machine no open file, memory, buffer or room for the object, a listener's queue is full, or a semaphore holds as many as the system lets it count; the message says which.
+- `constant UNSUPPORTED: str`, value `"unsupported"`: This platform has no such thing: an abstract name off Linux, a named pipe off Windows, a kernel made without POSIX's shared memory or semaphores, a local socket on a Windows before 10 1803, a lock on a file system that keeps none.
 - `constant FAILED: str`, value `"failed"`: The system refused for a reason none of the other codes names; the message carries the system's own number.
 - `function is_name(name: str) -> bool`, called `ipc.is_name(name)`: Whether `name` is a name of memory, a semaphore, a lock, an abstract channel or a pipe: 1 to 29 ASCII letters, digits, `.`, `_` and `-`, the first no `.`.
 - `record Listener(handle: hero_ipc.Listener, name: str, space: Space)`: A channel's listener, which `listen`, `listen_abstract` and `listen_pipe` make and `close_listener` closes.

@@ -44,6 +44,85 @@ extern "hero_ipc.h" layer
     constant HERO_IPC_NOT_A_SOCKET: i64
     constant HERO_IPC_TIMED_OUT: i64
     constant HERO_IPC_STOPPED: i64
+    # Where a call met the reason it failed for (lane b41-errno-net).
+    constant HERO_IPC_AT_EVERY: i64
+    constant HERO_IPC_AT_LAYER: i64
+    constant HERO_IPC_AT_LISTEN: i64
+    constant HERO_IPC_AT_ACCEPT: i64
+    constant HERO_IPC_AT_CONNECT: i64
+    constant HERO_IPC_AT_CHANNEL: i64
+    constant HERO_IPC_AT_ADOPT: i64
+    constant HERO_IPC_AT_MEMORY: i64
+    constant HERO_IPC_AT_SEMAPHORE: i64
+    constant HERO_IPC_AT_WAIT: i64
+    constant HERO_IPC_AT_POST: i64
+    constant HERO_IPC_AT_LOCK: i64
+    constant HERO_IPC_AT_REMOVE: i64
+    # Why a call failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_IPC_WHY_NAME_ROOM: i64
+    constant HERO_IPC_WHY_PATH_ROOM: i64
+    constant HERO_IPC_WHY_NO_DESCRIPTOR: i64
+    constant HERO_IPC_WHY_NO_OPEN_FILE: i64
+    constant HERO_IPC_WHY_NO_MEMORY: i64
+    constant HERO_IPC_WHY_NO_ROOM: i64
+    constant HERO_IPC_WHY_INTERRUPTED: i64
+    constant HERO_IPC_WHY_FAULT: i64
+    constant HERO_IPC_WHY_BAD_DESCRIPTOR: i64
+    constant HERO_IPC_WHY_NOTHING_THERE: i64
+    constant HERO_IPC_WHY_THROUGH_FILE: i64
+    constant HERO_IPC_WHY_LOOPS: i64
+    constant HERO_IPC_WHY_TOO_LONG: i64
+    constant HERO_IPC_WHY_NOT_THIS_USERS: i64
+    constant HERO_IPC_WHY_RULE: i64
+    constant HERO_IPC_WHY_READ_ONLY: i64
+    constant HERO_IPC_WHY_TAKEN: i64
+    constant HERO_IPC_WHY_UNREAD: i64
+    constant HERO_IPC_WHY_NO_CALL: i64
+    constant HERO_IPC_WHY_NOT_TEXT: i64
+    constant HERO_IPC_WHY_BAD_NAME: i64
+    constant HERO_IPC_WHY_NO_RESOURCES: i64
+    constant HERO_IPC_WHY_COMMITMENT: i64
+    constant HERO_IPC_WHY_DISK_FULL: i64
+    constant HERO_IPC_WHY_NO_BUFFERS: i64
+    constant HERO_IPC_WHY_NO_FAMILY: i64
+    constant HERO_IPC_WHY_NO_OPERATION: i64
+    constant HERO_IPC_WHY_WOULD_WAIT: i64
+    constant HERO_IPC_WHY_LISTEN_IN_USE: i64
+    constant HERO_IPC_WHY_LISTEN_FOREIGN: i64
+    constant HERO_IPC_WHY_LISTEN_REFUSED: i64
+    constant HERO_IPC_WHY_PIPE_FIRST_TAKEN: i64
+    constant HERO_IPC_WHY_ACCEPT_REFUSED: i64
+    constant HERO_IPC_WHY_CONNECT_REFUSED: i64
+    constant HERO_IPC_WHY_CONNECT_QUEUE_FULL: i64
+    constant HERO_IPC_WHY_CONNECT_TIMED_OUT: i64
+    constant HERO_IPC_WHY_CONNECT_OTHER_KIND: i64
+    constant HERO_IPC_WHY_AT_PATH_FOLDER: i64
+    constant HERO_IPC_WHY_AT_PATH_NOT_SOCKET: i64
+    constant HERO_IPC_WHY_PIPE_BUSY: i64
+    constant HERO_IPC_WHY_CONNECT_REFUSED_OTHER: i64
+    constant HERO_IPC_WHY_PEER_CLOSED: i64
+    constant HERO_IPC_WHY_PEER_RESET: i64
+    constant HERO_IPC_WHY_PEER_GONE: i64
+    constant HERO_IPC_WHY_CHANNEL_REFUSED: i64
+    constant HERO_IPC_WHY_ADOPT_REFUSED: i64
+    constant HERO_IPC_WHY_MEMORY_SIZE: i64
+    constant HERO_IPC_WHY_MEMORY_INVALID: i64
+    constant HERO_IPC_WHY_MEMORY_LOCKED: i64
+    constant HERO_IPC_WHY_MEMORY_REFUSED: i64
+    constant HERO_IPC_WHY_OTHER_KIND: i64
+    constant HERO_IPC_WHY_SEMAPHORE_REFUSED: i64
+    constant HERO_IPC_WHY_WAIT_TIMED_OUT: i64
+    constant HERO_IPC_WHY_WAIT_DEADLOCK: i64
+    constant HERO_IPC_WHY_WAIT_REFUSED: i64
+    constant HERO_IPC_WHY_POST_TOO_MANY: i64
+    constant HERO_IPC_WHY_POST_REFUSED: i64
+    constant HERO_IPC_WHY_LOCK_NO_RECORDS: i64
+    constant HERO_IPC_WHY_LOCK_UNSUPPORTED: i64
+    constant HERO_IPC_WHY_LOCK_REFUSED: i64
+    constant HERO_IPC_WHY_REMOVE_BUSY: i64
+    constant HERO_IPC_WHY_REMOVE_REFUSED: i64
+    constant HERO_IPC_WHY_SHUT_DOWN: i64
     # What a wait's `within_ms` takes for no bound.
     constant HERO_IPC_FOREVER: i64
     # Where a channel's name lives: a path, Linux's abstract space, a
@@ -91,6 +170,12 @@ extern "hero_ipc.h" layer
     function hero_ipc_lock_remove(name: cstr lent) -> i64
     function hero_ipc_last_error() -> i64
     function hero_ipc_last_os_error() -> i64
+    function hero_ipc_last_why() -> i64
+    function hero_ipc_whys() -> i64
+    function hero_ipc_why_at(row: i64) -> i64
+    function hero_ipc_why_of(stage: i64, os_number: i64) -> i64
+    function hero_ipc_why_kind(why: i64, @stage: i64, @os_number: i64, @arises: i64) -> i64
+    function hero_ipc_why_words(why: i64, os_number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
 
 # For the tests alone: the process's own number, to keep the names of two
 # runs of them apart, and the suffix of an executable, `.exe` on Windows
@@ -418,6 +503,55 @@ function last_error() -> i64
 # The platform's own number for that failure, 0 where the layer refused.
 function last_os_error() -> i64
     return hero_ipc_last_os_error()
+
+# The reason of the last call's failure on this thread, a `HERO_IPC_WHY_*`;
+# 0 where it did not fail, or failed for a reason no row holds.
+function last_why() -> i64
+    return hero_ipc_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of
+# its own.
+function whys() -> i64
+    return hero_ipc_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_ipc_why_at(row)
+
+# The reason the floor gives the platform's number `os_number` at the stage
+# `stage`: the stage's row of that number, then the row every stage shares,
+# then the stage's last row; 0 for a stage this platform does not meet.
+#
+# - `stage`: a `HERO_IPC_AT_*`.
+# - `os_number`: the platform's number.
+function why_of(stage: i64, os_number: i64) -> i64
+    return hero_ipc_why_of(stage: stage, os_number: os_number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_IPC_WHY_*`.
+# - `stage`: set to the row's `HERO_IPC_AT_*`.
+# - `os_number`: set to the row's number, the system's, or 0 at the layer.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @os_number: i64, @arises: i64) -> i64
+    return hero_ipc_why_kind(why: why, stage: @stage, os_number: @os_number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `os_number` in them,
+# into `buffer`, with no zero after them: their length in bytes, an answer
+# greater than `n` saying the buffer was short, which then holds nothing; -1
+# where this platform holds no row for `why`.
+#
+# - `why`: a `HERO_IPC_WHY_*`.
+# - `os_number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, os_number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_ipc_why_words(why: why, os_number: os_number, @buffer, n: n)
 
 ## The tests: the edges first
 
