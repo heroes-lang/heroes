@@ -2070,7 +2070,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # forged sender is no process: its header refused at `siginfo_t`, an
     # unknown type name, by `zig cc` 0.15.2 for both Windows targets, the
     # header alone, on 2026-12-03 (`FORGED_SENDER_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 316
+    # Then the 1 of lane b41-rt (defect 3044's repair, `0d9aaf426`), a sender
+    # paced by its handler, which waits with the paced signals MSVC's library
+    # does not have (`PACED_SIGNALS_ON_WINDOWS`); the lane added the case and
+    # not the count, which the round's merge read on 2026-12-04.
+    assert unbuildable_on_windows().len() == 317
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
