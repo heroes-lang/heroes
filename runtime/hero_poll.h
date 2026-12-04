@@ -223,7 +223,8 @@ int64_t hero_poll_wait(hero_poll_set *set, int64_t limit_ns, int64_t *events, ui
  * user interface's (panel 256's R9, provisional): the set's `kqueue` on
  * Darwin and the BSDs, its `epoll` on Linux, readable while the system holds
  * an event of the set; and from this call on, a wait that tells a mailbox
- * that may still hold a value, or a file, rings the set's doorbell again, so
+ * that may still hold a value, or a file, rings the set's doorbell again, and
+ * so does the add of a file or of a mailbox that holds a value already, so
  * the descriptor stays readable while such an entry is ready. Rung once here,
  * so what is ready now is told too. Read it, never close it or wait on it
  * with anything but readability: it is the set's, and goes at its close. A

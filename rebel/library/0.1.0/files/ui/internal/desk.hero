@@ -58,7 +58,11 @@ function no_icon() -> Icon
 # The headless side's screens: its one.
 function headless_screens() -> [ui.Screen]
     return [
-        ui.Screen(area: ui.Rect(x: 0, y: 0, width: SCREEN_WIDTH, height: SCREEN_HEIGHT), work: ui.Rect(x: 0, y: 0, width: SCREEN_WIDTH, height: SCREEN_HEIGHT - TASK_BAR), scale: 100)
+        ui.Screen(
+            area: ui.Rect(x: 0, y: 0, width: SCREEN_WIDTH, height: SCREEN_HEIGHT),
+            work: ui.Rect(x: 0, y: 0, width: SCREEN_WIDTH, height: SCREEN_HEIGHT - TASK_BAR),
+            scale: 100
+        )
     ]
 
 # The screens of the system (`ui.screens`).
@@ -82,7 +86,16 @@ function screens(app: ui.App) -> [ui.Screen]?
             for i in range(from: 0, to: got)
                 at = i * hero_ui.HERO_UI_SCREEN_FIELDS
                 out @ out.push(
-                    ui.Screen(area: ui.Rect(x: values[at], y: values[at + 1], width: values[at + 2], height: values[at + 3]), work: ui.Rect(x: values[at + 4], y: values[at + 5], width: values[at + 6], height: values[at + 7]), scale: values[at + 8])
+                    ui.Screen(
+                        area: ui.Rect(x: values[at], y: values[at + 1], width: values[at + 2], height: values[at + 3]),
+                        work: ui.Rect(
+                            x: values[at + 4],
+                            y: values[at + 5],
+                            width: values[at + 6],
+                            height: values[at + 7]
+                        ),
+                        scale: values[at + 8]
+                    )
                 )
 
             return ok(out)
@@ -837,7 +850,15 @@ test "native: the screens read, a window placed, centred, maximized, minimized, 
     if state_words == ""
         ui.inject(@app, input: .change_state(window: w, state: .minimized)).must()
         ui.inject(@app, input: .change_state(window: w, state: .normal)).must()
-    told = names_of_waiting(@app)
+    expected: [str] @= []
+
+    if placed_words == ""
+        expected @ expected.push(f"moved {w.id} 0:{at_x + 20},{at_y + 10}")
+
+    if state_words == ""
+        expected @ expected.push(f"state_changed {w.id} {hero_ui.HERO_UI_STATE_MINIMIZED}")
+        expected @ expected.push(f"state_changed {w.id} {hero_ui.HERO_UI_STATE_NORMAL}")
+    told = names_of_waiting(@app, expected: expected)
 
     if placed_words == ""
         assert has(told, item: f"moved {w.id} 0:{at_x + 20},{at_y + 10}")
@@ -850,13 +871,26 @@ test "native: the screens read, a window placed, centred, maximized, minimized, 
     if passed.len() > 0
         skip_test(reason: passed.join("; "))
 
-# Every event `app` gives within 300 milliseconds of the last, as their
-# names: the system's own come as its loop runs.
-function names_of_waiting(@app: ui.App) -> [str]
+# The events `app` gives, as their names: the system's own come as its loop
+# runs. Waited for until every name of `expected` has come, bounded by the
+# fixture's patience and never by one window, so a loaded machine slows the
+# case and does not fail it (defect 3063), then each within 300 milliseconds
+# of the last.
+function names_of_waiting(@app: ui.App, expected: [str]) -> [str]
     out: [str] @= []
+    deadline = fixture.wait_deadline()
 
     while true
-        match ui.wait(@app, within: time.milliseconds(300))
+        quiet = !missing(out: out, expected: expected)
+        window @= time.milliseconds(300)
+
+        if !quiet
+            window @ time.milliseconds(100)
+
+            if !fixture.patient(deadline)
+                return out
+
+        match ui.wait(@app, within: window)
             .ok event =>
                 name = match event
                     .moved m          => f"moved {m.window.id} {m.screen}:{m.x},{m.y}"
@@ -867,9 +901,19 @@ function names_of_waiting(@app: ui.App) -> [str]
                         "another"
 
                 out @ out.push(name)
-            .err _ => break
+            .err e =>
+                if !quiet && e.code == failure.TIMEOUT
+                    continue
 
-    return out
+                return out
+
+# Whether some name of `expected` is not yet among `out`.
+function missing(out: [str], expected: [str]) -> bool
+    for name in expected
+        if !has(out, item: name)
+            return true
+
+    return false
 
 # Whether `items` holds `item`.
 function has(items: [str], item: str) -> bool

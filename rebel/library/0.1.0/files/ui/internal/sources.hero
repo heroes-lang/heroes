@@ -105,7 +105,7 @@ test "add_mailbox and add_set: on the native side a value another thread sends e
     key = added.must()
     sent = spawn(sender, Job(m: m, pause_ms: 300)).must()
     started = time.mark().must()
-    assert ui.wait(@app, within: time.seconds(5)).must() == .ready(key: key)
+    assert fixture.first_event(@app).must() == .ready(key: key)
     assert time.elapsed(started).must().nanoseconds < 4000000000
     assert ui.wait(@app, within: time.nanoseconds(0)).must() == .ready(key: key)
     assert m.receive(within_ms: 0).must() == 7
@@ -118,7 +118,7 @@ test "add_mailbox and add_set: on the native side a value another thread sends e
     third = ui.add_mailbox(@app, m: spare).must()
     ui.remove_source(@app, key: second).must()
     assert fixture.code_of(ui.remove_source(@app, key: second)) == ui.INVALID
-    assert ui.wait(@app, within: time.seconds(5)).must() == .ready(key: third)
+    assert fixture.first_event(@app).must() == .ready(key: third)
     assert spare.receive(within_ms: 0).must() == 9
     ui.remove_source(@app, key: third).must()
     ui.remove_source(@app, key: key).must()
@@ -148,7 +148,7 @@ test "add_set: on the native side a poll set's timer ends the wait as ready nami
     turns @= 0
 
     while told.len() == 0 && turns < 20
-        assert ui.wait(@app, within: time.seconds(5)).must() == .ready(key: key)
+        assert fixture.first_event(@app).must() == .ready(key: key)
         told @ poll.wait(set, limit: time.nanoseconds(0)).must()
         turns @ turns + 1
 

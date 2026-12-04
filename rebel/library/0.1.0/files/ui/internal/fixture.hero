@@ -54,6 +54,101 @@ function patient(deadline: time.Mark) -> bool
     time.sleep(time.milliseconds(1))
     return time.mark().must().nanoseconds < deadline.nanoseconds
 
+# The first event `app` gives, asked for in waits of 100 ms until one comes,
+# bounded by the patience and never by one window, so a loaded machine slows
+# the case and does not fail it (defect 3063); answers the wait as it ends,
+# so a refusal, `unsupported` among them, is told by its own words, and the
+# last wait's `timeout` where none comes.
+function first_event(@app: ui.App) -> ui.Event?
+    deadline = wait_deadline()
+    next @= ui.wait(@app, within: time.milliseconds(100))
+
+    while code_of(next) == ui.TIMEOUT && patient(deadline)
+        next @ ui.wait(@app, within: time.milliseconds(100))
+
+    return next
+
+# The events `app` gives, waited for until `count` have come, bounded by the
+# patience and never by one window, then until `quiet` passes with none, so
+# one more than asked is seen and a case that asks that nothing more came
+# keeps the window it was written with (defect 3063). A wait that fails but
+# for its timeout aborts with its own words, so a refusal is never read as
+# no event; on the headless side a wait that finds the inputs spent ends it.
+function events_counted(@app: ui.App, count: i64, quiet: time.Duration) -> [ui.Event]
+    out: [ui.Event] @= []
+    deadline = wait_deadline()
+    spent @= false
+
+    while out.len() < count && !spent && patient(deadline)
+        next = ui.wait(@app, within: time.milliseconds(100))
+        code = code_of(next)
+
+        if code == ui.CLOSED
+            spent @ true
+        else if code != ui.TIMEOUT
+            out @ out.push(next.must())
+
+    if !spent
+        quiet_after(@app, @out, quiet: quiet)
+
+    return out
+
+# The events `app` gives, waited for until `event` has come, bounded by the
+# patience, then until `quiet` passes with none, as `events_counted` waits:
+# for a case that knows which event comes last and not how many come before
+# it, a system telling a choice on its way to an opening, say (defect 3063).
+function events_through(@app: ui.App, event: ui.Event, quiet: time.Duration) -> [ui.Event]
+    out: [ui.Event] @= []
+    deadline = wait_deadline()
+    seen @= false
+    spent @= false
+
+    while !seen && !spent && patient(deadline)
+        next = ui.wait(@app, within: time.milliseconds(100))
+        code = code_of(next)
+
+        if code == ui.CLOSED
+            spent @ true
+        else if code != ui.TIMEOUT
+            got = next.must()
+            out @ out.push(got)
+            seen @ got == event
+
+    if !spent
+        quiet_after(@app, @out, quiet: quiet)
+
+    return out
+
+# The events `app` gives each within `quiet` of the last, added to `out`,
+# until a wait runs out or finds the inputs spent; a wait that fails
+# otherwise aborts with its own words.
+function quiet_after(@app: ui.App, @out: [ui.Event], quiet: time.Duration)
+    while true
+        next = ui.wait(@app, within: quiet)
+        code = code_of(next)
+
+        if code == ui.TIMEOUT || code == ui.CLOSED
+            return
+
+        out @ out.push(next.must())
+
 test "patient: a wait begun now asks again, one whose deadline has passed does not"
     assert patient(wait_deadline())
     assert !patient(time.mark().must())
+
+test "first_event and events_counted: a headless app's event is taken at once, and its inputs spent end the count short of what was asked"
+    app @= test_app()
+    w = window_of(app)
+    button = ui.button(@app, into: w, text: "Go").must()
+    ui.inject(@app, input: .click(widget: button)).must()
+    assert first_event(@app).must() == .clicked(widget: button)
+    ui.inject(@app, input: .click(widget: button)).must()
+    ui.inject(@app, input: .click(widget: button)).must()
+    assert events_counted(@app, count: 3, quiet: time.nanoseconds(0)) == [.clicked(widget: button), .clicked(widget: button)]
+    assert code_of(first_event(@app)) == ui.CLOSED
+    field = ui.text_field(@app, into: w, text: "").must()
+    ui.inject(@app, input: .click(widget: button)).must()
+    ui.inject(@app, input: .submit(widget: field)).must()
+    ui.inject(@app, input: .click(widget: button)).must()
+    assert events_through(@app, event: .submitted(widget: field), quiet: time.nanoseconds(0)) == [.clicked(widget: button), .submitted(widget: field), .clicked(widget: button)]
+    ui.close(@app).must()
