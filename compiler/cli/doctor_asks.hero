@@ -21,6 +21,18 @@ use cli/read_back
 use cli/stream_refused
 use module/reading
 
+extern "hero_compiler.h"
+    function hero_apple_system() -> i64
+
+# **Whether this compiler runs on an Apple system**, asked of the runtime it
+# was compiled with, as `process.exe_suffix` asks Windows (defect 3083). It
+# was `uname -s`, and a `uname` that could not answer, or none on the PATH,
+# was taken for another system: `heroes doctor` on a Mac asked Linux's `cc`
+# and advised *build-essential*, and a build under an `SDKROOT` past the room
+# started clang under it (`root_past.darwin`).
+function apple_system() -> bool
+    return hero_apple_system() == 1
+
 # Where the answers go where the build's cache may not be written: the
 # system's folder for temporary files, as its own variables name it. On
 # Windows `TMP`, `TEMP` or `USERPROFILE`, the order `GetTempPathW` checks

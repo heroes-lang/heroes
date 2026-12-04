@@ -353,6 +353,20 @@ int64_t hero_frame_records_asked(void) {
 #endif
 }
 
+/* WHETHER THIS RUNTIME IS AN APPLE SYSTEM'S (`hero_compiler.h`, defect
+ * 3083): the compile's answer, as the suffix above is Windows', where
+ * `heroes doctor` asked `uname -s`, and a `uname` that could not start or
+ * stood nowhere on the PATH sent a Mac to Linux's `cc` row and its
+ * *build-essential* advice. Its falsifier is `compiler/cli/doctor.hero`'s
+ * test of the linker's row, which holds it to `uname -s` where that answers. */
+int64_t hero_apple_system(void) {
+#if defined(__APPLE__)
+    return 1;
+#else
+    return 0;
+#endif
+}
+
 int64_t hero_os_pid(void) {
 #if defined(_WIN32)
     return (int64_t)GetCurrentProcessId();

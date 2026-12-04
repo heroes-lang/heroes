@@ -157,23 +157,18 @@ function archiver_row(runtime_hint: str?, scratch: str?) -> Check?
     return ok(Check(name: "archiver", ok: !said.is_err(), detail: detail))
 
 # Where the linker and the C libraries live, asked as each platform's
-# toolchain answers it (defect 336). **Windows is asked first, and by the
-# runtime** (`exe_suffix()`, the question `link_flags.link_flags` asks): its shell
-# may have no `uname` at all, and Git's answers `MINGW64_NT-…`, which read as
-# Linux and drew Linux's `cc` row and advice, FAIL on the Windows box where
-# `heroes build` built and ran programs (panel 191's compiler-engineer). The
-# other two keep the words they had: `uname -s` asked, a fact about the
-# machine in hand rather than a premise about which platforms exist.
+# toolchain answers it (defect 336). **The platform is the runtime's, never
+# `uname`'s**: Windows by `exe_suffix()`, the question `link_flags.link_flags`
+# asks, whose shell may have no `uname` and Git's answers `MINGW64_NT-…`, read
+# as Linux's `cc` row and advice, FAIL on the Windows box (panel 191's
+# compiler-engineer); an Apple system by `doctor_asks.apple_system()`, where a
+# `uname -s` that could not answer drew that row on a Mac too (defect 3083).
+# Every other system is asked `cc`.
 function linker_home(scratch: str?) -> Check
     if process.exe_suffix() == ".exe"
         return msvc_row(doctor_asks.links_here(scratch: scratch, source: doctor_asks.LINK_PROBE))
-    system = doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: scratch)
 
-    # Which platform's question is unknown where nothing could be asked.
-    if doctor_asks.unasked(system)
-        return Check(name: "linker", ok: false, detail: doctor_asks.told(system, otherwise: ""))
-
-    if system.default("unknown") == "Darwin"
+    if doctor_asks.apple_system()
         clt = doctor_asks.capture(program: "xcode-select", words: ["xcode-select", "-p"], scratch: scratch)
         return Check(
             name: "xcode CLT",
@@ -196,11 +191,7 @@ function linker_home(scratch: str?) -> Check
 function swift_row(scratch: str?) -> Check?
     none: Check? = fail(code: "none", msg: "no member of the platform layer is Swift off macOS")
 
-    if process.exe_suffix() == ".exe"
-        return none
-    system = doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: scratch)
-
-    if system.default("") != "Darwin"
+    if process.exe_suffix() == ".exe" || !doctor_asks.apple_system()
         return none
     clt = doctor_asks.capture(program: "xcode-select", words: ["xcode-select", "-p"], scratch: scratch)
 
@@ -506,15 +497,24 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
     none: str? = fail(code: "unasked", msg: "not asked: no folder")
     unasked = checks(build_dir: build, runtime_hint: ok(""), aside: none)
 
+    # Every row a probe answers says it was not asked: the platform's linker
+    # row and, on macOS, the swiftc row among them (defect 3083: the linker's
+    # was a row named `linker` until then, its platform asked of `uname`).
+    darwin = process.exe_suffix() != ".exe" && doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
+    swift: i64 @= 0
+
+    if darwin
+        swift @ 1
+
     for one in unasked
-        if one.name == "clang" || one.name == "arch" || one.name == "linker" || one.name == "MSVC" || one.name == "archiver"
+        if one.name == "runtime"
+            assert one.ok
+        else if one.name != "build cache"
             assert one.detail == "not asked: no folder"
             assert !one.ok
 
-        if one.name == "runtime"
-            assert one.ok
-
-    assert unasked.len() == 6
+    assert unasked.len() == 6 + swift
+    assert darwin == (unasked[1].name == "xcode CLT" && unasked[2].name == "swiftc")
     assert !process.path_exists(build)
     assert !process.remove_tree(root).is_err()
 
@@ -580,4 +580,31 @@ test "the arch row is ok only where `uname -m` answered (defect 3086)"
 
     if !world.is_err()
         assert here.detail == world.must()
+    assert !process.remove_tree(dir).is_err()
+
+# Defect 3083: the linker's row and the swiftc row are the system's this
+# compiler runs on, the runtime's answer, which `uname -s` names where it
+# answers, and never what an answer `uname` could not give stood for. Here no
+# folder for any answer can be made, so nothing is asked of `uname`; on a Mac
+# the row is still the Command Line Tools', never Linux's `cc` with its
+# *build-essential*, and the swiftc row is there.
+test "the linker's and swiftc's rows are the system's own where `uname` could not answer (defect 3083)"
+    dir = "build/selftest-doctor-3083"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/a-file", text: "x").is_err()
+    shut: str? = ok(dir + "/a-file/answers")
+    row = linker_home(scratch: shut)
+    system = doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("")
+    assert !row.ok
+
+    if process.exe_suffix() == ".exe"
+        assert row.name == "MSVC"
+    else if system == "Darwin"
+        assert row.name == "xcode CLT"
+        assert !strings.holds(text: row.detail, needle: "build-essential")
+        assert swift_row(scratch: shut).must().name == "swiftc"
+    else if system.len() > 0
+        assert row.name == "cc"
+        assert swift_row(scratch: shut).is_err()
     assert !process.remove_tree(dir).is_err()

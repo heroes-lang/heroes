@@ -43,8 +43,8 @@
 # dialog, and is told where clang refuses what it lists or links with it,
 # as above. An `SDKROOT` that starts
 # at the root and is past the room is told before the toolchain is
-# located, the one place a build starts its first clang, on a system
-# `uname -s` names Darwin, asked only then; clang on Linux reads no
+# located, the one place a build starts its first clang, on an Apple system
+# as the runtime answers it (defect 3083); clang on Linux reads no
 # `SDKROOT` (lane room, measured), so there it is never told.
 #
 # **What is not told, measured**: a `-syslibroot` an edit hands the linker
@@ -108,8 +108,8 @@ function refuses(t: toolchain.Toolchain, under: compiling.Compiling, listed: roo
 
 # **The toolchain located, once the environment's `SDKROOT` names no folder
 # past the room for any name**: refused before any clang is started where it
-# does, on a system `uname -s` names Darwin, its sentence the failure's
-# message; `name` the program's the build compiles.
+# does, on an Apple system, its sentence the failure's message; `name` the
+# program's the build compiles.
 function located(name: str, hint: str, fingerprint: str) -> toolchain.Toolchain?
     value = environment.env(room_sysroot.SDKROOT).default("")
 
@@ -122,10 +122,12 @@ function located(name: str, hint: str, fingerprint: str) -> toolchain.Toolchain?
 function at_risk(value: str, windows: bool) -> bool
     return !windows && strings.starts_with(text: value, prefix: "/") && past(value)
 
-# Whether `uname -s` names this system Darwin, where the `xcrun` clang reads
-# `SDKROOT`; false where it could not be asked.
+# Whether this is an Apple system, where the `xcrun` clang reads `SDKROOT`:
+# the runtime's answer (defect 3083). It was `uname -s`'s, false where `uname`
+# could not answer, and a build on a Mac under an `SDKROOT` past the room
+# then started clang under it and said *the runtime did not compile*.
 function darwin() -> bool
-    return doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
+    return doctor_asks.apple_system()
 
 # What a build is told of an `SDKROOT` of `value` past the room, `name` the
 # program's it compiles.
