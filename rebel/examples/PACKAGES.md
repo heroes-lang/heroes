@@ -5910,11 +5910,11 @@ Layer 4, named `use <rebel>/process`, [its reference](https://heroes-lang.org/re
 
 Another program run, fed, read and waited for: a command built as a record, run to its end with what it writes captured, or started as a child whose pipes are `io.Stream`s, waited for, asked to end or ended at once; a program looked up on PATH; a text quoted for a POSIX shell.
 
-- `constant NOT_FOUND: str`, value `codes.NOT_FOUND`: A program that is not there: a name in no folder of PATH, or a path that names nothing that runs.
+- `constant NOT_FOUND: str`, value `codes.NOT_FOUND`: A program that is not there: a name no folder of PATH holds a file of that runs, or a path that names nothing that runs; a file that is there and whose interpreter is not is `invalid`.
 - `constant FILE_NOT_FOUND: str`, value `codes.FILE_NOT_FOUND`: A command's working folder names nothing.
 - `constant NOT_A_DIRECTORY: str`, value `codes.NOT_A_DIRECTORY`: A command's working folder names what is no folder.
 - `constant PERMISSION: str`, value `codes.PERMISSION`: The system will not run the program for this one.
-- `constant INVALID: str`, value `codes.INVALID`: The input is not what the function reads: a zero byte in a word, a variable's name that names none, a time limit not above 0, a child given up already, a file that is no program; the message says which.
+- `constant INVALID: str`, value `codes.INVALID`: The input is not what the function reads: a zero byte in a word, a variable's name that names none, a time limit not above 0, a child given up already, a file that is no program this system starts, its interpreter or loader missing among them; the message says which.
 - `constant CLOSED: str`, value `codes.CLOSED`: A stream given to a child is closed.
 - `constant TIMEOUT: str`, value `codes.TIMEOUT`: A child ran past its command's time limit and was ended.
 - `constant LIMIT: str`, value `codes.LIMIT`: The system has no process or descriptor left, or a command holds more than 4,096 arguments or variables.

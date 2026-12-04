@@ -46,8 +46,9 @@ use time
 
 ## Codes
 
-# A program that is not there: a name in no folder of PATH, or a path that
-# names nothing that runs.
+# A program that is not there: a name no folder of PATH holds a file of that
+# runs, or a path that names nothing that runs; a file that is there and whose
+# interpreter is not is `invalid`.
 constant NOT_FOUND: str
     codes.NOT_FOUND
 
@@ -65,7 +66,8 @@ constant PERMISSION: str
 
 # The input is not what the function reads: a zero byte in a word, a
 # variable's name that names none, a time limit not above 0, a child given up
-# already, a file that is no program; the message says which.
+# already, a file that is no program this system starts, its interpreter or
+# loader missing among them; the message says which.
 constant INVALID: str
     codes.INVALID
 
@@ -536,7 +538,8 @@ function with_group_of(c: Command, leader: Child) -> Command
 # Fails `not_found` where the program is not there; `file_not_found` or
 # `not_a_directory` for its working folder; `permission` where the system
 # will not run it; `invalid` where a word holds a zero byte, a variable's
-# name names none, the time limit is not above 0 or the file is no program;
+# name names none, the time limit is not above 0 or the file is no program
+# this system starts, its interpreter or loader missing among them;
 # `closed` where a stream given to the child is closed; `limit` where the
 # system has no process or descriptor left or the command holds more than
 # 4,096 arguments or variables; and `failed`, with the system's number, where
@@ -1267,7 +1270,8 @@ function format_status(status: Status) -> str
 # bit lets someone run it. On Windows they are this program's folder, the
 # working folder, the system's folders, then PATH; a file runs where it is a
 # file. A file found may still be refused at the start: by the rights of the
-# user who runs it, or on Windows as a batch file.
+# user who runs it, where the interpreter it names is not there, or on Windows
+# as a batch file.
 function path_of(program: str) -> str?
     return search.located(program)
 
@@ -1401,6 +1405,33 @@ test "run: a working folder, and one that names nothing or names a file"
     match run(with_dir(shell("echo").must(), dir: fixture.shell_program()))
         .ok _  => assert false
         .err e => assert e.code == NOT_A_DIRECTORY
+
+# Defect 3075: the code a program matches on. A program that is there and
+# whose interpreter is not fails `invalid` with what it lacks, never
+# `not_found`, which a program that is not there keeps. POSIX's alone:
+# Windows starts no script by its first line.
+test "run: a program that is there and whose interpreter is not fails invalid, never not_found (defect 3075)"
+    none: [str] = []
+
+    match run(command("rebel-no-such-program", none))
+        .ok _  => assert false
+        .err e => assert e.code == NOT_FOUND
+
+    if fixture.on_windows()
+        return
+    folder = fixture.scratch("run-stranded")
+    tool = fixture.stranded(folder)
+
+    match run(command(tool, none))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert strings.has_prefix(
+                s: e.msg,
+                prefix: f"starting \"{tool}\": \"{tool}\" is there and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error "
+            )
+
+    assert fixture.cleared(folder)
 
 test "run: a program that is not there, a zero byte, an empty program, and a variable's name that names none"
     none: [str] = []

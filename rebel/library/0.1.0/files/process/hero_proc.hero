@@ -39,6 +39,7 @@ extern "hero_proc.h" layer
     constant HERO_PROC_RUNNING: i64
     constant HERO_PROC_NOT_A_PROGRAM: i64
     constant HERO_PROC_ENDED: i64
+    constant HERO_PROC_NO_INTERPRETER: i64
     # What each of the child's input, output and error is: the parent's own,
     # the null device, a new pipe, or a stream the program holds.
     constant HERO_PROC_STDIO_PARENT: i64
@@ -74,6 +75,7 @@ extern "hero_proc.h" layer
     function hero_proc_release(p: Proc consumes) -> i64
     function hero_proc_last_error() -> i64
     function hero_proc_last_os_error() -> i64
+    function hero_proc_last_found(@buffer: [u8] counted_by n lent, n: u64) -> i64
     # `hero_stream.h`'s own, which this header includes: the call that ends
     # the stream `hero_proc_pipe` begins, declared here because a mark names
     # a call of its own module. A program closes one through `io/hero_stream`.
@@ -312,6 +314,18 @@ function last_error() -> i64
 function last_os_error() -> i64
     return hero_proc_last_os_error()
 
+# The path of the file the last call's search found and could not start,
+# where that call failed `HERO_PROC_NO_INTERPRETER` (defect 3075), into
+# `buffer`, with no zero after it: its length in bytes, an answer greater than
+# `n` saying the buffer was short, which then holds nothing; 0 after any other
+# answer. The path is the one the start handed the system, whole where the
+# child was given a folder. Windows never fails that way, and answers 0.
+#
+# - `buffer`: room for the path, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function last_found(@buffer: [u8], n: u64) -> i64
+    return hero_proc_last_found(@buffer, n: n)
+
 # For the test of the handle tag alone (2026-11-16): a socket made and
 # closed through `ptr`, and a stream's door bound with `ptr`, so a test can
 # hand one table's handle to another's, which no typed binding lets a
@@ -467,6 +481,51 @@ test "a program that is not there: nullptr with HERO_PROC_NOT_FOUND at the start
     assert by_path == nullptr
     assert last_error() == HERO_PROC_NOT_FOUND
     assert last_os_error() != 0
+
+# Defect 3075: a file the start finds and whose interpreter is not there is
+# its own kind, never a missing program's, and the file is named, measured and
+# then read; started by its path, and by that relative path with a folder
+# given, which the start makes whole. A program that is not there names none.
+# POSIX's alone: Windows starts no script by its first line.
+test "a program that is there and whose interpreter is not: nullptr with HERO_PROC_NO_INTERPRETER and its file named, never HERO_PROC_NOT_FOUND (defect 3075)"
+    no_words: [str] = []
+    none: [u8] @= []
+    lost = fixture.child(program: "rebel-no-such-program", words: no_words, folder: "", kinds: fixture.quiet())
+    assert lost == nullptr
+    assert last_error() == HERO_PROC_NOT_FOUND
+    assert last_found(@none, n: 0) == 0
+
+    if fixture.on_windows()
+        return
+    folder = fixture.scratch("stranded")
+    tool = fixture.stranded(folder)
+    by_path = fixture.child(program: tool, words: no_words, folder: "", kinds: fixture.quiet())
+    assert by_path == nullptr
+    assert last_error() == HERO_PROC_NO_INTERPRETER
+    assert last_os_error() != 0
+    need = last_found(@none, n: 0)
+    assert need == tool.len()
+    short: [u8] @= [0]
+    assert last_found(@short, n: 1) == need && short == [0]
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    assert last_found(@room, n: need.to_u64().must()) == need
+    assert room.validated_bytes().must() == tool
+    elsewhere = fixture.child(program: tool, words: no_words, folder: fixture.a_folder(), kinds: fixture.quiet())
+    assert elsewhere == nullptr
+    assert last_error() == HERO_PROC_NO_INTERPRETER
+    whole: [u8] @= []
+
+    for _ in range(from: 0, to: last_found(@none, n: 0))
+        whole @ whole.push(0)
+
+    assert last_found(@whole, n: whole.len().to_u64().must()) == whole.len()
+    written = whole.validated_bytes().must()
+    assert written.len() > tool.len() && fixture.ends_with(text: written, tail: "/" + tool)
+    assert fixture.cleared(folder)
 
 test "a folder that is not there: nullptr with HERO_PROC_NOT_A_DIRECTORY, never a missing program's kind"
     no_words: [str] = []

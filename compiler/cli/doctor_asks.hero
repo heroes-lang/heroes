@@ -17,6 +17,7 @@ use cli/os_reason
 use cli/process
 use cli/publish
 use cli/read_back
+use cli/stream_refused
 use module/reading
 
 # Where the answers go where the build's cache may not be written: the
@@ -45,12 +46,14 @@ function aside() -> str?
     return ok("/tmp")
 
 # A row's words: what the program answered, the reason it was not asked
-# where it was not (`unasked`), or `otherwise` where it could not answer.
+# where it was not (`unasked`), why it did not start where it is there or the
+# machine refused it (`unstarted`, defect 3074), or `otherwise` where nothing
+# of its name stood, or it ran and could not answer.
 function told(answer: str?, otherwise: str) -> str
     match answer
         .ok said => return said
         .err e =>
-            if e.code == "unasked"
+            if e.code == "unasked" || e.code == "unstarted"
                 return e.msg
             return otherwise
 
@@ -59,6 +62,43 @@ function unasked(answer: str?) -> bool
     match answer
         .ok    => return false
         .err e => return e.code == "unasked"
+
+# Whether `answer` is a probe's whose program did not start for a reason its
+# words tell (defect 3074).
+function unstarted(answer: str?) -> bool
+    match answer
+        .ok    => return false
+        .err e => return e.code == "unstarted"
+
+# **Why `program` did not start, as a row tells it** (defect 3074,
+# 2026-12-04). `none`, which the row tells as not found with its own way to
+# install it, only where nothing of that name stood where the start looked:
+# the system's 2 with no file the search found (defect 323's rule), or a
+# folder of its name, which is no program. `unstarted`, told in these words,
+# for a file that is there and could not start, named, a 2 being what it
+# needs to start missing and any other reason the machine refusing it (the
+# words `clang_asked` and `pkgconfig_answer` use since defect 3073); for a
+# file its answer goes to that could not be opened (defect 2858's words); and
+# for any other reason with no file, the machine refusing for its own. Until
+# then every start that failed was *the program is not on this machine*, and a
+# clang standing first on the PATH whose interpreter was missing, or of mode
+# 644, was told *not found — install a C toolchain*.
+function refused_start(program: str, ran: process.Ran) -> str?
+    if ran.stream >= 0
+        return fail(code: "unstarted", msg: stream_refused.said(ran: ran, program: program))
+
+    if ran.found.len() > 0 && !process.is_directory(ran.found)
+        return fail(
+            code: "unstarted",
+            msg: os_reason.found_unstarted(program: program, found: ran.found) + ": " + os_reason.told(ran.why) + " — " + os_reason.found_way(found: ran.found, why: ran.why)
+        )
+
+    if ran.why == 2 || ran.found.len() > 0
+        return fail(code: "none", msg: program + " is not on this machine")
+    return fail(
+        code: "unstarted",
+        msg: program + " could not be started: " + os_reason.told(ran.why) + " — any reason but 2 is the machine refusing to start it, for its own"
+    )
 
 # The first line of what a program said, or absent when it could not
 # run.
@@ -87,7 +127,7 @@ function capture(program: str, words: [str], scratch: str?) -> str?
     publish.discard(out_path)
 
     if !ran.started
-        return fail(code: "none", msg: "the program is not on this machine")
+        return refused_start(program: program, ran: ran)
 
     if ran.code != 0
         return fail(code: "none", msg: "the command could not run")
@@ -146,6 +186,10 @@ function linked_and_ran(dir: str, source: str) -> str?
     built = process.run(program: "clang", words: ["clang", unit, "-o", binary], out: process.discard(), err: said)
 
     if !built.started
+        refused = refused_start(program: "clang", ran: built)
+
+        if unstarted(refused)
+            return fail(code: "unstarted", msg: told(refused, otherwise: "") + ", so nothing was linked")
         return fail(code: "none", msg: "clang is not on this machine, so nothing was linked")
 
     if built.code != 0
@@ -192,4 +236,60 @@ test "a probe answers from the folder it is given, and one given none says why (
     assert links_here(scratch: none, source: LINK_PROBE).is_err()
     assert !aside().is_err()
     assert aside().must() != ""
+    assert !process.remove_tree(dir).is_err()
+
+# Defect 3074: a probe whose program did not start is told by why. A name
+# nobody has is not found, the row's own words. And off Windows, which starts
+# no script by its first line, whose search names no file it found, and where
+# defect 2858's stream case is not asked either: a file the answer goes to
+# that could not be opened is told by that file (defect 2858's words); a
+# script of mode 755 whose interpreter is missing (2) and the same of mode 644
+# (13), each started by its path, are told by that file and why, never *not
+# found — install a C toolchain*; a folder of the program's name is no
+# program, and is not found.
+test "a program that is there and cannot start is told by its file and why, never as not found (defect 3074)"
+    dir = "build/selftest-doctor-asks-3074"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/clang-folder").is_err()
+    row = "not found — install a C toolchain"
+    absent = process.run(
+        program: "heroes-no-such-clang",
+        words: ["heroes-no-such-clang", "--version"],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert !absent.started && absent.found == ""
+    assert told(refused_start(program: "clang", ran: absent), otherwise: row) == row
+
+    if process.exe_suffix() == ".exe"
+        assert !process.remove_tree(dir).is_err()
+        return
+    lost = dir + "/no-such-folder/out.txt"
+    unopened = process.run(program: "clang", words: ["clang", "--version"], out: lost, err: process.discard())
+    assert !unopened.started && unopened.stream == 1
+    opening = "clang was not started: the file its output goes to, `" + lost + "`, could not be opened; "
+    stream = told(refused_start(program: "clang", ran: unopened), otherwise: row)
+    assert stream.len() > opening.len() && stream.slice(from: 0, to: opening.len()) == opening
+    tool = dir + "/clang"
+    assert !write_file(path: tool, text: "#!/nonexistent/heroes-no-shell\necho clang\n").is_err()
+    made = process.run(program: "chmod", words: ["chmod", "755", tool], out: process.discard(), err: process.discard())
+    assert made.started && made.code == 0
+    stranded = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+    assert !stranded.started && stranded.why == 2 && stranded.found == tool
+    assert told(refused_start(program: "clang", ran: stranded), otherwise: row) == "clang is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 2 — 2 of a file that is there is a file it needs to start that is missing, a script's interpreter or a program's loader: repair or replace `" + tool + "`"
+    assert unstarted(capture(program: tool, words: [tool, "--version"], scratch: ok(dir)))
+    made_644 = process.run(
+        program: "chmod",
+        words: ["chmod", "644", tool],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert made_644.started && made_644.code == 0
+    refused = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+    assert !refused.started && refused.why == 13 && refused.found == tool
+    assert told(refused_start(program: "clang", ran: refused), otherwise: row) == "clang is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 13 — the machine refused to start `" + tool + "`, for the reason that number names (13 is a file it may not run, on Linux and macOS): make it a program the machine starts"
+    folder = dir + "/clang-folder"
+    shelf = process.run(program: folder, words: [folder], out: process.discard(), err: process.discard())
+    assert !shelf.started && shelf.found == folder
+    assert told(refused_start(program: "clang", ran: shelf), otherwise: row) == row
     assert !process.remove_tree(dir).is_err()

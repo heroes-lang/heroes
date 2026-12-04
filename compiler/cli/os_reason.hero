@@ -60,6 +60,19 @@ function found_unstarted(program: str, found: str) -> str
 function found_missing(found: str) -> str
     return "2 of a file that is there is a file it needs to start that is missing, a script's interpreter or a program's loader: repair or replace `" + found + "`"
 
+# The way out of a start the machine refused a file that is there for any
+# other reason, 13 of a file of mode 644 among them (defect 3074), in the
+# words `pkgconfig_answer` tells such a refusal with, the file named.
+function found_refused(found: str) -> str
+    return "the machine refused to start `" + found + "`, for the reason that number names (13 is a file it may not run, on Linux and macOS): make it a program the machine starts"
+
+# The way out of a start that found `found` and could not start it, by its
+# reason: 2 what it needs to start missing, any other the machine refusing.
+function found_way(found: str, why: i64) -> str
+    if why == 2
+        return found_missing(found)
+    return found_refused(found)
+
 ## Tests
 
 # Defect d-lane-blocking-small2-1: a reason is the failed call's, and a 0 is
