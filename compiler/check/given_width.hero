@@ -18,7 +18,7 @@
 # against, so a walk that reached one too far changes no note.
 
 use ast
-use check/builtins
+use check/builtin_expectation
 use check/contextual
 use check/declared_once
 use check/group_fields
@@ -67,10 +67,10 @@ function after_call(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast
 
 # After a built-in's argument at position `at`, the receiver's 0, was checked,
 # from diagnostic `from` on, where the language gives that position its width
-# whatever the program writes (`builtins.fixed_expectation`): `repeat`'s
+# whatever the program writes (`builtin_expectation.fixed_expectation`): `repeat`'s
 # count, a `u64` since panel 054, and `slice`'s two bounds (defect 2251).
 function after_builtin(@c: state.Checker, a: ast.Ast, name: str, at: i64, value: i64, from: i64)
-    fixed = builtins.fixed_expectation(c, name, index: at)
+    fixed = builtin_expectation.fixed_expectation(c, name, index: at)
 
     if c.out.diagnostics.len() == from || fixed.is_err()
         return
@@ -80,7 +80,7 @@ function after_builtin(@c: state.Checker, a: ast.Ast, name: str, at: i64, value:
 # After a construction of the record `decl` was checked, from diagnostic
 # `from` on, where the record is a group's: each field as the walk checked
 # it, by its position when every field is given and by its label when some
-# are (`walk.construct_record`).
+# are (`constructions.construct_record`).
 function after_fields(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], decl: i64, given: [ast.Arg], from: i64)
     if c.out.diagnostics.len() == from
         return
@@ -141,7 +141,10 @@ function after_write(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [as
                                     a,
                                     value: value,
                                     ty: ty,
-                                    whose: field_whose(field: source.span_text(s, f.name), holder: source.span_text(s, decls[n.decl].name)),
+                                    whose: field_whose(
+                                        field: source.span_text(s, f.name),
+                                        holder: source.span_text(s, decls[n.decl].name)
+                                    ),
                                     from: from
                                 )
                         .constant_decl | .function_decl | .variant_decl | .test_decl => return

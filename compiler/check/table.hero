@@ -298,7 +298,12 @@ function intern_function(@t: Types, params: [i64], labels: [str], modes: [str], 
     mode_start = type_runs.name_run(names: @t.modes, @t.mode_runs, run: kept)
     return intern(
         @t,
-        .function_ty(params: Params(start: start, len: params.len()), labels: Params(start: label_start, len: labels.len()), modes: Params(start: mode_start, len: kept.len()), result: result)
+        .function_ty(
+            params: Params(start: start, len: params.len()),
+            labels: Params(start: label_start, len: labels.len()),
+            modes: Params(start: mode_start, len: kept.len()),
+            result: result
+        )
     )
 
 function any_mode(modes: [str]) -> bool

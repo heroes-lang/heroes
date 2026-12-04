@@ -8,15 +8,21 @@
 #
 # ## The map this file owes its reader (CLAUDE.md §11)
 #
-# **This is one module because the language leaves no choice.** The eleven
+# **This is one module because the language left no choice** until panel
+# 252's R1 (2026-11-19) let modules form a ring. The eleven
 # Rust files call each other in a ring with three arcs: `synth` ⇄ `check`
 # (an array literal synthesises its first element and CHECKS the rest;
 # every fallthrough in `check` synthesises and compares); `statement` →
 # `synth`/`check` → `block`/`arms` → `statement` (a body holds expressions,
 # an `if` holds bodies); and every call route — `dispatch_call` →
 # `user_call`/`construct_record`/`builtin_dispatch`/`method` — ends in
-# `check` for its arguments. The edges that LEAVE the knot and stay other
-# modules: check_state (the record), check_table, check_lower,
+# `check` for its arguments. Two leaves of the knot stand in modules of
+# their own since, in a ring with this one, calling `synth` and `check`
+# back: `check/thread_ops.hero`, a thread's and a mailbox's calls, and
+# `check/constructions.hero`, a record's, a case's and `ok`/`fail`'s
+# construction, which `check`, `named_call` and `method` hand there. The
+# edges that LEAVE the knot and stay other modules: check_state (the
+# record), check_table, check_lower,
 # check_render, check_ops, check_access, check_contextual, check_join,
 # check_builtins, check_generics, check_path_end (how a path ends with no
 # jump word, and the refusal after one that is), the error files, and
@@ -38,15 +44,15 @@
 use ast
 use check/access
 use check/builtin_args
+use check/builtin_expectation
 use check/builtins
 use check/callee_text
+use check/constructions
 use check/consuming
 use check/contextual
-use check/declared_once
 use check/discard
 use check/empty_binding
 use check/exit_code
-use check/field_labels
 use check/field_names
 use check/freer as freer
 use check/freer_marks
@@ -54,8 +60,6 @@ use check/function_value
 use check/generic_argument
 use check/generics as check_generics
 use check/given_width
-use check/group_fields
-use check/handle_built
 use check/interp
 use check/join as joins
 use check/kept_cells
@@ -87,7 +91,6 @@ use digits
 use discard_errors
 use ffi_errors
 use flow_errors
-use handles
 use inventory
 use label_errors
 use parse
@@ -210,7 +213,16 @@ function synth(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.So
         .field_name f => return state.record_expr(
             @c,
             at: id,
-            ty: field_names.field_name_type(@c, a, s, r, decls, base: f.base, base_span: a.exprs[f.base].span, field: f.name)
+            ty: field_names.field_name_type(
+                @c,
+                a,
+                s,
+                r,
+                decls,
+                base: f.base,
+                base_span: a.exprs[f.base].span,
+                field: f.name
+            )
         )
         .index i =>
             base_ty = synth(@c, a, r, s, decls, i.base)
@@ -224,12 +236,33 @@ function synth(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.So
         .call cl => return state.record_expr(
             @c,
             at: id,
-            ty: dispatch_call(@c, a, r, s, decls, at: id, callee: cl.callee, given: cl.args, expected: fail(code: "absent", msg: "no expectation"))
+            ty: dispatch_call(
+                @c,
+                a,
+                r,
+                s,
+                decls,
+                at: id,
+                callee: cl.callee,
+                given: cl.args,
+                expected: fail(code: "absent", msg: "no expectation")
+            )
         )
         .method m => return state.record_expr(
             @c,
             at: id,
-            ty: method(@c, a, r, s, decls, at: id, receiver: m.receiver, called: m.name, given: m.args, expected: fail(code: "absent", msg: "no expectation"))
+            ty: method(
+                @c,
+                a,
+                r,
+                s,
+                decls,
+                at: id,
+                receiver: m.receiver,
+                called: m.name,
+                given: m.args,
+                expected: fail(code: "absent", msg: "no expectation")
+            )
         )
         # Which variant a case belongs to comes from context (§4.5's ⇐
         # mode), so there is nothing to synthesise from.
@@ -486,12 +519,22 @@ function check(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.So
             mismatch.compare(@c, s, decls, expected: expected, got: got, span: span)
             return
         .variant_case vc =>
-            case_construct(@c, a, r, s, decls, at: id, called: vc.name, given: vc.args, expected: expected)
+            constructions.case_construct(
+                @c,
+                a,
+                r,
+                s,
+                decls,
+                at: id,
+                called: vc.name,
+                given: vc.args,
+                expected: expected
+            )
             return
         .call cl =>
             # ok/fail are ⇐-only (panel 002): which T? they make is the
             # caller's question, so they are checked here and nowhere else.
-            built = fallible_constructor(
+            built = constructions.fallible_constructor(
                 @c,
                 a,
                 r,
@@ -1093,7 +1136,13 @@ function valued_expression(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, 
                 readings = discard.readings(c, a, r, s, value: value, got: got)
                 state.push_diagnostic(
                     @c,
-                    discard_errors.discarded_value(got: shown, fallible: discard.is_fallible(c, got), readings: readings, span: span, text: s.text)
+                    discard_errors.discarded_value(
+                        got: shown,
+                        fallible: discard.is_fallible(c, got),
+                        readings: readings,
+                        span: span,
+                        text: s.text
+                    )
                 )
                 kept_cells.claim(@c, a, r, s, value: value, got: got, readings: readings, span: span)
             return falls_with_nothing()
@@ -1238,9 +1287,22 @@ function named_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sour
                     _ = state.record_expr(@c, at: callee, ty: signature)
                     consuming.refuse_borrowed(@c, a, r, s, decls, decl: t.at, given: given)
                     return ok(
-                        user_call(@c, a, r, s, decls, decl: t.at, given: given, receiver: fail(code: "absent", msg: "no receiver"), span: span, expected: expected)
+                        user_call(
+                            @c,
+                            a,
+                            r,
+                            s,
+                            decls,
+                            decl: t.at,
+                            given: given,
+                            receiver: fail(code: "absent", msg: "no receiver"),
+                            span: span,
+                            expected: expected
+                        )
                     )
-                .record_decl => return ok(construct_record(@c, a, r, s, decls, decl: t.at, given: given, span: span))
+                .record_decl => return ok(
+                    constructions.construct_record(@c, a, r, s, decls, decl: t.at, given: given, span: span)
+                )
                 .variant_decl =>
                     name = source.span_text(s, decls[t.at].name)
                     state.push_diagnostic(@c, contextless_errors.variant_not_callable(name, span))
@@ -1250,7 +1312,17 @@ function named_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sour
             if thread_ops.by_name(b.at)
                 return ok(thread_ops.named(@c, a, r, s, decls, b.at, given, expected, span))
             return ok(
-                builtin_dispatch(@c, a, r, s, decls, index: b.at, given: given, receiver: fail(code: "absent", msg: "no receiver"), span: span)
+                builtin_dispatch(
+                    @c,
+                    a,
+                    r,
+                    s,
+                    decls,
+                    index: b.at,
+                    given: given,
+                    receiver: fail(code: "absent", msg: "no receiver"),
+                    span: span
+                )
             )
         .unresolved | .local | .module => return fail(code: "indirect", msg: "the resolver did not name a declaration")
 
@@ -1283,7 +1355,7 @@ function builtin_dispatch(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s
                 value_span: a.exprs[arg.value].span,
                 taken: taken
             )
-        expected = builtins.expectation(c, name, before: collected)
+        expected = builtin_expectation.expectation(c, name, before: collected)
 
         if !expected.is_err()
             said = c.out.diagnostics.len()
@@ -1327,7 +1399,13 @@ function indirect_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: s
             if given.len() + offset != params.len()
                 state.push_diagnostic(
                     @c,
-                    value_errors.arity(name: callee_text.written(s, callee), expected: params.len(), got: given.len() + offset, declared: fail(code: "absent", msg: "a function value has no line to cite"), span: span)
+                    value_errors.arity(
+                        name: callee_text.written(s, callee),
+                        expected: params.len(),
+                        got: given.len() + offset,
+                        declared: fail(code: "absent", msg: "a function value has no line to cite"),
+                        span: span
+                    )
                 )
                 return state.error_ty_of(c)
             names = table.labels_of(c.out.types, f.labels)
@@ -1379,7 +1457,10 @@ function indirect_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: s
                     if !arg.name.is_err() && carried.len() == 0
                         state.push_diagnostic(
                             @c,
-                            label_errors.label_on_function_value(written: source.span_text(s, arg.name.must()), span: token.Span(start: arg.name.must().start, end: a.exprs[arg.value].span.start))
+                            label_errors.label_on_function_value(
+                                written: source.span_text(s, arg.name.must()),
+                                span: token.Span(start: arg.name.must().start, end: a.exprs[arg.value].span.start)
+                            )
                         )
                 else if arg.name.is_err()
                     others = labels.other_names(names: names, types: params, at: position, from: offset, taken: taken)
@@ -1390,7 +1471,15 @@ function indirect_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: s
                     )
                     state.push_diagnostic(
                         @c,
-                        label_errors.needs_label(name: callee_text.written(s, callee), expected: wanted, shared: state.show(c, s, decls, params[position]), others: others, doubled: labels.listed(taken, wanted), span: a.exprs[arg.value].span, at: front)
+                        label_errors.needs_label(
+                            name: callee_text.written(s, callee),
+                            expected: wanted,
+                            shared: state.show(c, s, decls, params[position]),
+                            others: others,
+                            doubled: labels.listed(taken, wanted),
+                            span: a.exprs[arg.value].span,
+                            at: front
+                        )
                     )
                 else
                     misnamed @ source.span_text(s, arg.name.must()) != wanted
@@ -1404,7 +1493,19 @@ function indirect_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: s
                         asked @ labels.asked_of(every: names, open: names, taken: taken)
                     state.push_diagnostic(
                         @c,
-                        labels.misnamed(c, a, s, decls, asked: asked, holder: callee_text.written(s, callee), label: arg.name.must(), types: params, at: position, from: offset, value: arg.value)
+                        labels.misnamed(
+                            c,
+                            a,
+                            s,
+                            decls,
+                            asked: asked,
+                            holder: callee_text.written(s, callee),
+                            label: arg.name.must(),
+                            types: params,
+                            at: position,
+                            from: offset,
+                            value: arg.value
+                        )
                     )
                 index @ index + 1
 
@@ -1443,7 +1544,16 @@ function method(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.S
                     # geom.Point(x: 3, y: 4) is a CONSTRUCTION (§4.9), not
                     # a call: routing it through user_call is how the
                     # emitter ends up asking clang to call a record.
-                    .record_decl => return construct_record(@c, a, r, s, decls, decl: t.at, given: given, span: span)
+                    .record_decl => return constructions.construct_record(
+                        @c,
+                        a,
+                        r,
+                        s,
+                        decls,
+                        decl: t.at,
+                        given: given,
+                        span: span
+                    )
                     .function_decl => return user_call(
                         @c,
                         a,
@@ -1536,7 +1646,7 @@ function method(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.S
         .builtin b =>
             if inventory.name_of(b.at) == "ok" && !expected.is_err()
                 values = ast.receiver_first(receiver, given)
-                return construction(@c, a, r, s, decls, "ok", values, expected.must(), span, held.ty)
+                return constructions.construction(@c, a, r, s, decls, "ok", values, expected.must(), span, held.ty)
             return builtin_dispatch(@c, a, r, s, decls, index: b.at, given: given, receiver: ok(receiver_ty), span)
         # The resolver stayed silent because the name MIGHT have been a
         # field. Now the receiver's type is known, so both halves fit one
@@ -1586,7 +1696,13 @@ function user_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sourc
                 at_line = source.elsewhere(s, here: span.start, there: decls[decl].name.start)
                 state.push_diagnostic(
                     @c,
-                    value_errors.arity(name: name, expected: arity, got: given.len() + offset, declared: ok(value_errors.DeclaredAt(signature: signature, at: at_line)), span: span)
+                    value_errors.arity(
+                        name: name,
+                        expected: arity,
+                        got: given.len() + offset,
+                        declared: ok(value_errors.DeclaredAt(signature: signature, at: at_line)),
+                        span: span
+                    )
                 )
 
                 # The arguments are still read, as a built-in's are
@@ -1693,7 +1809,15 @@ function user_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sourc
                     )
                     state.push_diagnostic(
                         @c,
-                        label_errors.needs_label(name: name, expected: wanted, shared: shared_text, others: others, doubled: labels.listed(taken, wanted), span: a.exprs[arg.value].span, at: front)
+                        label_errors.needs_label(
+                            name: name,
+                            expected: wanted,
+                            shared: shared_text,
+                            others: others,
+                            doubled: labels.listed(taken, wanted),
+                            span: a.exprs[arg.value].span,
+                            at: front
+                        )
                     )
 
                 # §4.8: the marker is repeated at the call site, and a
@@ -1701,7 +1825,12 @@ function user_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sourc
                 if arg.mutable != fd.value.params[position].mutable
                     state.push_diagnostic(
                         @c,
-                        data_errors.marker_mismatch(name: name, wants: fd.value.params[position].mutable, blocked: markers.blocked(a, r, s, arg.value), span: a.exprs[arg.value].span)
+                        data_errors.marker_mismatch(
+                            name: name,
+                            wants: fd.value.params[position].mutable,
+                            blocked: markers.blocked(a, r, s, arg.value),
+                            span: a.exprs[arg.value].span
+                        )
                     )
 
                 if generics == 0
@@ -1723,7 +1852,19 @@ function user_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sourc
                         asked @ labels.asked_of_declared(s, fd.value.params, shared: shared, given: given, from: offset)
                     state.push_diagnostic(
                         @c,
-                        labels.misnamed(c, a, s, decls, asked: asked, holder: name, label: arg.name.must(), types: params, at: position, from: offset, value: arg.value)
+                        labels.misnamed(
+                            c,
+                            a,
+                            s,
+                            decls,
+                            asked: asked,
+                            holder: name,
+                            label: arg.name.must(),
+                            types: params,
+                            at: position,
+                            from: offset,
+                            value: arg.value
+                        )
                     )
                 index @ index + 1
 
@@ -1791,12 +1932,21 @@ function user_call(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: sourc
                         if expected.is_err()
                             state.push_diagnostic(
                                 @c,
-                                contextless_errors.type_parameter_needs_context(callee: name, letter: callee_letters[at_letter], result: shown_result, span: span)
+                                contextless_errors.type_parameter_needs_context(
+                                    callee: name,
+                                    letter: callee_letters[at_letter],
+                                    result: shown_result,
+                                    span: span
+                                )
                             )
                         else if !table.poisoned(c.out.types, expected.must())
                             state.push_diagnostic(
                                 @c,
-                                value_errors.mismatch(expected: state.show(c, s, decls, expected.must()), got: shown_result, span: span)
+                                value_errors.mismatch(
+                                    expected: state.show(c, s, decls, expected.must()),
+                                    got: shown_result,
+                                    span: span
+                                )
                             )
                     at_letter @ at_letter + 1
 
@@ -1869,278 +2019,6 @@ function bind_argument(@c: state.Checker, s: source.Source, decls: [ast.Decl], @
         a_text = state.show(c, s, decls, param)
         b_text = state.show(c, s, decls, got)
         state.push_diagnostic(@c, value_errors.mismatch(expected: a_text, got: b_text, span: span))
-
-## Construction — every field named, always
-
-record FieldSpec
-    name: str
-    ty: i64
-
-# Point(x: 3, y: 4) — §4.9 makes every field name mandatory, always,
-# which is why there is no positional form to get wrong.
-function construct_record(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], decl: i64, given: [ast.Arg], span: token.Span) -> i64
-    # A handle is C's pointer, which only C makes (defect 397).
-    if handles.is_handle(decls[decl])
-        state.push_diagnostic(@c, handle_built.told(s, decls[decl], span: span))
-
-        for arg in given
-            _ = synth(@c, a, r, s, decls, arg.value)
-
-        return table.intern(@c.out.types, .named(decl: decl))
-
-    match decls[decl].kind
-        .record_decl rec =>
-            name = source.span_text(s, decls[decl].name)
-            expected: [FieldSpec] @= []
-
-            for f in declared_once.standing(s, doubled: c.doubled, decl: decl, declared: rec.fields, given: given.len())
-                expected @ expected.push(FieldSpec(name: source.span_text(s, f.name), ty: f.ty))
-
-            declared_at = source.elsewhere(s, here: span.start, there: decls[decl].name.start)
-            said = c.out.diagnostics.len()
-
-            # A group's record is built naming one member of each C union
-            # (panel 186 R7, spec § 13): a construction naming some of its
-            # fields holds only its labels here, and `build` judges what it
-            # leaves out (`check/group_fields.hero`).
-            if !rec.header.is_err() && given.len() != expected.len()
-                built_from_some(@c, a, r, s, decls, label: name, expected: expected, given: given)
-            else
-                check_named_fields(
-                    @c,
-                    a,
-                    r,
-                    s,
-                    decls,
-                    label: name,
-                    declared_at: declared_at,
-                    expected: expected,
-                    given: given,
-                    span: span
-                )
-            given_width.after_fields(@c, a, r, s, decls, decl: decl, given: given, from: said)
-            return table.intern(@c.out.types, .named(decl: decl))
-        .constant_decl | .function_decl | .variant_decl | .test_decl => return state.error_ty_of(c)
-
-    return state.error_ty_of(c)
-
-# Each argument checked against the field its label names, the labels told
-# where they name no field, one twice, or one out of the declared order.
-function built_from_some(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], label: str, expected: [FieldSpec], given: [ast.Arg])
-    names: [str] @= []
-    types: [i64] @= []
-
-    for f in expected
-        names @ names.push(f.name)
-        types @ types.push(lower.lower_ty(@c, a, r, f.ty))
-
-    at = group_fields.fields_named(s, names: names, given: given)
-    k: i64 @= 0
-
-    for arg in given
-        if at[k] >= 0
-            check(@c, a, r, s, decls, id: arg.value, expected: types[at[k]])
-        else
-            _ = synth(@c, a, r, s, decls, arg.value)
-        k @ k + 1
-
-    for d in group_fields.told(c, a, s, decls, holder: label, names: names, types: types, given: given, at: at, in_part: true)
-        state.push_diagnostic(@c, d)
-
-# .num(v: 12) in ⇐ position: the expected type says which variant, and
-# the case name says which case (§4.2's "a case is a small record").
-function case_construct(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], at: i64, called: token.Span, given: [ast.Arg], expected: i64)
-    span = a.exprs[at].span
-    name = source.span_text(s, called)
-    decl: i64 @= -1
-
-    match table.get(c.out.types, expected)
-        .named n                                                           => decl @ n.decl
-        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => decl @ -1
-        .array | .fixed | .map | .fallible | .function_ty                  => decl @ -1
-        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => decl @ -1
-
-    if decl < 0
-        if !table.poisoned(c.out.types, expected)
-            want = state.show(c, s, decls, expected)
-            state.push_diagnostic(
-                @c,
-                contextless_errors.case_not_expected(name: name, expected: want, span: span)
-            )
-        _ = state.record_expr(@c, at: at, ty: state.error_ty_of(c))
-        return
-
-    match decls[decl].kind
-        .variant_decl v =>
-            holder = source.span_text(s, decls[decl].name)
-            found = reach.case_named(@c, s, decl: decl, cases: v.cases, name: name)
-
-            if found < 0
-                known: [str] @= []
-
-                for one_case in v.cases
-                    known @ known.push(source.span_text(s, one_case.name))
-
-                state.push_diagnostic(
-                    @c,
-                    data_errors.no_such_case(holder: holder, case_name: name, known: known, span: called)
-                )
-                _ = state.record_expr(@c, at: at, ty: state.error_ty_of(c))
-                return
-            expected_fields: [FieldSpec] @= []
-
-            for f in declared_once.standing(s, doubled: c.doubled, decl: decl, declared: v.cases[found].fields, given: given.len())
-                expected_fields @ expected_fields.push(FieldSpec(name: source.span_text(s, f.name), ty: f.ty))
-
-            declared_at = source.elsewhere(s, here: span.start, there: v.cases[found].name.start)
-            check_named_fields(
-                @c,
-                a,
-                r,
-                s,
-                decls,
-                label: holder + "." + name,
-                declared_at: declared_at,
-                expected: expected_fields,
-                given: given,
-                span: span
-            )
-            _ = state.record_expr(@c, at: at, ty: expected)
-        .constant_decl | .function_decl | .record_decl | .test_decl =>
-            want = state.show(c, s, decls, expected)
-            state.push_diagnostic(
-                @c,
-                contextless_errors.case_not_expected(name: name, expected: want, span: span)
-            )
-            _ = state.record_expr(@c, at: at, ty: state.error_ty_of(c))
-
-# ok(x) and fail(code, msg) — ⇐-only (panel 002): no implicit T -> T?
-# ever, and the expected type is what decides which T? is being built.
-# fail here = this call is not one of the two constructors.
-function fallible_constructor(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], callee: i64, given: [ast.Arg], expected: i64, span: token.Span) -> i64?
-    name = waits.constructor(r.uses[callee])
-
-    if a.exprs[callee].kind != .name || name.is_err()
-        return fail(code: "not_mine", msg: "not one of the two constructors")
-    return ok(construction(@c, a, r, s, decls, name.must(), given, expected, span, fail(code: "none", msg: "unread")))
-
-# What the construction `name` builds where `expected` is asked for, from
-# `given`, into which a dotted `x.ok()` hands its receiver first (spec § 9;
-# defect 2272); `typed` is that receiver's type where it was read first.
-function construction(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], name: str, given: [ast.Arg], expected: i64, span: token.Span, typed: i64?) -> i64
-    inner: i64 @= -1
-
-    match table.get(c.out.types, expected)
-        .fallible o                                                        => inner @ o.payload
-        .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit          => inner @ -1
-        .array | .fixed | .map | .function_ty | .named                     => inner @ -1
-        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => inner @ -1
-
-    if inner < 0
-        if !table.poisoned(c.out.types, expected)
-            want = state.show(c, s, decls, expected)
-            state.push_diagnostic(
-                @c,
-                contextless_errors.constructor_not_expected(name: name, expected: want, span: span)
-            )
-        return state.error_ty_of(c)
-
-    if name == "ok"
-        # ok() is how a ()? succeeds — the arity is DERIVED from the
-        # payload rather than fixed: ok carries as many arguments as its
-        # payload has values, and () has none. Zero spec tokens.
-        wanted: i64 @= 1
-
-        if inner == table.unit_ty(c.out.types)
-            wanted @ 0
-
-        if given.len() != wanted
-            state.push_diagnostic(
-                @c,
-                value_errors.arity(name: "ok", expected: wanted, got: given.len(), declared: fail(code: "absent", msg: "a constructor has no line to cite"), span: span)
-            )
-            return state.error_ty_of(c)
-
-        if wanted == 1 && typed.is_err()
-            check(@c, a, r, s, decls, id: given[0].value, expected: inner)
-        else if wanted == 1
-            mismatch.compare(@c, s, decls, expected: inner, got: typed.must(), span: a.exprs[given[0].value].span)
-        return expected
-
-    if given.len() != 2
-        state.push_diagnostic(
-            @c,
-            value_errors.arity(name: "fail", expected: 2, got: given.len(), declared: fail(code: "absent", msg: "a constructor has no line to cite"), span: span)
-        )
-        return state.error_ty_of(c)
-    str_id = table.str_ty(c.out.types)
-    at: i64 @= 0
-    taken = labels.written_labels(s, given)
-    before = c.out.diagnostics.len()
-
-    for arg in given
-        labels.check_label(
-            @c,
-            s,
-            name: "fail",
-            position: at,
-            written: arg.name,
-            value_span: a.exprs[arg.value].span,
-            taken: taken
-        )
-        check(@c, a, r, s, decls, id: arg.value, expected: str_id)
-        at @ at + 1
-
-    if !labels_in_place.none_written(given)
-        label_order.told_builtin(@c, a, s, decls, "fail", [str_id, str_id], given, false, said: before)
-    return expected
-
-# Named fields, for a record or a case: every one mandatory, none
-# repeated, none unknown, and the label must match the field at that
-# position.
-function check_named_fields(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], label: str, declared_at: str, expected: [FieldSpec], given: [ast.Arg], span: token.Span)
-    if given.len() != expected.len()
-        names: [str] @= []
-        types: [i64] @= []
-
-        for f in expected
-            names @ names.push(f.name)
-            types @ types.push(lower.lower_ty(@c, a, r, f.ty))
-
-        at = group_fields.fields_named(s, names: names, given: given)
-        k: i64 @= 0
-
-        # A value whose label names a field is checked against that field, so a
-        # case or an empty literal takes its type from it and the one mistake
-        # is the field missing (defect 2275); any other value is synthesised.
-        for arg in given
-            if at[k] < 0
-                _ = synth(@c, a, r, s, decls, arg.value)
-            else
-                check(@c, a, r, s, decls, id: arg.value, expected: types[at[k]])
-            k @ k + 1
-
-        for d in group_fields.short(c, a, s, decls, holder: label, names: names, types: types, given: given, at: at, declared_at: declared_at, span: span)
-            state.push_diagnostic(@c, d)
-
-        return
-    index: i64 @= 0
-    spec_names: [str] @= []
-    spec_types: [i64] @= []
-    before = c.out.diagnostics.len()
-
-    for arg in given
-        spec = expected[index]
-        lowered = lower.lower_ty(@c, a, r, spec.ty)
-        check(@c, a, r, s, decls, id: arg.value, expected: lowered)
-        spec_names @ spec_names.push(spec.name)
-        spec_types @ spec_types.push(lowered)
-        index @ index + 1
-
-    # The labels are told once every argument is checked, since what else an
-    # argument could fill asks its type (`check/field_labels.hero`).
-    if !labels_in_place.all_in_place(s.text, given: given, names: spec_names)
-        field_labels.told_fields(@c, a, s, decls, label, spec_names, spec_types, given, said: before)
 
 ## Tests
 
