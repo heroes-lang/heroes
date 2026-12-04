@@ -287,7 +287,10 @@ what the author can choose instead of R1.
 ## Predictions to score
 
 - **P1** (spec-warden): the commit that lands R1 to R5 changes `spec/heroes-spec.md` by zero bytes, and `heroes measure`
-  reads `real 14517`, digest `1a478758226c55a1`. Scored at that commit.
+  reads `real 14517`, digest `1a478758226c55a1`. Scored at that commit. **Scored 2026-12-04 at
+  `fa301b7ce`: HELD.** `git diff --stat 9f181da26 -- spec/heroes-spec.md` printed nothing, and
+  `heroes measure spec/heroes-spec.md` read `real 14517` with no stale pin, the pin's digest
+  `1a478758226c55a1` (`compiler/measure/pinned.hero:64`).
 - **P2** (spec-warden): no issue meeting R1's falsifier is filed before the `v1.0.0` tag. Scored then, by `issues.hero
   -- open` and the closed list, searching for `panel 265`.
 - **P3** (compiler-engineer): at feature 813's outcome, a repair that only declares the emitter's temporaries inside the

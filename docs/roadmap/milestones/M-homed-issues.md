@@ -51,6 +51,19 @@ own batch: defect 3044, `adjacent`, filed 2026-12-03, and the eleven
 `improvement`s, 2575, 2577, 2581, 2585, 2591, 2617, 2687, 2810, 2864, 2879 and
 3019; and whatever batch 40 files beside its repairs.
 
+**Batch 41 is this row's repair half** (the author's answer *1a* of
+2026-12-03, given in the session that holds batch 40 and relayed to this lane
+at about 21:05, meant as: *batch 41 takes every defect open when it is
+composed*, defect 2865 once that session's panel 266 has ruled). So the twelve
+above are not a batch of this row's own; they go into batch 41 with the rest.
+Counted on GitHub on 2026-12-04 at 01:31 (`heroes run tests/harness/issues.hero
+-- open --kind defect --json`): **67 open defects**, 3 `blocking`, 50
+`adjacent` and 14 `improvement`, every one on M-rebel-packages-manager, 18 of
+them filed since 2026-12-03 (3044, 3047, 3048, and 3050 to 3064). A batch holds
+sixteen to sixty-four (`.claude/rules/verification.md` § The batch), so if more
+than 64 stand open when batch 41 is composed, `/batch`'s order fills it and the
+rest open batch 42; this row's acceptance, no defect open, waits on both.
+
 **What it delivers.**
 
 - **Every issue open at its start is run again against the tree** and carries
@@ -94,8 +107,8 @@ ROADMAP.
 
 **Its size**, an inference from the dates of closed rows and never a
 measurement: two to four days. Row 71 took one day over 57 issues with no
-batch of repairs; this one reads 103 and repairs a batch of twelve after
-batch 40.
+batch of repairs; this one reads 103, and its repairs are batch 41's (above;
+until 2026-12-04 this sentence said *a batch of twelve after batch 40*).
 
 **Named for the deliverable**, the issues each on the row that owes it,
 `homed` being the record's own word (`records/homes`). The names refused and

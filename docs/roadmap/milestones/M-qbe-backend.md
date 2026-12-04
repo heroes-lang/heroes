@@ -37,3 +37,11 @@ where the refusal and the fact that would make it wrong are written. The row's t
 reading; feature 813, *every local is hoisted, so a recursive frame is sized by the whole body*,
 is about the C the compiler emits today, whatever the backend, and M-homed-issues gives it its
 outcome.
+
+**The sitting sat on 2026-12-03, panel 265** (`docs/panel/265-no-code-generator-but-the-c-emitter-reads-the-ir-refused-with-the-one-falsifier-the-c-route-can-show-and-the-claims-that-rested-on-a-second-backend-withdrawn.md`, provisional, decision
+issue 3065 awaiting the author's reading). design.md Part 6 now refuses every code generator
+that reads this compiler's IR and writes anything but C, with the falsifier the C route can show;
+Part 7 item 15 is struck and left for Part 6; §1.11's *backend-agnostic* claim is withdrawn and
+the IR's measured facts stand in its place (`fa301b7ce`). Task 938 closed with that commit;
+feature 813 stays on M-homed-issues, the home the sitting confirmed; and this row's GitHub
+milestone holds no open issue, closing it being the author's write.
