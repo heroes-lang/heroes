@@ -54,7 +54,7 @@ use token
 # `cli/layer_bound.hero`), and into no other, so a program that says it
 # nowhere asks no member what it reaches, compiles none and links none. **And
 # none where the build `links` nothing** (`--emit-c`): the archive is a
-# word of the link line alone (`assemble.linked_round`), so a build that
+# word of the link line alone (`round_link.linked`), so a build that
 # writes C and links nothing asks the layer nothing. Measured on this Mac on
 # 2026-11-25 (load 8 to 9): asking the 43 members what they reach, one clang
 # each, cost every warm build 2.4 s, and every emission paid it for a link it

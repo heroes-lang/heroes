@@ -115,37 +115,12 @@ function route_to(reading: Reading, bindings: [Binding], name: str) -> Route?
 
             if macro == name
                 return ok(Route(binding: b, name: name, macro: macro, body: "", file: ""))
-        body = reaching(reading.bodies, from: start, name: name)
+        body = header_bodies.reaching(reading.bodies, from: start, name: name)
 
         if !body.is_err()
             return ok(Route(binding: b, name: name, macro: macro, body: body.must().name, file: body.must().file))
 
     return fail(code: "none", msg: "no binding reaches it")
-
-# The body `from` reaches through the bodies the list defines, itself first,
-# that names `name`, breadth first.
-function reaching(bodies: [header_bodies.Body], from: str, name: str) -> header_bodies.Body?
-    queue: [str] @= [from]
-    seen: {str: bool} @= {}
-    seen[from] @ true
-    at: i64 @= 0
-
-    while at < queue.len()
-        body = header_bodies.body_of(bodies, name: queue[at])
-        at @ at + 1
-
-        if body.is_err()
-            continue
-
-        if header_bodies.refers(body.must(), name: name)
-            return body
-
-        for callee in body.must().calls
-            if seen[callee].is_err()
-                seen[callee] @ true
-                queue @ queue.push(callee)
-
-    return fail(code: "none", msg: "no body it reaches names it")
 
 function has(list: [str], one: str) -> bool
     for each in list

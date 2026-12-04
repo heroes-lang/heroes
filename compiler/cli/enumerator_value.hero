@@ -1,0 +1,56 @@
+# What clang's JSON dump says of one enumerator, the node at `at` of a
+# `clang_tree.Tree`: the value its initialiser's constant expression folded
+# to, and the declarations that initialiser reads (design.md §4.19, §1.12;
+# panel 235's R9, its C5). Split out of `cli/constant_dump.hero` on
+# 2026-12-03 (defect 2881), past §11's 300 lines once the formatter opened
+# its long calls: that file writes the probe and judges clang's words on
+# it, and this reads the dump's tree, asking nothing of how the probe was
+# written.
+
+use cli/clang_tree
+
+# The value of the `ConstantExpr` an enumerator's initialiser is, below the
+# conversions to the enumerator's type, `""` where there is none.
+function folded(tree: clang_tree.Tree, at: i64) -> str
+    node: i64 @= at
+
+    while tree.children[node].len() > 0
+        node @ tree.children[node][0]
+
+        if tree.nodes[node].kind == "ConstantExpr"
+            return tree.nodes[node].value
+
+        if tree.nodes[node].kind != "ImplicitCastExpr"
+            return ""
+
+    return ""
+
+# The names of the declarations below node `at` that a reference names, each
+# once, in the order the dump writes them.
+function referred(tree: clang_tree.Tree, at: i64) -> [str]
+    out: [str] @= []
+    seen: {str: bool} @= {}
+    open: [i64] @= [at]
+
+    while open.len() > 0
+        node = open[open.len() - 1]
+        rest: [i64] @= []
+        k: i64 @= 0
+
+        while k + 1 < open.len()
+            rest @ rest.push(open[k])
+            k @ k + 1
+
+        open @ rest
+        one = tree.nodes[node]
+
+        if one.ref_name.len() > 0 && seen[one.ref_name].is_err()
+            seen[one.ref_name] @ true
+            out @ out.push(one.ref_name)
+        back: i64 @= tree.children[node].len() - 1
+
+        while back >= 0
+            open @ open.push(tree.children[node][back])
+            back @ back - 1
+
+    return out

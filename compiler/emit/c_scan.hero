@@ -1,0 +1,124 @@
+# C TEXT read a byte at a time, for the constants' probe's root reader
+# (design.md §4.19, §1.12; defect 3047): each identifier where it opens and
+# whether a section or a directive spells it, where the brackets an
+# attribute opened close, the first byte past blanks, and a text with its
+# comments written as one space and its literals kept whole.
+# `emit/probe_roots.hero` reads the roots in what this hands it.
+#
+# Split out of `emit/probe_roots.hero` on 2026-12-03, when defect 2881's
+# formatter took that file past §11's 300 lines: that file says what a root
+# is and where the tree writes one, this one how C text is cut into the
+# words it asks about.
+
+use bytes
+use emit/c_words
+
+# An identifier of C, where it opens in its text, and whether it is spelled
+# as a section's or a directive's word: after a `.`, or opening with `_`.
+record Word
+    text: str
+    at: i64
+    marked: bool
+
+# The first byte at or past `at` that is no space, tab or line end.
+function past_spaces(text: str, at: i64) -> i64
+    i: i64 @= at
+
+    while i < text.len() && (text[i] == ' ' || text[i] == 9 || text[i] == 10 || text[i] == 13)
+        i @ i + 1
+
+    return i
+
+# Where the brackets an attribute opened at `at` close: the first `)` or `]`
+# that closes more than `at` opened, or the end of `text`.
+function closing(text: str, at: i64) -> i64
+    depth: i64 @= 0
+    i: i64 @= at
+
+    while i < text.len()
+        b = text[i]
+
+        if b == '(' || b == '['
+            depth @ depth + 1
+        else if b == ')' || b == ']'
+            if depth == 0
+                return i
+            depth @ depth - 1
+        i @ i + 1
+
+    return text.len()
+
+# Each identifier of `text`, in order, a number's letters passed over.
+function identifiers(text: str) -> [Word]
+    out: [Word] @= []
+    i: i64 @= 0
+
+    while i < text.len()
+        if c_words.starts_word(text[i])
+            start = i
+
+            while i < text.len() && c_words.in_word(text[i])
+                i @ i + 1
+
+            marked = text[start] == '_' || start > 0 && text[start - 1] == '.'
+            out @ out.push(Word(text: text.slice(from: start, to: i), at: start, marked: marked))
+        else if text[i] >= '0' && text[i] <= '9'
+            while i < text.len() && c_words.in_word(text[i])
+                i @ i + 1
+        else
+            i @ i + 1
+
+    return out
+
+# `text` with every C comment written as one space, its string and character
+# literals kept whole.
+function without_comments(text: str) -> str
+    pieces: [str] @= []
+    from: i64 @= 0
+    i: i64 @= 0
+
+    while i < text.len()
+        b = text[i]
+
+        if b == '"' || b == '\''
+            i @ past_literal(text: text, at: i)
+        else if b == '/' && i + 1 < text.len() && text[i + 1] == '*'
+            pieces @ pieces.push(text.slice(from: from, to: i))
+            pieces @ pieces.push(" ")
+            end = bytes.locate(text: text, needle: "*/", from: i + 2)
+            i @ text.len()
+
+            if !end.is_err()
+                i @ end.must() + 2
+            from @ i
+        else if b == '/' && i + 1 < text.len() && text[i + 1] == '/'
+            pieces @ pieces.push(text.slice(from: from, to: i))
+
+            while i < text.len() && text[i] != 10
+                i @ i + 1
+
+            from @ i
+        else
+            i @ i + 1
+
+    pieces @ pieces.push(text.slice(from: from, to: text.len()))
+    return pieces.join("")
+
+# Past the literal that opens at `at`: its closing quote, a `\` escaping the
+# byte after it, or its line's end.
+function past_literal(text: str, at: i64) -> i64
+    quote = text[at]
+    i: i64 @= at + 1
+
+    while i < text.len() && text[i] != quote && text[i] != 10
+        if text[i] == '\\'
+            i @ i + 1
+        i @ i + 1
+
+    return i + 1
+
+## Tests
+
+test "a header's comments are no code, and its literals are kept (defect 3047)"
+    text = "/* __attribute__((used)) */ int a; // __attribute__((used))\nconst char *s = \"/* not a comment */\";\n"
+    assert without_comments(text) == "  int a; \nconst char *s = \"/* not a comment */\";\n"

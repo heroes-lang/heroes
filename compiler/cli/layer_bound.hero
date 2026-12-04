@@ -31,6 +31,7 @@ use ast
 use bytes
 use check/layer_header
 use cli/include_told
+use cli/layer_declared_words
 use cli/layer_libraries
 use cli/own_names
 use cli/package_reads
@@ -127,7 +128,12 @@ function told(s: source.Source, decls: [ast.Decl], reaches: {i64: Reach}, t: too
             if r.must().is
                 through @ ""
             out @ out.push(
-                layer_header.undeclared(header: spelled, span: span, through: through, library: layer_header.written_library(s, head.library))
+                layer_header.undeclared(
+                    header: spelled,
+                    span: span,
+                    through: through,
+                    library: layer_header.written_library(s, head.library)
+                )
             )
             continue
 
@@ -151,11 +157,23 @@ function told(s: source.Source, decls: [ast.Decl], reaches: {i64: Reach}, t: too
 
         if !bound.is_err()
             out @ out.push(
-                redeclared(name: bound.must().name, header: names[bound.must().name].default(""), own: spelled, span: bound.must().span, runtime_own: r.must().runtime_own)
+                layer_declared_words.redeclared(
+                    name: bound.must().name,
+                    header: names[bound.must().name].default(""),
+                    own: spelled,
+                    span: bound.must().span,
+                    runtime_own: r.must().runtime_own
+                )
             )
         else if !head.layer.is_err()
             out @ out.push(
-                layer_header.unreached(header: spelled, word: head.layer.must(), from: span.end, library: layer_libraries.said_of(s, head.library), runtime_own: r.must().runtime_own)
+                layer_header.unreached(
+                    header: spelled,
+                    word: head.layer.must(),
+                    from: span.end,
+                    library: layer_libraries.said_of(s, head.library),
+                    runtime_own: r.must().runtime_own
+                )
             )
 
     return out
@@ -280,28 +298,6 @@ function bound_in_group(s: source.Source, decls: [ast.Decl], header: token.Span,
             return ok(Bound(name: name, span: bound.must()))
 
     return fail(code: "none", msg: "binds no name of the layer's")
-
-# A group that binds a function of the layer through a header of its own,
-# which declares it and includes none of the layer's: told at the binding.
-# Through the runtime's own header (`runtime_own`), which no program edits,
-# the one repair named is the group's header.
-function redeclared(name: str, header: str, own: str, span: token.Span, runtime_own: bool) -> diag.Diagnostic
-    through: str @= "`" + layer_header.bare(own) + "`, which includes none of the layer's headers: name `" + header + "` in the group, or include it in `" + layer_header.bare(own) + "`"
-
-    if runtime_own
-        through @ "`" + layer_header.bare(own) + "`, the runtime's own header, which includes none of the layer's: name `" + header + "` in the group"
-    d: diag.Diagnostic @= diag.new_diagnostic(
-        code: layer_header.REDECLARED,
-        message: "`" + name + "` is the platform layer's, declared by its `" + header + "`, and this group binds it through " + through,
-        span: span
-    )
-    d.notes @ d.notes.push(REDECLARED)
-    return d
-
-# Why a binding of the layer's own function through a declaration of the
-# program's is refused, which every refusal of that shape says.
-constant REDECLARED: str
-    "clang checks a binding against the header its group names, so a function of the layer's declared by the program itself is checked against nothing the layer wrote: a parameter or a result of another width there is a call the layer reads otherwise"
 
 function index_of(list: [str], name: str) -> i64
     for at in range(from: 0, to: list.len())

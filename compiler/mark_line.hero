@@ -2,12 +2,15 @@
 # and never the cursor (spec § 1, `Use`; panel 235's R1, ratified
 # 2026-11-07): where the line ends, where the mark closes, whether a dot
 # stands inside it, whether its parts touch, whether only an `as` follows,
-# and a token's text. `package_mark.hero` asks them of every mark it reads.
+# the path written after it, and a token's text. `package_mark.hero` asks
+# them of every mark it reads.
 #
 # Split from `package_mark.hero` at its line ceiling
 # (`tests/harness/suite_layout.hero`) by defect 2432's repair, along the
 # seam its own sections drew: how the line is read, apart from what each
-# habit beside the mark is told.
+# habit beside the mark is told. The path after the mark, `module_after`
+# and `after_end`, crossed the same seam on 2026-12-03, when defect 2881's
+# formatter took that file past it again.
 
 use keywords
 use module_text
@@ -67,6 +70,26 @@ function ends_cleanly(line: [token.Token], text: str, from: i64) -> bool
     if from >= line.len()
         return true
     return from + 2 == line.len() && line[from].kind == .ident && text_of(text, line[from]) == keywords.WORD_AS && line[from + 1].kind == .ident
+
+# The path written after a mark's `>` and its `/`, "" where none is.
+function module_after(line: [token.Token], text: str, close: i64) -> str
+    end = after_end(line, close: close)
+
+    if end < 0
+        return ""
+    return text.slice(from: line[close + 2].span.start, to: line[end].span.end)
+
+# Where the path after a mark's `>` and its `/` ends in `line`, -1 where none
+# is written.
+function after_end(line: [token.Token], close: i64) -> i64
+    if close < 0 || close + 2 >= line.len() || line[close + 1].kind != .slash || line[close + 2].kind != .ident
+        return -1
+    at: i64 @= close + 2
+
+    while at + 2 < line.len() && line[at + 1].kind == .slash && line[at + 2].kind == .ident
+        at @ at + 2
+
+    return at
 
 function text_of(text: str, t: token.Token) -> str
     return text.slice(from: t.span.start, to: t.span.end)

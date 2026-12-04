@@ -1,0 +1,141 @@
+# The refusals a build's round makes after its probes' checks and before any
+# unit compiles (design.md §4.19, §4.17): a copy of a group record whose C
+# struct holds a lock (panel 215's R2), and one C name two modules' groups
+# bind and their headers declare two ways, a name the units of two modules
+# would each define, or a function of the platform layer's a header of the
+# program's own declares itself (panel 202's C1 and C2; defect 2856). Each is
+# the author's, told with what the probe finds beside it
+# (`cli/value_early.hero`, panel 225), and holds the round. Split out of
+# `cli/rounds.hero` on 2026-12-03 (defect 2881), past §11's 300 lines once
+# the formatter opened its long calls: that file runs the rounds, and this
+# says what stops one before its units.
+
+use check/lock_copies
+use cli/compile
+use cli/defined_twice
+use cli/layer_declared
+use cli/locks
+use cli/pointee_ask
+use cli/probing
+use cli/settled
+use cli/toolchain
+use cli/two_ways
+use cli/value_early
+use diag
+use emit/lock_screen
+use source
+
+# The first of the two that the program makes, told, as the verdict that
+# holds the round; `ok()` where it makes neither.
+function told(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, planned: probing.Planned, struct_tags: {str: bool}, kept: {str: bool}, answered: [pointee_ask.Answered]) -> ()?
+    # A copy of a group record whose C struct holds a lock, told before any
+    # unit compiles (panel 215's R2, `cli/locks.hero`): the author's, said
+    # here, and no round after it.
+    copied = lock_told(t, art, s, planned.probings)
+
+    if copied.len() > 0
+        _ = compile.stage(
+            joined(
+                first: copied,
+                more: early(
+                    t,
+                    options,
+                    art,
+                    s,
+                    site,
+                    planned: planned,
+                    struct_tags: struct_tags,
+                    kept: kept,
+                    answered: answered
+                )
+            ),
+            s,
+            permissive: false
+        ).is_err()
+        return fail(code: "diagnostics", msg: "a group record whose C struct holds a lock is copied")
+
+    # One C function two modules' groups bind and their headers declare two
+    # ways, told before any unit compiles (panel 202's C1,
+    # `cli/two_ways.hero`): the author's, said here, and no round after it.
+    # And a name the units of two modules would each define (panel 202's C2,
+    # `cli/defined_twice.hero`), but those told already. And first, a
+    # function of the platform layer's a header of the program's own
+    # declares itself, held to the layer's declaration
+    # (`cli/layer_declared.hero`, defect 2856).
+    two = two_ways.told(t, planned.probings, s: s, decls: art.decls)
+    disagreeing = joined(
+        first: layer_declared.told(t, planned.probings, s: s, decls: art.decls),
+        more: joined(
+            first: two.diagnostics,
+            more: defined_twice.told(t, planned.probings, s: s, decls: art.decls, skip: two.names)
+        )
+    )
+
+    if disagreeing.len() > 0
+        _ = compile.stage(
+            joined(
+                first: disagreeing,
+                more: early(
+                    t,
+                    options,
+                    art,
+                    s,
+                    site,
+                    planned: planned,
+                    struct_tags: struct_tags,
+                    kept: kept,
+                    answered: answered
+                )
+            ),
+            s,
+            permissive: false
+        ).is_err()
+        return fail(code: "diagnostics", msg: "two modules' headers disagree about a C name")
+    return ok()
+
+# What the probe finds beside a refusal made before any unit compiles
+# (`cli/value_early.hero`, panel 225).
+function early(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, planned: probing.Planned, struct_tags: {str: bool}, kept: {str: bool}, answered: [pointee_ask.Answered]) -> [diag.Diagnostic]
+    return value_early.told(
+        t,
+        options,
+        art,
+        s,
+        site,
+        planned: planned,
+        struct_tags: struct_tags,
+        kept: kept,
+        answered: answered
+    )
+
+# Two lists of diagnostics as one.
+function joined(first: [diag.Diagnostic], more: [diag.Diagnostic]) -> [diag.Diagnostic]
+    out: [diag.Diagnostic] @= first
+
+    for d in more
+        out @ out.push(d)
+
+    return out
+
+# Every probe's records asked which hold a lock, then the program's copies of
+# them (panel 215's R2).
+function lock_told(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, probings: [probing.Probing]) -> [diag.Diagnostic]
+    found: {i64: lock_screen.Found} @= {}
+
+    for one in probings
+        if !one.probe.is_err() && probing.laid_out(art.decls, records: one.records)
+            asked = locks.found(
+                t,
+                art.program,
+                art.checked,
+                s,
+                art.decls,
+                probe: one.probe.must(),
+                records: one.records
+            )
+
+            # ORDER: none — a union of answers by declaration.
+            for decl in keys(asked)
+                found[decl] @ asked[decl].must()
+
+    return lock_copies.copies(art.tree, art.resolved, s, art.decls, art.checked, found: found)

@@ -41,7 +41,6 @@
 # false refusal pass for a true one.
 
 use ast
-use bytes
 use cli/strings
 use emit/c_text
 use emit/ctype
@@ -266,9 +265,21 @@ function members(rows: [str], from: i64) -> [Member]?
         place: str @= ""
 
         if anonymous
-            place @ place_of(typed[k])
+            place @ layout_rows.place_of(typed[k])
         out @ out.push(
-            Member(depth: depths[k], name: named[k], nested: deeper, bitfield: bits[k], flexible: flex[k], byte: starts_at[k], width: widths[k], union_kw: anonymous && deeper && layout_rows.starts(text: typed[k], prefix: "union "), place: place, path: paths[k], type_text: typed[k])
+            Member(
+                depth: depths[k],
+                name: named[k],
+                nested: deeper,
+                bitfield: bits[k],
+                flexible: flex[k],
+                byte: starts_at[k],
+                width: widths[k],
+                union_kw: anonymous && deeper && layout_rows.starts(text: typed[k], prefix: "union "),
+                place: place,
+                path: paths[k],
+                type_text: typed[k]
+            )
         )
         k @ k + 1
 
@@ -320,7 +331,7 @@ function union_sizes(rows: [str]) -> {str: i64}
         bar = layout_rows.byte_index(text: row, needle: "| union ")
 
         if bar >= 0 && layout_rows.byte_index(text: rows[k + 1], needle: "| [sizeof=") >= 0
-            place = place_of(row.slice(from: bar + 2, to: row.len()))
+            place = layout_rows.place_of(row.slice(from: bar + 2, to: row.len()))
             close = rows[k + 1]
             at = layout_rows.byte_index(text: close, needle: "[sizeof=")
             size = layout_rows.leading_number(close.slice(from: at + 8, to: close.len()))
@@ -330,16 +341,6 @@ function union_sizes(rows: [str]) -> {str: i64}
         k @ k + 1
 
     return out
-
-# The text after the last ` at ` of an anonymous record's type, or "",
-# found in its bytes: a walk of four-byte slices split a header's name above
-# ASCII and aborted a correct build, exit 134 (defect 452).
-function place_of(type_text: str) -> str
-    at = bytes.rfind(text: type_text, needle: " at ")
-
-    if at.is_err()
-        return ""
-    return type_text.slice(from: at.must() + 4, to: type_text.len())
 
 ## Tests
 
@@ -363,7 +364,9 @@ test "a block is read by its shape: depth, the empty name of an anonymous member
     # The width is found by the place, whatever spelling the block's head
     # gives the union beside it (Homebrew clang 22.1.8's, here).
     widths = union_sizes(
-        layout_rows.rows_of("         0 | union (unnamed struct)::(unnamed struct)::(anonymous at ./bf.h:4:41)\n           | [sizeof=4, align=4]\n")
+        layout_rows.rows_of(
+            "         0 | union (unnamed struct)::(unnamed struct)::(anonymous at ./bf.h:4:41)\n           | [sizeof=4, align=4]\n"
+        )
     )
     assert widths[got[2].place].must() == 4
     assert heads(rows)[40].is_err() && heads(rows).len() == 1
@@ -379,11 +382,3 @@ test "a named record member's own fields are not T's"
 
 # Defect 452's case beside its helpers: an anonymous member's type names the
 # header it stands in, and a header's name may hold a character above ASCII.
-test "an anonymous member's place is read past a header named above ASCII (defect 452)"
-    # The text after the last ` at `, its closing parenthesis with it, as the
-    # walk it replaced answered for every name in ASCII.
-    assert place_of("union (anonymous at x.h:12:40)") == "x.h:12:40)"
-    assert place_of("union (anonymous at uné.h:12:40)") == "uné.h:12:40)"
-    assert place_of("struct (unnamed at /tmp/dé/x.h:3:5)") == "/tmp/dé/x.h:3:5)"
-    assert place_of("é") == ""
-    assert place_of("") == ""

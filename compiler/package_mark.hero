@@ -60,12 +60,20 @@ function read(tokens: [token.Token], at: i64, text: str) -> [diag.Diagnostic]
     # the catalogue's to change, and the lexer's report there taken back.
     if line.len() > 1 && entry_name.in_mark(module_text.unquote(mark_line.text_of(text, line[1]))).len() > 0
         return [
-            refused(code: "package_wants_a_name", message: entry_name.in_mark(module_text.unquote(mark_line.text_of(text, line[1]))), span: line[1].span)
+            refused(
+                code: "package_wants_a_name",
+                message: entry_name.in_mark(module_text.unquote(mark_line.text_of(text, line[1]))),
+                span: line[1].span
+            )
         ]
 
     if line.len() < 2 || line[1].kind != .ident && line[1].kind != .str_lit
         return [
-            refused(code: "package_wants_a_name", message: "expected the package's name after `<`, found " + describe.found(tokens[at + 1], text) + " — `use <json>/parse`, `json` being an entry of the catalogue `heroes.toml` beside the file you compile", span: open)
+            refused(
+                code: "package_wants_a_name",
+                message: "expected the package's name after `<`, found " + describe.found(tokens[at + 1], text) + " — `use <json>/parse`, `json` being an entry of the catalogue `heroes.toml` beside the file you compile",
+                span: open
+            )
         ]
     close = mark_line.closing(line)
 
@@ -78,7 +86,11 @@ function read(tokens: [token.Token], at: i64, text: str) -> [diag.Diagnostic]
 
     if close < 0
         return [
-            refused(code: "package_mark_unclosed", message: "`<" + name + "` wants its `>` — `use <" + name + ">/parse`, the package's name between the brackets and its module after them", span: open)
+            refused(
+                code: "package_mark_unclosed",
+                message: "`<" + name + "` wants its `>` — `use <" + name + ">/parse`, the package's name between the brackets and its module after them",
+                span: open
+            )
         ]
 
     if close > 2
@@ -91,18 +103,33 @@ function read(tokens: [token.Token], at: i64, text: str) -> [diag.Diagnostic]
     # (defect 2451), told at the word.
     if line.len() > 4 && line[3].kind == .slash && line[4].span.start == line[3].span.end && entry_name.in_path(mark_line.text_of(text, line[4])).len() > 0
         return [
-            refused(code: "package_wants_a_module", message: entry_name.in_path(mark_line.text_of(text, line[4])), span: line[4].span)
+            refused(
+                code: "package_wants_a_module",
+                message: entry_name.in_path(mark_line.text_of(text, line[4])),
+                span: line[4].span
+            )
         ]
 
     if line.len() < 5 || line[3].kind != .slash || line[4].kind != .ident
         return [
-            refused(code: "package_wants_a_module", message: MODULE_WANTED + "`use <" + name + ">/` and the path of one of its modules", span: token.Span(start: open.start, end: line[2].span.end))
+            refused(
+                code: "package_wants_a_module",
+                message: MODULE_WANTED + "`use <" + name + ">/` and the path of one of its modules",
+                span: token.Span(start: open.start, end: line[2].span.end)
+            )
         ]
 
     if !mark_line.touching(line, upto: 4)
         written = "<" + name + ">/" + mark_line.text_of(text, line[4])
         return [
-            repaired(code: "package_mark_apart", message: "the mark touches its parts, as a path's parts do — `use " + written + "`, with no space inside it", span: token.Span(start: open.start, end: line[4].span.end), written: written, offered: true, certain: true)
+            repaired(
+                code: "package_mark_apart",
+                message: "the mark touches its parts, as a path's parts do — `use " + written + "`, with no space inside it",
+                span: token.Span(start: open.start, end: line[4].span.end),
+                written: written,
+                offered: true,
+                certain: true
+            )
         ]
     none: [diag.Diagnostic] = []
     return none
@@ -257,7 +284,7 @@ function address(line: [token.Token], text: str, close: i64) -> diag.Diagnostic
         return placed_marked(line, text: text, close: close, inside: inside)
     span = token.Span(start: line[0].span.start, end: line[end].span.end)
     held = module_text.read_address(inside)
-    after = module_after(line, text, close: close)
+    after = mark_line.module_after(line, text, close: close)
 
     if after.len() > 0
         return repaired(
@@ -287,10 +314,10 @@ function placed_marked(line: [token.Token], text: str, close: i64, inside: str) 
 
     if close < 0
         end @ line.len() - 1
-    after = module_after(line, text, close: close)
+    after = mark_line.module_after(line, text, close: close)
 
     if after.len() > 0
-        end @ after_end(line, close: close)
+        end @ mark_line.after_end(line, close: close)
 
         if module.len() > 0
             module @ module + "/" + after
@@ -304,23 +331,3 @@ function placed_marked(line: [token.Token], text: str, close: i64, inside: str) 
     if !mark_line.ends_cleanly(line, text, from: end + 1)
         d.fixes @ []
     return d
-
-# The path written after a mark's `>` and its `/`, "" where none is.
-function module_after(line: [token.Token], text: str, close: i64) -> str
-    end = after_end(line, close: close)
-
-    if end < 0
-        return ""
-    return text.slice(from: line[close + 2].span.start, to: line[end].span.end)
-
-# Where the path after a mark's `>` and its `/` ends in `line`, -1 where none
-# is written.
-function after_end(line: [token.Token], close: i64) -> i64
-    if close < 0 || close + 2 >= line.len() || line[close + 1].kind != .slash || line[close + 2].kind != .ident
-        return -1
-    at: i64 @= close + 2
-
-    while at + 2 < line.len() && line[at + 1].kind == .slash && line[at + 2].kind == .ident
-        at @ at + 2
-
-    return at

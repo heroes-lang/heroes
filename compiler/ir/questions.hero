@@ -60,7 +60,7 @@ function lowered_to_no_call(name: str) -> bool
 
 # The declared fields a construction names, by index, in the order written.
 # The checker has held every label to a field of the record, once each and in
-# the declared order (`check/walk.hero`'s `construct_record`), so this is every
+# the declared order (`check/constructions.hero`'s `construct_record`), so this is every
 # index in order but where a group's record is built naming one member of each
 # C union (panel 186 R7, spec § 13). A field's construction is never unlabelled
 # past the checker (§4.9), so a label that names nothing here is the

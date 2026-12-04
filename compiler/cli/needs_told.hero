@@ -8,6 +8,7 @@
 use ast
 use cli/header_bodies
 use cli/library_needs
+use cli/strings
 use diag
 use emit/macro_guard
 use source
@@ -153,6 +154,23 @@ function holds(names: [str], name: str) -> bool
 
     return false
 
+# `findings` with `one` added: its names joined to a finding told at the same
+# place through the same text.
+function merged(findings: [Finding], one: Finding) -> [Finding]
+    out: [Finding] @= findings
+
+    for i in range(from: 0, to: out.len())
+        if out[i].span.start == one.span.start && out[i].macro == one.macro && body_name(out[i]) == body_name(one)
+            out[i].names @ strings.with_all(list: out[i].names, more: one.names)
+            return out
+
+    return out.push(one)
+
+function body_name(one: Finding) -> str
+    if one.body.is_err()
+        return ""
+    return one.body.must().name
+
 ## Tests
 
 test "a header's text that needs a name nothing links is told with the link it needs (defect 2372)"
@@ -168,7 +186,15 @@ test "a header's text that needs a name nothing links is told with the link it n
         writes: []
     )
     d = diagnostic(
-        Finding(span: at, header: "fast.h", binding: "top_fast", macro: "", body: ok(fast), file: "fast.h", names: ["base_helper"]),
+        Finding(
+            span: at,
+            header: "fast.h",
+            binding: "top_fast",
+            macro: "",
+            body: ok(fast),
+            file: "fast.h",
+            names: ["base_helper"]
+        ),
         linking: true
     )
     assert d.code == "ffi_missing_link"
@@ -178,14 +204,30 @@ test "a header's text that needs a name nothing links is told with the link it n
     # A group with no `link` is offered its own first; a macro, a body
     # reached through another, and a body no binding reaches.
     bare = diagnostic(
-        Finding(span: at, header: "fast.h", binding: "top_fast", macro: "", body: ok(fast), file: "fast.h", names: ["base_helper"]),
+        Finding(
+            span: at,
+            header: "fast.h",
+            binding: "top_fast",
+            macro: "",
+            body: ok(fast),
+            file: "fast.h",
+            names: ["base_helper"]
+        ),
         linking: false
     )
     assert library_needs.pronoun(["x"]) == "it"
     assert remedy(Finding(span: at, header: "fast.h", binding: "", macro: "", body: ok(fast), file: "fast.h", names: ["base_helper"]), linking: false) == "name that library in this group's own `link`, `extern \"fast.h\" link \"<library>\"`, or give this program a group for that library, `extern \"<its header>\" link \"<library>\"`, holding a function its header declares; or have one module's group, and no other's, name a header that defines it"
     assert bare.message == d.message
     alias = diagnostic(
-        Finding(span: at, header: "fastalias.h", binding: "top_fast", macro: "base_helper", body: fail(code: "none", msg: "a macro"), file: "", names: ["base_helper"]),
+        Finding(
+            span: at,
+            header: "fastalias.h",
+            binding: "top_fast",
+            macro: "base_helper",
+            body: fail(code: "none", msg: "a macro"),
+            file: "",
+            names: ["base_helper"]
+        ),
         linking: true
     )
     assert alias.message == "`top_fast` is a macro for `base_helper` where this group reads it from `fastalias.h`, and nothing on the link line defines `base_helper`"
@@ -200,7 +242,15 @@ test "a header's text that needs a name nothing links is told with the link it n
         writes: []
     )
     reached = diagnostic(
-        Finding(span: at, header: "fast.h", binding: "top_fast", macro: "", body: ok(mid), file: "./inner.h", names: ["base_two", "base_count"]),
+        Finding(
+            span: at,
+            header: "fast.h",
+            binding: "top_fast",
+            macro: "",
+            body: ok(mid),
+            file: "./inner.h",
+            names: ["base_two", "base_count"]
+        ),
         linking: true
     )
     assert reached.message == "`top_fast` reaches `mid`, defined inline in `./inner.h` line 2, and its body refers to `base_two` and `base_count`, which nothing on the link line defines"
@@ -215,7 +265,15 @@ test "a header's text that needs a name nothing links is told with the link it n
         writes: []
     )
     unreached = diagnostic(
-        Finding(span: at, header: "fast.h", binding: "", macro: "", body: ok(plain), file: "./inner.h", names: ["base_count"]),
+        Finding(
+            span: at,
+            header: "fast.h",
+            binding: "",
+            macro: "",
+            body: ok(plain),
+            file: "./inner.h",
+            names: ["base_count"]
+        ),
         linking: true
     )
     assert unreached.message == "`helper` is defined in `./inner.h` line 4, which this group reads through `fast.h`, and its body reads `base_count`, which nothing on the link line defines"
@@ -237,7 +295,15 @@ test "an object an inline body assigns is told as written, and a defining header
         writes: ["stop_requested"]
     )
     d = diagnostic(
-        Finding(span: at, header: "stopflag.h", binding: "stop_request", macro: "", body: ok(request), file: "stopflag.h", names: ["stop_requested"]),
+        Finding(
+            span: at,
+            header: "stopflag.h",
+            binding: "stop_request",
+            macro: "",
+            body: ok(request),
+            file: "stopflag.h",
+            names: ["stop_requested"]
+        ),
         linking: false
     )
     assert d.message == "`stop_request` is defined inline in `stopflag.h` line 7, and its body writes `stop_requested`, which nothing on the link line defines"

@@ -572,30 +572,74 @@ constant CEILING: i64
 # reader checks in either order. It is the walk's own synthesis of a list and
 # a map, beside the two arms that call it, and reads `synth` and `check`, the
 # knot's two halves.
+# **`compiler/resolve/state.hero` 350 -> 358 on 2026-12-03, at batch 40:
+# defect 2881's formatter, no code added** (346 -> 358 by this suite's
+# counter): every name it holds, the stack, the `Resolver` and `declare`, is
+# asked by the resolver's other modules, 22 of which `use` it, so a cut would
+# rename their calls and lighten no reader, the record and its stack being
+# the one concern its own doc names.
+# **Three rows moved 2026-12-03, for defect 2881's reformat** (batch 40, lane
+# b40-split-check): the formatter that opens an argument or an element whose
+# own line would pass 120 columns grew three of these files, each measured by
+# this suite's counter after `heroes fmt --in-place`. `compiler/check/walk.hero`
+# 1899 -> **1821**: it read 2037, and the constructions, a record's, a case's
+# and `ok`/`fail`'s, left it for `check/constructions.hero`, a ring with the
+# walk as `check/thread_ops.hero` is (panel 252's R1); the row is lowered to
+# what the file measures, since a ceiling left above it is room nobody sees.
+# `compiler/check/builtins.hero` LEAVES the table: it read 403, and the
+# conversions (`check/conversions.hero`) and what a built-in expects of an
+# argument before it is typed (`check/builtin_expectation.hero`) left it at
+# 280, under §11's own 300. `compiler/check/table.hero` 414 -> **419**, 2881's
+# formatter, no code added: one call in `intern_function` opened over five
+# lines. The row's reason stands, the canonical key and the arenas it owns
+# being the one thing the file holds, and the only lines a move could take
+# without a ring are panel 261's mode run, which that landing put beside the
+# names' run on purpose: a cut sized to the number, not a seam.
+# **`compiler/cli/compile.hero`'s row is gone on 2026-12-03** (batch 40,
+# defect 2881): the formatter that opens a line past 120 columns took the
+# file to 315 against its 305, and the report of a holed program moved to
+# `cli/no_binary.hero`, which leaves it at 299, under §11's own 300.
+# **`compiler/cli/table.hero` arrives at 413 the same day**, 2881's
+# formatter, no code added: it measured 246 before the formatter opened
+# every flag and command row past 120 columns, and `commands()` is the one
+# table the argv parser and the help both read (CLAUDE.md §10), so a cut
+# would put one table in two files.
+# **Two rows raised and one gone on 2026-12-03, for defect 2881** (batch 40,
+# lane b40-split-back), each measured by this suite's counter: 2881's
+# formatter opens an argument or an element whose own line would pass 120
+# columns, and it grew three files of this table with no code added.
+# `compiler/ir/flatten.hero` 1297 -> **1321**: two calls of `one_argument`,
+# eleven arguments each, opened one a line; the knot has no leaf of that size
+# to give, its map naming `bind_payload` alone outside the ring.
+# `compiler/grammar_expr.hero` 1085 -> **1095**: two `ast.Expr` and one
+# `ast.Arm` opened; the knot's one leaf of that size, its precedence table, is
+# read by its path by the `grammar` suite and `layout_top.hero`. And
+# `compiler/ir/mono.hero`'s row, 390, is gone: what one instance is,
+# `instantiate`, `apply` and `substituted_calls`, left for
+# `ir/mono_subst.hero`, which reads no record of the queue, so the cut makes
+# no ring, and the driver measures 299.
 constant DECIDED: [str]
     [
-        "compiler/check/walk.hero 1899"
+        "compiler/check/walk.hero 1821"
         "compiler/print/fmt.hero 1175"
-        "compiler/ir/flatten.hero 1297"
-        "compiler/grammar_expr.hero 1085"
+        "compiler/ir/flatten.hero 1321"
+        "compiler/grammar_expr.hero 1095"
         "compiler/ir/print.hero 470"
         "compiler/ast.hero 553"
-        "compiler/check/table.hero 414"
-        "compiler/check/builtins.hero 378"
-        "compiler/ir/mono.hero 390"
+        "compiler/check/table.hero 419"
         "compiler/emit/ctype.hero 404"
         "compiler/emit/structural.hero 335"
         "compiler/emit/gate.hero 365"
         "compiler/resolve/cycles.hero 331"
-        "compiler/resolve/state.hero 350"
+        "compiler/resolve/state.hero 358"
         "compiler/ir/build.hero 305"
-        "compiler/cli/compile.hero 305"
         "compiler/emit/inst.hero 350"
         "compiler/ir.hero 325"
         "compiler/modules.hero 320"
         "compiler/parse/use_line.hero 310"
         "compiler/print/brackets.hero 315"
         "compiler/library_source.hero 310"
+        "compiler/cli/table.hero 413"
     ]
 
 # THE PARSER'S MODULES HAVE A BUDGET, and not only each file a ceiling
@@ -703,9 +747,20 @@ constant DECIDED: [str]
 # lexical layer move into `compiler/lex/` (the author's answer of 2026-11-13,
 # *split it first*): 42 in this row's unit, measured by this suite's counter,
 # the module 171 -> 135.
+# **Raised 2026-12-03, 8887 -> 9091, at batch 40: defect 2881's formatter, no
+# code added, and the three cuts it made owed.** The formatter that opens an
+# argument or an element whose own line would pass 120 columns rewrote
+# sixteen modules of this directory, 8887 -> 9048 (161), measured by this
+# suite's counter on the tree with every module of the directory formatted.
+# It took three past §11's 300, `line_end.hero` 301, `list_line.hero` 305 and
+# `type.hero` 307, and each was cut at a seam that stays in the directory,
+# since what moved reads the cursor or the parser's spans: the fix both
+# line-end refusals share (`moved_up.hero`), R2's minus set apart from its
+# operand (`spaced_minus.hero`) and a map type's refused key
+# (`refused_key.hero`), 43 more, their module docs and `use` lines (9091).
 constant BUDGETS: [str]
     [
-        "compiler/parse/ 8887"
+        "compiler/parse/ 9091"
     ]
 
 # The floor is the Rust's own idea —
@@ -1396,7 +1451,25 @@ test "the ceiling is per file, and a decided file keeps its own"
     # **21 -> 22 on 2026-11-19**, panel 253's R4: `library_source.hero`
     # arrives for the library's `skip_test`, an ADDITION, one constant whose
     # rows are the library's text. The reason is above DECIDED.
-    assert DECIDED.len() == 22
+    #
+    # **22 -> 21 on 2026-12-03**, batch 40: `check/builtins.hero` LEAVES, cut
+    # from 403 to 280 for defect 2881's reformat, the good direction. The
+    # reason is above DECIDED.
+    #
+    # **And the merge of the two lanes** (batch 40's round, 2026-12-04):
+    # `cli/compile.hero` leaves too, cut
+    # under §11's 300 once defect 2881's formatter took it past its row, the
+    # good direction. The reason is above DECIDED.
+    #
+    # and `cli/table.hero` arrives, an ADDITION, the
+    # argv table the formatter opened from 246 lines to 413 with no code
+    # added. The reason is above DECIDED.
+    #
+    # and `ir/mono.hero` (defect 2881, batch 40)
+    # leaves, its substitution cut out to `ir/mono_subst.hero` and the driver
+    # under §11's own 300, a REMOVAL, the ratchet working. The reason is
+    # above DECIDED.
+    assert DECIDED.len() == 20
 
 # DEFECT 209, held as a test (2026-10-04): a narrowed walk that selects no
 # module records nothing, where it read one pass, and one that selects a module

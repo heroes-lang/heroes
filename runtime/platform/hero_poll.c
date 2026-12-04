@@ -1140,6 +1140,14 @@ static int64_t hero_poll_enter_entry(hero_poll_set *set, uint8_t on, unsigned in
                 hero_poll_link(&slot->timers, e);
             } else if (on == HERO_POLL_ON_FILE) {
                 hero_poll_link(&slot->files, e);
+                /* A file is ready at every wait and stands on nothing the
+                 * system tells, so a set whose descriptor was handed out is
+                 * rung at the add, as after a wait that told one (defect
+                 * 3050): under the lock, the set found, so no release has
+                 * begun and the doorbell is open. */
+                if (slot->shown) {
+                    hero_poll_ring(slot);
+                }
             } else if (on == HERO_POLL_ON_MAILBOX) {
                 hero_poll_link(&slot->mailboxes, e);
             }
@@ -1374,6 +1382,18 @@ int64_t hero_poll_add_mailbox(hero_poll_set *set, int64_t number) {
         (void)hero_poll_remove(set, key);
         hero_poll_fail(HERO_POLL_NOT_OPEN, 0);
         return -1;
+    }
+    /* A value sent before the watch stood rang nothing, so a set whose
+     * descriptor was handed out is rung for a mailbox ready already, asked
+     * after the watch so a send meanwhile rings by it (defect 3050). The
+     * mailbox is asked outside the lock, as a wait asks it, and the ring made
+     * under it, the set found, so no release has begun. */
+    if (hero_mail_ready(number) != 0) {
+        hero_poll_enter();
+        if (hero_poll_find(set) == slot && slot->shown) {
+            hero_poll_ring(slot);
+        }
+        hero_poll_leave();
     }
     return key;
 }

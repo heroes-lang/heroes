@@ -1,0 +1,195 @@
+# One call of a C FUNCTION, and everything written around it (design.md
+# §4.19, §4.20; the panels and defects each step below names). The callee is
+# named as the header names it, so clang checks the call against the real
+# header; around it, in one block, stand the place a check names, the extents
+# a lend crosses with, the padding written zero, the buffers an `@` array
+# crosses as, the guard on every `cstr`, the handles' traffic before and
+# after, the result's cast and what a `when` clause reads.
+#
+# Split out of `emit/ops.hero` on 2026-12-03, when defect 2881's formatter
+# took that file past §11's 300 lines: that file says which kind of call an
+# instruction makes, this one what a call to C writes.
+
+use ast
+use check/state
+use emit/c_returned
+use emit/call_spelling
+use emit/callback_door
+use emit/callback_thunk
+use emit/ctype
+use emit/guarded_args
+use emit/handle_before
+use emit/handle_place
+use emit/handle_result
+use emit/handle_text
+use emit/handle_traffic
+use emit/lend_buffer
+use emit/lend_extent
+use emit/lend_local
+use emit/lend_type
+use emit/padding
+use emit/shadowed
+use emit/stop_place
+use emit/unwind_scope
+use emit/writer
+use ir
+use ir/containers
+use ir/instances
+use source
+
+# The call of the extern `decl` with `arguments`, `run` the IR's own, as
+# `emit/ops.hero` hands it over: `assign` is `target = `, or empty where the
+# program discards the result, and `site` is where the call stands.
+function emit(@w: writer.Writer, p: instances.Held, c: state.Checked, names: ctype.Names, s: source.Source, decls: [ast.Decl], f: containers.Function, decl: i64, run: ir.Run, arguments: [str], assign: str, target: str?, site: i64)
+    extern_name = source.span_text(s, decls[decl].name)
+
+    # The call's place, declared once at the top of a block that holds
+    # everything the call writes: each check the runtime makes for it
+    # hands over `&hero_here`, the cstr guards inside its arguments
+    # included (panel 230's R1, kind 2; `emit/stop_place.hero`).
+    writer.line(@w, text: "    { " + stop_place.declared(s, f, offset: site))
+
+    # **The extent a lend crosses with, asserted in C before the call**
+    # (panel 166's route C; defect 063). The number compared is the
+    # header's own `sizeof` of the field, so it is right on a `partial`
+    # record whose size Heroes does not know, and on a group `constant`,
+    # which reaches here as a macro NAME rather than as a literal.
+    # Written before the call rather than folded into it because a
+    # `_Static_assert` is a declaration and the call is a statement.
+    lend_extent.assertions(@w, c, names, s, decls, f, run: run, decl: decl, site: site)
+    lend_local.label(@w, c, s, decls, f, run: run, decl: decl)
+
+    # The bytes no C member holds, in every group record the call lends,
+    # written zero in place (panel 215's R1, `emit/padding.hero`).
+    padding.zero(@w, c, names, s, decls, f, run: run, site: site)
+
+    # An array lent through `@` crosses as a buffer the runtime places
+    # against a page nothing may touch (panel 196's R4,
+    # `emit/lend_buffer.hero`): taken here, given back after the call.
+    held = lend_buffer.buffers(c, names, s, decls, f, run: run, decl: decl, site: site)
+    buffered = lend_buffer.before(@w, held, arguments: arguments)
+
+    # A `cstr` lent to a pointer the check read crosses cast (defect 427).
+    guarded = lend_type.cast_lends(
+        names.lend_units,
+        name: extern_name,
+        arguments: guarded_args.guard_arguments(
+            p,
+            c,
+            decls,
+            decl: decl,
+            arguments: buffered,
+            where: "&" + stop_place.HERE
+        )
+    )
+
+    # Where each argument was read from, for the poison a consuming
+    # call leaves there (panel 177's item 1); and a Heroes function
+    # handed to C goes as its thunk (item 2), through the table
+    # `emit/callback_thunk.hero` writes once per unit.
+    places = handle_place.places_of(c, s, decls, f, run: run, site: site)
+    crossed = callback_thunk.crossings(p, c, names, decl: decl, arguments: guarded)
+
+    # The result half of the const cast: sqlite3_column_blob
+    # returns const void *, and without the cast the assignment
+    # violates C11 6.5.16.1 at exit 2 on ladder rung 3's own
+    # "read a result". A cstr receives a character pointer
+    # whose sign C distinguishes — const char * covers all six
+    # spellings because they are all strings.
+    #
+    # ONLY WHERE THERE IS AN ASSIGNMENT (panel 092). The cast is
+    # what makes `t3 = f(...)` legal; with the result discarded
+    # there is nothing to assign and the line becomes a cast
+    # expression whose value is unused — `warning: expression
+    # result unused; should this cast be to 'void'?` on the
+    # AUTHOR's own `.hero` line, for a correct program, at exit
+    # 0. Two shapes carried it, `(void *)memset(...)` and
+    # `(const char *)getenv(...)`; an integer result emitted a
+    # bare call and was exempt, which is why no golden covers it.
+    # §7 says the generated C compiles without a single warning,
+    # and the compiler's own warning must never be routed to the
+    # author, under any option this sitting weighed.
+    cast: str @= ""
+
+    if assign.len() == 0
+        cast @ "(void)"
+
+    # `consumes` is told BEFORE the call, because a handle given back
+    # twice must be caught while the second call has not run yet —
+    # defect 071. `handle_traffic.hero` carries why the other end
+    # cannot move with it. A call that announces an end keeps the
+    # lives the ends belong to in a block of its own (defect 098).
+    lives = handle_text.announces(decls, decl: decl)
+
+    if lives
+        writer.line(@w, text: "    {")
+    handle_before.before_call(@w, c, s, decls: decls, decl: decl, arguments: guarded)
+
+    declared = instances.last_of(p, decl: decl)
+
+    # The result's cast, the door's own (`callback_door.result_cast`):
+    # `void *` and `const char *` where C's type may carry a qualifier.
+    if !declared.is_err() && assign.len() > 0
+        cast @ callback_door.result_cast(c, p.program.functions[declared.must()])
+
+    # A `when` clause reads the result (panel 177's item 6). Where the
+    # program discarded it, the value is kept in a block-local the
+    # clause can read, evaluated once — `__typeof__` does not evaluate
+    # its operand — so the call is emitted exactly once either way.
+    when = handle_result.success_c(c, s, decls, decl: decl)
+    keeps = !when.is_err() || handle_result.reads_result(decls, decl: decl)
+
+    # A name a body also declares, `t1` or `h0_p`, is reached through its
+    # accessor (defect 2389, `emit/shadowed.hero`); any other as written,
+    # in parentheses where a round learned to pass its header's macro
+    # (defect 2511, `emit/call_spelling.hero`).
+    written = shadowed.written(extern_name, s: s, decls: decls)
+    plain = call_spelling.callee(names.called, name: extern_name, written: written) + "(" + crossed.join(", ") + ")"
+
+    # Through the binding's door, where the program hands C a function
+    # (panel 263's route (b''), lane bpp, `emit/callback_door.hero`).
+    invocation = callback_door.through(p, c, names, s, decls, decl: decl, held: buffered, plain: plain)
+    result_name: str? @= target
+
+    # The call, then a return's question (panel 264's R3, `emit/c_returned.hero`).
+    in_when = keeps && assign.len() == 0
+
+    if in_when
+        result_name @ ok("hero_when")
+    c_returned.call(@w, kept: in_when, assign: assign + cast, invocation: invocation, name: extern_name)
+
+    if !declared.is_err()
+        unwind_scope.after_call(@w, s, decls, names, callee: p.program.functions[declared.must()])
+
+    # The counter rides the call it belongs to, on the lines after it, so
+    # the two are one instruction to read and cannot drift apart. The
+    # compiler PLACES these and chooses neither end: `acquires` and
+    # `consumes` are both the binding author's words (panel 147 R4).
+    #
+    # **ONE LINE PER MARK, and it was one line per CALL until 2026-09-14**
+    # — defect 034, found by panel 149's spec-warden. A declaration
+    # carrying two marks got one increment, which made the CORRECT program
+    # abort and the leaking one pass. `compiler/handles.hero` carries what
+    # it cost and why `spec § 13` had already settled it.
+    #
+    # A `while` and not a `for` over `range`, because `range` builds an
+    # array and this runs once per emitted call.
+    handle_traffic.after_call(
+        @w,
+        c,
+        s,
+        decls: decls,
+        decl: decl,
+        arguments: guarded,
+        places: places,
+        target: result_name,
+        when: when
+    )
+
+    if keeps && assign.len() == 0
+        writer.line(@w, text: "    }")
+
+    if lives
+        writer.line(@w, text: "    }")
+    lend_buffer.after(@w, held)
+    writer.line(@w, text: "    }")

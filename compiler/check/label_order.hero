@@ -15,7 +15,8 @@
 # what its position said of it (`type_mismatch`, `int_out_of_range`, an `@`'s
 # `marker_mismatch`). Part 11's control arm, which drops `wrong_label`, says
 # those in its place (`diag.kept`) and refuses the call as it always did. A
-# value that fits neither keeps its own message. Its fix: `check/order_fix.hero`.
+# value that fits neither keeps its own message. Its fix: `check/order_fix.hero`;
+# whether the labels written are one order at all: `check/written_order.hero`.
 
 use ast
 use check/callee_text
@@ -23,91 +24,16 @@ use check/labels
 use check/labels_in_place
 use check/order_fix
 use check/state
+use check/written_order
 use diag
 use inventory
 use label_errors
 use source
 use token
 
-# The values of a call whose labels name one another's positions, by index in
-# the order written, and the position each one's label names.
-record Order
-    moved: [i64]
-    meant: [i64]
-
 # A callee with no `@` position.
 constant NO_MARKS: [bool]
     []
-
-# The order `written` makes of the positions `names` past the receiver
-# (`from`), or none. `written[i]` is the label of value `i`, "" where it has
-# none, and `names[q]` the name of position `q`, "" where it has none. A value
-# is moved where its label names another position; the moved ones are one
-# order only where the positions their labels name are the positions they
-# stand at, each once. Any other label at fault is told by itself.
-function order_of(written: [str], names: [str], from: i64) -> Order
-    moved: [i64] @= []
-    meant: [i64] @= []
-    places = positions(names, from: from)
-    i: i64 @= 0
-
-    for label in written
-        position = i + from
-        q = places[label].default(-1)
-
-        if position < names.len() && q >= 0 && label != names[position]
-            moved @ moved.push(i)
-            meant @ meant.push(q)
-        i @ i + 1
-
-    if closed(moved: moved, meant: meant, from: from)
-        return Order(moved: moved, meant: meant)
-    none: [i64] = []
-    return Order(moved: none, meant: none)
-
-# Each name past `from` and the position it names, made once for the call so
-# that a long call reads each label once (defect 477's measure); "" names none.
-function positions(names: [str], from: i64) -> {str: i64}
-    out: {str: i64} @= {}
-    q: i64 @= from
-
-    while q < names.len()
-        if names[q].len() > 0 && out[names[q]].is_err()
-            out[names[q]] @ q
-        q @ q + 1
-
-    return out
-
-# Whether the positions the labels name are the positions they stand at, each
-# named once. Nothing moved is no order.
-function closed(moved: [i64], meant: [i64], from: i64) -> bool
-    if moved.len() == 0
-        return false
-    stands: {i64: bool} @= {}
-
-    for i in moved
-        stands[i + from] @ true
-
-    named: {i64: bool} @= {}
-
-    for q in meant
-        if stands[q].is_err() || !named[q].is_err()
-            return false
-        named[q] @ true
-
-    return true
-
-# Each value's label, "" where it has none.
-function labels_at(s: source.Source, given: [ast.Arg]) -> [str]
-    out: [str] @= []
-
-    for arg in given
-        if arg.name.is_err()
-            out @ out.push("")
-        else
-            out @ out.push(source.span_text(s, arg.name.must()))
-
-    return out
 
 ## The rule at a call
 
@@ -188,7 +114,7 @@ function told(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl]
     # Asked first of the bytes (`check/labels_in_place.hero`, task 2279).
     if !labels_in_place.any_elsewhere(s.text, given: given, names: names, from: from)
         return
-    order = order_of(written: labels_at(s, given), names: names, from: from)
+    order = written_order.order_of(written: written_order.labels_at(s, given), names: names, from: from)
 
     if order.moved.len() == 0
         return
@@ -260,7 +186,7 @@ function fits(c: state.Checker, a: ast.Ast, decls: [ast.Decl], value: i64, types
 # -1: a moved label's own `wrong_label`; at a moved value that fits the
 # parameter its label names, what its position's type said of it; and the
 # `marker_mismatch` its `@` drew where the `@` agrees with that parameter's.
-function explained(a: ast.Ast, one: diag.Diagnostic, given: [ast.Arg], order: Order, fitting: [bool], marks: [bool]) -> i64
+function explained(a: ast.Ast, one: diag.Diagnostic, given: [ast.Arg], order: written_order.Order, fitting: [bool], marks: [bool]) -> i64
     k: i64 @= 0
 
     while k < order.moved.len()
@@ -298,7 +224,7 @@ record Told
 
 # The one message: the order declared and the order written, what it stands
 # for, and its fix.
-function in_one(a: ast.Ast, s: source.Source, given: [ast.Arg], order: Order, what: Told) -> diag.Diagnostic
+function in_one(a: ast.Ast, s: source.Source, given: [ast.Arg], order: written_order.Order, what: Told) -> diag.Diagnostic
     declared: [str] @= []
     written: [str] @= []
 
@@ -332,7 +258,16 @@ function in_one(a: ast.Ast, s: source.Source, given: [ast.Arg], order: Order, wh
                 "a value here runs code, a call, an index or an operator, and the order declared would run it at another point among the others, so the order is offered and not applied"
             )
         d.fixes @ d.fixes.push(
-            order_fix.reordered(a, s, given, holder: what.holder, moved: order.moved, meant: order.meant, from: what.from, certainty: certainty)
+            order_fix.reordered(
+                a,
+                s,
+                given,
+                holder: what.holder,
+                moved: order.moved,
+                meant: order.meant,
+                from: what.from,
+                certainty: certainty
+            )
         )
     else if every(what.fits_here)
         d.notes @ d.notes.push(
@@ -347,48 +282,3 @@ function every(xs: [bool]) -> bool
             return false
 
     return true
-
-## Tests
-
-test "two labels in each other's place are one order, and a rotation is too"
-    swapped = order_of(written: ["b", "a"], names: ["a", "b"], from: 0)
-    assert swapped.moved == [0, 1]
-    assert swapped.meant == [1, 0]
-    rotated = order_of(written: ["c", "a", "b"], names: ["a", "b", "c"], from: 0)
-    assert rotated.moved == [0, 1, 2]
-    assert rotated.meant == [2, 0, 1]
-
-    # Behind a receiver the labels start at the second position.
-    dotted = order_of(written: ["to", "from"], names: ["", "from", "to"], from: 1)
-    assert dotted.moved == [0, 1]
-    assert dotted.meant == [2, 1]
-
-test "a label naming nothing is told by itself, beside the order it leaves"
-    beside = order_of(written: ["b", "a", "d"], names: ["a", "b", "c"], from: 0)
-    assert beside.moved == [0, 1]
-    assert beside.meant == [1, 0]
-
-test "labels that name a position whose own value stands there are no order"
-    # `b` names the second position, where `b` stands already.
-    twice = order_of(written: ["b", "b"], names: ["a", "b"], from: 0)
-    assert twice.moved.len() == 0
-
-    # `c` names the third position, whose value is not moved.
-    open = order_of(written: ["c", "a", "x"], names: ["a", "b", "c"], from: 0)
-    assert open.moved.len() == 0
-    assert order_of(written: ["a", "b"], names: ["a", "b"], from: 0).moved.len() == 0
-    assert order_of(written: ["", ""], names: ["a", "b"], from: 0).moved.len() == 0
-
-test "the question asked first is order_of's own condition, so it agrees with what order_of finds (task 2279)"
-    s = source.new_source(name: "t.hero", text: "f(b: 1, a: 2)\n")
-    b = token.Span(start: 2, end: 3)
-    a_label = token.Span(start: 8, end: 9)
-    swapped = [ast.Arg(name: ok(b), mutable: false, value: 0), ast.Arg(name: ok(a_label), mutable: false, value: 1)]
-    right = [ast.Arg(name: ok(a_label), mutable: false, value: 0), ast.Arg(name: ok(b), mutable: false, value: 1)]
-    bare = [ast.Arg(name: fail(code: "unlabelled", msg: "no label"), mutable: false, value: 0)]
-    assert labels_in_place.any_elsewhere(s.text, given: swapped, names: ["a", "b"], from: 0)
-    assert order_of(written: labels_at(s, swapped), names: ["a", "b"], from: 0).moved == [0, 1]
-    assert !labels_in_place.any_elsewhere(s.text, given: right, names: ["a", "b"], from: 0)
-    assert order_of(written: labels_at(s, right), names: ["a", "b"], from: 0).moved.len() == 0
-    assert !labels_in_place.any_elsewhere(s.text, given: bare, names: ["a", "b"], from: 0)
-    assert order_of(written: labels_at(s, bare), names: ["a", "b"], from: 0).moved.len() == 0

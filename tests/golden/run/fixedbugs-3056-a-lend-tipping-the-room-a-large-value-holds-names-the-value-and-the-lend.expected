@@ -1,0 +1,2 @@
+holding 16 MiB
+!panic: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, 1 large value holding 16777216 bytes of it, and a buffer lent to C asked for

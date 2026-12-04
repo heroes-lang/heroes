@@ -12,7 +12,7 @@
 #
 # `keywords.hero` is the same table for words; this is the one for the rest.
 
-use lex/number
+use bytes
 use token
 
 record Punct
@@ -24,9 +24,9 @@ record Punct
 # The token at `at`, longest match first (`???` before `?`, `->` before `-`,
 # `==` before `=`…).
 function punct_at(text: str, at: i64) -> Punct
-    b0 = number.byte_at(text, at)
-    b1 = number.byte_at(text, at + 1)
-    b2 = number.byte_at(text, at + 2)
+    b0 = bytes.byte_at(text, at)
+    b1 = bytes.byte_at(text, at + 1)
+    b2 = bytes.byte_at(text, at + 2)
 
     # Three bytes.
     if b0 == '?' && b1 == '?' && b2 == '?'

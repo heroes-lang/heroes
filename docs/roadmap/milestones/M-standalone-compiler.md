@@ -141,3 +141,12 @@ builds one.
 latency question of M-latency-ceiling, whose page asks whether tcc compiles the
 emitted C for a development build, a question this row leaves where it is; any
 outward act.
+
+**2026-12-03, this row moves behind the gate, to row 91**, by the author's answer of that day to the
+chain's re-ordering (`docs/roadmap/scheduling.md`), which turns their placing of 2026-10-26,
+*immediately before M-install-channels*. The channels of the launch are built from the seed with clang
+their dependency, as M-install-channels' page says they are today; what this row would change about
+them, a prebuilt binary becoming the honest shape, and whether a release uploads one, are read when
+it closes, after the launch. *Why here* above stands as the reasoning of 2026-10-26. **And *a second
+backend, which is M-qbe-backend's* holds no longer**: that row left the chain the same day, retired
+into none by the author's answer *never*, so a second backend is no row's.

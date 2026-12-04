@@ -19,17 +19,17 @@
 
 use ast
 use check/discard
+use check/discard_readings
 use check/leasing
 use check/state
-use discard_errors
 use resolve/written_nowhere
 use resolved
 use source
 use token
 
 # At a dropped value: the cell its first repair writes back, kept.
-function claim(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, value: i64, got: i64, readings: discard_errors.Readings, span: token.Span)
-    if !discard_errors.writes_back(discard.is_fallible(c, got), readings, span: span, text: s.text)
+function claim(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, value: i64, got: i64, readings: discard_readings.Readings, span: token.Span)
+    if !discard_readings.writes_back(discard.is_fallible(c, got), readings, span: span, text: s.text)
         return
     place = discard.own_place_at(c, a, r, value: value, got: got)
 

@@ -1,0 +1,85 @@
+# What explains a note clang attached to a header's first error at a line of
+# the runtime's own files, where the header's line explains it, so the
+# refusal stays the header's and not the compiler's (design.md §4.19, §4.17;
+# defects 2044, 2045, 2049 and 2052). Split out of `cli/clang_first.hero` on
+# 2026-12-03 (defect 2881), past §11's 300 lines once the formatter opened
+# its long calls: that file reads clang's rows and whose header a refusal
+# lies in, and this answers the one question it asks of a note in the
+# compiler's own files. The two use each other, this one for clang's rows
+# as `clang_first` reads them (`First`, `Attached`), that one for the two
+# functions here (`read_as` calls both).
+
+use cli/caret_bytes
+use cli/clang_first
+use cli/runtime_name
+use cli/standard_name
+
+# A note at a line of the runtime's own files that the header's line,
+# clang's first error, explains, read as the first of four readings that
+# names it; absent for any other note, which leaves the refusal the
+# compiler's. The runtime's re-declaration of a name of `<stdint.h>`
+# (defect 2044): the header declares, or misspells, a type C itself
+# declares, and is refused beside any `<stdint.h>` as it is beside the
+# runtime, which declares it identically before the groups. The runtime's
+# own declaration of the very name the error's caret stands on (defect
+# 2045): the header declares again a name the Heroes runtime declares in
+# every unit before any group's header. And a function of the runtime's the
+# line calls, or a name of the runtime's clang suggests for one the line
+# misspells (defect 2049): the line uses a name of the runtime's that every
+# unit declares before any group's header (`cli/runtime_name.hero`); the
+# suggestion read in `said`, what clang wrote at the error's own place
+# (`at_error`).
+function explaining(rows: [str], first: clang_first.First, said: [str], note: clang_first.Attached, runtime: [str], @again: caret_bytes.Again) -> clang_first.Attached?
+    out: clang_first.Attached @= note
+    out.standard @ standard_name.declared(path: note.path, row: note.row, runtime: runtime)
+
+    if !out.standard.is_err()
+        return ok(out)
+    out.runtime @ runtime_name.declared(
+        rows: rows,
+        error: first.row,
+        note: note.index,
+        path: note.path,
+        row: note.row,
+        runtime: runtime,
+        @again
+    )
+
+    if !out.runtime.is_err()
+        return ok(out)
+    out.called @ runtime_name.called(
+        rows: rows,
+        error: first.row,
+        path: note.path,
+        row: note.row,
+        runtime: runtime,
+        @again
+    )
+
+    if !out.called.is_err()
+        return ok(out)
+    out.suggested @ runtime_name.suggested(
+        rows: rows,
+        said: said,
+        note: note.index,
+        path: note.path,
+        row: note.row,
+        runtime: runtime
+    )
+
+    if !out.suggested.is_err()
+        return ok(out)
+    return fail(code: "none", msg: "a note no reading of the header's line explains")
+
+# What clang wrote of the error at the error's own place: its message, then
+# the text of each of its notes at the error's file and line, where clang
+# writes `did you mean '<name>'?` for a call to a function nobody declared
+# (defect 2052); a note elsewhere is not the error's own words.
+function at_error(first: clang_first.First, notes: [clang_first.Attached]) -> [str]
+    out: [str] @= [first.message]
+
+    for note in notes
+        if note.path == first.place.path && note.row == first.place.row
+            out @ out.push(note.text)
+
+    return out

@@ -64,7 +64,12 @@ function missing(name: str) -> str
 # - `row`: the row.
 function bucket_of_row(row: sql.Row) -> jobs.Bucket?
     return ok(
-        jobs.Bucket(every: time.nanoseconds(sql.integer_at(row, 0)?), burst: sql.integer_at(row, 1)?, empty_at: time.Instant(unix_nanoseconds: sql.integer_at(row, 2)?), seen: time.Instant(unix_nanoseconds: sql.integer_at(row, 3)?))
+        jobs.Bucket(
+            every: time.nanoseconds(sql.integer_at(row, 0)?),
+            burst: sql.integer_at(row, 1)?,
+            empty_at: time.Instant(unix_nanoseconds: sql.integer_at(row, 2)?),
+            seen: time.Instant(unix_nanoseconds: sql.integer_at(row, 3)?)
+        )
     )
 
 # Makes limit `name` full, or changes the one there keeping its tokens.
@@ -132,7 +137,14 @@ function take(@db: postgres.Db, name: str, n: i64, longest: time.Duration, clock
     else
         time.Instant(unix_nanoseconds: sql.integer_at(row, 2)?)
     return ok(
-        taking.Taken(granted: granted, bucket: jobs.Bucket(every: every, burst: burst, empty_at: empty_at, seen: at), tokens: n, fits: sql.boolean_at(row, 5)?, finish: finish, delay: delay)
+        taking.Taken(
+            granted: granted,
+            bucket: jobs.Bucket(every: every, burst: burst, empty_at: empty_at, seen: at),
+            tokens: n,
+            fits: sql.boolean_at(row, 5)?,
+            finish: finish,
+            delay: delay
+        )
     )
 
 # Gives reservation `taken` of limit `name` back, as far as no later taking
@@ -151,7 +163,12 @@ function give_back(@db: postgres.Db, name: str, taken: jobs.Reservation, clock: 
     if taken.tokens < 1
         return fail(code: jobs.INVALID, msg: f"a reservation of {taken.tokens} tokens: at least one")
     params = with_clock(
-        [.text(v: name), .integer(v: taken.tokens), .integer(v: taken.ready.unix_nanoseconds), .integer(v: taken.finish.unix_nanoseconds)],
+        [
+            .text(v: name)
+            .integer(v: taken.tokens)
+            .integer(v: taken.ready.unix_nanoseconds)
+            .integer(v: taken.finish.unix_nanoseconds)
+        ],
         clock: clock
     )
     found = postgres.query(@db, statements.give_back(clock_sql(clock, place: 5)), params)?
@@ -248,30 +265,6 @@ function changed(@db: postgres.Db, name: str, row: [i64]) -> [i64]?
     after = set(@db, name: name, every: time.nanoseconds(row[4]), burst: row[5], clock: .scripted(at: gcra.change_at(row)?))?
     return gcra.change_answer(row, after: after)
 
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function bucket_code(r: jobs.Bucket?) -> str
-    match r
-        .ok _  => return "ok"
-        .err e => return e.code
-
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function reserve_code(r: jobs.Reservation?) -> str
-    match r
-        .ok _  => return "ok"
-        .err e => return e.code
-
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function taken_code(r: taking.Taken?) -> str
-    match r
-        .ok _  => return "ok"
-        .err e => return e.code
-
 test "the refusals: a name empty, with a zero byte or too long, no token, no limit of the name, a rate no bucket has, and tokens earned past what an instant holds, the limit unchanged"
     match live.connect()
         .err e => skip_test(reason: e.msg)
@@ -285,30 +278,30 @@ test "the refusals: a name empty, with a zero byte or too long, no token, no lim
             zero: [u8] = [97, 0, 98]
 
             for bad in ["", zero.validated_bytes().must(), repeat("x", 257)]
-                assert bucket_code(set(@db, name: bad, every: second, burst: 1, clock: at_ms(0))) == jobs.INVALID
-                assert taken_code(take(@db, name: bad, n: 1, longest: none, clock: at_ms(0))) == jobs.INVALID
-                assert bucket_code(give_back(@db, name: bad, taken: given, clock: at_ms(0))) == jobs.INVALID
-                assert bucket_code(read(@db, name: bad, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(set(@db, name: bad, every: second, burst: 1, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(take(@db, name: bad, n: 1, longest: none, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(give_back(@db, name: bad, taken: given, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(read(@db, name: bad, clock: at_ms(0))) == jobs.INVALID
                 assert remove(@db, name: bad).is_err()
 
             for n in [0, -1]
-                assert taken_code(take(@db, name: "real", n: n, longest: none, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(take(@db, name: "real", n: n, longest: none, clock: at_ms(0))) == jobs.INVALID
 
-            assert reserve_code(reserve_at(@db, name: "real", n: 3, ms: 0)) == jobs.INVALID
+            assert taking.code_of(reserve_at(@db, name: "real", n: 3, ms: 0)) == jobs.INVALID
             assert !allow_at(@db, name: "real", n: 3, ms: 0).must().granted
-            assert taken_code(take(@db, name: "absent", n: 1, longest: none, clock: at_ms(0))) == jobs.NOT_FOUND
-            assert bucket_code(give_back(@db, name: "absent", taken: given, clock: at_ms(0))) == jobs.NOT_FOUND
-            assert bucket_code(read(@db, name: "absent", clock: at_ms(0))) == jobs.NOT_FOUND
+            assert taking.code_of(take(@db, name: "absent", n: 1, longest: none, clock: at_ms(0))) == jobs.NOT_FOUND
+            assert taking.code_of(give_back(@db, name: "absent", taken: given, clock: at_ms(0))) == jobs.NOT_FOUND
+            assert taking.code_of(read(@db, name: "absent", clock: at_ms(0))) == jobs.NOT_FOUND
 
             match remove(@db, name: "absent")
                 .ok _  => assert false
                 .err e => assert e.code == jobs.NOT_FOUND
 
             for rate in [none, time.Duration(nanoseconds: -1)]
-                assert bucket_code(set(@db, name: "real", every: rate, burst: 1, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(set(@db, name: "real", every: rate, burst: 1, clock: at_ms(0))) == jobs.INVALID
 
-            assert bucket_code(set(@db, name: "real", every: second, burst: 0, clock: at_ms(0))) == jobs.INVALID
-            assert bucket_code(set(@db, name: "real", every: time.days(365), burst: 100, clock: at_ms(0))) == jobs.INVALID
+            assert taking.code_of(set(@db, name: "real", every: second, burst: 0, clock: at_ms(0))) == jobs.INVALID
+            assert taking.code_of(set(@db, name: "real", every: time.days(365), burst: 100, clock: at_ms(0))) == jobs.INVALID
             assert read(@db, name: "real", clock: at_ms(0)).must().burst == 2
             far = time.nanoseconds(1_000_000_000_000_000_000)
             _ = set(@db, name: "far", every: far, burst: 1, clock: at_ms(0)).must()
@@ -317,12 +310,12 @@ test "the refusals: a name empty, with a zero byte or too long, no token, no lim
                 _ = reserve_at(@db, name: "far", n: 1, ms: 0).must()
 
             before = read(@db, name: "far", clock: at_ms(0)).must()
-            assert reserve_code(reserve_at(@db, name: "far", n: 1, ms: 0)) == jobs.DOES_NOT_FIT
+            assert taking.code_of(reserve_at(@db, name: "far", n: 1, ms: 0)) == jobs.DOES_NOT_FIT
             assert allow_at(@db, name: "far", n: 1, ms: 0).is_err()
-            assert bucket_code(set(@db, name: "far", every: time.nanoseconds(2_305_843_009_213_693_952), burst: 1, clock: at_ms(0))) == jobs.DOES_NOT_FIT
+            assert taking.code_of(set(@db, name: "far", every: time.nanoseconds(2_305_843_009_213_693_952), burst: 1, clock: at_ms(0))) == jobs.DOES_NOT_FIT
             assert read(@db, name: "far", clock: at_ms(0)).must() == before
             remove(@db, name: "far").must()
-            assert bucket_code(read(@db, name: "far", clock: at_ms(0))) == jobs.NOT_FOUND
+            assert taking.code_of(read(@db, name: "far", clock: at_ms(0))) == jobs.NOT_FOUND
             postgres.close(@db).must()
 
 test "take: a burst of three at one a second, as golang.org/x/time/rate v0.14.0 answers AllowN at the same times"
@@ -424,7 +417,7 @@ test "take: time named earlier than an earlier call is read at that call's time,
             _ = set(@db, name: "one", every: time.seconds(1), burst: 1, clock: at_ms(0)).must()
             assert allow_at(@db, name: "one", n: 1, ms: 0).must().granted
             half = time.milliseconds(500)
-            assert reserve_code(taking.reserved(take(@db, name: "one", n: 1, longest: half, clock: at_ms(0)).must(), within: half)) == jobs.TIMEOUT
+            assert taking.code_of(taking.reserved(take(@db, name: "one", n: 1, longest: half, clock: at_ms(0)).must(), within: half)) == jobs.TIMEOUT
             assert gcra.close(a: tokens_at(@db, name: "one", ms: 0), b: 0.0)
             second = time.seconds(1)
             waited = taking.reserved(

@@ -1,0 +1,26 @@
+# fixedbugs, defect 3056, 2026-12-03, a shape beside its reproducer: `main`
+# lends C a buffer of 1,073,700,000 bytes, which with its pages and guard
+# page holds all but 16 KiB of the room's 1 GiB on this Mac's 16 KiB pages
+# and all but 36 KiB on 4 KiB pages, and C calls `back` within the call, for
+# which this runtime asks a stack of the room, 64 KiB at the least (panel
+# 263's route (b''), `runtime/parts/cbstack.c`), so the ask is refused before
+# `back` runs. The lend's bytes are touched once, as every lend zeroes its
+# buffer.
+# Symptom: the stack's own abort said *while 0 callbacks C called have not
+# returned, 0 stacks this runtime gave callbacks holding 0 bytes of it*, and
+# no word of the lend that held the room, on this Mac.
+# Cause and fix: defect 3056's; the stack's abort says what holds bytes of the
+# room and what asked, as the room's own abort does (`runtime/parts/frame.c`,
+# `hero_frame_room_parts`): here one buffer lent to C, whose bytes the page's
+# size moves, so the case pins the words up to them.
+extern "fixedbugs-3056-lends.h"
+    function lends_call(@md: [u8] counted_by 1073700000 lent, back: (function(i64) -> i64)) -> i64
+
+function back(n: i64) -> i64
+    print("never called back")
+    return n + 1
+
+function main()
+    print("lending nearly all the room")
+    md: [u8] @= []
+    print("never ", lends_call(@md, back: back))

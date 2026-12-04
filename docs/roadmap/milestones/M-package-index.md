@@ -76,3 +76,14 @@ by side and the author chooses with the measurements in front of them. What the 
   address, with neither `versions` nor `list`, which is what moved it to `rebel/library/` (whether a source's path
   carries its version at all is this sitting's too); and `index.heroes-lang.org`, the address a catalogue with no
   `index` line reads, resolved to nothing, `heroes add rebel` ending at exit 2 on `curl`'s *Could not resolve host*.
+
+**2026-12-03, the publishing leaves this row for a row of its own**, M-published-packages, entered at
+row 82 immediately after this one by the chain's re-ordering of that day (`docs/roadmap/scheduling.md`).
+This row is 81 and keeps the index a package is fetched from: the address a catalogue with no `index`
+line reads answering, and Rebel fetched from it by name and version. Its title, *published to and
+fetched from*, stands as it was written and names both halves; the first is M-published-packages'
+since this day. What does not change: the order the author decided on 2026-11-17, the static half and
+then the publishing, and this row's opening sitting, which puts the author's variant of 2026-11-23
+beside that choice and rules the engine both rows are built on. `index.heroes-lang.org` still resolved
+to nothing on 2026-12-03 (`host`, NXDOMAIN). The row numbers above are those of their dates:
+M-rebel-packages-manager is row 80 since this day, M-homed-issues having entered at 79.

@@ -10,8 +10,7 @@ use ast
 use cli/caret_bytes
 use cli/group_file
 use cli/runtime_key
-use cli/runtime_name
-use cli/standard_name
+use cli/runtime_note
 use emit/clang_place
 use emit/ffi_lookup
 use source
@@ -124,13 +123,13 @@ function read_as(stderr: str, s: source.Source, decls: [ast.Decl], runtime: str,
     )
     notes: [Attached] @= []
     under = attached(rows, after: first.row)
-    said = at_error(first, notes: under)
+    said = runtime_note.at_error(first, notes: under)
 
     # A note in a file of the compiler's own makes the refusal the compiler's,
-    # save one the header's own line explains (`explaining`).
+    # save one the header's own line explains (`runtime_note.explaining`).
     for note in under
         if group_file.compilers(path: note.path, compiled: compiled, runtime: own)
-            explained = explaining(rows: rows, first: first, said: said, note: note, runtime: own, @again)
+            explained = runtime_note.explaining(rows: rows, first: first, said: said, note: note, runtime: own, @again)
 
             if explained.is_err()
                 if !involved
@@ -171,83 +170,31 @@ function read_as(stderr: str, s: source.Source, decls: [ast.Decl], runtime: str,
 
         if !reached.is_err() && reached.must().group.header != group.must().header
             return ok(
-                Reading(rows: rows, first: first, steps: steps, at: at, group: group.must(), notes: notes, beside: reached, note: note)
+                Reading(
+                    rows: rows,
+                    first: first,
+                    steps: steps,
+                    at: at,
+                    group: group.must(),
+                    notes: notes,
+                    beside: reached,
+                    note: note
+                )
             )
 
     nobody: group_file.Reached? = fail(code: "none", msg: "no other group")
     return ok(
-        Reading(rows: rows, first: first, steps: steps, at: at, group: group.must(), notes: notes, beside: nobody, note: no_note)
+        Reading(
+            rows: rows,
+            first: first,
+            steps: steps,
+            at: at,
+            group: group.must(),
+            notes: notes,
+            beside: nobody,
+            note: no_note
+        )
     )
-
-# A note at a line of the runtime's own files that the header's line,
-# clang's first error, explains, read as the first of four readings that
-# names it; absent for any other note, which leaves the refusal the
-# compiler's. The runtime's re-declaration of a name of `<stdint.h>`
-# (defect 2044): the header declares, or misspells, a type C itself
-# declares, and is refused beside any `<stdint.h>` as it is beside the
-# runtime, which declares it identically before the groups. The runtime's
-# own declaration of the very name the error's caret stands on (defect
-# 2045): the header declares again a name the Heroes runtime declares in
-# every unit before any group's header. And a function of the runtime's the
-# line calls, or a name of the runtime's clang suggests for one the line
-# misspells (defect 2049): the line uses a name of the runtime's that every
-# unit declares before any group's header (`cli/runtime_name.hero`); the
-# suggestion read in `said`, what clang wrote at the error's own place
-# (`at_error`).
-function explaining(rows: [str], first: First, said: [str], note: Attached, runtime: [str], @again: caret_bytes.Again) -> Attached?
-    out: Attached @= note
-    out.standard @ standard_name.declared(path: note.path, row: note.row, runtime: runtime)
-
-    if !out.standard.is_err()
-        return ok(out)
-    out.runtime @ runtime_name.declared(
-        rows: rows,
-        error: first.row,
-        note: note.index,
-        path: note.path,
-        row: note.row,
-        runtime: runtime,
-        @again
-    )
-
-    if !out.runtime.is_err()
-        return ok(out)
-    out.called @ runtime_name.called(
-        rows: rows,
-        error: first.row,
-        path: note.path,
-        row: note.row,
-        runtime: runtime,
-        @again
-    )
-
-    if !out.called.is_err()
-        return ok(out)
-    out.suggested @ runtime_name.suggested(
-        rows: rows,
-        said: said,
-        note: note.index,
-        path: note.path,
-        row: note.row,
-        runtime: runtime
-    )
-
-    if !out.suggested.is_err()
-        return ok(out)
-    return fail(code: "none", msg: "a note no reading of the header's line explains")
-
-# What clang wrote of the error at the error's own place: its message, then
-# the text of each of its notes at the error's file and line, where clang
-# writes `did you mean '<name>'?` for a call to a function nobody declared
-# (defect 2052); a note elsewhere is not the error's own words.
-function at_error(first: First, notes: [Attached]) -> [str]
-    out: [str] @= [first.message]
-
-    for note in notes
-        if note.path == first.place.path && note.row == first.place.row
-            out @ out.push(note.text)
-
-    return out
 
 # The first row clang wrote as an error with a place, `path:row:col: error:`
 # or `fatal error:`. A row its excerpt quotes begins with a space, and a
@@ -265,7 +212,11 @@ function first_error(rows: [str]) -> First?
             if !place.is_err()
                 at = clang_place.offset_of(text: line, needle: severity).must()
                 return ok(
-                    First(row: index, place: place.must(), message: line.slice(from: at + severity.len(), to: line.len()))
+                    First(
+                        row: index,
+                        place: place.must(),
+                        message: line.slice(from: at + severity.len(), to: line.len())
+                    )
                 )
         index @ index + 1
 
@@ -337,7 +288,17 @@ function attached(rows: [str], after: i64) -> [Attached]
             if !place.is_err()
                 at = clang_place.offset_of(text: line, needle: NOTE).must()
                 out @ out.push(
-                    Attached(path: place.must().path, row: place.must().row, text: line.slice(from: at + NOTE.len(), to: line.len()), index: index, standard: no_name, runtime: no_name, called: no_name, suggested: no_name, own: no_name)
+                    Attached(
+                        path: place.must().path,
+                        row: place.must().row,
+                        text: line.slice(from: at + NOTE.len(), to: line.len()),
+                        index: index,
+                        standard: no_name,
+                        runtime: no_name,
+                        called: no_name,
+                        suggested: no_name,
+                        own: no_name
+                    )
                 )
         index @ index + 1
 
@@ -364,7 +325,7 @@ test "what clang wrote at the error's own place is its message and the notes the
     first = first_error(rows).must()
     notes = attached(rows, after: first.row)
     assert notes.len() == 3
-    said = at_error(first, notes: notes)
+    said = runtime_note.at_error(first, notes: notes)
     assert said.len() == 2
     assert said[0] == first.message
     assert said[1] == "did you mean 'hero_str_len'?"

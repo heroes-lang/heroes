@@ -1,0 +1,88 @@
+# The checks a build asks of every probe before its round compiles a unit
+# (design.md §4.19, §1.12; panel 202's R1; defect 559): the pointee check of
+# each probe's externs, then the layout check of each probe's group records,
+# their answers about what each `@` parameter points at, and each record's
+# membership, gathered for the emitter. Split out of `cli/probing.hero` on
+# 2026-12-03 (defect 2881), past §11's 300 lines once the formatter opened
+# its long calls: that file makes the probes, one per header list, and this
+# asks them.
+
+use ast
+use check/state
+use cli/layout
+use cli/pointee
+use cli/pointee_ask
+use cli/probing
+use cli/toolchain
+use emit/membership
+use ir/containers
+use source
+
+# What the checks of every probe said: the first refusal and the modules
+# whose headers it was asked of, and a pointee dump that did not compile,
+# which the round tells only once its units compile (`cli/pointee.hero`).
+record Checked
+    verdict: ()?
+    modules: [str]
+    unread: ()?
+    unread_modules: [str]
+
+# The pointee check of each probe, then the layout check of each, their
+# answers about what each `@` parameter points at gathered into `answered`.
+function check_all(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, s: source.Source, decls: [ast.Decl], probings: [probing.Probing], @answered: [pointee_ask.Answered]) -> Checked
+    none: [str] = []
+    unread: ()? @= ok()
+    unread_modules: [str] @= none
+    answered @ []
+
+    for one in probings
+        if !one.probe.is_err()
+            these: [pointee_ask.Answered] @= []
+            checked = pointee.check(t, one.program, c, s, decls, answered: @these, probe: one.probe.must())
+
+            for answer in these
+                answered @ answered.push(answer)
+
+            if code_of(checked) == "unread"
+                if !unread.is_err()
+                    unread @ checked
+                    unread_modules @ one.modules
+            else if checked.is_err()
+                return Checked(verdict: checked, modules: one.modules, unread: unread, unread_modules: unread_modules)
+
+    for one in probings
+        if !one.probe.is_err() && probing.laid_out(decls, records: one.records)
+            held: {i64: str} @= {}
+            laid = layout.check_records(t, p, c, s, decls, probe: one.probe.must(), records: ok(one.records), @held)
+
+            # Each record's membership rides the pointee answers to the
+            # emitter (panel 215's R1, `lend_type.lend_units`), an answer of
+            # its own kind, `pointee_ask.PAD`, that asks clang nothing.
+            # ORDER: by declaration index — the answers' list, which the emitter
+            # reads by each answer's key, so only the list itself sees it.
+            for decl in sort(keys(held))
+                answered @ answered.push(
+                    pointee_ask.Answered(
+                        asked: pointee_ask.Pointee(
+                            name: membership.KEY,
+                            param: "",
+                            index: decl,
+                            declared: pointee_ask.PAD,
+                            file: "",
+                            line: 0,
+                            depth: false
+                        ),
+                        header_type: held[decl].must(),
+                        pointee: ""
+                    )
+                )
+
+            if laid.is_err()
+                return Checked(verdict: laid, modules: one.modules, unread: unread, unread_modules: unread_modules)
+
+    return Checked(verdict: ok(), modules: none, unread: unread, unread_modules: unread_modules)
+
+function code_of(failed: ()?) -> str
+    match failed
+        .ok    => return ""
+        .err e => return e.code

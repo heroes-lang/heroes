@@ -26,6 +26,7 @@
 use ast
 use check/layer_header
 use cli/layer_bound
+use cli/layer_declared_words
 use cli/layer_libraries
 use cli/layer_placed
 use cli/library_needs
@@ -105,7 +106,13 @@ function told(message: str, s: source.Source, decls: [ast.Decl], t: toolchain.To
             if emit_externs.unquoted(s, span: named.must()) == lib
                 seen[head.header.must().start] @ true
                 out @ out.push(
-                    layer_libraries.undeclared(s, decls, spelled: source.span_text(s, head.header.must()), span: head.header.must(), call: call)
+                    layer_libraries.undeclared(
+                        s,
+                        decls,
+                        spelled: source.span_text(s, head.header.must()),
+                        span: head.header.must(),
+                        call: call
+                    )
                 )
 
     return out
@@ -121,9 +128,14 @@ function missing(name: str, header: str, span: token.Span, bound: bool) -> diag.
         span: span
     )
     d.notes @ d.notes.push(layer_header.WHY)
-    d.notes @ d.notes.push(layer_bound.REDECLARED)
+    d.notes @ d.notes.push(layer_declared_words.REDECLARED)
     d.fixes @ d.fixes.push(
-        diag.Fix(title: "name the layer's header and say `layer`", replacement: "\"" + header + "\" layer", span: span, certainty: .guess)
+        diag.Fix(
+            title: "name the layer's header and say `layer`",
+            replacement: "\"" + header + "\" layer",
+            span: span,
+            certainty: .guess
+        )
     )
     return d
 

@@ -21,15 +21,17 @@
 # compile that module in the package's place where the entry was deleted or
 # mistyped, so that repair is a `guess`; putting brackets on `use
 # roman/numeral` where `roman` is an entry, its tree holds `numeral.hero` and
-# the program has no `roman/numeral.hero` is `certain`.
+# the program has no `roman/numeral.hero` is `certain`. That repair, and the
+# entry named whole with no module, are `module/bare_entry.hero`'s since
+# 2026-12-03, when defect 2881's formatter took this file past §11's 300
+# lines; the two readers of a bare `use` that ask them stay here.
 
 use ast
 use cli/files
 use cli/strings
 use diag
+use module/bare_entry
 use module/catalogue
-use module/offered_modules
-use module/packages
 use module/paths
 use module/placed
 use module/private
@@ -37,7 +39,6 @@ use module/reached
 use module/spelling
 use module/unlisted
 use module/unopened_use
-use resolve/library_declared
 use source
 use token
 
@@ -57,7 +58,11 @@ function unknown(s: source.Source, used: ast.Use, name: str, told: [diag.Diagnos
 
     if placed.is_package(from) && name.len() == 0
         return [
-            diag.new_diagnostic(code: "unknown_entry", message: owner_lacks(s, owner: placed.entry_of(from), entry: placed.entry_of(written)), span: span)
+            diag.new_diagnostic(
+                code: "unknown_entry",
+                message: owner_lacks(s, owner: placed.entry_of(from), entry: placed.entry_of(written)),
+                span: span
+            )
         ]
     entry = placed.entry_of(name)
 
@@ -66,7 +71,11 @@ function unknown(s: source.Source, used: ast.Use, name: str, told: [diag.Diagnos
             if said(told, code: told_code(p), entry: entry)
                 return none
             return [
-                diag.new_diagnostic(code: told_code(p), message: "`<" + entry + ">` cannot be read: " + p.problem, span: span)
+                diag.new_diagnostic(
+                    code: told_code(p),
+                    message: "`<" + entry + ">` cannot be read: " + p.problem,
+                    span: span
+                )
             ]
 
         if p.alias == entry
@@ -79,7 +88,11 @@ function unknown(s: source.Source, used: ast.Use, name: str, told: [diag.Diagnos
         if said(told, code: listed.code, entry: "")
             return none
         return [
-            diag.new_diagnostic(code: listed.code, message: "`use " + written + "` reaches a package through the catalogue, and it does not read: " + listed.problem + " — a catalogue that does not read names no package, the lines above that one included", span: span)
+            diag.new_diagnostic(
+                code: listed.code,
+                message: "`use " + written + "` reaches a package through the catalogue, and it does not read: " + listed.problem + " — a catalogue that does not read names no package, the lines above that one included",
+                span: span
+            )
         ]
     return [no_entry(s, listed: listed, entry: entry, inside: placed.inside_of(name), span: span)]
 
@@ -114,7 +127,12 @@ function no_entry(s: source.Source, listed: catalogue.Catalogue, entry: str, ins
     # the repair would compile it in the package's place.
     if present(base + entry + "/" + inside + ".hero")
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "write `use " + entry + "/" + inside + "`", replacement: entry + "/" + inside, span: span, certainty: .guess)
+            diag.Fix(
+                title: "write `use " + entry + "/" + inside + "`",
+                replacement: entry + "/" + inside,
+                span: span,
+                certainty: .guess
+            )
         )
     return d
 
@@ -129,24 +147,6 @@ function entries_said(listed: catalogue.Catalogue) -> str
     return ", whose entries are " + names.join(", ")
 
 ## A bare `use` whose first part is an entry
-
-# The entry a bare `use`'s first part names, in the catalogue its file reads:
-# the program's own for a file of the program, the package's own for a file
-# of a package, never the other (defect 2431; spec § 1, *its brackets name
-# entries of the package's own catalogue*). `written` is the entry as that
-# file's `use` writes it between the brackets, `meant` the program's alias
-# for the same package, which names its tree (`packages.reach`; R3); `whose`
-# says whose file it is, `file` the catalogue, and `said` how the mark's
-# message names it, "" for the program's, the one beside the file you
-# compile; `editable` whether a certain repair may be written into the file,
-# never one in a placed tree (`in_package`).
-record Named
-    written: str
-    meant: str
-    whose: str
-    file: str
-    said: str
-    editable: bool
 
 # A bare `use` no own module answers: told with its mark where its first part
 # is an entry of the program's catalogue, else as a module the directory does
@@ -164,11 +164,18 @@ function own_unknown(s: source.Source, uses: [ast.Use], used: ast.Use, name: str
 
     if catalogue.entry(listed, name: head).is_err()
         return plain
-    return unmarked(
+    return bare_entry.unmarked(
         s,
         used,
         plain: plain,
-        entry: Named(written: head, meant: head, whose: "this program", file: listed.file, said: "", editable: true),
+        entry: bare_entry.Named(
+            written: head,
+            meant: head,
+            whose: "this program",
+            file: listed.file,
+            said: "",
+            editable: true
+        ),
         name: name
     )
 
@@ -211,7 +218,7 @@ function in_package(s: source.Source, used: ast.Use, package: reached.Package, i
             # shown there, and written only into a `path` entry's folder,
             # the author's own.
             file = package.root + catalogue.FILE
-            entry = Named(
+            entry = bare_entry.Named(
                 written: head,
                 meant: one.meant,
                 whose: "the package `" + package.alias + "`",
@@ -219,83 +226,9 @@ function in_package(s: source.Source, used: ast.Use, package: reached.Package, i
                 said: " `" + file + "`",
                 editable: package.unverified
             )
-            return unmarked(s, used, plain: plain, entry: entry, name: inside)
+            return bare_entry.unmarked(s, used, plain: plain, entry: entry, name: inside)
 
     return plain
-
-# A bare `use` of `name`, its first part `entry`: the line naming the entry
-# whole, or with its mark, the brackets forgotten (R18), the repair certain
-# where the package's tree holds the file, since nothing on the file's own
-# side answers that path, and a `guess` where the tree is not there to ask or
-# the file may not be written; `plain`, what the file's own side says, where
-# the tree does not hold it.
-function unmarked(s: source.Source, used: ast.Use, plain: diag.Diagnostic, entry: Named, name: str) -> diag.Diagnostic
-    if entry.written == name
-        return whole_entry(s, used: used, plain: plain, entry: entry)
-    rest = name.slice(from: entry.written.len() + 1, to: name.len())
-    marked = "<" + entry.written + ">/" + rest
-    base = paths.directory_text(s.name)
-    book: packages.Book @= packages.book(named: base, opened: base)
-    at = packages.file_of(@book, "<" + entry.meant + ">/" + rest)
-    certainty: diag.Certainty @= .guess
-
-    if !at.is_err()
-        if !present(at.must().opened)
-            return plain
-
-        if entry.editable
-            certainty @ .certain
-    opening = "there is no module `" + name + "` of " + entry.whose + ", and `" + entry.written + "` is an entry of its catalogue" + entry.said + ": a package's module is written in angle brackets"
-
-    # A line the private rule refuses is offered by no message (defect
-    # 2452): this one says so in the line's place, the one message for the
-    # brackets forgotten on a module of a package's own `internal` folder.
-    private_said = private.offered_said(
-        from: source.module_at(s, used.span.start),
-        meant: "<" + entry.meant + ">/" + rest,
-        marked: marked
-    )
-
-    if private_said.len() > 0
-        return diag.new_diagnostic(
-            code: "package_unmarked",
-            message: opening + ", and " + private_said,
-            span: used.name
-        )
-    d: diag.Diagnostic @= diag.new_diagnostic(
-        code: "package_unmarked",
-        message: opening + " — `use " + marked + "`",
-        span: used.name
-    )
-    d.fixes @ d.fixes.push(
-        diag.Fix(title: "write `use " + marked + "`", replacement: marked, span: used.name, certainty: certainty)
-    )
-    return d
-
-# A bare `use` naming an entry of the catalogue whole, `use rebel` with no
-# `rebel.hero` where the file's `use` lines start (defect 2394): told as
-# `plain` tells it, and that `rebel` is an entry, reached through one of its
-# modules in angle brackets. It was told the first half alone, the entry's
-# word given to `use rebel/strconv` and kept from this line, which `import
-# rebel`'s certain fix writes. No repair: which module is meant is the
-# author's.
-function whole_entry(s: source.Source, used: ast.Use, plain: diag.Diagnostic, entry: Named) -> diag.Diagnostic
-    d: diag.Diagnostic @= plain
-    found = offered_modules.root_modules(
-        base: paths.directory_text(s.name),
-        from: source.module_at(s, used.span.start),
-        meant: entry.meant
-    )
-    offered: str @= "`use <" + entry.written + ">/parse`, `parse` standing for one of its modules"
-
-    if found.len() > 0
-        offered @ offered_modules.phrase(
-            written: entry.written,
-            found: found,
-            library: library_declared.of_library_text()
-        )
-    d.message @ d.message + "; `" + entry.written + "` is an entry of the catalogue `" + entry.file + "`, and a package is reached through one of its modules, written in angle brackets — " + offered
-    return d
 
 # The code a package's problem is told with: the verb's, where the build
 # tells the refusal `heroes fetch` would give (`module/unplaced.hero`), else

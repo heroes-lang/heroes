@@ -201,3 +201,9 @@ were repaired at steps 21 and 22 and the tag's gate read the full net 10,217 and
 `b0bfd2690`. What it carried forward is https://github.com/heroes-lang/heroes/issues/2245 and
 https://github.com/heroes-lang/heroes/issues/2250, on row 74, and the `adjacent`
 https://github.com/heroes-lang/heroes/issues/2242.
+
+**Corrected 2026-12-03.** *The sixth oracle is dated rather than promised: when
+M-qbe-backend exists* names a row that left the chain that day, retired into
+none by the author's answer *never* (`docs/roadmap/milestones/M-qbe-backend.md`).
+So the same generated program through two backends is no row's, and the oracle
+this page left to a later milestone has none to wait for.

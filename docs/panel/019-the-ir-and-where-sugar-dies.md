@@ -318,3 +318,17 @@ than the compiler's behaviour.
 What it does **not** settle: anything this file keys to a measurement that has not
 been taken. Those stay open on their own terms, listed in `docs/debrief/QUEUE.md`,
 and a blanket yes cannot make a number arrive.
+
+## The mortgage, lapsed 2026-12-03 (added by panel 265's coordinator)
+
+Point 2's mortgage, *the post-fixpoint QBE backend consumes the slot form via QBE's
+documented non-SSA path, and if it ever needs phi insertion, the historian's
+prediction dies and this decision reopens*, **LAPSED BY REFUSAL**. The author
+answered *never* to the QBE backend on 2026-12-03, and panel 265 refused every code
+generator that reads the IR and writes anything but C (design.md Part 6, provisional
+until the author's reading), so its antecedent will not happen; an antecedent that
+never happened is not scored and, under §1.6, not renewed (panel 107's form). **The
+decision does not reopen**: slots and no phi stand on the reasons above, and `git
+grep -n -i -w phi -- compiler/ir.hero 'compiler/ir/*.hero'` printed one line that
+day, a comment at `compiler/ir/flatten.hero:253` calling a join slot *what replaces a
+phi node*.

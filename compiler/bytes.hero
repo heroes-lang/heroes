@@ -29,6 +29,17 @@ test "the classes answer the scanner's questions"
     assert lower('x') == 'x'
     assert lower('1') == '1'
 
+# The byte at `i`, or 0 past either end of `text`. Rust's `text.get(pos)` is
+# an Option; 0 is the port's "past the end", and it is safe for exactly the
+# reason it is safe in C string handling: no token byte is NUL, so 0 matches
+# no marker, no digit and no class the lexer's scanners compare it with.
+# `lex/number.hero`'s until 2026-12-03 (defect 2881), where `scan` and
+# `punctuation` asked it too.
+function byte_at(text: str, i: i64) -> u8
+    if i >= text.len() || i < 0
+        return 0
+    return text[i]
+
 # The one character that starts at `at`, read by the width its first byte
 # gives (defect 103). `text.slice(from: at, to: text.len()).chars()[0]` is
 # the same answer and copies the rest of the file to get it, once per escape

@@ -170,6 +170,9 @@ constant COUNTING_CANARY_ON_WINDOWS: str
 constant FORGED_SENDER_ON_WINDOWS: str
     "the case's header hands the runtime's SIGTRAP handler a forged `siginfo_t` from inside a SIGUSR1 handler of `sigaction`'s, three arguments under `SA_SIGINFO`, none of them C11's (C11 7.14 holds `signal` and `raise` alone, read), so the Windows target's C refuses the header at `siginfo_t`, an unknown type name (`zig cc` 0.15.2 for x86_64-windows-gnu and aarch64-windows-gnu on this Mac, 2026-12-03, the header compiled alone; MSVC's headers, the CI's Windows target, unrun), and it is built nowhere there; a Windows program has no sender to read, and the runtime's Windows writer of a number is held to the same rule by reading, unrun (defect 2611)"
 
+constant PACED_SIGNALS_ON_WINDOWS: str
+    "the case's header installs its handler by `sigaction` with `SA_NODEFER` and sends it from a thread of `pthread_create`'s by `pthread_kill`, none of them C11's (C11 7.14 holds `signal` and `raise` alone, read), so the Windows target's C refuses the header at `pthread.h` or at `struct sigaction`, an incomplete type, as it refuses every header of this list that binds them; inferred from the headers and unrun on the box, whose first run decides, and it is built nowhere there; the handlers' return it asks about is the POSIX routes' (`runtime/parts/rebind_entries.c`, `runtime/parts/siginstall.c`; defect 3044)"
+
 # The cases and rows whose shape Windows cannot hold, by the name the report
 # gives them: each builds there, or is refused there in other words, so only
 # the forms that judge what it does skip it (every `run` case here was built,
@@ -180,31 +183,85 @@ constant FORGED_SENDER_ON_WINDOWS: str
 function windows() -> [Skip]
     return [
         Skip(name: "fixedbugs-562-a-header-only-inline-is-told-what-c-wants", why: INLINE_ON_WINDOWS)
-        Skip(name: "a header-only C99 inline is refused by run as by build, told what C wants (defect 562)", why: INLINE_ON_WINDOWS)
-        Skip(name: "fixedbugs-2045-a-header-that-defines-a-runtime-function-again-as-static-is-refused", why: STATIC_ON_WINDOWS)
+        Skip(
+            name: "a header-only C99 inline is refused by run as by build, told what C wants (defect 562)",
+            why: INLINE_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2045-a-header-that-defines-a-runtime-function-again-as-static-is-refused",
+            why: STATIC_ON_WINDOWS
+        )
         Skip(name: "fixedbugs-2075-a-probe-that-does-not-link-is-told-as-such", why: LINKED_ON_WINDOWS)
         Skip(name: "ffi-a-header-defining-a-static-main-is-told", why: STATIC_MAIN_ON_WINDOWS)
-        Skip(name: "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written", why: CALLBACK_NAMED_ON_WINDOWS)
-        Skip(name: "fixedbugs-2339-an-externs-large-result-aborts-in-the-function-that-called-it", why: FRAME_NAMED_ON_WINDOWS)
-        Skip(name: "fixedbugs-2339-an-externs-large-parameter-aborts-in-the-function-that-called-it", why: FRAME_NAMED_ON_WINDOWS)
-        Skip(name: "fixedbugs-2339-an-externs-large-parameter-and-result-abort-in-the-function-that-called-it", why: FRAME_NAMED_ON_WINDOWS)
-        Skip(name: "fixedbugs-2339-a-large-result-through-a-function-value-aborts-in-the-function-that-called-it", why: FRAME_NAMED_ON_WINDOWS)
-        Skip(name: "fixedbugs-2339-a-large-parameter-handed-on-to-an-extern-aborts-in-the-function-that-handed-it", why: FRAME_NAMED_ON_WINDOWS)
-        Skip(name: "fixedbugs-2339-an-externs-large-result-dropped-aborts-in-the-function-that-dropped-it", why: FRAME_NAMED_ON_WINDOWS)
-        Skip(name: "fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller", why: FRAME_NAMED_ON_WINDOWS)
+        Skip(
+            name: "fixedbugs-2277-a-callback-whose-frame-passes-the-stack-is-named-as-written",
+            why: CALLBACK_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2339-an-externs-large-result-aborts-in-the-function-that-called-it",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2339-an-externs-large-parameter-aborts-in-the-function-that-called-it",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2339-an-externs-large-parameter-and-result-abort-in-the-function-that-called-it",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2339-a-large-result-through-a-function-value-aborts-in-the-function-that-called-it",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2339-a-large-parameter-handed-on-to-an-extern-aborts-in-the-function-that-handed-it",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2339-an-externs-large-result-dropped-aborts-in-the-function-that-dropped-it",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2339-the-function-calling-the-extern-is-named-and-not-its-caller",
+            why: FRAME_NAMED_ON_WINDOWS
+        )
         Skip(name: "fixedbugs-2339-a-generic-instance-calling-for-a-large-result-is-named", why: FRAME_NAMED_ON_WINDOWS)
         Skip(name: "fixedbugs-2339-a-function-whose-room-is-full-is-named-at-every-level", why: FRAME_NAMED_ON_WINDOWS)
         Skip(name: "fixedbugs-2371-a-generic-instance-that-recurses-for-ever-is-named", why: INSTANCE_NAMED_ON_WINDOWS)
         Skip(name: "fixedbugs-2371-a-generic-instance-whose-room-is-full-is-named", why: INSTANCE_NAMED_ON_WINDOWS)
-        Skip(name: "fixedbugs-2476-a-file-the-linker-cannot-read-for-a-packages-library-is-told-at-its-package", why: LIBRARY_FILE_ON_WINDOWS)
-        Skip(name: "fixedbugs-2476-a-file-the-linker-cannot-read-for-a-link-is-told-at-the-group-that-links-it", why: LIBRARY_FILE_ON_WINDOWS)
+        Skip(
+            name: "fixedbugs-2476-a-file-the-linker-cannot-read-for-a-packages-library-is-told-at-its-package",
+            why: LIBRARY_FILE_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2476-a-file-the-linker-cannot-read-for-a-link-is-told-at-the-group-that-links-it",
+            why: LIBRARY_FILE_ON_WINDOWS
+        )
         Skip(name: "the-platform-layer-ends-at-a-second-request-to-end", why: SECOND_EVENT_ON_WINDOWS)
-        Skip(name: "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop", why: SECOND_INTERRUPT_ON_WINDOWS)
-        Skip(name: "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made", why: CONNECT_WAKE_ON_WINDOWS)
-        Skip(name: "fixedbugs-a-use-whose-file-takes-a-name-of-256-bytes-is-told-so-with-the-limit-and-no-repair", why: WHOLE_PATH_ON_WINDOWS)
-        Skip(name: "fixedbugs-a-package-module-whose-file-takes-a-name-of-256-bytes-is-told-so-with-the-limit", why: WHOLE_PATH_ON_WINDOWS)
-        Skip(name: "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held", why: R2_ON_WINDOWS)
-        Skip(name: "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns", why: R2_ON_WINDOWS)
+        Skip(
+            name: "the-platform-layer-ends-at-a-second-interrupt-after-the-program-asked-its-stop",
+            why: SECOND_INTERRUPT_ON_WINDOWS
+        )
+        Skip(
+            name: "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made",
+            why: CONNECT_WAKE_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-a-use-whose-file-takes-a-name-of-256-bytes-is-told-so-with-the-limit-and-no-repair",
+            why: WHOLE_PATH_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-a-package-module-whose-file-takes-a-name-of-256-bytes-is-told-so-with-the-limit",
+            why: WHOLE_PATH_ON_WINDOWS
+        )
+        Skip(
+            name: "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held",
+            why: R2_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-2924-a-c-jump-over-callbacks-gives-back-what-their-frames-held-each-time-the-call-in-main-returns",
+            why: R2_ON_WINDOWS
+        )
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -214,322 +271,1271 @@ function windows() -> [Skip]
 # `lines`, `warnings`), so no name here is also one of `windows()`.
 function unbuildable_on_windows() -> [Skip]
     return [
-        Skip(name: "tests/golden/run/fixedbugs-2503-a-child-deaf-to-the-signal-is-killed-at-the-end-of-its-runners-grace.hero", why: SIGACTION_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero", why: SIGNAL_SETS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-a-save-into-a-heap-buffer-freed-before-the-next-save-runs.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-a-save-into-a-page-unmapped-before-the-next-save-runs.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-a-context-saved-into-a-heap-buffer-freed-before-the-next-save-runs.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-a-save-into-a-frame-that-returned-before-the-next-save-runs.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-a-jump-out-of-a-handler-after-a-heap-buffer-was-freed-runs.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-a-jump-out-of-a-handler-after-a-page-was-unmapped-runs.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-a-jump-with-no-handler-after-a-page-was-unmapped-runs.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2679-the-runtime-says-which-route-decides-a-jump.hero", why: POSIX_JUMP_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-coroutine-calls-the-function-on-the-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-getcontext-and-setcontext-pair-the-coroutine-calls-the-function-on-the-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-coroutine-calls-the-function-on-an-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-getcontext-and-setcontext-pair-the-coroutine-calls-the-function-on-an-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-handler-calls-it-after-the-coroutine-swaps-back-on-the-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-getcontext-and-setcontext-pair-the-handler-calls-it-after-the-coroutine-swaps-back-on-the-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-handler-calls-it-after-the-coroutine-swaps-back-on-an-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-getcontext-and-setcontext-pair-the-handler-calls-it-after-the-coroutine-swaps-back-on-an-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-handlers-suspended-and-resumed-out-of-order-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-a-jump-and-jumped-back-into-by-sigsetjmp-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-a-jump-and-jumped-back-into-by-getcontext-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-0-on-the-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-0-on-an-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-1-on-the-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-1-on-an-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-2-on-the-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-2-on-an-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-0-0-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-0-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-2-0-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-2-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-0-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-1-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-2-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-0-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-1-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-2-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-0-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-2-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapping-to-a-coroutine-and-back-how-1-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapping-to-a-coroutine-and-back-how-2-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-1-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-1-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-2-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-2-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-3-own-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-3-alternate-stack-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-an-inline-jump-called-shallow-by-sigsetjmp-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-an-inline-jump-called-shallow-by-getcontext-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-an-inline-jump-called-deep-by-sigsetjmp-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-an-inline-jump-called-deep-by-getcontext-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-resumed-by-a-jump-from-its-coroutine-then-left-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-setcontext-to-its-coroutine-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-on-the-alternate-stack-left-by-setcontext-to-its-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-stale-coroutine-range-swapped-into-once-and-a-jump-out-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-coroutine-stack-unmapped-and-mapped-again-as-the-alternate-stack-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-jumps-into-a-coroutine-on-the-own-stack-which-calls-the-function-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-jumps-into-a-coroutine-that-resumes-it-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-setcontext-to-the-runner-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2704-a-handler-that-siglongjmps-out-of-the-function-the-program-gave-c-ends-the-program-quietly.hero", why: SIGACTION_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2707-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-before-it-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2707-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-before-it-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-an-ended-coroutines-stack-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2705-a-siglongjmp-out-of-a-handler-into-a-live-coroutine-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-buffer-a-handler-refills-by-memcpy-and-jumps-to-is-refused.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-longjmp-out-of-a-handler-on-an-alternate-stack-deep-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-longjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-longjmp-out-of-a-handler-on-its-own-stack-deep-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-deep-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-its-own-stack-deep-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-an-alternate-stack-deep-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-deep-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-correct-jump-out-of-a-handler-through-a-copied-buffer-runs.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-handler-that-jumps-within-itself-by-siglongjmp-then-calls-deep-is-refused.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero", why: SIGACTION_HANDLER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero", why: SIGINFO_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.hero", why: DLFCN_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.hero", why: DLFCN_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-handler-siginterrupt-installed-again-is-refused.hero", why: DLFCN_ON_WINDOWS)
+        Skip(
+            name: "tests/golden/run/fixedbugs-2503-a-child-deaf-to-the-signal-is-killed-at-the-end-of-its-runners-grace.hero",
+            why: SIGACTION_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros.hero",
+            why: SIGNAL_SETS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-a-save-into-a-heap-buffer-freed-before-the-next-save-runs.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-a-save-into-a-page-unmapped-before-the-next-save-runs.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-a-context-saved-into-a-heap-buffer-freed-before-the-next-save-runs.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-a-save-into-a-frame-that-returned-before-the-next-save-runs.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-a-jump-out-of-a-handler-after-a-heap-buffer-was-freed-runs.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-a-jump-out-of-a-handler-after-a-page-was-unmapped-runs.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-a-jump-with-no-handler-after-a-heap-buffer-was-freed-runs.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-a-jump-with-no-handler-after-a-page-was-unmapped-runs.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2679-the-runtime-says-which-route-decides-a-jump.hero",
+            why: POSIX_JUMP_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-coroutine-calls-the-function-on-the-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-getcontext-and-setcontext-pair-the-coroutine-calls-the-function-on-the-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-coroutine-calls-the-function-on-an-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-getcontext-and-setcontext-pair-the-coroutine-calls-the-function-on-an-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-handler-calls-it-after-the-coroutine-swaps-back-on-the-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-getcontext-and-setcontext-pair-the-handler-calls-it-after-the-coroutine-swaps-back-on-the-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-switched-to-from-a-handler-the-handler-calls-it-after-the-coroutine-swaps-back-on-an-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-getcontext-and-setcontext-pair-the-handler-calls-it-after-the-coroutine-swaps-back-on-an-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-handlers-suspended-and-resumed-out-of-order-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-a-jump-and-jumped-back-into-by-sigsetjmp-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-a-jump-and-jumped-back-into-by-getcontext-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-0-on-the-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-0-on-an-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-1-on-the-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-1-on-an-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-2-on-the-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-resumed-after-it-was-left-form-2-on-an-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-0-0-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-0-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-2-0-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-on-the-own-stack-resumed-into-a-handler-0-2-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-0-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-1-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-0-2-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-0-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-1-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-1-1-2-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-0-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-1-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-save-the-runtime-never-saw-then-a-switch-2-0-2-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapping-to-a-coroutine-and-back-how-1-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapping-to-a-coroutine-and-back-how-2-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-the-own-stack-and-the-alternate-stack-below-the-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-below-the-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-the-own-stack-and-the-alternate-stack-above-the-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-into-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-swapped-back-from-a-handler-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-makecontext-stack-that-returns-before-the-callback-with-the-handler-on-an-alternate-stack-and-the-alternate-stack-above-the-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-1-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-1-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-2-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-2-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-3-own-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-swapped-away-from-and-never-resumed-form-3-alternate-stack-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-an-inline-jump-called-shallow-by-sigsetjmp-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-an-inline-jump-called-shallow-by-getcontext-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-an-inline-jump-called-deep-by-sigsetjmp-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-an-inline-jump-called-deep-by-getcontext-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-resumed-by-a-jump-from-its-coroutine-then-left-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-setcontext-to-its-coroutine-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-on-the-alternate-stack-left-by-setcontext-to-its-coroutine-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-stale-coroutine-range-swapped-into-once-and-a-jump-out-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-coroutine-stack-unmapped-and-mapped-again-as-the-alternate-stack-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-jumps-into-a-coroutine-on-the-own-stack-which-calls-the-function-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-jumps-into-a-coroutine-that-resumes-it-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2702-a-handler-left-by-setcontext-to-the-runner-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2704-a-handler-that-siglongjmps-out-of-the-function-the-program-gave-c-ends-the-program-quietly.hero",
+            why: SIGACTION_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2707-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-before-it-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2707-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-before-it-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2707-a-setcontext-out-of-a-handler-on-an-alternate-stack-into-a-coroutine-mapped-after-it-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-an-ended-coroutines-stack-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2706-a-siglongjmp-out-of-a-handler-onto-the-frames-that-reuse-a-stack-given-to-makecontext-and-never-switched-to-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2705-a-siglongjmp-out-of-a-handler-into-a-live-coroutine-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-buffer-a-handler-refills-by-memcpy-and-jumps-to-is-refused.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-longjmp-out-of-a-handler-on-an-alternate-stack-deep-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-longjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-longjmp-out-of-a-handler-on-its-own-stack-deep-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-deep-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-its-own-stack-deep-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-a-siglongjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-an-alternate-stack-deep-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-an-alternate-stack-shallow-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-deep-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-callback-after-an-underscore-longjmp-out-of-a-handler-on-its-own-stack-shallow-first-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-correct-jump-out-of-a-handler-through-a-copied-buffer-runs.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-handler-that-jumps-within-itself-by-longjmp-then-calls-deep-is-refused.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-handler-that-jumps-within-itself-by-siglongjmp-then-calls-deep-is-refused.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-correct-inline-jump-out-of-a-handler-is-refused-in-words-never-false.hero",
+            why: SIGACTION_HANDLER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-frameless-handler-whose-frame-register-holds-the-context-is-refused.hero",
+            why: SIGINFO_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-correct-jump-out-of-a-handler-by-a-siglongjmp-dlsym-found-runs.hero",
+            why: DLFCN_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-handler-a-sigaction-dlsym-found-in-the-c-library-installed-is-refused.hero",
+            why: DLFCN_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-handler-siginterrupt-installed-again-is-refused.hero",
+            why: DLFCN_ON_WINDOWS
+        )
         Skip(name: "tests/golden/run/fixedbugs-2522-a-handler-sigset-installed-is-refused.hero", why: DLFCN_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.hero", why: DLFCN_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-handler-installed-by-a-raw-system-call-that-allocates-inside-the-allocator-is-stopped-by-name.hero", why: RAW_SYSCALL_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2522-a-handler-installed-by-a-raw-system-call-that-lends-inside-the-lend-tracking-is-stopped-by-name.hero", why: RAW_SYSCALL_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2583-a-sigabrt-another-process-sends-under-a-library-handler-that-returns-goes-on.hero", why: SYS_WAIT_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2583-a-sigabrt-the-program-sends-itself-under-a-library-handler-that-returns-goes-on.hero", why: SYS_WAIT_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on.hero", why: SYS_WAIT_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2583-a-sigtrap-the-program-sends-itself-under-a-library-handler-that-returns-goes-on.hero", why: SYS_WAIT_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said.hero", why: SYS_WAIT_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2611-a-sender-that-is-no-process-is-not-named.hero", why: FORGED_SENDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2587-an-overflow-is-told-at-once-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2600-exit-keeps-its-code-while-a-thread-is-blocked-printing.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2606-an-index-past-the-end-ends-while-a-thread-is-blocked-writing-stderr.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.hero", why: PIPE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero", why: O_CLOEXEC_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero", why: FLOCKFILE_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-holding-large-values-resumed-in-either-order-each-give-their-own-room-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-three-coroutines-holding-large-values-resumed-in-every-order-each-give-their-own-room-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-stacks-carved-from-the-threads-own-leave-its-large-value-alone.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-c-longjmp-over-a-callback-inside-a-coroutine-gives-its-room-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-switched-by-a-librarys-own-switch-each-give-their-own-room-back.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-default-found-leave-its-large-value-alone.hero", why: DOORS_BY_NAME_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-next-found-leave-its-large-value-alone.hero", why: DOORS_BY_NAME_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-the-c-librarys-handle-found-leave-its-large-value-alone.hero", why: DOORS_BY_NAME_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-the-programs-own-handle-found-leave-its-large-value-alone.hero", why: DOORS_BY_NAME_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-the-dlsym-of-dlsym-found-leave-its-large-value-alone.hero", why: DOORS_BY_NAME_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-the-systems-other-lookup-found-leave-its-large-value-alone.hero", why: DOORS_BY_NAME_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-every-name-the-runtime-defines-in-place-of-the-c-librarys-is-answered-by-every-door.hero", why: DOORS_BY_NAME_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-yields-by-saving-into-another-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-that-frees-the-context-it-was-switched-to-and-yields-by-saving-into-another-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-that-makes-the-context-it-was-switched-to-unreadable-and-yields-by-saving-into-another-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-that-frees-the-context-it-was-switched-to-and-ends-through-uc-link-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-own-stack-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-jmp-buf-in-a-static-page-made-unreadable-before-the-next-save-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-context-in-a-static-page-made-unreadable-before-the-next-save-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-jmp-buf-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-context-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-librarys-own-switch-onto-stacks-carved-from-the-threads-own-leaves-a-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-one-coroutine-switched-onto-a-stack-carved-from-the-threads-own-leaves-a-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-carved-inside-a-carved-coroutine-each-keep-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-coroutine-holding-a-large-value-across-its-own-switch-on-a-carved-stack-leaves-the-callers-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-one-carved-region-each-keep-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-region-carved-from-the-threads-own-leave-a-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-carved-region-ended-first-to-last-leave-a-large-value-alone.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-each-keep-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-c-jump-made-where-a-helper-abandoned-a-coroutine-gives-back-what-the-callback-held.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-c-jump-made-where-a-helper-once-carved-a-coroutines-stack-gives-back-what-the-callback-held.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-once-carved-a-coroutines-stack-has-the-threads-room.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-abandoned-a-coroutine-is-refused-as-another-threads.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-called-again-carves-nothing-is-refused-as-another-threads.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-once-made-a-context-is-refused-as-another-threads.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-once-ran-a-coroutine-is-refused-as-another-threads.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-callbacks-left-by-setcontext-where-a-helper-once-carved-a-coroutines-stack-are-given-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-ended-first-to-last-each-keep-their-large-values.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-one-heap-region-over-makecontext-each-keep-their-large-values.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2848-a-handler-setcontexts-into-a-context-makecontext-made-on-the-runners-frame-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2848-a-handler-setcontexts-into-a-context-makecontext-made-on-the-heap-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-runners-frame-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-heap-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2848-getcontext-and-setcontext-as-a-jump-on-the-own-stack-then-a-jump-out-of-a-handler-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2848-a-coroutine-makecontext-hands-twelve-arguments-reads-all-twelve-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-a-coroutine-a-uc-link-started-on-the-heap-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-a-coroutine-a-uc-link-started-on-the-runners-frame-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-a-coroutine-made-after-the-uc-link-naming-it-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-the-third-coroutine-of-a-chain-of-uc-links-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2851-a-handler-jumps-into-a-coroutine-that-yielded-unseen-saving-into-its-heap-context-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2851-a-handler-jumps-into-a-coroutine-that-yielded-unseen-saving-into-its-static-context-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2851-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-heap-context-coroutines-ended-stack-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-after-a-handler-was-left-by-a-jump-runs.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2855-a-handler-left-by-a-jump-and-jumped-back-into-from-a-coroutine-on-the-heap-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2853-fibres-carved-from-a-frame-entered-by-setcontext-then-longjmp-run-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2852-fibres-carved-from-a-frame-call-the-function-under-the-sanitizer-and-run.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-tasks-parked-by-c-between-steps-are-switched-back-into-then-c-jumps-out-of-callbacks-on-their-stack.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-openssl-async-jobs-on-heap-fibres-run-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-twenty-one-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2872-a-handler-on-a-coroutines-stack-that-saved-inside-itself-then-left-by-a-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero", why: RAW_SYSCALL_ON_WINDOWS)
-        Skip(name: "tests/golden/run/a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump.hero", why: ALARM_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2872-a-handler-on-the-own-stack-saving-nothing-left-by-a-jump-onto-a-coroutine-on-the-heap-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2872-a-handler-on-the-own-stack-that-saved-inside-itself-then-jumped-onto-a-coroutine-on-the-runners-frame-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2872-a-handler-on-the-own-stack-that-saved-inside-itself-then-jumped-onto-a-coroutine-on-the-heap-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2868-a-handler-saving-nothing-jumps-into-a-coroutine-that-yielded-unseen-into-another-context-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2868-a-handler-that-saved-inside-itself-jumps-into-a-coroutine-that-yielded-unseen-into-another-context-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2868-a-handler-on-a-coroutine-resumed-unseen-that-saved-inside-itself-then-left-by-a-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2868-a-coroutine-entered-by-swapcontext-run-to-its-end-then-a-handler-that-saved-inside-itself-jumps-back-onto-its-stack-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2868-a-coroutine-entered-by-setcontext-run-to-its-end-then-a-handler-that-saved-inside-itself-jumps-back-onto-its-stack-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero", why: SYSV_SWITCH_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-their-stacks-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2896-coroutines-on-heap-stacks-jumping-within-their-own-frames-run-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2896-a-coroutine-on-a-heap-stack-jumping-within-its-own-frames-ends-the-program-there-under-the-sanitizer.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-back-into-the-call-the-signal-interrupted-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-a-callback-while-a-handler-it-left-by-a-jump-is-away-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-after-its-handlers-returned-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-is-refused-only-on-the-thread-whose-handler-is-away.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-left-for-good-on-an-abandoned-coroutine-stands-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-on-a-coroutines-stack-it-left-by-a-jump-is-away-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-on-an-alternate-stack-it-left-by-a-jump-is-away-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-that-saved-inside-itself-is-away-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-carved-from-the-runners-frame-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-a-coroutine-that-called-nothing-is-stopped-at-its-return.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-into-the-heap-then-jumped-to-the-runner-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-on-the-runners-frame-then-jumped-to-the-runner-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-then-jumped-to-the-runner-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-into-the-heap-then-jumped-onto-a-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-carved-from-the-runners-frame-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-boost-coroutines-stack-that-switched-to-the-scheduler-which-recovered-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-boost-then-jumped-into-a-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-boost-then-jumped-to-the-runner-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-a-boost-coroutines-stack-jumps-back-into-the-chunk-it-cut-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-jumps-back-into-the-chunk-it-cut-over-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-boost-coroutine-and-back-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-boost-coroutine-that-recovers-by-a-local-jump-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-on-the-alternate-stack-over-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-over-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-boost-coroutine-and-back-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-boost-coroutine-carved-from-the-runners-frame-that-recovers-by-a-local-jump-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-jumping-back-into-the-threads-own-loop-beside-boost-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-threads-own-loop-beside-boost-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-loop-that-saved-its-point-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-transcribed-boost-coroutines-stack-that-switched-to-the-scheduler-which-recovered-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-transcribed-boost-then-jumped-into-a-coroutine-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-transcribed-boost-then-jumped-to-the-runner-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-transcribed-boost-scheduler-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-transcribed-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-a-transcribed-boost-coroutines-stack-jumps-back-into-the-chunk-it-cut-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-jumps-back-into-the-chunk-it-cut-over-transcribed-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-transcribed-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-transcribed-boost-coroutines-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-transcribed-boost-coroutine-and-back-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-transcribed-boost-coroutine-that-recovers-by-a-local-jump-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-on-the-alternate-stack-over-transcribed-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-over-transcribed-boost-coroutines-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-transcribed-boost-coroutine-and-back-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-transcribed-boost-coroutine-carved-from-the-runners-frame-that-recovers-by-a-local-jump-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-jumping-back-into-the-threads-own-loop-beside-transcribed-boost-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-threads-own-loop-beside-transcribed-boost-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-a-callback-c-suspends-on-one-thread-and-resumes-on-another-is-refused.hero", why: RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused.hero", why: RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero", why: COUNTING_CANARY_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-a-c-and-heroes-alternation-and-a-callback-with-little-room-run-right-as-deep-as-the-base-ran-them.hero", why: COUNTING_CANARY_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-a-callback-recursing-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero", why: COUNTING_CANARY_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-a-callback-recursing-past-a-coroutines-stack-in-a-static-array-is-told-with-nothing-written-below.hero", why: COUNTING_CANARY_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero", why: COUNTING_CANARY_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero", why: COUNTING_CANARY_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero", why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-a-setcontext-loads-at-its-first-instructions-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-the-c-library-is-loading-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-on-an-alternate-stack-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2916-a-handler-swapping-other-contexts-at-a-swapcontexts-first-instructions-runs.hero", why: POSIX_CONTEXT_SHAPES_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-a-signal-taken-inside-another-handlers-entry-keeps-the-handlers-record-whole.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-3043-handlers-nested-past-the-runtimes-record-each-return-whole.hero", why: SIGJMP_BUF_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-finished-thread-a-library-started-as-a-handles-life-is-told-as-a-thread.case/main.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-a-library-starts-as-a-handles-life-is-told-as-a-thread.case/main.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-finished-and-never-joined-is-told-as-finished.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-still-running-holding-a-str-when-main-returns-is-the-programs-mistake.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-that-has-not-built-its-str-yet-when-main-returns-is-told.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2863-a-thread-held-is-told-still-running-however-late-main-returns.hero", why: PTHREAD_ORDER_ON_WINDOWS)
-        Skip(name: "tests/golden/run/fixedbugs-2863-a-thread-that-ends-late-is-told-finished-once-main-has-waited-for-its-end.hero", why: PTHREAD_ORDER_ON_WINDOWS)
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-handler-the-next-sigaction-dlsym-found-installed-is-refused.hero",
+            why: DLFCN_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-handler-installed-by-a-raw-system-call-that-allocates-inside-the-allocator-is-stopped-by-name.hero",
+            why: RAW_SYSCALL_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2522-a-handler-installed-by-a-raw-system-call-that-lends-inside-the-lend-tracking-is-stopped-by-name.hero",
+            why: RAW_SYSCALL_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2583-a-sigabrt-another-process-sends-under-a-library-handler-that-returns-goes-on.hero",
+            why: SYS_WAIT_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2583-a-sigabrt-the-program-sends-itself-under-a-library-handler-that-returns-goes-on.hero",
+            why: SYS_WAIT_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2583-a-sigtrap-another-process-sends-under-a-library-handler-that-returns-goes-on.hero",
+            why: SYS_WAIT_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2583-a-sigtrap-the-program-sends-itself-under-a-library-handler-that-returns-goes-on.hero",
+            why: SYS_WAIT_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2583-an-abort-under-a-library-handler-that-returns-ends-the-process-with-nothing-said.hero",
+            why: SYS_WAIT_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2611-a-sender-that-is-no-process-is-not-named.hero",
+            why: FORGED_SENDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-thread-blocked-printing-into-a-pipe-nobody-reads-holds-back-no-report.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2587-a-must-on-an-error-is-told-at-once-while-a-thread-is-blocked-printing.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2587-a-runtime-panic-is-told-at-once-while-a-thread-is-blocked-printing.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2587-an-index-past-the-end-is-told-at-once-while-a-thread-is-blocked-printing.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2587-an-overflow-is-told-at-once-while-a-thread-is-blocked-printing.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2600-a-function-the-program-registers-at-exit-runs-while-a-thread-is-blocked-printing.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-printing.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2600-exit-ends-at-once-while-a-thread-is-blocked-writing-stderr.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2600-exit-keeps-its-code-while-a-thread-is-blocked-printing.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2606-a-runtime-panic-ends-while-a-thread-is-blocked-writing-stderr.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2606-an-index-past-the-end-ends-while-a-thread-is-blocked-writing-stderr.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2606-main-returning-with-a-thread-unjoined-ends-while-it-is-blocked-writing-stderr.hero",
+            why: PIPE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2582-two-threads-printing-at-once-each-write-whole-lines.hero",
+            why: O_CLOEXEC_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2606-a-runtime-panic-is-said-while-a-thread-keeps-stderrs-lock.hero",
+            why: FLOCKFILE_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-holding-large-values-resumed-in-either-order-each-give-their-own-room-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-three-coroutines-holding-large-values-resumed-in-every-order-each-give-their-own-room-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-lending-a-local-and-a-buffer-to-c-across-switches-each-give-their-own-region-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-stacks-carved-from-the-threads-own-leave-its-large-value-alone.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-a-thread-spawn-started-each-give-their-own-room-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-left-for-good-holding-a-large-value-has-its-room-given-back-on-its-stack.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-c-longjmp-over-a-callback-inside-a-coroutine-gives-its-room-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-switched-by-a-librarys-own-switch-each-give-their-own-room-back.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-default-found-leave-its-large-value-alone.hero",
+            why: DOORS_BY_NAME_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-rtld-next-found-leave-its-large-value-alone.hero",
+            why: DOORS_BY_NAME_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-the-c-librarys-handle-found-leave-its-large-value-alone.hero",
+            why: DOORS_BY_NAME_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-dlsym-with-the-programs-own-handle-found-leave-its-large-value-alone.hero",
+            why: DOORS_BY_NAME_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-the-dlsym-of-dlsym-found-leave-its-large-value-alone.hero",
+            why: DOORS_BY_NAME_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-carved-stacks-made-by-a-makecontext-the-systems-other-lookup-found-leave-its-large-value-alone.hero",
+            why: DOORS_BY_NAME_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-every-name-the-runtime-defines-in-place-of-the-c-librarys-is-answered-by-every-door.hero",
+            why: DOORS_BY_NAME_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-yields-by-saving-into-another-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-that-frees-the-context-it-was-switched-to-and-yields-by-saving-into-another-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-that-makes-the-context-it-was-switched-to-unreadable-and-yields-by-saving-into-another-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-that-unmaps-the-context-it-was-switched-to-and-ends-through-uc-link-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-that-frees-the-context-it-was-switched-to-and-ends-through-uc-link-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-own-stack-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-that-yields-by-saving-into-another-context-on-the-heap-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-jmp-buf-in-a-static-page-made-unreadable-before-the-next-save-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-context-in-a-static-page-made-unreadable-before-the-next-save-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-jmp-buf-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-context-in-an-alternate-stack-unmapped-while-registered-before-the-next-save-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-librarys-own-switch-onto-stacks-carved-from-the-threads-own-leaves-a-large-value-alone.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-one-coroutine-switched-onto-a-stack-carved-from-the-threads-own-leaves-a-large-value-alone.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-carved-from-the-extern-calls-own-frame-each-keep-their-large-values.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-carved-inside-a-carved-coroutine-each-keep-their-large-values.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-on-stacks-carved-from-a-spawned-threads-own-leave-its-large-value-alone.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-local-and-a-buffer-lent-across-a-librarys-own-switch-on-carved-stacks-are-each-given-back.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-coroutine-holding-a-large-value-across-its-own-switch-on-a-carved-stack-leaves-the-callers-alone.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-function-giving-back-its-large-value-after-a-carved-coroutine-yielded-keeps-it-whole.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-one-carved-region-each-keep-their-large-values.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-more-than-64-tasks-parked-by-c-are-each-switched-back-into-and-the-callback-above-them-kept.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-callback-jumped-out-of-low-on-a-carved-fibre-leaves-the-frames-below-the-fibre-alone.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-c-longjmp-inside-coroutines-copied-out-and-in-of-one-carved-region-keeps-their-large-values.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-region-carved-from-the-threads-own-leave-a-large-value-alone.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-carved-region-ended-first-to-last-leave-a-large-value-alone.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-each-keep-their-large-values.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-c-jump-made-where-a-helper-abandoned-a-coroutine-gives-back-what-the-callback-held.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-c-jump-made-where-a-helper-once-carved-a-coroutines-stack-gives-back-what-the-callback-held.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-abandoned-a-coroutine-has-the-threads-room.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-callback-c-calls-where-a-helper-once-carved-a-coroutines-stack-has-the-threads-room.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-handler-jumping-back-where-a-helper-abandoned-a-coroutine-lets-a-callback-run.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-abandoned-a-coroutine-is-refused-as-another-threads.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-called-again-carves-nothing-is-refused-as-another-threads.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-once-made-a-context-is-refused-as-another-threads.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-jump-onto-mains-save-where-a-helper-once-ran-a-coroutine-is-refused-as-another-threads.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-callbacks-left-by-setcontext-where-a-helper-once-carved-a-coroutines-stack-are-given-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-a-heap-region-ended-first-to-last-each-keep-their-large-values.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-coroutines-copied-out-and-in-of-one-heap-region-over-makecontext-each-keep-their-large-values.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2848-a-handler-setcontexts-into-a-context-makecontext-made-on-the-runners-frame-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2848-a-handler-setcontexts-into-a-context-makecontext-made-on-the-heap-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-runners-frame-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2848-a-handler-jumps-into-a-coroutine-setcontext-started-on-the-heap-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2848-getcontext-and-setcontext-as-a-jump-on-the-own-stack-then-a-jump-out-of-a-handler-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2848-a-coroutine-makecontext-hands-twelve-arguments-reads-all-twelve-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-a-coroutine-a-uc-link-started-on-the-heap-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-a-coroutine-a-uc-link-started-on-the-runners-frame-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-a-coroutine-made-after-the-uc-link-naming-it-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2850-a-handler-jumps-into-the-third-coroutine-of-a-chain-of-uc-links-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2850-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-uc-link-started-coroutines-ended-stack-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2851-a-handler-jumps-into-a-coroutine-that-yielded-unseen-saving-into-its-heap-context-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2851-a-handler-jumps-into-a-coroutine-that-yielded-unseen-saving-into-its-static-context-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2851-a-siglongjmp-out-of-a-handler-onto-frames-that-reuse-a-heap-context-coroutines-ended-stack-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-after-a-handler-was-left-by-a-jump-runs.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2855-a-coroutine-on-a-carved-stack-leaving-for-good-by-a-longjmp-to-its-host-runs.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2855-a-handler-left-by-a-jump-and-jumped-back-into-from-a-coroutine-on-the-heap-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2853-fibres-carved-from-a-frame-entered-by-setcontext-then-longjmp-run-under-the-sanitizer.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2853-openssl-async-jobs-on-carved-fibres-run-under-the-sanitizer.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2852-fibres-carved-from-a-frame-call-the-function-under-the-sanitizer-and-run.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-two-fibres-a-programs-own-assembly-starts-with-the-frame-pointer-at-their-top-call-the-function-and-run.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-fibre-yielding-inside-a-nested-callback-is-switched-back-into-and-run.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-tasks-parked-by-c-between-steps-are-switched-back-into-then-c-jumps-out-of-callbacks-on-their-stack.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-frames-left-by-setcontext-on-three-stacks-run-under-the-sanitizer.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-openssl-async-jobs-on-heap-fibres-run-under-the-sanitizer.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-nine-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-twenty-one-handlers-left-by-a-jump-on-two-stacks-then-a-coroutine-resumed-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2872-a-handler-on-a-coroutines-stack-left-by-a-jump-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2872-a-handler-on-a-coroutines-stack-that-saved-inside-itself-then-left-by-a-jump-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2873-a-watchdog-jumping-out-of-the-allocator-is-stopped-in-words-naming-the-jump.hero",
+            why: RAW_SYSCALL_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/a-watchdog-jumping-out-of-the-allocator-is-stopped-at-the-jump.hero",
+            why: ALARM_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2872-a-handler-on-the-own-stack-saving-nothing-left-by-a-jump-onto-a-coroutine-on-the-heap-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2872-a-handler-on-the-own-stack-that-saved-inside-itself-then-jumped-onto-a-coroutine-on-the-runners-frame-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2872-a-handler-on-the-own-stack-that-saved-inside-itself-then-jumped-onto-a-coroutine-on-the-heap-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2868-a-handler-saving-nothing-jumps-into-a-coroutine-that-yielded-unseen-into-another-context-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2868-a-handler-that-saved-inside-itself-jumps-into-a-coroutine-that-yielded-unseen-into-another-context-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2868-a-handler-on-a-coroutine-resumed-unseen-that-saved-inside-itself-then-left-by-a-jump-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2868-a-coroutine-entered-by-swapcontext-run-to-its-end-then-a-handler-that-saved-inside-itself-jumps-back-onto-its-stack-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2868-a-coroutine-entered-by-setcontext-run-to-its-end-then-a-handler-that-saved-inside-itself-jumps-back-onto-its-stack-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/unwind-a-coroutine-on-the-heap-left-for-good-by-a-jump-to-its-host-is-not-unwound.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/unwind-a-coroutine-of-a-librarys-own-switch-on-the-heap-left-for-good-is-not-unwound.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/unwind-a-catch-yielding-on-a-copied-coroutine-keeps-what-it-reads-past-the-others-return-at-its-address.hero",
+            why: SYSV_SWITCH_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-callbacks-c-leaves-by-setcontext-on-the-threads-own-stack-give-their-stacks-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-their-stacks-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-nested-callbacks-c-leaves-by-setcontext-on-a-coroutines-own-stack-give-both-stacks-back.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2896-coroutines-on-heap-stacks-jumping-within-their-own-frames-run-under-the-sanitizer.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2896-a-coroutine-on-a-heap-stack-jumping-within-its-own-frames-ends-the-program-there-under-the-sanitizer.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-back-into-the-call-the-signal-interrupted-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-c-returning-into-a-callback-while-a-handler-it-left-by-a-jump-is-away-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-c-returning-into-the-program-after-its-handlers-returned-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-c-returning-into-the-program-is-refused-only-on-the-thread-whose-handler-is-away.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-left-for-good-on-an-abandoned-coroutine-stands-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-on-a-coroutines-stack-it-left-by-a-jump-is-away-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-on-an-alternate-stack-it-left-by-a-jump-is-away-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-c-returning-into-the-program-while-a-handler-that-saved-inside-itself-is-away-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2918-a-handler-on-the-alternate-stack-that-saved-inside-itself-then-jumped-into-a-coroutine-carved-from-the-runners-frame-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-a-coroutine-that-called-nothing-is-stopped-at-its-return.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-brought-back-by-its-own-assembly-after-the-program-ran-is-stopped-at-its-return.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-into-the-heap-then-jumped-to-the-runner-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-on-the-runners-frame-then-jumped-to-the-runner-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-coroutines-stack-that-saved-by-its-own-assembly-then-jumped-to-the-runner-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-into-the-heap-then-jumped-onto-a-coroutine-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-carved-from-the-runners-frame-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-own-stack-that-saved-by-its-own-assembly-then-jumped-onto-a-coroutine-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-boost-coroutines-stack-that-switched-to-the-scheduler-which-recovered-by-a-local-jump-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-boost-then-jumped-into-a-coroutine-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-boost-then-jumped-to-the-runner-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-a-boost-coroutines-stack-jumps-back-into-the-chunk-it-cut-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-jumps-back-into-the-chunk-it-cut-over-boost-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-boost-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-boost-coroutine-and-back-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-boost-coroutine-that-recovers-by-a-local-jump-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-on-the-alternate-stack-over-boost-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-over-boost-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-boost-coroutine-and-back-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-boost-coroutine-carved-from-the-runners-frame-that-recovers-by-a-local-jump-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-watchdog-jumping-back-into-the-threads-own-loop-beside-boost-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-threads-own-loop-beside-boost-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-loop-that-saved-its-point-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-a-transcribed-boost-coroutines-stack-that-switched-to-the-scheduler-which-recovered-by-a-local-jump-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-transcribed-boost-then-jumped-into-a-coroutine-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-saved-by-transcribed-boost-then-jumped-to-the-runner-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-transcribed-boost-scheduler-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-handler-on-the-alternate-stack-that-switched-to-the-transcribed-boost-scheduler-which-recovered-by-a-local-jump-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-a-transcribed-boost-coroutines-stack-jumps-back-into-the-chunk-it-cut-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-jumps-back-into-the-chunk-it-cut-over-transcribed-boost-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-transcribed-boost-coroutines-and-the-scheduler-recovers-by-a-local-jump-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-preempts-transcribed-boost-coroutines-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-transcribed-boost-coroutine-and-back-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-on-the-alternate-stack-switches-into-its-own-transcribed-boost-coroutine-that-recovers-by-a-local-jump-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-on-the-alternate-stack-over-transcribed-boost-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-returns-over-transcribed-boost-coroutines-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-transcribed-boost-coroutine-and-back-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-transcribed-boost-coroutine-carved-from-the-runners-frame-that-recovers-by-a-local-jump-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-watchdog-jumping-back-into-the-threads-own-loop-beside-transcribed-boost-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2919-a-watchdog-on-the-alternate-stack-jumping-back-into-the-threads-own-loop-beside-transcribed-boost-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-a-callback-c-suspends-on-one-thread-and-resumes-on-another-is-refused.hero",
+            why: RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-a-callback-holding-values-c-suspends-on-one-thread-and-resumes-on-another-is-refused.hero",
+            why: RESUMED_ON_ANOTHER_THREAD_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-coroutines-c-never-resumes-each-holding-a-suspended-callback-end-at-the-rooms-bound-naming-the-stacks.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-a-callback-calling-a-helper-that-recurses-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero",
+            why: COUNTING_CANARY_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-a-c-and-heroes-alternation-and-a-callback-with-little-room-run-right-as-deep-as-the-base-ran-them.hero",
+            why: COUNTING_CANARY_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-a-callback-recursing-past-a-coroutines-malloc-stack-is-told-with-nothing-written-below.hero",
+            why: COUNTING_CANARY_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-a-callback-recursing-past-a-coroutines-stack-in-a-static-array-is-told-with-nothing-written-below.hero",
+            why: COUNTING_CANARY_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-a-callback-recursing-within-a-coroutines-malloc-stack-returns-right-with-nothing-written-below.hero",
+            why: COUNTING_CANARY_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-c-recursing-under-a-callback-writes-what-c-alone-writes.hero",
+            why: COUNTING_CANARY_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-a-callback-c-calls-with-sixteen-bytes-of-a-coroutines-stack-left-writes-nothing-below-it.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-measuring-and-copying-their-stack-inside-a-callback-run-right.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-shared-stack-coroutines-reached-through-function-values-inside-a-callback-run-right.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-callbacks-taking-a-record-of-two-doubles-a-16-aligned-record-or-a-union-with-sixteen-bytes-left-write-nothing-below.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-callbacks-whose-c-types-do-not-count-their-stacked-bytes-write-nothing-below-and-are-handed-them-right.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2913-callbacks-taking-records-of-sixteen-bytes-or-less-write-nothing-below-and-are-handed-them-right.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-handler-jumping-to-a-buffer-another-thread-saved-is-refused.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-a-setcontext-loads-at-its-first-instructions-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2916-a-handler-loading-the-context-the-c-library-is-loading-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2916-a-handler-on-an-alternate-stack-loading-the-context-a-swapcontext-loads-at-its-first-instructions-is-refused.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2916-a-handler-swapping-other-contexts-at-a-swapcontexts-first-instructions-runs.hero",
+            why: POSIX_CONTEXT_SHAPES_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-a-signal-taken-inside-another-handlers-entry-keeps-the-handlers-record-whole.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3043-handlers-nested-past-the-runtimes-record-each-return-whole.hero",
+            why: SIGJMP_BUF_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-finished-thread-a-library-started-as-a-handles-life-is-told-as-a-thread.case/main.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-str-thread-still-running-when-main-returns-is-the-programs-mistake.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-thread-a-library-starts-as-a-handles-life-is-told-as-a-thread.case/main.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-thread-finished-and-never-joined-is-told-as-finished.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-thread-holding-a-lease-when-main-returns-is-told-as-a-thread.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-thread-holding-no-block-when-main-returns-is-told-never-passed-in-silence.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-thread-still-running-holding-a-str-when-main-returns-is-the-programs-mistake.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-thread-that-has-not-built-its-str-yet-when-main-returns-is-told.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-a-thread-that-would-print-after-main-returns-never-prints.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2552-exit-ends-a-running-thread-with-the-process-and-says-nothing.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2863-a-thread-held-is-told-still-running-however-late-main-returns.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-2863-a-thread-that-ends-late-is-told-finished-once-main-has-waited-for-its-end.hero",
+            why: PTHREAD_ORDER_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3044-a-sender-paced-by-its-handler-never-nests-handlers-inside-the-runtimes-return.hero",
+            why: PACED_SIGNALS_ON_WINDOWS
+        )
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -548,8 +1554,14 @@ function build_reason(source: str) -> str?
 # report gives them, skipped on every other machine.
 function elsewhere() -> [Skip]
     return [
-        Skip(name: "fixedbugs-2053-a-header-that-defines-a-called-runtime-function-again-as-static-is-refused-on-windows", why: STATIC_ELSEWHERE)
-        Skip(name: "fixedbugs-2053-a-header-that-defines-an-uncalled-runtime-function-again-as-static-is-refused-on-windows", why: STATIC_ELSEWHERE)
+        Skip(
+            name: "fixedbugs-2053-a-header-that-defines-a-called-runtime-function-again-as-static-is-refused-on-windows",
+            why: STATIC_ELSEWHERE
+        )
+        Skip(
+            name: "fixedbugs-2053-a-header-that-defines-an-uncalled-runtime-function-again-as-static-is-refused-on-windows",
+            why: STATIC_ELSEWHERE
+        )
         Skip(name: "fixedbugs-2280-a-header-defining-a-static-main-is-told-on-windows", why: STATIC_MAIN_ELSEWHERE)
     ]
 
@@ -580,19 +1592,58 @@ function darwin_alone() -> [Skip]
     return [
         Skip(name: "fixedbugs-2344-an-empty-cpath", why: EMPTY_CPATH_IS_APPLES)
         Skip(name: "fixedbugs-2343-a-library-header-only-a-group-reaches", why: UNDERSCORE_STDIO_IS_DARWINS)
-        Skip(name: "fixedbugs-2447-a-guarded-sibling-the-sdks-socket-header-includes-after-the-programs-header", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-a-guarded-sibling-the-sdks-socket-header-includes-before-the-programs-header", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-an-unguarded-sibling-the-sdks-socket-header-includes-after-the-programs-header", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-an-unguarded-sibling-the-sdks-socket-header-includes-before-the-programs-header", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-a-file-a-header-names-out-of-its-folder-the-sdks-socket-header-includes-after", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-a-file-a-header-names-out-of-its-folder-the-sdks-socket-header-includes-before", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-a-file-a-root-header-names-in-quotes-the-sdks-socket-header-includes-after", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-a-file-a-root-header-names-in-quotes-the-sdks-socket-header-includes-before", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-a-pragma-once-sibling-the-sdks-socket-header-includes-after-the-programs-header", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "fixedbugs-2447-a-sibling-named-as-the-search-names-it-the-sdks-socket-header-includes-after", why: SOCKET_READS_TYPES_ON_DARWIN)
-        Skip(name: "the platform's header beside a library of a folder --library names is refused as two releases (panel 245's R3, defect 2448)", why: TEXT_STUB_IS_APPLES)
-        Skip(name: "a header and a library each of a folder the build names build, both halves named (panel 245's R3)", why: TEXT_STUB_IS_APPLES)
-        Skip(name: "a pasted header and a library each of a folder the build names build, both halves named (panel 245's R3, lane p261-beside)", why: TEXT_STUB_IS_APPLES)
+        Skip(
+            name: "fixedbugs-2447-a-guarded-sibling-the-sdks-socket-header-includes-after-the-programs-header",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-a-guarded-sibling-the-sdks-socket-header-includes-before-the-programs-header",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-an-unguarded-sibling-the-sdks-socket-header-includes-after-the-programs-header",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-an-unguarded-sibling-the-sdks-socket-header-includes-before-the-programs-header",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-a-file-a-header-names-out-of-its-folder-the-sdks-socket-header-includes-after",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-a-file-a-header-names-out-of-its-folder-the-sdks-socket-header-includes-before",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-a-file-a-root-header-names-in-quotes-the-sdks-socket-header-includes-after",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-a-file-a-root-header-names-in-quotes-the-sdks-socket-header-includes-before",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-a-pragma-once-sibling-the-sdks-socket-header-includes-after-the-programs-header",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "fixedbugs-2447-a-sibling-named-as-the-search-names-it-the-sdks-socket-header-includes-after",
+            why: SOCKET_READS_TYPES_ON_DARWIN
+        )
+        Skip(
+            name: "the platform's header beside a library of a folder --library names is refused as two releases (panel 245's R3, defect 2448)",
+            why: TEXT_STUB_IS_APPLES
+        )
+        Skip(
+            name: "a header and a library each of a folder the build names build, both halves named (panel 245's R3)",
+            why: TEXT_STUB_IS_APPLES
+        )
+        Skip(
+            name: "a pasted header and a library each of a folder the build names build, both halves named (panel 245's R3, lane p261-beside)",
+            why: TEXT_STUB_IS_APPLES
+        )
     ]
 
 # **An emission that names the platform's own C is that platform's**, blessed
@@ -682,15 +1733,27 @@ function platform_emissions() -> [Skip]
         Skip(name: "run/ffi-a-record-holding-a-lock-is-lent-in-place", why: MEMBERS_ARE_THE_PLATFORMS)
         Skip(name: "run/lent-a-record-holding-a-lock-is-read-in-place", why: MEMBERS_ARE_THE_PLATFORMS)
         Skip(name: "run/fixedbugs-094-the-systems-mutex-initialiser-builds-a-record", why: MEMBERS_ARE_THE_PLATFORMS)
-        Skip(name: "run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote", why: MEMBERS_ARE_THE_PLATFORMS)
+        Skip(
+            name: "run/fixedbugs-173-a-regular-expression-gets-the-bytes-its-author-wrote",
+            why: MEMBERS_ARE_THE_PLATFORMS
+        )
         Skip(name: "run/fixedbugs-a-tag-names-a-handle-and-a-record", why: MEMBERS_ARE_THE_PLATFORMS)
         Skip(name: "run/ffi-a-construction-polls-an-sdl3-event", why: MEMBERS_ARE_THE_PLATFORMS)
         Skip(name: "fixedbugs/a-header-field-that-is-not-const", why: MEMBERS_ARE_THE_PLATFORMS)
         Skip(name: "examples/ctime/main", why: MEMBERS_ARE_THE_PLATFORMS)
-        Skip(name: "run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros", why: CALLED_PAST_THE_PLATFORMS_MACROS)
-        Skip(name: "run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none", why: LIBRARY_WORDS_ARE_THE_PLATFORMS)
+        Skip(
+            name: "run/fixedbugs-2511-the-signal-set-functions-are-called-past-darwins-macros",
+            why: CALLED_PAST_THE_PLATFORMS_MACROS
+        )
+        Skip(
+            name: "run/fixedbugs-a-header-s-macro-over-a-word-of-c-s-library-builds-where-the-program-binds-none",
+            why: LIBRARY_WORDS_ARE_THE_PLATFORMS
+        )
         Skip(name: "run/ffi-a-callback-takes-the-headers-own-integer-words", why: CALLBACK_WORDS_ARE_THE_PLATFORMS)
-        Skip(name: "run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard", why: LIMIT_WORDS_ARE_THE_PLATFORMS)
+        Skip(
+            name: "run/fixedbugs-568-a-group-constant-reads-the-library-s-limit-after-the-guard",
+            why: LIMIT_WORDS_ARE_THE_PLATFORMS
+        )
     ]
 
 # Why the emission labelled `label` is each platform's own, on every machine
@@ -1007,7 +2070,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # forged sender is no process: its header refused at `siginfo_t`, an
     # unknown type name, by `zig cc` 0.15.2 for both Windows targets, the
     # header alone, on 2026-12-03 (`FORGED_SENDER_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 316
+    # Then the 1 of lane b41-rt (defect 3044's repair, `0d9aaf426`), a sender
+    # paced by its handler, which waits with the paced signals MSVC's library
+    # does not have (`PACED_SIGNALS_ON_WINDOWS`); the lane added the case and
+    # not the count, which the round's merge read on 2026-12-04.
+    assert unbuildable_on_windows().len() == 317
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

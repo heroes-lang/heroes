@@ -1,0 +1,58 @@
+# A set's descriptor, which a user interface's loop waits on beside its own
+# events (panel 256's R9, provisional), is readable while an entry of the set
+# is ready, as `hero_poll.h` says under `hero_poll_descriptor`; and so it is
+# once an entry is added ready to a set whose descriptor was handed out
+# already (defect 3050). A regular file is ready at every wait and a mailbox
+# holding a value is ready at once, and neither stands on a descriptor the
+# system tells, so until the repair the add rang nothing on Darwin and Linux,
+# nor set the event on Windows, and a loop on readability alone was told
+# neither until something else rang. The two lines that printed 0 are marked.
+# The C is in the header beside this file; each line prints 1 where the step
+# held. On Windows the descriptor is the handle of an event the set owns, and
+# `readable` is that event being set.
+extern "hero_os.h"
+    function hero_os_pid() -> i64
+    function hero_fs_remove(path: cstr lent) -> i64
+
+extern "fixedbugs-3050-added.h" layer
+    function added_made() -> i64
+    function added_readable(want: i64) -> i64
+    function added_told(want: i64) -> i64
+    function added_file(path: cstr lent) -> i64
+    function added_mailbox(number: i64) -> i64
+    function added_taken_out() -> i64
+    function added_closed() -> i64
+
+function main()
+    path = "build/heroes-golden-3050-" + hero_os_pid().to_str() + ".txt"
+    write_file(path: path, text: "a regular file is ready at every wait\n").must()
+    print(f"an empty set, its descriptor handed: {added_made()}")
+    print(f"a wait tells nothing: {added_told(0)}")
+    print(f"then not readable: {added_readable(0)}")
+    print(f"a file added: {added_file(path: path.cstr())}")
+
+    # 0 until the repair: the add rang nothing for the file.
+    print(f"readable at once: {added_readable(1)}")
+    print(f"a wait tells the file: {added_told(1)}")
+    print(f"the file taken out: {added_taken_out()}")
+    print(f"a wait tells nothing: {added_told(0)}")
+    print(f"then not readable: {added_readable(0)}")
+    m: (mailbox i64) = mailbox()
+    m.send(7).must()
+    print(f"a mailbox holding a value added: {added_mailbox(m.number())}")
+
+    # 0 until the repair: the watch rings at a send, and the value came first.
+    print(f"readable at once: {added_readable(1)}")
+    print(f"a wait tells the mailbox: {added_told(1)}")
+    _ = m.receive(within_ms: 0).must()
+    print(f"the value taken, a wait tells nothing: {added_told(0)}")
+    print(f"then not readable: {added_readable(0)}")
+    print(f"the mailbox taken out: {added_taken_out()}")
+    e: (mailbox i64) = mailbox()
+    print(f"an empty mailbox added: {added_mailbox(e.number())}")
+    print(f"not readable, nothing is ready: {added_readable(0)}")
+    e.send(8).must()
+    print(f"a value sent, readable: {added_readable(1)}")
+    print(f"a wait tells it: {added_told(1)}")
+    print(f"the set closed and the file: {added_closed()}")
+    _ = hero_fs_remove(path: path.cstr())

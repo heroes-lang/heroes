@@ -96,6 +96,14 @@ on:
     # its `paths:`, which that build holds to its reads, so a site that does not
     # build is a red workflow rather than a bad deploy.
     #
+    # **The sentence above that no file under `site/` is read by the net was
+    # false by 2026-12-04** (defect 2617): `unseen` reads every file of the
+    # project, the site's three paths below among them, `records` the pages
+    # under `site/src/html/`, and `spec` `site/README.md`. So
+    # `.github/workflows/texts.yml`, which runs those three, runs on the
+    # site's three lines as well as on the texts; it builds no site and
+    # deploys nothing.
+    #
     # **And the texts have their own workflow, so a push of texts alone starts
     # none of this one** (the author's words of 2026-12-02: at about 16:42,
     # meant as *do it now, before the tag*, on the ask *build everything only
@@ -104,8 +112,9 @@ on:
     # not simply make two CIs, one for Heroes' code and compiler and one for
     # the docs and texts? they stand in different root folders*). The lines
     # after the site's three below are the texts, and
-    # `.github/workflows/texts.yml` runs on exactly them, its `paths:`, with
-    # its own workflow file: one Linux job, the compiler built from the seed
+    # `.github/workflows/texts.yml` runs on exactly them and the site's three
+    # (defect 2617), its `paths:`, with its own workflow file: one Linux job,
+    # the compiler built from the seed
     # and then from the tree, the net's own tests and `records`, `unseen`,
     # `spec` and `latency`. Two workflows rather than one that asks which
     # kind of push it is, because one workflow's run for a push of texts

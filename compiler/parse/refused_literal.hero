@@ -57,7 +57,7 @@ function closed(c: cursor.Cursor, text: str) -> bool
 
     # The classic `'\'`, its backslash before the quote that should close it,
     # ends there, the rest of its line lexed, and is the character its certain
-    # fix writes, `'\\'` (`literals.unterminated_char`, lane recovery-b2).
+    # fix writes, `'\\'` (`char_literal.unterminated_char`, lane recovery-b2).
     if quote == '\'' && s.end - s.start == 3 && literals.classic_backslash(text, at: s.start)
         return true
 

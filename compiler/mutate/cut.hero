@@ -6,7 +6,8 @@
 # modules), and while its generator lived there a plan could be replayed
 # from the tree and never cut again. This is that generator, its rules
 # read from the Python line by line; measured against it record for record
-# on one compiler and one tree (the lane's report). A cut, in order:
+# on one compiler and one tree (the lane's report). A cut, in order, each
+# phase on the workers' threads (`mutate/cut_phase.hero`):
 #
 # - the tree's programs copied into `<out>/work/mirror`; the census, `check
 #   --brief` of each where it stands; the baseline, each accepted program
@@ -31,6 +32,7 @@ use module/reading
 use mutate/ascii_json
 use mutate/child
 use mutate/cut_corpus
+use mutate/cut_phase
 use mutate/cut_workers
 use mutate/json_fields
 use mutate/json_read
@@ -40,10 +42,6 @@ use mutate/mutant
 use mutate/pair_plan
 use mutate/strata
 use mutate/tokens
-
-extern "hero_os.h"
-    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
-    function hero_thread_join(handle: i64) -> i64
 
 record Made
     files: i64
@@ -85,14 +83,14 @@ function cut(compiler: str, tree: str, out: str) -> Made?
     unread = cut_corpus.mirrored(tree: tree, files: files, mirror: mirror)?
     mirrored = without(files: files, gone: unread)
     cut_workers.write_job(cut_workers.Job(compiler: compiler, out: out))?
-    census = phase(out, which: cut_workers.CENSUS, tasks: mirrored)?
-    written(out + "/work/census.jsonl", lines: census)?
+    census = cut_phase.run(out, which: cut_workers.CENSUS, tasks: mirrored)?
+    cut_workers.written(out + "/work/census.jsonl", lines: census)?
     accepted = where(records: census, files: mirrored, name: "kind", value: "accepted")?
-    base = phase(out, which: cut_workers.BASELINE, tasks: accepted)?
-    written(out + "/work/baseline.jsonl", lines: base)?
+    base = cut_phase.run(out, which: cut_workers.BASELINE, tasks: accepted)?
+    cut_workers.written(out + "/work/baseline.jsonl", lines: base)?
     clean = where(records: base, files: accepted, name: "clean", value: "true")?
     kept = within_cap(mirror: mirror, out: out, clean: clean)?
-    _ = phase(out, which: cut_workers.LEX, tasks: kept)?
+    _ = cut_phase.run(out, which: cut_workers.LEX, tasks: kept)?
     programs = modelled(out: out, mirror: mirror, kept: kept)?
     sites = strata.candidates(programs)?
     chosen: [mutant.Mutant] @= []
@@ -104,14 +102,14 @@ function cut(compiler: str, tree: str, out: str) -> Made?
         for m in strata.stratified(one.op, found: one.found, cap: strata.PER_OP)
             chosen @ chosen.push(m)
 
-    written(out + "/work/sites.txt", lines: counts)?
+    cut_workers.written(out + "/work/sites.txt", lines: counts)?
     by_file: {str: i64} @= {}
 
     for index in range(from: 0, to: programs.len())
         by_file[programs[index].path] @ index
 
     rows = strata.plan_rows(chosen, programs: programs, by_file: by_file, for_pairs: false)
-    judged_singles = verdicts(phase(out, which: cut_workers.SINGLES, tasks: rows)?)?
+    judged_singles = verdicts(cut_phase.run(out, which: cut_workers.SINGLES, tasks: rows)?)?
     named: [str] @= []
 
     for m in chosen
@@ -125,25 +123,25 @@ function cut(compiler: str, tree: str, out: str) -> Made?
         sites: sites
     )
     halves = strata.plan_rows(paired.extra, programs: programs, by_file: by_file, for_pairs: true)
-    judged_halves = verdicts(phase(out, which: cut_workers.HALVES, tasks: halves)?)?
+    judged_halves = verdicts(cut_phase.run(out, which: cut_workers.HALVES, tasks: halves)?)?
     all_rows: [str] @= rows
 
     for row in halves
         all_rows @ all_rows.push(row)
 
-    written(out + "/plan-singles.jsonl", lines: all_rows)?
+    cut_workers.written(out + "/plan-singles.jsonl", lines: all_rows)?
     pair_rows: [str] @= []
 
     for p in paired.pairs
         pair_rows @ pair_rows.push(pair_plan.row(p))
 
-    written(out + "/plan-pairs.jsonl", lines: pair_rows)?
+    cut_workers.written(out + "/plan-pairs.jsonl", lines: pair_rows)?
     base_rows: [str] @= judged_singles.base
 
     for row in judged_halves.base
         base_rows @ base_rows.push(row)
 
-    written(out + "/plan-base.jsonl", lines: base_rows)?
+    cut_workers.written(out + "/plan-base.jsonl", lines: base_rows)?
     planted: {str: bool} @= {}
 
     for m in chosen
@@ -156,13 +154,55 @@ function cut(compiler: str, tree: str, out: str) -> Made?
     frozen = cut_corpus.frozen(mirror: mirror, out: out, programs: sort(keys(planted)))?
     told = judged.told_lines(version.must().out)
     run: json_read.Json = .fields(
-        names: ["compiler", "version", "tree", "files", "unread", "accepted", "clean", "kept", "sites", "singles", "halves", "pairs", "programs", "corpus", "per_op", "pair_samples", "closure_cap"],
-        values: [json_fields.string(compiler), json_fields.strings(told), json_fields.string(tree), json_fields.whole(files.len()), json_fields.strings(unread), json_fields.whole(accepted.len()), json_fields.whole(clean.len()), json_fields.whole(kept.len()), json_fields.whole(total_sites(sites)), json_fields.whole(chosen.len()), json_fields.whole(paired.extra.len()), json_fields.whole(paired.pairs.len()), json_fields.whole(planted.len()), json_fields.whole(frozen), json_fields.whole(strata.PER_OP), json_fields.whole(pair_plan.SAMPLES), json_fields.whole(cut_corpus.CLOSURE_CAP)]
+        names: [
+            "compiler"
+            "version"
+            "tree"
+            "files"
+            "unread"
+            "accepted"
+            "clean"
+            "kept"
+            "sites"
+            "singles"
+            "halves"
+            "pairs"
+            "programs"
+            "corpus"
+            "per_op"
+            "pair_samples"
+            "closure_cap"
+        ],
+        values: [
+            json_fields.string(compiler)
+            json_fields.strings(told)
+            json_fields.string(tree)
+            json_fields.whole(files.len())
+            json_fields.strings(unread)
+            json_fields.whole(accepted.len())
+            json_fields.whole(clean.len())
+            json_fields.whole(kept.len())
+            json_fields.whole(total_sites(sites))
+            json_fields.whole(chosen.len())
+            json_fields.whole(paired.extra.len())
+            json_fields.whole(paired.pairs.len())
+            json_fields.whole(planted.len())
+            json_fields.whole(frozen)
+            json_fields.whole(strata.PER_OP)
+            json_fields.whole(pair_plan.SAMPLES)
+            json_fields.whole(cut_corpus.CLOSURE_CAP)
+        ]
     )
-    written(out + "/work/cut.json", lines: [ascii_json.written(run)])?
+    cut_workers.written(out + "/work/cut.json", lines: [ascii_json.written(run)])?
     process.remove_file(cut_workers.job_path())?
     return ok(
-        Made(files: files.len(), kept: kept.len(), sites: total_sites(sites), singles: all_rows.len(), pairs: paired.pairs.len())
+        Made(
+            files: files.len(),
+            kept: kept.len(),
+            sites: total_sites(sites),
+            singles: all_rows.len(),
+            pairs: paired.pairs.len()
+        )
     )
 
 function total_sites(sites: [strata.Sites]) -> i64
@@ -222,10 +262,20 @@ function within_cap(mirror: str, out: str, clean: [str]) -> [str]?
         if fits
             kept @ kept.push(rel)
         lines @ lines.push(
-            ascii_json.written(.fields(names: ["file", "modules", "bytes", "kept"], values: [json_fields.string(rel), json_fields.whole(read.len()), json_fields.whole(bytes), .truth(v: fits)]))
+            ascii_json.written(
+                .fields(
+                    names: ["file", "modules", "bytes", "kept"],
+                    values: [
+                        json_fields.string(rel)
+                        json_fields.whole(read.len())
+                        json_fields.whole(bytes)
+                        .truth(v: fits)
+                    ]
+                )
+            )
         )
 
-    written(out + "/work/closures.jsonl", lines: lines)?
+    cut_workers.written(out + "/work/closures.jsonl", lines: lines)?
     return ok(kept)
 
 # Each kept program modelled from its dump; a token the dump places where
@@ -255,7 +305,7 @@ function modelled(out: str, mirror: str, kept: [str]) -> [model.Program]?
         programs @ programs.push(p)
         process.remove_file(dump_at)?
 
-    written(out + "/work/problems.txt", lines: problems)?
+    cut_workers.written(out + "/work/problems.txt", lines: problems)?
     return ok(programs)
 
 # The singles' verdicts: whether each is a pair's first, whether a second,
@@ -283,77 +333,6 @@ function verdicts(records: [str]) -> Verdicts?
         base @ base.push(ascii_json.written(.fields(names: names, values: values)))
 
     return ok(Verdicts(reported: reported, second: second, base: base))
-
-# One phase over `tasks` on `cut_workers.JOBS` threads; its records in
-# task order.
-function phase(out: str, which: i64, tasks: [str]) -> [str]?
-    written(cut_workers.tasks_path(out, phase: which), lines: tasks)?
-    handles: [i64] @= []
-
-    for index in range(from: 0, to: cut_workers.JOBS)
-        handles @ handles.push(hero_thread_spawn(body: cut_workers.work, arg: index * 8 + which))
-
-    done: i64 @= 0
-
-    for h in handles
-        done @ done + hero_thread_join(handle: h)
-
-    if done != cut_workers.JOBS
-        return fail(code: "worker_failed", msg: failures(out, which: which))
-    rows: [str] @= []
-    filled: [bool] @= []
-
-    for _ in tasks
-        rows @ rows.push("")
-        filled @ filled.push(false)
-
-    for index in range(from: 0, to: cut_workers.JOBS)
-        path = cut_workers.records_path(out, phase: which, index: index)
-
-        for line in judged.told_lines(reading.text_of(path)?)
-            tab = first_tab(line)
-            task = json_fields.whole_of(.number(written: line.slice(from: 0, to: tab.default(0))))
-
-            if tab.is_err() || task.is_err() || task.must() < 0 || task.must() >= tasks.len() || filled[task.must()]
-                return fail(code: "worker_failed", msg: path + " holds a line that is no task's")
-            rows[task.must()] @ line.slice(from: tab.must() + 1, to: line.len())
-            filled[task.must()] @ true
-
-    for one in filled
-        if !one
-            return fail(code: "worker_failed", msg: "a task of phase " + which.to_str() + " has no record")
-
-    return ok(rows)
-
-function first_tab(line: str) -> i64?
-    for at in range(from: 0, to: line.len())
-        if line[at] == 9
-            return ok(at)
-
-    return fail(code: "no_tab", msg: "no tab")
-
-function failures(out: str, which: i64) -> str
-    said: [str] @= []
-
-    for index in range(from: 0, to: cut_workers.JOBS)
-        got = reading.text_of(cut_workers.failure_path(out, phase: which, index: index))
-
-        if !got.is_err()
-            said @ said.push("worker " + index.to_str() + ": " + got.must())
-
-    if said.len() == 0
-        return "a worker of phase " + which.to_str() + " could not read its job"
-    return said.join("")
-
-function written(path: str, lines: [str]) -> ()?
-    text: str @= ""
-
-    if lines.len() > 0
-        text @ lines.join("\n") + "\n"
-
-    if write_file(path: path, text: text).is_err()
-        return fail(code: "unwritable", msg: "cannot write " + path)
-    return ok()
 
 ## Tests
 

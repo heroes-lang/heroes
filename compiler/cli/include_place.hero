@@ -1,0 +1,73 @@
+# Where clang's search first meets a name a file includes, found as clang
+# finds it (design.md §4.19, §1.12; defect d-lane-blocking-small-2): a quoted
+# name from its includer's folder first, then, as an angled one is, through
+# the search's folders in their order; an absolute one where it stands; an
+# `#include_next` from the folder after the one that found its includer. A
+# folder or a link to nothing at a name is passed over, as clang's search
+# passes over it, and a FIFO, a socket, a device or a link to one is a place
+# clang cannot read. Split out of `cli/include_stands.hero` on 2026-12-03
+# (defect 2881), past §11's 300 lines once the formatter opened its long
+# calls: that file walks every file the build's first clang would open, and
+# this answers where one name of it stands.
+
+use cli/given_path
+use cli/include_lines
+use cli/stands
+
+# A name's first place in clang's order, `path` "" where it has none.
+record Place
+    path: str
+    at: i64
+    special: bool
+
+# The first place clang's search meets for `asked`, which the file at
+# `includer` asks ("" for the unit's opening), that file found by the
+# search's folder `at` (-1 for its includer's folder or an absolute name).
+function found(asked: include_lines.Asked, includer: str, at: i64, search: [str]) -> Place
+    if given_path.rooted(asked.name)
+        return place_at(asked.name, at: -1)
+    start: i64 @= 0
+
+    if asked.next && at >= 0
+        start @ at + 1
+    else if !asked.angled && includer.len() > 0
+        here = place_at(joined(folder: folder_of(includer), name: asked.name), at: -1)
+
+        if here.path.len() > 0
+            return here
+
+    for folder in range(from: start, to: search.len())
+        one = place_at(joined(folder: search[folder], name: asked.name), at: folder)
+
+        if one.path.len() > 0
+            return one
+
+    return Place(path: "", at: -1, special: false)
+
+# What stands at `path` as a place the search stops at: a file, or no file
+# clang can read; neither where nothing, a folder or a link to nothing is.
+function place_at(path: str, at: i64) -> Place
+    if stands.is_special(path)
+        return Place(path: path, at: at, special: true)
+
+    if stands.is_file(path)
+        return Place(path: path, at: at, special: false)
+    return Place(path: "", at: -1, special: false)
+
+function folder_of(path: str) -> str
+    at: i64 @= path.len()
+
+    while at > 0 && path[at - 1] != '/' && path[at - 1] != '\\'
+        at @ at - 1
+
+    if at == 0
+        return "."
+
+    if at == 1
+        return "/"
+    return path.slice(from: 0, to: at - 1)
+
+function joined(folder: str, name: str) -> str
+    if folder.len() > 0 && (folder[folder.len() - 1] == '/' || folder[folder.len() - 1] == '\\')
+        return folder + name
+    return folder + "/" + name

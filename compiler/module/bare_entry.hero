@@ -1,0 +1,114 @@
+# A bare `use` whose first part is an entry of the catalogue its file reads,
+# told (spec § 1; panel 235's R18, defects 2394 and 2431): the brackets
+# forgotten, `use rebel/strconv` for `use <rebel>/strconv`, its repair
+# `certain` only where the package's tree holds the module and the file may be
+# written; and the entry named whole with no module, `use rebel`, offered the
+# modules its tree holds.
+#
+# Out of `module/package_told.hero` since 2026-12-03, when defect 2881's
+# formatter took that file past §11's 300 lines: its two readers of a bare
+# `use`, `own_unknown` for a file of the program and `in_package` for a file of
+# a package, find the entry and hand it here as a `Named`, and what the line is
+# then told is this file's.
+
+use ast
+use cli/files
+use diag
+use module/offered_modules
+use module/packages
+use module/paths
+use module/private
+use resolve/library_declared
+use source
+
+# The entry a bare `use`'s first part names, in the catalogue its file reads:
+# the program's own for a file of the program, the package's own for a file
+# of a package, never the other (defect 2431; spec § 1, *its brackets name
+# entries of the package's own catalogue*). `written` is the entry as that
+# file's `use` writes it between the brackets, `meant` the program's alias
+# for the same package, which names its tree (`packages.reach`; R3); `whose`
+# says whose file it is, `file` the catalogue, and `said` how the mark's
+# message names it, "" for the program's, the one beside the file you
+# compile; `editable` whether a certain repair may be written into the file,
+# never one in a placed tree (`in_package`).
+record Named
+    written: str
+    meant: str
+    whose: str
+    file: str
+    said: str
+    editable: bool
+
+# A bare `use` of `name`, its first part `entry`: the line naming the entry
+# whole, or with its mark, the brackets forgotten (R18), the repair certain
+# where the package's tree holds the file, since nothing on the file's own
+# side answers that path, and a `guess` where the tree is not there to ask or
+# the file may not be written; `plain`, what the file's own side says, where
+# the tree does not hold it.
+function unmarked(s: source.Source, used: ast.Use, plain: diag.Diagnostic, entry: Named, name: str) -> diag.Diagnostic
+    if entry.written == name
+        return whole_entry(s, used: used, plain: plain, entry: entry)
+    rest = name.slice(from: entry.written.len() + 1, to: name.len())
+    marked = "<" + entry.written + ">/" + rest
+    base = paths.directory_text(s.name)
+    book: packages.Book @= packages.book(named: base, opened: base)
+    at = packages.file_of(@book, "<" + entry.meant + ">/" + rest)
+    certainty: diag.Certainty @= .guess
+
+    if !at.is_err()
+        if files.entry(at.must().opened) == .absent
+            return plain
+
+        if entry.editable
+            certainty @ .certain
+    opening = "there is no module `" + name + "` of " + entry.whose + ", and `" + entry.written + "` is an entry of its catalogue" + entry.said + ": a package's module is written in angle brackets"
+
+    # A line the private rule refuses is offered by no message (defect
+    # 2452): this one says so in the line's place, the one message for the
+    # brackets forgotten on a module of a package's own `internal` folder.
+    private_said = private.offered_said(
+        from: source.module_at(s, used.span.start),
+        meant: "<" + entry.meant + ">/" + rest,
+        marked: marked
+    )
+
+    if private_said.len() > 0
+        return diag.new_diagnostic(
+            code: "package_unmarked",
+            message: opening + ", and " + private_said,
+            span: used.name
+        )
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "package_unmarked",
+        message: opening + " — `use " + marked + "`",
+        span: used.name
+    )
+    d.fixes @ d.fixes.push(
+        diag.Fix(title: "write `use " + marked + "`", replacement: marked, span: used.name, certainty: certainty)
+    )
+    return d
+
+# A bare `use` naming an entry of the catalogue whole, `use rebel` with no
+# `rebel.hero` where the file's `use` lines start (defect 2394): told as
+# `plain` tells it, and that `rebel` is an entry, reached through one of its
+# modules in angle brackets. It was told the first half alone, the entry's
+# word given to `use rebel/strconv` and kept from this line, which `import
+# rebel`'s certain fix writes. No repair: which module is meant is the
+# author's.
+function whole_entry(s: source.Source, used: ast.Use, plain: diag.Diagnostic, entry: Named) -> diag.Diagnostic
+    d: diag.Diagnostic @= plain
+    found = offered_modules.root_modules(
+        base: paths.directory_text(s.name),
+        from: source.module_at(s, used.span.start),
+        meant: entry.meant
+    )
+    offered: str @= "`use <" + entry.written + ">/parse`, `parse` standing for one of its modules"
+
+    if found.len() > 0
+        offered @ offered_modules.phrase(
+            written: entry.written,
+            found: found,
+            library: library_declared.of_library_text()
+        )
+    d.message @ d.message + "; `" + entry.written + "` is an entry of the catalogue `" + entry.file + "`, and a package is reached through one of its modules, written in angle brackets — " + offered
+    return d

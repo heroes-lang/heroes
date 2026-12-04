@@ -63,6 +63,7 @@ use cli/compiling
 use cli/io
 use cli/one_file
 use cli/pointee_ask
+use cli/probe_checks
 use cli/probing
 use cli/settled
 use cli/toolchain
@@ -84,7 +85,7 @@ use source
 # (panel 202's C0, `cli/probing.hero`), their answers kept from the rounds;
 # `site` is what the build settled, its version and sources' key among it.
 function write_c(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, @answered: [pointee_ask.Answered], planned: probing.Planned, under: compiling.Compiling, struct_tags: {str: bool}, kept: {str: bool}, site: settled.Site) -> ()?
-    checked = probing.check_all(t, art.program, art.checked, s, art.decls, planned.probings, answered: @answered)
+    checked = probe_checks.check_all(t, art.program, art.checked, s, art.decls, planned.probings, answered: @answered)
     checked.verdict?
 
     # **The one file reads every module's headers, each group record in it as

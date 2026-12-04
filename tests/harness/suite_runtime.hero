@@ -43,6 +43,13 @@
 #    each header of the layer holds no conditional but its guard, and each
 #    member under `runtime/platform/` includes its own header before
 #    anything else. Rule 4 below carries the measurement that asked for it.
+# 5. No source of the runtime, its Swift members included, writes the
+#    process's environment but in a function written down in this file with
+#    the reason the write cannot meet another thread's read (`hero_sys.h`,
+#    NO DOOR WRITES THE ENVIRONMENT, the author's ruling of M-rebel-library:
+#    in C a write beside another thread's `getenv` is undefined). The ruling
+#    was a sentence until defect 3061, when the GTK arm's `unsetenv` at
+#    `ui.open` was found by reading, two weeks after it landed.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -67,6 +74,36 @@ constant SINGLE_POINT: str
 
 constant HEADER: str
     "runtime/heroes_runtime.h"
+
+# The calls that write the process's environment (Rule 5): C's and POSIX's,
+# the Windows C library's and Win32's, and GLib's, which a member reaches
+# through its table of found functions (`hero_ui_gtk.setenv(` is a call).
+constant ENVIRONMENT_WRITERS: [str]
+    [
+        "setenv"
+        "unsetenv"
+        "putenv"
+        "clearenv"
+        "_putenv"
+        "_putenv_s"
+        "_wputenv"
+        "_wputenv_s"
+        "SetEnvironmentVariable"
+        "SetEnvironmentVariableA"
+        "SetEnvironmentVariableW"
+        "SetEnvironmentStringsW"
+        "g_setenv"
+        "g_unsetenv"
+    ]
+
+# The functions of the runtime that may write the environment, `<path>
+# <function> | <why no other thread's read can meet the write>`, an entry
+# that matches nothing told as Rule 3's are.
+constant ENVIRONMENT_BY_DECISION: [str]
+    [
+        "runtime/parts/calls.c hero_calls_channel | the file an abort's calls are written to, taken out of the environment so no program the program starts inherits it (panel 253's R5): called by `hero_args_set`, which every generated `main` calls first, before a line of the program runs and so before any thread of its own"
+        "runtime/parts/os.c hero_env_put | kept for the committed seed alone since feature 2424 (`hero_compiler.h` says why): no group of a program binds it, and `hero_run_env` stages a child's variable without writing this process's environment"
+    ]
 
 # The allocation family. C's `<stdlib.h>` and the two `<string.h>`
 # duplicators, which allocate without looking like it.
@@ -505,11 +542,20 @@ function run_all(scratch: str) -> report.Report?
         if strings.has_suffix(s: path, suffix: ".c") || strings.has_suffix(s: path, suffix: ".h")
             sources @ sources.push(path)
 
+    # Rule 5 reads the Swift members too: a write of the environment is one
+    # in whichever language the member is written.
+    every: [str] @= sources
+
+    for path in files
+        if strings.has_suffix(s: path, suffix: ".swift")
+            every @ every.push(path)
+
     r: report.Report @= report.empty()
     keep_single_point(@r, sources: sources)
     keep_boundary(@r)
     keep_shared_state(@r, sources: sources)
     keep_layer(@r, sources: sources)
+    keep_environment(@r, sources: every)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.
@@ -632,19 +678,26 @@ function keep_shared_state(@r: report.Report, sources: [str])
                 unended @ unended.push(where)
                 continue
 
-            if !declares_object(found.text)
-                continue
-            total @ total + 1
+            # Each object the declaration declares, decided on its own
+            # (defect 3060): `static int a = 0, b = 0;` is two.
+            several = declarators(found.text)
 
-            # The spelling itself is the decision, so these need no entry.
-            if names_word(code: found.text, name: "_Thread_local") || names_word(code: found.text, name: "_Atomic")
-                continue
-            key = path + " " + object_name(found.text)
+            for one in several
+                if !declares_object(one)
+                    continue
+                total @ total + 1
 
-            if named_here(key)
-                seen[key] @ true
-            else
-                unnamed @ unnamed.push(where)
+                # The spelling itself is the decision, so these need no entry.
+                if names_word(code: one, name: "_Thread_local") || names_word(code: one, name: "_Atomic")
+                    continue
+                key = path + " " + object_name(one)
+
+                if named_here(key)
+                    seen[key] @ true
+                else if several.len() > 1
+                    unnamed @ unnamed.push(where + " (its `" + object_name(one) + "`)")
+                else
+                    unnamed @ unnamed.push(where)
 
     if unnamed.len() > 0 || unended.len() > 0
         report.keep_failure(@r, label: "runtime/threads", detail: undecided(unnamed: unnamed, unended: unended))
@@ -1136,6 +1189,149 @@ function pointed_function_name(row: str) -> str
 
     return ""
 
+# THE DECLARATIONS A DECLARATION OF SEVERAL OBJECTS IS, one a declarator
+# (defect 3060, 2026-12-03). C declares as many objects as a declaration has
+# declarators, and Rule 3 asked one name of the whole: `object_name` walks back
+# from the first `=`, `[` or `;`, so `static int a = 0, b = 0;` was keyed by
+# `a` alone and `static int a, b;` by `b` alone, the other object standing
+# between calls with nobody having decided it, and `declares_object` judged
+# the two as one, so `static const int A = 1, *p;` was read a constant and its
+# mutable pointer never asked. So each declarator is read as a declaration of
+# its own, the first one's specifiers written before it, `static int a = 0;`
+# and `static int b = 0;`; a comma inside brackets, braces or a literal
+# separates none. A declaration of one declarator is handed back as it came.
+# The tree held none of several on the day (the issue's two `grep`s, run
+# again at the repair, print nothing), so the repair moved no count.
+function declarators(text: str) -> [str]
+    row = plain(text)
+
+    if !strings.has_suffix(s: row, suffix: ";")
+        return [text]
+    pieces = top_commas(row.slice(from: 0, to: row.len() - 1))
+
+    if pieces.len() < 2
+        return [text]
+    first = strings.trimmed(pieces[0])
+    head = first.slice(from: 0, to: declarator_at(first))
+    out: [str] @= [first + ";"]
+    at: i64 @= 1
+
+    while at < pieces.len()
+        out @ out.push(head + strings.trimmed(pieces[at]) + ";")
+        at @ at + 1
+
+    return out
+
+# `row` cut at each comma outside every bracket, brace and literal.
+function top_commas(row: str) -> [str]
+    cs = row.chars()
+    out: [str] @= []
+    piece: [str] @= []
+    depth: i64 @= 0
+    quote: str @= ""
+    at: i64 @= 0
+
+    while at < cs.len()
+        c = cs[at]
+
+        if quote != ""
+            if c == "\\"
+                piece @ piece.push(c)
+                at @ at + 1
+
+                if at < cs.len()
+                    piece @ piece.push(cs[at])
+                at @ at + 1
+                continue
+
+            if c == quote
+                quote @ ""
+        else if c == "\"" || c == "'"
+            quote @ c
+        else if c == "(" || c == "[" || c == "{"
+            depth @ depth + 1
+        else if c == ")" || c == "]" || c == "}"
+            depth @ depth - 1
+        else if c == "," && depth == 0
+            out @ out.push(piece.join(""))
+            piece @ []
+            at @ at + 1
+            continue
+        piece @ piece.push(c)
+        at @ at + 1
+
+    out @ out.push(piece.join(""))
+    return out
+
+# Where the declarator of a declaration of one begins: a function pointer's
+# `(`, else the first `*` of the pointer its name is declared as, any
+# qualifier between them included, else the name itself. What stands before
+# it is the specifiers every declarator of the declaration shares:
+# `static char *const p` begins its declarator at the `*`, after
+# `static char `, and `static const int A` at `A`, after `static const int `.
+function declarator_at(row: str) -> i64
+    cs = row.chars()
+
+    if pointed_function_name(row) != ""
+        open: i64 @= 0
+
+        while open < cs.len() && cs[open] != "("
+            open @ open + 1
+
+        return open
+    stop: i64 @= cs.len()
+    at: i64 @= 0
+
+    while at < cs.len()
+        if cs[at] == "=" || cs[at] == "[" || cs[at] == ";"
+            stop @ at
+            break
+        at @ at + 1
+
+    i: i64 @= stop - 1
+
+    while i >= 0 && !word_byte(cs[i][0])
+        i @ i - 1
+
+    while i >= 0 && word_byte(cs[i][0])
+        i @ i - 1
+
+    start: i64 @= i + 1
+    walking: bool @= true
+
+    while walking
+        j: i64 @= start - 1
+
+        while j >= 0 && cs[j] == " "
+            j @ j - 1
+
+        if j >= 0 && cs[j] == "*"
+            start @ j
+            continue
+        k: i64 @= j
+
+        while k >= 0 && word_byte(cs[k][0])
+            k @ k - 1
+
+        word = if k < j
+            cs.slice(from: k + 1, to: j + 1).join("")
+        else
+            ""
+        before: i64 @= k
+
+        while before >= 0 && cs[before] == " "
+            before @ before - 1
+
+        if pointer_qualifier(word) && before >= 0 && cs[before] == "*"
+            start @ k + 1
+            continue
+        walking @ false
+
+    return start
+
+function pointer_qualifier(word: str) -> bool
+    return word == "const" || word == "volatile" || word == "restrict" || word == "__restrict" || word == "_Atomic"
+
 # The declared name: the last identifier before whatever ends the
 # declarator — `=`, `[` or the `;` itself. Walking back from there is
 # what gets `hero_dir_names` out of `static char **hero_dir_names` and
@@ -1272,6 +1468,105 @@ function keep_layer(@r: report.Report, sources: [str])
         floor: LEAST_LAYER_MEMBERS,
         what: "members of the platform layer"
     )
+
+## Rule 5 — no member writes the environment (`hero_sys.h`, defect 3061)
+
+# Every call of `ENVIRONMENT_WRITERS` in the runtime's code, comments and
+# literals blanked, stands in a function `ENVIRONMENT_BY_DECISION` names; and
+# every function it names holds one, so a decision that names nothing is
+# told, and a sweep that reaches nothing is red rather than green.
+function keep_environment(@r: report.Report, sources: [str])
+    strays: [str] @= []
+    seen: {str: bool} @= {}
+
+    for path in sources
+        text = read_file(path)
+
+        if text.is_err()
+            report.keep_failure(@r, label: "runtime/environment", detail: "  cannot read " + path)
+            continue
+        rows = code_lines(text.must())
+        at: i64 @= 0
+
+        while at < rows.len()
+            if writes_environment(rows[at])
+                key = path + " " + enclosing_function(rows, at: at)
+
+                if decided_writer(key)
+                    seen[key] @ true
+                else
+                    strays @ strays.push("    " + path + ":" + (at + 1).to_str() + ": " + strings.trimmed(rows[at]))
+            at @ at + 1
+
+    if strays.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/environment",
+            detail: "  no door of the runtime writes the process's environment (`hero_sys.h`, the author's ruling of M-rebel-library): in C a write beside another thread's `getenv` is undefined, and no lock of the runtime's covers a read a C library makes. These calls write it:\n" + strays.join("\n") + "\n  Keep what was read in the member instead of taking it out of the environment, stage a child's variable with `hero_run_env`, or, where the write cannot meet another thread's read, add the function to `ENVIRONMENT_BY_DECISION` in this file with the reason."
+        )
+    else
+        report.keep_pass(@r)
+
+    stale: [str] @= []
+
+    for entry in ENVIRONMENT_BY_DECISION
+        wanted = entry_key(entry)
+
+        if seen[wanted].is_err()
+            stale @ stale.push("    " + wanted)
+
+    if stale.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/environment",
+            detail: "  these entries of `ENVIRONMENT_BY_DECISION` matched no write of the environment in the tree:\n" + stale.join("\n") + "\n  The function was renamed or moved, or writes the environment no longer: fix the `<path> <function>` it names, or delete the line."
+        )
+    else
+        report.keep_pass(@r)
+
+# Does this row of code call one of `ENVIRONMENT_WRITERS`?
+function writes_environment(row: str) -> bool
+    for name in ENVIRONMENT_WRITERS
+        if calls(code: row, name: name)
+            return true
+
+    return false
+
+function decided_writer(key: str) -> bool
+    for entry in ENVIRONMENT_BY_DECISION
+        if entry_key(entry) == key
+            return true
+
+    return false
+
+# The function row `at` of `rows` stands in: the nearest row at or above it
+# that opens at its first column with a word and a parameter list and ends
+# with no `;`, the word before its `(`. "" where none is, a write at file
+# scope, which no entry names, so it is told rather than passed.
+function enclosing_function(rows: [str], at: i64) -> str
+    i: i64 @= at
+
+    while i >= 0
+        row = rows[i]
+        open = strings.index_of(text: row, needle: "(")
+        head = row.len() > 0 && word_byte(row[0]) && !strings.has_suffix(s: strings.trimmed(row), suffix: ";")
+
+        if head && !open.is_err()
+            cs = row.chars()
+            end: i64 @= open.must()
+
+            while end > 0 && cs[end - 1] == " "
+                end @ end - 1
+
+            from: i64 @= end
+
+            while from > 0 && word_byte(cs[from - 1][0])
+                from @ from - 1
+
+            return cs.slice(from: from, to: end).join("")
+        i @ i - 1
+
+    return ""
 
 # The member `stem`'s own header, where clang finds the quoted
 # `#include "<stem>.h"` the member opens with: beside the member first, then
@@ -1653,7 +1948,9 @@ test "fixedbugs: a declaration over several rows is read whole, and its two obje
 # initialiser.
 test "fixedbugs: a body is kept as braces, a broken initialiser is read, and a function's statics after its brace (defect 2632)"
     table = declarations(
-        code_lines("static const struct {\n    const char *name;\n    int (*f)(void);\n} hero_table[] = {\n    {\"a\", hero_a},\n};\n")
+        code_lines(
+            "static const struct {\n    const char *name;\n    int (*f)(void);\n} hero_table[] = {\n    {\"a\", hero_a},\n};\n"
+        )
     )
     assert table[0].text == "static const struct {} hero_table[] = {};"
     assert !declares_object(table[0].text)
@@ -1663,7 +1960,9 @@ test "fixedbugs: a body is kept as braces, a broken initialiser is read, and a f
     assert declares_object(mask[0].text)
 
     walk = declarations(
-        code_lines("static int hero_dir_walk(const char *root,\n                         int depth) {\n    static int done = 0;\n    return done;\n}\n")
+        code_lines(
+            "static int hero_dir_walk(const char *root,\n                         int depth) {\n    static int done = 0;\n    return done;\n}\n"
+        )
     )
     assert walk.len() == 2
     assert walk[0].text == "static int hero_dir_walk(const char *root, int depth) {"
@@ -1687,7 +1986,9 @@ test "fixedbugs: a declaration its file ends inside is told, never read past (de
 # no declaration.
 test "fixedbugs: a declaration whose attribute comes before its static is read (defect 3033)"
     every = declarations(
-        code_lines("__attribute__((used)) static uint64_t hero_cb_every_signal =\n    ~(HERO_CB_SIG_BIT(SIGSEGV) | HERO_CB_SIG_BIT(SIGBUS));\n")
+        code_lines(
+            "__attribute__((used)) static uint64_t hero_cb_every_signal =\n    ~(HERO_CB_SIG_BIT(SIGSEGV) | HERO_CB_SIG_BIT(SIGBUS));\n"
+        )
     )
     assert every.len() == 1
     assert every[0].ended
@@ -1748,6 +2049,80 @@ test "fixedbugs: parentheses that open no parameter list never make an object a 
     assert !declares_object("static const int64_t HERO_ROOM[2 * 8];")
     assert !declares_object("static void hero_report_printf(const char *format, ...) __attribute__((format(printf, 1, 2)));")
 
+# Defect 3060's two shapes, as the issue read them, and the shapes beside
+# them: a declarator a pointer, an array, a constant beside a mutable pointer,
+# a function beside an object, two function pointers, an initialiser holding
+# commas in parentheses and braces, a thread's own pair, one over two rows, and
+# a declaration of one, handed back as it came.
+test "fixedbugs: every object a declaration of several declares is read on its own (defect 3060)"
+    # What Rule 3 keyed until the repair: one name of each.
+    assert object_name("static int a = 0, b = 0;") == "a"
+    assert object_name("static int a, b;") == "b"
+
+    two = declarators("static int a = 0, b = 0;")
+    assert two == ["static int a = 0;", "static int b = 0;"]
+    assert object_name(two[0]) == "a"
+    assert object_name(two[1]) == "b"
+    assert declares_object(two[0]) && declares_object(two[1])
+
+    bare = declarators("static int a, b;")
+    assert bare == ["static int a;", "static int b;"]
+    assert object_name(bare[0]) == "a"
+
+    mixed = declarators("static char *hero_p = NULL, hero_q[4], **hero_r;")
+    assert mixed == ["static char *hero_p = NULL;", "static char hero_q[4];", "static char **hero_r;"]
+    assert object_name(mixed[1]) == "hero_q"
+    assert object_name(mixed[2]) == "hero_r"
+
+    # The constant is no object and the pointer beside it is one, where the
+    # whole was read a constant or an object by its first declarator alone.
+    constant_and_pointer = declarators("static const int HERO_A = 1, *hero_p = NULL;")
+    assert !declares_object(constant_and_pointer[0])
+    assert declares_object(constant_and_pointer[1])
+    assert object_name(constant_and_pointer[1]) == "hero_p"
+
+    # A qualifier of the pointer stays with its declarator.
+    held = declarators("static char *const hero_p = hero_q, hero_c;")
+    assert held == ["static char *const hero_p = hero_q;", "static char hero_c;"]
+
+    functions = declarators("static int hero_n, hero_f(void);")
+    assert declares_object(functions[0])
+    assert !declares_object(functions[1])
+
+    pointers = declarators("static void (*hero_f)(int), (*hero_g)(int);")
+    assert pointers == ["static void (*hero_f)(int);", "static void (*hero_g)(int);"]
+    assert object_name(pointers[1]) == "hero_g"
+    assert declares_object(pointers[1])
+
+    commas = declarators("static int hero_a = hero_f(1, 2), hero_b[2] = {1, 2}, hero_c;")
+    assert commas.len() == 3
+    assert object_name(commas[2]) == "hero_c"
+
+    own = declarators("static _Thread_local int hero_a, hero_b;")
+    assert names_word(code: own[1], name: "_Thread_local")
+
+    rows = declarations(code_lines("static int hero_a = 0,\n    hero_b = 0;\n"))
+    assert rows.len() == 1
+    assert declarators(rows[0].text) == ["static int hero_a = 0;", "static int hero_b = 0;"]
+
+    assert declarators("static int64_t hero_live_blocks = 0;") == ["static int64_t hero_live_blocks = 0;"]
+    assert declarators("static struct {} hero_report_piece;") == ["static struct {} hero_report_piece;"]
+
+# And Rule 3 itself, over a file of its own: every object of a declaration of
+# several is asked for its decision and named in the refusal, where until the
+# repair one of each was, the declaration told once and its other object never.
+test "fixedbugs: Rule 3 asks every object of a declaration of several for its decision (defect 3060)"
+    dir = shell.own_scratch()
+    path = dir + "/several.c"
+    text = "static int hero_probe_a = 0, hero_probe_b = 0;\nstatic int hero_probe_c, hero_probe_d;\n"
+    assert !write_file(path: path, text: text).is_err()
+    r: report.Report @= report.empty()
+    keep_shared_state(@r, sources: [path])
+    told = r.failures.join("\n")
+
+    for name in ["hero_probe_a", "hero_probe_b", "hero_probe_c", "hero_probe_d"]
+        assert strings.contains(s: told, substr: "(its `" + name + "`)")
+
 test "the name is the last identifier before what ends the declarator"
     assert object_name("static int64_t hero_live_blocks = 0;") == "hero_live_blocks"
     assert object_name("static void (__cdecl *hero_lease_prev_abrt_win)(int) = SIG_DFL;") == "hero_lease_prev_abrt_win"
@@ -1805,3 +2180,21 @@ test "a member's own header is the one beside it, else the one under runtime/, a
             s: e.msg,
             prefix: "its header stands twice, runtime/platform/hero_x.h and runtime/hero_x.h"
         )
+
+# Rule 5's needle and the function a write stands in: a call through a table
+# of found functions counts, a name that only contains a writer's does not,
+# a comment and a literal hide one, and the function is the nearest head
+# above, a prototype ending `;` passed over (defect 3061).
+test "a write of the environment is found in its function, and prose or a longer name is not one"
+    source = "int64_t hero_x(void);\nstatic void hero_y(int a) {\n    /* unsetenv(\"A\") */\n    const char *v = \"setenv(\";\n    (void)unsetenv(\"A\");\n    hero_ui_gtk.g_setenv(\"B\", \"1\", 1);\n    hero_setenv_kept(1);\n}\n"
+    rows = code_lines(source)
+    assert !writes_environment(rows[2])
+    assert !writes_environment(rows[3])
+    assert writes_environment(rows[4])
+    assert writes_environment(rows[5])
+    assert !writes_environment(rows[6])
+    assert enclosing_function(rows, at: 4) == "hero_y"
+    assert enclosing_function(rows, at: 0) == ""
+    assert enclosing_function(code_lines("(void)setenv(\"A\", \"1\", 1);\n"), at: 0) == ""
+    assert decided_writer("runtime/parts/calls.c hero_calls_channel")
+    assert !decided_writer("runtime/platform/hero_ui_gtk.c hero_ui_gtk_session_watch")

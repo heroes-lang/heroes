@@ -1,0 +1,67 @@
+# What git is given at every run `fetch/transport.hero` makes (panel 235's
+# R9 and R10, panel 242's R6): its settings before its own words, and the
+# environment that keeps it from asking a person anything. Out of
+# `transport.hero` since 2026-12-03, when defect 2881's formatter took that
+# file past §11's 300 lines; `transport.git_ran` is its one caller, and
+# curl's words stay where `transport.got` writes them.
+#
+# The settings: `protocol.allow=never` with `https` and `file` allowed, so
+# git itself refuses every other protocol, a redirect's included;
+# `http.sslVerify=true`, whatever a user's configuration says;
+# `http.lowSpeedLimit=1` with `http.lowSpeedTime=60`, curl's stall bound in
+# git's words; `transfer.fsckObjects=true`, so an object git would refuse to
+# hold, a tree naming `..` or `.git` among them, is refused as it arrives.
+# The environment: `GIT_TERMINAL_PROMPT=0` with `GCM_INTERACTIVE=never` given
+# to git at its start (panel 242's R6), so a source asking for a password
+# fails at once instead of waiting for one; each only where the user's
+# environment does not hold it, since a value the user set is theirs
+# (`unprompted`), and this process's own environment is never written.
+
+use cli/environment
+use cli/process
+
+# git's settings for every command `transport.git_ran` runs, before its own
+# words; `git` names the program, the PATH's or a test's.
+function settings(git: str) -> [str]
+    return [
+        git
+        "-c"
+        "protocol.allow=never"
+        "-c"
+        "protocol.https.allow=always"
+        "-c"
+        "protocol.file.allow=always"
+        "-c"
+        "http.sslVerify=true"
+        "-c"
+        "http.lowSpeedLimit=1"
+        "-c"
+        "http.lowSpeedTime=60"
+        "-c"
+        "transfer.fsckObjects=true"
+    ]
+
+# What git is given so that it asks nothing of a person, git's own prompt
+# and Git Credential Manager's (panel 242's R6, its third choice): each only
+# where the user's environment does not hold it, empty included, so a
+# `GIT_TERMINAL_PROMPT=1` the user set keeps git asking (Go's correction in
+# its issue 12706, as panel 242's historian read it).
+function unprompted() -> [process.Variable]
+    return environment.unless_set(
+        [
+            process.Variable(name: "GIT_TERMINAL_PROMPT", value: "0")
+            process.Variable(name: "GCM_INTERACTIVE", value: "never")
+        ]
+    )
+
+## Tests
+
+test "git is given its two quiet words, each only where the user's environment does not hold it (feature 2424)"
+    wanted: [process.Variable] @= []
+
+    if !environment.is_set("GIT_TERMINAL_PROMPT")
+        wanted @ wanted.push(process.Variable(name: "GIT_TERMINAL_PROMPT", value: "0"))
+
+    if !environment.is_set("GCM_INTERACTIVE")
+        wanted @ wanted.push(process.Variable(name: "GCM_INTERACTIVE", value: "never"))
+    assert unprompted() == wanted

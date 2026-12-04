@@ -23,6 +23,7 @@ use check/generics as check_generics
 use check/markers
 use check/state
 use check/table
+use check/unbound_value
 use check/waiting
 use resolved
 use source
@@ -55,7 +56,7 @@ function refuse(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.S
         match r.uses[w.value]
             .top t =>
                 letters = function_value.letters_of(s, decls, decl: decl)
-                asked = function_value.Asked(
+                asked = unbound_value.Asked(
                     callee: source.span_text(s, decls[decl].name),
                     parameter: parameter_name(s, decls, decl: decl, at: w.at),
                     ty: params[w.at],

@@ -25,10 +25,12 @@ use cli/flags
 use cli/layer
 use cli/layer_reach
 use cli/link_flags
+use cli/os_reason
 use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/stream_refused
 use cli/strings
 use cli/toolchain
 use cli/unit_names
@@ -157,7 +159,10 @@ function compiled(dir: str, one: Unit, text: str, level: str) -> str?
     object = publish.private_name(dir + "/probe.o")
     words = strings.with_all(
         list: strings.with_all(list: ["clang", "-x", "cpp-output"], more: one.words),
-        more: strings.with_all(list: checks(), more: [level, "-g0", "-ffunction-sections", "-fdata-sections", "-w", "-c"])
+        more: strings.with_all(
+            list: checks(),
+            more: [level, "-g0", "-ffunction-sections", "-fdata-sections", "-w", "-c"]
+        )
     )
     line = response_file.carried(line: words, dir: dir)
     errors = publish.private_name(dir + "/compile-errors.txt")
@@ -226,10 +231,11 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
         return ok("unlinked " + undefined.must() + "\n")
     findings = runs_of(binary: binary, dir: dir, total: total)
     publish.discard(binary)
-    return canaries_said(findings)
+    return canaries_said(findings?)
 
-# Every run of the probe until one finishes, read into findings.
-function runs_of(binary: str, dir: str, total: i64) -> [str]
+# Every run of the probe until one finishes, read into findings; a run that
+# did not start fails the probe.
+function runs_of(binary: str, dir: str, total: i64) -> [str]?
     findings: [str] @= []
     start: i64 @= 0
     runs: i64 @= 0
@@ -240,6 +246,14 @@ function runs_of(binary: str, dir: str, total: i64) -> [str]
         ended = bounded(program: binary, words: [binary, start.to_str()], out: capture)
         out = read_back.words(capture).default("")
         publish.discard(capture)
+
+        # A run that did not start ran none of the header's code, so it is no
+        # death of the header's: it is told by its reason, and no verdict is
+        # kept for it (defect 3064). It was read as any other ending, its
+        # capture empty, and told *it exited -1 before it finished*, -1 being
+        # the runtime's answer for no exit at all, kept as the header's own.
+        if !ended.started
+            return fail(code: "not_started", msg: unstarted(ended: ended, binary: binary))
 
         for one in value_probe.disagreeing(out)
             findings @ findings.push("disagree " + one.to_str())
@@ -254,7 +268,16 @@ function runs_of(binary: str, dir: str, total: i64) -> [str]
         findings @ findings.push("trap " + last.must().to_str())
         start @ last.must() + 1
 
-    return findings
+    return ok(findings)
+
+# The words for a run of the probe that did not start: the stream's file it
+# could not open, or the system's reason.
+function unstarted(ended: process.Ran, binary: str) -> str
+    probe = "the probe of a header constant's value, `" + binary + "`,"
+
+    if ended.stream >= 0
+        return stream_refused.said(ran: ended, program: probe)
+    return probe + " could not be started, so no value was read; " + os_reason.told(ended.why)
 
 # The findings, where the two canaries answered as they must: the undefined
 # one trapped and the defined one did not, unless the probe died first.
@@ -321,3 +344,33 @@ test "the canaries must answer as they must, or the probe is the compiler's fail
     assert canaries_said(["trap 4"]).is_err()
     assert canaries_said(["trap 0", "trap 1"]).is_err()
     assert canaries_said(["trap 0", "disagree 1"]).is_err()
+
+# Defect 3064: a run of the probe that did not start is the launch's own
+# failure, told by its reason, never a death of the header's, *it exited -1
+# before it finished*, kept as its verdict. A probe that is not there, and,
+# where the system keeps a folder's mode and refuses this user, a capture
+# whose folder may not be written, told by that file.
+test "a run of the probe that did not start is told by its reason, never as a death (defect 3064)"
+    dir = "build/selftest-value-run-3064"
+    _ = process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    gone = dir + "/probe-gone" + process.exe_suffix()
+    probe = "the probe of a header constant's value, `" + gone + "`,"
+
+    match runs_of(binary: gone, dir: dir, total: 2)
+        .ok    => assert false
+        .err e => assert e.code == "not_started" && strings.starts_with(text: e.msg, prefix: probe + " could not be started, so no value was read; the operating system's own reason is ")
+
+    if process.exe_suffix() == ".exe"
+        assert !process.remove_tree(dir).is_err()
+        return
+    closed = process.run(program: "chmod", words: ["chmod", "555", dir], out: process.discard(), err: process.discard())
+    assert closed.started && closed.code == 0
+    refused = runs_of(binary: gone, dir: dir, total: 2)
+    opened = process.run(program: "chmod", words: ["chmod", "755", dir], out: process.discard(), err: process.discard())
+    assert opened.started && opened.code == 0
+    assert !process.remove_tree(dir).is_err()
+
+    match refused
+        .ok    => assert false
+        .err e => assert e.code == "not_started" && strings.starts_with(text: e.msg, prefix: probe + " was not started: the file its output goes to, `" + dir + "/run.txt")

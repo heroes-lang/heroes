@@ -16,31 +16,26 @@
 # bounded by the program's tagged handles; a round costs one failing compile
 # (2026-09-15), the probes asked once per build.
 
-use check/lock_copies
 use cli/assemble
+use cli/before_units
 use cli/bound_macro
 use cli/compile
 use cli/compiling
-use cli/defined_twice
-use cli/layer_declared
-use cli/locks
 use cli/pointee_ask
 use cli/pragma_ask
+use cli/probe_checks
 use cli/probing
 use cli/refused_units
 use cli/round_lessons
 use cli/settled
 use cli/tag_spelling
 use cli/toolchain
-use cli/two_ways
 use cli/value_beside
 use cli/value_early
 use cli/value_run
 use cli/whose
-use diag
 use emit/ffi_asked
 use emit/lend_type
-use emit/lock_screen
 use source
 
 # What the rounds came back with: the verdict, the failure already told where
@@ -195,7 +190,7 @@ function round(t: toolchain.Toolchain, options: compile.Options, art: compile.Ar
             msg: "a group's header defines a name this program's C writes as a macro holding a pragma"
         )
         return assemble.Round(verdict: held, refusals: [], binary: "", modules: [], units: [])
-    checked = probing.check_all(t, art.program, art.checked, s, art.decls, planned.probings, answered: @answered)
+    checked = probe_checks.check_all(t, art.program, art.checked, s, art.decls, planned.probings, answered: @answered)
 
     if checked.verdict.is_err()
         # A value only the probe sees, asked beside it (panel 225,
@@ -219,42 +214,24 @@ function round(t: toolchain.Toolchain, options: compile.Options, art: compile.Ar
             units: []
         )
 
-    # A copy of a group record whose C struct holds a lock, told before any
-    # unit compiles (panel 215's R2, `cli/locks.hero`): the author's, said
-    # here, and no round after it.
-    copied = lock_told(t, art, s, planned.probings)
-
-    if copied.len() > 0
-        _ = compile.stage(
-            joined(first: copied, more: early(t, options, art, s, site, planned: planned, struct_tags: struct_tags, kept: kept, answered: answered)),
-            s,
-            permissive: false
-        ).is_err()
-        locked: ()? = fail(code: "diagnostics", msg: "a group record whose C struct holds a lock is copied")
-        return assemble.Round(verdict: locked, refusals: [], binary: "", modules: [], units: [])
-
-    # One C function two modules' groups bind and their headers declare two
-    # ways, told before any unit compiles (panel 202's C1,
-    # `cli/two_ways.hero`): the author's, said here, and no round after it.
-    # And a name the units of two modules would each define (panel 202's C2,
-    # `cli/defined_twice.hero`), but those told already. And first, a
-    # function of the platform layer's a header of the program's own
-    # declares itself, held to the layer's declaration
-    # (`cli/layer_declared.hero`, defect 2856).
-    two = two_ways.told(t, planned.probings, s: s, decls: art.decls)
-    disagreeing = joined(
-        first: layer_declared.told(t, planned.probings, s: s, decls: art.decls),
-        more: joined(first: two.diagnostics, more: defined_twice.told(t, planned.probings, s: s, decls: art.decls, skip: two.names))
+    # A copy of a group record whose C struct holds a lock, and one C name two
+    # modules' headers disagree about, each told before any unit compiles with
+    # what the probe finds beside it (`cli/before_units.hero`): the author's,
+    # said here, and no round after it.
+    held = before_units.told(
+        t,
+        options,
+        art,
+        s,
+        site,
+        planned: planned,
+        struct_tags: struct_tags,
+        kept: kept,
+        answered: answered
     )
 
-    if disagreeing.len() > 0
-        _ = compile.stage(
-            joined(first: disagreeing, more: early(t, options, art, s, site, planned: planned, struct_tags: struct_tags, kept: kept, answered: answered)),
-            s,
-            permissive: false
-        ).is_err()
-        refused: ()? = fail(code: "diagnostics", msg: "two modules' headers disagree about a C name")
-        return assemble.Round(verdict: refused, refusals: [], binary: "", modules: [], units: [])
+    if held.is_err()
+        return assemble.Round(verdict: held, refusals: [], binary: "", modules: [], units: [])
 
     # The unit each counted parameter's count is compared in, read from the
     # header by the check above (panel 194's R7): every unit is emitted with
@@ -282,50 +259,3 @@ function round(t: toolchain.Toolchain, options: compile.Options, art: compile.Ar
         told: @told,
         beside: @beside
     )
-
-# What the probe finds beside a refusal made before any unit compiles
-# (`cli/value_early.hero`, panel 225).
-function early(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, planned: probing.Planned, struct_tags: {str: bool}, kept: {str: bool}, answered: [pointee_ask.Answered]) -> [diag.Diagnostic]
-    return value_early.told(
-        t,
-        options,
-        art,
-        s,
-        site,
-        planned: planned,
-        struct_tags: struct_tags,
-        kept: kept,
-        answered: answered
-    )
-
-# Two lists of diagnostics as one.
-function joined(first: [diag.Diagnostic], more: [diag.Diagnostic]) -> [diag.Diagnostic]
-    out: [diag.Diagnostic] @= first
-
-    for d in more
-        out @ out.push(d)
-
-    return out
-
-# Every probe's records asked which hold a lock, then the program's copies of
-# them (panel 215's R2).
-function lock_told(t: toolchain.Toolchain, art: compile.Artifact, s: source.Source, probings: [probing.Probing]) -> [diag.Diagnostic]
-    found: {i64: lock_screen.Found} @= {}
-
-    for one in probings
-        if !one.probe.is_err() && probing.laid_out(art.decls, records: one.records)
-            asked = locks.found(
-                t,
-                art.program,
-                art.checked,
-                s,
-                art.decls,
-                probe: one.probe.must(),
-                records: one.records
-            )
-
-            # ORDER: none — a union of answers by declaration.
-            for decl in keys(asked)
-                found[decl] @ asked[decl].must()
-
-    return lock_copies.copies(art.tree, art.resolved, s, art.decls, art.checked, found: found)

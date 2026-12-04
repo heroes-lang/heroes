@@ -397,6 +397,70 @@ function reason_told(why: i64) -> str
         return "no reason was kept"
     return "the operating system's own reason is " + why.to_str()
 
+# Why `program` did not start, as its reason `why` says and as the world
+# answers where the reason alone cannot (defect 3057). 2 is POSIX's `ENOENT`
+# and Windows' `ERROR_FILE_NOT_FOUND`, which the compiler's
+# `cli/pkgconfig_answer` reads as a program not on this machine since defect
+# 323; but POSIX's `execve` answers `ENOENT` too for a file that is there and
+# names what it needs to start as missing, a script's interpreter or a
+# program's loader, and the runtime's search goes on past it and answers
+# `ENOENT` at its end (`runtime/parts/run.c`, `hero_run_exec`; measured
+# 2026-12-03 on this Mac, a PATH whose one `lldb` was a script of mode 755
+# opening `#!/nonexistent/...`). So 2 is *not on this machine* only where no
+# file of that name stands where a start looks (`on_path`), and the file is
+# named where one does: `found`, which the caller asks of `on_path` as the
+# start failed, so the sentence is a function of what it is handed. Any other
+# number the system gave is its refusal to start one that may well be there,
+# 13 a file it may not run on Linux and macOS, as `unstartable` says it; a
+# negative one, or 0, is the runtime's refusal or a reason never kept, told as
+# `reason_told` tells them. Until then the lldb suite said *lldb is not on this
+# machine* for each of them, and `project_files` *git is not on this machine*
+# with no reason at all.
+function unstarted(program: str, why: i64, found: str) -> str
+    if why == 2
+        if found.len() == 0
+            return program + " is not on this machine, " + reason_told(why)
+        return program + " is on this machine, at " + found + ", and could not be started, " + reason_told(why) + " (2 of a file that is there is what it needs to start, a script's interpreter or a program's loader, missing)"
+
+    if why > 0
+        return "this machine refuses to start " + program + ", " + reason_told(why) + " (13 is a file it may not run, on Linux and macOS)"
+    return program + " could not be started, " + reason_told(why)
+
+# The file a start of `name` would find, "" where none stands: `name` itself
+# where it holds a separator (`started_as`'s rule), and otherwise the first
+# file of that name, `exe_suffix()` after it, in an entry of this process's
+# PATH, `;` parting them on Windows and `:` elsewhere and an empty entry this
+# folder, as the runtime reads them. A folder of that name is no file a start
+# finds. Asked only where a start failed, so its walk costs nothing a program
+# that ran pays.
+function on_path(name: str) -> str
+    windows = exe_suffix() == ".exe"
+
+    if started_as(name) == name
+        if exists(name) && !is_directory(name)
+            return name
+        return ""
+    searched = env("PATH")
+
+    if searched.is_err()
+        return ""
+    parting: u8 @= ':'
+
+    if windows
+        parting @ ';'
+
+    for entry in strings.split_on(text: searched.must(), byte: parting)
+        folder: str @= entry
+
+        if folder.len() == 0
+            folder @ "."
+        candidate = folder + "/" + name + exe_suffix()
+
+        if exists(candidate) && !is_directory(candidate)
+            return candidate
+
+    return ""
+
 function spawned(scratch: str, program: str, words: [str], in_path: str, write_limit: i64, seconds: i64, given: [Variable], folder: str) -> Run?
     # **The scratch directory is this function's to make, not its caller's.**
     # The two streams are files opened under it, so a missing directory makes
@@ -808,7 +872,7 @@ function project_files(scratch: str) -> [str]?
     if !ran.started
         return fail(
             code: "cannot_walk",
-            msg: "git is not on this machine, and the record checks ask git what belongs to this project"
+            msg: unstarted(program: "git", why: ran.why, found: on_path("git")) + ", and the record checks ask git what belongs to this project"
         )
 
     if ran.code != 0
@@ -1529,6 +1593,52 @@ test "fixedbugs: a run the runtime refused itself is told as the runtime's, neve
     assert captures_left(scratch) == 0
     assert !remove_tree(scratch).is_err()
 
+# Defect 3057: a program that did not start was told *not on this machine*
+# whatever refused it, by the lldb suite and by `project_files`. Each reason is
+# asked of the machine here. A name nobody has, looked for on the PATH,
+# answers 2 on every system (POSIX's `ENOENT`, Windows' `ERROR_FILE_NOT_FOUND`)
+# and stands nowhere a start looks. On Linux and macOS a file this user may not
+# run answers 13, and a script whose interpreter is not there answers 2 as
+# well, the file standing where the start looked, so it is named.
+test "fixedbugs: a program that did not start is told missing only where no file of its name stands (defect 3057)"
+    scratch = own_scratch()
+    assert !mkdir_all(scratch).is_err()
+    nobody = "heroes-no-such-program-3057"
+    absent = attempted(scratch: scratch, program: nobody, words: [nobody])
+    assert !absent.is_err()
+    assert !absent.must().started
+    assert absent.must().why == 2
+    assert on_path(nobody) == ""
+    assert unstarted(program: nobody, why: absent.must().why, found: on_path(nobody)) == nobody + " is not on this machine, the operating system's own reason is 2"
+
+    if exe_suffix() != ".exe"
+        assert strings.has_suffix(s: on_path("sh"), suffix: "/sh")
+        plain = scratch + "/plain-3057"
+        assert !write_file(path: plain, text: "#!/bin/sh\nexit 0\n").is_err()
+        refused = attempted(scratch: scratch, program: plain, words: [plain])
+        assert !refused.is_err()
+        assert !refused.must().started
+        assert refused.must().why == 13
+        assert unstarted(program: plain, why: refused.must().why, found: on_path(plain)) == "this machine refuses to start " + plain + ", the operating system's own reason is 13 (13 is a file it may not run, on Linux and macOS)"
+        orphan = scratch + "/orphan-3057"
+        assert !write_file(path: orphan, text: "#!/nonexistent/heroes-no-shell-3057\nexit 0\n").is_err()
+        assert run(scratch: scratch, program: "chmod", words: ["chmod", "755", orphan]).must().code == 0
+        stranded = attempted(scratch: scratch, program: orphan, words: [orphan])
+        assert !stranded.is_err()
+        assert !stranded.must().started
+        assert stranded.must().why == 2
+        assert on_path(orphan) == orphan
+        assert unstarted(program: orphan, why: stranded.must().why, found: on_path(orphan)) == orphan + " is on this machine, at " + orphan + ", and could not be started, the operating system's own reason is 2 (2 of a file that is there is what it needs to start, a script's interpreter or a program's loader, missing)"
+        assert on_path(scratch) == ""
+    assert unstarted(program: "git", why: 2, found: "") == "git is not on this machine, the operating system's own reason is 2"
+    assert unstarted(program: "git", why: 2, found: "/opt/git") == "git is on this machine, at /opt/git, and could not be started, the operating system's own reason is 2 (2 of a file that is there is what it needs to start, a script's interpreter or a program's loader, missing)"
+    assert unstarted(program: "git", why: 5, found: "/opt/git") == "this machine refuses to start git, the operating system's own reason is 5 (13 is a file it may not run, on Linux and macOS)"
+    assert unstarted(program: "git", why: -4, found: "") == "git could not be started, the runtime refused it before the system was asked, for the reason the system numbers 4"
+    assert unstarted(program: "git", why: 0, found: "") == "git could not be started, no reason was kept"
+
+    assert captures_left(scratch) == 0
+    assert !remove_tree(scratch).is_err()
+
 # **THE CAPTURES DO NOT PILE UP, and this is the instrument that says so.**
 #
 # Author instruction 2026-09-22, in their own words: *avoid like death errors
@@ -1808,7 +1918,12 @@ test "fixedbugs: a HEROES_COMPILER or HEROES_RUNTIME that is not UTF-8 is named,
     bad = run(
         scratch: scratch,
         program: "/bin/sh",
-        words: ["/bin/sh", "-c", "HEROES_COMPILER=\"$(printf 'nowhere/heroes\\351')\" HEROES_RUNTIME=\"$(printf 'nowhere/rt\\351')\" exec \"$0\"", probe]
+        words: [
+            "/bin/sh"
+            "-c"
+            "HEROES_COMPILER=\"$(printf 'nowhere/heroes\\351')\" HEROES_RUNTIME=\"$(printf 'nowhere/rt\\351')\" exec \"$0\""
+            probe
+        ]
     )
     assert !bad.is_err()
     assert strings.contains(
@@ -1962,7 +2077,14 @@ test "fixedbugs: a compiler named bare is started as the file that was checked, 
     ran = run(
         scratch: scratch,
         program: "/bin/sh",
-        words: ["/bin/sh", "-c", "p=\"$PWD/$0\"; bin=\"$PWD/$2\"; cd \"$1\" && PATH=\"$bin:$PATH\" HEROES_COMPILER=heroes exec \"$p\"", probe, here, elsewhere]
+        words: [
+            "/bin/sh"
+            "-c"
+            "p=\"$PWD/$0\"; bin=\"$PWD/$2\"; cd \"$1\" && PATH=\"$bin:$PATH\" HEROES_COMPILER=heroes exec \"$p\""
+            probe
+            here
+            elsewhere
+        ]
     )
     assert !ran.is_err()
     assert ran.must().out == "checked ./heroes\nstarted the working directory's\n"
@@ -2680,7 +2802,17 @@ test "fixedbugs: on Windows every program `heroes build` links reads the UTF-8 c
     library = run(
         scratch: scratch,
         program: "clang",
-        words: ["clang", "-shared", "-fms-runtime-lib=dll", "-Wl,-nodefaultlib:libcmt", "-Wl,-nodefaultlib:libcmtd", "-Wl,-nodefaultlib:msvcrtd", w.root + "/lib238.c", "-o", w.root + "/lib238.dll"]
+        words: [
+            "clang"
+            "-shared"
+            "-fms-runtime-lib=dll"
+            "-Wl,-nodefaultlib:libcmt"
+            "-Wl,-nodefaultlib:libcmtd"
+            "-Wl,-nodefaultlib:msvcrtd"
+            w.root + "/lib238.c"
+            "-o"
+            w.root + "/lib238.dll"
+        ]
     ).must()
 
     # A fixture that fails says why: the CI's run of `4d8184a2` exited 1120

@@ -22,7 +22,10 @@
 # a reading's mess is counted against the bytes above ASCII, which tell the
 # readings apart, and not thinned out by the ASCII around them, which every
 # reading but UTF-16's reads alike (defect 2678). The letters' proportions
-# are still read over every letter, ASCII ones included (`judge.uncovered`).
+# take the ASCII letters up to the share the language's own text holds beside
+# its letters above ASCII, and no more (`judge.uncovered`), so lines of
+# English or code around Russian do not thin those letters out either
+# (defect 3055).
 # A reading of UTF-8 with no error and a character above ASCII is worth as
 # much as the best, and comes first, being first in the order.
 
@@ -102,6 +105,7 @@ function ranked(data: [u8]) -> [Candidate]
     numbers: [i64] @= []
     texts: [str] @= []
     exponents: [f64] @= []
+    own = judge.own_letters()
 
     for n in CANDIDATES
         if n != registry.ISO_2022_JP || has_escape(sample)
@@ -110,7 +114,7 @@ function ranked(data: [u8]) -> [Candidate]
             if read.failed_at < 0 && !holds_text(texts: texts, text: read.text)
                 numbers @ numbers.push(named(n: n, text: read.text))
                 texts @ texts.push(read.text)
-                exponents @ exponents.push(judge.exponent(text: read.text, n: n))
+                exponents @ exponents.push(judge.exponent(text: read.text, n: n, own: own))
 
     if numbers.len() > 0 && numbers[0] == registry.UTF_8 && !is_ascii(sample)
         exponents[0] @ highest(exponents)
@@ -283,6 +287,41 @@ test "ranked: ASCII lines after the bytes above ASCII, or before them, leave the
     for diluted in [ranked(after), ranked(before)]
         assert diluted[0].number == registry.WINDOWS_1252
         assert judge.diff_of(a: diluted[0].confidence, b: alone[0].confidence) < 0.001
+
+# Defect 3055: Russian in windows-1251 was told 0.31 sure alone, 0.17 after
+# five ASCII lines and 0.15 after eighty, and Arabic in windows-1256 was
+# guessed macintosh after five, the letters' proportions being read over
+# every letter, the lines' ASCII ones included.
+test "ranked: ASCII lines after Russian or Arabic leave the guess, and the share where the language's own ASCII letters put it (defect 3055)"
+    line = "\r\nthe quick brown fox jumps over the lazy dog; one;two;three;four"
+    russian = "Заказ подтверждён; доставка книг и мебели"
+    five @= russian
+    eighty @= russian
+
+    for k in range(from: 0, to: 80)
+        if k < 5
+            five @ five + line
+        eighty @ eighty + line
+
+    cyrillic = registry.number_of("windows-1251").must()
+    alone = ranked(encoded(text: russian, n: cyrillic))
+    after_five = ranked(encoded(text: five, n: cyrillic))
+    after_eighty = ranked(encoded(text: eighty, n: cyrillic))
+    assert alone[0].number == cyrillic && after_five[0].number == cyrillic && after_eighty[0].number == cyrillic
+    assert judge.diff_of(a: after_five[0].confidence, b: after_eighty[0].confidence) < 0.002
+    assert after_eighty[0].confidence > alone[0].confidence * 0.8
+    arabic = registry.number_of("windows-1256").must()
+    assert ranked(encoded(text: "تم تأكيد الطلب؛ توصيل الكتب والأثاث" + line + line + line + line + line, n: arabic))[0].number == arabic
+
+# `text` written in the encoding numbered `n`; nothing where a character of
+# it has no bytes there, which `ranked` reads as UTF-8 and no case expects.
+function encoded(text: str, n: i64) -> [u8]
+    out: [u8] @= []
+    set @= 0
+
+    if machine.encode_run(n: n, s: text, out: @out, html: false, last: true, set: @set) >= 0
+        return []
+    return out
 
 # `text`'s bytes, each `#` in it written as the next byte of `high`.
 function spelled(text: str, high: [u8]) -> [u8]

@@ -1,9 +1,12 @@
-# The built-ins' type rules, the conversions, and the three T? readers
-# (design.md §4.20, §4.3, §4.6; panels 006, 042, 043, 044, 054, 060, 068).
-# Port of heroes/src/types/{builtins,conversions,fallible_ops}.rs in the Rust bootstrap at `m-bootstrap-archive` —
-# three Rust files held together by super:: (both satellites call
-# builtins::arg_error), one Heroes module because the language refuses
-# the cycle. Fourth time the module rule draws a boundary.
+# The built-ins' type rules and the three T? readers (design.md §4.20,
+# §4.3, §4.6; panels 006, 043, 054, 068). Port of
+# heroes/src/types/{builtins,fallible_ops}.rs in the Rust bootstrap at `m-bootstrap-archive` —
+# two Rust files held together by super:: (the satellite calls
+# builtins::arg_error), one Heroes module because the language refused
+# the cycle. Fourth time the module rule draws a boundary. The third
+# file of that port, the conversions, is `check/conversions.hero`, and
+# what a built-in expects of an argument before it is typed is
+# `check/builtin_expectation.hero`: neither calls anything of the list.
 #
 # Hand-written rather than driven by a signature table, and that is the
 # honest shape: `print` takes any number of arguments of four kinds,
@@ -12,16 +15,9 @@
 # why these are BUILT-INS and not library declarations. Tier 2 has no
 # rules here at all: range and the six higher-order ones are declarations
 # in the library, checked like anything else.
-#
-# Port note on the contract: Rust's conversions return
-# Option<Option<TyId>> — and `T??` is the one nesting Heroes' parser
-# refuses. Measured before reshaping: the INNER None is never produced
-# (an arity miss falls to the not-a-conversion arm), so the port is two
-# plain fallibles — fail means "not mine, caller continues", ok carries
-# the answer, the silent error id included.
 
 use ast
-use bytes
+use check/conversions
 use check/lend_types
 use check/nested
 use check/ordering
@@ -34,127 +30,6 @@ use resolved
 use source
 use token
 use value_errors
-use widths
-
-## What a built-in expects of an argument
-
-# What a built-in expects of its next argument, given the types of the ones
-# `before` it, the receiver's first — absent where the rule has nothing to
-# say and the argument must be synthesised instead. This exists so the
-# ⇐-only forms are writable inside a built-in call: `out.push(.num(v: 1))`
-# is the shape design.md's own appendix uses six times.
-function expectation(c: state.Checker, name: str, before: [i64]) -> i64?
-    index = before.len()
-
-    if index == 0
-        return fail(code: "absent", msg: "the first argument is synthesised")
-    first = before[0]
-
-    if name == "push" && index == 1
-        match table.get(c.out.types, first)
-            .array a => return ok(a.element)
-            .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit | .thread_ty | .mailbox_ty => return fail(
-                code: "absent",
-                msg: "not an array"
-            )
-            .fixed | .map | .fallible | .function_ty | .named => return fail(code: "absent", msg: "not an array")
-            .case_ty | .failure | .generic | .error           => return fail(code: "absent", msg: "not an array")
-
-    if name == "default" && index == 1
-        match table.get(c.out.types, first)
-            .fallible o => return ok(o.payload)
-            .int_ty | .float_ty | .bool | .str | .ptr | .cstr | .unit | .thread_ty | .mailbox_ty => return fail(
-                code: "absent",
-                msg: "not fallible"
-            )
-            .fixed | .map | .array | .function_ty | .named => return fail(code: "absent", msg: "not fallible")
-            .case_ty | .failure | .generic | .error        => return fail(code: "absent", msg: "not fallible")
-    return fixed_expectation(c, name, index: index)
-
-# What a built-in expects of its index-th argument whatever the first is: a
-# type the language gives it and no program changes, so a literal past an
-# integer one is offered no wider type (defect 2251, `check/given_width`).
-function fixed_expectation(c: state.Checker, name: str, index: i64) -> i64?
-    if name == "join" && index == 1
-        return ok(table.str_ty(c.out.types))
-
-    # repeat's count is a u64, so the literal in `repeat("-", 40)` takes
-    # that width from here rather than defaulting to i64 (panel 054).
-    if name == "repeat" && index == 1
-        return table.lookup(c.out.types, .int_ty(kind: .u64))
-
-    if name == "slice" && (index == 1 || index == 2)
-        return ok(table.int_ty_id(c.out.types))
-    return fail(code: "absent", msg: "no expectation for this argument")
-
-## The conversions — the family whose result type is a function of the name
-
-# fail = this name is not a conversion, go on to the list.
-function conversion_call(@c: state.Checker, s: source.Source, decls: [ast.Decl], name: str, given: [i64], span: token.Span) -> i64?
-    target_kind = int_width_of(name)
-
-    if !target_kind.is_err() && given.len() == 1
-        one = given[0]
-        kind = target_kind.must()
-
-        # Either float width, not just f64 (panel 060 C3): truncation
-        # toward zero and the same fallible result — nothing about the
-        # rule depends on which width the source was.
-        from_float = is_float(c, one) && widths.int_name(kind) == "i64"
-
-        if !from_float && !is_int(c, one)
-            allowed: str @= "an integer"
-
-            if widths.int_name(kind) == "i64"
-                allowed @ "an integer or a float"
-            return ok(arg_error(@c, s, decls, name: name, allowed: allowed, got: one, span: span))
-        target = table.intern(@c.out.types, .int_ty(kind: kind))
-
-        # T? at every pair, including the ones that cannot fail (author
-        # ratification 2026-08-13): one rule, no invention — Zig's
-        # math.cast returns ?T unconditionally — and reversibility said
-        # this was the cheap moment.
-        return ok(table.intern(@c.out.types, .fallible(payload: target)))
-
-    # The two float conversions, and both are infallible (panel 060):
-    # nothing fails to fit a float — too large is inf, too small a
-    # subnormal or zero, and all three are values of the type. Rounding
-    # is NOT a failure, and that is the honest cost: to_f32 loses
-    # precision silently, exactly as C's (float) does.
-    if name == "to_f64" && given.len() == 1
-        if is_int(c, given[0]) || is_float(c, given[0])
-            return ok(table.f64_ty(c.out.types))
-        return ok(arg_error(@c, s, decls, name: "to_f64", allowed: "an integer or a float", got: given[0], span: span))
-
-    if name == "to_f32" && given.len() == 1
-        if is_int(c, given[0]) || is_float(c, given[0])
-            return ok(table.intern(@c.out.types, .float_ty(kind: .f32)))
-        return ok(arg_error(@c, s, decls, name: "to_f32", allowed: "an integer or a float", got: given[0], span: span))
-
-    if name == "to_str" && given.len() == 1
-        # A `cstr` is not here: it aborted where `spec § 11 Built-ins` promised it could not (panel 090).
-        keeps = match table.get(c.out.types, given[0])
-            .int_ty | .float_ty | .bool | .str => true
-            .cstr | .ptr | .unit | .array | .fixed | .map | .fallible | .function_ty | .named | .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
-
-        if keeps
-            return ok(table.str_ty(c.out.types))
-        return ok(
-            arg_error(@c, s, decls, name: "to_str", allowed: "an integer, a float, `bool` or `str`", got: given[0], span: span)
-        )
-    return fail(code: "not_a_conversion", msg: "this name is the list's, not the family's")
-
-# The width `to_<name>` converts to, when the suffix names one.
-function int_width_of(name: str) -> widths.IntKind?
-    if name.len() <= 3 || !bytes.bytes_at(text: name, at: 0, needle: "to_")
-        return fail(code: "absent", msg: "not a conversion name")
-    suffix = name.slice(from: 3, to: name.len())
-
-    for k in widths.int_kinds()
-        if widths.int_name(k) == suffix
-            return ok(k)
-
-    return fail(code: "absent", msg: "no width has this name")
 
 ## The list
 
@@ -168,7 +43,7 @@ function builtin_call(@c: state.Checker, s: source.Source, decls: [ast.Decl], na
         if table.poisoned(c.out.types, arg)
             return ok(state.error_ty_of(c))
 
-    converted = conversion_call(@c, s, decls, name: name, given: given, span: span)
+    converted = conversions.conversion_call(@c, s, decls, name: name, given: given, span: span)
 
     if !converted.is_err()
         return converted
@@ -187,7 +62,15 @@ function builtin_call(@c: state.Checker, s: source.Source, decls: [ast.Decl], na
 
             if !printable
                 return ok(
-                    arg_error(@c, s, decls, name: "print", allowed: "any integer, a float, `bool` or `str`", got: arg, span: span)
+                    arg_error(
+                        @c,
+                        s,
+                        decls,
+                        name: "print",
+                        allowed: "any integer, a float, `bool` or `str`",
+                        got: arg,
+                        span: span
+                    )
                 )
 
         return ok(table.unit_ty(c.out.types))
@@ -324,20 +207,6 @@ function builtin_call(@c: state.Checker, s: source.Source, decls: [ast.Decl], na
         return fallible_builtin(@c, s, decls, name: name, given: given, span: span)
     return fail(code: "untypeable", msg: "the arity is wrong, or this name is not typed here")
 
-function is_int(c: state.Checker, ty: i64) -> bool
-    return match table.get(c.out.types, ty)
-        .int_ty                                                            => true
-        .float_ty | .bool | .str | .ptr | .cstr | .unit | .array           => false
-        .fixed | .map | .fallible | .function_ty | .named                  => false
-        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
-
-function is_float(c: state.Checker, ty: i64) -> bool
-    return match table.get(c.out.types, ty)
-        .float_ty                                                          => true
-        .int_ty | .bool | .str | .ptr | .cstr | .unit | .array             => false
-        .fixed | .map | .fallible | .function_ty | .named                  => false
-        .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => false
-
 function is_generic(c: state.Checker, ty: i64) -> bool
     return match table.get(c.out.types, ty)
         .generic                                                   => true
@@ -411,7 +280,12 @@ function unwrapping_nothing(@c: state.Checker, s: source.Source, decls: [ast.Dec
 
     if !cut.is_err()
         d.fixes @ d.fixes.push(
-            diag.Fix(title: "remove the `." + name + "(…)`", replacement: cut.must().receiver, span: span, certainty: cut.must().certainty)
+            diag.Fix(
+                title: "remove the `." + name + "(…)`",
+                replacement: cut.must().receiver,
+                span: span,
+                certainty: cut.must().certainty
+            )
         )
     state.push_diagnostic(@c, d)
     return state.error_ty_of(c)
@@ -428,7 +302,11 @@ function mismatch(@c: state.Checker, s: source.Source, decls: [ast.Decl], want: 
     if !type_fit.unnamed_shadow(c.out.types, c.out.written_types, a: want, b: got)
         state.push_diagnostic(
             @c,
-            value_errors.mismatch(expected: state.show(c, s, decls, want), got: state.show(c, s, decls, got), span: span)
+            value_errors.mismatch(
+                expected: state.show(c, s, decls, want),
+                got: state.show(c, s, decls, got),
+                span: span
+            )
         )
 
 ## Tests
@@ -545,21 +423,3 @@ test "the removal is found past characters above ASCII in the call"
     assert !builtin_call(@c, s, d, name: "default", given: sure, span: token.Span(start: 0, end: 22)).is_err()
     assert c.out.diagnostics[0].fixes.len() == 1
     assert c.out.diagnostics[0].fixes[0].replacement == "5"
-
-test "an expectation is handed down where the ⇐-only forms need one"
-    c: state.Checker @= fresh()
-    int_id = table.int_ty_id(c.out.types)
-    xs = table.intern(@c.out.types, .array(element: int_id))
-    assert expectation(c, "push", before: [xs]).must() == int_id
-    assert expectation(c, "push", before: []).is_err()
-    assert expectation(c, "slice", before: [xs, int_id]).must() == int_id
-    u64_id = table.intern(@c.out.types, .int_ty(kind: .u64))
-    assert expectation(c, "repeat", before: [table.str_ty(c.out.types)]).must() == u64_id
-    assert expectation(c, "len", before: [xs]).is_err()
-
-    # The language's widths answer whatever the first argument is; push's and
-    # default's are the program's, read from its first (defect 2251).
-    assert fixed_expectation(c, "repeat", index: 1).must() == u64_id
-    assert fixed_expectation(c, "slice", index: 1).must() == int_id
-    assert fixed_expectation(c, "push", index: 1).is_err()
-    assert fixed_expectation(c, "default", index: 1).is_err()

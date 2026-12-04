@@ -49,3 +49,13 @@ before this row, which is 83 since (84 since 2026-11-07, when
 M-package-index entered at row 78). Its delivery would make *a binary on its
 own would be a decoy* above stop being true, so the shape of the channels is
 read again when that row closes.
+
+**2026-12-03.** This row is 86 by the chain's re-ordering of that day
+(`docs/roadmap/scheduling.md`), after M-promised-surface, and
+M-standalone-compiler no longer stands before it: the author moved that row
+behind the gate, to 91. So *a binary on its own would be a decoy* holds for
+the launch, every channel building from the seed with clang its dependency,
+and the shape of the channels is read again when M-standalone-compiler closes,
+after it. Between this row and the gate stand M-online-compiler and
+M-served-editors, the row M-lsp-server and M-vscode-extension were retired
+into.

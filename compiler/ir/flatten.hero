@@ -725,13 +725,37 @@ function lowered_from(@b: build.Lowering, a: ast.Ast, r: resolved.Resolved, c: s
 
     if !receiver.is_err()
         lowered_args @ lowered_args.push(
-            one_argument(@b, a, r, c, s, decls, id: receiver.must(), marked: false, callee: callee, at: 0, after: @after)
+            one_argument(
+                @b,
+                a,
+                r,
+                c,
+                s,
+                decls,
+                id: receiver.must(),
+                marked: false,
+                callee: callee,
+                at: 0,
+                after: @after
+            )
         )
         at @ 1
 
     for arg in given
         lowered_args @ lowered_args.push(
-            one_argument(@b, a, r, c, s, decls, id: arg.value, marked: arg.mutable, callee: callee, at: at, after: @after)
+            one_argument(
+                @b,
+                a,
+                r,
+                c,
+                s,
+                decls,
+                id: arg.value,
+                marked: arg.mutable,
+                callee: callee,
+                at: at,
+                after: @after
+            )
         )
         at @ at + 1
 

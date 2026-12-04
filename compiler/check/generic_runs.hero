@@ -53,7 +53,7 @@ function marks_agree(c: state.Checker, wanted: table.Params, got: table.Params, 
 # own recommendation of the cheaper reading).
 #
 # An EMPTY name matches anything, on either side. A function whose parameters
-# cannot be confused carries none (`check/labels.hero`'s `declared_labels`), and a
+# cannot be confused carries none (`check/function_value.hero`'s `declared_labels`), and a
 # type that names nothing is asking for nothing.
 function named(@c: state.Checker, wanted: table.Params, got: table.Params, span: token.Span)
     ws = table.labels_of(c.out.types, wanted)

@@ -1,0 +1,184 @@
+# The verdict of a link the program's libraries may supply twice, once the
+# real link linked (design.md §4.19, §1.12; defect 2363; panel 239's R1 and
+# R2; panel 245's Q3): who supplied each traced name, read from what the link
+# said and its map, beside a header and a library of two releases, then what
+# the probes find, the libraries in the other order and every library file
+# loaded whole, kept by the files the link opened or asked again. Split out
+# of `cli/supplied.hero` on 2026-12-03 (defect 2881), past §11's 300 lines
+# once the formatter opened its long calls: that file asks the link and
+# carries a refused one's words, and this reads what the link and the probes
+# answered. The two use each other, this one for what the link was asked
+# (`Judging`, `traced`, `folders`), that one for the two functions here.
+
+use cli/link_flags
+use cli/publish
+use cli/strings
+use cli/supplied
+use cli/supplied_judged
+use cli/supplied_kept
+use cli/supplied_paired
+use cli/supplied_probe
+use cli/supplied_read
+use cli/supplied_versions
+use cli/supplied_windows
+use cli/toolchain
+
+# The verdict once the real link linked, read from what it said (both its
+# streams) and its map, with the probes' answers, kept or asked.
+function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> ()?
+    if !j.asked
+        return ok()
+    listing = supplied_read.map_at(j.map_path)
+    publish.discard(j.map_path)
+    apple = link_flags.apple(t.target)
+    names = supplied.traced(j)
+    msvc = link_flags.msvc(t.target)
+    first = supplied_read.taken(said: said, listing: listing, apple: apple, msvc: msvc, names: names)
+
+    # A header and a library of two releases (panel 245's Q3, P1): judged
+    # from the same answer, and told beside the rest.
+    paired = supplied_paired.judged(t, declared: j.declared, supplied: first, named: j.named, line: j.line)
+    opened: [str] @= []
+
+    if j.named.len() > 1 && msvc
+        opened @ supplied_windows.resolved(line: j.line, named: j.named)
+    else if j.named.len() > 1
+        opened @ supplied_read.opened(said: said, listing: listing, named: j.named)
+    at = supplied_kept.path_of(t, line: j.line, names: names)
+    probes: supplied_probe.Probes @= supplied_probe.none()
+    fresh: bool @= false
+
+    # The probes, where there are two libraries to ask them of, kept by the
+    # files the link opened; with one, an answer is kept only of the platform.
+    if j.named.len() > 1
+        match supplied_kept.kept(path: at, opened: opened)
+            .ok k =>
+                probes @ k
+            .err =>
+                probes @ supplied_probe.probed(t, line: j.line, names: names, named: j.named)
+                fresh @ true
+
+    found: [str] @= strings.with_all(
+        list: probes_found(j, p: probes),
+        more: supplied_judged.judged(j.bound, supplied: first, named: j.named, order: "written")
+    )
+    found @ strings.with_all(
+        list: found,
+        more: supplied_judged.needs_judged(j.bound, needs: j.needs, named: j.named, supplied: first, order: "written")
+    )
+    found @ strings.with_all(
+        list: found,
+        more: supplied_judged.layer_found(
+            j.bound,
+            needs: j.layer,
+            archive: j.archive,
+            runtime: j.needs,
+            named: j.named,
+            supplied: first,
+            order: "written"
+        )
+    )
+    lone = supplied_judged.lone(j.bound, found: found)
+
+    if lone.len() > 0 && j.named.len() < 2
+        probes @ supplied_kept.kept(path: at, opened: opened).default(probes)
+    unasked: [str] @= []
+
+    for b in lone
+        if probes.platform[b.name].is_err()
+            unasked @ unasked.push(b.name)
+
+    if unasked.len() > 0
+        answered = supplied_probe.platform(t, line: j.line, names: unasked)
+
+        if !answered.is_err()
+            # ORDER: none, each answer is written into a map, whose order
+            # nothing reads.
+            for name in keys(answered.must())
+                probes.platform[name] @ answered.must()[name].must()
+
+            fresh @ true
+
+    found @ supplied_judged.platform_kept(
+        found,
+        alone: lone,
+        first: first,
+        turned: probes.taken,
+        platform: probes.platform
+    )
+
+    # Two files of one C library, glibc's `libm.so.6` and `libc.so.6` for
+    # `ldexp`, are one definition, asked of their versions (defect 2395).
+    found @ supplied_versions.one_library(
+        t,
+        found: found,
+        alone: lone,
+        first: first,
+        turned: probes.taken,
+        platform: probes.platform
+    )
+
+    if fresh
+        supplied_kept.keep(path: at, p: probes, opened: opened)
+
+    if found.len() == 0 && paired.len() == 0
+        return ok()
+    found @ strings.with_all(
+        list: found,
+        more: supplied_judged.own_lines(j.bound, found: found, supplied: first, order: "written")
+    )
+    found @ strings.with_all(
+        list: found,
+        more: supplied_judged.own_lines(j.bound, found: found, supplied: probes.taken, order: "reversed")
+    )
+    found @ strings.with_all(list: found, more: paired)
+    return fail(code: "clang_link", msg: found.push(supplied.folders(j)).join("\n"))
+
+# What the probes found, the libraries in the other order first, then every
+# library file loaded whole.
+function probes_found(j: supplied.Judging, p: supplied_probe.Probes) -> [str]
+    found: [str] @= []
+
+    if p.reversed && p.reversed_linked
+        found @ supplied_judged.judged(j.bound, supplied: p.taken, named: j.named, order: "reversed")
+        found @ strings.with_all(
+            list: found,
+            more: supplied_judged.needs_judged(
+                j.bound,
+                needs: j.needs,
+                named: j.named,
+                supplied: p.taken,
+                order: "reversed"
+            )
+        )
+        found @ strings.with_all(
+            list: found,
+            more: supplied_judged.layer_found(
+                j.bound,
+                needs: j.layer,
+                archive: j.archive,
+                runtime: j.needs,
+                named: j.named,
+                supplied: p.taken,
+                order: "reversed"
+            )
+        )
+    else if p.reversed
+        found @ supplied_judged.refused_lines(j.bound, dups: p.refused, order: "reversed-refused")
+
+    if p.whole && !p.whole_linked
+        found @ strings.with_all(
+            list: found,
+            more: supplied_judged.whole_found(j.bound, needs: j.needs, named: j.named, dups: p.dups)
+        )
+        found @ strings.with_all(
+            list: found,
+            more: supplied_judged.layer_whole(
+                j.bound,
+                needs: supplied_judged.layer_taken(j.layer, archive: j.archive, supplied: p.taken),
+                runtime: j.needs,
+                named: j.named,
+                dups: p.dups
+            )
+        )
+    return found

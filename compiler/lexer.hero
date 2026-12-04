@@ -25,6 +25,7 @@
 
 use diag
 use escape
+use lex/apart_heads
 use lex/file_start
 use lex/heads_told
 use lex/indent_runs
@@ -135,7 +136,12 @@ function moved(one: LexOutput, offset: i64) -> LexOutput
 
         for fix in d.fixes
             fixes @ fixes.push(
-                diag.Fix(title: fix.title, replacement: fix.replacement, span: token.Span(start: fix.span.start + offset, end: fix.span.end + offset), certainty: fix.certainty)
+                diag.Fix(
+                    title: fix.title,
+                    replacement: fix.replacement,
+                    span: token.Span(start: fix.span.start + offset, end: fix.span.end + offset),
+                    certainty: fix.certainty
+                )
             )
 
         shifted.fixes @ fixes
@@ -294,34 +300,12 @@ function lexed(text: str, apart: bool, bodies: bool) -> LexOutput
             swaps: l.swaps
         )
     return LexOutput(
-        tokens: without_heads(l.tokens, heads: l.heads),
+        tokens: apart_heads.without_heads(l.tokens, heads: l.heads),
         diagnostics: said.diagnostics,
         breaks: refused,
         closes: l.closes,
         swaps: l.swaps
     )
-
-# The stream without the words that begin at `heads`, which ascend: the heads
-# a reading apart leaves out. Only a word goes, since a dedent begins where
-# its margin does, which at margin zero is the head's own first byte.
-function without_heads(tokens: [token.Token], heads: [i64]) -> [token.Token]
-    out: [token.Token] @= []
-    next: i64 @= 0
-
-    for t in tokens
-        if !is_layout(t.kind)
-            while next < heads.len() && heads[next] < t.span.start
-                next @ next + 1
-
-            if next < heads.len() && heads[next] == t.span.start
-                next @ next + 1
-                continue
-        out @ out.push(t)
-
-    return out
-
-function is_layout(kind: token.TokenKind) -> bool
-    return kind == .terminator || kind == .indent || kind == .dedent || kind == .comment || kind == .eof
 
 ## The stream, named
 
@@ -671,7 +655,12 @@ test "fixedbugs: a file's brackets and indent do not cross into the next"
     inputs: [source.InputFile] = [
         source.user_file(name: "main.hero", text: user)
         source.user_file(name: "broken.hero", text: broken)
-        source.InputFile(name: source.LIBRARY_FILE, module: source.LIBRARY_MODULE, text: "constant HERO_OK: i64\n    0\n", is_library: true)
+        source.InputFile(
+            name: source.LIBRARY_FILE,
+            module: source.LIBRARY_MODULE,
+            text: "constant HERO_OK: i64\n    0\n",
+            is_library: true
+        )
     ]
     s = source.from_files(inputs)
     out = lex(s)

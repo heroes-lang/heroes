@@ -116,7 +116,7 @@ function joins(follows: str) -> bool
 
 # Whether `written` is a based literal the scanner takes whole with no
 # mistake: `0`, a base's marker, a digit of the base, and a `_` only between
-# two digits (`number.digit_run`'s rule, where a fraction is a mistake too).
+# two digits (`digit_run.digit_run`'s rule, where a fraction is a mistake too).
 # Two readers of one rule can drift apart, so `number.hero`'s test holds this
 # one to the scanner's answer, shape by shape.
 function based_literal(written: str) -> bool

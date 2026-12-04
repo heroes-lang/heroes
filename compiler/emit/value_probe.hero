@@ -54,6 +54,7 @@ use emit/externs as emit_externs
 use emit/ffi_lookup
 use emit/large_size
 use emit/probe_roots
+use emit/probe_text
 use emit/record_constant
 use emit/signature
 use emit/thunk_text
@@ -69,11 +70,6 @@ use source
 # undefined that clang may fold in silence.
 constant CHECKS: str
     "signed-integer-overflow,float-cast-overflow,shift,integer-divide-by-zero"
-
-# What `main` is called in the probe's copy of a unit, so the driver's is the
-# one that runs.
-constant HIDDEN_MAIN: str
-    "hero_probe_hidden_main"
 
 # The driver's last line, written once every accessor has returned.
 constant FINISHED: str
@@ -149,7 +145,12 @@ function asked(p: containers.Program, c: state.Checked, s: source.Source, decls:
                 large @ large_size.large_types(c, decls)
                 sized @ true
             out @ out.push(
-                Accessor(name: signature.instance_name(f, c, s, decls), decl: f.decl, result: f.result, in_place: !large[f.result].is_err())
+                Accessor(
+                    name: signature.instance_name(f, c, s, decls),
+                    decl: f.decl,
+                    result: f.result,
+                    in_place: !large[f.result].is_err()
+                )
             )
 
     return out
@@ -157,8 +158,8 @@ function asked(p: containers.Program, c: state.Checked, s: source.Source, decls:
 # The unit as the probe compiles it: `hero_extern_refs` no longer `used`, so
 # nothing keeps a reference to a C library once dead-stripping runs (on
 # Darwin `used` marks a symbol never to be stripped); and the shim's `main`
-# called `HIDDEN_MAIN`, so the driver's is the one that runs. The name is
-# changed in the text, on the line the shim opens with (`emit/c_main.hero`),
+# called `probe_text.HIDDEN_MAIN`, so the driver's is the one that runs. The
+# name is changed in the text, on the line the shim opens with (`emit/c_main.hero`),
 # after every header the unit includes: as a `-D` word on clang's command
 # line it was a macro every header read, and a header asking `#ifdef main`
 # read one value in the probe and another in the program (defect 2146).
@@ -166,64 +167,17 @@ function asked(p: containers.Program, c: state.Checked, s: source.Source, decls:
 # **And no root of the compiler's own C reaches past the runtime** (defect
 # 3047): each callback's door written as the probe's, its descriptor no longer
 # `used`, and the list of bound functions' values no longer a constructor, each
-# on the line the emitter opens with it (`doors_probed`, `values_unlisted`).
+# on the line the emitter opens with it (`probe_text.doors_probed`,
+# `probe_text.values_unlisted`).
 # On Darwin both were kept by `-dead_strip`, a constructor on Linux too: the
 # descriptor kept its runner and the function C is handed, which called into
 # another module, and the list named a library's function, so the probe did
 # not link and a correct program was refused `ffi_constant_type`. Every root
-# the unit can carry is `emit/probe_roots.hero`'s, with its answer.
+# the unit can carry is `emit/probe_roots.hero`'s, with its answer. The four
+# rewrites are `emit/probe_text.hero`'s, split out of this file on 2026-12-03
+# (defect 2881's formatter).
 function unit_text(tu_text: str) -> str
-    return main_hidden(values_unlisted(doors_probed(unused_refs(tu_text))))
-
-function unused_refs(tu_text: str) -> str
-    head = extern_refs.HEAD
-    at = bytes.locate(text: tu_text, needle: head, from: 0)
-
-    if at.is_err()
-        return tu_text
-    rest = tu_text.slice(from: at.must() + head.len(), to: tu_text.len())
-    return tu_text.slice(from: 0, to: at.must()) + extern_refs.UNUSED_HEAD + rest
-
-# Every whole line of `text` that opens a shim, written to open `HIDDEN_MAIN`
-# instead: a root unit holds one, any other unit none.
-function main_hidden(text: str) -> str
-    return replaced(
-        text: text,
-        needle: "\n" + c_main.opening("main") + "\n",
-        with: "\n" + c_main.opening(HIDDEN_MAIN) + "\n"
-    )
-
-# Every line of `text` that opens a callback's door (`emit/thunk_text.hero`),
-# written to open the probe's: a unit holds one per function it hands C. Asked
-# at a line's start, where the thunk's text writes it, so no string the
-# program holds is rewritten: a literal stands inside `HERO_STR_STATIC`, and a
-# line end inside one is the escape `\n`.
-function doors_probed(text: str) -> str
-    return replaced(text: text, needle: "\n" + thunk_text.DOOR, with: "\n" + thunk_text.PROBED_DOOR)
-
-# The whole line that opens the list of bound functions' values
-# (`emit/bound_value.hero`), written to open a function nothing calls: a unit
-# of a program that hands C a function holds one where it takes a bound
-# function as a value.
-function values_unlisted(text: str) -> str
-    return replaced(text: text, needle: "\n" + bound_value.ADDING + "\n", with: "\n" + bound_value.PROBED_ADDING + "\n")
-
-# `text` with every `needle` written `with`, left to right, none overlapping.
-function replaced(text: str, needle: str, with: str) -> str
-    pieces: [str] @= []
-    from: i64 @= 0
-
-    while true
-        found = bytes.locate(text: text, needle: needle, from: from)
-
-        if found.is_err()
-            break
-        pieces @ pieces.push(text.slice(from: from, to: found.must()))
-        pieces @ pieces.push(with)
-        from @ found.must() + needle.len()
-
-    pieces @ pieces.push(text.slice(from: from, to: text.len()))
-    return pieces.join("")
+    return probe_text.main_hidden(probe_text.values_unlisted(probe_text.doors_probed(probe_text.unused_refs(tu_text))))
 
 # What the probe appends to the unit's preprocessed text, so it is compiled by
 # the very words the accessors are and sees every type the header declares:
@@ -416,14 +370,14 @@ test "the probe writes each callback's door without its used descriptor and the 
     assert probe_roots.roots_in(probed)["constructor"].is_err()
     door = "\n" + thunk_text.DOOR
     listed = "\n" + bound_value.ADDING + "\n"
-    assert written.len() - replaced(text: written, needle: door, with: "").len() == door.len()
-    assert written.len() - replaced(text: written, needle: listed, with: "").len() == listed.len()
+    assert written.len() - probe_text.replaced(text: written, needle: door, with: "").len() == door.len()
+    assert written.len() - probe_text.replaced(text: written, needle: listed, with: "").len() == listed.len()
     assert bytes.locate(text: probed, needle: thunk_text.DOOR, from: 0).is_err()
     assert bytes.locate(text: probed, needle: bound_value.ADDING, from: 0).is_err()
     assert !bytes.locate(text: probed, needle: "\n" + thunk_text.PROBED_DOOR + "hero_cbt_", from: 0).is_err()
     assert !bytes.locate(text: probed, needle: "\n" + bound_value.PROBED_ADDING + "\n", from: 0).is_err()
-    back = replaced(text: probed, needle: "\n" + thunk_text.PROBED_DOOR, with: door)
-    assert replaced(text: back, needle: "\n" + bound_value.PROBED_ADDING + "\n", with: listed) == written
+    back = probe_text.replaced(text: probed, needle: "\n" + thunk_text.PROBED_DOOR, with: door)
+    assert probe_text.replaced(text: back, needle: "\n" + bound_value.PROBED_ADDING + "\n", with: listed) == written
 
 # The door is asked at a line's start: a string that spells it is the program's
 # and stays, its line end the escape a literal writes.
@@ -449,9 +403,9 @@ test "the shim's main is named otherwise in the probe's text, and a header askin
     for shim in [writer.finish(w), writer.finish(tw)]
         probe = unit_text(header + shim)
         assert probe.slice(from: 0, to: header.len()) == header
-        assert !bytes.locate(text: probe, needle: c_main.opening(HIDDEN_MAIN), from: 0).is_err()
+        assert !bytes.locate(text: probe, needle: c_main.opening(probe_text.HIDDEN_MAIN), from: 0).is_err()
         assert bytes.locate(text: probe, needle: c_main.opening("main"), from: 0).is_err()
-        assert probe.len() == header.len() + shim.len() + HIDDEN_MAIN.len() - "main".len()
+        assert probe.len() == header.len() + shim.len() + probe_text.HIDDEN_MAIN.len() - "main".len()
 
 test "the dispatcher calls the canaries first and every accessor by index at its own type, and the driver says when it finished"
     one = Accessor(name: "h_m_K", decl: 0, result: 0, in_place: false)

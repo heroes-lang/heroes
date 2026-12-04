@@ -64,7 +64,7 @@ function open_directory(path: str) -> str
 # collision groups over 32 to 36 of its 169 modules depending on the mapping.
 #
 # The rule did not weaken, it MOVED, and where it moved is the point:
-# `top.read_uses` refuses a second `use` that binds a name this FILE
+# `use_lines.read_uses` refuses a second `use` that binds a name this FILE
 # already binds (`module_binding_taken`), which is Modula-3's scope — per
 # compilation unit — and the shape panel 100's ffi-pragmatist and historian
 # reached independently, one by implementing the tabled sentence and finding it

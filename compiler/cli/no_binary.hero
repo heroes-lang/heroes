@@ -1,0 +1,37 @@
+# A holed program at `build`, `run` and `test` (design.md §4.16): the hole is
+# not an error and there is still no binary. Both halves are said: the holes'
+# report on stdout, since the program is fine and unfinished, and on stderr
+# the binary it does not get, naming the files the holes are IN, which need
+# not be the file named on the command line. Split out of `cli/compile.hero`
+# on 2026-12-03 (defect 2881), past its decided 305 lines once the formatter
+# opened its long calls: that file runs the stages, and this says what a
+# holed program gets instead of a unit.
+
+use ast
+use check/holes
+use check/state
+use cli/io
+use resolved
+use source
+
+# The report and the refusal, both printed; the caller's verdict is exit 1.
+function told(tree: ast.Ast, r: resolved.Resolved, c: state.Checked, s: source.Source, decls: [ast.Decl])
+    io.print_artifact(text: holes.report(tree, r, c, s, decls))
+    files: [str] @= []
+
+    for hole in c.holes
+        found = source.locate(s, hole.span.start)
+        already: bool @= false
+
+        for one in files
+            if one == found.file
+                already @ true
+
+        if !already
+            files @ files.push(found.file)
+
+    unit: str @= "holes"
+
+    if c.holes.len() == 1
+        unit @ "hole"
+    io.eprint(text: "no binary: " + c.holes.len().to_str() + " " + unit + " in " + files.join(", "))

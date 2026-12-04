@@ -24,6 +24,7 @@ use diag
 use module/diagnostics
 use module/placed
 use module/private
+use module/reach_told
 use resolve/binding as resolve_binding
 use resolve/did_you_mean
 use resolve/errors
@@ -193,7 +194,7 @@ function outside_the_file(s: source.Source, from: str, text: str, span: token.Sp
     # a near name's rename, which points away from the cause.
     if beyond.len() == 0
         return fail(code: "absent", msg: "no other module declares this name")
-    return ok(diagnostics.out_of_reach(name: text, modules: beyond, s: s, from: from, span: span))
+    return ok(reach_told.out_of_reach(name: text, modules: beyond, s: s, from: from, span: span))
 
 ## Tests
 

@@ -10914,6 +10914,13 @@ static _Thread_local unsigned hero_ui_gtk_session_watch_id;
 static _Thread_local uint32_t hero_ui_gtk_session_cookie;
 static _Thread_local int64_t hero_ui_gtk_session_held;
 static _Thread_local bool hero_ui_gtk_session_asking;
+/* The manager's startup id, `DESKTOP_AUTOSTART_ID`, names one start of the
+ * process: the first app that registers with it spends it, and a later app
+ * of the process registers as a new client. Kept here, for the process and
+ * not the thread, and never taken out of the environment, which the runtime
+ * never writes (`hero_sys.h`, NO DOOR WRITES THE ENVIRONMENT; defect 3061):
+ * an `unsetenv` beside another thread's `getenv` is undefined in C. */
+static _Atomic bool hero_ui_gtk_startup_spent;
 
 /* A call to the session manager, waited for: it answers each of these at
  * once and calls nothing of the app's. Its answer, or NULL. */
@@ -10998,10 +11005,12 @@ static void hero_ui_gtk_session_told(void *connection, const char *sender, const
 /* Makes the open app the session manager's client, where one answers. */
 static void hero_ui_gtk_session_watch(void) {
     hero_ui_gerror *error = NULL;
-    const char *startup = getenv("DESKTOP_AUTOSTART_ID");
+    const char *startup = NULL;
     char name[256];
-    void *answer;
+    void *answer = NULL;
+    void *registered = NULL;
     bool managed = false;
+    bool spent = true;
 
     if (hero_ui_gtk_session_bus != NULL || !hero_ui_gtk_bus_named()) {
         return;
@@ -11026,9 +11035,23 @@ static void hero_ui_gtk_session_watch(void) {
         hero_ui_gtk.variant_unref(answer);
     }
     hero_ui_gtk_program_name(name, sizeof name);
-    answer = managed ? hero_ui_gtk_session_call(HERO_UI_GTK_SM_PATH, HERO_UI_GTK_SM, "RegisterClient", hero_ui_gtk.variant_new("(ss)", name, startup != NULL ? startup : ""), "(o)") : NULL;
-    if (answer != NULL) {
-        void *path = hero_ui_gtk.variant_get_child_value(answer, 0);
+    if (managed) {
+        /* The startup id claimed by the one app that may spend it, read as
+         * the environment stands, and given back where the manager refuses
+         * the registration, so a later app may spend it. Its answer is
+         * `registered`, never `answer`, whose reply was let go above: read
+         * again where no manager answers, it was a freed variant (the fault
+         * defect 3061's first repair, db57ee118, brought, every native case
+         * of `ui` failing on Linux with GLib's two criticals). */
+        spent = atomic_exchange(&hero_ui_gtk_startup_spent, true);
+        startup = spent ? NULL : getenv("DESKTOP_AUTOSTART_ID");
+        registered = hero_ui_gtk_session_call(HERO_UI_GTK_SM_PATH, HERO_UI_GTK_SM, "RegisterClient", hero_ui_gtk.variant_new("(ss)", name, startup != NULL ? startup : ""), "(o)");
+        if (registered == NULL && !spent) {
+            atomic_store(&hero_ui_gtk_startup_spent, false);
+        }
+    }
+    if (registered != NULL) {
+        void *path = hero_ui_gtk.variant_get_child_value(registered, 0);
         const char *client = hero_ui_gtk.variant_get_string(path, NULL);
         size_t bytes = strlen(client);
 
@@ -11037,12 +11060,7 @@ static void hero_ui_gtk_session_watch(void) {
             memcpy(hero_ui_gtk_session_client, client, bytes + 1);
         }
         hero_ui_gtk.variant_unref(path);
-        hero_ui_gtk.variant_unref(answer);
-        /* The manager's startup id names one start: a later app of this
-         * process registers as a new client. */
-        if (startup != NULL) {
-            (void)unsetenv("DESKTOP_AUTOSTART_ID");
-        }
+        hero_ui_gtk.variant_unref(registered);
     }
     if (hero_ui_gtk_session_client == NULL) {
         hero_ui_gtk.object_unref(hero_ui_gtk_session_bus);

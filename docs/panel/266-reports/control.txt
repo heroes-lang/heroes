@@ -1,0 +1,6 @@
+21:19:22
+wrote build/p266-repro/clock-control
+build exit=0
+the clock reads: true
+readings that went back: 0
+run exit=0

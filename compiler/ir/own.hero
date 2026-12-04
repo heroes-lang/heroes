@@ -53,6 +53,7 @@ use ir/held
 use ir/layout
 use ir/lower
 use ir/mono
+use ir/own_sweep
 use ir/owning
 use ir/place_store
 use ir/released
@@ -62,7 +63,6 @@ use ir/verify
 use parse
 use resolve
 use source
-use token
 
 # Insert the reference counting. Idempotent by construction: advance_to
 # refuses a second run.
@@ -77,10 +77,10 @@ function run(@p: containers.Program, c: state.Checked)
 
 # Two walks, and the order is the whole correctness argument: the first
 # inserts the increfs and the moves, which is what CREATES the
-# synthetic slots; the second appends the exit sweeps, which need the
-# slot list to be complete. Done in one walk, a block that returns
-# early sweeps only the slots invented before it — caught immediately
-# as `returns without releasing $own7`.
+# synthetic slots; the second, `ir/own_sweep.hero`'s, appends the exit
+# sweeps, which need the slot list to be complete. Done in one walk, a
+# block that returns early sweeps only the slots invented before it —
+# caught immediately as `returns without releasing $own7`.
 #
 # **Linear in a block, since defect 230 (2026-10-03).** Three costs made
 # this pass the square of a block's length, counted on one function of 800
@@ -127,17 +127,32 @@ function rewrite(f: containers.Function, c: state.Checked) -> containers.Functio
                         moved = inst.dest.must()
                         out @ out.push(inst)
                         out @ out.push(
-                            ir.Inst(dest: fail(code: "none", msg: "void"), op: .incref(value: moved), ty: inst.ty, span: inst.span)
+                            ir.Inst(
+                                dest: fail(code: "none", msg: "void"),
+                                op: .incref(value: moved),
+                                ty: inst.ty,
+                                span: inst.span
+                            )
                         )
                         slot = own_slot(@slots, ty: inst.ty)
                         place = ir.Place(root: slot, path: ir.Run(start: 0, length: 0))
                         old = fresh(@values, ty: inst.ty)
                         out @ out.push(ir.Inst(dest: ok(old), op: .load(place: place), ty: inst.ty, span: inst.span))
                         out @ out.push(
-                            ir.Inst(dest: fail(code: "none", msg: "void"), op: .store(place: place, value: moved), ty: inst.ty, span: inst.span)
+                            ir.Inst(
+                                dest: fail(code: "none", msg: "void"),
+                                op: .store(place: place, value: moved),
+                                ty: inst.ty,
+                                span: inst.span
+                            )
                         )
                         out @ out.push(
-                            ir.Inst(dest: fail(code: "none", msg: "void"), op: .decref(value: old), ty: inst.ty, span: inst.span)
+                            ir.Inst(
+                                dest: fail(code: "none", msg: "void"),
+                                op: .decref(value: old),
+                                ty: inst.ty,
+                                span: inst.span
+                            )
                         )
                         handled @ true
                 # Rule 3: the old value dies when the slot is
@@ -162,18 +177,33 @@ function rewrite(f: containers.Function, c: state.Checked) -> containers.Functio
 
                         if indexed
                             out @ out.push(
-                                ir.Inst(dest: fail(code: "none", msg: "void"), op: .incref(value: st.value), ty: ty, span: inst.span)
+                                ir.Inst(
+                                    dest: fail(code: "none", msg: "void"),
+                                    op: .incref(value: st.value),
+                                    ty: ty,
+                                    span: inst.span
+                                )
                             )
                             out @ out.push(inst)
                         else
                             old = fresh(@values, ty: ty)
                             out @ out.push(ir.Inst(dest: ok(old), op: .load(place: st.place), ty: ty, span: inst.span))
                             out @ out.push(
-                                ir.Inst(dest: fail(code: "none", msg: "void"), op: .incref(value: st.value), ty: ty, span: inst.span)
+                                ir.Inst(
+                                    dest: fail(code: "none", msg: "void"),
+                                    op: .incref(value: st.value),
+                                    ty: ty,
+                                    span: inst.span
+                                )
                             )
                             out @ out.push(inst)
                             out @ out.push(
-                                ir.Inst(dest: fail(code: "none", msg: "void"), op: .decref(value: old), ty: ty, span: inst.span)
+                                ir.Inst(
+                                    dest: fail(code: "none", msg: "void"),
+                                    op: .decref(value: old),
+                                    ty: ty,
+                                    span: inst.span
+                                )
                             )
                         handled @ true
                 # Rule 6: an aggregate constructor retains every counted
@@ -189,7 +219,12 @@ function rewrite(f: containers.Function, c: state.Checked) -> containers.Functio
 
                                     if layout.is_refcounted(c, arg_ty)
                                         out @ out.push(
-                                            ir.Inst(dest: fail(code: "none", msg: "void"), op: .incref(value: v.value), ty: arg_ty, span: inst.span)
+                                            ir.Inst(
+                                                dest: fail(code: "none", msg: "void"),
+                                                op: .incref(value: v.value),
+                                                ty: arg_ty,
+                                                span: inst.span
+                                            )
                                         )
                                 .inout_arg => continue
                 .lit | .push_owned | .unary | .binary | .cast | .call                                   => handled @ handled
@@ -211,10 +246,20 @@ function rewrite(f: containers.Function, c: state.Checked) -> containers.Functio
                 old = fresh(@values, ty: inst.ty)
                 out @ out.push(ir.Inst(dest: ok(old), op: .load(place: place), ty: inst.ty, span: inst.span))
                 out @ out.push(
-                    ir.Inst(dest: fail(code: "none", msg: "void"), op: .store(place: place, value: moved), ty: inst.ty, span: inst.span)
+                    ir.Inst(
+                        dest: fail(code: "none", msg: "void"),
+                        op: .store(place: place, value: moved),
+                        ty: inst.ty,
+                        span: inst.span
+                    )
                 )
                 out @ out.push(
-                    ir.Inst(dest: fail(code: "none", msg: "void"), op: .decref(value: old), ty: inst.ty, span: inst.span)
+                    ir.Inst(
+                        dest: fail(code: "none", msg: "void"),
+                        op: .decref(value: old),
+                        ty: inst.ty,
+                        span: inst.span
+                    )
                 )
 
         worked.blocks[index].insts @ out
@@ -224,87 +269,7 @@ function rewrite(f: containers.Function, c: state.Checked) -> containers.Functio
     worked.values @ values
     worked @ held.hold(worked, holds: found.holds)
 
-    # The second walk. Rules 1 and 2 decide the list: local and
-    # synthetic slots only, because a plain parameter is borrowed and an
-    # @ parameter is copied out. Which slots are parameters is read once,
-    # where every slot walked the parameters (defect 230), and this reading
-    # stays its own: `released.owed_slots` is the verifier's of the same rules.
-    is_param: [bool] @= []
-
-    while is_param.len() < worked.slots.len()
-        is_param @ is_param.push(false)
-
-    for param in worked.params
-        if param >= 0 && param < is_param.len()
-            is_param[param] @ true
-
-    sweep: [i64] @= []
-    slot_at: i64 @= 0
-
-    for slot in worked.slots
-        owed: bool @= false
-
-        match slot.kind
-            .local_slot | .synthetic_slot => owed @ true
-            .param_slot | .return_slot    => owed @ owed
-
-        if owed && layout.is_refcounted(c, slot.ty) && !is_param[slot_at]
-            sweep @ sweep.push(slot_at)
-        slot_at @ slot_at + 1
-
-    index @ 0
-
-    while index < worked.blocks.len()
-        returns: bool @= false
-        returned: i64? @= fail(code: "none", msg: "no value")
-
-        match worked.blocks[index].term
-            .return_term ret =>
-                returns @ true
-                returned @ ret.value
-            .jump | .branch | .switch_term | .unreachable | .open => returns @ returns
-
-        if returns
-            span: token.Span @= worked.span
-
-            if worked.blocks[index].insts.len() > 0
-                span @ worked.blocks[index].insts[worked.blocks[index].insts.len() - 1].span
-            out: [ir.Inst] @= worked.blocks[index].insts
-
-            # Rule 4, before the sweep: the returned value is borrowed
-            # by here — it lives in a slot — so the caller's reference
-            # has to be a new one.
-            if !returned.is_err()
-                back = returned.must()
-                ret_ty = containers.value_type(worked, back)
-
-                if layout.is_refcounted(c, ret_ty)
-                    out @ out.push(
-                        ir.Inst(dest: fail(code: "none", msg: "void"), op: .incref(value: back), ty: ret_ty, span: span)
-                    )
-
-            # **One instruction per swept slot, since panel 106.** This was
-            # a load into a fresh temporary followed by a decref of it, on
-            # the reasoning — written into `ir.hero` beside the op — that
-            # releasing a slot IS a load plus a decref, so the IR keeps one
-            # form and the dominance check covers it for free. Both halves
-            # were true; the sitting measured the price. The temporary is
-            # address-taken by the release it feeds, so clang can never
-            # promote it out of the frame, and one per swept slot per
-            # returning block came to **58.5% of all declared frame bytes**
-            # — measured over `examples/interpreter/`, whose recursion
-            # ceiling that cost 191 levels at `-O0` where the same program
-            # reaches 311 without them.
-            for slot_id in sweep
-                ty = worked.slots[slot_id].ty
-                out @ out.push(
-                    ir.Inst(dest: fail(code: "none", msg: "void"), op: .decref_slot(slot: slot_id), ty: ty, span: span)
-                )
-
-            worked.blocks[index].insts @ out
-        index @ index + 1
-
-    return worked
+    return own_sweep.swept(worked, c)
 
 # A synthetic slot for one owning temporary. Its name starts with $,
 # which no Heroes program contains.
@@ -577,7 +542,12 @@ test "the return slot borrows: a store into it is a plain copy, rule 4 retains a
         .jump | .branch | .switch_term | .unreachable | .open => assert false
 
     f.blocks[0].insts @ f.blocks[0].insts.push(
-        ir.Inst(dest: fail(code: "none", msg: "void"), op: .store(place: whole, value: returned), ty: f.result, span: f.span)
+        ir.Inst(
+            dest: fail(code: "none", msg: "void"),
+            op: .store(place: whole, value: returned),
+            ty: f.result,
+            span: f.span
+        )
     )
     f.blocks[0].term @ .jump(to: 1)
     loaded = f.values.len()
