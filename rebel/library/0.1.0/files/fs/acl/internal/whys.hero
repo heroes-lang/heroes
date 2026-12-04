@@ -1,0 +1,572 @@
+# The walk of the floor's one table of the reasons a call of `hero_acl.h`
+# fails for (lane b41-errno-files, 2026-12-04), which `fs/acl`'s test of that
+# table runs (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made through the floor, and the reason, the kind, the code and
+# the whole message `fs/acl` gives (`lists.failed`) are asserted; where it
+# cannot, a directory of users that cannot be asked, a volume with no room, a
+# list changed on eight readings, its number is fed to the words
+# (`lists.said`) and its code and words asserted, the test saying which by the
+# way it asks. Every row besides is asked by its call and its number
+# (`hero_acl.why_of`), so the classifier and the table agree row for row, and
+# every row the floor names itself is shown NOT to be what its number alone
+# gives. An entry a list cannot hold keeps its own reason and place, no row
+# of this table: `fs/acl`'s own tests hold its words.
+#
+# **WHICH PLATFORM IS ASKED OF THE TABLE ITSELF**: a row only Darwin holds,
+# only Linux, only Windows. On Darwin a list written on a link itself is
+# `ENOTSUP` on APFS (`fs/acl`'s own comment). The Linux image runs as root,
+# who searches a folder of mode 000, so that row is fed there. Windows' rows
+# are fed but the floor's own, unrun on the day this was written.
+
+use fs/acl/hero_acl
+use fs/acl/internal/fixture
+use fs/acl/internal/lists
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
+    function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
+    function hero_dir_remove_tree(path: cstr lent) -> i64
+
+# How a call this test asked ended: its reason, its kind, its number, and the
+# code and message `fs/acl` gave; `why` 0 and the code "done" where it did
+# not fail.
+record Seen
+    why: i64
+    kind: i64
+    number: i64
+    code: str
+    msg: str
+
+# What a reason is owed: its code and its words.
+record Owed
+    code: str
+    words: str
+
+function seen() -> Seen
+    why = hero_acl.last_why()
+    kind = hero_acl.last_error()
+    number = hero_acl.last_os_error()
+    got: ()? = lists.failed(asked: "t")
+
+    match got
+        .ok _  => return Seen(why: why, kind: kind, number: number, code: "", msg: "")
+        .err e => return Seen(why: why, kind: kind, number: number, code: e.code, msg: e.msg)
+
+function answered(result: i64) -> Seen
+    if result != -1
+        return Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
+    return seen()
+
+function kind_of(why: i64) -> i64
+    call: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    return hero_acl.why_kind(why: why, call: @call, number: @number, arises: @arises)
+
+function call_of(why: i64) -> i64
+    call: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    _ = hero_acl.why_kind(why: why, call: @call, number: @number, arises: @arises)
+    return call
+
+function number_of(why: i64) -> i64
+    call: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    _ = hero_acl.why_kind(why: why, call: @call, number: @number, arises: @arises)
+    return number
+
+function fed_number(why: i64) -> i64
+    number = number_of(why)
+
+    if number == -1
+        return 999999
+    return number
+
+function holds(why: i64) -> bool
+    return kind_of(why) >= 0
+
+function on_windows() -> bool
+    return holds(hero_acl.HERO_ACL_WHY_ACL_ROOM)
+
+function on_linux() -> bool
+    return holds(hero_acl.HERO_ACL_WHY_KERNEL_FORM)
+
+function on_darwin() -> bool
+    return !on_windows() && !on_linux() && holds(hero_acl.HERO_ACL_WHY_NOTHING)
+
+function classified(why: i64) -> bool
+    call = call_of(why)
+    got = hero_acl.why_of(call: call, number: fed_number(why))
+
+    if call == hero_acl.HERO_ACL_CALL_LAYER
+        if got != why
+            return true
+        print(f"reason {why}: the floor's own, and its number {number_of(why)} alone gives it")
+        return false
+
+    if got == why
+        return true
+    print(f"reason {why}: its number {number_of(why)} at call {call} gives {got}")
+    return false
+
+function made(s: Seen, why: i64, owed: Owed) -> bool
+    want = "t: " + owed.words
+
+    if s.why == why && s.kind == kind_of(why) && s.code == owed.code && s.msg == want
+        return true
+    print(f"reason {why}: made {s.why}, kind {s.kind} ({s.code}): {s.msg}")
+    print(f"reason {why}: owed {why} ({owed.code}): {want}")
+    return false
+
+function fed(why: i64, number: i64, owed: Owed) -> bool
+    got = lists.said(why: why, number: number)
+    code = lists.code_of(kind_of(why))
+
+    if code == owed.code && got == owed.words
+        return true
+    print(f"reason {why}: fed ({code}): {got}")
+    print(f"reason {why}: owed ({owed.code}): {owed.words}")
+    return false
+
+function numbered(number: i64) -> str
+    return f"(system error {number})"
+
+# The code and the words `why` is owed on this platform, the system's number
+# `number` in them.
+function owed_of(why: i64, number: i64) -> Owed
+    win = on_windows()
+    linux = on_linux()
+    darwin = on_darwin()
+
+    # The floor's own refusals.
+    if why == hero_acl.HERO_ACL_WHY_FORM
+        return Owed(
+            code: lists.INVALID,
+            words: "the list handed is not in the form this layer reads: a field with no zero byte after it, a number that is not one, or whom an entry names out of range"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_EMPTY
+        return Owed(code: lists.INVALID, words: "the path is empty, and names nothing")
+
+    if why == hero_acl.HERO_ACL_WHY_ARGUMENT
+        return Owed(
+            code: lists.INVALID,
+            words: "the layer refuses the argument: an empty name, or a count with no buffer"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_LAYER_MEMORY
+        return Owed(code: lists.LIMIT, words: "this layer had no memory left for the list")
+
+    if why == hero_acl.HERO_ACL_WHY_WRONG_KIND
+        return Owed(
+            code: lists.NOT_FOUND,
+            words: "the system knows the name, as a user where a group was asked, or as a group where a user was"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_BAD_ID && darwin
+        return Owed(
+            code: lists.INVALID,
+            words: "an entry's id is none this system reads as one: Darwin's is a UUID of 36 characters"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_BAD_ID && linux
+        return Owed(
+            code: lists.INVALID,
+            words: "an entry's id is none this system reads as one: Linux's is a number below 4,294,967,295"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_BAD_ID
+        return Owed(
+            code: lists.INVALID,
+            words: f"an entry's id is none this system reads as one, a SID's text {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NO_OWNER_ENTRY
+        return Owed(
+            code: lists.INVALID,
+            words: "the list holds no entry at all for the file's owner, its owning group or everyone else, which a Linux list must"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_RETRIES
+        return Owed(code: lists.FAILED, words: "the list changed size on each of 8 readings, and was not read whole")
+
+    if why == hero_acl.HERO_ACL_WHY_KERNEL_FORM
+        return Owed(
+            code: lists.FAILED,
+            words: "the list the system answered is not in the form its kernel writes, version 2 and six kinds of entry"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_UNKNOWN_NAME
+        return Owed(code: lists.NOT_FOUND, words: "the system knows no such name")
+
+    if why == hero_acl.HERO_ACL_WHY_NO_SYSTEM
+        return Owed(
+            code: lists.UNSUPPORTED,
+            words: "this system keeps no access list this layer reads: Darwin, Linux and Windows do"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NOT_TEXT
+        return Owed(
+            code: lists.NOT_TEXT,
+            words: "the path or the name is no UTF-8 text, which Windows needs to read it"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_ACL_ROOM
+        return Owed(code: lists.LIMIT, words: "the list is larger than the 65,532 bytes a Windows list holds")
+
+    if why == hero_acl.HERO_ACL_WHY_SID_TEXT
+        return Owed(
+            code: lists.FAILED,
+            words: "the text of a SID the system wrote is longer than the 255 bytes this layer answers"
+        )
+
+    # What the system answers.
+    if why == hero_acl.HERO_ACL_WHY_NOTHING
+        return Owed(code: lists.FILE_NOT_FOUND, words: "nothing is there, or a link on the path names nothing")
+
+    if why == hero_acl.HERO_ACL_WHY_THROUGH_FILE
+        return Owed(code: lists.NOT_A_DIRECTORY, words: "a part of the path is not a folder")
+
+    if why == hero_acl.HERO_ACL_WHY_PATH_LONG && win
+        return Owed(
+            code: lists.INVALID,
+            words: f"the path, or a name in it, is longer than Windows takes {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_PATH_LONG
+        return Owed(
+            code: lists.INVALID,
+            words: f"the path holds a name longer than this system takes, or is longer than it takes once its links are followed {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_LOOPS
+        return Owed(
+            code: lists.INVALID,
+            words: f"the path runs through links that loop, or through more links than the system follows {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_DENIED && win
+        return Owed(
+            code: lists.PERMISSION,
+            words: f"this user may not do it: the list keeps its reading or its change from this user, or the file is being removed {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_DENIED
+        return Owed(
+            code: lists.PERMISSION,
+            words: f"this user may not do it: a folder on the path's way may not be searched, or the list keeps its reading or its change from this user {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_READ_ONLY && win
+        return Owed(
+            code: lists.PERMISSION,
+            words: f"the volume the file stands on is protected from writing {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_READ_ONLY
+        return Owed(
+            code: lists.PERMISSION,
+            words: f"the file stands on a volume mounted read-only, and this asks to change it {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_REFUSED_HERE
+        return Owed(
+            code: lists.PERMISSION,
+            words: f"the system refuses it to this program: only the file's owner changes its list, or the file is marked immutable or append-only {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NO_MEMORY && darwin
+        return Owed(
+            code: lists.LIMIT,
+            words: f"the system had no memory left for it, or the list is past the 128 entries Darwin's lists hold {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NO_MEMORY
+        return Owed(code: lists.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
+
+    if why == hero_acl.HERO_ACL_WHY_NO_SPACE
+        return Owed(
+            code: lists.LIMIT,
+            words: f"the volume the file stands on has no room left for it {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_QUOTA
+        return Owed(
+            code: lists.LIMIT,
+            words: f"this user's quota of room or of files on the volume the file stands on is spent {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_IO
+        return Owed(
+            code: lists.FAILED,
+            words: f"an input or output error: the volume could not be read or written {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NO_LISTS && win
+        return Owed(code: lists.UNSUPPORTED, words: f"the volume keeps no access list {numbered(number)}")
+
+    if why == hero_acl.HERO_ACL_WHY_NO_LISTS
+        return Owed(
+            code: lists.UNSUPPORTED,
+            words: f"the volume keeps no access list, or keeps none on a link itself {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NO_TYPE
+        return Owed(
+            code: lists.UNSUPPORTED,
+            words: f"the system keeps no list of this kind on this object {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_LIST_REFUSED && linux
+        return Owed(
+            code: lists.INVALID,
+            words: f"the system refused the list as a whole: one missing its owner, owning group or everyone-else entry, naming one twice, or holding more entries than the file keeps {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_LIST_REFUSED && win
+        return Owed(
+            code: lists.INVALID,
+            words: f"the system refused the list as this layer built it {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_LIST_REFUSED
+        return Owed(
+            code: lists.INVALID,
+            words: f"the system refused the list as a whole, for this object {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_ENTRY_REFUSED
+        return Owed(
+            code: lists.FAILED,
+            words: f"the system refused an entry of the list, as this layer built or read it {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_LIST_UNREAD
+        return Owed(
+            code: lists.LIMIT,
+            words: f"the list is larger than this system hands back in one call {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_LIST_TOO_LONG
+        return Owed(
+            code: lists.LIMIT,
+            words: f"the list is larger than this volume keeps for one file {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_DIRECTORY
+        return Owed(
+            code: lists.FAILED,
+            words: f"the system's directory of users and groups could not be asked {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NAME_ROOM
+        return Owed(
+            code: lists.LIMIT,
+            words: f"the user's or the group's entry is longer than the 16,384 bytes this layer reads it into {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_INTERRUPTED
+        return Owed(
+            code: lists.FAILED,
+            words: f"a signal interrupted the call, which the program may ask again {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NO_DESCRIPTOR && win
+        return Owed(
+            code: lists.LIMIT,
+            words: f"this program holds as many handles as it may open, and the call needed one more {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NO_DESCRIPTOR
+        return Owed(
+            code: lists.LIMIT,
+            words: f"this program holds as many descriptors as it may open, and the call needed one more {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NO_OPEN_FILE
+        return Owed(
+            code: lists.LIMIT,
+            words: f"the system holds as many open files as it allows, and the call needed one more {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_FAULT
+        return Owed(
+            code: lists.FAILED,
+            words: f"the system was handed an address outside this process, which this layer never hands it {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_NOT_CAPABLE
+        return Owed(
+            code: lists.PERMISSION,
+            words: f"the system refused a path reaching outside what this process may reach, a rule this layer never asks {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_BAD_DESCRIPTOR
+        return Owed(
+            code: lists.FAILED,
+            words: f"the system refused a descriptor this layer never hands it {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_LARGER
+        return Owed(
+            code: lists.FAILED,
+            words: f"a size or a count of the file is larger than this system counts, which a count of 64 bits never is {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_REFUSED_ARGUMENT && win
+        return Owed(code: lists.INVALID, words: f"the system refused an argument handed to it {numbered(number)}")
+
+    if why == hero_acl.HERO_ACL_WHY_REFUSED_ARGUMENT
+        return Owed(
+            code: lists.INVALID,
+            words: f"the system refused an argument this layer hands it valid {numbered(number)}"
+        )
+
+    # Windows' own.
+    if why == hero_acl.HERO_ACL_WHY_NOT_A_FOLDER
+        return Owed(
+            code: lists.NOT_A_DIRECTORY,
+            words: f"a part of the path is no folder Windows takes as one {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_BAD_NAME
+        return Owed(
+            code: lists.INVALID,
+            words: f"the path holds a name, or a character, Windows does not take {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_PRIVILEGE
+        return Owed(code: lists.PERMISSION, words: f"this user holds no right to do it {numbered(number)}")
+
+    if why == hero_acl.HERO_ACL_WHY_SHARED
+        return Owed(
+            code: lists.FAILED,
+            words: f"another program holds the file open in a way that keeps this out {numbered(number)}"
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_REFUSED
+        return Owed(
+            code: lists.FAILED,
+            words: "the system refused it, for a reason this layer does not name (system error 999999)"
+        )
+    return Owed(code: "", words: f"no words owed for reason {why}")
+
+function at(place: str, name: str) -> str
+    return place + "/" + name
+
+# Whether the shapes were made: a file, a folder of mode 000 holding a file, a
+# link to the file, a link loop.
+function shapes(place: str) -> bool
+    file = at(place: place, name: "file")
+    closed = at(place: place, name: "closed")
+    made_all = !write_file(path: file, text: "abc").is_err() && hero_fs_mkdir_all(closed.cstr()) == HERO_OS_OK
+    inner = !write_file(path: closed + "/x", text: "x").is_err()
+    link = hero_fs_symlink(target: "file".cstr(), name: at(place: place, name: "link").cstr()) == HERO_OS_OK
+
+    # A link's target is read from the link's own folder.
+    first = hero_fs_symlink(target: "loop2".cstr(), name: at(place: place, name: "loop1").cstr()) == HERO_OS_OK
+    loop = first && hero_fs_symlink(target: "loop1".cstr(), name: at(place: place, name: "loop2").cstr()) == HERO_OS_OK
+    return made_all && inner && link && loop && hero_fs_set_mode(closed.cstr(), mode: 0) == HERO_OS_OK
+
+# The reason `why` made on this machine through the floor, or `unsupported`
+# where it cannot be made here: the walk feeds that row instead.
+function made_here(why: i64, place: str) -> Seen?
+    file = at(place: place, name: "file")
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: 4096)
+        room @ room.push(0)
+
+    if why == hero_acl.HERO_ACL_WHY_EMPTY
+        return ok(answered(hero_acl.read("", follow: 1, @room, n: 4096)))
+
+    if why == hero_acl.HERO_ACL_WHY_ARGUMENT
+        return ok(answered(hero_acl.id_of("", group: 0, @room, n: 4096)))
+
+    if why == hero_acl.HERO_ACL_WHY_FORM
+        list: [u8] @= [120]
+        return ok(answered(hero_acl.write(file, follow: 1, @list, size: 1)))
+
+    if why == hero_acl.HERO_ACL_WHY_NOTHING
+        return ok(answered(hero_acl.read(at(place: place, name: "nobody"), follow: 1, @room, n: 4096)))
+
+    if why == hero_acl.HERO_ACL_WHY_THROUGH_FILE && !on_windows()
+        return ok(answered(hero_acl.read(file + "/x", follow: 1, @room, n: 4096)))
+
+    if why == hero_acl.HERO_ACL_WHY_PATH_LONG && !on_windows()
+        return ok(answered(hero_acl.read(at(place: place, name: repeat("a", 300)), follow: 1, @room, n: 4096)))
+
+    if why == hero_acl.HERO_ACL_WHY_LOOPS && !on_windows()
+        return ok(answered(hero_acl.read(at(place: place, name: "loop1"), follow: 1, @room, n: 4096)))
+
+    if why == hero_acl.HERO_ACL_WHY_DENIED && !on_windows()
+        got = answered(hero_acl.read(at(place: place, name: "closed/x"), follow: 1, @room, n: 4096))
+
+        # A user the system lets search a folder of mode 000, root in the
+        # Linux image, cannot make this row here.
+        if got.code == "done"
+            return fail(code: lists.UNSUPPORTED, msg: "not made here")
+        return ok(got)
+
+    if why == hero_acl.HERO_ACL_WHY_NO_LISTS && on_darwin()
+        read = hero_acl.read(file, follow: 1, @room, n: 4096)
+
+        if read < 0
+            return ok(seen())
+        list: [u8] @= room.slice(from: 0, to: read)
+        return ok(
+            answered(hero_acl.write(at(place: place, name: "link"), follow: 0, @list, size: read.to_u64().must()))
+        )
+
+    if why == hero_acl.HERO_ACL_WHY_UNKNOWN_NAME && !on_windows()
+        return ok(answered(hero_acl.id_of("rebel-no-such-user-9431", group: 0, @room, n: 4096)))
+    return fail(code: lists.UNSUPPORTED, msg: "not made here")
+
+function walked(why: i64, place: str) -> bool
+    o = owed_of(why: why, number: fed_number(why))
+
+    if o.code == ""
+        print(f"reason {why}: {o.words}")
+        return false
+
+    match made_here(why, place: place)
+        .ok s  => return made(s, why: why, owed: owed_of(why: why, number: s.number))
+        .err _ => return fed(why: why, number: fed_number(why), owed: o)
+
+function among(list: [i64], n: i64) -> bool
+    for x in list
+        if x == n
+            return true
+
+    return false
+
+# Whether every row this platform holds is walked, each reason once, and the
+# folder the walk made is gone.
+function walked_all() -> bool
+    place = fixture.folder("whys")
+    every: bool @= shapes(place)
+
+    if !every
+        print("the walk's shapes were not made")
+    walked_whys: [i64] @= []
+
+    for row in range(from: 0, to: hero_acl.whys())
+        why = hero_acl.why_at(row)
+
+        if why <= 0 || among(walked_whys, n: why)
+            print(f"row {row}: reason {why} twice, or none")
+            every @ false
+
+        walked_whys @ walked_whys.push(why)
+
+        if !classified(why) || !walked(why, place: place)
+            every @ false
+
+    _ = hero_fs_set_mode(at(place: place, name: "closed").cstr(), mode: 0o755)
+    return every && hero_acl.why_at(hero_acl.whys()) == 0 && hero_dir_remove_tree(place.cstr()) == HERO_OS_OK

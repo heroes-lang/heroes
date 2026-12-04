@@ -209,4 +209,101 @@ int64_t hero_acl_last_error(void);
 int64_t hero_acl_last_os_error(void);
 int64_t hero_acl_last_reason(void);
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-files, 2026-12-04). Every
+ * reason a call of this member fails for, the system's and the layer's own,
+ * is a row of one table in `platform/hero_acl.c`: its reason (`HERO_ACL_WHY_*`,
+ * the same number on every platform), the call it is met at
+ * (`HERO_ACL_CALL_*`, 0 for a row every call shares), the system's number,
+ * its kind, whether a call can meet it, and its words, which name the cause
+ * where the package's own words name what was asked. Until then a number's kind was a `switch` and a kind's words one sentence of `fs/acl`, so a path too long read *the system takes no such list*, a read refused or a folder on the way that may not be searched *only the owner changes a list*, a loop or an input or output error *the system refused it*, and a directory of users that could not be asked *the system knows no such name*. An entry a list cannot hold keeps its own reason, `hero_acl_last_reason`, and its place: no row of this table. The shape and
+ * its reading are `platform/hero_layer_reason.h`'s, `hero_stream.h`'s doors'
+ * twins. */
+
+/* The calls a row is met at. */
+#define HERO_ACL_CALL_LAYER 1
+#define HERO_ACL_CALL_READ 2
+#define HERO_ACL_CALL_LOOK 3
+#define HERO_ACL_CALL_LIST 4
+#define HERO_ACL_CALL_BUILD 5
+#define HERO_ACL_CALL_WRITE 6
+#define HERO_ACL_CALL_WRITE_DEFAULT 7
+#define HERO_ACL_CALL_ID 8
+#define HERO_ACL_CALL_SID 9
+
+/* The reasons. Each says, in its row's words, the cause. */
+#define HERO_ACL_WHY_FORM 1
+#define HERO_ACL_WHY_EMPTY 2
+#define HERO_ACL_WHY_ARGUMENT 3
+#define HERO_ACL_WHY_LAYER_MEMORY 4
+#define HERO_ACL_WHY_BAD_ID 5
+#define HERO_ACL_WHY_NO_OWNER_ENTRY 6
+#define HERO_ACL_WHY_RETRIES 7
+#define HERO_ACL_WHY_KERNEL_FORM 8
+#define HERO_ACL_WHY_WRONG_KIND 9
+#define HERO_ACL_WHY_NO_SYSTEM 10
+#define HERO_ACL_WHY_NOT_TEXT 11
+#define HERO_ACL_WHY_ACL_ROOM 12
+#define HERO_ACL_WHY_SID_TEXT 13
+#define HERO_ACL_WHY_NOTHING 14
+#define HERO_ACL_WHY_THROUGH_FILE 15
+#define HERO_ACL_WHY_PATH_LONG 16
+#define HERO_ACL_WHY_LOOPS 17
+#define HERO_ACL_WHY_DENIED 18
+#define HERO_ACL_WHY_READ_ONLY 19
+#define HERO_ACL_WHY_REFUSED_HERE 20
+#define HERO_ACL_WHY_NO_MEMORY 21
+#define HERO_ACL_WHY_NO_SPACE 22
+#define HERO_ACL_WHY_QUOTA 23
+#define HERO_ACL_WHY_IO 24
+#define HERO_ACL_WHY_NO_LISTS 25
+#define HERO_ACL_WHY_NO_TYPE 26
+#define HERO_ACL_WHY_LIST_REFUSED 27
+#define HERO_ACL_WHY_ENTRY_REFUSED 28
+#define HERO_ACL_WHY_LIST_UNREAD 29
+#define HERO_ACL_WHY_LIST_TOO_LONG 30
+#define HERO_ACL_WHY_UNKNOWN_NAME 31
+#define HERO_ACL_WHY_DIRECTORY 32
+#define HERO_ACL_WHY_NAME_ROOM 33
+#define HERO_ACL_WHY_INTERRUPTED 34
+#define HERO_ACL_WHY_NO_DESCRIPTOR 35
+#define HERO_ACL_WHY_NO_OPEN_FILE 36
+#define HERO_ACL_WHY_FAULT 37
+#define HERO_ACL_WHY_NOT_CAPABLE 38
+#define HERO_ACL_WHY_BAD_DESCRIPTOR 39
+#define HERO_ACL_WHY_LARGER 40
+#define HERO_ACL_WHY_REFUSED_ARGUMENT 41
+#define HERO_ACL_WHY_NOT_A_FOLDER 42
+#define HERO_ACL_WHY_BAD_NAME 43
+#define HERO_ACL_WHY_PRIVILEGE 44
+#define HERO_ACL_WHY_SHARED 45
+#define HERO_ACL_WHY_REFUSED 46
+
+/* The reason of the last call's failure on this thread, a `HERO_ACL_WHY_*`;
+ * 0 after a call that did not fail. */
+int64_t hero_acl_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_acl_whys(void);
+int64_t hero_acl_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the call
+ * `call` (`HERO_ACL_CALL_*`, or 0 for every call), where nothing more is
+ * asked: a reason the member finds itself is never this answer. The call's
+ * last row, or every call's, for a number no row holds; 0 for none. */
+int64_t hero_acl_why_of(int64_t call, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its call, its number
+ * (the system's, or the layer's bound or 0 for its own refusal; -1 where the
+ * row is a call's last) and 1 or 0 for whether a call can meet it, each set
+ * where its pointer is not NULL; -1 and nothing set where this platform
+ * holds no row for it. */
+int64_t hero_acl_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them,
+ * into `buffer`, with no zero after them: their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_acl_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
 #endif

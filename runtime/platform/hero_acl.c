@@ -28,6 +28,10 @@
 
 #include "hero_layer_alloc.h"
 
+/* The shape of the table of why a call failed, and its reading (lane
+ * b41-errno-files). */
+#include "hero_layer_reason.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <string.h>
@@ -63,12 +67,236 @@
 static _Thread_local int64_t hero_acl_kind;
 static _Thread_local int64_t hero_acl_os;
 static _Thread_local int64_t hero_acl_reason;
+/* The reason of the last failure, a row of `hero_acl_reasons` below, 0 for
+ * none and for an entry a list cannot hold (lane b41-errno-files). */
+static _Thread_local int64_t hero_acl_why;
 
-static int64_t hero_acl_fail(int64_t kind, int64_t os) {
-    hero_acl_kind = kind;
+/* -- why a call failed: the one table -------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-files, 2026-12-04), but an entry a list cannot
+ * hold, which keeps its own reason (`hero_acl_cannot`) and its place. Until
+ * then a number found its kind in a `switch` and `fs/acl` gave a kind one
+ * sentence, so a path too long read *the system takes no such list*, a read
+ * refused or a folder on the way that may not be searched *only the owner,
+ * or a user the list lets, changes a list*, a read-only volume and an
+ * immutable file the same, a loop and an input or output error *the system
+ * refused it*, a list changed on eight readings a refusal of the system's, a
+ * name asked as the other kind or a directory of users that could not be
+ * asked *the system knows no such name*, and Linux's lookup dropped the
+ * system's number. Here each row is one reason, the shape and its reading
+ * `hero_layer_reason.h`'s.
+ *
+ * THE SOURCES, READ 2026-12-04 (`logs/b41/errno-files/research-acl.md`):
+ * Darwin's acl_get_file(3), acl_set_file(3), the list's working calls, stat(2)
+ * and mbr_uuid_to_id(3) of the macOS 27.2.1 SDK; Linux's getxattr(2),
+ * setxattr(2), removexattr(2), stat(2), chmod(2), getpwnam(3) and getgrnam(3)
+ * of man-pages 6.9.1 in the image, and libacl's acl_set_file(3) for the
+ * kernel's refusals of a list; on Windows the codes the arm classed until then
+ * and those Microsoft's pages of its calls name, unrun. */
+#define HERO_ACL_ROW(why, call, number, kind, arises, words)                                                          \
+    { HERO_ACL_WHY_##why, HERO_ACL_CALL_##call, HERO_ACL_##kind, arises, false, (int64_t)(number), words }
+#define HERO_ACL_EVERY(why, number, kind, arises, words)                                                              \
+    { HERO_ACL_WHY_##why, HERO_LAYER_REASON_EVERY, HERO_ACL_##kind, arises, false, (int64_t)(number), words }
+#define HERO_ACL_TOLD(why, number, kind, words)                                                                       \
+    { HERO_ACL_WHY_##why, HERO_ACL_CALL_LAYER, HERO_ACL_##kind, true, true, (int64_t)(number), words }
+#define HERO_ACL_ALSO(call, number, why) { HERO_ACL_CALL_##call, (int64_t)(number), HERO_ACL_WHY_##why }
+#define HERO_ACL_ALSO_EVERY(number, why) { HERO_LAYER_REASON_EVERY, (int64_t)(number), HERO_ACL_WHY_##why }
+
+/* The bounds the layer's own rows name: the readings of a Linux list that
+ * changes under them, the bytes of a Windows list, the room a name is read
+ * into on Linux. */
+#define HERO_ACL_TRIES_ROOM 8
+#define HERO_ACL_WINDOWS_ROOM 65532
+#define HERO_ACL_SCRATCH_ROOM 16384
+
+static const hero_layer_reason hero_acl_reasons[] = {
+    /* The layer's own refusals, before or without the system. */
+    HERO_ACL_TOLD(FORM, 0, INVALID,
+                  "the list handed is not in the form this layer reads: a field with no zero byte after it, a number "
+                  "that is not one, or whom an entry names out of range"),
+    HERO_ACL_TOLD(EMPTY, 0, INVALID, "the path is empty, and names nothing"),
+    HERO_ACL_TOLD(ARGUMENT, 0, INVALID, "the layer refuses the argument: an empty name, or a count with no buffer"),
+    HERO_ACL_TOLD(LAYER_MEMORY, 0, LIMIT, "this layer had no memory left for the list"),
+    HERO_ACL_TOLD(WRONG_KIND, 0, UNKNOWN,
+                  "the system knows the name, as a user where a group was asked, or as a group where a user was"),
+#if defined(__APPLE__)
+    HERO_ACL_TOLD(BAD_ID, 0, INVALID, "an entry's id is none this system reads as one: Darwin's is a UUID of 36 characters"),
+#elif defined(__linux__)
+    HERO_ACL_TOLD(BAD_ID, 0, INVALID,
+                  "an entry's id is none this system reads as one: Linux's is a number below 4,294,967,295"),
+    HERO_ACL_TOLD(NO_OWNER_ENTRY, 0, INVALID,
+                  "the list holds no entry at all for the file's owner, its owning group or everyone else, which a "
+                  "Linux list must"),
+    HERO_ACL_TOLD(RETRIES, HERO_ACL_TRIES_ROOM, OTHER, "the list changed size on each of {room} readings, and was not read whole"),
+    HERO_ACL_TOLD(KERNEL_FORM, 0, OTHER,
+                  "the list the system answered is not in the form its kernel writes, version 2 and six kinds of entry"),
+    /* getpwnam(3): *0 or ENOENT or ESRCH or EBADF or EPERM or ...*, the name
+     * not found. */
+    HERO_ACL_TOLD(UNKNOWN_NAME, 0, UNKNOWN, "the system knows no such name"),
+#endif
+#if defined(_WIN32)
+    HERO_ACL_TOLD(NOT_TEXT, 0, NOT_TEXT, "the path or the name is no UTF-8 text, which Windows needs to read it"),
+    HERO_ACL_TOLD(ACL_ROOM, HERO_ACL_WINDOWS_ROOM, LIMIT, "the list is larger than the {room} bytes a Windows list holds"),
+    HERO_ACL_TOLD(SID_TEXT, 0, OTHER, "the text of a SID the system wrote is longer than the 255 bytes this layer answers"),
+
+    /* What Windows answers, unrun. */
+    HERO_ACL_EVERY(NOTHING, ERROR_FILE_NOT_FOUND, NOT_FOUND, true, "nothing is there, or a link on the path names nothing"),
+    HERO_ACL_EVERY(NOT_A_FOLDER, ERROR_DIRECTORY, NOT_A_DIRECTORY, true,
+                   "a part of the path is no folder Windows takes as one (system error {number})"),
+    HERO_ACL_EVERY(PATH_LONG, ERROR_FILENAME_EXCED_RANGE, INVALID, true,
+                   "the path, or a name in it, is longer than Windows takes (system error {number})"),
+    HERO_ACL_EVERY(BAD_NAME, ERROR_INVALID_NAME, INVALID, true,
+                   "the path holds a name, or a character, Windows does not take (system error {number})"),
+    HERO_ACL_EVERY(DENIED, ERROR_ACCESS_DENIED, DENIED, true,
+                   "this user may not do it: the list keeps its reading or its change from this user, or the file is "
+                   "being removed (system error {number})"),
+    HERO_ACL_EVERY(READ_ONLY, ERROR_WRITE_PROTECT, DENIED, true,
+                   "the volume the file stands on is protected from writing (system error {number})"),
+    HERO_ACL_EVERY(PRIVILEGE, ERROR_PRIVILEGE_NOT_HELD, DENIED, true, "this user holds no right to do it (system error {number})"),
+    HERO_ACL_EVERY(SHARED, ERROR_SHARING_VIOLATION, OTHER, true,
+                   "another program holds the file open in a way that keeps this out (system error {number})"),
+    HERO_ACL_EVERY(NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY, LIMIT, true, "the system had no memory left for it (system error {number})"),
+    HERO_ACL_EVERY(NO_DESCRIPTOR, ERROR_TOO_MANY_OPEN_FILES, LIMIT, true,
+                   "this program holds as many handles as it may open, and the call needed one more (system error "
+                   "{number})"),
+    HERO_ACL_EVERY(NO_SPACE, ERROR_DISK_FULL, LIMIT, true, HERO_LAYER_REASON_NO_SPACE),
+    HERO_ACL_EVERY(NO_LISTS, ERROR_NOT_SUPPORTED, UNSUPPORTED, true, "the volume keeps no access list (system error {number})"),
+    HERO_ACL_ROW(BAD_ID, BUILD, ERROR_INVALID_SID, INVALID, true,
+                 "an entry's id is none this system reads as one, a SID's text (system error {number})"),
+    HERO_ACL_ROW(LIST_REFUSED, BUILD, ERROR_INVALID_ACL, INVALID, true,
+                 "the system refused the list as this layer built it (system error {number})"),
+    HERO_ACL_ROW(UNKNOWN_NAME, ID, ERROR_NONE_MAPPED, UNKNOWN, true, "the system knows no such name"),
+    HERO_ACL_EVERY(REFUSED_ARGUMENT, ERROR_INVALID_PARAMETER, INVALID, true,
+                   "the system refused an argument handed to it (system error {number})"),
+    HERO_ACL_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+#elif defined(__APPLE__) || defined(__linux__)
+    /* A path, whichever call met it. */
+    HERO_ACL_EVERY(NOTHING, ENOENT, NOT_FOUND, true, "nothing is there, or a link on the path names nothing"),
+    HERO_ACL_EVERY(THROUGH_FILE, ENOTDIR, NOT_A_DIRECTORY, true, "a part of the path is not a folder"),
+    HERO_ACL_EVERY(PATH_LONG, ENAMETOOLONG, INVALID, true, HERO_LAYER_REASON_PATH_LONG),
+    HERO_ACL_EVERY(LOOPS, ELOOP, INVALID, true, HERO_LAYER_REASON_PATH_LOOPS),
+    HERO_ACL_EVERY(DENIED, EACCES, DENIED, true,
+                   "this user may not do it: a folder on the path's way may not be searched, or the list keeps its "
+                   "reading or its change from this user (system error {number})"),
+    HERO_ACL_EVERY(READ_ONLY, EROFS, DENIED, true, HERO_LAYER_REASON_READ_ONLY),
+    HERO_ACL_EVERY(REFUSED_HERE, EPERM, DENIED, true,
+                   "the system refuses it to this program: only the file's owner changes its list, or the file is "
+                   "marked immutable or append-only (system error {number})"),
+#if defined(__APPLE__)
+    /* acl_create_entry(3) past `ACL_MAX_ENTRIES`, 128: which number, unrun. */
+    HERO_ACL_EVERY(NO_MEMORY, ENOMEM, LIMIT, true,
+                   "the system had no memory left for it, or the list is past the 128 entries Darwin's lists hold "
+                   "(system error {number})"),
+#else
+    HERO_ACL_EVERY(NO_MEMORY, ENOMEM, LIMIT, true, "the system had no memory left for it (system error {number})"),
+#endif
+    HERO_ACL_EVERY(NO_SPACE, ENOSPC, LIMIT, true, HERO_LAYER_REASON_NO_SPACE),
+    HERO_ACL_EVERY(QUOTA, EDQUOT, LIMIT, true, HERO_LAYER_REASON_QUOTA),
+    HERO_ACL_EVERY(IO, EIO, OTHER, true,
+                   "an input or output error: the volume could not be read or written (system error {number})"),
+    HERO_ACL_EVERY(NO_LISTS, ENOTSUP, UNSUPPORTED, true,
+                   "the volume keeps no access list, or keeps none on a link itself (system error {number})"),
+    /* EINVAL, by the call. */
+    HERO_ACL_ROW(NO_TYPE, READ, EINVAL, UNSUPPORTED, true,
+                 "the system keeps no list of this kind on this object (system error {number})"),
+#if defined(__linux__)
+    HERO_ACL_ROW(LIST_REFUSED, WRITE, EINVAL, INVALID, true,
+                 "the system refused the list as a whole: one missing its owner, owning group or everyone-else entry, "
+                 "naming one twice, or holding more entries than the file keeps (system error {number})"),
+    HERO_ACL_ROW(LIST_UNREAD, READ, E2BIG, LIMIT, true,
+                 "the list is larger than this system hands back in one call (system error {number})"),
+    HERO_ACL_ROW(LIST_TOO_LONG, WRITE, ERANGE, LIMIT, true,
+                 "the list is larger than this volume keeps for one file (system error {number})"),
+    HERO_ACL_ROW(NAME_ROOM, ID, ERANGE, LIMIT, true,
+                 "the user's or the group's entry is longer than the 16,384 bytes this layer reads it into (system "
+                 "error {number})"),
+#else
+    HERO_ACL_ROW(LIST_REFUSED, WRITE, EINVAL, INVALID, true,
+                 "the system refused the list as a whole, for this object (system error {number})"),
+    /* mbr_uuid_to_id(3): *the mapping can not be performed*. */
+    HERO_ACL_ROW(UNKNOWN_NAME, ID, ENOENT, UNKNOWN, true, "the system knows no such name"),
+#endif
+    HERO_ACL_ROW(ENTRY_REFUSED, BUILD, EINVAL, OTHER, true,
+                 "the system refused an entry of the list, as this layer built or read it (system error {number})"),
+    /* mbr_uuid_to_id(3) on Darwin, getpwnam(3) on Linux. */
+    HERO_ACL_ROW(DIRECTORY, ID, EIO, OTHER, true,
+                 "the system's directory of users and groups could not be asked (system error {number})"),
+    HERO_ACL_EVERY(INTERRUPTED, EINTR, OTHER, true,
+                   "a signal interrupted the call, which the program may ask again (system error {number})"),
+    HERO_ACL_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_LAYER_REASON_NO_DESCRIPTOR),
+    HERO_ACL_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_LAYER_REASON_NO_OPEN_FILE),
+    HERO_ACL_EVERY(FAULT, EFAULT, OTHER, false, HERO_LAYER_REASON_FAULT),
+#if defined(ENOTCAPABLE)
+    HERO_ACL_EVERY(NOT_CAPABLE, ENOTCAPABLE, DENIED, false,
+                   "the system refused a path reaching outside what this process may reach, a rule this layer never "
+                   "asks (system error {number})"),
+#endif
+    HERO_ACL_EVERY(BAD_DESCRIPTOR, EBADF, OTHER, false,
+                   "the system refused a descriptor this layer never hands it (system error {number})"),
+    HERO_ACL_EVERY(LARGER, EOVERFLOW, OTHER, false,
+                   "a size or a count of the file is larger than this system counts, which a count of 64 bits never "
+                   "is (system error {number})"),
+    HERO_ACL_EVERY(REFUSED_ARGUMENT, EINVAL, INVALID, false,
+                   "the system refused an argument this layer hands it valid (system error {number})"),
+    HERO_ACL_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+#else
+    HERO_ACL_TOLD(NO_SYSTEM, 0, UNSUPPORTED, "this system keeps no access list this layer reads: Darwin, Linux and Windows do"),
+#endif
+};
+
+static const hero_layer_reason_also hero_acl_also[] = {
+#if defined(_WIN32)
+    HERO_ACL_ALSO_EVERY(ERROR_PATH_NOT_FOUND, NOTHING),
+    HERO_ACL_ALSO_EVERY(ERROR_BAD_PATHNAME, BAD_NAME),
+    HERO_ACL_ALSO_EVERY(ERROR_OUTOFMEMORY, NO_MEMORY),
+    HERO_ACL_ALSO_EVERY(ERROR_INVALID_FUNCTION, NO_LISTS),
+    HERO_ACL_ALSO(SID, ERROR_INVALID_SID, BAD_ID),
+#elif defined(__APPLE__)
+    HERO_ACL_ALSO(LIST, EINVAL, ENTRY_REFUSED),
+    /* mbr_uuid_to_id(3): *an authentication error* reaching the directory. */
+    HERO_ACL_ALSO(ID, EAUTH, DIRECTORY),
+#if ENOTSUP != EOPNOTSUPP
+    HERO_ACL_ALSO_EVERY(EOPNOTSUPP, NO_LISTS),
+#endif
+#elif defined(__linux__)
+    HERO_ACL_ALSO(LIST, EINVAL, ENTRY_REFUSED),
+    HERO_ACL_ALSO(WRITE_DEFAULT, EINVAL, LIST_REFUSED),
+    HERO_ACL_ALSO(WRITE_DEFAULT, ERANGE, LIST_TOO_LONG),
+#else
+    /* No system's number reaches this arm; 0 stands for none. */
+    {0, 0, 0},
+#endif
+};
+
+static const hero_layer_reason_table hero_acl_table = {
+    hero_acl_reasons,
+    sizeof hero_acl_reasons / sizeof hero_acl_reasons[0],
+    hero_acl_also,
+    sizeof hero_acl_also / sizeof hero_acl_also[0],
+};
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, as the -1 a call answers. */
+static int64_t hero_acl_failed_why(int64_t why, int64_t os) {
+    const hero_layer_reason *row = hero_layer_reason_row(&hero_acl_table, why);
+
+    hero_acl_kind = row != NULL ? row->kind : HERO_ACL_OTHER;
     hero_acl_os = os;
     hero_acl_reason = 0;
+    hero_acl_why = row != NULL ? why : 0;
     return -1;
+}
+
+/* The failure a platform's number is at the call `call`. */
+static int64_t hero_acl_failed_at(int64_t call, int64_t code) {
+    return hero_acl_failed_why(hero_layer_reason_of(&hero_acl_table, call, code), code);
+}
+
+/* The failure the layer itself finds, the reason `why`, with no number of
+ * the system's. */
+static int64_t hero_acl_refused(int64_t why) {
+    return hero_acl_failed_why(why, 0);
 }
 
 int64_t hero_acl_last_error(void) {
@@ -83,6 +311,32 @@ int64_t hero_acl_last_reason(void) {
     return hero_acl_reason;
 }
 
+/* -- the table's doors (lane b41-errno-files) ------------------------------ */
+
+int64_t hero_acl_last_why(void) {
+    return hero_acl_why;
+}
+
+int64_t hero_acl_whys(void) {
+    return (int64_t)hero_acl_table.count;
+}
+
+int64_t hero_acl_why_at(int64_t row) {
+    return hero_layer_reason_at(&hero_acl_table, row);
+}
+
+int64_t hero_acl_why_of(int64_t call, int64_t number) {
+    return hero_layer_reason_of(&hero_acl_table, call, number);
+}
+
+int64_t hero_acl_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises) {
+    return hero_layer_reason_kind(&hero_acl_table, why, call, number, arises);
+}
+
+int64_t hero_acl_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_layer_reason_words(&hero_acl_table, why, number, buffer, count);
+}
+
 /* The helpers below serve the three arms that read and write; a POSIX
  * system with no access lists compiles none of them. */
 #if defined(__APPLE__) || defined(__linux__) || defined(_WIN32)
@@ -91,6 +345,7 @@ static void hero_acl_fine(void) {
     hero_acl_kind = HERO_ACL_OK;
     hero_acl_os = 0;
     hero_acl_reason = 0;
+    hero_acl_why = 0;
 }
 
 /* The entry at `place`, from 1, cannot be held, for `reason`. */
@@ -98,6 +353,7 @@ static int64_t hero_acl_cannot(int64_t reason, int64_t place) {
     hero_acl_kind = HERO_ACL_CANNOT;
     hero_acl_os = place;
     hero_acl_reason = reason;
+    hero_acl_why = 0;
     return -1;
 }
 
@@ -223,11 +479,11 @@ static bool hero_acl_parse(const void *list, uint64_t size, hero_acl_list *out) 
         zeros += bytes[i] == 0 ? 1u : 0u;
     }
     if (zeros == 0 || (zeros - 1) % HERO_ACL_FIELDS != 0 || bytes[size - 1] != 0) {
-        hero_acl_fail(HERO_ACL_INVALID, 0);
+        (void)hero_acl_refused(HERO_ACL_WHY_FORM);
         return false;
     }
     if (!hero_acl_next(bytes, size, &at, &field, &length) || !hero_acl_number(field, length, 1, &number)) {
-        hero_acl_fail(HERO_ACL_INVALID, 0);
+        (void)hero_acl_refused(HERO_ACL_WHY_FORM);
         return false;
     }
     out->protected_ = number == 1;
@@ -237,7 +493,7 @@ static bool hero_acl_parse(const void *list, uint64_t size, hero_acl_list *out) 
     }
     out->entries = (hero_acl_entry *)hero_layer_alloc_zero(out->count, sizeof(hero_acl_entry));
     if (out->entries == NULL) {
-        hero_acl_fail(HERO_ACL_LIMIT, 0);
+        (void)hero_acl_refused(HERO_ACL_WHY_LAYER_MEMORY);
         return false;
     }
     for (i = 0; i < out->count; i += 1) {
@@ -258,7 +514,7 @@ static bool hero_acl_parse(const void *list, uint64_t size, hero_acl_list *out) 
         if (!good) {
             hero_layer_free(out->entries);
             out->entries = NULL;
-            hero_acl_fail(HERO_ACL_INVALID, 0);
+            (void)hero_acl_refused(HERO_ACL_WHY_FORM);
             return false;
         }
     }
@@ -269,41 +525,15 @@ static bool hero_acl_parse(const void *list, uint64_t size, hero_acl_list *out) 
 
 #if defined(__APPLE__) || defined(__linux__)
 
-static int64_t hero_acl_kind_of(int code) {
-    if (code == ENOTSUP || code == EOPNOTSUPP) {
-        return HERO_ACL_UNSUPPORTED;
-    }
-    switch (code) {
-    case ENOENT:
-        return HERO_ACL_NOT_FOUND;
-    case ENOTDIR:
-        return HERO_ACL_NOT_A_DIRECTORY;
-    case EACCES:
-    case EPERM:
-    case EROFS:
-        return HERO_ACL_DENIED;
-    case ENOMEM:
-    case ENOSPC:
-    case EDQUOT:
-    case E2BIG:
-        return HERO_ACL_LIMIT;
-    case EINVAL:
-    case ENAMETOOLONG:
-        return HERO_ACL_INVALID;
-    default:
-        return HERO_ACL_OTHER;
-    }
-}
-
-static int64_t hero_acl_failed(void) {
-    int code = errno;
-
-    return hero_acl_fail(hero_acl_kind_of(code), (int64_t)code);
+/* The failure the last system call reported, at the call `call`: the row of
+ * its number there (`hero_acl_reasons`). */
+static int64_t hero_acl_failed(int64_t call) {
+    return hero_acl_failed_at(call, (int64_t)errno);
 }
 
 static bool hero_acl_args(const char *path, const void *bytes, uint64_t count) {
     if (path == NULL || path[0] == 0 || (bytes == NULL && count > 0)) {
-        hero_acl_fail(HERO_ACL_INVALID, 0);
+        (void)hero_acl_refused(path == NULL || path[0] == 0 ? HERO_ACL_WHY_EMPTY : HERO_ACL_WHY_ARGUMENT);
         return false;
     }
     return true;
@@ -336,28 +566,41 @@ static void hero_acl_name_of(bool group, uint64_t id, char *out, size_t room) {
 }
 
 #if defined(__linux__)
-/* The number of the user or group the system knows by `name`, or false. */
-static bool hero_acl_number_of(const char *name, bool group, uint64_t *out) {
-    char scratch[16384];
+/* The answer of `hero_acl_number_of` where the system knows no such name. */
+#define HERO_ACL_NOT_KNOWN (-1)
+
+/* The number of the user or group the system knows by `name` into `*out`:
+ * 0; `HERO_ACL_NOT_KNOWN` where it knows none, which getpwnam(3) and
+ * getgrnam(3) say by *0 or ENOENT or ESRCH or EBADF or EPERM*; or the
+ * system's number where the lookup itself failed (lane b41-errno-files:
+ * until then every failure read as a name not known, its number dropped). */
+static int hero_acl_number_of(const char *name, bool group, uint64_t *out) {
+    char scratch[HERO_ACL_SCRATCH_ROOM];
+    int done;
 
     if (group) {
         struct group g;
         struct group *found = NULL;
 
-        if (getgrnam_r(name, &g, scratch, sizeof scratch, &found) == 0 && found != NULL) {
+        done = getgrnam_r(name, &g, scratch, sizeof scratch, &found);
+        if (done == 0 && found != NULL) {
             *out = (uint64_t)found->gr_gid;
-            return true;
+            return 0;
         }
     } else {
         struct passwd p;
         struct passwd *found = NULL;
 
-        if (getpwnam_r(name, &p, scratch, sizeof scratch, &found) == 0 && found != NULL) {
+        done = getpwnam_r(name, &p, scratch, sizeof scratch, &found);
+        if (done == 0 && found != NULL) {
             *out = (uint64_t)found->pw_uid;
-            return true;
+            return 0;
         }
     }
-    return false;
+    if (done == 0 || done == ENOENT || done == ESRCH || done == EBADF || done == EPERM) {
+        return HERO_ACL_NOT_KNOWN;
+    }
+    return done;
 }
 #endif
 
@@ -483,13 +726,13 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
             hero_acl_fine();
             return (int64_t)a.used;
         }
-        return hero_acl_failed();
+        return hero_acl_failed(HERO_ACL_CALL_READ);
     }
     if (acl_get_flagset_np(acl, &flags) != 0) {
         int code = errno;
 
         (void)acl_free(acl);
-        return hero_acl_fail(HERO_ACL_OTHER, (int64_t)code);
+        return hero_acl_failed_at(HERO_ACL_CALL_LIST, (int64_t)code);
     }
     hero_acl_text(&a, acl_get_flag_np(flags, ACL_FLAG_NO_INHERIT) == 1 ? "1" : "0");
     while (acl_get_entry(acl, which, &entry) == 0) {
@@ -498,7 +741,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
             int code = errno;
 
             (void)acl_free(acl);
-            return hero_acl_fail(HERO_ACL_OTHER, (int64_t)code);
+            return hero_acl_failed_at(HERO_ACL_CALL_LIST, (int64_t)code);
         }
     }
     (void)acl_free(acl);
@@ -519,36 +762,36 @@ static bool hero_acl_entry_write(acl_t *acl, const hero_acl_entry *e) {
     size_t i;
 
     if (e->id_length != 36) {
-        hero_acl_fail(HERO_ACL_INVALID, 0);
+        (void)hero_acl_refused(HERO_ACL_WHY_BAD_ID);
         return false;
     }
     memcpy(text, e->id, 36);
     text[36] = 0;
     if (uuid_parse(text, id) != 0) {
-        hero_acl_fail(HERO_ACL_INVALID, 0);
+        (void)hero_acl_refused(HERO_ACL_WHY_BAD_ID);
         return false;
     }
     if (acl_create_entry(acl, &entry) != 0 ||
         acl_set_tag_type(entry, e->deny ? ACL_EXTENDED_DENY : ACL_EXTENDED_ALLOW) != 0 ||
         acl_set_qualifier(entry, id) != 0 || acl_get_permset(entry, &perms) != 0 || acl_clear_perms(perms) != 0 ||
         acl_get_flagset_np(entry, &flags) != 0 || acl_clear_flags_np(flags) != 0) {
-        hero_acl_failed();
+        hero_acl_failed(HERO_ACL_CALL_BUILD);
         return false;
     }
     for (i = 0; i < HERO_ACL_COUNT(hero_acl_rights); i += 1) {
         if ((e->rights & hero_acl_rights[i].right) != 0 && acl_add_perm(perms, hero_acl_rights[i].perm) != 0) {
-            hero_acl_failed();
+            hero_acl_failed(HERO_ACL_CALL_BUILD);
             return false;
         }
     }
     for (i = 0; i < HERO_ACL_COUNT(hero_acl_flags); i += 1) {
         if ((e->flags & hero_acl_flags[i].bit) != 0 && acl_add_flag_np(flags, hero_acl_flags[i].flag) != 0) {
-            hero_acl_failed();
+            hero_acl_failed(HERO_ACL_CALL_BUILD);
             return false;
         }
     }
     if (acl_set_permset(entry, perms) != 0 || acl_set_flagset_np(entry, flags) != 0) {
-        hero_acl_failed();
+        hero_acl_failed(HERO_ACL_CALL_BUILD);
         return false;
     }
     return true;
@@ -581,14 +824,14 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
     acl = acl_init((int)(parsed.count < 128 ? parsed.count : 128));
     if (acl == NULL) {
         hero_layer_free(parsed.entries);
-        return hero_acl_failed();
+        return hero_acl_failed(HERO_ACL_CALL_BUILD);
     }
     if (acl_get_flagset_np(acl, &flags) != 0 || acl_clear_flags_np(flags) != 0 ||
         (parsed.protected_ && acl_add_flag_np(flags, ACL_FLAG_NO_INHERIT) != 0) ||
         acl_set_flagset_np(acl, flags) != 0) {
         hero_layer_free(parsed.entries);
         (void)acl_free(acl);
-        return hero_acl_failed();
+        return hero_acl_failed(HERO_ACL_CALL_BUILD);
     }
     for (i = 0; i < parsed.count; i += 1) {
         if (!hero_acl_entry_write(&acl, &parsed.entries[i])) {
@@ -600,7 +843,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
     hero_layer_free(parsed.entries);
     done = follow != 0 ? acl_set_file(path, ACL_TYPE_EXTENDED, acl) : acl_set_link_np(path, ACL_TYPE_EXTENDED, acl);
     if (done != 0) {
-        int64_t failed = hero_acl_failed();
+        int64_t failed = hero_acl_failed(HERO_ACL_CALL_WRITE);
 
         (void)acl_free(acl);
         return failed;
@@ -619,16 +862,19 @@ int64_t hero_acl_id_of(const char *name, int64_t group, void *buffer, uint64_t c
     int done;
 
     if (name == NULL || name[0] == 0 || (buffer == NULL && count > 0)) {
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(HERO_ACL_WHY_ARGUMENT);
     }
     done = mbr_identifier_to_uuid(group != 0 ? ID_TYPE_GROUPNAME : ID_TYPE_USERNAME, name, strlen(name), id);
     if (done != 0) {
-        return hero_acl_fail(HERO_ACL_UNKNOWN, (int64_t)done);
+        return hero_acl_failed_at(HERO_ACL_CALL_ID, (int64_t)done);
     }
     /* The id is the kind asked: a user's name asked as a group's is none. */
     done = mbr_uuid_to_id(id, &number, &type);
-    if (done != 0 || type != (group != 0 ? ID_TYPE_GID : ID_TYPE_UID)) {
-        return hero_acl_fail(HERO_ACL_UNKNOWN, (int64_t)done);
+    if (done != 0) {
+        return hero_acl_failed_at(HERO_ACL_CALL_ID, (int64_t)done);
+    }
+    if (type != (group != 0 ? ID_TYPE_GID : ID_TYPE_UID)) {
+        return hero_acl_refused(HERO_ACL_WHY_WRONG_KIND);
     }
     uuid_unparse_upper(id, text);
     hero_acl_put(&a, text, 36);
@@ -722,12 +968,12 @@ static int hero_acl_get(const char *path, const char *name, bool follow, unsigne
             if (errno == ENODATA || errno == ENOTSUP || errno == EOPNOTSUPP) {
                 return 0;
             }
-            hero_acl_failed();
+            hero_acl_failed(HERO_ACL_CALL_READ);
             return -1;
         }
         *out = (unsigned char *)hero_layer_alloc(need > 0 ? (size_t)need : 1);
         if (*out == NULL) {
-            hero_acl_fail(HERO_ACL_LIMIT, 0);
+            (void)hero_acl_refused(HERO_ACL_WHY_LAYER_MEMORY);
             return -1;
         }
         got = follow ? getxattr(path, name, *out, (size_t)need) : lgetxattr(path, name, *out, (size_t)need);
@@ -738,11 +984,11 @@ static int hero_acl_get(const char *path, const char *name, bool follow, unsigne
         hero_layer_free(*out);
         *out = NULL;
         if (errno != ERANGE) {
-            hero_acl_failed();
+            hero_acl_failed(HERO_ACL_CALL_READ);
             return -1;
         }
     }
-    hero_acl_fail(HERO_ACL_OTHER, (int64_t)ERANGE);
+    (void)hero_acl_failed_why(HERO_ACL_WHY_RETRIES, (int64_t)ERANGE);
     return -1;
 }
 
@@ -787,7 +1033,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
         return -1;
     }
     if ((follow != 0 ? stat(path, &facts) : lstat(path, &facts)) != 0) {
-        return hero_acl_failed();
+        return hero_acl_failed(HERO_ACL_CALL_LOOK);
     }
     hero_acl_text(&a, "0");
     has = hero_acl_get(path, HERO_ACL_ACCESS, follow != 0, &bytes, &size);
@@ -805,7 +1051,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
 
         hero_layer_free(bytes);
         if (!good) {
-            return hero_acl_fail(HERO_ACL_OTHER, 0);
+            return hero_acl_refused(HERO_ACL_WHY_KERNEL_FORM);
         }
     }
     if (S_ISDIR(facts.st_mode)) {
@@ -818,7 +1064,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
 
             hero_layer_free(bytes);
             if (!good) {
-                return hero_acl_fail(HERO_ACL_OTHER, 0);
+                return hero_acl_refused(HERO_ACL_WHY_KERNEL_FORM);
             }
         }
     }
@@ -848,7 +1094,7 @@ static bool hero_acl_encode(const hero_acl_list *parsed, uint64_t flags, unsigne
     *size = 0;
     kept = (hero_acl_kernel *)hero_layer_alloc_zero(parsed->count + 1, sizeof(hero_acl_kernel));
     if (kept == NULL) {
-        hero_acl_fail(HERO_ACL_LIMIT, 0);
+        (void)hero_acl_refused(HERO_ACL_WHY_LAYER_MEMORY);
         return false;
     }
     for (i = 0; i < parsed->count; i += 1) {
@@ -863,7 +1109,7 @@ static bool hero_acl_encode(const hero_acl_list *parsed, uint64_t flags, unsigne
         if (e->who == HERO_ACL_USER || e->who == HERO_ACL_GROUP) {
             if (!hero_acl_number(e->id, e->id_length, HERO_ACL_UNDEFINED_ID - 1u, &id)) {
                 hero_layer_free(kept);
-                hero_acl_fail(HERO_ACL_INVALID, 0);
+                (void)hero_acl_refused(HERO_ACL_WHY_BAD_ID);
                 return false;
             }
             named = true;
@@ -903,7 +1149,7 @@ static bool hero_acl_encode(const hero_acl_list *parsed, uint64_t flags, unsigne
     *bytes = (unsigned char *)hero_layer_alloc(*size);
     if (*bytes == NULL) {
         hero_layer_free(kept);
-        hero_acl_fail(HERO_ACL_LIMIT, 0);
+        (void)hero_acl_refused(HERO_ACL_WHY_LAYER_MEMORY);
         return false;
     }
     (*bytes)[0] = (unsigned char)HERO_ACL_VERSION;
@@ -958,7 +1204,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
     }
     if ((follow != 0 ? stat(path, &facts) : lstat(path, &facts)) != 0) {
         hero_layer_free(parsed.entries);
-        return hero_acl_failed();
+        return hero_acl_failed(HERO_ACL_CALL_LOOK);
     }
     if (parsed.protected_) {
         hero_layer_free(parsed.entries);
@@ -988,7 +1234,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
         /* No access entry: the kernel's own refusal of a list missing its
          * owner, owning group and everyone else. */
         hero_layer_free(defaults);
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(HERO_ACL_WHY_NO_OWNER_ENTRY);
     }
     done = follow != 0 ? setxattr(path, HERO_ACL_ACCESS, access, access_size, 0)
                        : lsetxattr(path, HERO_ACL_ACCESS, access, access_size, 0);
@@ -1001,7 +1247,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
     hero_layer_free(access);
     if (done != 0) {
         hero_layer_free(defaults);
-        return hero_acl_failed();
+        return hero_acl_failed(HERO_ACL_CALL_WRITE);
     }
     if (S_ISDIR(facts.st_mode)) {
         if (defaults != NULL) {
@@ -1015,7 +1261,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
         }
         if (done != 0) {
             hero_layer_free(defaults);
-            return hero_acl_failed();
+            return hero_acl_failed(HERO_ACL_CALL_WRITE_DEFAULT);
         }
     }
     hero_layer_free(defaults);
@@ -1028,12 +1274,17 @@ int64_t hero_acl_id_of(const char *name, int64_t group, void *buffer, uint64_t c
     char digits[21];
     hero_acl_answer d = {(unsigned char *)digits, sizeof digits, 0};
     uint64_t id;
+    int found;
 
     if (name == NULL || name[0] == 0 || (buffer == NULL && count > 0)) {
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(HERO_ACL_WHY_ARGUMENT);
     }
-    if (!hero_acl_number_of(name, group != 0, &id)) {
-        return hero_acl_fail(HERO_ACL_UNKNOWN, 0);
+    found = hero_acl_number_of(name, group != 0, &id);
+    if (found == HERO_ACL_NOT_KNOWN) {
+        return hero_acl_refused(HERO_ACL_WHY_UNKNOWN_NAME);
+    }
+    if (found != 0) {
+        return hero_acl_failed_at(HERO_ACL_CALL_ID, (int64_t)found);
     }
     hero_acl_decimal(&d, id);
     hero_acl_put(&a, digits, (size_t)d.used - 1);
@@ -1043,38 +1294,10 @@ int64_t hero_acl_id_of(const char *name, int64_t group, void *buffer, uint64_t c
 
 #elif defined(_WIN32)
 
-static int64_t hero_acl_kind_of(DWORD code) {
-    switch (code) {
-    case ERROR_FILE_NOT_FOUND:
-    case ERROR_PATH_NOT_FOUND:
-        return HERO_ACL_NOT_FOUND;
-    case ERROR_DIRECTORY:
-        return HERO_ACL_NOT_A_DIRECTORY;
-    case ERROR_ACCESS_DENIED:
-    case ERROR_PRIVILEGE_NOT_HELD:
-    case ERROR_WRITE_PROTECT:
-        return HERO_ACL_DENIED;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-        return HERO_ACL_LIMIT;
-    case ERROR_NOT_SUPPORTED:
-    case ERROR_INVALID_FUNCTION:
-        return HERO_ACL_UNSUPPORTED;
-    case ERROR_INVALID_NAME:
-    case ERROR_BAD_PATHNAME:
-    case ERROR_INVALID_SID:
-    case ERROR_INVALID_ACL:
-    case ERROR_INVALID_PARAMETER:
-        return HERO_ACL_INVALID;
-    case ERROR_NONE_MAPPED:
-        return HERO_ACL_UNKNOWN;
-    default:
-        return HERO_ACL_OTHER;
-    }
-}
-
-static int64_t hero_acl_failed_with(DWORD code) {
-    return hero_acl_fail(hero_acl_kind_of(code), (int64_t)code);
+/* The failure a Windows code is at the call `call`: the row of its number
+ * there (`hero_acl_reasons`). */
+static int64_t hero_acl_failed_with(int64_t call, DWORD code) {
+    return hero_acl_failed_at(call, (int64_t)code);
 }
 
 /* `text`, UTF-8, as UTF-16 in a block the caller frees; NULL with the
@@ -1089,7 +1312,7 @@ static wchar_t *hero_acl_wide(const char *text) {
     bool after_high = false;
 
     if (out == NULL) {
-        hero_acl_fail(HERO_ACL_LIMIT, 0);
+        (void)hero_acl_refused(HERO_ACL_WHY_LAYER_MEMORY);
         return NULL;
     }
     while (s[at] != 0) {
@@ -1124,7 +1347,7 @@ static wchar_t *hero_acl_wide(const char *text) {
         }
         if (!good || c < least || c > 0x10FFFFu || (after_high && c >= 0xDC00u && c <= 0xDFFFu)) {
             hero_layer_free(out);
-            hero_acl_fail(HERO_ACL_NOT_TEXT, 0);
+            (void)hero_acl_refused(HERO_ACL_WHY_NOT_TEXT);
             return NULL;
         }
         at += 1 + (size_t)length;
@@ -1254,7 +1477,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
     DWORD i;
 
     if (path == NULL || path[0] == 0 || (buffer == NULL && count > 0)) {
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(path == NULL || path[0] == 0 ? HERO_ACL_WHY_EMPTY : HERO_ACL_WHY_ARGUMENT);
     }
     wide = hero_acl_wide(path);
     if (wide == NULL) {
@@ -1263,7 +1486,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
     code = hero_acl_dacl(wide, follow != 0, &dacl, &descriptor);
     hero_layer_free(wide);
     if (code != ERROR_SUCCESS) {
-        return hero_acl_failed_with(code);
+        return hero_acl_failed_with(HERO_ACL_CALL_READ, code);
     }
     if (dacl == NULL) {
         (void)LocalFree(descriptor);
@@ -1273,7 +1496,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
         !GetAclInformation(dacl, &sizes, sizeof sizes, AclSizeInformation)) {
         code = GetLastError();
         (void)LocalFree(descriptor);
-        return hero_acl_failed_with(code);
+        return hero_acl_failed_with(HERO_ACL_CALL_LIST, code);
     }
     hero_acl_text(&a, (control & SE_DACL_PROTECTED) != 0 ? "1" : "0");
     for (i = 0; i < sizes.AceCount; i += 1) {
@@ -1283,7 +1506,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
         if (!GetAce(dacl, i, (LPVOID *)&header)) {
             code = GetLastError();
             (void)LocalFree(descriptor);
-            return hero_acl_failed_with(code);
+            return hero_acl_failed_with(HERO_ACL_CALL_LIST, code);
         }
         if (header->AceType != ACCESS_ALLOWED_ACE_TYPE && header->AceType != ACCESS_DENIED_ACE_TYPE) {
             (void)LocalFree(descriptor);
@@ -1297,7 +1520,7 @@ int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t c
                                   (uint64_t)(header->AceFlags & HERO_ACL_WINDOWS_FLAGS))) {
                 code = GetLastError();
                 (void)LocalFree(descriptor);
-                return hero_acl_failed_with(code);
+                return hero_acl_failed_with(HERO_ACL_CALL_SID, code);
             }
         }
     }
@@ -1313,11 +1536,13 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
     PACL acl;
     DWORD room = sizeof(ACL);
     DWORD code = ERROR_SUCCESS;
+    /* The call a code was met at: the list made, then set (lane b41-errno-files). */
+    int64_t call = HERO_ACL_CALL_BUILD;
     SECURITY_INFORMATION what;
     size_t i;
 
     if (path == NULL || path[0] == 0 || (list == NULL && size > 0)) {
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(path == NULL || path[0] == 0 ? HERO_ACL_WHY_EMPTY : HERO_ACL_WHY_ARGUMENT);
     }
     if (!hero_acl_parse(list, size, &parsed)) {
         return -1;
@@ -1337,7 +1562,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
     sids = (PSID *)hero_layer_alloc_zero(parsed.count + 1, sizeof(PSID));
     if (sids == NULL) {
         hero_layer_free(parsed.entries);
-        return hero_acl_fail(HERO_ACL_LIMIT, 0);
+        return hero_acl_refused(HERO_ACL_WHY_LAYER_MEMORY);
     }
     for (i = 0; i < parsed.count && code == ERROR_SUCCESS; i += 1) {
         const hero_acl_entry *e = &parsed.entries[i];
@@ -1378,7 +1603,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
         }
         hero_layer_free(sids);
         hero_layer_free(parsed.entries);
-        return hero_acl_fail(HERO_ACL_LIMIT, 0);
+        return hero_acl_refused(HERO_ACL_WHY_ACL_ROOM);
     }
     acl = code == ERROR_SUCCESS ? (PACL)hero_layer_alloc_zero(1, room) : NULL;
     if (code == ERROR_SUCCESS && acl == NULL) {
@@ -1414,6 +1639,10 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
         hero_layer_free(acl);
         return -1;
     }
+    /* From here a code is the setting's, no longer the list's making. */
+    if (code == ERROR_SUCCESS) {
+        call = HERO_ACL_CALL_WRITE;
+    }
     if (code == ERROR_SUCCESS && follow != 0) {
         code = SetNamedSecurityInfoW(wide, SE_FILE_OBJECT, what, NULL, NULL, acl, NULL);
     } else if (code == ERROR_SUCCESS) {
@@ -1430,7 +1659,7 @@ int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint6
     hero_layer_free(wide);
     hero_layer_free(acl);
     if (code != ERROR_SUCCESS) {
-        return hero_acl_failed_with(code);
+        return hero_acl_failed_with(call, code);
     }
     hero_acl_fine();
     return 0;
@@ -1449,7 +1678,7 @@ int64_t hero_acl_id_of(const char *name, int64_t group, void *buffer, uint64_t c
     bool user;
 
     if (name == NULL || name[0] == 0 || (buffer == NULL && count > 0)) {
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(HERO_ACL_WHY_ARGUMENT);
     }
     wide = hero_acl_wide(name);
     if (wide == NULL) {
@@ -1459,20 +1688,19 @@ int64_t hero_acl_id_of(const char *name, int64_t group, void *buffer, uint64_t c
         DWORD code = GetLastError();
 
         hero_layer_free(wide);
-        return code == ERROR_NONE_MAPPED ? hero_acl_fail(HERO_ACL_UNKNOWN, (int64_t)code)
-                                         : hero_acl_failed_with(code);
+        return hero_acl_failed_with(HERO_ACL_CALL_ID, code);
     }
     hero_layer_free(wide);
     user = use == SidTypeUser || use == SidTypeComputer;
     if (user == (group != 0)) {
-        return hero_acl_fail(HERO_ACL_UNKNOWN, 0);
+        return hero_acl_refused(HERO_ACL_WHY_WRONG_KIND);
     }
     if (!ConvertSidToStringSidW((PSID)sid, &text)) {
-        return hero_acl_failed_with(GetLastError());
+        return hero_acl_failed_with(HERO_ACL_CALL_SID, GetLastError());
     }
     if (!hero_acl_narrow(text, id, sizeof id)) {
         (void)LocalFree(text);
-        return hero_acl_fail(HERO_ACL_OTHER, 0);
+        return hero_acl_refused(HERO_ACL_WHY_SID_TEXT);
     }
     (void)LocalFree(text);
     hero_acl_put(&a, id, strlen(id));
@@ -1488,25 +1716,25 @@ int64_t hero_acl_id_of(const char *name, int64_t group, void *buffer, uint64_t c
 int64_t hero_acl_read(const char *path, int64_t follow, void *buffer, uint64_t count) {
     (void)follow;
     if (path == NULL || path[0] == 0 || (buffer == NULL && count > 0)) {
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(path == NULL || path[0] == 0 ? HERO_ACL_WHY_EMPTY : HERO_ACL_WHY_ARGUMENT);
     }
-    return hero_acl_fail(HERO_ACL_UNSUPPORTED, 0);
+    return hero_acl_refused(HERO_ACL_WHY_NO_SYSTEM);
 }
 
 int64_t hero_acl_write(const char *path, int64_t follow, const void *list, uint64_t size) {
     (void)follow;
     if (path == NULL || path[0] == 0 || (list == NULL && size > 0)) {
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(path == NULL || path[0] == 0 ? HERO_ACL_WHY_EMPTY : HERO_ACL_WHY_ARGUMENT);
     }
-    return hero_acl_fail(HERO_ACL_UNSUPPORTED, 0);
+    return hero_acl_refused(HERO_ACL_WHY_NO_SYSTEM);
 }
 
 int64_t hero_acl_id_of(const char *name, int64_t group, void *buffer, uint64_t count) {
     (void)group;
     if (name == NULL || name[0] == 0 || (buffer == NULL && count > 0)) {
-        return hero_acl_fail(HERO_ACL_INVALID, 0);
+        return hero_acl_refused(HERO_ACL_WHY_ARGUMENT);
     }
-    return hero_acl_fail(HERO_ACL_UNSUPPORTED, 0);
+    return hero_acl_refused(HERO_ACL_WHY_NO_SYSTEM);
 }
 
 #endif
