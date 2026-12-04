@@ -137,14 +137,14 @@ function archiver_row(runtime_hint: str?, scratch: str?) -> Check?
     runtime = runtime_places.located(hint)?
     machine = doctor_asks.capture(program: "clang", words: ["clang", "-dumpmachine"], scratch: scratch)
 
+    # A clang that did not start is the clang row's to tell (defect 3074),
+    # never this row's a second time.
     if machine.is_err()
-        return ok(
-            Check(
-                name: "archiver",
-                ok: false,
-                detail: doctor_asks.told(machine, otherwise: "not asked: clang named no target")
-            )
-        )
+        detail: str @= "not asked: clang named no target"
+
+        if doctor_asks.unasked(machine)
+            detail @ doctor_asks.told(machine, otherwise: detail)
+        return ok(Check(name: "archiver", ok: false, detail: detail))
     said = archiver.archiver_said(runtime: runtime, target: machine.must(), scratch: scratch)
 
     detail = match said
@@ -202,9 +202,7 @@ function swift_row(scratch: str?) -> Check?
     clt = doctor_asks.capture(program: "xcode-select", words: ["xcode-select", "-p"], scratch: scratch)
 
     if clt.is_err()
-        return ok(
-            Check(name: "swiftc", ok: false, detail: "not found, there being no Command Line Tools — " + SWIFT_ADVICE)
-        )
+        return ok(swift_without(clt))
     said = doctor_asks.capture(program: "xcrun", words: ["xcrun", "swiftc", "--version"], scratch: scratch)
     return ok(
         Check(
@@ -213,6 +211,19 @@ function swift_row(scratch: str?) -> Check?
             detail: doctor_asks.told(said, otherwise: "not found — " + SWIFT_ADVICE)
         )
     )
+
+# The swiftc row where `xcode-select` named no folder: not asked where it did
+# not start, which the row above tells (defect 3074), else no Command Line
+# Tools; until then a stranded `xcode-select` was told *there being no Command
+# Line Tools* on a Mac that had them.
+function swift_without(clt: str?) -> Check
+    if doctor_asks.unstarted(clt)
+        return Check(
+            name: "swiftc",
+            ok: false,
+            detail: "not asked: `xcode-select` could not be started, as the row above says"
+        )
+    return Check(name: "swiftc", ok: false, detail: "not found, there being no Command Line Tools — " + SWIFT_ADVICE)
 
 constant SWIFT_ADVICE: str
     "the platform layer compiles its Swift members with it, for a program that reaches CryptoKit's ciphers or AppKit's windows; the Command Line Tools carry it: `xcode-select --install`"
@@ -229,7 +240,7 @@ function msvc_row(linked: str?) -> Check
     match linked
         .ok said => return Check(name: "MSVC", ok: true, detail: said)
         .err e =>
-            if e.code == "unasked"
+            if e.code == "unasked" || e.code == "unstarted"
                 return Check(name: "MSVC", ok: false, detail: e.msg)
             return Check(name: "MSVC", ok: false, detail: e.msg + " — " + MSVC_ADVICE)
 
@@ -493,3 +504,24 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
     assert unasked.len() == 6
     assert !process.path_exists(build)
     assert !process.remove_tree(root).is_err()
+
+# Defect 3074: a program a row asks that did not start is told by why, which
+# its probe words (`doctor_asks.refused_start`), and the rows that depend on
+# it say so rather than its absence: the swiftc row is not asked where
+# `xcode-select` did not start, never *there being no Command Line Tools*, and
+# the MSVC row tells clang's start without the advice to install the Build
+# Tools.
+test "a row whose program did not start says why, and the rows after it never say it is absent (defect 3074)"
+    unstarted: str? = fail(
+        code: "unstarted",
+        msg: "xcode-select is on this machine, at `/x/xcode-select`, and could not be started"
+    )
+    none: str? = fail(code: "none", msg: "xcode-select is not on this machine")
+    assert swift_without(unstarted).detail == "not asked: `xcode-select` could not be started, as the row above says"
+    assert !swift_without(unstarted).ok
+    assert swift_without(none).detail == "not found, there being no Command Line Tools — " + SWIFT_ADVICE
+    assert doctor_asks.told(unstarted, otherwise: "not found") == "xcode-select is on this machine, at `/x/xcode-select`, and could not be started"
+    assert doctor_asks.told(none, otherwise: "not found") == "not found"
+    clang: str? = fail(code: "unstarted", msg: "clang could not be started, so nothing was linked")
+    assert msvc_row(clang).detail == "clang could not be started, so nothing was linked"
+    assert !strings.holds(text: msvc_row(clang).detail, needle: "Visual Studio")

@@ -65,6 +65,13 @@ function archived(t: toolchain.Toolchain, staged: str, objects: [str], err_path:
     )
     said = read_back.words(err_path).default("")
     publish.discard(err_path)
+    stranded = stranded_said(tool, ran: ran)
+
+    if stranded.len() > 0
+        return fail(
+            code: "no_archiver",
+            msg: "the platform layer could not be archived: " + stranded + ".\n  " + os_reason.found_way(found: ran.found, why: ran.why)
+        )
 
     if !ran.started
         return fail(
@@ -78,6 +85,22 @@ function archived(t: toolchain.Toolchain, staged: str, objects: [str], err_path:
             msg: "the platform layer could not be archived: `" + tool.program + "` exited " + ran.code.to_str() + said_after(said)
         )
     return ok()
+
+# **An archiver that is there and could not start is told by its file**
+# (defect 3074, 2026-12-04): the start's search found `ran.found` and the
+# system refused it, its interpreter or loader missing (2) or itself refused
+# (13 of mode 644). Both refusals said *clang names no archiver beside it,
+# and none is on PATH* of an `ar` standing first on the PATH, and of the one
+# clang named by its path. "" where the archiver started, or no file of its
+# name stood, a folder being none.
+function stranded_said(tool: Archiver, ran: process.Ran) -> str
+    if ran.started || ran.stream >= 0 || ran.found.len() == 0 || process.is_directory(ran.found)
+        return ""
+    who: str @= "`" + tool.program + "`"
+
+    if tool.program == ran.found
+        who @ "the archiver clang names"
+    return os_reason.found_unstarted(program: who, found: ran.found) + ": " + os_reason.told(ran.why)
 
 function said_after(said: str) -> str
     if strings.trimmed(said).len() == 0
@@ -138,6 +161,13 @@ function archiver_said(runtime: str, target: str, scratch: str?) -> str?
 
     if ran.started
         return ok("`" + tool.program + "`, found on PATH")
+    stranded = stranded_said(tool, ran: ran)
+
+    if stranded.len() > 0
+        return fail(
+            code: "no_archiver",
+            msg: "none that starts: clang names no `" + wanted_for(target).join("` or `") + "` beside it, and " + stranded + ", so no program links its platform layer — " + os_reason.found_way(found: ran.found, why: ran.why)
+        )
     return fail(
         code: "no_archiver",
         msg: "none: clang names no `" + wanted_for(target).join("` or `") + "` beside it and `" + tool.program + "` is not on PATH, so no program links its platform layer; install LLVM's `llvm-ar`, or the platform's `ar`, where clang is"
@@ -181,3 +211,35 @@ test "an archiver is asked of clang in the target's order, and told its own word
     assert archive_line(llvm, staged: "s.a", objects: ["x.o"]) == ["llvm-ar", "rcsD", "s.a", "x.o"]
     lib = archiver_named(name: "llvm-lib", program: "llvm-lib", target: "x86_64-pc-windows-msvc")
     assert archive_line(lib, staged: "s.lib", objects: ["x.o"]) == ["llvm-lib", "/out:s.lib", "x.o"]
+
+# Defect 3074: an archiver whose start found a file and could not start it is
+# told by that file, named once where clang named it by that path, and a name
+# nobody has is not. Windows starts no script by its first line, so the file's
+# half is asked off Windows alone.
+test "an archiver that is there and cannot start is told by its file, never as none on PATH (defect 3074)"
+    absent = process.run(
+        program: "heroes-no-such-ar",
+        words: ["heroes-no-such-ar", "--version"],
+        out: process.discard(),
+        err: process.discard()
+    )
+    nowhere = archiver_named(name: "ar", program: "heroes-no-such-ar", target: "aarch64-unknown-linux-gnu")
+    assert stranded_said(nowhere, ran: absent) == ""
+
+    if process.exe_suffix() == ".exe"
+        return
+    dir = "build/selftest-archiver-3074"
+    assert !process.mkdir_all(dir).is_err()
+    tool = dir + "/ar"
+    assert !write_file(path: tool, text: "#!/nonexistent/heroes-no-shell\necho ar\n").is_err()
+    made = process.run(program: "chmod", words: ["chmod", "755", tool], out: process.discard(), err: process.discard())
+    assert made.started && made.code == 0
+    ran = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+    assert !ran.started && ran.found == tool
+    named = archiver_named(name: "ar", program: tool, target: "aarch64-unknown-linux-gnu")
+    assert stranded_said(named, ran: ran) == "the archiver clang names is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 2"
+    bare = archiver_named(name: "ar", program: "ar", target: "aarch64-unknown-linux-gnu")
+    assert stranded_said(bare, ran: ran) == "`ar` is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 2"
+    assert os_reason.found_way(found: tool, why: 2) == os_reason.found_missing(tool)
+    assert os_reason.found_way(found: tool, why: 13) == os_reason.found_refused(tool)
+    assert !process.remove_tree(dir).is_err()
