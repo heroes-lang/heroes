@@ -41,6 +41,7 @@ use process/internal/launch
 use process/internal/quoting
 use process/internal/search
 use process/internal/temporary
+use process/internal/whys
 use strings
 use time
 
@@ -60,14 +61,18 @@ constant FILE_NOT_FOUND: str
 constant NOT_A_DIRECTORY: str
     codes.NOT_A_DIRECTORY
 
-# The system will not run the program for this one.
+# The system will not run the program for this one: not this user's to run, a
+# folder, on a mount that runs nothing, or a script whose interpreter may not
+# be run, the message naming which.
 constant PERMISSION: str
     codes.PERMISSION
 
 # The input is not what the function reads: a zero byte in a word, a
 # variable's name that names none, a time limit not above 0, a child given up
-# already, a file that is no program this system starts, its interpreter or
-# loader missing among them; the message says which.
+# already, a program's path the system does not take (its links loop, or it
+# or a name in it is longer than the system takes), a file that is no program
+# this system starts, a script whose `#!` line it will not read, and one whose
+# interpreter or loader is missing among them; the message says which.
 constant INVALID: str
     codes.INVALID
 
@@ -79,8 +84,10 @@ constant CLOSED: str
 constant TIMEOUT: str
     codes.TIMEOUT
 
-# The system has no process or descriptor left, or a command holds more than
-# 4,096 arguments or variables.
+# The system has no process, descriptor or memory left; its arguments and
+# variables are more bytes than the system takes for a start; or a command
+# holds more than 4,096 arguments or variables, the most a start takes. The
+# message says which, by what was given.
 constant LIMIT: str
     codes.LIMIT
 
@@ -537,13 +544,16 @@ function with_group_of(c: Command, leader: Child) -> Command
 #
 # Fails `not_found` where the program is not there; `file_not_found` or
 # `not_a_directory` for its working folder; `permission` where the system
-# will not run it; `invalid` where a word holds a zero byte, a variable's
-# name names none, the time limit is not above 0 or the file is no program
-# this system starts, its interpreter or loader missing among them;
-# `closed` where a stream given to the child is closed; `limit` where the
-# system has no process or descriptor left or the command holds more than
-# 4,096 arguments or variables; and `failed`, with the system's number, where
-# it refuses for another reason. A child that ends with another code than 0
+# will not run it, or the interpreter its `#!` line names; `invalid` where a
+# word holds a zero byte, a variable's name names none, the time limit is not
+# above 0, the program's path is one the system does not take, or the file is
+# no program this system starts, its `#!` line unread or its interpreter or
+# loader missing among them; `closed` where a stream given to the child is
+# closed; `limit` where the system has no process, descriptor or memory left,
+# the arguments and variables are more bytes than it takes, or the command
+# holds more than 4,096 arguments or variables; and `failed`, with the
+# system's number, where it refuses for another reason. Each message names
+# the file and the cause (the floor's one table of reasons). A child that ends with another code than 0
 # is no failure: its status says so.
 #
 # What the child writes to a pipe passes through a temporary file in the
@@ -1453,6 +1463,175 @@ test "run: a program whose interpreter's path cannot be followed fails invalid, 
             .err e =>
                 assert e.code == INVALID
                 assert strings.has_prefix(s: e.msg, prefix: f"starting \"{tool}\": \"{tool}\" ")
+
+    assert fixture.cleared(folder)
+
+# Lane b41-proctable (defects 3090 to 3093): every reason a start fails for is
+# a row of the floor's one table, its kind and its words beside it, and the
+# walk makes each row this machine can make, feeds the classifier the rest,
+# and asserts each code and each message whole (`process/internal/whys`).
+test "the floor's one table: every reason a start fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-proctable)"
+    assert whys.walked_all()
+
+# Defect 3090: a program whose own path the system does not take fails
+# `invalid`, the path and the cause named, by itself and with a working
+# folder: its links looping, a name in it of 300 bytes, the path itself past
+# the system's room; and a relative path the start must make whole for a
+# child given a folder, past the room that way, while the same file starts
+# with no folder. It was `limit`, *no process or descriptor left, or more
+# than 4,096 arguments*, of one argument, and `failed`, *the system
+# refused*, of the loop. POSIX's alone: Windows' search is the system's own.
+test "run: a program whose own path loops, holds a name too long or is longer than the system takes fails invalid, the path and the cause named, never limit or failed (defect 3090)"
+    if fixture.on_windows()
+        return
+    none: [str] = []
+    folder = fixture.scratch("run-own-path")
+    assert fixture.linked(target: fixture.absolute(folder + "/loop2"), name: folder + "/loop1")
+    assert fixture.linked(target: fixture.absolute(folder + "/loop1"), name: folder + "/loop2")
+    room = fixture.path_room()
+    loop = folder + "/loop1"
+    long = folder + "/" + repeat("a", 300) + "/x"
+    past = folder + repeat("/a", (room / 2).to_u64().must())
+
+    for dir in ["", fixture.a_folder()]
+        match run(with_dir(command(loop, none), dir: dir))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert e.msg == f"starting \"{loop}\": the path \"{loop}\" cannot be followed: it runs through links that loop, or through more links than the system follows (system error {codes.ELOOP})"
+
+        match run(with_dir(command(long, none), dir: dir))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert e.msg == f"starting \"{long}\": the path \"{long}\" holds a name longer than this system takes, or is longer than it takes once its links are followed (system error {codes.ENAMETOOLONG})"
+
+        match run(with_dir(command(past, none), dir: dir))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert e.msg == f"starting \"{past}\": the path \"{past}\" is {fixture.grouped(past.len())} bytes, and this system takes a path of fewer than {fixture.grouped(room)} (system error {codes.ENAMETOOLONG})"
+
+    deep = fixture.deep(folder: folder, room: room)
+    whole = fixture.absolute(deep)
+
+    match run(with_dir(command(deep, none), dir: fixture.a_folder()))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"starting \"{deep}\": \"{deep}\" is there, and a child that works in \"{fixture.a_folder()}\" must be handed it as a whole path, {fixture.grouped(whole.len())} bytes made from this program's own folder, where this system takes a path of fewer than {fixture.grouped(room)} (system error {codes.ENAMETOOLONG})"
+
+    assert !run(command(deep, none)).is_err()
+    assert fixture.cleared(folder)
+
+# Defect 3091: arguments and variables more bytes than the system takes fail
+# `limit`, told by what was given, how many, their bytes in all and the
+# longest; never *more than 4,096 arguments*, which the layer counts itself,
+# nor *no process or descriptor left*. This Mac refuses 4,000 arguments of
+# 300 bytes, more than its 1,048,576 in all, and the Linux image one of
+# 200,000 bytes, past its room for one; each starts the other's shape, so the
+# case asks one, then the other where the first started. POSIX's alone:
+# Windows' room is its line's.
+test "run: arguments more bytes than the system takes fail limit, told by what was given, never more than 4,096 arguments (defect 3091)"
+    if fixture.on_windows()
+        return
+    many: [str] @= []
+
+    for _ in range(from: 0, to: 4000)
+        many @ many.push(repeat("a", 300))
+
+    told: bool @= false
+
+    for words in [many, [repeat("a", 200000)]]
+        c = with_output(with_env(with_env_cleared(command("/bin/echo", words)), name: "A", value: "1"), to: .nothing)
+
+        if !told
+            match run(c)
+                .ok _ => told @ false
+                .err e =>
+                    given: i64 @= 10 + 4
+                    longest: i64 @= 9
+
+                    for word in words
+                        given @ given + word.len() + 1
+
+                        if word.len() > longest
+                            longest @ word.len()
+
+                    assert e.code == LIMIT
+                    assert e.msg == f"starting \"/bin/echo\": the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (1) are {fixture.grouped(given)} bytes in all, the longest of them {fixture.grouped(longest)}: more than this system takes for a start, in all or one alone (system error {fixture.E2BIG})"
+                    told @ true
+
+    assert told
+
+# Defect 3092: a script the system will not run because of the interpreter
+# its `#!` line names fails `permission` naming that interpreter, a file of
+# mode 644 or a folder, by its path and with a working folder, which the start
+# makes whole; it named the script alone, *the system will not run* it, the
+# script itself runnable. POSIX's alone: Windows starts no script by its
+# first line.
+test "run: a script whose interpreter may not be run fails permission naming the interpreter, never the script alone (defect 3092)"
+    if fixture.on_windows()
+        return
+    none: [str] = []
+    folder = fixture.scratch("run-interpreter-denied")
+    assert fixture.text_file(path: folder + "/sh644", text: "#!/bin/sh\necho x\n", mode: 420)
+    interpreters = [fixture.absolute(folder + "/sh644"), fixture.absolute(folder)]
+    refusals = ["is not this user's to run", "is a folder, which no script runs through"]
+
+    for k in range(from: 0, to: 2)
+        tool = fixture.interpreted(folder: folder, name: f"interpreted{k}", interpreter: interpreters[k])
+
+        for dir in ["", fixture.a_folder()]
+            at: str @= ""
+
+            if dir != ""
+                at @ f", at \"{fixture.absolute(tool)}\","
+
+            match run(with_dir(command(tool, none), dir: dir))
+                .ok _ => assert false
+                .err e =>
+                    assert e.code == PERMISSION
+                    assert e.msg == f"starting \"{tool}\": \"{tool}\"{at} may be run, and the interpreter its `#!` line names, \"{interpreters[k]}\", {refusals[k]} (system error {fixture.EACCES})"
+
+    assert fixture.cleared(folder)
+
+# Defect 3093: a script whose `#!` line the system will not read fails
+# `invalid` told by that line: one that does not end within its first 512
+# bytes, one that names a script the system will not start it through, and on
+# Linux one cut where its interpreter's name still stood; never *no program
+# this system starts; a batch file runs through `shell`*, a batch file being
+# Windows'. POSIX's alone.
+test "run: a script whose #! line the system will not read fails invalid by that line, never a batch file's advice (defect 3093)"
+    if fixture.on_windows()
+        return
+    none: [str] = []
+    folder = fixture.scratch("run-unread-line")
+    unended = folder + "/unended"
+    assert fixture.text_file(path: unended, text: "#!/" + repeat("a", 600) + "\n", mode: 493)
+    inner = folder + "/inner"
+    assert fixture.text_file(path: inner, text: "#!\necho inner\n", mode: 493)
+    nested = fixture.interpreted(folder: folder, name: "nested", interpreter: fixture.absolute(inner))
+    cut = fixture.interpreted(folder: folder, name: "cut", interpreter: "/" + repeat("a", 300) + "/sh")
+
+    match run(command(unended, none))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"starting \"{unended}\": \"{unended}\" is a script whose `#!` line does not end within its first 512 bytes, and the system will not start it by that line (system error {fixture.ENOEXEC})"
+
+    match run(command(nested, none))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"starting \"{nested}\": \"{nested}\" is a script whose `#!` line names \"{fixture.absolute(inner)}\", itself a script, and the system did not start the one through the other (system error {fixture.ENOEXEC})"
+
+    if fixture.on_linux()
+        match run(command(cut, none))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert e.msg == f"starting \"{cut}\": \"{cut}\" is a script whose `#!` line, 306 bytes, is longer than this system reads of one (system error {fixture.ENOEXEC})"
 
     assert fixture.cleared(folder)
 

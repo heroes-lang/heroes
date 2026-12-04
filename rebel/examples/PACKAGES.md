@@ -5913,11 +5913,11 @@ Another program run, fed, read and waited for: a command built as a record, run 
 - `constant NOT_FOUND: str`, value `codes.NOT_FOUND`: A program that is not there: a name no folder of PATH holds a file of that runs, or a path that names nothing that runs; a file that is there and whose interpreter is not is `invalid`.
 - `constant FILE_NOT_FOUND: str`, value `codes.FILE_NOT_FOUND`: A command's working folder names nothing.
 - `constant NOT_A_DIRECTORY: str`, value `codes.NOT_A_DIRECTORY`: A command's working folder names what is no folder.
-- `constant PERMISSION: str`, value `codes.PERMISSION`: The system will not run the program for this one.
-- `constant INVALID: str`, value `codes.INVALID`: The input is not what the function reads: a zero byte in a word, a variable's name that names none, a time limit not above 0, a child given up already, a file that is no program this system starts, its interpreter or loader missing among them; the message says which.
+- `constant PERMISSION: str`, value `codes.PERMISSION`: The system will not run the program for this one: not this user's to run, a folder, on a mount that runs nothing, or a script whose interpreter may not be run, the message naming which.
+- `constant INVALID: str`, value `codes.INVALID`: The input is not what the function reads: a zero byte in a word, a variable's name that names none, a time limit not above 0, a child given up already, a program's path the system does not take (its links loop, or it or a name in it is longer than the system takes), a file that is no program this system starts, a script whose `#!` line it will not read, and one whose interpreter or loader is missing among them; the message says which.
 - `constant CLOSED: str`, value `codes.CLOSED`: A stream given to a child is closed.
 - `constant TIMEOUT: str`, value `codes.TIMEOUT`: A child ran past its command's time limit and was ended.
-- `constant LIMIT: str`, value `codes.LIMIT`: The system has no process or descriptor left, or a command holds more than 4,096 arguments or variables.
+- `constant LIMIT: str`, value `codes.LIMIT`: The system has no process, descriptor or memory left; its arguments and variables are more bytes than the system takes for a start; or a command holds more than 4,096 arguments or variables, the most a start takes.
 - `constant UNSUPPORTED: str`, value `codes.UNSUPPORTED`: This platform has no such thing: a request to end a child on Windows, a script holding `"` for Windows' shell.
 - `constant NOT_TEXT: str`, value `codes.NOT_TEXT`: A child's output read as text is not UTF-8.
 - `constant FAILED: str`, value `codes.FAILED`: A child did not end with the exit code 0, or the system refused for a reason none of the other codes names; the message says which.

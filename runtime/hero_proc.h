@@ -71,7 +71,9 @@ typedef struct hero_proc hero_proc;
 /* An argument the layer refuses: no program, a list that does not end with a
  * zero byte, a variable that is not `NAME=value`, text that is not UTF-8
  * (Windows), a kind that is none of those below, or a pipe asked of a stream
- * that is none, or was taken already. */
+ * that is none, or was taken already. Also a program's path the system does
+ * not take: longer than it takes, a name in it longer than it takes, or links
+ * in it that loop (defect 3090; `HERO_PROC_WHY_PATH_*`). */
 #define HERO_PROC_INVALID 1
 /* The process is none this layer holds: released already, or never one. Also
  * a stream handed to `hero_proc_start` that is no open stream. */
@@ -81,15 +83,17 @@ typedef struct hero_proc hero_proc;
  * platform, never by a child that ends quietly. A file that is there and
  * whose interpreter is not is `HERO_PROC_NO_INTERPRETER`. */
 #define HERO_PROC_NOT_FOUND 3
-/* The system refused: the file is not this user's to run, it is a folder, or
- * the process is not this user's to stop. */
+/* The system refused: the file is not this user's to run, it is a folder, the
+ * interpreter it names may not be run, it stands on a mount that runs
+ * nothing, or the process is not this user's to stop. */
 #define HERO_PROC_DENIED 5
 /* The working folder is none the child can start in: not there, a file, or
  * not this user's to enter. The platform's number says which. */
 #define HERO_PROC_NOT_A_DIRECTORY 6
 /* The process or the machine has no process, descriptor, handle or memory
- * left; the layer holds as many processes as it can (4,096); or a list is
- * longer than the layer or the system takes. */
+ * left; the layer holds as many processes as it can (4,096); a list is longer
+ * than the layer takes (4,096 arguments or variables); or the arguments and
+ * variables are more bytes than the system takes for a start. */
 #define HERO_PROC_LIMIT 8
 /* The platform, or the stream, has no such thing: a request to end on
  * Windows (`hero_proc_terminate`), or a stream that stands on no descriptor
@@ -121,6 +125,100 @@ typedef struct hero_proc hero_proc;
  * `hero_proc_last_found` names the file. Never on Windows, which starts no
  * script by its first line and tells a missing DLL by the child's own exit. */
 #define HERO_PROC_NO_INTERPRETER 16
+
+/* WHY A START FAILED, ONE TABLE (lane b41-proctable, 2026-12-04; defects
+ * 3090 to 3093). Every reason `hero_proc_start` fails for once it has asked
+ * the system or measured what it was handed is a row of one table in
+ * `platform/hero_proc.c`: its reason (`HERO_PROC_WHY_*`, the same number on
+ * every platform), the stage it is met at, the system's number for it, its
+ * kind, whether a start of this layer can meet it, and its words. The last
+ * failed start's reason is `hero_proc_last_why`; its kind is
+ * `hero_proc_last_error`'s. A refusal of a stream or of a group's leader
+ * before the launch, and a failure of any other call, has none. The doors
+ * below read the table, and none of them changes the last failure. */
+
+/* Where a start met its reason. */
+/* The layer's own measure of what it was handed, before the system is asked:
+ * a row's number is then the bound it holds, never a system's number. */
+#define HERO_PROC_AT_LAYER 1
+/* The search for the program: its own path, or its name in PATH (POSIX). */
+#define HERO_PROC_AT_SEARCH 2
+/* The child's working folder. */
+#define HERO_PROC_AT_FOLDER 3
+/* The system's start of the file the search found, or on Windows of the
+ * program its own search finds. */
+#define HERO_PROC_AT_START 4
+/* The child's move into the process group it was to join (POSIX). */
+#define HERO_PROC_AT_GROUP 5
+
+/* The reasons. Each says, in its row's words, the file and the cause. */
+#define HERO_PROC_WHY_ARGUMENTS 1
+#define HERO_PROC_WHY_VARIABLES 2
+#define HERO_PROC_WHY_PROCESSES 3
+#define HERO_PROC_WHY_FORM 4
+#define HERO_PROC_WHY_PATH_ROOM 5
+#define HERO_PROC_WHY_WHOLE_ROOM 6
+#define HERO_PROC_WHY_HERE_UNREAD 7
+#define HERO_PROC_WHY_LINE 8
+#define HERO_PROC_WHY_BLOCK 9
+#define HERO_PROC_WHY_BATCH 10
+#define HERO_PROC_WHY_TEXT 11
+#define HERO_PROC_WHY_NO_PROGRAM 12
+#define HERO_PROC_WHY_PATH_THROUGH_FILE 13
+#define HERO_PROC_WHY_PATH_LOOPS 14
+#define HERO_PROC_WHY_PATH_LONG 15
+#define HERO_PROC_WHY_PATH_DENIED 16
+#define HERO_PROC_WHY_PATH_UNREAD 17
+#define HERO_PROC_WHY_SEARCH_REFUSED 18
+#define HERO_PROC_WHY_FOLDER_NONE 19
+#define HERO_PROC_WHY_FOLDER_FILE 20
+#define HERO_PROC_WHY_FOLDER_DENIED 21
+#define HERO_PROC_WHY_FOLDER_LOOPS 22
+#define HERO_PROC_WHY_FOLDER_LONG 23
+#define HERO_PROC_WHY_FOLDER_REFUSED 24
+#define HERO_PROC_WHY_NEEDS_NONE 25
+#define HERO_PROC_WHY_NEEDS_THROUGH_FILE 26
+#define HERO_PROC_WHY_NEEDS_LOOPS 27
+#define HERO_PROC_WHY_NEEDS_LONG 28
+#define HERO_PROC_WHY_NEEDS_FOLDER 29
+#define HERO_PROC_WHY_NEEDS_UNREAD 30
+#define HERO_PROC_WHY_IS_FOLDER 31
+#define HERO_PROC_WHY_NOT_A_FILE 32
+#define HERO_PROC_WHY_NOT_RUNNABLE 33
+#define HERO_PROC_WHY_NO_EXEC_MOUNT 34
+#define HERO_PROC_WHY_INTERPRETER_FOLDER 35
+#define HERO_PROC_WHY_INTERPRETER_NOT_A_FILE 36
+#define HERO_PROC_WHY_INTERPRETER_DENIED 37
+#define HERO_PROC_WHY_INTERPRETER_NO_EXEC 38
+#define HERO_PROC_WHY_DENIED 39
+#define HERO_PROC_WHY_NOT_A_PROGRAM 40
+#define HERO_PROC_WHY_SCRIPT_UNENDED 41
+#define HERO_PROC_WHY_SCRIPT_UNREAD 42
+#define HERO_PROC_WHY_SCRIPT_NAMES_NONE 43
+#define HERO_PROC_WHY_SCRIPT_NESTED 44
+#define HERO_PROC_WHY_SCRIPT_FOREIGN 45
+#define HERO_PROC_WHY_SCRIPT_UNOPENED 46
+#define HERO_PROC_WHY_OTHER_MACHINE 47
+#define HERO_PROC_WHY_DAMAGED 48
+#define HERO_PROC_WHY_MALFORMED 49
+#define HERO_PROC_WHY_FAULT 50
+#define HERO_PROC_WHY_ARGUMENT_BYTES 51
+#define HERO_PROC_WHY_NO_MEMORY 52
+#define HERO_PROC_WHY_NO_PROCESS 53
+#define HERO_PROC_WHY_NO_DESCRIPTOR 54
+#define HERO_PROC_WHY_NO_OPEN_FILE 55
+#define HERO_PROC_WHY_BUSY 56
+#define HERO_PROC_WHY_UNREAD 57
+#define HERO_PROC_WHY_POWERS 58
+#define HERO_PROC_WHY_GROUP 59
+#define HERO_PROC_WHY_JOINING 60
+#define HERO_PROC_WHY_START_INVALID 61
+#define HERO_PROC_WHY_DESCRIPTOR 62
+#define HERO_PROC_WHY_NO_SPAWN 63
+#define HERO_PROC_WHY_START_REFUSED 64
+#define HERO_PROC_WHY_BAD_NAME 65
+#define HERO_PROC_WHY_ELEVATION 66
+#define HERO_PROC_WHY_ATTRIBUTES 67
 
 /* What each of the child's input, output and error is, for
  * `hero_proc_start`. */
@@ -389,12 +487,50 @@ int64_t hero_proc_last_error(void);
 int64_t hero_proc_last_os_error(void);
 
 /* THE FILE A START FOUND AND COULD NOT START (defect 3075): where the last
- * call on this thread failed `HERO_PROC_NO_INTERPRETER`, the path of the file
- * its search found, as the start handed it to the system (whole where the
- * child was given a folder), into `buffer`, with no zero after it: answers
- * its length in bytes, an answer greater than `count` saying the buffer was
- * short, which then holds nothing. 0 after any other answer, and always on
- * Windows. */
+ * call on this thread failed at the system's start of a file its search found
+ * (`HERO_PROC_AT_START`), the path of that file, as the start handed it to
+ * the system (whole where the child was given a folder), into `buffer`, with
+ * no zero after it: answers its length in bytes, an answer greater than
+ * `count` saying the buffer was short, which then holds nothing. 0 after any
+ * other answer, and always on Windows. */
 int64_t hero_proc_last_found(void *buffer, uint64_t count);
+
+/* The reason of the last call's failure on this thread, a `HERO_PROC_WHY_*`
+ * (above); 0 where the last call did not fail at a start, or failed for a
+ * reason no row holds. */
+int64_t hero_proc_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_proc_whys(void);
+int64_t hero_proc_why_at(int64_t row);
+
+/* The reason this layer gives the platform's number `number` at the stage
+ * `stage` (`HERO_PROC_AT_*`), as a start tells it where nothing more is asked
+ * of the file: a reason two answers share is told apart by the file
+ * (`HERO_PROC_WHY_IS_FOLDER` and the rest of `EACCES`'s, `ENOEXEC`'s), and
+ * this answers the one a start tells where the file says nothing more. A
+ * number the stage holds no row for is the stage's last row. 0 for a stage
+ * that is none, or one this platform does not meet. */
+int64_t hero_proc_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's, or the layer's bound at `HERO_PROC_AT_LAYER`; -1 where the
+ * row is its stage's last, for every number) and 1 or 0 for whether a start
+ * of this layer can meet it, each set where its pointer is not NULL; -1 and
+ * nothing set where this platform holds no row for it. */
+int64_t hero_proc_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, said of the program `program` as the start
+ * was handed it, the file `found` its search found ("" for none), the
+ * working folder `folder` ("" for none) and the platform's number `number`,
+ * into `buffer`, with no zero after them: answers their length in bytes, an
+ * answer greater than `count` saying the buffer was short, which then holds
+ * nothing; -1 where this platform holds no row for `why`. A NULL text is "".
+ * The counts a row tells (the arguments, the variables, their bytes, a `#!`
+ * line's) and the interpreter it names are those the last failure on this
+ * thread kept, where that failure was `why`; 0 and "" for any other. */
+int64_t hero_proc_why_words(int64_t why, int64_t number, const char *program, const char *found,
+                            const char *folder, void *buffer, uint64_t count);
 
 #endif

@@ -7,7 +7,8 @@ use process/hero_proc
 use process/internal/fixture
 
 # The numbers this system gives a path that cannot be followed, from its own
-# `errno.h`: ELOOP is 62 on macOS and 40 on Linux (measured, defect 3089).
+# `errno.h`, for the tests: ELOOP is 62 on macOS and 40 on Linux (measured,
+# defect 3089).
 extern "errno.h"
     constant ENOTDIR: i64
     constant ELOOP: i64
@@ -51,16 +52,32 @@ function of<T>(code: str, asked: str, why: str) -> T?
     return fail(code: code, msg: f"{asked}: {why}")
 
 # The failure the floor's last call on this thread left, for a call that
-# asked `asked` of `program` working in `dir`.
+# asked `asked` of `program` working in `dir`. **A start's failure is told by
+# its reason, a row of the floor's one table** (lane b41-proctable; defects
+# 3090 to 3093): the row's kind gives the code (`code_of`) and its words the
+# message, the file and the cause named (`said`); a working folder's code is
+# still the folder's own (`folder`). The words below by kind alone are every
+# other call's, and a start's that failed before the launch on a stream or a
+# group's leader.
 function last<T>(asked: str, program: str, dir: str) -> T?
     kind = hero_proc.last_error()
     os_number = hero_proc.last_os_error()
+    why = hero_proc.last_why()
+
+    if why != 0
+        words = said(why: why, number: os_number, program: program, found: found_file(), dir: dir)
+
+        if words != "" && kind == hero_proc.HERO_PROC_NOT_A_DIRECTORY
+            return folder(asked: asked, dir: dir, why: words)
+
+        if words != ""
+            return of(code: code_of(kind), asked: asked, why: words)
 
     if kind == hero_proc.HERO_PROC_NOT_FOUND
         return of(code: NOT_FOUND, asked: asked, why: missing(program))
 
     if kind == hero_proc.HERO_PROC_NOT_A_DIRECTORY
-        return folder(asked: asked, dir: dir)
+        return folder(asked: asked, dir: dir, why: "")
 
     if kind == hero_proc.HERO_PROC_DENIED
         return of(
@@ -79,7 +96,7 @@ function last<T>(asked: str, program: str, dir: str) -> T?
         return of(
             code: LIMIT,
             asked: asked,
-            why: f"the system has no process or descriptor left, or more than 4,096 arguments or variables were given (system error {os_number})"
+            why: f"the system has no process, descriptor or memory left for it (system error {os_number})"
         )
 
     if kind == hero_proc.HERO_PROC_UNSUPPORTED
@@ -99,7 +116,7 @@ function last<T>(asked: str, program: str, dir: str) -> T?
         return of(
             code: INVALID,
             asked: asked,
-            why: f"\"{program}\" is no program this system starts; a batch file runs through `shell`"
+            why: f"\"{program}\" is no program this system starts (system error {os_number})"
         )
 
     if kind == hero_proc.HERO_PROC_NO_INTERPRETER
@@ -123,31 +140,65 @@ function last<T>(asked: str, program: str, dir: str) -> T?
 # tried, "" where the floor named none. **And one whose interpreter's path
 # cannot be followed is told so, by its reason** (defect 3089): it was `limit`,
 # *no process or descriptor left*, where a name in that path was too long, and
-# `failed` where its links looped.
+# `failed` where its links looped. The words are the floor's table's, the row
+# the system's number `os_number` has at the start (lane b41-proctable).
 function stranded(program: str, found: str, os_number: i64) -> str
-    lacking = f"{unreached(os_number)} (system error {os_number})"
+    return said(
+        why: hero_proc.why_of(stage: hero_proc.HERO_PROC_AT_START, number: os_number),
+        number: os_number,
+        program: program,
+        found: found,
+        dir: ""
+    )
 
-    if found == "" || found == program
-        return f"\"{program}\" is there and does not start: {lacking}"
-    return f"\"{program}\" is there, at \"{found}\", and does not start: {lacking}"
+# The words of the reason `why`, a row of the floor's one table, said of
+# `program`, the file `found` its search found and the working folder `dir`,
+# with the system's number `number`; "" where this platform holds no row for
+# it (lane b41-proctable).
+function said(why: i64, number: i64, program: str, found: str, dir: str) -> str
+    none: [u8] @= []
+    need = hero_proc.why_words(why: why, number: number, program: program, found: found, folder: dir, @none, n: 0)
 
-# How the interpreter a file names could not be reached, by the system's
-# reason `os_number`, which the floor answers for it (defect 3089): not there,
-# 2; its path through a file, ENOTDIR; through links that loop or, on Linux,
-# scripts nested past the interpreters the system follows, ELOOP; a name in it
-# past what the system takes, ENAMETOOLONG; each this system's own number.
-function unreached(os_number: i64) -> str
-    named = "the interpreter it names, a script's `#!` program or a program's loader,"
+    if need <= 0
+        return ""
+    room: [u8] @= []
 
-    if os_number == ENOTDIR
-        return f"the path of {named} runs through a file as if it were a folder"
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
 
-    if os_number == ELOOP
-        return f"the path of {named} runs through links that loop, or through more interpreters than the system follows"
+    if hero_proc.why_words(why: why, number: number, program: program, found: found, folder: dir, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
-    if os_number == ENAMETOOLONG
-        return f"the path of {named} holds a name longer than this system takes"
-    return f"{named} is not there"
+# The code a row's kind fails with: Rebel's closed vocabulary
+# (`rebel/examples/README.md`), the one meaning each code has in every
+# package. A file that is there and is no program it starts, or whose
+# interpreter cannot be reached, and a path the system does not take, are
+# `invalid`; what the system has no more of is `limit`; a working folder the
+# child cannot start in `not_a_directory`, which `folder` makes
+# `file_not_found` where it names nothing.
+function code_of(kind: i64) -> str
+    if kind == hero_proc.HERO_PROC_NOT_FOUND
+        return NOT_FOUND
+
+    if kind == hero_proc.HERO_PROC_NOT_A_DIRECTORY
+        return NOT_A_DIRECTORY
+
+    if kind == hero_proc.HERO_PROC_DENIED
+        return PERMISSION
+
+    if kind == hero_proc.HERO_PROC_LIMIT
+        return LIMIT
+
+    if kind == hero_proc.HERO_PROC_UNSUPPORTED
+        return UNSUPPORTED
+
+    if kind == hero_proc.HERO_PROC_NOT_OPEN
+        return CLOSED
+
+    if kind == hero_proc.HERO_PROC_OTHER
+        return FAILED
+    return INVALID
 
 # The file the floor's last start found and could not start, its path as the
 # start handed it to the system; "" where the floor names none, or its bytes
@@ -200,13 +251,23 @@ function missing(program: str) -> str
     return f"no program \"{program}\" in the folders of PATH"
 
 # The failure of a working folder the child could not start in: `dir` names
-# nothing, or names what is no folder.
-function folder<T>(asked: str, dir: str) -> T?
+# nothing, or names what is no folder; `why` the floor's words for it, ""
+# where it gave none.
+function folder<T>(asked: str, dir: str, why: str) -> T?
     numbers: [i64] @= [0, 0, 0, 0, 0, 0, 0, 0]
 
-    if hero_disk.facts_through(dir, @numbers, n: 8) < 0 && hero_disk.last_error() == hero_disk.HERO_DISK_NOT_FOUND
-        return of(code: FILE_NOT_FOUND, asked: asked, why: f"the working folder \"{dir}\" names nothing")
-    return of(code: NOT_A_DIRECTORY, asked: asked, why: f"\"{dir}\" is no folder a child can work in")
+    gone = hero_disk.facts_through(dir, @numbers, n: 8) < 0 && hero_disk.last_error() == hero_disk.HERO_DISK_NOT_FOUND
+    words: str @= why
+
+    if words == "" && gone
+        words @ f"the working folder \"{dir}\" names nothing"
+
+    if words == ""
+        words @ f"\"{dir}\" is no folder a child can work in"
+
+    if gone
+        return of(code: FILE_NOT_FOUND, asked: asked, why: words)
+    return of(code: NOT_A_DIRECTORY, asked: asked, why: words)
 
 ## Tests
 
@@ -285,7 +346,11 @@ test "last: the floor's refusals as codes, a program that is not there, a folder
         .ok _  => assert false
         .err e => assert e.code == CLOSED
 
+# The words are the floor's table's rows for a file's interpreter, which
+# Windows holds none of: it starts no script by its first line.
 test "stranded: a program that is there named by its path, and by a name with the file the start tried"
+    if fixture.on_windows()
+        return
     assert stranded(program: "./tool", found: "", os_number: 2) == "\"./tool\" is there and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error 2)"
     assert stranded(program: "./tool", found: "./tool", os_number: ENOTDIR) == f"\"./tool\" is there and does not start: the path of the interpreter it names, a script's `#!` program or a program's loader, runs through a file as if it were a folder (system error {ENOTDIR})"
     assert stranded(program: "tool", found: "/opt/bin/tool", os_number: 2) == "\"tool\" is there, at \"/opt/bin/tool\", and does not start: the interpreter it names, a script's `#!` program or a program's loader, is not there (system error 2)"
@@ -331,13 +396,12 @@ test "last: a program that is there and whose interpreter is not fails `invalid`
 # `invalid` too (measured in the Linux arm64 image). POSIX's alone: Windows
 # starts no script by its first line.
 test "last: a program whose interpreter's path loops or holds a name too long fails `invalid`, its file named, never `failed` or `limit` (defect 3089)"
+    if fixture.on_windows()
+        return
     tool = "./tool"
     loops = "runs through links that loop, or through more interpreters than the system follows"
     assert stranded(program: tool, found: "", os_number: ELOOP) == f"\"./tool\" is there and does not start: the path of the interpreter it names, a script's `#!` program or a program's loader, {loops} (system error {ELOOP})"
     assert stranded(program: tool, found: "", os_number: ENAMETOOLONG) == f"\"./tool\" is there and does not start: the path of the interpreter it names, a script's `#!` program or a program's loader, holds a name longer than this system takes (system error {ENAMETOOLONG})"
-
-    if fixture.on_windows()
-        return
     place = fixture.scratch("codes-unreached")
     assert fixture.linked(target: fixture.absolute(place + "/loop2"), name: place + "/loop1")
     assert fixture.linked(target: fixture.absolute(place + "/loop1"), name: place + "/loop2")

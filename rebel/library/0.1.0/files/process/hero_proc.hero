@@ -40,6 +40,83 @@ extern "hero_proc.h" layer
     constant HERO_PROC_NOT_A_PROGRAM: i64
     constant HERO_PROC_ENDED: i64
     constant HERO_PROC_NO_INTERPRETER: i64
+    # Where a start met the reason it failed for (lane b41-proctable): the
+    # layer's own measure, the search for the program, the working folder,
+    # the system's start of the file found, the move into a process group.
+    constant HERO_PROC_AT_LAYER: i64
+    constant HERO_PROC_AT_SEARCH: i64
+    constant HERO_PROC_AT_FOLDER: i64
+    constant HERO_PROC_AT_START: i64
+    constant HERO_PROC_AT_GROUP: i64
+    # Why a start failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_PROC_WHY_ARGUMENTS: i64
+    constant HERO_PROC_WHY_VARIABLES: i64
+    constant HERO_PROC_WHY_PROCESSES: i64
+    constant HERO_PROC_WHY_FORM: i64
+    constant HERO_PROC_WHY_PATH_ROOM: i64
+    constant HERO_PROC_WHY_WHOLE_ROOM: i64
+    constant HERO_PROC_WHY_HERE_UNREAD: i64
+    constant HERO_PROC_WHY_LINE: i64
+    constant HERO_PROC_WHY_BLOCK: i64
+    constant HERO_PROC_WHY_BATCH: i64
+    constant HERO_PROC_WHY_TEXT: i64
+    constant HERO_PROC_WHY_NO_PROGRAM: i64
+    constant HERO_PROC_WHY_PATH_THROUGH_FILE: i64
+    constant HERO_PROC_WHY_PATH_LOOPS: i64
+    constant HERO_PROC_WHY_PATH_LONG: i64
+    constant HERO_PROC_WHY_PATH_DENIED: i64
+    constant HERO_PROC_WHY_PATH_UNREAD: i64
+    constant HERO_PROC_WHY_SEARCH_REFUSED: i64
+    constant HERO_PROC_WHY_FOLDER_NONE: i64
+    constant HERO_PROC_WHY_FOLDER_FILE: i64
+    constant HERO_PROC_WHY_FOLDER_DENIED: i64
+    constant HERO_PROC_WHY_FOLDER_LOOPS: i64
+    constant HERO_PROC_WHY_FOLDER_LONG: i64
+    constant HERO_PROC_WHY_FOLDER_REFUSED: i64
+    constant HERO_PROC_WHY_NEEDS_NONE: i64
+    constant HERO_PROC_WHY_NEEDS_THROUGH_FILE: i64
+    constant HERO_PROC_WHY_NEEDS_LOOPS: i64
+    constant HERO_PROC_WHY_NEEDS_LONG: i64
+    constant HERO_PROC_WHY_NEEDS_FOLDER: i64
+    constant HERO_PROC_WHY_NEEDS_UNREAD: i64
+    constant HERO_PROC_WHY_IS_FOLDER: i64
+    constant HERO_PROC_WHY_NOT_A_FILE: i64
+    constant HERO_PROC_WHY_NOT_RUNNABLE: i64
+    constant HERO_PROC_WHY_NO_EXEC_MOUNT: i64
+    constant HERO_PROC_WHY_INTERPRETER_FOLDER: i64
+    constant HERO_PROC_WHY_INTERPRETER_NOT_A_FILE: i64
+    constant HERO_PROC_WHY_INTERPRETER_DENIED: i64
+    constant HERO_PROC_WHY_INTERPRETER_NO_EXEC: i64
+    constant HERO_PROC_WHY_DENIED: i64
+    constant HERO_PROC_WHY_NOT_A_PROGRAM: i64
+    constant HERO_PROC_WHY_SCRIPT_UNENDED: i64
+    constant HERO_PROC_WHY_SCRIPT_UNREAD: i64
+    constant HERO_PROC_WHY_SCRIPT_NAMES_NONE: i64
+    constant HERO_PROC_WHY_SCRIPT_NESTED: i64
+    constant HERO_PROC_WHY_SCRIPT_FOREIGN: i64
+    constant HERO_PROC_WHY_SCRIPT_UNOPENED: i64
+    constant HERO_PROC_WHY_OTHER_MACHINE: i64
+    constant HERO_PROC_WHY_DAMAGED: i64
+    constant HERO_PROC_WHY_MALFORMED: i64
+    constant HERO_PROC_WHY_FAULT: i64
+    constant HERO_PROC_WHY_ARGUMENT_BYTES: i64
+    constant HERO_PROC_WHY_NO_MEMORY: i64
+    constant HERO_PROC_WHY_NO_PROCESS: i64
+    constant HERO_PROC_WHY_NO_DESCRIPTOR: i64
+    constant HERO_PROC_WHY_NO_OPEN_FILE: i64
+    constant HERO_PROC_WHY_BUSY: i64
+    constant HERO_PROC_WHY_UNREAD: i64
+    constant HERO_PROC_WHY_POWERS: i64
+    constant HERO_PROC_WHY_GROUP: i64
+    constant HERO_PROC_WHY_JOINING: i64
+    constant HERO_PROC_WHY_START_INVALID: i64
+    constant HERO_PROC_WHY_DESCRIPTOR: i64
+    constant HERO_PROC_WHY_NO_SPAWN: i64
+    constant HERO_PROC_WHY_START_REFUSED: i64
+    constant HERO_PROC_WHY_BAD_NAME: i64
+    constant HERO_PROC_WHY_ELEVATION: i64
+    constant HERO_PROC_WHY_ATTRIBUTES: i64
     # What each of the child's input, output and error is: the parent's own,
     # the null device, a new pipe, or a stream the program holds.
     constant HERO_PROC_STDIO_PARENT: i64
@@ -76,6 +153,12 @@ extern "hero_proc.h" layer
     function hero_proc_last_error() -> i64
     function hero_proc_last_os_error() -> i64
     function hero_proc_last_found(@buffer: [u8] counted_by n lent, n: u64) -> i64
+    function hero_proc_last_why() -> i64
+    function hero_proc_whys() -> i64
+    function hero_proc_why_at(row: i64) -> i64
+    function hero_proc_why_of(stage: i64, number: i64) -> i64
+    function hero_proc_why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    function hero_proc_why_words(why: i64, number: i64, program: cstr lent, found: cstr lent, folder: cstr lent, @buffer: [u8] counted_by n lent, n: u64) -> i64
     # `hero_stream.h`'s own, which this header includes: the call that ends
     # the stream `hero_proc_pipe` begins, declared here because a mark names
     # a call of its own module. A program closes one through `io/hero_stream`.
@@ -315,7 +398,8 @@ function last_os_error() -> i64
     return hero_proc_last_os_error()
 
 # The path of the file the last call's search found and could not start,
-# where that call failed `HERO_PROC_NO_INTERPRETER` (defect 3075), into
+# where that call failed at the system's start of it, `HERO_PROC_AT_START`
+# (defect 3075; every reason of that stage since lane b41-proctable), into
 # `buffer`, with no zero after it: its length in bytes, an answer greater than
 # `n` saying the buffer was short, which then holds nothing; 0 after any other
 # answer. The path is the one the start handed the system, whole where the
@@ -325,6 +409,71 @@ function last_os_error() -> i64
 # - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
 function last_found(@buffer: [u8], n: u64) -> i64
     return hero_proc_last_found(@buffer, n: n)
+
+# The reason the last call on this thread failed for, a `HERO_PROC_WHY_*`
+# (lane b41-proctable); 0 where it did not fail at a start, or failed for a
+# reason no row holds: a stream, or a group's leader, refused before the
+# launch, and every call that is no start.
+function last_why() -> i64
+    return hero_proc_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of
+# its own.
+function whys() -> i64
+    return hero_proc_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_proc_why_at(row)
+
+# The reason the floor gives the platform's number `number` at the stage
+# `stage`, as a start tells it where nothing more is asked of the file; the
+# stage's last row for a number it holds no row for, 0 for a stage that is
+# none here.
+#
+# - `stage`: a `HERO_PROC_AT_*`.
+# - `number`: the platform's number.
+function why_of(stage: i64, number: i64) -> i64
+    return hero_proc_why_of(stage: stage, number: number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (-1 where its row is its stage's last) and 1 or 0 for whether a start can
+# meet it; -1, nothing set, where this platform holds no row for it.
+#
+# - `why`: a `HERO_PROC_WHY_*`.
+# - `stage`: set to the row's `HERO_PROC_AT_*`.
+# - `number`: set to the row's number, the system's or, at the layer, its
+#   bound.
+# - `arises`: set to 1 where a start of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    return hero_proc_why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+
+# The words of the reason `why` said of `program`, the file `found` its
+# search found and the folder `folder`, with the platform's number `number`,
+# into `buffer`, with no zero after them: their length in bytes, an answer
+# greater than `n` saying the buffer was short, which then holds nothing; -1
+# where this platform holds no row for `why`. The counts and the interpreter
+# a row tells are the last failure's on this thread, where it was `why`.
+#
+# - `why`: a `HERO_PROC_WHY_*`.
+# - `number`: the platform's number the words end with.
+# - `program`: the program as the start was handed it.
+# - `found`: the file the search found, "" for none.
+# - `folder`: the working folder, "" for none.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, number: i64, program: str, found: str, folder: str, @buffer: [u8], n: u64) -> i64
+    return hero_proc_why_words(
+        why: why,
+        number: number,
+        program: program.cstr(),
+        found: found.cstr(),
+        folder: folder.cstr(),
+        @buffer,
+        n: n
+    )
 
 # For the test of the handle tag alone (2026-11-16): a socket made and
 # closed through `ptr`, and a stream's door bound with `ptr`, so a test can

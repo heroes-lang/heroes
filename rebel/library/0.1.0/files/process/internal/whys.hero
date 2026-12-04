@@ -1,0 +1,1211 @@
+# The walk of the floor's one table of the reasons a start fails for (lane
+# b41-proctable, 2026-12-04; defects 3090 to 3093), which `process`'s test of
+# that table runs (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made and started, and the reason, the code and the whole
+# message a program reads (`codes.last`) are asserted; where it cannot, a
+# full process table, a descriptor table full, an input or output error, a
+# file whose mode changes between the search and the start, its number is fed
+# to the classifier (`hero_proc.why_of`), and its code and words asserted, the
+# test saying which by the way it asks. Every row besides is fed by its own
+# number, so the classifier and the table agree row for row, and every row
+# whose reason the start tells by asking the file again is shown NOT to be
+# what its number alone gives.
+#
+# **WHAT THIS MAC AND THE LINUX ARM64 IMAGE MAKE DIFFER**, each measured on
+# 2026-12-04 (`logs/b41/proctable/probe/`): a `#!` line naming a folder of
+# 300 bytes is read whole on Darwin, its interpreter's path refused (63), and
+# cut by Linux (8); a script naming a script is refused by Darwin and started
+# by Linux, so the nested shape's inner script has a `#!` line naming nothing,
+# which both refuse; the noexec mount is the image's `/dev/shm`, whose file
+# Linux's `faccessat` refuses at the search, before any start; ETXTBSY is
+# Linux's, Darwin starts a script held open for writing; the image runs as
+# root, for whom a folder of mode 000 is entered and a file of mode 111 read,
+# so those two are fed there. Of Windows' rows seven are made and the rest
+# fed, unrun on the day this was written, 2026-12-04.
+
+use io/hero_stream
+use os
+use process/hero_proc
+use process/internal/codes
+use process/internal/fixture
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_fs_remove(path: cstr lent) -> i64
+    function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
+
+# How a start this test made ended: its reason, its kind, and the code and
+# message `codes.last` gave; `why` 0 and the code "started" where the child
+# started.
+record Seen
+    why: i64
+    kind: i64
+    code: str
+    msg: str
+
+# The start of `program` with `arguments`, the variables `variables` where
+# `given` and this process's own else, in the folder `dir`; a child that
+# started is waited for and released.
+function attempt(program: str, arguments: [str], given: bool, variables: [str], dir: str) -> Seen
+    environment_kind: i64 @= hero_proc.HERO_PROC_ENV_PARENT
+
+    if given
+        environment_kind @ hero_proc.HERO_PROC_ENV_GIVEN
+    p @= fixture.begun(
+        program: program,
+        arguments: fixture.packed(arguments),
+        environment_kind: environment_kind,
+        environment: fixture.packed(variables),
+        folder: dir,
+        kinds: fixture.quiet()
+    )
+
+    if p != nullptr
+        code: i64 @= 0
+        signal: i64 @= 0
+        _ = hero_proc.wait(p, code: @code, by_signal: @signal)
+        _ = hero_proc.release(@p)
+        return Seen(why: 0, kind: 0, code: "started", msg: "")
+    why = hero_proc.last_why()
+    kind = hero_proc.last_error()
+    got: ()? = codes.last(asked: "t", program: program, dir: dir)
+
+    match got
+        .ok _  => return Seen(why: why, kind: kind, code: "", msg: "")
+        .err e => return Seen(why: why, kind: kind, code: e.code, msg: e.msg)
+
+# The start of `program` with no argument, this process's variables, in `dir`.
+function tried(program: str, dir: str) -> Seen
+    none: [str] = []
+    return attempt(program: program, arguments: none, given: false, variables: none, dir: dir)
+
+# Whether `seen` is the reason `why`, of its row's kind, failing `code` with
+# `t: ` and `words`; what differs printed.
+function made(seen: Seen, why: i64, code: str, words: str) -> bool
+    want = "t: " + words
+
+    if seen.why == why && seen.kind == kind_of(why) && seen.code == code && seen.msg == want
+        return true
+    print(f"reason {why}: made {seen.why}, kind {seen.kind} ({seen.code}): {seen.msg}")
+    print(f"reason {why}: owed {why} ({code}): {want}")
+    return false
+
+# Whether the reason `why`, fed as the table holds it, fails `code` with
+# `words` said of the program "./tool" in the folder "/d", the number `number`.
+function fed(why: i64, number: i64, code: str, words: str) -> bool
+    got = codes.said(why: why, number: number, program: "./tool", found: "", dir: "/d")
+    kind = kind_of(why)
+
+    if codes.code_of(kind) == code && got == words
+        return true
+    print(f"reason {why}: fed ({codes.code_of(kind)}): {got}")
+    print(f"reason {why}: owed ({code}): {words}")
+    return false
+
+# The kind of `why` on this platform, -1 where it holds no row.
+function kind_of(why: i64) -> i64
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    return hero_proc.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+
+# The row's number of `why`: the system's, or the layer's bound.
+function number_of(why: i64) -> i64
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    _ = hero_proc.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return number
+
+# A file at `path` holding `bytes`, of mode `mode`.
+function bytes_file(path: str, bytes: [u8], mode: i64) -> bool
+    s @= hero_stream.open(path, access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 420)
+
+    if s == nullptr
+        return false
+    data: [u8] @= bytes
+    wrote = hero_stream.write(s, @data, n: data.len().to_u64().must())
+    _ = hero_stream.close(@s)
+    return wrote == bytes.len() && hero_fs_set_mode(path.cstr(), mode: mode) == HERO_OS_OK
+
+# The first `n` bytes of the file at `path`, or fewer where it holds fewer.
+function head_of(path: str, n: i64) -> [u8]
+    out: [u8] @= []
+    s @= hero_stream.open(path, access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0)
+
+    if s == nullptr
+        return out
+    part: [u8] @= []
+    going: bool @= true
+
+    while going && out.len() < n
+        got = hero_stream.read(s, @part, n: 256)
+        going @ got > 0
+
+        for i in range(from: 0, to: got)
+            if out.len() < n
+                out @ out.push(part[i])
+
+    _ = hero_stream.close(@s)
+    return out
+
+# The words of a file there whose interpreter cannot be reached (defects 3075
+# and 3089), `rest` saying how.
+function needs(program: str, rest: str) -> str
+    return f"\"{program}\" is there and does not start: {rest}"
+
+# The words of a runnable script whose `#!` line names `interpreter`, which
+# the system will not run (defect 3092), `rest` saying why.
+function naming(program: str, interpreter: str, rest: str) -> str
+    return f"\"{program}\" may be run, and the interpreter its `#!` line names, \"{interpreter}\", {rest}"
+
+# The interpreter of a file there, as the table names it.
+constant NAMED: str
+    "the interpreter it names, a script's `#!` program or a program's loader,"
+
+# The reasons the start tells by asking the file again, which their number
+# alone, fed to the classifier, never gives; Windows asks no file again, its
+# rows each one number's.
+function by_file() -> [i64]
+    if fixture.on_windows()
+        none: [i64] = []
+        return none
+    return [
+        hero_proc.HERO_PROC_WHY_IS_FOLDER
+        hero_proc.HERO_PROC_WHY_NOT_A_FILE
+        hero_proc.HERO_PROC_WHY_NOT_RUNNABLE
+        hero_proc.HERO_PROC_WHY_NO_EXEC_MOUNT
+        hero_proc.HERO_PROC_WHY_INTERPRETER_FOLDER
+        hero_proc.HERO_PROC_WHY_INTERPRETER_NOT_A_FILE
+        hero_proc.HERO_PROC_WHY_INTERPRETER_DENIED
+        hero_proc.HERO_PROC_WHY_INTERPRETER_NO_EXEC
+        hero_proc.HERO_PROC_WHY_SCRIPT_UNENDED
+        hero_proc.HERO_PROC_WHY_SCRIPT_UNREAD
+        hero_proc.HERO_PROC_WHY_SCRIPT_NAMES_NONE
+        hero_proc.HERO_PROC_WHY_SCRIPT_NESTED
+        hero_proc.HERO_PROC_WHY_SCRIPT_FOREIGN
+        hero_proc.HERO_PROC_WHY_SCRIPT_UNOPENED
+        hero_proc.HERO_PROC_WHY_JOINING
+    ]
+
+# The reasons this platform documents and a start of the floor cannot meet,
+# which its table keeps, said so.
+function never() -> [i64]
+    if fixture.on_windows()
+        return [hero_proc.HERO_PROC_WHY_ATTRIBUTES]
+
+    if fixture.on_linux()
+        return [hero_proc.HERO_PROC_WHY_FAULT, hero_proc.HERO_PROC_WHY_DESCRIPTOR, hero_proc.HERO_PROC_WHY_NO_SPAWN]
+    return [hero_proc.HERO_PROC_WHY_START_INVALID, hero_proc.HERO_PROC_WHY_DESCRIPTOR]
+
+# Whether `list` holds `n`.
+function holds(list: [i64], n: i64) -> bool
+    for k in list
+        if k == n
+            return true
+
+    return false
+
+# Whether the row of `why` agrees with the classifier: a reason of the search,
+# the folder, the start or the group is what its number gives, its stage's
+# last row what a number no row holds gives (0), and a reason told by the
+# file never what its number gives; whether it arises is as `never` says.
+function classified(why: i64) -> bool
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    _ = hero_proc.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    fed_number: i64 @= number
+
+    if number < 0
+        fed_number @ 0
+    agrees: bool @= true
+
+    if stage != hero_proc.HERO_PROC_AT_LAYER && holds(by_file(), n: why)
+        agrees @ hero_proc.why_of(stage: stage, number: fed_number) != why
+    else if stage != hero_proc.HERO_PROC_AT_LAYER
+        agrees @ hero_proc.why_of(stage: stage, number: fed_number) == why
+
+    if !agrees || arises == 0 != holds(never(), n: why)
+        print(
+            f"reason {why}: stage {stage}, number {number}, arises {arises}, classified {hero_proc.why_of(stage: stage, number: fed_number)}"
+        )
+        return false
+    return true
+
+# The path of `name` in the test's folder `place`, and that path whole.
+function at(place: str, name: str) -> str
+    return place + "/" + name
+
+function whole(place: str, name: str) -> str
+    return fixture.absolute(at(place: place, name: name))
+
+# The noexec mount's files, in the Linux image's `/dev/shm`.
+function shm(name: str) -> str
+    return f"/dev/shm/rebel-hero_proc-{os.pid()}-{name}"
+
+# Every shape the walk starts, made in `place`: POSIX's alone.
+function shapes(place: str) -> bool
+    if fixture.on_windows()
+        return true
+    made_all: bool @= true
+    made_all @ made_all && fixture.linked(target: whole(place: place, name: "loop2"), name: at(place: place, name: "loop1"))
+    made_all @ made_all && fixture.linked(target: whole(place: place, name: "loop1"), name: at(place: place, name: "loop2"))
+    made_all @ made_all && fixture.text_file(path: at(place: place, name: "plain"), text: "plain text\n", mode: 493)
+    made_all @ made_all && fixture.text_file(path: at(place: place, name: "m644"), text: "#!/bin/sh\necho x\n", mode: 420)
+    made_all @ made_all && fixture.text_file(path: at(place: place, name: "inner-bare"), text: "#!\necho inner\n", mode: 493)
+    made_all @ made_all && fixture.text_file(path: at(place: place, name: "bang-alone"), text: "#!\necho x\n", mode: 493)
+    made_all @ made_all && fixture.text_file(path: at(place: place, name: "unended"), text: "#!/" + repeat("a", 600) + "\n", mode: 493)
+    made_all @ made_all && fixture.text_file(path: at(place: place, name: "x-only"), text: "plain text\n", mode: 73)
+    made_all @ made_all && fixture.text_file(path: at(place: place, name: "busy"), text: "#!/bin/sh\necho busy\n", mode: 493)
+    _ = hero_fs_mkdir_all(at(place: place, name: "a-folder").cstr())
+    _ = hero_fs_mkdir_all(at(place: place, name: "closed").cstr())
+    made_all @ made_all && hero_fs_set_mode(at(place: place, name: "closed").cstr(), mode: 0) == HERO_OS_OK
+    _ = fixture.interpreted(folder: place, name: "interp-missing", interpreter: "/nonexistent/rebel-no-shell")
+    _ = fixture.interpreted(folder: place, name: "interp-notdir", interpreter: "/etc/hosts/sh")
+    _ = fixture.interpreted(folder: place, name: "interp-loop", interpreter: whole(place: place, name: "loop1"))
+    _ = fixture.interpreted(folder: place, name: "interp-long", interpreter: "/" + repeat("a", 300) + "/sh")
+    _ = fixture.interpreted(folder: place, name: "interp-m644", interpreter: whole(place: place, name: "m644"))
+    _ = fixture.interpreted(folder: place, name: "interp-folder", interpreter: whole(place: place, name: "a-folder"))
+    _ = fixture.interpreted(folder: place, name: "interp-devnull", interpreter: "/dev/null")
+    _ = fixture.interpreted(folder: place, name: "nested", interpreter: whole(place: place, name: "inner-bare"))
+    _ = fixture.interpreted(folder: place, name: "interp-plain", interpreter: whole(place: place, name: "plain"))
+
+    if fixture.on_linux()
+        _ = fixture.text_file(path: shm("noexec"), text: "#!/bin/sh\necho x\n", mode: 493)
+        _ = fixture.text_file(path: shm("inner"), text: "#!/bin/sh\necho x\n", mode: 493)
+        _ = fixture.interpreted(folder: place, name: "interp-noexec", interpreter: shm("inner"))
+    else
+        made_all @ made_all && bytes_file(path: at(place: place, name: "cut"), bytes: head_of("/bin/echo", n: 4096), mode: 493)
+        header: [u8] @= [207, 250, 237, 254, 18, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]
+
+        for _ in range(from: 0, to: 16)
+            header @ header.push(0)
+
+        made_all @ made_all && bytes_file(path: at(place: place, name: "ppc"), bytes: header, mode: 493)
+    return made_all
+
+# What `shapes` made outside `place`, or that `place`'s removal cannot pass,
+# put back.
+function unmade(place: str)
+    _ = hero_fs_set_mode(at(place: place, name: "closed").cstr(), mode: 493)
+
+    if fixture.on_linux()
+        _ = hero_fs_remove(shm("noexec").cstr())
+        _ = hero_fs_remove(shm("inner").cstr())
+
+# The program's name, the arguments and the variables of a start, as E2BIG's
+# words count them: bytes each with its zero, and the longest.
+function counted(program: str, arguments: [str], variables: [str]) -> [i64]
+    bytes: i64 @= program.len() + 1
+    longest: i64 @= program.len()
+
+    for list in [arguments, variables]
+        for word in list
+            bytes @ bytes + word.len() + 1
+
+            if word.len() > longest
+                longest @ word.len()
+
+    return [bytes, longest]
+
+# E2BIG made (defect 3091): this Mac refuses 4,000 arguments of 300 bytes,
+# more than its 1,048,576 in all, and the Linux image one of 200,000 bytes,
+# past its room for one; each starts the other's shape.
+function too_long(why: i64) -> bool
+    variables = ["A=1", "B=22"]
+    many: [str] @= []
+
+    for _ in range(from: 0, to: 4000)
+        many @ many.push(repeat("a", 300))
+
+    seen: Seen @= attempt(program: "/bin/echo", arguments: many, given: true, variables: variables, dir: "")
+    words: [str] @= many
+
+    if seen.code == "started"
+        words @ [repeat("a", 200000)]
+        seen @ attempt(program: "/bin/echo", arguments: words, given: true, variables: variables, dir: "")
+    sizes = counted(program: "/bin/echo", arguments: words, variables: variables)
+    return made(
+        seen,
+        why: why,
+        code: codes.LIMIT,
+        words: f"the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (2) are {fixture.grouped(sizes[0])} bytes in all, the longest of them {fixture.grouped(sizes[1])}: more than this system takes for a start, in all or one alone (system error {number_of(why)})"
+    )
+
+# The row of `why` walked on POSIX: made where this machine makes it, fed
+# where it cannot; true where it holds.
+function walked(why: i64, place: str) -> bool
+    if fixture.on_windows()
+        return walked_windows(why: why, place: place)
+    sh = fixture.shell_program()
+    none: [str] = []
+    enoent = number_of(hero_proc.HERO_PROC_WHY_NO_PROGRAM)
+    enotdir = number_of(hero_proc.HERO_PROC_WHY_PATH_THROUGH_FILE)
+    eloop = number_of(hero_proc.HERO_PROC_WHY_PATH_LOOPS)
+    long_name = number_of(hero_proc.HERO_PROC_WHY_PATH_LONG)
+    eacces = number_of(hero_proc.HERO_PROC_WHY_PATH_DENIED)
+    enoexec = number_of(hero_proc.HERO_PROC_WHY_NOT_A_PROGRAM)
+    n = number_of(why)
+    long = at(place: place, name: repeat("a", 300))
+
+    # The layer's own measure.
+    if why == hero_proc.HERO_PROC_WHY_ARGUMENTS
+        many: [str] @= []
+
+        for _ in range(from: 0, to: 4097)
+            many @ many.push("")
+
+        return made(
+            attempt(program: sh, arguments: many, given: false, variables: none, dir: ""),
+            why: why,
+            code: codes.LIMIT,
+            words: "4,097 arguments were given, and a start takes at most 4,096"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_VARIABLES
+        many: [str] @= []
+
+        for _ in range(from: 0, to: 4097)
+            many @ many.push("A=1")
+
+        return made(
+            attempt(program: sh, arguments: none, given: true, variables: many, dir: ""),
+            why: why,
+            code: codes.LIMIT,
+            words: "4,097 variables were given, and a start takes at most 4,096"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_PROCESSES
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.LIMIT,
+            words: "this program holds 4,096 children already, as many as it can: each one started and not released, or released while it runs and not yet ended"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FORM
+        return made(
+            tried(program: "", dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: "the system's process layer refused what it was handed: no program, a list of arguments or variables in no form it reads, or a kind it does not know"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_PATH_ROOM && n != fixture.path_room()
+        print(f"reason {why}: the floor's room is {n}, the tests' {fixture.path_room()}")
+        return false
+
+    if why == hero_proc.HERO_PROC_WHY_PATH_ROOM
+        p = "/" + repeat("a", n.to_u64().must())
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"the path \"{p}\" is {fixture.grouped(n + 1)} bytes, and this system takes a path of fewer than {fixture.grouped(n)} (system error {long_name})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_WHOLE_ROOM
+        p = fixture.deep(folder: place, room: n)
+        length = os.working_dir().must().len() + 1 + p.len()
+        return made(
+            tried(program: p, dir: "/"),
+            why: why,
+            code: codes.INVALID,
+            words: f"\"{p}\" is there, and a child that works in \"/\" must be handed it as a whole path, {fixture.grouped(length)} bytes made from this program's own folder, where this system takes a path of fewer than {fixture.grouped(n)} (system error {long_name})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_HERE_UNREAD
+        return fed(
+            why: why,
+            number: enoent,
+            code: codes.FAILED,
+            words: f"\"./tool\" is there, and a child that works in \"/d\" must be handed it as a whole path, made from this program's own folder, which the system did not hand (system error {enoent})"
+        )
+
+    # The search (defect 3090).
+    if why == hero_proc.HERO_PROC_WHY_NO_PROGRAM
+        missing = at(place: place, name: "no-such")
+        return made(tried(program: "rebel-no-such-program", dir: ""), why: why, code: codes.NOT_FOUND, words: "no program \"rebel-no-such-program\" in the folders of PATH") && made(tried(program: missing, dir: ""), why: why, code: codes.NOT_FOUND, words: f"nothing that runs is at \"{missing}\"")
+
+    if why == hero_proc.HERO_PROC_WHY_PATH_THROUGH_FILE
+        p = at(place: place, name: "plain/x")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.NOT_FOUND,
+            words: f"nothing that runs is at \"{p}\": its path runs through a file as if it were a folder (system error {enotdir})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_PATH_LOOPS
+        p = at(place: place, name: "loop1")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"the path \"{p}\" cannot be followed: it runs through links that loop, or through more links than the system follows (system error {eloop})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_PATH_LONG
+        p = long + "/x"
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"the path \"{p}\" holds a name longer than this system takes, or is longer than it takes once its links are followed (system error {long_name})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_PATH_DENIED
+        p = at(place: place, name: "m644")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.PERMISSION,
+            words: f"\"{p}\" is not this user's to run, or a folder on its path is not this user's to search (system error {eacces})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_PATH_UNREAD
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"the system could not read the path \"./tool\": an input or output error (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SEARCH_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "the system refused to look for \"./tool\" (system error 0)"
+        )
+
+    # The working folder.
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_NONE
+        d = at(place: place, name: "no-such-folder")
+        return made(
+            tried(program: sh, dir: d),
+            why: why,
+            code: codes.FILE_NOT_FOUND,
+            words: f"the working folder \"{d}\" names nothing"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_FILE
+        d = at(place: place, name: "plain")
+        return made(
+            tried(program: sh, dir: d),
+            why: why,
+            code: codes.NOT_A_DIRECTORY,
+            words: f"\"{d}\" is no folder a child can work in: it, or a part of its path, is a file (system error {enotdir})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_DENIED
+        d = at(place: place, name: "closed")
+        seen = tried(program: sh, dir: d)
+
+        if seen.code == "started"
+            return fed(
+                why: why,
+                number: eacces,
+                code: codes.NOT_A_DIRECTORY,
+                words: f"\"/d\" is no folder a child can work in: it, or a folder on its path, is not this user's to enter (system error {eacces})"
+            )
+        return made(
+            seen,
+            why: why,
+            code: codes.NOT_A_DIRECTORY,
+            words: f"\"{d}\" is no folder a child can work in: it, or a folder on its path, is not this user's to enter (system error {eacces})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_LOOPS
+        d = at(place: place, name: "loop1")
+        return made(
+            tried(program: sh, dir: d),
+            why: why,
+            code: codes.NOT_A_DIRECTORY,
+            words: f"\"{d}\" is no folder a child can work in: its path runs through links that loop, or through more links than the system follows (system error {eloop})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_LONG
+        return made(
+            tried(program: sh, dir: long),
+            why: why,
+            code: codes.NOT_A_DIRECTORY,
+            words: f"\"{long}\" is no folder a child can work in: it, or a name in it, is longer than this system takes (system error {long_name})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.NOT_A_DIRECTORY,
+            words: "\"/d\" is no folder a child can work in (system error 0)"
+        )
+
+    # A file there whose interpreter's path cannot be followed (defects 3075,
+    # 3089).
+    if why == hero_proc.HERO_PROC_WHY_NEEDS_NONE
+        p = at(place: place, name: "interp-missing")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: needs(program: p, rest: f"{NAMED} is not there (system error {enoent})")
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NEEDS_THROUGH_FILE
+        p = at(place: place, name: "interp-notdir")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: needs(
+                program: p,
+                rest: f"the path of {NAMED} runs through a file as if it were a folder (system error {enotdir})"
+            )
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NEEDS_LOOPS
+        p = at(place: place, name: "interp-loop")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: needs(
+                program: p,
+                rest: f"the path of {NAMED} runs through links that loop, or through more interpreters than the system follows (system error {eloop})"
+            )
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NEEDS_LONG
+        rest = f"the path of {NAMED} holds a name longer than this system takes (system error {long_name})"
+
+        if fixture.on_linux()
+            return fed(why: why, number: long_name, code: codes.INVALID, words: needs(program: "./tool", rest: rest))
+        p = at(place: place, name: "interp-long")
+        return made(tried(program: p, dir: ""), why: why, code: codes.INVALID, words: needs(program: p, rest: rest))
+
+    if why == hero_proc.HERO_PROC_WHY_NEEDS_FOLDER
+        return fed(
+            why: why,
+            number: n,
+            code: codes.INVALID,
+            words: needs(program: "./tool", rest: f"the loader it names is a folder (system error {n})")
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NEEDS_UNREAD
+        return fed(
+            why: why,
+            number: n,
+            code: codes.INVALID,
+            words: needs(
+                program: "./tool",
+                rest: f"the loader it names is no program this system reads (system error {n})"
+            )
+        )
+
+    # EACCES of a file the search found runnable (defect 3092).
+    if why == hero_proc.HERO_PROC_WHY_DENIED
+        return fed(
+            why: why,
+            number: eacces,
+            code: codes.PERMISSION,
+            words: f"\"./tool\" may be run, and the system will not start it: what it names to start it, a script's interpreter or a program's loader, may not be run, or a rule of this system's keeps it from running (system error {eacces})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_IS_FOLDER
+        p = at(place: place, name: "a-folder")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.PERMISSION,
+            words: f"\"{p}\" is a folder, and the system runs no folder (system error {eacces})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NOT_A_FILE
+        return fed(
+            why: why,
+            number: eacces,
+            code: codes.PERMISSION,
+            words: f"\"./tool\" is no ordinary file, and the system runs only files (system error {eacces})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NOT_RUNNABLE
+        return fed(
+            why: why,
+            number: eacces,
+            code: codes.PERMISSION,
+            words: f"\"./tool\" is not this user's to run (system error {eacces})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NO_EXEC_MOUNT
+        seen = tried(program: shm("noexec"), dir: "")
+
+        if fixture.on_linux() && seen.code != "started"
+            return made(
+                seen,
+                why: why,
+                code: codes.PERMISSION,
+                words: f"\"{shm("noexec")}\" stands on a mount that runs nothing (system error {eacces})"
+            )
+        return fed(
+            why: why,
+            number: eacces,
+            code: codes.PERMISSION,
+            words: f"\"./tool\" stands on a mount that runs nothing (system error {eacces})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_INTERPRETER_FOLDER
+        p = at(place: place, name: "interp-folder")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.PERMISSION,
+            words: naming(
+                program: p,
+                interpreter: whole(place: place, name: "a-folder"),
+                rest: f"is a folder, which no script runs through (system error {eacces})"
+            )
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_INTERPRETER_NOT_A_FILE
+        p = at(place: place, name: "interp-devnull")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.PERMISSION,
+            words: naming(
+                program: p,
+                interpreter: "/dev/null",
+                rest: f"is no ordinary file, which no script runs through (system error {eacces})"
+            )
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_INTERPRETER_DENIED
+        p = at(place: place, name: "interp-m644")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.PERMISSION,
+            words: naming(
+                program: p,
+                interpreter: whole(place: place, name: "m644"),
+                rest: f"is not this user's to run (system error {eacces})"
+            )
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_INTERPRETER_NO_EXEC
+        rest = f"stands on a mount that runs nothing (system error {eacces})"
+
+        if fixture.on_linux()
+            p = at(place: place, name: "interp-noexec")
+            seen = tried(program: p, dir: "")
+
+            if seen.code != "started"
+                return made(
+                    seen,
+                    why: why,
+                    code: codes.PERMISSION,
+                    words: naming(program: p, interpreter: shm("inner"), rest: rest)
+                )
+        return fed(
+            why: why,
+            number: eacces,
+            code: codes.PERMISSION,
+            words: naming(program: "./tool", interpreter: "", rest: rest)
+        )
+
+    # ENOEXEC, told by the file's first line (defect 3093).
+    if why == hero_proc.HERO_PROC_WHY_NOT_A_PROGRAM
+        p = at(place: place, name: "plain")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"\"{p}\" is no program this system starts: not one of this machine's kind, and no script, which opens with a `#!` line (system error {enoexec})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SCRIPT_UNENDED
+        p = at(place: place, name: "unended")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"\"{p}\" is a script whose `#!` line does not end within its first 512 bytes, and the system will not start it by that line (system error {enoexec})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SCRIPT_UNREAD
+        if fixture.on_linux()
+            p = at(place: place, name: "interp-long")
+            return made(
+                tried(program: p, dir: ""),
+                why: why,
+                code: codes.INVALID,
+                words: f"\"{p}\" is a script whose `#!` line, 306 bytes, is longer than this system reads of one (system error {enoexec})"
+            )
+        return fed(
+            why: why,
+            number: enoexec,
+            code: codes.INVALID,
+            words: f"\"./tool\" is a script whose `#!` line, 0 bytes, is longer than this system reads of one (system error {enoexec})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SCRIPT_NAMES_NONE
+        p = at(place: place, name: "bang-alone")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"\"{p}\" is a script whose `#!` line names no program (system error {enoexec})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SCRIPT_NESTED
+        p = at(place: place, name: "nested")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"\"{p}\" is a script whose `#!` line names \"{whole(place: place, name: "inner-bare")}\", itself a script, and the system did not start the one through the other (system error {enoexec})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SCRIPT_FOREIGN
+        p = at(place: place, name: "interp-plain")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"\"{p}\" is a script whose `#!` line names \"{whole(place: place, name: "plain")}\", and the system will not start it through that file: no program of this machine's kind, or a line longer than the system reads (system error {enoexec})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SCRIPT_UNOPENED
+        p = at(place: place, name: "x-only")
+        seen = tried(program: p, dir: "")
+        words = "is no program this system starts, and its first bytes could not be read to say why"
+
+        if seen.why == hero_proc.HERO_PROC_WHY_NOT_A_PROGRAM
+            return fed(
+                why: why,
+                number: enoexec,
+                code: codes.INVALID,
+                words: f"\"./tool\" {words} (system error {enoexec})"
+            )
+        return made(seen, why: why, code: codes.INVALID, words: f"\"{p}\" {words} (system error {enoexec})")
+
+    if why == hero_proc.HERO_PROC_WHY_OTHER_MACHINE
+        p = at(place: place, name: "ppc")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"\"{p}\" is a program for another kind of machine: it holds no architecture this one runs (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_DAMAGED
+        return fed(
+            why: why,
+            number: n,
+            code: codes.INVALID,
+            words: f"\"./tool\" is a program the system will not load, read as damaged (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_MALFORMED
+        p = at(place: place, name: "cut")
+        return made(
+            tried(program: p, dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: f"\"{p}\" is a Mach-O program the system reads as malformed, cut short or damaged (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FAULT
+        if fixture.on_linux()
+            return fed(
+                why: why,
+                number: n,
+                code: codes.FAILED,
+                words: f"the system was handed an address outside this process, which this layer never hands it (system error {n})"
+            )
+        return fed(
+            why: why,
+            number: n,
+            code: codes.INVALID,
+            words: f"\"./tool\" is shorter than its own header says, a program cut short (system error {n})"
+        )
+
+    # What the system has no more of.
+    if why == hero_proc.HERO_PROC_WHY_ARGUMENT_BYTES
+        return too_long(why)
+
+    if why == hero_proc.HERO_PROC_WHY_NO_MEMORY
+        return fed(
+            why: why,
+            number: n,
+            code: codes.LIMIT,
+            words: f"the system had no memory for a new process, or \"./tool\" asks more than this user may take (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NO_PROCESS
+        return fed(
+            why: why,
+            number: n,
+            code: codes.LIMIT,
+            words: f"the system starts no more processes now: it holds as many as it allows, in all or for this user (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NO_DESCRIPTOR
+        return fed(
+            why: why,
+            number: n,
+            code: codes.LIMIT,
+            words: f"this program holds as many descriptors as it may open, and the start needed one more (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NO_OPEN_FILE
+        return fed(
+            why: why,
+            number: n,
+            code: codes.LIMIT,
+            words: f"the system holds as many open files as it allows, and the start needed one more (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_BUSY
+        busy = at(place: place, name: "busy")
+        held @= hero_stream.open(busy, access: hero_stream.HERO_STREAM_ACCESS_APPEND, perm: 420)
+        seen = tried(program: busy, dir: "")
+        _ = hero_stream.close(@held)
+
+        # Darwin starts a script held open for writing (measured); Linux
+        # refuses it, 26, so there the row is made or the walk fails.
+        if seen.code == "started" && !fixture.on_linux()
+            return fed(
+                why: why,
+                number: n,
+                code: codes.FAILED,
+                words: f"\"./tool\" is open for writing, and the system starts no program while it is written (system error {n})"
+            )
+        return made(
+            seen,
+            why: why,
+            code: codes.FAILED,
+            words: f"\"{busy}\" is open for writing, and the system starts no program while it is written (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_UNREAD
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"the system could not read \"./tool\": an input or output error (system error {n})"
+        )
+
+    # A rule of the system's, a group, and what the floor never hands.
+    if why == hero_proc.HERO_PROC_WHY_POWERS
+        if fixture.on_linux()
+            return fed(
+                why: why,
+                number: n,
+                code: codes.PERMISSION,
+                words: f"the system will not start \"./tool\" with the powers it asks: a set-user-ID or capability mark this start would not honour, or a rule of this system's keeps it from running (system error {n})"
+            )
+        return fed(
+            why: why,
+            number: n,
+            code: codes.PERMISSION,
+            words: f"the system will not start \"./tool\": a rule of this system's keeps it from running (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_JOINING
+        return fed(
+            why: why,
+            number: n,
+            code: codes.PERMISSION,
+            words: f"the system refused the start: the process group it was to join stands in another session, or a rule of this system's keeps \"./tool\" from running (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_GROUP
+        return fed(
+            why: why,
+            number: 1,
+            code: codes.PERMISSION,
+            words: "the child could not join the process group asked: its leader stands in another session, or the system refused the move (system error 1)"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_START_INVALID
+        if fixture.on_linux()
+            return fed(
+                why: why,
+                number: n,
+                code: codes.INVALID,
+                words: f"\"./tool\" is a program that names more than one loader, which the system refuses (system error {n})"
+            )
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"the system refused the start's attributes, which this layer hands it valid (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_DESCRIPTOR
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"the system refused a descriptor handed to the child, which this layer holds open through the start (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NO_SPAWN
+        return fed(
+            why: why,
+            number: n,
+            code: codes.UNSUPPORTED,
+            words: f"this system has no way to start a program (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_START_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "the system refused to start \"./tool\" (system error 0)"
+        )
+    print(f"reason {why}: no walk knows it")
+    return false
+
+# The row of `why` walked on Windows, unrun on the day it was written: seven
+# made (the two bounds, a request in no form, the line, a batch file, a
+# folder that names nothing, a name in no folder of PATH), the rest fed.
+function walked_windows(why: i64, place: str) -> bool
+    none: [str] = []
+    n = number_of(why)
+
+    if why == hero_proc.HERO_PROC_WHY_ARGUMENTS
+        many: [str] @= []
+
+        for _ in range(from: 0, to: 4097)
+            many @ many.push("")
+
+        return made(
+            attempt(program: fixture.shell_program(), arguments: many, given: false, variables: none, dir: ""),
+            why: why,
+            code: codes.LIMIT,
+            words: "4,097 arguments were given, and a start takes at most 4,096"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_VARIABLES
+        many: [str] @= []
+
+        for _ in range(from: 0, to: 4097)
+            many @ many.push("A=1")
+
+        return made(
+            attempt(program: fixture.shell_program(), arguments: none, given: true, variables: many, dir: ""),
+            why: why,
+            code: codes.LIMIT,
+            words: "4,097 variables were given, and a start takes at most 4,096"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_PROCESSES
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.LIMIT,
+            words: "this program holds 4,096 children already, as many as it can: each one started and not released, or released while it runs and not yet ended"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FORM
+        return made(
+            tried(program: "", dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: "the system's process layer refused what it was handed: no program, a list of arguments or variables in no form it reads, or a kind it does not know"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_LINE
+        wide = [repeat("a", 10000), repeat("a", 10000), repeat("a", 10000), repeat("a", 10000)]
+        return made(
+            attempt(program: fixture.shell_program(), arguments: wide, given: false, variables: none, dir: ""),
+            why: why,
+            code: codes.LIMIT,
+            words: "the program's name and its arguments (4) make a line longer than the 32,767 units Windows hands a program"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_BLOCK
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.LIMIT,
+            words: "the variables given (0) make a block longer than the 32,768 units this layer hands Windows"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_BATCH
+        return made(
+            tried(program: "rebel-tool.bat", dir: ""),
+            why: why,
+            code: codes.INVALID,
+            words: "\"rebel-tool.bat\" is a batch file, which `cmd.exe` runs and reads by rules no quoting here can meet: a batch file runs through `shell`"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_TEXT
+        return fed(
+            why: why,
+            number: 1113,
+            code: codes.INVALID,
+            words: "an argument, a variable or the folder is no UTF-8 text, which Windows needs to hand it on (system error 1113)"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_NONE
+        d = at(place: place, name: "no-such-folder")
+        return made(
+            tried(program: fixture.shell_program(), dir: d),
+            why: why,
+            code: codes.FILE_NOT_FOUND,
+            words: f"the working folder \"{d}\" names nothing"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_FILE
+        return fed(
+            why: why,
+            number: n,
+            code: codes.NOT_A_DIRECTORY,
+            words: f"\"/d\" is no folder a child can work in (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_DENIED
+        return fed(
+            why: why,
+            number: n,
+            code: codes.NOT_A_DIRECTORY,
+            words: f"\"/d\" is no folder a child can work in: it is not this user's to enter (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_LONG
+        return fed(
+            why: why,
+            number: n,
+            code: codes.NOT_A_DIRECTORY,
+            words: f"\"/d\" is no folder a child can work in: it is longer than this layer or Windows takes (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_FOLDER_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.NOT_A_DIRECTORY,
+            words: "\"/d\" is no folder a child can work in (system error 0)"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NO_PROGRAM
+        return made(
+            tried(program: "rebel-no-such-program", dir: ""),
+            why: why,
+            code: codes.NOT_FOUND,
+            words: "no program \"rebel-no-such-program\" in the folders of PATH"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_BAD_NAME
+        return fed(
+            why: why,
+            number: n,
+            code: codes.NOT_FOUND,
+            words: f"nothing that runs is at \"./tool\": its path is none Windows takes (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_PATH_LONG
+        return fed(
+            why: why,
+            number: n,
+            code: codes.INVALID,
+            words: f"the path \"./tool\", or a name in it, is longer than Windows takes (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NOT_RUNNABLE
+        return fed(
+            why: why,
+            number: n,
+            code: codes.PERMISSION,
+            words: f"\"./tool\" is not this user's to run, or is a folder (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_ELEVATION
+        return fed(
+            why: why,
+            number: n,
+            code: codes.PERMISSION,
+            words: f"\"./tool\" asks to run as an administrator, and this program does not run as one (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NOT_A_PROGRAM
+        return fed(
+            why: why,
+            number: n,
+            code: codes.INVALID,
+            words: f"\"./tool\" is no program Windows starts (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_OTHER_MACHINE
+        return fed(
+            why: why,
+            number: n,
+            code: codes.INVALID,
+            words: f"\"./tool\" is a program for another kind of machine (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NO_MEMORY
+        return fed(
+            why: why,
+            number: n,
+            code: codes.LIMIT,
+            words: f"the system had no memory for a new process (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NO_DESCRIPTOR
+        return fed(
+            why: why,
+            number: n,
+            code: codes.LIMIT,
+            words: f"this program holds as many handles as it may open, and the start needed one more (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_ATTRIBUTES
+        return fed(
+            why: why,
+            number: n,
+            code: codes.LIMIT,
+            words: f"the room this layer keeps for the child's handle list was short (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_START_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "the system refused to start \"./tool\" (system error 0)"
+        )
+    print(f"reason {why}: no walk knows it")
+    return false
+
+# Whether every row of the table this platform holds is walked, each reason
+# once: made where this machine makes it and fed where it cannot, and fed to
+# the classifier by its own number besides. What differs is printed.
+function walked_all() -> bool
+    place = fixture.scratch("whys")
+    every: bool @= shapes(place)
+    walked_whys: [i64] @= []
+
+    for row in range(from: 0, to: hero_proc.whys())
+        why = hero_proc.why_at(row)
+
+        if why <= 0 || holds(walked_whys, n: why)
+            print(f"row {row}: reason {why} twice, or none")
+            every @ false
+
+        walked_whys @ walked_whys.push(why)
+
+        if !classified(why) || !walked(why, place: place)
+            every @ false
+
+    unmade(place)
+    return every && hero_proc.why_at(hero_proc.whys()) == 0 && fixture.cleared(place)
