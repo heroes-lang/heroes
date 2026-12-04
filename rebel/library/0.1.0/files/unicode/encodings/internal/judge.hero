@@ -131,15 +131,16 @@ function is_word_punctuation(n: i64) -> bool
 # a text with nothing against it, towards 0 as its mess grows; e raised to
 # `exponent`.
 function plausibility(text: str, n: i64) -> f64
-    return exp_of(exponent(text: text, n: n))
+    return exp_of(exponent(text: text, n: n, own: own_letters()))
 
 # The power of e that `plausibility` is for `text`, read in the encoding
 # numbered `n`: 0 for a text with nothing against it, lower as its mess
 # grows, `-6 * mess / weight`, the weight its characters above ASCII and a
 # tenth of the others, `-6 * mess` where that weight is below 1. Never
 # rounded to nothing, as e raised to it is below -60, so readings that are
-# all far from text are still told apart.
-function exponent(text: str, n: i64) -> f64
+# all far from text are still told apart. `own` is `own_letters()`, which a
+# caller judging many readings sums once.
+function exponent(text: str, n: i64, own: Own lent) -> f64
     mess: f64 @= 0.0
     above: i64 @= 0
     characters: i64 @= 0
@@ -262,7 +263,7 @@ function exponent(text: str, n: i64) -> f64
         previous_point @ point
         at @ at + width
 
-    mess @ mess + uncovered(letters)
+    mess @ mess + uncovered(letters: letters, own: own)
     family = family_of(n)
 
     if family == CHINESE
@@ -281,16 +282,52 @@ function exponent(text: str, n: i64) -> f64
         return -6.0 * mess
     return -6.0 * mess / weight
 
+# Each language's own text, as `alphabets_table` counts its letters: how many
+# in 100,000 of them are ASCII's and how many are above ASCII, one entry for
+# each language, in the order of `alphabets_table.LANGUAGES`.
+record Own
+    # The share of each language's letters that ASCII's make, in 100,000.
+    ascii: [i64]
+    # The share of each language's letters above ASCII, in 100,000.
+    above: [i64]
+
+# The `Own` shares of every language, summed from `alphabets_table.LETTERS`.
+function own_letters() -> Own
+    ascii: [i64] @= []
+    above: [i64] @= []
+
+    for _ in alphabets_table.LANGUAGES
+        ascii @ ascii.push(0)
+        above @ above.push(0)
+
+    for entry in alphabets_table.LETTERS
+        language = entry & 0xff
+        share = entry >> 8 & 0xffffff
+
+        if entry >> 32 < 0x80
+            ascii[language] @ ascii[language] + share
+        else
+            above[language] @ above[language] + share
+
+    return Own(ascii: ascii, above: above)
+
 # The mess of the letters counted in `letters`, each a lower-case code point
 # and how often it stands, against the language of `alphabets_table` they fit
-# best: each letter above ASCII that language does not use counts 1; and where
-# 8 letters or more were counted, the share of all of them that differs from
-# the language's own proportions counts a half for each letter above ASCII, so
-# that a reading in one alphabet's letters but not in its proportions is
-# charged, and the letters ASCII shares with every reading choose the
-# language.
-function uncovered(letters: {i64: i64}) -> f64
-    total: i64 @= 0
+# best, `own` being `own_letters()`: each letter above ASCII that language
+# does not use counts 1; and where 8 letters or more were counted, the share
+# of them that differs from the language's own proportions counts a half for
+# each letter above ASCII, so that a reading in one alphabet's letters but not
+# in its proportions is charged, and the letters ASCII shares with every
+# reading choose the language. Where the text holds more ASCII letters for
+# each letter above ASCII than the language's own text does (`thinned`), its
+# ASCII letters weigh together what the language's do and no more: counted
+# whole, lines of English or code around Russian thinned every reading's
+# letters above ASCII alike to nothing, the charge that tells a right reading
+# from a scrambled one with them, and let a Latin misreading match the ASCII
+# instead (defect 3055).
+function uncovered(letters: {i64: i64}, own: Own lent) -> f64
+    ascii: i64 @= 0
+    above: i64 @= 0
     covered: [i64] @= []
     common: [i64] @= []
 
@@ -298,26 +335,31 @@ function uncovered(letters: {i64: i64}) -> f64
         covered @ covered.push(0)
         common @ common.push(0)
 
-    above: i64 @= 0
-
     for point in keys(letters)
-        total @ total + letters[point].must()
-
         if point >= 0x80
             above @ above + letters[point].must()
+        else
+            ascii @ ascii + letters[point].must()
 
     if above == 0
         return 0.0
 
     for point in keys(letters)
         count = letters[point].must()
-        mine = count * 100000 / total
         at: i64 @= first_letter_at(point)
 
         while at < alphabets_table.LETTERS.len() && alphabets_table.LETTERS[at] >> 32 == point
             entry = alphabets_table.LETTERS[at]
             language = entry & 0xff
             share = entry >> 8 & 0xffffff
+            mine = share_of(
+                count: count,
+                is_above: point >= 0x80,
+                ascii: ascii,
+                above: above,
+                own_ascii: own.ascii[language],
+                own_above: own.above[language]
+            )
 
             if point >= 0x80
                 covered[language] @ covered[language] + count
@@ -333,13 +375,35 @@ function uncovered(letters: {i64: i64}) -> f64
     for language in range(from: 0, to: covered.len())
         mess: f64 @= to_f64(above - covered[language])
 
-        if total >= 8
+        if ascii + above >= 8
             mess @ mess + 0.5 * to_f64(above) * (1.0 - to_f64(common[language]) / 100000.0)
 
         if mess < best
             best @ mess
 
     return best
+
+# Whether a text of `ascii` letters in ASCII and `above` letters above it
+# holds more ASCII letters for each letter above ASCII than the own text of a
+# language whose letters make `own_ascii` and `own_above` in 100,000 of it.
+# Never for a language with no letter above ASCII.
+function thinned(ascii: i64, above: i64, own_ascii: i64, own_above: i64) -> bool
+    return own_above > 0 && ascii * own_above > above * own_ascii
+
+# How many in 100,000 of a text's letters, weighed against a language's
+# proportions, are `count` letters, above ASCII where `is_above`, of a text
+# of `ascii` letters in ASCII and `above` above it, the language's own text's
+# letters making `own_ascii` and `own_above` in 100,000 of it. Where the text
+# holds more ASCII letters than the language's own proportion of them
+# (`thinned`), its ASCII letters weigh together what the language's do and
+# its letters above ASCII the rest; else every letter weighs alike.
+function share_of(count: i64, is_above: bool, ascii: i64, above: i64, own_ascii: i64, own_above: i64) -> i64
+    if !thinned(ascii: ascii, above: above, own_ascii: own_ascii, own_above: own_above)
+        return count * 100000 / (ascii + above)
+
+    if is_above
+        return count * 100000 * own_above / (above * (own_ascii + own_above))
+    return count * 100000 * own_ascii / (ascii * (own_ascii + own_above))
 
 # The index of the first entry of `alphabets_table.LETTERS` for `point`, or
 # where one would go.
@@ -464,16 +528,58 @@ function diff_of(a: f64, b: f64) -> f64
     return b - a
 
 test "uncovered and first_letter_at: nothing, a language's own letters, and letters none uses"
+    own = own_letters()
     none: {i64: i64} = {}
-    assert uncovered(none) == 0.0
+    assert uncovered(letters: none, own: own) == 0.0
     ascii: {i64: i64} = {'a': 3}
-    assert uncovered(ascii) == 0.0
+    assert uncovered(letters: ascii, own: own) == 0.0
     czech: {i64: i64} = {0x159: 1, 0x11b: 1}
-    assert uncovered(czech) == 0.0
+    assert uncovered(letters: czech, own: own) == 0.0
     mixed: {i64: i64} = {0x159: 1, 0xf8: 1, 0x436: 1}
-    assert uncovered(mixed) == 2.0
+    assert uncovered(letters: mixed, own: own) == 2.0
     assert alphabets_table.LETTERS[first_letter_at('a')] >> 32 == 'a'
     assert first_letter_at(0x2e80) == alphabets_table.LETTERS.len()
+
+# A language whose own text holds 1 ASCII letter for 9 above ASCII, as
+# Russian's nearly does, and one with none above ASCII, as English's.
+test "thinned and share_of: the language's own proportion, more ASCII than it, and a language all ASCII"
+    assert !thinned(ascii: 0, above: 9, own_ascii: 10000, own_above: 90000)
+    assert !thinned(ascii: 1, above: 9, own_ascii: 10000, own_above: 90000)
+    assert thinned(ascii: 2, above: 9, own_ascii: 10000, own_above: 90000)
+    assert !thinned(ascii: 1000, above: 1, own_ascii: 100000, own_above: 0)
+    assert share_of(count: 9, is_above: true, ascii: 1, above: 9, own_ascii: 10000, own_above: 90000) == 90000
+    assert share_of(count: 9, is_above: true, ascii: 91, above: 9, own_ascii: 10000, own_above: 90000) == 90000
+    assert share_of(count: 91, is_above: false, ascii: 91, above: 9, own_ascii: 10000, own_above: 90000) == 10000
+    assert share_of(count: 1, is_above: true, ascii: 999, above: 1, own_ascii: 100000, own_above: 0) == 100
+
+# Russian's own text: 10,282 in 100,000 of its letters are ASCII's and 89,486
+# above ASCII, the sums of its entries in `alphabets_table.LETTERS`; English's
+# has none above ASCII.
+test "own_letters: a language's ASCII and above, and one entry for each language"
+    own = own_letters()
+    assert own.ascii.len() == alphabets_table.LANGUAGES.len() && own.above.len() == alphabets_table.LANGUAGES.len()
+    assert own.ascii[20] == 10282 && own.above[20] == 89486
+    assert own.above[6] == 0
+
+# Defect 3055: the ASCII letters of lines of English around Cyrillic thinned
+# its letters' proportions out, more lines charging every reading in
+# Cyrillic more alike.
+test "uncovered: Cyrillic letters weigh the same beside ten times the ASCII letters (defect 3055)"
+    some: {i64: i64} = {0x430: 5, 0x43e: 4, 0x435: 3, 0x43d: 3, 0x438: 2, 0x442: 2, 0x441: 2, 'e': 30, 't': 20, 'o': 20}
+    more: {i64: i64} = {
+        0x430: 5
+        0x43e: 4
+        0x435: 3
+        0x43d: 3
+        0x438: 2
+        0x442: 2
+        0x441: 2
+        'e': 300
+        't': 200
+        'o': 200
+    }
+    own = own_letters()
+    assert uncovered(letters: some, own: own) == uncovered(letters: more, own: own)
 
 test "plausibility: a clean reading is 1, controls, private use and mixed scripts weigh it down"
     assert plausibility(text: "plain words", n: registry.UTF_8) == 1.0

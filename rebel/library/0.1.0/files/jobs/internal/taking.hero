@@ -59,23 +59,23 @@ function reserved(taken: Taken, within: time.Duration) -> jobs.Reservation?
             msg: f"{taken.tokens} tokens are {time.format_duration(taken.delay)} away, more than the {time.format_duration(within)} allowed"
         )
     return ok(
-        jobs.Reservation(bucket: taken.bucket, tokens: taken.tokens, delay: taken.delay, ready: time.add(t: taken.bucket.seen, d: taken.delay)?, finish: taken.finish)
+        jobs.Reservation(
+            bucket: taken.bucket,
+            tokens: taken.tokens,
+            delay: taken.delay,
+            ready: time.add(t: taken.bucket.seen, d: taken.delay)?,
+            finish: taken.finish
+        )
     )
 
-# The code `r` failed with, or `ok`.
+# The code `r` failed with, or "" where it holds a value: what the tests of
+# `jobs` and of its two stores compare with the code a failure should carry,
+# one function for every answer's type (defect 2864).
 #
 # - `r`: the answer.
-function allowed_code(r: jobs.Allowed?) -> str
+function code_of<T>(r: T?) -> str
     match r
-        .ok _  => return "ok"
-        .err e => return e.code
-
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function reserved_code(r: jobs.Reservation?) -> str
-    match r
-        .ok _  => return "ok"
+        .ok _  => return ""
         .err e => return e.code
 
 test "allowed: more than the burst refused before the instant is asked, one past an instant fails, a grant kept"
@@ -84,7 +84,7 @@ test "allowed: more than the burst refused before the instant is asked, one past
     asked = Taken(granted: false, bucket: full, tokens: 3, fits: false, finish: gcra.at_ms(0), delay: none)
     assert !allowed(asked).must().granted
     past = Taken(granted: false, bucket: full, tokens: 1, fits: false, finish: gcra.at_ms(0), delay: none)
-    assert allowed_code(allowed(past)) == jobs.DOES_NOT_FIT
+    assert code_of(allowed(past)) == jobs.DOES_NOT_FIT
     given = Taken(granted: true, bucket: full, tokens: 1, fits: true, finish: gcra.at_ms(-1000), delay: none)
     assert allowed(given).must() == jobs.Allowed(granted: true, bucket: full)
 
@@ -99,11 +99,19 @@ test "reserved: more than the burst invalid, past an instant does_not_fit, a wai
         finish: gcra.at_ms(3000),
         delay: time.seconds(3)
     )
-    assert reserved_code(reserved(asked, within: time.max_duration())) == jobs.INVALID
+    assert code_of(reserved(asked, within: time.max_duration())) == jobs.INVALID
     past = Taken(granted: false, bucket: full, tokens: 1, fits: false, finish: gcra.at_ms(0), delay: wait)
-    assert reserved_code(reserved(past, within: time.max_duration())) == jobs.DOES_NOT_FIT
+    assert code_of(reserved(past, within: time.max_duration())) == jobs.DOES_NOT_FIT
     late = Taken(granted: false, bucket: full, tokens: 1, fits: true, finish: gcra.at_ms(1000), delay: wait)
-    assert reserved_code(reserved(late, within: time.milliseconds(999))) == jobs.TIMEOUT
+    assert code_of(reserved(late, within: time.milliseconds(999))) == jobs.TIMEOUT
     given = Taken(granted: true, bucket: full, tokens: 1, fits: true, finish: gcra.at_ms(1000), delay: wait)
     r = reserved(given, within: wait).must()
     assert r.ready == gcra.at_ms(1000) && r.finish == gcra.at_ms(1000) && r.delay == wait && r.tokens == 1
+
+# Defect 2864: ten functions of this one body stood in this module and the
+# two stores, one for each type of answer.
+test "code_of: a value, a failure, and an answer of nothing (defect 2864)"
+    held: i64? = ok(3)
+    refused: jobs.Bucket? = fail(code: jobs.INVALID, msg: "no name")
+    done: ()? = ok()
+    assert code_of(held) == "" && code_of(refused) == jobs.INVALID && code_of(done) == ""

@@ -241,10 +241,10 @@ function exchange(scheme: str, host: str, port: str, deadline_ms: i64, roots: st
 # what a `time.Duration` holds is `time.max_duration()` too.
 #
 # - `ms`: milliseconds, 0 for no limit.
-function tls_deadline(ms: i64) -> time.Duration?
+function tls_deadline(ms: i64) -> time.Duration
     if ms == 0
-        return ok(time.max_duration())
-    return ok(time.milliseconds_checked(ms).default(time.max_duration()))
+        return time.max_duration()
+    return time.milliseconds_checked(ms).default(time.max_duration())
 
 # A connection to `host` at `port`: TLS where `secure`, the certificate
 # checked against `roots` ("" the system's store) and `protocols` offered,
@@ -260,7 +260,7 @@ function connected(secure: bool, host: str, port: i64, deadline_ms: i64, roots: 
             deadline_ms
         return ok(net.connect(host, port: port, deadline_ms: plain_ms)?.stream)
     began = time.mark()
-    stream @= tls.connect(host, port: port, deadline: tls_deadline(deadline_ms)?, client: tls.Client(roots: roots, protocols: protocols))?.stream
+    stream @= tls.connect(host, port: port, deadline: tls_deadline(deadline_ms), client: tls.Client(roots: roots, protocols: protocols))?.stream
 
     if deadline_ms <= 0
         return ok(stream)
@@ -276,7 +276,7 @@ function connected(secure: bool, host: str, port: i64, deadline_ms: i64, roots: 
             msg: f"sending a request to {host}: its {deadline_ms} ms ran out in the TLS handshake"
         )
 
-    match tls.set_deadline(stream, deadline: tls_deadline(left)?)
+    match tls.set_deadline(stream, deadline: tls_deadline(left))
         .ok _ => return ok(stream)
         .err e =>
             match io.close(@stream)
@@ -333,7 +333,33 @@ function body_after(@r: io.Reader, h: wire.Head, bounds: wire.Bounds, continuing
 function write_continue(s: io.Stream) -> ()?
     return io.write(
         s,
-        data: [72, 84, 84, 80, 47, 49, 46, 49, 32, 49, 48, 48, 32, 67, 111, 110, 116, 105, 110, 117, 101, 13, 10, 13, 10]
+        data: [
+            72
+            84
+            84
+            80
+            47
+            49
+            46
+            49
+            32
+            49
+            48
+            48
+            32
+            67
+            111
+            110
+            116
+            105
+            110
+            117
+            101
+            13
+            10
+            13
+            10
+        ]
     )
 
 # Answers on `s`, where `code` failed reading a request, the status it calls
@@ -481,3 +507,10 @@ test "response_or_500 and wire_bytes: a status a server may not send is answered
     assert wire.text_of(response_or_500(status_code: 199, reason: "", fields: [], content: [], closing: false, keep_alive: false, head_only: false)) == "HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\nContent-Length: 0\r\n\r\n"
     assert wire.text_of(response_or_500(status_code: 200, reason: "", fields: [wire.Field(name: "X", value: "a\nb")], content: [], closing: false, keep_alive: false, head_only: false)).len() == 76
     assert wire_bytes("a\r\nb") == [97, 32, 32, 98, 10]
+
+# Defect 2810: `tls_deadline` cannot fail, and answered `time.Duration?`, so
+# each caller wrote a `?` that read as a failure leaving a TLS stream open.
+test "tls_deadline: none, a count of milliseconds, and one past what a duration holds (defect 2810)"
+    assert tls_deadline(0) == time.max_duration()
+    assert tls_deadline(1500) == time.milliseconds(1500)
+    assert tls_deadline(10_000_000_000_000) == time.max_duration()
