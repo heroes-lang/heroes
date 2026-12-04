@@ -28,7 +28,6 @@ use emit/construct
 use emit/container
 use emit/ctype
 use emit/defined
-use emit/element_store
 use emit/func_ref
 use emit/handle_eq
 use emit/large_value
@@ -36,10 +35,10 @@ use emit/literal
 use emit/mangle
 use emit/operator
 use emit/ops
-use emit/padding
 use emit/places
 use emit/release
 use emit/stop_place
+use emit/store
 use emit/term
 use emit/unread
 use emit/writer
@@ -145,43 +144,7 @@ function emit(@w: writer.Writer, p: instances.Held, c: state.Checked, names: cty
                     @w,
                     text: "    " + byte_copy.assignment(w, c, decls, ty: inst.ty, target: target.must(), value: cast + aggregate.place(c, s, decls, f, at: ld.place, site: site))
                 )
-        .store st =>
-            # A store whose place ends in an index is copy-on-write, and
-            # the runtime owns the whole replacement.
-            has_index: bool @= false
-
-            for step in containers.steps_of(f, st.place.path)
-                match step
-                    .index_step => has_index @ true
-                    .field_step => continue
-
-            if has_index
-                lines = element_store.write(c, names, s, decls, f, at: st.place, value: st.value, site: site)
-
-                # Every place the checker accepts is written since defect 097,
-                # whose `n.a[0] @ 9` reached this line, passed `check` and died
-                # at run time as a compiler bug. A failure still here is the
-                # emitter's own, so it is spelled as an undeclared identifier,
-                # `aggregate.place`'s idiom: clang refuses the unit and the
-                # build says the compiler is wrong, at exit 2 on every build,
-                # not only on the run that happens to reach the line.
-                if lines.is_err()
-                    writer.line(@w, text: "    HERO_ELEMENT_WRITE_NOT_EMITTED; /* not an element write */")
-                else
-                    for line in lines.must()
-                        writer.line(@w, text: "    " + line)
-            else
-                if !ctype.is_unit(c, ty: containers.value_type(f, st.value))
-                    writer.line(
-                        @w,
-                        text: "    " + byte_copy.assignment(w, c, decls, ty: containers.value_type(f, st.value), target: aggregate.place(c, s, decls, f, at: st.place, site: site), value: mangle.value(st.value))
-                    )
-
-                    # A group record written whole is its padding written zero
-                    # again, as at a lend: C may read the place through an
-                    # address it kept (defect 2112, `emit/padding.hero`).
-                    for line in padding.of_place(c, names, s, decls, ty: containers.value_type(f, st.value), address: "&" + aggregate.place(c, s, decls, f, at: st.place, site: site))
-                        writer.line(@w, text: "    " + line)
+        .store st => store.emit(@w, c, names, s, decls, f, at: st.place, value: st.value, site: site)
         # Housekeeping the author did not write. Dispatched by TYPE: a
         # str owns one block, so the runtime counts it; an aggregate
         # owns nothing of its own and CONTAINS what is counted, so its
@@ -254,7 +217,15 @@ function emit(@w: writer.Writer, p: instances.Held, c: state.Checked, names: cty
                 decls,
                 callee: cl.callee,
                 run: cl.arguments,
-                arguments: large_value.direct_arguments(f, names, callee: cl.callee, run: cl.arguments, rendered: rendered, result: inst.ty, target: target),
+                arguments: large_value.direct_arguments(
+                    f,
+                    names,
+                    callee: cl.callee,
+                    run: cl.arguments,
+                    rendered: rendered,
+                    result: inst.ty,
+                    target: target
+                ),
                 target: large_value.direct_target(names, callee: cl.callee, result: inst.ty, target: target),
                 result: inst.ty,
                 instance: instances.named_at(f, c, at: inst.span.end),
@@ -442,7 +413,12 @@ test "the dispatcher: a discarded call keeps its effect, a unit store vanishes"
         parsed.decls,
         caller,
         defined.sites_of(caller),
-        inst: ir.Inst(dest: ok(1), op: .lit(value: .int_const(value: contextual.LitValue(negative: false, magnitude: 7))), ty: int_id, span: span),
+        inst: ir.Inst(
+            dest: ok(1),
+            op: .lit(value: .int_const(value: contextual.LitValue(negative: false, magnitude: 7))),
+            ty: int_id,
+            span: span
+        ),
         live_values: live,
         ends: .unreachable
     )
@@ -459,7 +435,12 @@ test "the dispatcher: a discarded call keeps its effect, a unit store vanishes"
         parsed.decls,
         caller,
         defined.sites_of(caller),
-        inst: ir.Inst(dest: fail(code: "none", msg: "void"), op: .call(callee: .heroes_fn(decl: 0), arguments: run0, variadic: false), ty: unit_id, span: span),
+        inst: ir.Inst(
+            dest: fail(code: "none", msg: "void"),
+            op: .call(callee: .heroes_fn(decl: 0), arguments: run0, variadic: false),
+            ty: unit_id,
+            span: span
+        ),
         live_values: live,
         ends: .unreachable
     )
@@ -475,7 +456,12 @@ test "the dispatcher: a discarded call keeps its effect, a unit store vanishes"
         parsed.decls,
         caller,
         defined.sites_of(caller),
-        inst: ir.Inst(dest: ok(2), op: .lit(value: .int_const(value: contextual.LitValue(negative: false, magnitude: 7))), ty: int_id, span: span),
+        inst: ir.Inst(
+            dest: ok(2),
+            op: .lit(value: .int_const(value: contextual.LitValue(negative: false, magnitude: 7))),
+            ty: int_id,
+            span: span
+        ),
         live_values: live,
         ends: .unreachable
     )

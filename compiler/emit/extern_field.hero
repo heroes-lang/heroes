@@ -82,7 +82,9 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
 
     if is_ptr
         return ok(
-            ["_Static_assert(__builtin_classify_type(" + place + ") == 5 && _Generic(" + place + ", __typeof__(" + place + "): 1, default: 0) && sizeof(" + place + ") == sizeof(void *), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"]
+            [
+                "_Static_assert(__builtin_classify_type(" + place + ") == 5 && _Generic(" + place + ", __typeof__(" + place + "): 1, default: 0) && sizeof(" + place + ") == sizeof(void *), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
+            ]
         )
 
     # An array field is a BRANCH, not a row (panel 062's veto): C's
@@ -111,7 +113,7 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
         .case_ty | .failure | .generic | .error | .thread_ty | .mailbox_ty => is_fixed @ is_fixed
 
     if is_fixed
-        elem = c_spelling(c, names, ty: fixed_elem)
+        elem = assert_spelling.c_spelling(c, names, ty: fixed_elem)
 
         if elem.is_err()
             return fail(code: "none", msg: "an element with no C spelling")
@@ -168,10 +170,16 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
                 )
 
             return ok(
-                [flex_line, "_Static_assert(_Generic(&" + place + ", " + rows.join(", ") + ", default: 0), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"]
+                [
+                    flex_line
+                    "_Static_assert(_Generic(&" + place + ", " + rows.join(", ") + ", default: 0), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
+                ]
             )
         return ok(
-            [flex_line, "_Static_assert(_Generic(&" + place + ", " + elem.must() + " (*)[" + fixed_len.to_str() + "]: 1, default: 0) && sizeof(" + c_type + ") - __builtin_offsetof(" + c_type + ", " + member + ") >= sizeof(" + elem.must() + "[" + fixed_len.to_str() + "]), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"]
+            [
+                flex_line
+                "_Static_assert(_Generic(&" + place + ", " + elem.must() + " (*)[" + fixed_len.to_str() + "]: 1, default: 0) && sizeof(" + c_type + ") - __builtin_offsetof(" + c_type + ", " + member + ") >= sizeof(" + elem.must() + "[" + fixed_len.to_str() + "]), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
+            ]
         )
 
     # An integer field asks WIDTH AND SIGN, never type identity (panel
@@ -220,7 +228,9 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
     # this was the sixth.
     if is_cstr
         return ok(
-            ["_Static_assert(_Generic(" + place + ", " + assert_spelling.CSTR_SPELLINGS + ", default:0) && sizeof(" + place + ") == sizeof(char *), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"]
+            [
+                "_Static_assert(_Generic(" + place + ", " + assert_spelling.CSTR_SPELLINGS + ", default:0) && sizeof(" + place + ") == sizeof(char *), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
+            ]
         )
     is_int: bool @= false
     int_kind: widths.IntKind @= .i64
@@ -253,61 +263,19 @@ function assertions(c: state.Checked, names: ctype.Names, s: source.Source, c_ty
         if !widths.int_signed(int_kind)
             declared @ "1"
         return ok(
-            ["_Static_assert(__builtin_classify_type(" + place + ") == 1 && sizeof(" + place + ") == sizeof(" + spelling + ") && (" + unsignedness_of(place: place) + " == " + declared + "), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"]
+            [
+                "_Static_assert(__builtin_classify_type(" + place + ") == 1 && sizeof(" + place + ") == sizeof(" + spelling + ") && (" + assert_spelling.unsignedness_of(place: place) + " == " + declared + "), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
+            ]
         )
-    found = c_spelling(c, names, ty: ty)
+    found = assert_spelling.c_spelling(c, names, ty: ty)
 
     if found.is_err()
         return fail(code: "none", msg: "a type with no header layout")
     return ok(
-        ["_Static_assert(_Generic(&" + place + ", " + found.must() + " *: 1, default: 0) && sizeof(" + place + ") == sizeof(" + found.must() + "), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"]
+        [
+            "_Static_assert(_Generic(&" + place + ", " + found.must() + " *: 1, default: 0) && sizeof(" + place + ") == sizeof(" + found.must() + "), \"" + FIELD_ASSERTION + " " + hero_name + " " + member + "\");"
+        ]
     )
-
-# Whether a member's own C type is unsigned, as a constant expression
-# that is WELL-FORMED whatever that type turns out to be.
-#
-# This is emit_extern_assert's HERO_C_UNSIGNED written out rather than
-# called, and the duplication is deliberate: that macro is emitted
-# CONDITIONALLY, only where an extern FUNCTION has a result that needs
-# it, and a group holding nothing but a record emits no such preamble at
-# all. A field assertion that called it compiled in one program and
-# failed with "call to undeclared function HERO_C_UNSIGNED" in the next
-# — measured on a dirent.h group with one record and no function, which
-# is the shape a struct-only binding has. The rows keep the macro's own
-# order so a reader can diff the two by eye.
-#
-# _Generic lvalue-converts its controlling expression, so an array
-# member decays to a pointer and a struct member matches nothing: both
-# reach `default` instead of being a hard error, which is the whole
-# reason this replaced ((__typeof__(place))-1 < 0).
-function unsignedness_of(place: str) -> str
-    return "_Generic(" + place + ", unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0)"
-
-# The C type a field is declared as, for the association list. A nested
-# record is the header's OWN name — measured missing through a
-# catch-all that read as "a type with no spelling" and meant "a type I
-# forgot"; the arms are written out so the next type is a None somebody
-# chose.
-function c_spelling(c: state.Checked, names: ctype.Names, ty: i64) -> str?
-    match table.get(c.types, ty)
-        .int_ty ik   => return ok(widths.int_c_type(ik.kind))
-        .float_ty fk => return ok(widths.float_c_type(fk.kind))
-        .bool        => return ok("_Bool")
-        .ptr         => return ok("void *")
-        .cstr        => return ok("const char *")
-        .named n     => return ok(ctype.of(names, decl: n.decl))
-        # str, [T], {K: V}, T? and () have no header layout, and the
-        # checker refuses each as a group record's field. Reaching here
-        # means the frontend let one through.
-
-        .str | .unit | .array | .fixed | .map => return fail(code: "none", msg: "no header layout")
-        .thread_ty | .mailbox_ty              => return fail(code: "none", msg: "no header layout")
-        .fallible | .function_ty | .case_ty | .failure | .generic | .error => return fail(
-            code: "none",
-            msg: "no header layout"
-        )
-
-    return fail(code: "none", msg: "unreached")
 
 ## Tests
 

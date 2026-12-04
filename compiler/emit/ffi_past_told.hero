@@ -1,0 +1,327 @@
+# The refusal of a parameter past a header's `...`, read back from the check
+# unit's failed line onto the author's declaration, in the words of what C
+# does with the parameter there and naming the door (design.md §4.19, §1.12;
+# panel 217's R3(c), panel 243's R1, panel 245's R2; defects 2102, 2103,
+# 2106, 2421, 2465 and 2470). `emit/ffi_past_prototype.hero` asks the
+# question and holds its marker and the five kinds; this file tells the
+# answer.
+#
+# **Every refusal names one route, the door** (`door`): a header of the
+# program's own defines a `static inline` function of a new name with a fixed
+# prototype, calling the variadic through the header's own, and the group
+# binds that, so its prototype holds each argument as any prototype does.
+# Where the callee reads a format, the format is written inside the door as a
+# literal, which the build's `-Wformat` reads against each argument in a
+# header's code, and a door that hands on a format it was given is refused
+# there (`emit/header_region.hero`'s `LITERAL`). What the callee's `va_arg`
+# reads stays the door's word, as it is any C caller's. Panel 217's R3(c)
+# left a lease past `...` open, a copy C may write: that ruled what C may do
+# with the bytes and stays true; what C reads them as was never held, and
+# panel 243's R1 overturned it in that part.
+#
+# Split out of `emit/ffi_past_prototype.hero` on 2026-12-03, when defect
+# 2881's formatter took that file past §11's 300 lines, at the heading that
+# file already carried, *The refusal*.
+
+use ast
+use checker
+use diag
+use emit/externs as emit_externs
+use emit/ffi_bare_variadic
+use emit/ffi_lookup
+use emit/ffi_mutable
+use emit/ffi_past_prototype
+use emit/ffi_pointee
+use emit/ffi_site
+use parse
+use resolve
+use source
+use token
+
+# `heroes-ffi-past-prototype <name> <param> <kind> <count>` failed, at the
+# author's declaration: the parameter is told what C does with it there, and
+# the door. A marker it cannot place, a kind it does not write or a
+# parameter its declaration lacks, is no diagnostic of this module's: the
+# line is left to the check's other readers, never told as another kind.
+function refused(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: str) -> diag.Diagnostic?
+    if !ffi_lookup.has(text: line, needle: ffi_lookup.FAILED)
+        return fail(code: "none", msg: "not an assertion failure")
+    rest = ffi_lookup.after(text: line, marker: ffi_past_prototype.MARKER)
+
+    if rest.is_err()
+        return fail(code: "none", msg: "not a past-prototype assertion")
+    parts = ffi_lookup.words(text: rest.must())
+
+    if parts.len() < 4
+        return fail(code: "none", msg: "the marker's tail is not ours")
+    name = parts[0]
+    param = parts[1]
+    kind = parts[2]
+    at = ffi_site.location(s, line: line)
+    fixed = ffi_lookup.number(text: ffi_pointee.trim_quote(parts[3]))
+
+    if at.is_err() || fixed.is_err()
+        return fail(code: "none", msg: "not our marker at a line of ours")
+    decl = declared_at(s, decls, name: name, file: at.must().file, at_line: at.must().line)
+
+    if decl.is_err()
+        return fail(code: "none", msg: "no extern of that name is declared at that line")
+
+    if kind == ffi_bare_variadic.BARE
+        bare = emit_externs.unquoted(s, span: group_header(decls, decl: decl.must()).must())
+        return ok(
+            ffi_bare_variadic.told(header: bare, name: name, given: given(fixed.must()), span: decls[decl.must()].name)
+        )
+    spans = ffi_mutable.spans_of(s, decls, tree, decl: decl.must(), param: param)
+
+    if spans.is_err()
+        return fail(code: "none", msg: "the declaration has no parameter of that name")
+    header = emit_externs.unquoted(s, span: group_header(decls, decl: decl.must()).must())
+    span = spans.must().name
+    typed = source.span_text(s, spans.must().ty)
+    stands = "`" + header + "` gives `" + name + "` " + given(fixed.must()) + " and then `...`, where `" + param + "` stands"
+    reads = " — C reads what a call hands it there as whatever type it asks for"
+
+    if kind == ffi_past_prototype.VALUE
+        d = told(
+            code: "ffi_parameter_type",
+            message: "`" + param + "` of `" + name + "` is declared `" + typed + "` and crosses by value, and " + stands + reads + ", so nothing holds it to the `" + typed + "` this program hands it",
+            span: span,
+            rule: "spec § 13: a parameter is declared at the header's own width and sign, and one that disagrees is refused. C11 6.5.2.2p7: past a prototype's `...` a call converts nothing beyond the default argument promotions, so `" + name + "` reads the bytes as the type its `va_arg` names: an `i32` read as a C `long` gives -1 as 4294967295, and a wider integer, a float, a string, a pointer or a record read as another type is the same mistake",
+            route: door(
+                header: header,
+                name: name,
+                param: param,
+                taking: "at the C type `" + name + "` reads there",
+                holds: "it to that type"
+            )
+        )
+        return ok(d)
+
+    if kind == ffi_past_prototype.PLACE
+        d = told(
+            code: "ffi_writable_parameter",
+            message: "`" + param + "` of `" + name + "` is lent read-only as a `" + typed + "`, and " + stands + reads + ", so nothing holds it to the `const` the lend promises",
+            span: span,
+            rule: "spec § 13: a group's record declared `lent` without `@` is a pointer to const, the place C reads and never writes. C11 6.5.2.2p7: past a prototype's `...` a call converts nothing, and `" + name + "` reads the pointer as the type its `va_arg` names, so neither clang nor this compiler can hold C to the `const`, and a write there changes a value the program declared unchanged",
+            route: door(
+                header: header,
+                name: name,
+                param: param,
+                taking: "as a pointer to `const` of the struct `" + name + "` reads",
+                holds: "the `const`"
+            )
+        )
+        return ok(d)
+
+    if kind == ffi_past_prototype.READ
+        d = told(
+            code: "ffi_writable_parameter",
+            message: "`" + param + "` of `" + name + "` is declared `cstr lent`, and " + stands + reads + ", and does not promise to leave it alone",
+            span: span,
+            rule: "spec § 13: `s.cstr()` lends a `str` to C, and C writes back through a lend only where the binding is a `@` name. C11 6.5.2.2p7: past a prototype's `...` a call converts nothing beyond the default argument promotions, and `" + name + "` reads the pointer as the type its `va_arg` names, so neither clang nor this compiler can hold C to the `const`: a write there changes the bytes of every value that shares the string, and on a literal's stops the program",
+            route: door(
+                header: header,
+                name: name,
+                param: param,
+                taking: "as the `const char *` `" + name + "` reads there",
+                holds: "C to the `const`"
+            )
+        )
+        return ok(d)
+
+    if kind == ffi_past_prototype.CELL
+        d = told(
+            code: "ffi_parameter_type",
+            message: "`" + param + "` of `" + name + "` is an `@` parameter, and " + stands + " — C reads the pointer there as whatever type it asks for and writes as much as that type holds, so nothing holds it to the width this program lends",
+            span: span,
+            rule: "spec § 13: what an `@` parameter points at is one element, held to the header's own width and sign. C11 6.5.2.2p7: past a prototype's `...` a call converts nothing, and `" + name + "` reads the pointer as the type its `va_arg` names: a wider write overwrites what lies beside a field or an element, and a narrower one leaves part of the cell as it was",
+            route: door(
+                header: header,
+                name: name,
+                param: param,
+                taking: "as a pointer to the C type `" + name + "` writes through it",
+                holds: "the width"
+            )
+        )
+        return ok(d)
+
+    if kind == ffi_past_prototype.COUNTED
+        d = told(
+            code: "ffi_parameter_type",
+            message: "`" + param + "` of `" + name + "` is declared `counted_by`, and " + stands + " — C counts in what its pointer points at, and there the pointer has no type, so no count can be held to what is lent",
+            span: span,
+            rule: "spec § 13: a counted lend hands C `N` elements of the program's own, `N` the sibling that tells C how many. C11 6.5.2.2p7: past a prototype's `...` a call converts nothing, and `" + name + "` reads the pointer as the type its `va_arg` names, so nothing says what C counts in, and none of them can be held to a count",
+            route: door(
+                header: header,
+                name: name,
+                param: param,
+                taking: "as a pointer to the type `" + name + "` counts in",
+                holds: "the unit the count is in"
+            )
+        )
+        return ok(d)
+    return fail(code: "none", msg: "a kind this module does not write")
+
+# One refusal: its message on the parameter, the rule, then the door. A rule
+# cites § 13 for what § 13 holds, and C11 6.5.2.2p7 for what C does past a
+# prototype's `...`, which § 13 does not state (panel 245's R2; defect 2470:
+# five rules here cited § 13 for clauses it does not hold).
+function told(code: str, message: str, span: token.Span, rule: str, route: str) -> diag.Diagnostic
+    d: diag.Diagnostic @= diag.new_diagnostic(code: code, message: message, span: span)
+    d.notes @ d.notes.push(rule)
+    d.notes @ d.notes.push(route)
+    return d
+
+# The one route every refusal here names (panel 243's R1): a header of the
+# program's own whose function of a NEW name has a fixed prototype and calls
+# `name` through the header's own, bound instead, never a second declaration
+# of the variadic, which panel 052 refused. `taking` says at what C type the
+# door takes the parameter and `holds` what its prototype then holds; a
+# format the callee reads belongs inside the door, a literal clang reads.
+function door(header: str, name: str, param: str, taking: str, holds: str) -> str
+    return "write a header of your own that includes `" + header + "` and defines a `static inline` function of a new name with a fixed prototype, taking `" + param + "` " + taking + " and calling `" + name + "` with it; bind that function instead, and its prototype holds " + holds + "; where `" + name + "` reads a format, write the format inside that function as a literal, and clang reads each conversion against the argument it is given"
+
+# The extern function of that name declared at the line clang names, where the
+# check unit `#line`s its question. Never by the name alone: two modules may
+# bind one C name at two shapes (`tests/golden/surface-fixtures/twoarity-lent`),
+# and found by name, `printf`'s `value: cstr lent` past the `...` was told on
+# the other module's `value: i64` as declared `cstr lent`, a false message
+# (2026-10-17, caught by `suite_surface` before it landed).
+function declared_at(s: source.Source, decls: [ast.Decl], name: str, file: i64, at_line: i64) -> i64?
+    index: i64 @= 0
+
+    while index < decls.len()
+        start = decls[index].name.start
+        here = source.span_text(s, decls[index].name) == name && source.file_of(s, start) == file && source.file_line_of(s, start) == at_line
+
+        if here && !group_header(decls, decl: index).is_err()
+            return ok(index)
+        index @ index + 1
+
+    return fail(code: "none", msg: "no extern of that name is declared at that line")
+
+# The header string of the group a function is declared in, absent for a
+# function of the program's own.
+function group_header(decls: [ast.Decl], decl: i64) -> token.Span?
+    return match decls[decl].kind
+        .function_decl fd                                          => fd.value.header
+        .constant_decl | .record_decl | .variant_decl | .test_decl => fail(code: "none", msg: "not a function")
+
+# How many parameters the header gives before its `...`, in words.
+function given(count: i64) -> str
+    if count == 0
+        return "no parameter"
+
+    if count == 1
+        return "1 parameter"
+    return count.to_str() + " parameters"
+
+## Tests
+
+# Defects 2102, 2103, 2106 and 2421: the failed line is read onto the
+# parameter in the words of its kind, every one naming the door; an echo,
+# another marker, a kind no line writes and a parameter the declaration lacks
+# are not this reader's.
+test "every parameter past a variadic prototype is told on its declaration, the door its route (defects 2102, 2103, 2106 and 2421)"
+    text = "extern \"va.h\"\n    function va_scribble(k: i32, s: cstr lent) -> i64\n    function va_scrub(k: i32, p: ptr counted_by 4 lent) -> i64\n    function va_wide(k: i32, @n: i32) -> i64\n    record Counter tag counter partial\n        n: i64\n    function va_bump(k: i32, c: Counter lent) -> i64\n    function va_read(k: i32, value: i32) -> i64\n\nfunction main()\n    print(1)\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
+    _ = checker.check(parsed.tree, out, s, parsed.decls)
+    value = refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:8:5: error: static assertion failed: heroes-ffi-past-prototype va_read value value 1"
+    ).must()
+    assert value.code == "ffi_parameter_type"
+    assert source.span_text(s, value.span) == "value"
+    assert value.message == "`value` of `va_read` is declared `i32` and crosses by value, and `va.h` gives `va_read` 1 parameter and then `...`, where `value` stands — C reads what a call hands it there as whatever type it asks for, so nothing holds it to the `i32` this program hands it"
+    assert ffi_lookup.has(text: value.notes[0], needle: "gives -1 as 4294967295")
+    assert value.notes[1] == "write a header of your own that includes `va.h` and defines a `static inline` function of a new name with a fixed prototype, taking `value` at the C type `va_read` reads there and calling `va_read` with it; bind that function instead, and its prototype holds it to that type; where `va_read` reads a format, write the format inside that function as a literal, and clang reads each conversion against the argument it is given"
+    assert value.fixes.len() == 0
+    read = refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:2:5: error: static assertion failed: heroes-ffi-past-prototype va_scribble s read 1"
+    ).must()
+    assert read.code == "ffi_writable_parameter"
+    assert source.span_text(s, read.span) == "s"
+    assert read.message == "`s` of `va_scribble` is declared `cstr lent`, and `va.h` gives `va_scribble` 1 parameter and then `...`, where `s` stands — C reads what a call hands it there as whatever type it asks for, and does not promise to leave it alone"
+    assert ffi_lookup.has(text: read.notes[1], needle: "taking `s` as the `const char *` `va_scribble` reads there")
+    assert read.fixes.len() == 0
+    counted = refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:3:5: error: static assertion failed: heroes-ffi-past-prototype va_scrub p counted 1"
+    ).must()
+    assert counted.code == "ffi_parameter_type"
+    assert source.span_text(s, counted.span) == "p"
+    assert ffi_lookup.has(text: counted.notes[1], needle: "taking `p` as a pointer to the type `va_scrub` counts in")
+    cell = refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:4:5: error: static assertion failed: heroes-ffi-past-prototype va_wide n cell 1"
+    ).must()
+    assert cell.code == "ffi_parameter_type"
+    assert source.span_text(s, cell.span) == "n"
+    assert cell.message == "`n` of `va_wide` is an `@` parameter, and `va.h` gives `va_wide` 1 parameter and then `...`, where `n` stands — C reads the pointer there as whatever type it asks for and writes as much as that type holds, so nothing holds it to the width this program lends"
+    assert ffi_lookup.has(text: cell.notes[1], needle: "includes `va.h`")
+
+    # Panel 217's R3(c): a record lent read-only there is told as its string's
+    # twin, the door its route as every kind's.
+    place = refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:7:5: error: static assertion failed: heroes-ffi-past-prototype va_bump c place 1"
+    ).must()
+    assert place.code == "ffi_writable_parameter"
+    assert source.span_text(s, place.span) == "c"
+    assert place.message == "`c` of `va_bump` is lent read-only as a `Counter`, and `va.h` gives `va_bump` 1 parameter and then `...`, where `c` stands — C reads what a call hands it there as whatever type it asks for, so nothing holds it to the `const` the lend promises"
+    assert ffi_lookup.has(
+        text: place.notes[1],
+        needle: "taking `c` as a pointer to `const` of the struct `va_bump` reads"
+    )
+
+    # Every kind names a function of a NEW name (panel 052 refused a second
+    # declaration of the variadic) and the literal format.
+    for one in [value, read, counted, cell, place]
+        assert ffi_lookup.has(
+            text: one.notes[1],
+            needle: "defines a `static inline` function of a new name with a fixed prototype"
+        )
+        assert ffi_lookup.has(text: one.notes[1], needle: "write the format inside that function as a literal")
+
+    echo = "_Static_assert(0, \"heroes-ffi-past-prototype va_scribble s read 1\");"
+    assert refused(s, parsed.decls, parsed.tree, line: echo).is_err()
+    assert refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:2:5: error: static assertion failed: heroes-ffi-writable va_scribble s char *"
+    ).is_err()
+    assert refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:2:5: error: static assertion failed: heroes-ffi-past-prototype nowhere s read 1"
+    ).is_err()
+    assert refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:8:5: error: static assertion failed: heroes-ffi-past-prototype va_read value whole 1"
+    ).is_err()
+    assert refused(
+        s,
+        parsed.decls,
+        parsed.tree,
+        line: "t.hero:8:5: error: static assertion failed: heroes-ffi-past-prototype va_read other value 1"
+    ).is_err()
+    assert given(0) == "no parameter"
+    assert given(2) == "2 parameters"

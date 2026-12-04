@@ -38,6 +38,8 @@ use emit/ffi_lend
 use emit/ffi_lookup
 use emit/ffi_mutable
 use emit/ffi_narrowed
+use emit/ffi_no_prototype
+use emit/ffi_no_width
 use emit/ffi_pointee
 use emit/ffi_pointee_kind
 use emit/ffi_reach
@@ -155,7 +157,7 @@ function explain(stderr: str, s: source.Source, tree: ast.Ast, decls: [ast.Decl]
         # `void` pointee fails its guard as a marker line, and an incomplete
         # one fails as a hard error naming only the type, which `answered`
         # maps back to the parameter. Neither is a width to correct.
-        void_p = ffi_pointee.pointee_void(s, decls, tree, line: line)
+        void_p = ffi_no_width.pointee_void(s, decls, tree, line: line)
 
         if !void_p.is_err()
             found @ ffi_lookup.add_once(found, d: void_p.must())
@@ -175,12 +177,12 @@ function explain(stderr: str, s: source.Source, tree: ast.Ast, decls: [ast.Decl]
 
         # An opaque `@` whose header takes one pointer (defect 083): its own
         # marker line, read before the width reader like the void one.
-        depth = ffi_pointee.pointee_depth(s, decls, tree, line: line)
+        depth = ffi_no_width.pointee_depth(s, decls, tree, line: line)
 
         if !depth.is_err()
             found @ ffi_lookup.add_once(found, d: depth.must())
 
-        for opaque in ffi_pointee.pointee_unsized(s, decls, tree, answered, line: line)
+        for opaque in ffi_no_width.pointee_unsized(s, decls, tree, answered, line: line)
             found @ ffi_lookup.add_once(found, d: opaque)
 
         pointed = ffi_pointee.pointee_width(s, decls, tree, line: line, word_bits: word_bits)
@@ -309,7 +311,7 @@ function explain(stderr: str, s: source.Source, tree: ast.Ast, decls: [ast.Decl]
 
         # A function the header declares with no prototype (defect 426): the
         # pointee check's own line, which no question above has a type to ask.
-        bare = ffi_read_only.no_prototype(s, decls, p, line: line)
+        bare = ffi_no_prototype.no_prototype(s, decls, p, line: line)
 
         if !bare.is_err()
             found @ ffi_lookup.add_once(found, d: bare.must())

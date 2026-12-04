@@ -8,7 +8,9 @@
 # contract with emit_extern_assert rather than a guess about clang's
 # wording. The exception is unknown_name, which matches clang's own
 # "call to undeclared function": what makes it safe is not whose text
-# it reads but declaration() — the gate in ffi_lookup.
+# it reads but declaration() — the gate in ffi_lookup. A name it finds the
+# header defines as a macro is told by `emit/ffi_macro_name.hero`, split
+# out of this file on 2026-12-03 (defect 2881's formatter).
 
 use ast
 use checker
@@ -17,6 +19,7 @@ use emit/assert_spelling
 use emit/ffi_asked
 use emit/ffi_held
 use emit/ffi_lookup
+use emit/ffi_macro_name
 use emit/ffi_result
 use emit/ffi_switched
 use emit/ffi_value
@@ -58,7 +61,16 @@ function wrong_type(s: source.Source, decls: [ast.Decl], tree: ast.Ast, line: st
 
     if !given.is_err()
         return ok(
-            ffi_result.told(s, decls, tree, name: name, declared: declared, found: found.must(), typed: given.must(), word_bits: word_bits)
+            ffi_result.told(
+                s,
+                decls,
+                tree,
+                name: name,
+                declared: declared,
+                found: found.must(),
+                typed: given.must(),
+                word_bits: word_bits
+            )
         )
 
     if found.must().is_constant
@@ -193,14 +205,19 @@ function unknown_name(s: source.Source, tree: ast.Ast, decls: [ast.Decl], line: 
         return fail(code: "none", msg: "no group declares this name")
 
     if !macros[name].is_err()
-        return macro_name(s, tree, decls, name: name)
+        return ffi_macro_name.macro_name(s, tree, decls, name: name)
 
     # A name the header declares under a switch of the C library, or hides
     # under one a header defines, which a refused round asked
     # (`cli/switch_ask.hero`, defect 568; `cli/unswitch_ask.hero`, 585).
     if !switched[name].is_err()
         return ok(
-            ffi_switched.told(header: found.must().header, name: name, decided: switched[name].must(), span: found.must().span)
+            ffi_switched.told(
+                header: found.must().header,
+                name: name,
+                decided: switched[name].must(),
+                span: found.must().span
+            )
         )
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_unknown_name",
@@ -219,78 +236,14 @@ function unknown_name(s: source.Source, tree: ast.Ast, decls: [ast.Decl], line: 
 
         if !at.is_err()
             d.fixes @ d.fixes.push(
-                diag.Fix(title: "the header declares `" + meant.must() + "`", replacement: meant.must(), span: at.must(), certainty: .guess)
+                diag.Fix(
+                    title: "the header declares `" + meant.must() + "`",
+                    replacement: meant.must(),
+                    span: at.must(),
+                    certainty: .guess
+                )
             )
     return ok(d)
-
-# The header defines the name as a macro: `ffi_macro_name`, its own code
-# because the cause and the repair are not a misspelling's (panel 185 R1). A
-# macro has no parameter types, so no declaration of it can be checked, and
-# the repair is a function of the program's own that calls it, which clang
-# holds the declaration to like any function's. **The note never writes the
-# declared C types into that function**: a function drafted from a wrong
-# declaration is the hole itself in the author's file (`status: u8` read four
-# bytes of one through `WEXITSTATUS`, AddressSanitizer exit 134, measured by
-# panel 185's ffi-pragmatist), so every type is a placeholder the author fills
-# from the macro's documentation. What the declaration does settle is said:
-# its parameters' names, and whether a value comes back.
-function macro_name(s: source.Source, tree: ast.Ast, decls: [ast.Decl], name: str) -> diag.Diagnostic?
-    found = ffi_lookup.declaration(s, decls, name: name)
-
-    if found.is_err()
-        return fail(code: "none", msg: "no group declares this name")
-    header = found.must().header
-    message: str @= "`" + header + "` defines `" + name + "` as a macro, not a function: a macro has no parameter types for clang to hold this declaration to"
-
-    if found.must().is_constant
-        message @ "`" + header + "` defines `" + name + "` as a macro that takes arguments, not a value: it has none until it is called, and a macro has no parameter types for clang to hold a declaration to"
-    d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_macro_name", message: message, span: found.must().span)
-    d.notes @ d.notes.push(macro_repair(s, tree, decls, name: name, counted: true))
-    return ok(d)
-
-# The note a bound macro's refusal carries, the function the program writes
-# instead, which a macro naming another one that takes arguments carries too
-# (`emit/ffi_reach.hero`, defect 2061).
-function macro_repair(s: source.Source, tree: ast.Ast, decls: [ast.Decl], name: str, counted: bool) -> str
-    return "bind a function of the program's own that calls it: in a header beside this file, `" + shim(s, tree, decls, name: name, counted: counted) + "`, with the C types the macro's documentation gives where the placeholders stand; then name that header in an `extern` group and declare `hero_" + name + "` there like any function, and clang holds that declaration to your function (§ 13)"
-
-# The function the note drafts: the declaration's parameter names, a
-# placeholder for every type, and `void` only where the declaration takes no
-# value back. With no parameters declared, the macro's are the author's to
-# write, since a macro refused here takes some; and so they are where the
-# macro refused the declaration's count (`counted` false, defect 2467).
-function shim(s: source.Source, tree: ast.Ast, decls: [ast.Decl], name: str, counted: bool) -> str
-    names: [str] @= []
-    typed: [str] @= []
-    gives: bool @= true
-
-    for decl in decls
-        if source.span_text(s, decl.name) != name
-            continue
-
-        match decl.kind
-            .function_decl fd =>
-                if !fd.value.header.is_err()
-                    for param in fd.value.params
-                        names @ names.push(source.span_text(s, param.name))
-                        typed @ typed.push("<C type> " + source.span_text(s, param.name))
-
-                    match tree.types[fd.value.result].kind
-                        .unit                                                                       => gives @ false
-                        .named | .array_of | .fixed | .map_of | .fallible | .function_type | .error => gives @ true
-                        .thread_of | .mailbox_of                                                    => gives @ true
-            .constant_decl | .record_decl | .variant_decl | .test_decl => continue
-
-    head: str @= "(<its parameters, in C>)"
-    call: str @= name + "(<their names>)"
-
-    if names.len() > 0 && counted
-        head @ "(" + typed.join(", ") + ")"
-        call @ name + "(" + names.join(", ") + ")"
-
-    if gives
-        return "static inline <C result> hero_" + name + head + " { return " + call + "; }"
-    return "static inline void hero_" + name + head + " { " + call + "; }"
 
 # The name clang suggested instead. Read from the whole of stderr
 # rather than from one line, because the note sits on a line of its

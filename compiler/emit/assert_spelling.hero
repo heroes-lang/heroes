@@ -12,6 +12,11 @@
 # ffi.rs): they are the contract between the assertion writer and the
 # error mapper — the message carries marker + C name + declared type,
 # so a clang failure maps back to the author's line.
+#
+# A field assertion's two spellings, its sign question and its type's C
+# name, came here from `emit/extern_field.hero` on 2026-12-03, when defect
+# 2881's formatter took that file past §11's 300 lines: that file says what
+# one field asserts, this one how each type in it is spelled.
 
 use check/state
 use check/table
@@ -241,6 +246,54 @@ function zero_of(names: ctype.Names, c: state.Checked, ty: i64, mutable: bool) -
         .case_ty | .failure | .generic | .error           => return "(void *)0"
 
     return "(void *)0"
+
+# Whether a member's own C type is unsigned, as a constant expression
+# that is WELL-FORMED whatever that type turns out to be: the sign
+# question of `emit/extern_field.hero`'s integer field.
+#
+# This is emit_extern_assert's HERO_C_UNSIGNED written out rather than
+# called, and the duplication is deliberate: that macro is emitted
+# CONDITIONALLY, only where an extern FUNCTION has a result that needs
+# it, and a group holding nothing but a record emits no such preamble at
+# all. A field assertion that called it compiled in one program and
+# failed with "call to undeclared function HERO_C_UNSIGNED" in the next
+# — measured on a dirent.h group with one record and no function, which
+# is the shape a struct-only binding has. The rows keep the macro's own
+# order so a reader can diff the two by eye.
+#
+# _Generic lvalue-converts its controlling expression, so an array
+# member decays to a pointer and a struct member matches nothing: both
+# reach `default` instead of being a hard error, which is the whole
+# reason this replaced ((__typeof__(place))-1 < 0).
+function unsignedness_of(place: str) -> str
+    return "_Generic(" + place + ", unsigned char:1, unsigned short:1, unsigned int:1, unsigned long:1, unsigned long long:1, _Bool:1, char:((char)-1 > 0), signed char:0, short:0, int:0, long:0, long long:0, default:0)"
+
+# The C type a field is declared as, for the association list of
+# `emit/extern_field.hero`'s assertion. A nested
+# record is the header's OWN name — measured missing through a
+# catch-all that read as "a type with no spelling" and meant "a type I
+# forgot"; the arms are written out so the next type is a None somebody
+# chose.
+function c_spelling(c: state.Checked, names: ctype.Names, ty: i64) -> str?
+    match table.get(c.types, ty)
+        .int_ty ik   => return ok(widths.int_c_type(ik.kind))
+        .float_ty fk => return ok(widths.float_c_type(fk.kind))
+        .bool        => return ok("_Bool")
+        .ptr         => return ok("void *")
+        .cstr        => return ok("const char *")
+        .named n     => return ok(ctype.of(names, decl: n.decl))
+        # str, [T], {K: V}, T? and () have no header layout, and the
+        # checker refuses each as a group record's field. Reaching here
+        # means the frontend let one through.
+
+        .str | .unit | .array | .fixed | .map => return fail(code: "none", msg: "no header layout")
+        .thread_ty | .mailbox_ty              => return fail(code: "none", msg: "no header layout")
+        .fallible | .function_ty | .case_ty | .failure | .generic | .error => return fail(
+            code: "none",
+            msg: "no header layout"
+        )
+
+    return fail(code: "none", msg: "unreached")
 
 ## Tests
 

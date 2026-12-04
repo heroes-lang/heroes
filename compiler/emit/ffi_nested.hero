@@ -35,12 +35,13 @@ use emit/extern_field
 use emit/ffi_asked
 use emit/ffi_field
 use emit/ffi_lookup
+use emit/ffi_unknown_field
 use source
 use token
 
 # clang's *no member named 'fd' in 'struct tagged'* at a field the refused
 # round found inside another member: told where, read before
-# `ffi_field.unknown_field`, which tells a field the type lacks.
+# `ffi_unknown_field.unknown_field`, which tells a field the type lacks.
 function unknown_inside(s: source.Source, decls: [ast.Decl], line: str, nested: {str: ffi_asked.Nested}) -> diag.Diagnostic?
     tail = ffi_lookup.after(text: line, marker: "no member named '")
 
@@ -52,10 +53,10 @@ function unknown_inside(s: source.Source, decls: [ast.Decl], line: str, nested: 
     if spelled.is_err()
         return fail(code: "none", msg: "no type named on the line")
     c_type = ffi_lookup.up_to_quote(spelled.must())
-    found: ffi_field.DeclaredField? @= ffi_field.field_at_line(s, decls, line: line, member: member)
+    found: ffi_unknown_field.DeclaredField? @= ffi_unknown_field.field_at_line(s, decls, line: line, member: member)
 
     if found.is_err()
-        found @ ffi_field.field_by_tag(s, decls, c_type: c_type, member: member)
+        found @ ffi_unknown_field.field_by_tag(s, decls, c_type: c_type, member: member)
 
     if found.is_err()
         return fail(code: "none", msg: "no group record names this field")
@@ -123,7 +124,7 @@ function inside(header: str, owner: str, member: str, c_type: str, nested: {str:
 
 # A field the header's type has at no depth (defect 2520), told with the
 # members it has, as `cli/member_ask.hero` read them; none where it read none,
-# and `ffi_field.unknown_field` tells it as it always has.
+# and `ffi_unknown_field.unknown_field` tells it as it always has.
 function absent(header: str, member: str, c_type: str, members: [str], span: token.Span) -> diag.Diagnostic?
     if members.len() == 0
         return fail(code: "none", msg: "the round read no member of the type")
@@ -217,7 +218,14 @@ function unnamed_told(header: str, owner: str, member: str, spelled: str, declar
     if !unnamed(spelled)
         return fail(code: "none", msg: "a type with a name")
     return ok(
-        unnamed_field(header: header, owner: owner, member: member, kind: kind_of(spelled), declared: declared, span: span)
+        unnamed_field(
+            header: header,
+            owner: owner,
+            member: member,
+            kind: kind_of(spelled),
+            declared: declared,
+            span: span
+        )
     )
 
 # A field declared as a member whose type has no name of its own: told so,

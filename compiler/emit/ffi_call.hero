@@ -47,8 +47,8 @@ use check/render
 use check/state
 use checker
 use diag
-use emit/ffi_declared
 use emit/ffi_lookup
+use emit/ffi_macro_name
 use emit/ffi_site
 use ir/containers
 use ir/lower
@@ -236,7 +236,7 @@ function macro_call(s: source.Source, tree: ast.Ast, decls: [ast.Decl], p: conta
 
     if found.is_err() || macros[found.must().name].is_err()
         return fail(code: "none", msg: "no macro is declared at that line")
-    return ffi_declared.macro_name(s, tree, decls, name: found.must().name)
+    return ffi_macro_name.macro_name(s, tree, decls, name: found.must().name)
 
 # **A declaration with parameters of a name the header defines as a macro
 # that takes another count of them** (defect 2467): `curl/curl.h` writes
@@ -271,7 +271,7 @@ function macro_counted(s: source.Source, tree: ast.Ast, decls: [ast.Decl], misco
                 message: "`" + found.must().header + "` defines `" + name + "` as a macro that takes " + count.must() + " arguments than the " + given.to_str() + " this declaration gives it, and every call of it this program's C writes goes through the macro, which has no parameter types for clang to hold this declaration to",
                 span: found.must().span
             )
-            d.notes @ d.notes.push(ffi_declared.macro_repair(s, tree, decls, name: name, counted: false))
+            d.notes @ d.notes.push(ffi_macro_name.macro_repair(s, tree, decls, name: name, counted: false))
             out @ out.push(d)
 
     return out
