@@ -1,0 +1,5 @@
+ compiler/cli/argv.hero      | 197 ++++++++++++++++++++++++++++++++++++++------
+ compiler/cli/argv_told.hero |  51 +++++++++++-
+ compiler/cli/help.hero      |   4 +
+ compiler/cli/table.hero     |   2 +-
+ 4 files changed, 229 insertions(+), 25 deletions(-)

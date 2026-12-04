@@ -1,0 +1,21 @@
+# 2026-12-04 01:38:39, compiler sources sources 0b0f88160f2fa982
+$ heroes test build/p267/t.hero --only "--help is the help"
+error: `--only` needs a text: `heroes test <file.hero> --only <text>`
+exit=
+$ heroes test build/p267/t.hero --only=--help
+error: `test` does not accept `--only=--help` — it accepts --permissive, --include, --library, --sanitize, -O0, -O2, --only
+exit=
+$ heroes build build/p267/t.hero -o --emit-c
+error: `-o` needs a path: `heroes build <file.hero> -o <path>`
+exit=
+$ heroes test build/p267/t.hero --only "help is the help"
+ok   "--help is the help"
+ok   "the help is the help"
+2 tests, all passed
+exit=
+# 2026-12-04 01:38:48, compiler sources 0b0f88160f2fa982
+test --only "--help is the help": exit=2
+test --only=--help: exit=2
+build -o --emit-c: exit=2
+test --only "help is the help": exit=0 (selects both titles)
+value-taking flag rows in heroes --help: 24

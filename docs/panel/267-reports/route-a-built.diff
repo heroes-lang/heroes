@@ -1,0 +1,369 @@
+diff --git a/compiler/cli/argv.hero b/compiler/cli/argv.hero
+index 0c408eac6..0f18790b7 100644
+--- a/compiler/cli/argv.hero
++++ b/compiler/cli/argv.hero
+@@ -71,6 +71,20 @@ function starts_with_dash(text: str) -> bool
+     cs = text.chars()
+     return cs.len() > 0 && cs[0] == "-"
+ 
++# A flag as written: `--only=-x` is the flag `--only` given the value `-x`,
++# the one word that gives a flag a value opening with `-` (defect 2575); a
++# word with no `=` is its own spelling, given no value in it.
++record Written
++    spelling: str
++    attached: str?
++
++function written(arg: str) -> Written
++    for at in range(from: 1, to: arg.len())
++        if arg[at] == '='
++            return Written(spelling: arg.slice(from: 0, to: at), attached: ok(arg.slice(from: at + 1, to: arg.len())))
++
++    return Written(spelling: arg, attached: fail(code: "none", msg: "no value"))
++
+ # Parse argv against the table. The failure's msg is ready to print:
+ # it names what was wrong AND what would have been accepted.
+ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
+@@ -148,37 +162,49 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
+             return ok(bare(tag: .help_cmd))
+ 
+         if starts_with_dash(arg)
++            w = written(arg)
+             known: i64 @= -1
+             probe: i64 @= 0
+ 
+             for f in command.flags
+-                if f.spelling == arg && known == -1
++                if f.spelling == w.spelling && known == -1
+                     known @ probe
+                 probe @ probe + 1
+ 
+             if known == -1
+-                retired_f = cli_table.retired_flag(command: command.name, arg: arg)
++                retired_f = cli_table.retired_flag(command: command.name, arg: w.spelling)
+ 
+                 if !retired_f.is_err()
+                     return fail(
+                         code: "bad_usage",
+-                        msg: "`" + arg + "` is no longer a flag of `" + command.name + "` — use `" + retired_f.must() + "`"
++                        msg: "`" + w.spelling + "` is no longer a flag of `" + command.name + "` — use `" + retired_f.must() + "`"
+                     )
+                 return fail(code: "bad_usage", msg: argv_told.unknown_flag(command: command, arg: arg))
+             wanted = command.flags[known]
+-            value: str? @= fail(code: "none", msg: "no value")
++            value: str? @= w.attached
+ 
+-            if wanted.value
+-                if at + 1 >= given.len() || starts_with_dash(given[at + 1])
++            # After `=` only a long flag's value stands: a short one's would be
++            # `=x` to getopt and clang and `x` to Rebel's `flags`.
++            if !value.is_err() && (!wanted.value || !argv_told.long(wanted))
++                return fail(code: "bad_usage", msg: argv_told.attached_refused(command, flag: wanted, given: arg))
++
++            if value.is_err() && wanted.value
++                if at + 1 >= given.len()
+                     return fail(code: "bad_usage", msg: argv_told.value_missing(command, flag: wanted))
+ 
+-                # An empty value names nothing, and is refused as a missing one
+-                # is (defect 349): `-o ""` reached the writer, which told it as
+-                # a link that cannot be followed.
+-                if given[at + 1].len() == 0
+-                    return fail(code: "bad_usage", msg: argv_told.value_empty(command, flag: wanted))
+-                value @ ok(given[at + 1])
++                if starts_with_dash(given[at + 1])
++                    return fail(
++                        code: "bad_usage",
++                        msg: argv_told.value_dashed(command, flag: wanted, next: given[at + 1])
++                    )
+                 at @ at + 1
++                value @ ok(given[at])
++
++            # An empty value names nothing, and is refused as a missing one
++            # is (defect 349): `-o ""` reached the writer, which told it as
++            # a link that cannot be followed. `--only=` is the same word.
++            if !value.is_err() && value.must().len() == 0
++                return fail(code: "bad_usage", msg: argv_told.value_empty(command, flag: wanted))
+ 
+             # The one place this parser looks at the machine: a search
+             # path that names nothing is the failure clang is SILENT
+@@ -191,7 +217,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
+                 if !dir_probe(value.must())
+                     return fail(
+                         code: "bad_usage",
+-                        msg: "`" + arg + " " + value.must() + "` names no directory on this machine — clang searches it in silence and builds against whatever header it finds elsewhere, so this is refused here rather than discovered as a wrong answer"
++                        msg: "`" + wanted.spelling + " " + value.must() + "` names no directory on this machine — clang searches it in silence and builds against whatever header it finds elsewhere, so this is refused here rather than discovered as a wrong answer"
+                     )
+ 
+             # A second --include is ONE MORE search entry: dropping it
+@@ -276,9 +302,17 @@ function unheld(given: [str], at: i64) -> [str]
+                     "note: build the program with `heroes build`, run it with this argument, and read it with `args_checked()`"
+                 ]
+ 
+-            if at > 0 && !value_of(inv, spelling: given[at - 1]).is_err()
++            w = written(given[at])
++            flag: str @= w.spelling
++            value: str @= w.attached.default("")
++
++            if (w.attached.is_err() || !starts_with_dash(given[at])) && at > 0
++                flag @ given[at - 1]
++                value @ given[at]
++
++            if starts_with_dash(flag) && !value_of(inv, spelling: flag).is_err()
+                 return [
+-                    "error: the value of `" + given[at - 1] + "`, `" + given[at] + "`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
++                    "error: the value of `" + flag + "`, `" + value + "`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+                 ]
+ 
+             if inv.tag == .add_cmd || inv.tag == .new_cmd
+@@ -442,10 +476,26 @@ test "an empty value for a flag that takes one is refused, naming the flag (defe
+ 
+     # A placeholder that opens with a vowel takes `an` (defect 2541), missing
+     # or empty alike.
+-    for given in [["add", "json", "--index"], ["add", "json", "--index", "-C", "app"]]
+-        match parse(given, dir_probe: yes_dir)
++    match parse(["add", "json", "--index"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == "`--index` needs an address: `heroes add [package] --index <address>`"
++
++    match parse(["add", "json", "--index", "-C", "app"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == "`--index` needs an address, and the word after it, `-C`, is a flag of `add`: `heroes add [package] --index <address>`"
++
++    # A word that is no flag of the command is refused as one that is: the
++    # value forgotten before a cargo habit or a typo of `-O2` wrote a file
++    # under the word's name at exit 0 where the guard asks the table.
++    for word in ["--release", "-O3", "--emit-c", "--"]
++        match parse(["build", "t.hero", "-o", word], dir_probe: yes_dir)
+             .ok _  => assert false
+-            .err e => assert e.msg == "`--index` needs an address: `heroes add [package] --index <address>`"
++            .err e => assert e.code == "bad_usage"
++
++    # The form is named only where the flag's reader takes such a value.
++    match parse(["test", "t.hero", "--only", "-x"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == "`--only` needs a text, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only=-x` for a text that opens with `-`"
+ 
+     # A command that takes no file names none in its usage line.
+     fetched: [str] = ["fetch", "-C", ""]
+@@ -541,15 +591,36 @@ test "the folder new makes and the package add adds are named as what they are (
+     assert made.tag == .new_cmd && made.file.must() == "hello" && has(made, spelling: "--package")
+     assert value_of(made, spelling: "-C").must() == "deep"
+     refusals = [
+-        [["new"], ["`new` needs the name of the folder it makes: `heroes new <name>`, or `heroes new <name> --package` for a package"]]
+-        [["new", "--package"], ["`new` needs the name of the folder it makes: `heroes new <name>`, or `heroes new <name> --package` for a package"]]
++        [
++            ["new"]
++            [
++                "`new` needs the name of the folder it makes: `heroes new <name>`, or `heroes new <name> --package` for a package"
++            ]
++        ]
++        [
++            ["new", "--package"]
++            [
++                "`new` needs the name of the folder it makes: `heroes new <name>`, or `heroes new <name> --package` for a package"
++            ]
++        ]
+         [["new", ""], ["`new` was given an empty name, which names no folder: `heroes new <name>`"]]
+         [["new", "my", "app"], ["`new` makes one folder, and was given two names, `my` and `app`: `heroes new <name>`"]]
+-        [["add", "json", "yaml"], ["`add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add` once for each"]]
++        [
++            ["add", "json", "yaml"]
++            ["`add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add` once for each"]
++        ]
+         [["check", "a.hero", "b.hero"], ["`check` takes one file, and two were given"]]
+-        [["fetch", "json"], ["`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"]]
++        [
++            ["fetch", "json"]
++            [
++                "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
++            ]
++        ]
+         [["grammar", "x.hero"], ["`grammar` takes nothing after its name, and was given `x.hero`: `heroes grammar`"]]
+-        [["new", "x", "--", "y"], ["`--` passes arguments to the program, and `new` does not run one — only `heroes run` does"]]
++        [
++            ["new", "x", "--", "y"]
++            ["`--` passes arguments to the program, and `new` does not run one — only `heroes run` does"]
++        ]
+     ]
+ 
+     for one in refusals
+@@ -574,3 +645,83 @@ function flag_list(name: str) -> str
+                 spellings @ spellings.push(f.spelling)
+ 
+     return spellings.join(", ")
++
++# Defect 2575: a long flag takes its value after `=` as well, a value that
++# opens with `-` included, and the word after a flag keeps its guard, naming
++# the form; a short flag, or one that takes no value, refuses a value after
++# `=`. Asked of every flag of the table, so a flag added to it is asked too.
++test "a long flag takes its value after =, one opening with - included, and the next word keeps its guard (defect 2575)"
++    long_rows: i64 @= 0
++    short_rows: i64 @= 0
++
++    for c in cli_table.commands()
++        for f in c.flags
++            given: [str] @= [c.name]
++
++            if argv_told.operand_said(c).len() > 0
++                given @ given.push("x.hero")
++
++            if f.value && argv_told.long(f)
++                long_rows @ long_rows + 1
++                assert value_of(parse(given.push(f.spelling + "=-x"), dir_probe: yes_dir).must(), spelling: f.spelling).must() == "-x"
++                assert value_of(parse(given.push(f.spelling + "=a=b"), dir_probe: yes_dir).must(), spelling: f.spelling).must() == "a=b"
++
++                match parse(given.push(f.spelling + "="), dir_probe: yes_dir)
++                    .ok _  => assert false
++                    .err e => assert e.msg == argv_told.value_empty(c, flag: f)
++
++                match parse(given.push(f.spelling).push("-x"), dir_probe: yes_dir)
++                    .ok _  => assert false
++                    .err e => assert e.msg == argv_told.value_dashed(c, flag: f, next: "-x")
++            else
++                if f.value
++                    short_rows @ short_rows + 1
++
++                match parse(given.push(f.spelling + "=x"), dir_probe: yes_dir)
++                    .ok _  => assert false
++                    .err e => assert e.code == "bad_usage" && e.msg == argv_told.attached_refused(c, flag: f, given: f.spelling + "=x")
++
++    assert long_rows == 18 && short_rows == 6
++
++    # The forms of the defect, and the words beside them.
++    only = parse(["test", "t.hero", "--only=--help is the help"], dir_probe: yes_dir).must()
++    assert value_of(only, spelling: "--only").must() == "--help is the help"
++
++    match parse(["build", "t.hero", "-o", "--emit-c"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == "`-o` needs a path, and the word after it, `--emit-c`, is a flag of `build`: `heroes build <file.hero> -o <path>`"
++
++    match parse(["build", "t.hero", "-o", "-x"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == "`-o` needs a path, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o ./-x` for a path that opens with `-`"
++
++    match parse(["build", "t.hero", "-o=x"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == "`-o` takes its path as the next word, never after `=`, which getopt and clang read as part of it: `heroes build <file.hero> -o <path>`"
++
++    match parse(["build", "t.hero", "--emit-c=x"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == "`--emit-c` takes no value, and `--emit-c=x` gives one: `heroes build <file.hero> --emit-c`"
++
++    match parse(["build", "t.hero", "--include=/ghost"], dir_probe: no_dir)
++        .ok _  => assert false
++        .err e => assert strings_open(text: e.msg, prefix: "`--include /ghost` names no directory")
++
++    match parse(["test", "t.hero", "--only=a", "--only", "b"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == argv_told.repeated(cli_table.commands()[6], flag: cli_table.commands()[6].flags[6], first: ok("a"), second: ok("b"))
++
++    match parse(["fmt", "x.hero", "--write=x"], dir_probe: yes_dir)
++        .ok _  => assert false
++        .err e => assert e.msg == "`--write` is no longer a flag of `fmt` — use `--in-place`"
++
++    # After `run`'s `--` every word is the program's, an `=` in it included.
++    ran = parse(["run", "x.hero", "--", "--only=-x", "-o=y"], dir_probe: yes_dir).must()
++    assert ran.program_args == ["--only=-x", "-o=y"]
++
++    # A value after `=` that is not UTF-8 is told as a value, never a file.
++    assert unheld(["test", "x.hero", "--only=caf<0xE9>"], at: 2) == ["error: the value of `--only`, `caf<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
++    assert unheld(["build", "x.hero", "-o", "a=caf<0xE9>"], at: 3) == ["error: the value of `-o`, `a=caf<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
++
++function strings_open(text: str, prefix: str) -> bool
++    return text.len() >= prefix.len() && text.slice(from: 0, to: prefix.len()) == prefix
+diff --git a/compiler/cli/argv_told.hero b/compiler/cli/argv_told.hero
+index 25b87a8bf..ffd2ffddb 100644
+--- a/compiler/cli/argv_told.hero
++++ b/compiler/cli/argv_told.hero
+@@ -97,6 +97,55 @@ function repeated(command: cli_table.Command, flag: cli_table.Flag, first: str?,
+ function value_missing(command: cli_table.Command, flag: cli_table.Flag) -> str
+     return "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ": " + usage_of(command, flag: flag)
+ 
++# A flag that takes a value, whose next word opens with `-` and is read as a
++# flag (defect 2575): the value forgotten, or one that opens with `-`, which a
++# long flag is given after `=` and a short flag's path or folder after `./`,
++# named only where such a value is one the flag's reader takes.
++function value_dashed(command: cli_table.Command, flag: cli_table.Flag, next: str) -> str
++    head = "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ", and the word after it, `" + next + "`, "
++
++    # A flag of this command after it is the value forgotten, never a value:
++    # naming a form there would write a file under the flag's name.
++    for f in command.flags
++        if next == f.spelling || next.len() > f.spelling.len() && next.slice(from: 0, to: f.spelling.len() + 1) == f.spelling + "="
++            return head + "is a flag of `" + command.name + "`: " + usage_of(command, flag: flag)
++
++    said = head + "opens with `-` and is read as a flag: " + usage_of(command, flag: flag)
++    one = " for " + with_article(flag.placeholder) + " that opens with `-`"
++
++    if long(flag) && dash_taken(flag.placeholder)
++        return said + ", or `" + flag.spelling + "=" + next + "`" + one
++
++    if flag.placeholder == "path" || flag.placeholder == "folder"
++        return said + ", or `" + flag.spelling + " ./" + next + "`" + one
++    return said
++
++# The placeholders whose value may open with `-`: a path, a folder and
++# `--only`'s text. A tag, an address, an entry's name, a family, a count and
++# an operator's id never do, each refused by its own reader where one does
++# (`fetch/git_words`, `fetch/address_form`, `module/entry_name`,
++# `probe/judge`), so the refusal never names a form that is refused next.
++constant DASH_TAKEN: [str]
++    ["path", "folder", "text"]
++
++function dash_taken(placeholder: str) -> bool
++    for one in DASH_TAKEN
++        if one == placeholder
++            return true
++
++    return false
++
++# A value after `=` where none is read (defect 2575): a flag that takes none,
++# or a short flag, whose `-o=x` is the path `=x` to getopt and clang.
++function attached_refused(command: cli_table.Command, flag: cli_table.Flag, given: str) -> str
++    if !flag.value
++        return "`" + flag.spelling + "` takes no value, and `" + given + "` gives one: " + usage_of(command, flag: flag)
++    return "`" + flag.spelling + "` takes its " + flag.placeholder + " as the next word, never after `=`, which getopt and clang read as part of it: " + usage_of(command, flag: flag)
++
++# Whether a flag is long, `--only`, the spelling a value may follow after `=`.
++function long(flag: cli_table.Flag) -> bool
++    return flag.spelling.len() > 2 && flag.spelling[1] == '-'
++
+ # A flag that takes a value, given an empty one, which names nothing (defect
+ # 349): `-o ""` reached the writer, which told it as a link that cannot be
+ # followed.
+@@ -152,7 +201,7 @@ test "a flag given twice names both values, and the form that gives it once (def
+ # table writes, so a flag added with another placeholder fails here until its
+ # article is read.
+ constant READ_PLACEHOLDERS: [str]
+-    ["path", "address", "tag", "folder", "name", "text", "count"]
++    ["path", "address", "tag", "folder", "name", "text", "count", "id"]
+ 
+ test "a placeholder takes the article its sound does, and a missing address is told an address (defect 2541)"
+     assert with_article("address") == "an address"
+diff --git a/compiler/cli/help.hero b/compiler/cli/help.hero
+index 137c5d232..7563ef1ae 100644
+--- a/compiler/cli/help.hero
++++ b/compiler/cli/help.hero
+@@ -73,6 +73,10 @@ function help() -> str
+             rows @ rows.push("      " + spelling + "  " + flag.what + "\n")
+ 
+     rows @ rows.push("\n  --version · --help\n\n")
++    rows @ rows.push(
++        "values:  `--<flag>=<value>` gives a long flag its value, the one form for one that opens with `-`;\n"
++    )
++    rows @ rows.push("         after a short flag, a path that opens with `-` is written `./-x`.\n")
+     rows @ rows.push("streams: the artifact on stdout, diagnostics and progress on stderr.\n")
+     rows @ rows.push("exit:    0 nothing to report · 1 diagnostics were reported, no artifact was produced\n")
+     rows @ rows.push("         2 the tool could not run. `run` forwards the program's own status.\n")
+diff --git a/compiler/cli/table.hero b/compiler/cli/table.hero
+index da95af3c2..06c2c4889 100644
+--- a/compiler/cli/table.hero
++++ b/compiler/cli/table.hero
+@@ -222,7 +222,7 @@ function commands() -> [Command]
+     ]
+     mutate_flags: [Flag] = [
+         plain(spelling: "--survivors", what: "print the mutants the compiler accepted, not only the rates")
+-        valued(spelling: "--operator", what: "score this operator alone, by its id")
++        named(spelling: "--operator", what: "score this operator alone, by its id", placeholder: "id")
+         plain(
+             spelling: "--recovery",
+             what: "replay the frozen plan of planted mistakes in the folder named (default: tests/golden/recovery) instead of scoring the metric (panel 187's R2)"
