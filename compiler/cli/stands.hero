@@ -160,12 +160,12 @@ function special(path: str) -> str
 
 # Why the file at `path` would not read: what stands there where that is
 # something other than a file, else the system's refusal and its reason.
-# **Asked on the line after the read that failed** (defect 2586): the reason
-# is that read's, kept by the door (`runtime/parts/os.c`) and read here before
-# any question of what stands there clears it (`cli/os_reason`).
-function refused(path: str) -> str
-    why = os_reason.last()
-
+# `why` is the reason the read that failed kept (`runtime/parts/os.c`),
+# **read by the caller on the line after that read and handed here as a
+# value** (defect 2586): every question of the machine asked since clears
+# it (`cli/os_reason`), this function's own of what stands there and the
+# door's of a path's length alike (`module/reading.hero`, defect 3032).
+function refused(path: str, why: i64) -> str
     if hero_fs_kind(path: path.cstr()) == HERO_FS_UNKNOWN
         return "could not read " + path + ": the system will not look at it" + os_reason.because()
     stood = said(path)
@@ -228,7 +228,7 @@ test "a name the system will not look at is told with its reason, and stands now
     told = unread_said(opened: long, named: "x.hero")
     opening = "cannot read `x.hero`: the system will not look at it: the operating system's own reason is "
     assert told.slice(from: 0, to: opening.len()) == opening && told.len() > opening.len()
-    refusal = refused(long)
+    refusal = refused(path: long, why: os_reason.last())
     head = "could not read " + long + ": the system will not look at it: the operating system's own reason is "
     assert refusal.slice(from: 0, to: head.len()) == head
     assert blocker(long) == "" && !in_the_way("build/" + "x".repeat(300))

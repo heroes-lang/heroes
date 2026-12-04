@@ -18,6 +18,7 @@
 
 use cli/digest
 use cli/files
+use cli/os_reason
 use cli/path_room
 use cli/process
 use cli/stands
@@ -58,12 +59,20 @@ record Text
 # (`cli/runtime_key.hero`): a runtime installed under a folder long enough
 # to put its files past the limit was told *the operating system's own
 # reason is 63* and no more (defect 3032).
+#
+# **Asked on the line after the read that failed, whose reason is read
+# first and handed on as a value** (defects 2586 and 3032 together): the
+# length is asked of the system (`path_room.judged`), a call that clears the
+# kept reason on its way in as every call does (`cli/os_reason`), so with
+# the length asked first a file of mode 000 was told *no reason was kept*
+# where defect 2586's repair told 13.
 function refused(path: str) -> str
+    why = os_reason.last()
     unopened = path_room.beyond(path)
 
     if unopened.len() > 0
         return "could not read " + path + ": the system will not open that path: " + unopened
-    return stands.refused(path)
+    return stands.refused(path: path, why: why)
 
 # What a read the system did not answer with the file tells, `status` its
 # answer: `file_not_found`, *no file at*, where it answered *not found* and
