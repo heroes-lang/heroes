@@ -12,8 +12,8 @@ use net/internal/failure
 use net/internal/fixture
 use net/internal/format
 use net/internal/hosts
-use net/internal/names
 use net/internal/parse
+use threads
 
 # A connection made: its stream and its two ends, which the face makes a
 # `net.Conn`.
@@ -42,36 +42,24 @@ record Bound
 #   it ends; 0 a deadline already passed, `hero_net.HERO_NET_FOREVER` for
 #   none, below that refused.
 #
-# Fails `invalid` on any of the three refused, and as the floor fails where
-# the connection is not made.
+# Fails `invalid` on any of the three refused, `not_found` where the
+# resolver knows no address for the name, and as the floor fails where the
+# connection is not made. The name goes to the floor whole, which looks it up
+# and races its addresses (`hero_net.connect`, RFC 8305 since defect 2603):
+# asked one after another, a refused `::1` took about 2 s on Windows before
+# `127.0.0.1` was asked (defect 3059).
 function connect(host: str, port: i64, deadline_ms: i64) -> Ends?
     asked = f"connecting to {hosts.joined(host, port: clamped(port))}"
     hosts.checked_host(host: host, asked: asked)?
     _ = hosts.checked(port, asked: asked)?
     checked_deadline(deadline_ms, asked: asked)?
-    targets: [str] @= [host]
+    s @= hero_net.connect(address: host, port: port)
 
-    if parse.address(host).is_err()
-        match names.lookup(host)
-            .err e => return fail(code: e.code, msg: asked + ": " + e.msg)
-            .ok found =>
-                targets @ []
-
-                for p in found
-                    targets @ targets.push(names.text_of(p.bytes, zone: p.zone))
-
-    first_failure: Ends? @= failure.of(code: failure.NOT_FOUND, asked: asked, why: "the name has no address")
-
-    for i in range(from: 0, to: targets.len())
-        s @= hero_net.connect(address: targets[i], port: port)
-
-        if s != nullptr
-            return stream_of(@s, deadline_ms: deadline_ms, name: "the connection to", asked: asked)
-
-        if i == 0
-            first_failure @ failure.last(asked: asked)
-
-    return first_failure
+    if s == nullptr
+        if hero_net.last_error() == hero_net.HERO_NET_NOT_FOUND
+            return failure.last(asked: f"{asked}: looking up \"{host}\"")
+        return failure.last(asked: asked)
+    return stream_of(@s, deadline_ms: deadline_ms, name: "the connection to", asked: asked)
 
 # A TCP socket listening on `host` at `port`.
 #
@@ -452,6 +440,32 @@ test "connect: IPv6 loopback, and a name looked up first"
         .err e => assert e.code == failure.CLOSED
 
     close(@v4.socket, asked: "closing").must()
+
+# Defect 3059: `connect` looked a name up and asked its addresses one after
+# another, so on Windows, where a refused connect to `::1` takes about
+# 2,046 ms (defect 2603's measurement on the box), `localhost` reached a
+# listener on 127.0.0.1 alone only after it. The floor races them (the next
+# address asked 250 ms after the one before), and the listener here waits
+# 1,500 ms for the connection. Where a refusal comes at once, as on macOS and
+# Linux, it came in time before the repair too: the case is Windows'.
+test "connect: localhost reaches a listener on 127.0.0.1 alone within 1,500 ms, its addresses raced (defect 3059)"
+    v4 @= listen("127.0.0.1", port: 0).must()
+    set_deadline(v4.socket, ms: 1500, asked: "deadline").must()
+    caller @= threads.start(body: reached_localhost, arg: v4.address.port).must()
+    taken @= accept(v4.socket, deadline_ms: hero_net.HERO_NET_FOREVER, asked: "accepting").must()
+    io.close(@taken.stream).must()
+    assert threads.wait(@caller) == 1
+    close(@v4.socket, asked: "closing").must()
+
+# 1 where `connect` reached `localhost` at `port`, the connection closed at
+# once; 0 where it failed.
+function reached_localhost(port: i64) -> i64
+    match connect(host: "localhost", port: port, deadline_ms: hero_net.HERO_NET_FOREVER)
+        .ok c =>
+            made @= c
+            io.close(@made.stream).must()
+            return 1
+        .err _ => return 0
 
 test "connect: nothing listening is closed, and an empty host, a zero byte, a port and a deadline out of range are invalid"
     port = fixture.silent_port()

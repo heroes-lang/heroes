@@ -162,7 +162,10 @@ record Conn
 function listen(host: str, port: i64) -> Listener?
     b = sockets.listen(host, port: port)?
     return ok(
-        Listener(socket: b.socket, address: Address(host: Host(bytes: b.address.bytes, zone: b.address.zone), port: b.address.port))
+        Listener(
+            socket: b.socket,
+            address: Address(host: Host(bytes: b.address.bytes, zone: b.address.zone), port: b.address.port)
+        )
     )
 
 # The next connection `l` holds, waiting for one, its every read and write
@@ -180,7 +183,11 @@ function listen(host: str, port: i64) -> Listener?
 function accept(l: Listener, deadline_ms: i64) -> Conn?
     e = sockets.accept(l.socket, deadline_ms: deadline_ms, asked: "accepting a connection on " + format_address(l.address))?
     return ok(
-        Conn(stream: e.stream, local: Address(host: Host(bytes: e.local.bytes, zone: e.local.zone), port: e.local.port), remote: Address(host: Host(bytes: e.remote.bytes, zone: e.remote.zone), port: e.remote.port))
+        Conn(
+            stream: e.stream,
+            local: Address(host: Host(bytes: e.local.bytes, zone: e.local.zone), port: e.local.port),
+            remote: Address(host: Host(bytes: e.remote.bytes, zone: e.remote.zone), port: e.remote.port)
+        )
     )
 
 # A connection to `host` at `port`, `host` a name or an address without
@@ -197,14 +204,21 @@ function accept(l: Listener, deadline_ms: i64) -> Conn?
 # address, `timeout` where the system gives the connection up, `failed` where no
 # route reaches the host, `invalid` where `host` is "" or `port` or
 # `deadline_ms` is out of range, a deadline below 0 that is not `FOREVER`
-# among them. The name is looked up first, and each of its
-# addresses is tried in the resolver's order until one connects, a failure being
-# the first address's; the connection itself takes as long as the system allows,
-# and the deadline begins once it is made.
+# among them. The name is looked up first and its addresses raced, RFC 8305's
+# Happy Eyeballs: the first asked at once and each next one 250 ms after the
+# one before, or at once where one fails, the two families taking turns, each
+# in the resolver's order; the first connection made is kept, and where every
+# address fails the failure is the address asked last's (defect 3059). The
+# connection itself takes as long as the system allows, and the deadline
+# begins once it is made.
 function connect(host: str, port: i64, deadline_ms: i64) -> Conn?
     e = sockets.connect(host, port: port, deadline_ms: deadline_ms)?
     return ok(
-        Conn(stream: e.stream, local: Address(host: Host(bytes: e.local.bytes, zone: e.local.zone), port: e.local.port), remote: Address(host: Host(bytes: e.remote.bytes, zone: e.remote.zone), port: e.remote.port))
+        Conn(
+            stream: e.stream,
+            local: Address(host: Host(bytes: e.local.bytes, zone: e.local.zone), port: e.local.port),
+            remote: Address(host: Host(bytes: e.remote.bytes, zone: e.remote.zone), port: e.remote.port)
+        )
     )
 
 # A connection to `host` at `port`, as `connect` makes it, made within
@@ -213,7 +227,7 @@ function connect(host: str, port: i64, deadline_ms: i64) -> Conn?
 # - `host`: a name or an address without brackets; "" fails `invalid`.
 # - `port`: 0 to 65535.
 # - `timeout_ms`: milliseconds by which the connection must be made, every
-#   address of the name tried in the resolver's order within that one time;
+#   address of the name raced within that one time, as `connect` races them;
 #   0 answers only a connection the system makes at once, `FOREVER` is no
 #   limit, below 0 otherwise fails `invalid`. The name's lookup before it is
 #   the system resolver's and is not bounded.
@@ -227,7 +241,11 @@ function connect(host: str, port: i64, deadline_ms: i64) -> Conn?
 function connect_timeout(host: str, port: i64, timeout_ms: i64, deadline_ms: i64) -> Conn?
     e = control.connected_within(host, port: port, timeout_ms: timeout_ms, deadline_ms: deadline_ms)?
     return ok(
-        Conn(stream: e.stream, local: Address(host: Host(bytes: e.local.bytes, zone: e.local.zone), port: e.local.port), remote: Address(host: Host(bytes: e.remote.bytes, zone: e.remote.zone), port: e.remote.port))
+        Conn(
+            stream: e.stream,
+            local: Address(host: Host(bytes: e.local.bytes, zone: e.local.zone), port: e.local.port),
+            remote: Address(host: Host(bytes: e.remote.bytes, zone: e.remote.zone), port: e.remote.port)
+        )
     )
 
 # Makes every later and waiting `accept` on `l` end by `deadline_ms`
@@ -276,7 +294,11 @@ function accept_number(l: Listener) -> i64?
 function conn_of(n: i64, deadline_ms: i64) -> Conn?
     e = sockets.conn_of(n: n, deadline_ms: deadline_ms)?
     return ok(
-        Conn(stream: e.stream, local: Address(host: Host(bytes: e.local.bytes, zone: e.local.zone), port: e.local.port), remote: Address(host: Host(bytes: e.remote.bytes, zone: e.remote.zone), port: e.remote.port))
+        Conn(
+            stream: e.stream,
+            local: Address(host: Host(bytes: e.local.bytes, zone: e.local.zone), port: e.local.port),
+            remote: Address(host: Host(bytes: e.remote.bytes, zone: e.remote.zone), port: e.remote.port)
+        )
     )
 
 # The two ends of a new TCP connection within this process, over IPv4
@@ -297,13 +319,25 @@ function pair(deadline_ms: i64) -> Pair?
     two = sockets.pair(deadline_ms)?
     first = Conn(
         stream: two.first.stream,
-        local: Address(host: Host(bytes: two.first.local.bytes, zone: two.first.local.zone), port: two.first.local.port),
-        remote: Address(host: Host(bytes: two.first.remote.bytes, zone: two.first.remote.zone), port: two.first.remote.port)
+        local: Address(
+            host: Host(bytes: two.first.local.bytes, zone: two.first.local.zone),
+            port: two.first.local.port
+        ),
+        remote: Address(
+            host: Host(bytes: two.first.remote.bytes, zone: two.first.remote.zone),
+            port: two.first.remote.port
+        )
     )
     second = Conn(
         stream: two.second.stream,
-        local: Address(host: Host(bytes: two.second.local.bytes, zone: two.second.local.zone), port: two.second.local.port),
-        remote: Address(host: Host(bytes: two.second.remote.bytes, zone: two.second.remote.zone), port: two.second.remote.port)
+        local: Address(
+            host: Host(bytes: two.second.local.bytes, zone: two.second.local.zone),
+            port: two.second.local.port
+        ),
+        remote: Address(
+            host: Host(bytes: two.second.remote.bytes, zone: two.second.remote.zone),
+            port: two.second.remote.port
+        )
     )
     return ok(Pair(first: first, second: second))
 
@@ -346,7 +380,10 @@ record Datagram
 function open_udp(host: str, port: i64) -> UdpSocket?
     b = udp.open_udp(host, port: port)?
     return ok(
-        UdpSocket(socket: b.socket, address: Address(host: Host(bytes: b.address.bytes, zone: b.address.zone), port: b.address.port))
+        UdpSocket(
+            socket: b.socket,
+            address: Address(host: Host(bytes: b.address.bytes, zone: b.address.zone), port: b.address.port)
+        )
     )
 
 # A UDP socket as `open_udp` makes it, standing on a port other sockets that
@@ -365,7 +402,10 @@ function open_udp(host: str, port: i64) -> UdpSocket?
 function open_udp_shared(host: str, port: i64) -> UdpSocket?
     b = udp.open_udp_shared(host, port: port)?
     return ok(
-        UdpSocket(socket: b.socket, address: Address(host: Host(bytes: b.address.bytes, zone: b.address.zone), port: b.address.port))
+        UdpSocket(
+            socket: b.socket,
+            address: Address(host: Host(bytes: b.address.bytes, zone: b.address.zone), port: b.address.port)
+        )
     )
 
 # Sends `data` as one datagram to `to`, an address with a port, of the socket's
@@ -390,7 +430,10 @@ function send_to(s: UdpSocket, data: [u8], to: Address) -> ()?
 function receive(s: UdpSocket) -> Datagram?
     r = udp.receive(s.socket)?
     return ok(
-        Datagram(data: r.data, sender: Address(host: Host(bytes: r.sender.bytes, zone: r.sender.zone), port: r.sender.port))
+        Datagram(
+            data: r.data,
+            sender: Address(host: Host(bytes: r.sender.bytes, zone: r.sender.zone), port: r.sender.port)
+        )
     )
 
 # Makes every later and waiting `receive` and `send_to` on `s` end by
@@ -1515,7 +1558,17 @@ function interfaces() -> [Interface]?
             )
 
         answer @ answer.push(
-            Interface(name: f.name, index: f.index, up: f.flags & hero_net.HERO_NET_INTERFACE_UP != 0, running: f.flags & hero_net.HERO_NET_INTERFACE_RUNNING != 0, loopback: f.flags & hero_net.HERO_NET_INTERFACE_LOOPBACK != 0, broadcasts: f.flags & hero_net.HERO_NET_INTERFACE_BROADCAST != 0, multicast: f.flags & hero_net.HERO_NET_INTERFACE_MULTICAST != 0, point_to_point: f.flags & hero_net.HERO_NET_INTERFACE_POINT_TO_POINT != 0, addresses: held)
+            Interface(
+                name: f.name,
+                index: f.index,
+                up: f.flags & hero_net.HERO_NET_INTERFACE_UP != 0,
+                running: f.flags & hero_net.HERO_NET_INTERFACE_RUNNING != 0,
+                loopback: f.flags & hero_net.HERO_NET_INTERFACE_LOOPBACK != 0,
+                broadcasts: f.flags & hero_net.HERO_NET_INTERFACE_BROADCAST != 0,
+                multicast: f.flags & hero_net.HERO_NET_INTERFACE_MULTICAST != 0,
+                point_to_point: f.flags & hero_net.HERO_NET_INTERFACE_POINT_TO_POINT != 0,
+                addresses: held
+            )
         )
 
     return ok(answer)
@@ -1572,7 +1625,13 @@ record Echo
 function ping(host: str, sequence: i64, size: i64, timeout_ms: i64) -> Echo?
     a = echo.ping(host, sequence: sequence, size: size, timeout_ms: timeout_ms)?
     return ok(
-        Echo(from: Host(bytes: a.from.bytes, zone: a.from.zone), nanoseconds: a.nanoseconds, ttl: a.ttl, bytes: a.bytes, sequence: a.sequence)
+        Echo(
+            from: Host(bytes: a.from.bytes, zone: a.from.zone),
+            nanoseconds: a.nanoseconds,
+            ttl: a.ttl,
+            bytes: a.bytes,
+            sequence: a.sequence
+        )
     )
 
 ## Tests
@@ -1665,7 +1724,10 @@ test "the classes of an address: each one asked of an address inside it and one 
         [is_multicast(parse_host("ff02::1").must()), !is_multicast(parse_host("240.0.0.1").must())]
         [is_link_local(parse_host("fe80::1%eth0").must()), !is_link_local(parse_host("fec0::1").must())]
         [is_link_local_multicast(parse_host("ff12::1").must()), !is_link_local_multicast(parse_host("ff05::1").must())]
-        [is_interface_local_multicast(parse_host("ff01::1").must()), !is_interface_local_multicast(parse_host("ff02::1").must())]
+        [
+            is_interface_local_multicast(parse_host("ff01::1").must())
+            !is_interface_local_multicast(parse_host("ff02::1").must())
+        ]
         [is_global_unicast(parse_host("10.0.0.1").must()), !is_global_unicast(broadcast_v4())]
         [is_global(parse_host("8.8.8.8").must()), !is_global(parse_host("192.0.0.8").must())]
         [is_reserved(broadcast_v4()), !is_reserved(parse_host("2000::").must())]
@@ -1843,7 +1905,11 @@ test "subnets_of, exclude, collapse, summarize: Python's answers, and what Pytho
     assert format_network(gone[0]) == "192.0.2.8/29" && format_network(gone[3]) == "192.0.2.0/32"
     assert exclude(n: parse_network("10.0.0.0/8").must(), other: parse_network("11.0.0.0/8").must()).is_err()
     joined = collapse(
-        [parse_network("192.0.2.0/25").must(), parse_network("192.0.2.128/25").must(), parse_network("192.0.2.7/32").must()]
+        [
+            parse_network("192.0.2.0/25").must()
+            parse_network("192.0.2.128/25").must()
+            parse_network("192.0.2.7/32").must()
+        ]
     ).must()
     assert joined.len() == 1 && format_network(joined[0]) == "192.0.2.0/24"
     assert collapse([parse_network("10.0.0.0/8").must(), parse_network("::/0").must()]).is_err()
