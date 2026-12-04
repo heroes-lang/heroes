@@ -10,10 +10,15 @@
 # asks of a login, built at `-O2` on an Apple silicon Mac (2026-11-22, feature 2655),
 # most of it in the lists each HMAC allocates, where the system's library
 # takes a fraction of a second. The code below gives the same bytes, and
-# serves every other digest and a machine whose system has none.
+# serves every other digest and a machine whose system has none. The system's
+# PBKDF2 is a member of the platform layer of its own,
+# `crypto/hero_crypto_pbkdf2`, never `crypto/hero_crypto`'s (defect 2687):
+# every program reaching `crypto` reaches this module, and on macOS that
+# member would bring the Security framework, CryptoKit and the Swift runtime
+# into a program that only digests.
 
 use bytes
-use crypto/hero_crypto
+use crypto/hero_crypto_pbkdf2
 use crypto/internal/engine
 use crypto/internal/word
 
@@ -93,16 +98,16 @@ function pbkdf2(keyed: engine.Run, salt: [u8], iterations: i64, length: i64) -> 
 # then computes the same key itself.
 function by_system(kind: engine.Kind, password: [u8], salt: [u8], iterations: i64, length: i64) -> [u8]?
     digest = match kind
-        .sha1   => hero_crypto.HERO_CRYPTO_PBKDF2_SHA1
-        .sha256 => hero_crypto.HERO_CRYPTO_PBKDF2_SHA256
-        .sha384 => hero_crypto.HERO_CRYPTO_PBKDF2_SHA384
-        .sha512 => hero_crypto.HERO_CRYPTO_PBKDF2_SHA512
+        .sha1   => hero_crypto_pbkdf2.HERO_CRYPTO_PBKDF2_SHA1
+        .sha256 => hero_crypto_pbkdf2.HERO_CRYPTO_PBKDF2_SHA256
+        .sha384 => hero_crypto_pbkdf2.HERO_CRYPTO_PBKDF2_SHA384
+        .sha512 => hero_crypto_pbkdf2.HERO_CRYPTO_PBKDF2_SHA512
         .md5 | .sha224 | .sha512_224 | .sha512_256 | .sha3_224 | .sha3_256 | .sha3_384 | .sha3_512 | .shake128 | .shake256 | .cshake128 | .cshake256 =>
             0
 
-    most = to_i64(hero_crypto.HERO_CRYPTO_PBKDF2_MOST).must()
+    most = to_i64(hero_crypto_pbkdf2.HERO_CRYPTO_PBKDF2_MOST).must()
 
-    if digest == 0 || hero_crypto.offers(digest) != 1 || password.len() > most || salt.len() > most || iterations > most || length > most
+    if digest == 0 || hero_crypto_pbkdf2.offers(digest) != 1 || password.len() > most || salt.len() > most || iterations > most || length > most
         return fail(code: "unsupported", msg: "the system computes no such PBKDF2")
     secret @= password
     given @= salt
@@ -111,7 +116,7 @@ function by_system(kind: engine.Kind, password: [u8], salt: [u8], iterations: i6
     for _ in range(from: 0, to: length)
         out @ out.push(0)
 
-    got = hero_crypto.pbkdf2(
+    got = hero_crypto_pbkdf2.pbkdf2(
         digest,
         password: @secret,
         password_count: to_u64(secret.len()).must(),
@@ -180,7 +185,7 @@ test "derive pbkdf2 and by_system: the same key both ways for each of the four H
             for length in [1, 20, 65, 130]
                 match by_system(kind, password: password, salt: salt, iterations: 3, length: length)
                     .ok key => assert key == pbkdf2(keyed: engine.begin_keyed(kind, password), salt: salt, iterations: 3, length: length)
-                    .err e  => assert e.code == "unsupported" && hero_crypto.offers(hero_crypto.HERO_CRYPTO_PBKDF2_SHA256) != 1
+                    .err e  => assert e.code == "unsupported" && hero_crypto_pbkdf2.offers(hero_crypto_pbkdf2.HERO_CRYPTO_PBKDF2_SHA256) != 1
 
     assert by_system(.sha224, password: [1], salt: [2], iterations: 1, length: 28).is_err()
     assert by_system(.sha3_256, password: [1], salt: [2], iterations: 1, length: 32).is_err()

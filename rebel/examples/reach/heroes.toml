@@ -32,6 +32,7 @@ packages = [
     "containers/trie",
     "crypto",
     "crypto/hero_crypto",
+    "crypto/hero_crypto_pbkdf2",
     "crypto/keypairs",
     "crypto/seal",
     "csv",

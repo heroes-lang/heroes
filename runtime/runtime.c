@@ -470,6 +470,8 @@
 #include "vendor/monocypher/monocypher.c"
 #include "vendor/monocypher/monocypher-ed25519.h"
 #include "vendor/monocypher/monocypher-ed25519.c"
+#include "hero_crypto_pbkdf2.h"
+#include "platform/hero_crypto_pbkdf2.c"
 #include "hero_disk.h"
 #include "platform/hero_disk.c"
 #include "hero_ipc.h"

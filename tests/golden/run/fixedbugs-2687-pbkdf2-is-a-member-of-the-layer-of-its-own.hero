@@ -1,0 +1,91 @@
+# Defect 2687, 2026-12-04 (lane b41-pbkdf2). PBKDF2 stood in the platform
+# layer's crypto member, `hero_crypto.c`, and every program reaching Rebel's
+# `crypto` reaches PBKDF2, so the linker took that member whole into a
+# program that only digested, and on macOS with it the Security,
+# CoreFoundation, CryptoKit and Foundation frameworks and the Swift runtime:
+# a program printing one SHA-256 linked thirteen libraries, 1,311,912 bytes
+# at -O2. PBKDF2 is a member of its own since, `hero_crypto_pbkdf2.h`, which
+# names no framework. This program binds that header alone and derives
+# RFC 6070's third key by SHA-1 and RFC 7914's second by SHA-256, the same
+# bytes on every platform and at every level, and has a digest none of the
+# four refused; before the repair the header did not exist and the build
+# stopped at its group. Which members its link takes is the compiler's own
+# test's to hold (`compiler/cli/layer.hero`, defect 2687), a run printing no
+# link. A Linux machine with no `libcrypto.so.3` computes no PBKDF2 and says
+# so on its first line, which no machine of the net's legs prints.
+extern "hero_crypto_pbkdf2.h" layer
+    constant HERO_CRYPTO_PBKDF2_OK: i64
+    constant HERO_CRYPTO_PBKDF2_SHA1: i64
+    constant HERO_CRYPTO_PBKDF2_SHA256: i64
+    function hero_crypto_pbkdf2_offers(digest: i64) -> i64
+    function hero_crypto_pbkdf2(digest: i64, @password: [u8] counted_by password_count lent, password_count: u64, @salt: [u8] counted_by salt_count lent, salt_count: u64, iterations: u64, @buffer: [u8] counted_by count lent, count: u64) -> i64
+    function hero_crypto_pbkdf2_last_error() -> i64
+
+function bytes_of(s: str) -> [u8]
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < s.len()
+        out @ out.push(s[at])
+        at @ at + 1
+
+    return out
+
+function hex(b: [u8]) -> str
+    digits = "0123456789abcdef"
+    out: str @= ""
+
+    for x in b
+        v = to_i64(x).must()
+        out @ out + digits.slice(from: v / 16, to: v / 16 + 1) + digits.slice(from: v % 16, to: v % 16 + 1)
+
+    return out
+
+function derived(digest: i64, password: str, salt: str, iterations: u64, length: u64) -> str
+    secret: [u8] @= bytes_of(password)
+    given: [u8] @= bytes_of(salt)
+    key: [u8] @= []
+
+    for _ in range(from: 0, to: to_i64(length).must())
+        key @ key.push(0)
+
+    made = hero_crypto_pbkdf2(
+        digest,
+        password: @secret,
+        password_count: to_u64(secret.len()).must(),
+        salt: @given,
+        salt_count: to_u64(given.len()).must(),
+        iterations: iterations,
+        buffer: @key,
+        count: length
+    )
+
+    if made != to_i64(length).must() || hero_crypto_pbkdf2_last_error() != HERO_CRYPTO_PBKDF2_OK
+        return f"failed: {made}, kind {hero_crypto_pbkdf2_last_error()}"
+    return hex(key)
+
+function main()
+    if hero_crypto_pbkdf2_offers(HERO_CRYPTO_PBKDF2_SHA256) != 1
+        print("this machine computes no PBKDF2: no libcrypto.so.3")
+        return
+
+    # RFC 6070's third case: the member's key, where the build stopped at
+    # the group before the repair.
+    print(derived(HERO_CRYPTO_PBKDF2_SHA1, password: "password", salt: "salt", iterations: 4096, length: 20))
+
+    # RFC 7914's second case, 80,000 iterations by SHA-256.
+    print(derived(HERO_CRYPTO_PBKDF2_SHA256, password: "Password", salt: "NaCl", iterations: 80000, length: 64))
+    secret: [u8] @= [1]
+    salt: [u8] @= [2]
+    key: [u8] @= [0, 0, 0, 0]
+    refused = hero_crypto_pbkdf2(
+        49,
+        password: @secret,
+        password_count: 1,
+        salt: @salt,
+        salt_count: 1,
+        iterations: 1,
+        buffer: @key,
+        count: 4
+    )
+    print(f"a digest none of the four: {refused}, kind {hero_crypto_pbkdf2_last_error()}")
