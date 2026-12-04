@@ -24,6 +24,7 @@ function run_all(scratch: str, compiler: str, @r: report.Report)
     dash_hints_typed(scratch: scratch, compiler: compiler, r: @r)
     hints_typed(scratch: scratch, compiler: compiler, r: @r)
     doc_operands_refused(scratch: scratch, compiler: compiler, r: @r)
+    unheld_dashed_typed(scratch: scratch, compiler: compiler, r: @r)
 
 # **A word holding letters above ASCII is read whole, never cut inside one**
 # (defect 3099). `-o café` aborted at exit 134, `panic: string slice splits a
@@ -705,3 +706,65 @@ constant UNWRITTEN3101: [str]
         "<Json>/x"
         "<json>/café"
     ]
+
+# **A dashed value that is not UTF-8 is asked again in UTF-8** (defect 3103):
+# `heroes build x.hero -o $'-caf\xe9'` was told the form that gives a dashed
+# path, `-o './-caf<0xE9>'`, its bytes written by their value, and that
+# form, typed, wrote a file named `-caf<0xE9>`, ten characters. No `str`
+# holds such a word, so the shell makes it, `printf`'s octal escape, after
+# every flag whose refusal names a form: refused at exit 2 with the words
+# every other value not UTF-8 is told, no form named, nothing written.
+# Skipped on Windows, where no POSIX shell makes the word.
+function unheld_dashed_typed(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/a dashed value that is not UTF-8 is asked again in UTF-8, never told a form naming another file (defect 3103)"
+
+    if shell.exe_suffix() == ".exe"
+        report.keep_skip(@r, label: label, detail: "  no POSIX shell makes a word that is not UTF-8 on Windows")
+        return
+    dir = scratch + "/unheld3103"
+    _ = shell.remove_tree(dir).is_err()
+
+    if shell.mkdir_all(dir).is_err()
+        report.keep_failure(@r, label: label, detail: "  the folder " + dir + " could not be made")
+        return
+    typing = sh_word(shell.whole_path(compiler))
+    titles = sh_word(shell.whole_path("tests/golden/surface-fixtures/quoted3096/titles.hero"))
+    first = sh_word(shell.whole_path("examples/gallery/00-first.hero"))
+    wrong: [str] @= []
+
+    for line in DASH_LINES3096
+        given: [str] @= [typing]
+
+        for one in line
+            if one == "<titles>"
+                given @ given.push(titles)
+            else if one == "<first>"
+                given @ given.push(first)
+            else
+                given @ given.push(one)
+
+        flag = line[line.len() - 1]
+        ran = typed_in(scratch: scratch, folder: dir, typed: given.join(" ") + " \"$(printf '%s\\351 x' -caf)\"")
+        said = "error: the value of `" + flag + "`, `-caf<0xE9> x`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8\n"
+
+        if ran.is_err() || ran.must().code != 2 || ran.must().err != said
+            wrong @ wrong.push(
+                "  `" + line.join(" ") + "` given `-caf<0xE9> x` is not asked again in UTF-8: " + shell.ending(ran)
+            )
+
+    listed_after = shell.attempted_in(
+        scratch: scratch,
+        program: "/bin/ls",
+        words: ["/bin/ls", "-A"],
+        given: [],
+        folder: dir
+    )
+
+    if listed_after.is_err() || listed_after.must().out.len() > 0
+        wrong @ wrong.push("  a refused line wrote into " + dir + ": " + shell.ending(listed_after))
+    _ = shell.remove_tree(dir).is_err()
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
