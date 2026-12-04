@@ -1,7 +1,8 @@
 # The platform layer's Service Control Manager, `hero_scm.h`, bound thin: one
 # function per C function, in C's order, each answering what C answers.
 # Rebel's floor of `service/manage` (`rebel/examples/README.md` § A2): where a
-# call fails it answers -1, and `last_error` then names the kind,
+# call fails it answers -1, and `last_error` then names the kind, `last_why`
+# the reason, a row of the floor's one table with its own words (`why_words`),
 # `last_os_error` the system's number and `last_message` its words; no policy
 # stands here, and the face above it turns every kind into a code.
 #
@@ -28,6 +29,86 @@ extern "hero_scm.h" layer
     constant HERO_SCM_TIMEOUT: i64
     constant HERO_SCM_LIMIT: i64
     constant HERO_SCM_OTHER: i64
+    constant HERO_SCM_NO_PROGRAM: i64
+    # Where a call met the reason it failed for (lane b41-errno-sys): every
+    # stage, the layer's own bounds, a text turned into UTF-16, the manager
+    # opened to connect, the service created and each step of its
+    # configuration, the entry deleted again, a start, a stop, a question, a
+    # deletion.
+    constant HERO_SCM_AT_EVERY: i64
+    constant HERO_SCM_AT_LAYER: i64
+    constant HERO_SCM_AT_TEXT: i64
+    constant HERO_SCM_AT_CONNECT: i64
+    constant HERO_SCM_AT_CREATE: i64
+    constant HERO_SCM_AT_DESCRIBE: i64
+    constant HERO_SCM_AT_RESTARTS: i64
+    constant HERO_SCM_AT_COUNTED: i64
+    constant HERO_SCM_AT_UNDO: i64
+    constant HERO_SCM_AT_START: i64
+    constant HERO_SCM_AT_STOP: i64
+    constant HERO_SCM_AT_QUERY: i64
+    constant HERO_SCM_AT_DELETE: i64
+    # Why a call failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_SCM_WHY_NO_MANAGER: i64
+    constant HERO_SCM_WHY_NAME_LONG: i64
+    constant HERO_SCM_WHY_DESCRIPTION_LONG: i64
+    constant HERO_SCM_WHY_LINE_LONG: i64
+    constant HERO_SCM_WHY_NO_ROOM: i64
+    constant HERO_SCM_WHY_NO_SIZE: i64
+    constant HERO_SCM_WHY_NO_MEMORY: i64
+    constant HERO_SCM_WHY_BAD_HANDLE: i64
+    constant HERO_SCM_WHY_BAD_NAME: i64
+    constant HERO_SCM_WHY_NOT_INSTALLED: i64
+    constant HERO_SCM_WHY_SHUTTING_DOWN: i64
+    constant HERO_SCM_WHY_NO_DATABASE: i64
+    constant HERO_SCM_WHY_NOT_UTF8: i64
+    constant HERO_SCM_WHY_TEXT_ROOM: i64
+    constant HERO_SCM_WHY_TEXT_FLAGS: i64
+    constant HERO_SCM_WHY_TEXT_ARGUMENT: i64
+    constant HERO_SCM_WHY_TEXT_REFUSED: i64
+    constant HERO_SCM_WHY_CONNECT_DENIED: i64
+    constant HERO_SCM_WHY_CONNECT_REFUSED: i64
+    constant HERO_SCM_WHY_CREATE_DENIED: i64
+    constant HERO_SCM_WHY_CIRCULAR: i64
+    constant HERO_SCM_WHY_DUPLICATE_NAME: i64
+    constant HERO_SCM_WHY_CREATE_ARGUMENT: i64
+    constant HERO_SCM_WHY_BAD_ACCOUNT: i64
+    constant HERO_SCM_WHY_EXISTS: i64
+    constant HERO_SCM_WHY_CREATE_MARKED: i64
+    constant HERO_SCM_WHY_CREATE_REFUSED: i64
+    constant HERO_SCM_WHY_DESCRIBE_REFUSED: i64
+    constant HERO_SCM_WHY_RESTARTS_REFUSED: i64
+    constant HERO_SCM_WHY_COUNTED_REFUSED: i64
+    constant HERO_SCM_WHY_UNDO_REFUSED: i64
+    constant HERO_SCM_WHY_START_DENIED: i64
+    constant HERO_SCM_WHY_NO_PROGRAM: i64
+    constant HERO_SCM_WHY_RUNNING: i64
+    constant HERO_SCM_WHY_LOCKED: i64
+    constant HERO_SCM_WHY_DEPENDENCY_DELETED: i64
+    constant HERO_SCM_WHY_DEPENDENCY_FAILED: i64
+    constant HERO_SCM_WHY_DISABLED: i64
+    constant HERO_SCM_WHY_LOGON: i64
+    constant HERO_SCM_WHY_START_MARKED: i64
+    constant HERO_SCM_WHY_NO_THREAD: i64
+    constant HERO_SCM_WHY_START_TIMEOUT: i64
+    constant HERO_SCM_WHY_START_REFUSED: i64
+    constant HERO_SCM_WHY_STOP_DENIED: i64
+    constant HERO_SCM_WHY_DEPENDENTS: i64
+    constant HERO_SCM_WHY_CONTROL_ARGUMENT: i64
+    constant HERO_SCM_WHY_NO_STOP: i64
+    constant HERO_SCM_WHY_BETWEEN: i64
+    constant HERO_SCM_WHY_NOT_ACTIVE: i64
+    constant HERO_SCM_WHY_STOP_TIMEOUT: i64
+    constant HERO_SCM_WHY_STOP_REFUSED: i64
+    constant HERO_SCM_WHY_QUERY_DENIED: i64
+    constant HERO_SCM_WHY_GREW: i64
+    constant HERO_SCM_WHY_QUERY_ARGUMENT: i64
+    constant HERO_SCM_WHY_QUERY_LEVEL: i64
+    constant HERO_SCM_WHY_QUERY_REFUSED: i64
+    constant HERO_SCM_WHY_DELETE_DENIED: i64
+    constant HERO_SCM_WHY_DELETE_MARKED: i64
+    constant HERO_SCM_WHY_DELETE_REFUSED: i64
     # The states `query` answers, the system's own numbers.
     constant HERO_SCM_STATE_STOPPED: i64
     constant HERO_SCM_STATE_START_PENDING: i64
@@ -48,6 +129,12 @@ extern "hero_scm.h" layer
     function hero_scm_last_error() -> i64
     function hero_scm_last_os_error() -> i64
     function hero_scm_last_message(@buffer: [u8] counted_by n lent, n: u64) -> i64
+    function hero_scm_last_why() -> i64
+    function hero_scm_whys() -> i64
+    function hero_scm_why_at(row: i64) -> i64
+    function hero_scm_why_of(stage: i64, number: i64) -> i64
+    function hero_scm_why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    function hero_scm_why_words(why: i64, number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
 
 # 1 where this system has the Service Control Manager, else 0.
 function supported() -> i64
@@ -120,6 +207,55 @@ function last_os_error() -> i64
 # - `n`: the bytes `buffer` holds; 0 asks the length alone.
 function last_message(@buffer: [u8], n: u64) -> i64
     return hero_scm_last_message(@buffer, n: n)
+
+# The reason of the last call's failure on this thread, a `HERO_SCM_WHY_*`; 0
+# where it did not fail, or failed on an argument.
+function last_why() -> i64
+    return hero_scm_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of its
+# own.
+function whys() -> i64
+    return hero_scm_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_scm_why_at(row)
+
+# The reason the floor gives the platform's number `number` at the stage
+# `stage`: the stage's row of that number, then the row every stage shares,
+# then the stage's last row; 0 for a stage this platform does not meet.
+#
+# - `stage`: a `HERO_SCM_AT_*`.
+# - `number`: the platform's number.
+function why_of(stage: i64, number: i64) -> i64
+    return hero_scm_why_of(stage: stage, number: number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_SCM_WHY_*`.
+# - `stage`: set to the row's `HERO_SCM_AT_*`.
+# - `number`: set to the row's number, the system's, or 0 at the layer.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    return hero_scm_why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `number` in them, into
+# `buffer`, with no zero after them: their length in bytes, an answer greater
+# than `n` saying the buffer was short, which then holds nothing; -1 where
+# this platform holds no row for `why`.
+#
+# - `why`: a `HERO_SCM_WHY_*`.
+# - `number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_scm_why_words(why: why, number: number, @buffer, n: n)
 
 test "hero_scm supported: Windows alone"
     match os.system()

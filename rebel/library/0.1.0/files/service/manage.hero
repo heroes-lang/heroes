@@ -28,8 +28,10 @@
 # a span of 0 asks and answers at once, `timeout` where the state is not
 # reached yet, and the request stands either way.
 #
-# It fails with `invalid`, `exists`, `not_found`, `permission`, `timeout`,
-# `limit`, `unsupported` and `failed` (README § A4).
+# It fails with `invalid`, `exists`, `not_found`, `file_not_found`,
+# `permission`, `timeout`, `limit`, `unsupported` and `failed` (README § A4);
+# on Windows each failure the Service Control Manager gave is told by its
+# reason, its message naming the cause.
 #
 # Not written yet, each a `pending` block of its ledger: the services a
 # manager holds, listed.
@@ -45,6 +47,7 @@ use service/manage/internal/launchd
 use service/manage/internal/scm
 use service/manage/internal/systemd
 use service/manage/internal/unit
+use service/manage/internal/whys
 use strings
 use time
 
@@ -69,18 +72,27 @@ constant EXISTS: str
 constant NOT_FOUND: str
     "not_found"
 
+# The program a service of the Service Control Manager runs names nothing: it
+# was moved or deleted after the install. `start` and `restart` fail with it
+# on Windows.
+constant FILE_NOT_FOUND: str
+    "file_not_found"
+
 # The system refuses the program what the call does: a system service is
-# installed, started and removed by an administrator (root on Linux and macOS).
+# installed, started and removed by an administrator (root on Linux and
+# macOS); on Windows a service's own security may refuse a question too.
 constant PERMISSION: str
     "permission"
 
-# The service did not reach the state asked in the span given, or a manager's
-# program did not answer in a minute. `start`, `stop`, `restart` and `remove`
-# fail with it.
+# The service did not reach the state asked in the span given, or took no
+# stop in it while it was starting or stopping; a manager's program did not
+# answer in a minute; or the Service Control Manager waited on a service past
+# its 30 seconds. `start`, `stop`, `restart` and `remove` fail with it.
 constant TIMEOUT: str
     "timeout"
 
-# The system has no memory left for the call.
+# The system, or the layer below this package, has no memory left for the
+# call.
 constant LIMIT: str
     "limit"
 
@@ -699,6 +711,13 @@ test "install on Windows: a user's service, a working folder and a restart at ev
     match install(d)
         .ok _  => assert false
         .err e => assert e.code == UNSUPPORTED
+
+# The floor's one table of the reasons a call of the Service Control Manager
+# fails for (lane b41-errno-sys): the walk makes each row this machine can
+# make, feeds the classifier the rest, and asserts each code and each message
+# whole (`service/manage/internal/whys`).
+test "the floor's one table: every reason a call of the Service Control Manager fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-sys)"
+    assert whys.walked_all()
 
 ## Examples
 
