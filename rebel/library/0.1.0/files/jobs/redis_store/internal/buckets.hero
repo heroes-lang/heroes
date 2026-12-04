@@ -91,7 +91,12 @@ function run(@c: redis.Client, script: str, name: str, given: [str]) -> [str]?
 # - `items`: the reply's words.
 function bucket_of(items: [str]) -> jobs.Bucket?
     return ok(
-        jobs.Bucket(every: time.nanoseconds(replies.whole(replies.word_at(items, 1)?)?), burst: replies.whole(replies.word_at(items, 2)?)?, empty_at: time.Instant(unix_nanoseconds: replies.whole(replies.word_at(items, 3)?)?), seen: time.Instant(unix_nanoseconds: replies.whole(replies.word_at(items, 4)?)?))
+        jobs.Bucket(
+            every: time.nanoseconds(replies.whole(replies.word_at(items, 1)?)?),
+            burst: replies.whole(replies.word_at(items, 2)?)?,
+            empty_at: time.Instant(unix_nanoseconds: replies.whole(replies.word_at(items, 3)?)?),
+            seen: time.Instant(unix_nanoseconds: replies.whole(replies.word_at(items, 4)?)?)
+        )
     )
 
 # Makes limit `name` full, or changes the one there keeping its tokens.
@@ -149,7 +154,14 @@ function take(@c: redis.Client, name: str, n: i64, longest: time.Duration, clock
     else
         found.empty_at
     return ok(
-        taking.Taken(granted: granted, bucket: jobs.Bucket(every: found.every, burst: found.burst, empty_at: empty_at, seen: at), tokens: n, fits: replies.word_at(items, 6)? == "1", finish: finish, delay: delay)
+        taking.Taken(
+            granted: granted,
+            bucket: jobs.Bucket(every: found.every, burst: found.burst, empty_at: empty_at, seen: at),
+            tokens: n,
+            fits: replies.word_at(items, 6)? == "1",
+            finish: finish,
+            delay: delay
+        )
     )
 
 # Gives reservation `taken` of limit `name` back, as far as no later taking
@@ -240,38 +252,6 @@ function tokens_at(@c: redis.Client, name: str, ms: i64) -> f64
     held = read(@c, name: name, clock: at_ms(ms)).must()
     return jobs.tokens(limit: held, at: held.seen)
 
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function bucket_code(r: jobs.Bucket?) -> str
-    match r
-        .ok _  => return "ok"
-        .err e => return e.code
-
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function reserve_code(r: jobs.Reservation?) -> str
-    match r
-        .ok _  => return "ok"
-        .err e => return e.code
-
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function taken_code(r: taking.Taken?) -> str
-    match r
-        .ok _  => return "ok"
-        .err e => return e.code
-
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function allowed_code(r: jobs.Allowed?) -> str
-    match r
-        .ok _  => return "ok"
-        .err e => return e.code
-
 # A row of `gcra.change_rows` as the store answers it: a limit `name` of a
 # token every `row[0]` nanoseconds and a burst of `row[1]`, set at the
 # origin, `row[2]` tokens reserved there, changed `row[3]` nanoseconds later
@@ -292,14 +272,6 @@ function changed(@c: redis.Client, name: str, row: [i64]) -> [i64]?
 
     after = set(@c, name: name, every: time.nanoseconds(row[4]), burst: row[5], clock: .scripted(at: gcra.change_at(row)?))?
     return gcra.change_answer(row, after: after)
-
-# The code `r` failed with, or `ok`.
-#
-# - `r`: the answer.
-function done_code(r: ()?) -> str
-    match r
-        .ok _  => return "ok"
-        .err e => return e.code
 
 test "the prelude's whole numbers: sums, differences, products and quotients past 2^53 and past an i64, as Python 3's integers answer them"
     match live.connect()
@@ -337,27 +309,27 @@ test "the refusals: a name empty, with a zero byte or too long, no token, no lim
             zero: [u8] = [97, 0, 98]
 
             for bad in ["", zero.validated_bytes().must(), repeat("x", 257)]
-                assert bucket_code(set(@c, name: bad, every: second, burst: 1, clock: at_ms(0))) == jobs.INVALID
-                assert taken_code(take(@c, name: bad, n: 1, longest: none, clock: at_ms(0))) == jobs.INVALID
-                assert bucket_code(give_back(@c, name: bad, taken: given, clock: at_ms(0))) == jobs.INVALID
-                assert bucket_code(read(@c, name: bad, clock: at_ms(0))) == jobs.INVALID
-                assert done_code(remove(@c, name: bad)) == jobs.INVALID
+                assert taking.code_of(set(@c, name: bad, every: second, burst: 1, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(take(@c, name: bad, n: 1, longest: none, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(give_back(@c, name: bad, taken: given, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(read(@c, name: bad, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(remove(@c, name: bad)) == jobs.INVALID
 
             for n in [0, -1]
-                assert taken_code(take(@c, name: "real", n: n, longest: none, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(take(@c, name: "real", n: n, longest: none, clock: at_ms(0))) == jobs.INVALID
 
-            assert reserve_code(reserve_at(@c, name: "real", n: 3, ms: 0)) == jobs.INVALID
+            assert taking.code_of(reserve_at(@c, name: "real", n: 3, ms: 0)) == jobs.INVALID
             assert !allow_at(@c, name: "real", n: 3, ms: 0).must().granted
-            assert taken_code(take(@c, name: "absent", n: 1, longest: none, clock: at_ms(0))) == jobs.NOT_FOUND
-            assert bucket_code(give_back(@c, name: "absent", taken: given, clock: at_ms(0))) == jobs.NOT_FOUND
-            assert bucket_code(read(@c, name: "absent", clock: at_ms(0))) == jobs.NOT_FOUND
-            assert done_code(remove(@c, name: "absent")) == jobs.NOT_FOUND
+            assert taking.code_of(take(@c, name: "absent", n: 1, longest: none, clock: at_ms(0))) == jobs.NOT_FOUND
+            assert taking.code_of(give_back(@c, name: "absent", taken: given, clock: at_ms(0))) == jobs.NOT_FOUND
+            assert taking.code_of(read(@c, name: "absent", clock: at_ms(0))) == jobs.NOT_FOUND
+            assert taking.code_of(remove(@c, name: "absent")) == jobs.NOT_FOUND
 
             for rate in [none, time.Duration(nanoseconds: -1)]
-                assert bucket_code(set(@c, name: "real", every: rate, burst: 1, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(set(@c, name: "real", every: rate, burst: 1, clock: at_ms(0))) == jobs.INVALID
 
-            assert bucket_code(set(@c, name: "real", every: second, burst: 0, clock: at_ms(0))) == jobs.INVALID
-            assert bucket_code(set(@c, name: "real", every: time.days(365), burst: 100, clock: at_ms(0))) == jobs.INVALID
+            assert taking.code_of(set(@c, name: "real", every: second, burst: 0, clock: at_ms(0))) == jobs.INVALID
+            assert taking.code_of(set(@c, name: "real", every: time.days(365), burst: 100, clock: at_ms(0))) == jobs.INVALID
             assert read(@c, name: "real", clock: at_ms(0)).must().burst == 2
             _ = redis.call(
                 @c,
@@ -366,10 +338,10 @@ test "the refusals: a name empty, with a zero byte or too long, no token, no lim
             _ = redis.call(@c, ["SET", key_of("text"), "a string"]).must()
 
             for odd in ["odd", "text"]
-                assert bucket_code(read(@c, name: odd, clock: at_ms(0))) == jobs.INVALID
-                assert taken_code(take(@c, name: odd, n: 1, longest: none, clock: at_ms(0))) == jobs.INVALID
-                assert bucket_code(set(@c, name: odd, every: second, burst: 1, clock: at_ms(0))) == jobs.INVALID
-                assert bucket_code(give_back(@c, name: odd, taken: given, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(read(@c, name: odd, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(take(@c, name: odd, n: 1, longest: none, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(set(@c, name: odd, every: second, burst: 1, clock: at_ms(0))) == jobs.INVALID
+                assert taking.code_of(give_back(@c, name: odd, taken: given, clock: at_ms(0))) == jobs.INVALID
                 remove(@c, name: odd).must()
 
             far = time.nanoseconds(1_000_000_000_000_000_000)
@@ -379,12 +351,12 @@ test "the refusals: a name empty, with a zero byte or too long, no token, no lim
                 _ = reserve_at(@c, name: "far", n: 1, ms: 0).must()
 
             before = read(@c, name: "far", clock: at_ms(0)).must()
-            assert reserve_code(reserve_at(@c, name: "far", n: 1, ms: 0)) == jobs.DOES_NOT_FIT
+            assert taking.code_of(reserve_at(@c, name: "far", n: 1, ms: 0)) == jobs.DOES_NOT_FIT
             assert allow_at(@c, name: "far", n: 1, ms: 0).is_err()
-            assert bucket_code(set(@c, name: "far", every: time.nanoseconds(2_305_843_009_213_693_952), burst: 1, clock: at_ms(0))) == jobs.DOES_NOT_FIT
+            assert taking.code_of(set(@c, name: "far", every: time.nanoseconds(2_305_843_009_213_693_952), burst: 1, clock: at_ms(0))) == jobs.DOES_NOT_FIT
             assert read(@c, name: "far", clock: at_ms(0)).must() == before
             remove(@c, name: "far").must()
-            assert bucket_code(read(@c, name: "far", clock: at_ms(0))) == jobs.NOT_FOUND
+            assert taking.code_of(read(@c, name: "far", clock: at_ms(0))) == jobs.NOT_FOUND
             redis.close(@c).must()
 
 test "take: a burst of three at one a second, as golang.org/x/time/rate v0.14.0 answers AllowN at the same times"
@@ -486,7 +458,7 @@ test "take: time named earlier than an earlier call is read at that call's time,
             _ = set(@c, name: "one", every: time.seconds(1), burst: 1, clock: at_ms(0)).must()
             assert allow_at(@c, name: "one", n: 1, ms: 0).must().granted
             half = time.milliseconds(500)
-            assert reserve_code(taking.reserved(take(@c, name: "one", n: 1, longest: half, clock: at_ms(0)).must(), within: half)) == jobs.TIMEOUT
+            assert taking.code_of(taking.reserved(take(@c, name: "one", n: 1, longest: half, clock: at_ms(0)).must(), within: half)) == jobs.TIMEOUT
             assert gcra.close(a: tokens_at(@c, name: "one", ms: 0), b: 0.0)
             second = time.seconds(1)
             waited = taking.reserved(
@@ -525,7 +497,7 @@ test "take, give_back and set: a thousand takings, reservations, give-backs and 
 
                 if kind < 3
                     match jobs.allow(limit: mine, at: gcra.at_ms(ms), n: n)
-                        .err e => assert allowed_code(allow_at(@c, name: "twin", n: n, ms: ms)) == e.code
+                        .err e => assert taking.code_of(allow_at(@c, name: "twin", n: n, ms: ms)) == e.code
                         .ok want =>
                             got = allow_at(@c, name: "twin", n: n, ms: ms).must()
                             assert got.granted == want.granted && got.bucket.empty_at == want.bucket.empty_at
@@ -534,7 +506,7 @@ test "take, give_back and set: a thousand takings, reservations, give-backs and 
                                 mine @ want.bucket
                 else if kind < 5
                     match jobs.reserve(limit: mine, at: gcra.at_ms(ms), n: n)
-                        .err e => assert reserve_code(reserve_at(@c, name: "twin", n: n, ms: ms)) == e.code
+                        .err e => assert taking.code_of(reserve_at(@c, name: "twin", n: n, ms: ms)) == e.code
                         .ok want =>
                             got = reserve_at(@c, name: "twin", n: n, ms: ms).must()
                             assert got.delay == want.delay && got.ready == want.ready && got.finish == want.finish
@@ -550,7 +522,7 @@ test "take, give_back and set: a thousand takings, reservations, give-backs and 
                     pick = step % rates.len()
 
                     match jobs.with_rate(limit: mine, at: gcra.at_ms(ms), every: rates[pick], burst: bursts[pick])
-                        .err e => assert bucket_code(set(@c, name: "twin", every: rates[pick], burst: bursts[pick], clock: at_ms(ms))) == e.code
+                        .err e => assert taking.code_of(set(@c, name: "twin", every: rates[pick], burst: bursts[pick], clock: at_ms(ms))) == e.code
                         .ok want =>
                             got = set(
                                 @c,
