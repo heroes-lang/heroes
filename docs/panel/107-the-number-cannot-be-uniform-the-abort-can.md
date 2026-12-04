@@ -376,3 +376,19 @@ Nothing — this was the full panel. What it cost: five seats, four of which
 compiled, about 25 minutes of wall clock. What the two non-compiling seats
 bought is stated at the top of this file, because the choice to run full rather
 than soundness was the coordinator's and it should be scoreable.
+
+## The frame row, scored 2026-12-03 (added by panel 265's coordinator)
+
+The compiler-engineer's row, *at least one `selfhost/` function still exceeds 65,536
+bytes of frame, so a 1,000-deep path through it exhausts 64 MB*, was left above for
+*M-qbe-backend's* close. That row left the chain on 2026-12-03 by the author's
+*never*, and `/step` says a prediction is scored or `lapsed`, never renewed with a new
+milestone name, so panel 265 scored it: `clang -std=gnu11 -O0 -c -fstack-usage -I
+runtime seed/heroes.c` over the compiler's C at `9f181da26`, exit 0, 13,908 functions,
+**2 over 65,536 bytes** (`h_cliproduce_produce` 117,904, `h_emitffi_explain` 95,632)
+and 42 over 21,845, against this row's 1 and 14 of 2,913. **The frame half HOLDS.**
+**Its consequence cannot be scored as written**: the compiler has run on a 256 MiB
+stack since `0650990ff` (2026-10-03, defect 169, panel 184's R5), not 64 MB, and
+neither function calls itself (their 3 and 1 call sites stand outside their bodies; a
+cycle through other functions is unread). The `.su` file is in
+`docs/panel/265-reports/evidence.tar.xz`, and the reading is panel 265's R6.
