@@ -121,11 +121,13 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
     # b41-dwarf, from lane b41-harness's draft beside defect 3057): POSIX's
     # `execve` answers 2 for a clang whose interpreter or loader is missing as
     # for no clang, and the note below sent the author to the PATH, where it
-    # stood. The runtime's search names the file (`ran.found`).
-    if !ran.started && ran.why == 2 && ran.found.len() > 0
+    # stood. The runtime's search names the file (`ran.found`). **And so is
+    # any path such a file needs that cannot be followed** (defect 3087): a
+    # clang opening `#!/etc/hosts/sh`, 20, was not on this machine.
+    if !ran.started && ran.found.len() > 0 && os_reason.needs_unreached(ran.why)
         return fail(
             code: "not_started",
-            msg: os_reason.found_unstarted(program: "clang", found: ran.found) + ", so " + what + " did not run; " + os_reason.told(ran.why) + ".\n  " + os_reason.found_missing(ran.found)
+            msg: os_reason.found_unstarted(program: "clang", found: ran.found) + ", so " + what + " did not run; " + os_reason.told(ran.why) + ".\n  " + os_reason.found_way(found: ran.found, why: ran.why)
         )
 
     if !ran.started
@@ -286,3 +288,28 @@ test "a clang that is there and cannot start is told by its file, never as not o
         .err e =>
             assert e.code == "not_started"
             assert e.msg == "clang is on this machine, at `" + tool + "`, and could not be started, so compiling the runtime did not run; the operating system's own reason is 2.\n  2 of a file that is there is a file it needs to start that is missing, a script's interpreter or a program's loader: repair or replace `" + tool + "`"
+
+# Defect 3087: a clang whose interpreter's path runs through a file, which
+# `execve` answers 20, is that file's, never the note sending the author to
+# the PATH. The path is read from the folder the test runs in, as this Mac's
+# and the Linux arm64 image's kernels read one (measured); Windows starts no
+# script by its first line.
+test "a clang whose interpreter's path runs through a file is told by its file, never as not on the PATH (defect 3087)"
+    if process.exe_suffix() == ".exe"
+        return
+    dir = "build/selftest-clang-asked-3087"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/a-file", text: "x\n").is_err()
+    tool = dir + "/clang"
+    assert !write_file(path: tool, text: "#!" + dir + "/a-file/sh\necho clang\n").is_err()
+    made = process.run(program: "chmod", words: ["chmod", "755", tool], out: process.discard(), err: process.discard())
+    assert made.started && made.code == 0
+
+    match asked(program: tool, words: [tool, "--version"], what: "compiling the runtime", err_path: dir + "/err.txt", out_path: "")
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "clang is on this machine, at `" + tool + "`, and could not be started, so compiling the runtime did not run; the operating system's own reason is 20.\n  20 of a file that is there is a path it needs to start, a script's interpreter or a program's loader, that runs through a file as if it were a folder: repair or replace `" + tool + "`"
+
+    assert !process.remove_tree(dir).is_err()

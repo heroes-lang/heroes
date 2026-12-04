@@ -1816,11 +1816,24 @@ static pid_t hero_run_reap(pid_t child, int slot, int *wait_status, int nohang,
  * does, so a program of that name further along still starts; where none
  * does, the first such file is the answer's, as the first refused one is for
  * EACCES, which outranks it as before. A dangling link is no file (`stat`
- * follows it). The parent names the file (`hero_run_found`). */
+ * follows it). The parent names the file (`hero_run_found`).
+ *
+ * **AND SO IS EVERY OTHER REASON THE SEARCH PASSES OVER, WITH ITS OWN
+ * NUMBER** (defect 3087): `execve` answers ENOTDIR for a script whose
+ * interpreter's path runs through a file (`#!/etc/hosts/sh`), ELOOP for one
+ * through links that loop, ENAMETOOLONG on Darwin for a name in it past
+ * NAME_MAX, as it answers them of a candidate that names nothing (measured
+ * here, 20, 62 and 63, and in the Linux arm64 image, 20 and 40; Linux's
+ * execve(2) names *a script or ELF interpreter* under ENOENT and ENOTDIR,
+ * which is what defect 3087 quotes). Where `stat` finds the
+ * candidate, the reason is about what it needs to start, and the first such
+ * file is kept with it; until then each was passed over silently and the
+ * search answered ENOENT with no file, *not on this machine* to every reader. */
 static int hero_run_exec(const HeroRunLaunch *launch, int *found) {
     char **block = launch->environment != NULL ? launch->environment : environ;
     int refused = -1;
     int stranded = -1;
+    int stranded_why = ENOENT;
     *found = -1;
     for (int k = 0; launch->candidates[k] != NULL; k += 1) {
         char *at = launch->candidates[k];
@@ -1837,14 +1850,16 @@ static int hero_run_exec(const HeroRunLaunch *launch, int *found) {
             if (refused < 0 && stat(at, &seen) == 0) refused = k;
             break;
         case ENOENT:
-            if (stranded < 0 && stat(at, &seen) == 0) stranded = k;
-            break;
         case ENOTDIR:
         case ELOOP:
         case ENAMETOOLONG:
         case ESTALE:
         case ENODEV:
         case ETIMEDOUT:
+            if (stranded < 0 && stat(at, &seen) == 0) {
+                stranded = k;
+                stranded_why = failure;
+            }
             break;
         default:
             if (stat(at, &seen) == 0) *found = k;
@@ -1856,7 +1871,7 @@ static int hero_run_exec(const HeroRunLaunch *launch, int *found) {
         return EACCES;
     }
     *found = stranded;
-    return ENOENT;
+    return stranded >= 0 ? stranded_why : ENOENT;
 }
 
 static void hero_run_child(int report, int tty, const char *in_path,

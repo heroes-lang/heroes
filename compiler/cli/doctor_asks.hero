@@ -413,3 +413,25 @@ test "a probe that ran and gave no answer is told by what it did, never as not f
     read = "`" + gone + " --version` exited 0, and its answer could not be read back: no file at " + dir + "/heroes-doctor-out.txt."
     assert lost.len() > read.len() && lost.slice(from: 0, to: read.len()) == read
     assert !process.remove_tree(dir).is_err()
+
+# Defect 3087: the doctor's clang row of a clang whose interpreter's path runs
+# through a file, 20, names that file and why, never *not found — install a C
+# toolchain*. The path is read from the folder the test runs in, as this
+# Mac's and the Linux arm64 image's kernels read one (measured); Windows
+# starts no script by its first line.
+test "a program whose interpreter's path runs through a file is told by its file and why, never as not found (defect 3087)"
+    if process.exe_suffix() == ".exe"
+        return
+    dir = "build/selftest-doctor-asks-3087"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/a-file", text: "x\n").is_err()
+    tool = dir + "/clang"
+    assert !write_file(path: tool, text: "#!" + dir + "/a-file/sh\necho clang\n").is_err()
+    made = process.run(program: "chmod", words: ["chmod", "755", tool], out: process.discard(), err: process.discard())
+    assert made.started && made.code == 0
+    ran = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+    assert !ran.started && ran.why == 20 && ran.found == tool
+    assert told(refused_start(program: "clang", ran: ran), otherwise: "not found — install a C toolchain") == "clang is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 20 — 20 of a file that is there is a path it needs to start, a script's interpreter or a program's loader, that runs through a file as if it were a folder: repair or replace `" + tool + "`"
+    assert unstarted(capture(program: tool, words: [tool, "--version"], scratch: ok(dir)))
+    assert !process.remove_tree(dir).is_err()

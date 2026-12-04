@@ -122,12 +122,14 @@ function worded(pkgconfig: str, complained: str, present: bool) -> str
 # program's loader, and the runtime's search names the file it found
 # (`ran.found`, `os_reason.found_unstarted`). A PATH whose first `pkg-config`
 # opened `#!/nonexistent/...` was told *pkg-config is not on this machine* and
-# *install pkg-config*, of a `pkg-config` standing first on it.
+# *install pkg-config*, of a `pkg-config` standing first on it. **So is any
+# path such a file needs that cannot be followed** (defect 3087,
+# `os_reason.needs_unreached`): one opening `#!/etc/hosts/sh` answers 20.
 function unasked(pkgconfig: str, ran: process.Ran) -> str
     why = ran.why
 
-    if why == 2 && ran.found.len() > 0
-        return "heroes-ffi-pkgconfig `" + pkgconfig + "` cannot be looked up: " + os_reason.found_unstarted(program: "pkg-config", found: ran.found) + ": " + os_reason.told(why) + "; and `pkgconfig \"" + pkgconfig + "\"` asks it where the library is\n  " + os_reason.found_missing(ran.found) + ", or name the library directly with `link`"
+    if ran.found.len() > 0 && os_reason.needs_unreached(why)
+        return "heroes-ffi-pkgconfig `" + pkgconfig + "` cannot be looked up: " + os_reason.found_unstarted(program: "pkg-config", found: ran.found) + ": " + os_reason.told(why) + "; and `pkgconfig \"" + pkgconfig + "\"` asks it where the library is\n  " + os_reason.found_way(found: ran.found, why: why) + ", or name the library directly with `link`"
 
     if why == 2
         return "heroes-ffi-pkgconfig `" + pkgconfig + "` cannot be looked up: pkg-config is not on this machine, and `pkgconfig \"" + pkgconfig + "\"` asks it where the library is\n  install pkg-config, or name the library directly with `link`"
@@ -428,3 +430,45 @@ test "a pkg-config that is there and cannot start is told by its file, never as 
     d = ffi_build.pkgconfig_problem(s, parsed.decls, stderr: told, line: head).must()
     assert d.code == "ffi_pkgconfig" && source.span_text(s, d.span) == "\"zlib\""
     assert d.notes == [way]
+
+# Defect 3087: a pkg-config whose interpreter's path cannot be followed, 20
+# through a file and the system's own number through links that loop, is
+# that file's, kept by the runtime's search and named, never *not on this
+# machine*. Windows starts no script by its first line, so it is asked off
+# Windows alone.
+test "a pkg-config whose interpreter's path cannot be followed is told by its file, never as not on this machine (defect 3087)"
+    if process.exe_suffix() == ".exe"
+        return
+    dir = "build/selftest-package-3087"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    root = files.resolved(dir).must()
+    assert !write_file(path: dir + "/a-file", text: "x\n").is_err()
+
+    for pair in [["loop1", "loop2"], ["loop2", "loop1"]]
+        linked = process.run(
+            program: "ln",
+            words: ["ln", "-s", pair[1], dir + "/" + pair[0]],
+            out: process.discard(),
+            err: process.discard()
+        )
+        assert linked.started && linked.code == 0
+
+    shapes = [
+        ["through-a-file", root + "/a-file/sh", "runs through a file as if it were a folder"]
+        ["through-a-loop", root + "/loop1", "runs through links that loop"]
+    ]
+
+    for shape in shapes
+        tool = dir + "/" + shape[0]
+        assert !write_file(path: tool, text: "#!" + shape[1] + "\necho 0.29.2\n").is_err()
+        assert !files.set_mode(path: tool, mode: 493).is_err()
+        ran = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+        assert !ran.started && ran.found == tool && ran.why != 2 && ran.why != 13
+        assert shape[0] != "through-a-file" || ran.why == 20
+        number = ran.why.to_str()
+        head = "heroes-ffi-pkgconfig `zlib` cannot be looked up: pkg-config is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is " + number + "; and `pkgconfig \"zlib\"` asks it where the library is"
+        way = number + " of a file that is there is a path it needs to start, a script's interpreter or a program's loader, that " + shape[2] + ": repair or replace `" + tool + "`, or name the library directly with `link`"
+        assert unasked(pkgconfig: "zlib", ran: ran) == head + "\n  " + way
+
+    assert !process.remove_tree(dir).is_err()
