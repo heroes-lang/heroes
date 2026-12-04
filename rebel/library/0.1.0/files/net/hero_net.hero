@@ -144,6 +144,7 @@ extern "hero_net.h" layer
     constant HERO_NET_WHY_ECHO_NO_RESOURCES: i64
     constant HERO_NET_WHY_ECHO_INVALID: i64
     constant HERO_NET_WHY_INTERFACES_ROOM: i64
+    constant HERO_NET_WHY_LISTENER_SHUT: i64
     # The bytes a buffer must have for the layer to write an address into it.
     constant HERO_NET_ADDRESS_MOST: u64
     # What a call taking a time takes for no limit, -1; 0 is then a time

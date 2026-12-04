@@ -438,6 +438,13 @@ static const hero_reason hero_net_reasons[] = {
      "this program holds as many sockets as this layer keeps for one process, 65,536 open and not closed"},
     {HERO_NET_WHY_PORT_ZERO, HERO_NET_AT_LAYER, HERO_NET_ADDRESS, true, 0, HERO_REASON_NONE,
      "no connection is made to port 0, which names no port a program listens on"},
+    /* `hero_net_shutdown` asks a listener first, where Linux would stop it
+     * listening; Darwin, which tells no listener by `SO_ACCEPTCONN`, asks the
+     * system, which answers ENOTCONN (`HERO_NET_WHY_NOT_CONNECTED`). Until
+     * then the layer's refusal read *the peer closed or reset the
+     * connection* (lane b41-errno-net, measured in the Linux image). */
+    {HERO_NET_WHY_LISTENER_SHUT, HERO_NET_AT_LAYER, HERO_NET_RESET, true, 0, HERO_REASON_NONE,
+     "the socket listens, and a listener is connected to nothing: it has no side to shut down"},
 #if defined(_WIN32)
     /* Every stage. */
     {HERO_NET_WHY_NO_DESCRIPTOR, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, WSAEMFILE, HERO_REASON_NONE,
@@ -4201,7 +4208,7 @@ int64_t hero_net_shutdown(hero_net_socket *s, int64_t how) {
      * Darwin and Windows refuse it as no connection. */
     if (hero_net_listens(fd)) {
         (void)hero_net_done(slot);
-        hero_net_fail(HERO_NET_RESET, 0);
+        hero_net_fail_why(HERO_NET_WHY_LISTENER_SHUT, 0);
         return -1;
     }
 #if defined(_WIN32)

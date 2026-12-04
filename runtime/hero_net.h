@@ -415,6 +415,7 @@ int64_t hero_net_last_os_error(void);
 #define HERO_NET_WHY_ECHO_NO_RESOURCES 85
 #define HERO_NET_WHY_ECHO_INVALID 86
 #define HERO_NET_WHY_INTERFACES_ROOM 87
+#define HERO_NET_WHY_LISTENER_SHUT 88
 
 /* The reason of the last call's failure on this thread, a `HERO_NET_WHY_*`
  * (above); 0 where the last call did not fail, or failed for a reason no row

@@ -8,9 +8,11 @@
 # reads (`failure.last`) are asserted: a connection to a port nothing listens
 # on, one to port 0 (Darwin's EADDRNOTAVAIL, Linux's refusal), a listener on a
 # port another holds, one on an address of no interface here, one on a port
-# below 1024 (fed where this user may take one, root), a datagram longer than
-# the system sends, a listener shut down, and on Darwin a name the resolver
-# knows not. Where it cannot, a descriptor table full, a network down, a
+# below 1024 (fed where this user may take one: root, or the image, whose
+# Docker opens the low ports to every user, measured), a datagram longer than
+# the system sends, a listener shut down (Darwin's ENOTCONN, the layer's own
+# refusal on Linux), on Linux a broadcast with the option off (EACCES), and on
+# Darwin a name the resolver knows not. Where it cannot, a descriptor table full, a network down, a
 # keep-alive given up, its number is fed to the classifier
 # (`hero_net.why_of`), which must find the row back, and its code and words
 # are asserted. Every row says whether a call can meet it, and that is
@@ -199,8 +201,22 @@ function too_long() -> bool
 function shut_listener() -> bool
     l @= hero_net.listen(address: "127.0.0.1", port: 0)
     answer = hero_net.shutdown(l, how: hero_net.HERO_NET_SHUT_WRITE)
-    every = answer == -1 && made(hero_net.HERO_NET_WHY_NOT_CONNECTED)
+    why: i64 @= hero_net.HERO_NET_WHY_NOT_CONNECTED
+
+    if on_linux() || on_windows()
+        why @ hero_net.HERO_NET_WHY_LISTENER_SHUT
+    every = answer == -1 && made(why)
     _ = hero_net.close(@l)
+    return every
+
+# A datagram to the broadcast address from a socket whose broadcast option is
+# off: Linux refuses it EACCES (measured in the image), Darwin sends it.
+function broadcast() -> bool
+    u @= hero_net.udp(address: "0.0.0.0", port: 0)
+    one: [u8] @= [0]
+    sent = hero_net.send_to(u, @one, n: 1, address: "255.255.255.255", port: 9)
+    every = sent == -1 && made(hero_net.HERO_NET_WHY_DATAGRAM_DENIED)
+    _ = hero_net.close(@u)
     return every
 
 # A name the resolver knows not: `.invalid` is reserved never to name a host
@@ -241,8 +257,14 @@ function walked(why: i64) -> bool
     if why == hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
         return too_long()
 
-    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED
+    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED && !on_linux()
         return shut_listener()
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT && on_linux()
+        return shut_listener()
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_DENIED && on_linux()
+        return broadcast()
 
     if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN && !on_linux()
         return unknown_name()
@@ -281,13 +303,14 @@ function walked_all() -> bool
 # The rows this platform's table holds, written by the lane's script
 # (`logs/b41/errno-net/gen-owed.py`) from `hero_net.c` preprocessed for each
 # platform: so a row's words changed in the table and not here, or here and
-# not there, is a failure of the walk. Darwin's 76 rows, Linux's
-# 76, Windows' 69.
+# not there, is a failure of the walk. Darwin's 77 rows, Linux's
+# 77, Windows' 70.
 
 function owed_whys_darwin() -> [i64]
     return [
         hero_net.HERO_NET_WHY_SLOTS
         hero_net.HERO_NET_WHY_PORT_ZERO
+        hero_net.HERO_NET_WHY_LISTENER_SHUT
         hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         hero_net.HERO_NET_WHY_NO_OPEN_FILE
         hero_net.HERO_NET_WHY_NO_BUFFERS
@@ -389,6 +412,9 @@ function owed_code_darwin(why: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_PORT_ZERO
         return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "closed"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return "limit"
@@ -621,6 +647,9 @@ function owed_words_darwin(why: i64, number: i64) -> str
     if why == hero_net.HERO_NET_WHY_PORT_ZERO
         return "no connection is made to port 0, which names no port a program listens on"
 
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
+
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return f"this program holds as many descriptors as it may open, and the call needed one more (system error {number})"
 
@@ -849,6 +878,7 @@ function owed_whys_linux() -> [i64]
     return [
         hero_net.HERO_NET_WHY_SLOTS
         hero_net.HERO_NET_WHY_PORT_ZERO
+        hero_net.HERO_NET_WHY_LISTENER_SHUT
         hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         hero_net.HERO_NET_WHY_NO_OPEN_FILE
         hero_net.HERO_NET_WHY_NO_BUFFERS
@@ -950,6 +980,9 @@ function owed_code_linux(why: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_PORT_ZERO
         return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "closed"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return "limit"
@@ -1182,6 +1215,9 @@ function owed_words_linux(why: i64, number: i64) -> str
     if why == hero_net.HERO_NET_WHY_PORT_ZERO
         return "no connection is made to port 0, which names no port a program listens on"
 
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
+
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return f"this program holds as many descriptors as it may open, and the call needed one more (system error {number})"
 
@@ -1410,6 +1446,7 @@ function owed_whys_windows() -> [i64]
     return [
         hero_net.HERO_NET_WHY_SLOTS
         hero_net.HERO_NET_WHY_PORT_ZERO
+        hero_net.HERO_NET_WHY_LISTENER_SHUT
         hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         hero_net.HERO_NET_WHY_NO_BUFFERS
         hero_net.HERO_NET_WHY_NO_MEMORY
@@ -1498,6 +1535,9 @@ function owed_code_windows(why: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_PORT_ZERO
         return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "closed"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return "limit"
@@ -1708,6 +1748,9 @@ function owed_words_windows(why: i64, number: i64) -> str
 
     if why == hero_net.HERO_NET_WHY_PORT_ZERO
         return "no connection is made to port 0, which names no port a program listens on"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
 
     if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
         return f"this program holds as many sockets as Windows lets it open, and the call needed one more (system error {number})"
