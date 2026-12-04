@@ -93,6 +93,12 @@
  * `HERO_PROC_NO_INTERPRETER`, the file kept for `hero_proc_last_found`
  * (defects 3075 and 3089, `hero_proc_fail_absent`).
  *
+ * EVERY REASON A START FAILS FOR IS A ROW OF ONE TABLE, its kind and its
+ * words beside it (`hero_proc_reasons`, lane b41-proctable; defects 3090 to
+ * 3093), and a number several reasons share is told by asking the file
+ * again: `hero_proc_fail_denied` for `EACCES`, `hero_proc_fail_unread` for
+ * `ENOEXEC`.
+ *
  * DARWIN HAS NO CALL THAT MAKES A PIPE CLOSE-ON-EXEC IN ONE STEP, so between
  * `pipe` and `fcntl` another thread's child could inherit an end and hold it
  * open. This file's own children cannot: there `POSIX_SPAWN_CLOEXEC_DEFAULT`
@@ -148,6 +154,12 @@
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
+#if defined(__APPLE__)
+#include <sys/param.h>
+#include <sys/mount.h>
+#elif defined(__linux__)
+#include <sys/statvfs.h>
+#endif
 extern char **environ;
 /* Whether a spawn's file actions can name the child's folder, and by which
  * name (the opening comment says who has which). `HERO_PROC_NO_SPAWN_FOLDER`
@@ -321,11 +333,38 @@ static hero_proc_slots hero_proc_table;
 static _Thread_local int64_t hero_proc_kind;
 static _Thread_local int64_t hero_proc_os;
 
+/* The reason of the last failure, a row of `hero_proc_reasons` below, 0 for
+ * none; and what that failure measured, which its row's words tell
+ * (`hero_proc_why_words`): each set by the failure that sets the reason, read
+ * only while the reason is still the last. */
+static _Thread_local int64_t hero_proc_why;
+#define HERO_PROC_FACT_ARGUMENTS 0
+#define HERO_PROC_FACT_VARIABLES 1
+#define HERO_PROC_FACT_BYTES 2
+#define HERO_PROC_FACT_LONGEST 3
+#define HERO_PROC_FACT_LINE 4
+#define HERO_PROC_FACT_LENGTH 5
+#define HERO_PROC_FACTS 6
+static _Thread_local int64_t hero_proc_facts[HERO_PROC_FACTS];
+
+/* How much of a script's first line the layer reads to say why the system
+ * would not start it by that line: Linux reads 256 bytes of it (execve(2),
+ * man-pages 6.9.1) and Darwin 512 by lane b41-last's reading of its source,
+ * which this Mac bore out on 2026-12-04 as far as it was asked, a line of 705
+ * bytes refused (8) and one of 306 read whole (its interpreter's 63); so a
+ * line that does not end in these bytes is past both. */
+#define HERO_PROC_LINE_READ 512
+/* The interpreter the last failure's `#!` line names, as the line writes
+ * it, with a zero after it. */
+static _Thread_local char hero_proc_interpreter[HERO_PROC_LINE_READ + 1];
+
 #if !defined(_WIN32)
-/* The file the last start found and could not start, where it failed
- * `HERO_PROC_NO_INTERPRETER` (defect 3075): room for every path the launch
- * hands the system. `hero_proc_last_found` reads it only while the last
- * failure is that one, so no other failure need clear it. */
+/* The file the last start found and could not start, where it failed at the
+ * system's start of it (`HERO_PROC_AT_START`; defect 3075 for
+ * `HERO_PROC_NO_INTERPRETER`, every row of that stage since lane
+ * b41-proctable): room for every path the launch hands the system. Every
+ * failure sets its length to 0 first, and a start that failed at that stage
+ * keeps the file. */
 static _Thread_local char hero_proc_found[2 * HERO_PROC_PATH_ROOM];
 static _Thread_local size_t hero_proc_found_length;
 #endif
@@ -354,16 +393,43 @@ static void hero_proc_leave(void) {
 
 /* -- the last error, per thread ------------------------------------------- */
 
+/* A failure of no reason of the table's: a call that is no start, or a
+ * start's refusal of a stream or of a group's leader. */
 static void hero_proc_fail(int64_t kind, int64_t os) {
     hero_proc_kind = kind;
     hero_proc_os = os;
+    hero_proc_why = 0;
+#if !defined(_WIN32)
+    hero_proc_found_length = 0;
+#endif
+}
+
+/* The last failure, whole, for a call that must ask something more before it
+ * answers and then answer the failure it had. */
+typedef struct {
+    int64_t kind;
+    int64_t os;
+    int64_t why;
+} hero_proc_failure;
+
+static hero_proc_failure hero_proc_failure_now(void) {
+    hero_proc_failure now = {hero_proc_kind, hero_proc_os, hero_proc_why};
+    return now;
+}
+
+static void hero_proc_failure_back(hero_proc_failure was) {
+    hero_proc_kind = was.kind;
+    hero_proc_os = was.os;
+    hero_proc_why = was.why;
 }
 
 static void hero_proc_clear(void) {
     hero_proc_fail(HERO_PROC_OK, 0);
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
+/* The kind a platform's number is, the same kind on every platform, for
+ * every call but a start: a start's reasons are the table's below
+ * (`hero_proc_reasons`, lane b41-proctable), each with its kind. */
 static int64_t hero_proc_kind_of(int64_t code) {
     switch (code) {
 #if defined(_WIN32)
@@ -421,8 +487,559 @@ static int64_t hero_proc_kind_of(int64_t code) {
     }
 }
 
-static void hero_proc_failed_with(int64_t code) {
-    hero_proc_fail(hero_proc_kind_of(code), code);
+/* -- why a start failed: the one table ------------------------------------ */
+
+/* **EVERY REASON A START CAN FAIL FOR, ITS KIND AND ITS WORDS, IN ONE TABLE**
+ * (lane b41-proctable, 2026-12-04; defects 3090 to 3093). Until then each
+ * reason was classed where a lane met it: `hero_proc_kind_of` gave a number
+ * its kind and Rebel's `codes.last` one sentence per kind, so E2BIG of 4,000
+ * arguments read *more than 4,096 arguments were given* (3091), a program's
+ * own path holding a name too long *no process or descriptor left* and its
+ * own loop *the system refused* (3090), a script whose interpreter may not be
+ * run named the script (3092), and a `#!` line the system will not read gave
+ * a batch file's advice on POSIX (3093). Here each row is one reason: the
+ * stage it is met at, the system's number, its kind, whether a start of this
+ * layer can meet it, and its words, true of every way the reason arises
+ * there, the file and the cause named. A row the system documents and a start
+ * of this layer cannot meet is kept, said so (`arises` false), never left out.
+ *
+ * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's execve(2)
+ * (dated January 24, 1994), posix_spawn(2) (November 2, 2010), fork(2) (June
+ * 4, 1993), setpgid(2), chdir(2) and posix_spawn_file_actions_addclose(3); on
+ * Linux man-pages 6.9.1, Debian 13.8's `manpages-dev` in the image
+ * `heroes-linux-gtk:arm64` (glibc 2.41): execve(2) and posix_spawn(3) of
+ * 2024-06-15, fork(2), setpgid(2), access(2); on Windows `winerror.h` of
+ * mingw-w64 as zig 0.15.2 carries it, and the codes `hero_proc_kind_of` read
+ * until then, since Microsoft lists no errors for `CreateProcessW`. Measured
+ * the same day on this Mac and in that image by a probe of `posix_spawn`
+ * (`logs/b41/proctable/probe/`): every POSIX row below whose `arises` is true
+ * that either produced is produced by the process package's walk of this
+ * table (`process/internal/whys.hero`). Not a row: Linux's ERESTARTNOINTR,
+ * which fork(2) says *can be seen only during a trace*, and no `errno.h`
+ * names.
+ *
+ * A REASON TWO ANSWERS SHARE IS TOLD BY THE FILE (`by_file`): `EACCES` after
+ * the search found the file runnable is the file a folder, no ordinary file,
+ * its mode changed, a mount that runs nothing, or the interpreter its `#!`
+ * line names (3092); `ENOEXEC` is a file with no `#!` line, or one whose line
+ * the system did not read whole or whose interpreter it would not start
+ * through (3093). The start asks the file again (`hero_proc_fail_denied`,
+ * `hero_proc_fail_unread`) and names the row; `hero_proc_why_of`, told
+ * nothing more, answers the row its number has where the file says nothing
+ * more. The search asks a file it refuses the same first questions
+ * (`hero_proc_unrunnable`), since Linux's `faccessat` refuses a file on a
+ * noexec mount there, before any start: that row is met at the search too.
+ *
+ * THE WORDS' SLOTS, filled by `hero_proc_said`: `{program}` as the start was
+ * handed it; `{at}` `, at "<file>",` where the file the search found is
+ * another path; `{nothing}` the words of a program not there, by its name or
+ * by its path; `{folder}`; `{interpreter}` as the `#!` line writes it;
+ * `{number}` the system's; `{room}` the row's own number, the bound a layer
+ * row holds; and the counts the failure measured, `{arguments}`,
+ * `{variables}`, `{bytes}`, `{longest}`, `{line}`, `{length}`. */
+typedef struct {
+    int16_t why;
+    int8_t stage;
+    int8_t kind;
+    bool arises;
+    bool by_file;
+    int64_t number;
+    const char *words;
+} hero_proc_reason;
+
+/* A row's number where it is its stage's last row, for every number the
+ * stage holds no other row for. */
+#define HERO_PROC_ANY (-1)
+
+#define HERO_PROC_ROW(why, stage, number, kind, arises, words)                                                    \
+    { HERO_PROC_WHY_##why, HERO_PROC_AT_##stage, HERO_PROC_##kind, arises, false, (int64_t)(number), words }
+#define HERO_PROC_BY_FILE(why, number, kind, words)                                                               \
+    { HERO_PROC_WHY_##why, HERO_PROC_AT_START, HERO_PROC_##kind, true, true, (int64_t)(number), words }
+
+/* The words the interpreter of a file is named by where the file is there and
+ * does not start (defects 3075 and 3089), kept to the letter. */
+#define HERO_PROC_NEEDS "\"{program}\" is there{at} and does not start: "
+#define HERO_PROC_NAMED "the interpreter it names, a script's `#!` program or a program's loader,"
+#define HERO_PROC_BANG "\"{program}\"{at} may be run, and the interpreter its `#!` line names, \"{interpreter}\", "
+
+static const hero_proc_reason hero_proc_reasons[] = {
+    /* The layer's own measure, before the system is asked. */
+    HERO_PROC_ROW(ARGUMENTS, LAYER, HERO_PROC_WORDS_MOST, LIMIT, true,
+                  "{arguments} arguments were given, and a start takes at most {room}"),
+    HERO_PROC_ROW(VARIABLES, LAYER, HERO_PROC_VARIABLES_MOST, LIMIT, true,
+                  "{variables} variables were given, and a start takes at most {room}"),
+    HERO_PROC_ROW(PROCESSES, LAYER, HERO_PROC_SLOTS, LIMIT, true,
+                  "this program holds {room} children already, as many as it can: each one started and not "
+                  "released, or released while it runs and not yet ended"),
+    HERO_PROC_ROW(FORM, LAYER, 0, INVALID, true,
+                  "the system's process layer refused what it was handed: no program, a list of arguments or "
+                  "variables in no form it reads, or a kind it does not know"),
+#if defined(_WIN32)
+    HERO_PROC_ROW(LINE, LAYER, HERO_PROC_LINE_UNITS, LIMIT, true,
+                  "the program's name and its arguments ({arguments}) make a line longer than the {room} units "
+                  "Windows hands a program"),
+    HERO_PROC_ROW(BLOCK, LAYER, HERO_PROC_BLOCK_UNITS, LIMIT, true,
+                  "the variables given ({variables}) make a block longer than the {room} units this layer hands "
+                  "Windows"),
+    HERO_PROC_ROW(BATCH, LAYER, 0, NOT_A_PROGRAM, true,
+                  "\"{program}\" is a batch file, which `cmd.exe` runs and reads by rules no quoting here can "
+                  "meet: a batch file runs through `shell`"),
+    HERO_PROC_ROW(TEXT, LAYER, 0, INVALID, true,
+                  "an argument, a variable or the folder is no UTF-8 text, which Windows needs to hand it on "
+                  "(system error {number})"),
+
+    /* The folder: `GetFileAttributesW`'s answer, and `CreateProcessW`'s
+     * ERROR_DIRECTORY (below, `hero_proc_also`). */
+    HERO_PROC_ROW(FOLDER_NONE, FOLDER, ERROR_FILE_NOT_FOUND, NOT_A_DIRECTORY, true,
+                  "the working folder \"{folder}\" names nothing"),
+    HERO_PROC_ROW(FOLDER_FILE, FOLDER, ERROR_DIRECTORY, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in (system error {number})"),
+    HERO_PROC_ROW(FOLDER_DENIED, FOLDER, ERROR_ACCESS_DENIED, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in: it is not this user's to enter (system error "
+                  "{number})"),
+    HERO_PROC_ROW(FOLDER_LONG, FOLDER, ERROR_FILENAME_EXCED_RANGE, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in: it is longer than this layer or Windows takes "
+                  "(system error {number})"),
+    HERO_PROC_ROW(FOLDER_REFUSED, FOLDER, HERO_PROC_ANY, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in (system error {number})"),
+
+    /* `CreateProcessW`'s answer, its own search's included. */
+    HERO_PROC_ROW(NO_PROGRAM, START, ERROR_FILE_NOT_FOUND, NOT_FOUND, true, "{nothing}"),
+    HERO_PROC_ROW(BAD_NAME, START, ERROR_INVALID_NAME, NOT_FOUND, true,
+                  "nothing that runs is at \"{program}\": its path is none Windows takes (system error {number})"),
+    HERO_PROC_ROW(PATH_LONG, START, ERROR_FILENAME_EXCED_RANGE, INVALID, true,
+                  "the path \"{program}\", or a name in it, is longer than Windows takes (system error {number})"),
+    HERO_PROC_ROW(NOT_RUNNABLE, START, ERROR_ACCESS_DENIED, DENIED, true,
+                  "\"{program}\" is not this user's to run, or is a folder (system error {number})"),
+    HERO_PROC_ROW(ELEVATION, START, ERROR_ELEVATION_REQUIRED, DENIED, true,
+                  "\"{program}\" asks to run as an administrator, and this program does not run as one (system "
+                  "error {number})"),
+    HERO_PROC_ROW(NOT_A_PROGRAM, START, ERROR_BAD_EXE_FORMAT, NOT_A_PROGRAM, true,
+                  "\"{program}\" is no program Windows starts (system error {number})"),
+    HERO_PROC_ROW(OTHER_MACHINE, START, ERROR_EXE_MACHINE_TYPE_MISMATCH, NOT_A_PROGRAM, true,
+                  "\"{program}\" is a program for another kind of machine (system error {number})"),
+    HERO_PROC_ROW(NO_MEMORY, START, ERROR_NOT_ENOUGH_MEMORY, LIMIT, true,
+                  "the system had no memory for a new process (system error {number})"),
+    HERO_PROC_ROW(NO_DESCRIPTOR, START, ERROR_TOO_MANY_OPEN_FILES, LIMIT, true,
+                  "this program holds as many handles as it may open, and the start needed one more (system error "
+                  "{number})"),
+    /* The attribute list's room is 1,024 bytes for one attribute, which
+     * takes far less. */
+    HERO_PROC_ROW(ATTRIBUTES, START, ERROR_INSUFFICIENT_BUFFER, LIMIT, false,
+                  "the room this layer keeps for the child's handle list was short (system error {number})"),
+    HERO_PROC_ROW(START_REFUSED, START, HERO_PROC_ANY, OTHER, true,
+                  "the system refused to start \"{program}\" (system error {number})"),
+#else
+    HERO_PROC_ROW(PATH_ROOM, LAYER, HERO_PROC_PATH_ROOM, INVALID, true,
+                  "the path \"{program}\" is {length} bytes, and this system takes a path of fewer than {room} "
+                  "(system error {number})"),
+    HERO_PROC_ROW(WHOLE_ROOM, LAYER, HERO_PROC_PATH_ROOM, INVALID, true,
+                  "\"{program}\" is there, and a child that works in \"{folder}\" must be handed it as a whole "
+                  "path, {length} bytes made from this program's own folder, where this system takes a path of "
+                  "fewer than {room} (system error {number})"),
+    HERO_PROC_ROW(HERE_UNREAD, LAYER, 0, OTHER, true,
+                  "\"{program}\" is there, and a child that works in \"{folder}\" must be handed it as a whole "
+                  "path, made from this program's own folder, which the system did not hand (system error "
+                  "{number})"),
+
+    /* The search: `faccessat` of the program's own path, or its name in
+     * PATH. */
+    HERO_PROC_ROW(NO_PROGRAM, SEARCH, ENOENT, NOT_FOUND, true, "{nothing}"),
+    HERO_PROC_ROW(PATH_THROUGH_FILE, SEARCH, ENOTDIR, NOT_FOUND, true,
+                  "nothing that runs is at \"{program}\": its path runs through a file as if it were a folder "
+                  "(system error {number})"),
+    HERO_PROC_ROW(PATH_LOOPS, SEARCH, ELOOP, INVALID, true,
+                  "the path \"{program}\" cannot be followed: it runs through links that loop, or through more "
+                  "links than the system follows (system error {number})"),
+    HERO_PROC_ROW(PATH_LONG, SEARCH, ENAMETOOLONG, INVALID, true,
+                  "the path \"{program}\" holds a name longer than this system takes, or is longer than it takes "
+                  "once its links are followed (system error {number})"),
+    HERO_PROC_ROW(PATH_DENIED, SEARCH, EACCES, DENIED, true,
+                  "\"{program}\" is not this user's to run, or a folder on its path is not this user's to search "
+                  "(system error {number})"),
+    HERO_PROC_ROW(PATH_UNREAD, SEARCH, EIO, OTHER, true,
+                  "the system could not read the path \"{program}\": an input or output error (system error "
+                  "{number})"),
+    HERO_PROC_ROW(SEARCH_REFUSED, SEARCH, HERO_PROC_ANY, OTHER, true,
+                  "the system refused to look for \"{program}\" (system error {number})"),
+
+    /* The folder: `stat` and `faccessat` before the start, and the forked
+     * child's `chdir`. */
+    HERO_PROC_ROW(FOLDER_NONE, FOLDER, ENOENT, NOT_A_DIRECTORY, true, "the working folder \"{folder}\" names nothing"),
+    HERO_PROC_ROW(FOLDER_FILE, FOLDER, ENOTDIR, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in: it, or a part of its path, is a file (system "
+                  "error {number})"),
+    HERO_PROC_ROW(FOLDER_DENIED, FOLDER, EACCES, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in: it, or a folder on its path, is not this user's "
+                  "to enter (system error {number})"),
+    HERO_PROC_ROW(FOLDER_LOOPS, FOLDER, ELOOP, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in: its path runs through links that loop, or "
+                  "through more links than the system follows (system error {number})"),
+    HERO_PROC_ROW(FOLDER_LONG, FOLDER, ENAMETOOLONG, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in: it, or a name in it, is longer than this system "
+                  "takes (system error {number})"),
+    HERO_PROC_ROW(FOLDER_REFUSED, FOLDER, HERO_PROC_ANY, NOT_A_DIRECTORY, true,
+                  "\"{folder}\" is no folder a child can work in (system error {number})"),
+
+    /* The system's start of the file the search found. A path it cannot
+     * follow, where `stat` finds the file there still (defects 3075, 3089). */
+    HERO_PROC_ROW(NEEDS_NONE, START, ENOENT, NO_INTERPRETER, true,
+                  HERO_PROC_NEEDS HERO_PROC_NAMED " is not there (system error {number})"),
+    HERO_PROC_ROW(NEEDS_THROUGH_FILE, START, ENOTDIR, NO_INTERPRETER, true,
+                  HERO_PROC_NEEDS "the path of " HERO_PROC_NAMED
+                                  " runs through a file as if it were a folder (system error {number})"),
+    HERO_PROC_ROW(NEEDS_LOOPS, START, ELOOP, NO_INTERPRETER, true,
+                  HERO_PROC_NEEDS "the path of " HERO_PROC_NAMED
+                                  " runs through links that loop, or through more interpreters than the system "
+                                  "follows (system error {number})"),
+    HERO_PROC_ROW(NEEDS_LONG, START, ENAMETOOLONG, NO_INTERPRETER, true,
+                  HERO_PROC_NEEDS "the path of " HERO_PROC_NAMED
+                                  " holds a name longer than this system takes (system error {number})"),
+#if defined(__linux__)
+    /* Linux's alone: an ELF program's loader a folder, or no program. */
+    HERO_PROC_ROW(NEEDS_FOLDER, START, EISDIR, NO_INTERPRETER, true,
+                  HERO_PROC_NEEDS "the loader it names is a folder (system error {number})"),
+    HERO_PROC_ROW(NEEDS_UNREAD, START, ELIBBAD, NO_INTERPRETER, true,
+                  HERO_PROC_NEEDS "the loader it names is no program this system reads (system error {number})"),
+#endif
+
+    /* `EACCES`, the file runnable by the search's `faccessat`: the plain row,
+     * then each the file tells (defect 3092). */
+    HERO_PROC_ROW(DENIED, START, EACCES, DENIED, true,
+                  "\"{program}\"{at} may be run, and the system will not start it: what it names to start it, a "
+                  "script's interpreter or a program's loader, may not be run, or a rule of this system's keeps "
+                  "it from running (system error {number})"),
+    HERO_PROC_BY_FILE(IS_FOLDER, EACCES, DENIED,
+                      "\"{program}\"{at} is a folder, and the system runs no folder (system error {number})"),
+    HERO_PROC_BY_FILE(NOT_A_FILE, EACCES, DENIED,
+                      "\"{program}\"{at} is no ordinary file, and the system runs only files (system error "
+                      "{number})"),
+    HERO_PROC_BY_FILE(NOT_RUNNABLE, EACCES, DENIED,
+                      "\"{program}\"{at} is not this user's to run (system error {number})"),
+    HERO_PROC_BY_FILE(NO_EXEC_MOUNT, EACCES, DENIED,
+                      "\"{program}\"{at} stands on a mount that runs nothing (system error {number})"),
+    HERO_PROC_BY_FILE(INTERPRETER_FOLDER, EACCES, DENIED,
+                      HERO_PROC_BANG "is a folder, which no script runs through (system error {number})"),
+    HERO_PROC_BY_FILE(INTERPRETER_NOT_A_FILE, EACCES, DENIED,
+                      HERO_PROC_BANG "is no ordinary file, which no script runs through (system error {number})"),
+    HERO_PROC_BY_FILE(INTERPRETER_DENIED, EACCES, DENIED,
+                      HERO_PROC_BANG "is not this user's to run (system error {number})"),
+    HERO_PROC_BY_FILE(INTERPRETER_NO_EXEC, EACCES, DENIED,
+                      HERO_PROC_BANG "stands on a mount that runs nothing (system error {number})"),
+
+    /* `ENOEXEC`: the plain row, then each the file's first bytes tell
+     * (defect 3093). */
+    HERO_PROC_ROW(NOT_A_PROGRAM, START, ENOEXEC, NOT_A_PROGRAM, true,
+                  "\"{program}\"{at} is no program this system starts: not one of this machine's kind, and no "
+                  "script, which opens with a `#!` line (system error {number})"),
+    HERO_PROC_BY_FILE(SCRIPT_UNENDED, ENOEXEC, NOT_A_PROGRAM,
+                      "\"{program}\"{at} is a script whose `#!` line does not end within its first 512 bytes, and "
+                      "the system will not start it by that line (system error {number})"),
+    HERO_PROC_BY_FILE(SCRIPT_UNREAD, ENOEXEC, NOT_A_PROGRAM,
+                      "\"{program}\"{at} is a script whose `#!` line, {line} bytes, is longer than this system "
+                      "reads of one (system error {number})"),
+    HERO_PROC_BY_FILE(SCRIPT_NAMES_NONE, ENOEXEC, NOT_A_PROGRAM,
+                      "\"{program}\"{at} is a script whose `#!` line names no program (system error {number})"),
+    HERO_PROC_BY_FILE(SCRIPT_NESTED, ENOEXEC, NOT_A_PROGRAM,
+                      "\"{program}\"{at} is a script whose `#!` line names \"{interpreter}\", itself a script, and "
+                      "the system did not start the one through the other (system error {number})"),
+    HERO_PROC_BY_FILE(SCRIPT_FOREIGN, ENOEXEC, NOT_A_PROGRAM,
+                      "\"{program}\"{at} is a script whose `#!` line names \"{interpreter}\", and the system will "
+                      "not start it through that file: no program of this machine's kind, or a line longer than "
+                      "the system reads (system error {number})"),
+    HERO_PROC_BY_FILE(SCRIPT_UNOPENED, ENOEXEC, NOT_A_PROGRAM,
+                      "\"{program}\"{at} is no program this system starts, and its first bytes could not be read to "
+                      "say why (system error {number})"),
+#if defined(EBADARCH)
+    HERO_PROC_ROW(OTHER_MACHINE, START, EBADARCH, NOT_A_PROGRAM, true,
+                  "\"{program}\"{at} is a program for another kind of machine: it holds no architecture this one "
+                  "runs (system error {number})"),
+#endif
+#if defined(EBADEXEC)
+    HERO_PROC_ROW(DAMAGED, START, EBADEXEC, NOT_A_PROGRAM, true,
+                  "\"{program}\"{at} is a program the system will not load, read as damaged (system error "
+                  "{number})"),
+#endif
+#if defined(EBADMACHO)
+    HERO_PROC_ROW(MALFORMED, START, EBADMACHO, NOT_A_PROGRAM, true,
+                  "\"{program}\"{at} is a Mach-O program the system reads as malformed, cut short or damaged "
+                  "(system error {number})"),
+#endif
+#if defined(__APPLE__)
+    /* Darwin's execve(2): *the new process file is not as long as indicated
+     * by the size values in its header*; its other EFAULT, an address
+     * outside the process, this layer never hands. */
+    HERO_PROC_ROW(FAULT, START, EFAULT, NOT_A_PROGRAM, true,
+                  "\"{program}\"{at} is shorter than its own header says, a program cut short (system error "
+                  "{number})"),
+#else
+    HERO_PROC_ROW(FAULT, START, EFAULT, OTHER, false,
+                  "the system was handed an address outside this process, which this layer never hands it "
+                  "(system error {number})"),
+#endif
+
+    /* What the system has no more of. E2BIG is the bytes: in all, `getconf
+     * ARG_MAX` 1,048,576 on this Mac and 2,097,152 in the image, or on Linux
+     * one argument past 32 pages (execve(2)'s MAX_ARG_STRLEN); measured the
+     * same day, 4,000 arguments of 300 bytes refused here and started there,
+     * one of 200,000 bytes started here and refused there. Never the 4,096
+     * the layer counts itself (defect 3091). */
+    HERO_PROC_ROW(ARGUMENT_BYTES, START, E2BIG, LIMIT, true,
+                  "the program's name, its arguments ({arguments}) and the variables handed to it ({variables}) "
+                  "are {bytes} bytes in all, the longest of them {longest}: more than this system takes for a "
+                  "start, in all or one alone (system error {number})"),
+    HERO_PROC_ROW(NO_MEMORY, START, ENOMEM, LIMIT, true,
+                  "the system had no memory for a new process, or \"{program}\"{at} asks more than this user may "
+                  "take (system error {number})"),
+    HERO_PROC_ROW(NO_PROCESS, START, EAGAIN, LIMIT, true,
+                  "the system starts no more processes now: it holds as many as it allows, in all or for this "
+                  "user (system error {number})"),
+    HERO_PROC_ROW(NO_DESCRIPTOR, START, EMFILE, LIMIT, true,
+                  "this program holds as many descriptors as it may open, and the start needed one more (system "
+                  "error {number})"),
+    HERO_PROC_ROW(NO_OPEN_FILE, START, ENFILE, LIMIT, true,
+                  "the system holds as many open files as it allows, and the start needed one more (system error "
+                  "{number})"),
+    HERO_PROC_ROW(BUSY, START, ETXTBSY, OTHER, true,
+                  "\"{program}\"{at} is open for writing, and the system starts no program while it is written "
+                  "(system error {number})"),
+    HERO_PROC_ROW(UNREAD, START, EIO, OTHER, true,
+                  "the system could not read \"{program}\"{at}: an input or output error (system error {number})"),
+
+    /* EPERM: on Darwin a sandbox's rule or setpgid(2)'s; on Linux also
+     * execve(2)'s set-user-ID and capability cases. */
+#if defined(__linux__)
+    HERO_PROC_ROW(POWERS, START, EPERM, DENIED, true,
+                  "the system will not start \"{program}\"{at} with the powers it asks: a set-user-ID or "
+                  "capability mark this start would not honour, or a rule of this system's keeps it from running "
+                  "(system error {number})"),
+#else
+    HERO_PROC_ROW(POWERS, START, EPERM, DENIED, true,
+                  "the system will not start \"{program}\"{at}: a rule of this system's keeps it from running "
+                  "(system error {number})"),
+#endif
+    HERO_PROC_BY_FILE(JOINING, EPERM, DENIED,
+                      "the system refused the start: the process group it was to join stands in another session, "
+                      "or a rule of this system's keeps \"{program}\"{at} from running (system error {number})"),
+    HERO_PROC_ROW(GROUP, GROUP, HERO_PROC_ANY, DENIED, true,
+                  "the child could not join the process group asked: its leader stands in another session, or the "
+                  "system refused the move (system error {number})"),
+
+    /* EINVAL: on Linux execve(2)'s ELF of two loaders; on Darwin
+     * posix_spawn(2)'s attributes, which this layer hands valid. */
+#if defined(__linux__)
+    HERO_PROC_ROW(START_INVALID, START, EINVAL, NOT_A_PROGRAM, true,
+                  "\"{program}\"{at} is a program that names more than one loader, which the system refuses "
+                  "(system error {number})"),
+    /* posix_spawn(3): *function not supported on this system*, which a Linux
+     * that runs this program is not. */
+    HERO_PROC_ROW(NO_SPAWN, START, ENOSYS, UNSUPPORTED, false,
+                  "this system has no way to start a program (system error {number})"),
+#else
+    HERO_PROC_ROW(START_INVALID, START, EINVAL, OTHER, false,
+                  "the system refused the start's attributes, which this layer hands it valid (system error "
+                  "{number})"),
+#endif
+    /* posix_spawn(2)'s *bad file descriptor for one or more file_actions*:
+     * the layer holds each open through the start. */
+    HERO_PROC_ROW(DESCRIPTOR, START, EBADF, OTHER, false,
+                  "the system refused a descriptor handed to the child, which this layer holds open through the "
+                  "start (system error {number})"),
+    HERO_PROC_ROW(START_REFUSED, START, HERO_PROC_ANY, OTHER, true,
+                  "the system refused to start \"{program}\"{at} (system error {number})"),
+#endif
+};
+
+/* A number one row's reason takes beside the row's own. */
+typedef struct {
+    int8_t stage;
+    int64_t number;
+    int16_t why;
+} hero_proc_also_row;
+
+static const hero_proc_also_row hero_proc_also[] = {
+#if defined(_WIN32)
+    {HERO_PROC_AT_FOLDER, ERROR_PATH_NOT_FOUND, HERO_PROC_WHY_FOLDER_NONE},
+    {HERO_PROC_AT_START, ERROR_PATH_NOT_FOUND, HERO_PROC_WHY_NO_PROGRAM},
+    {HERO_PROC_AT_START, ERROR_BAD_PATHNAME, HERO_PROC_WHY_BAD_NAME},
+    {HERO_PROC_AT_START, ERROR_INVALID_DRIVE, HERO_PROC_WHY_BAD_NAME},
+    {HERO_PROC_AT_START, ERROR_OUTOFMEMORY, HERO_PROC_WHY_NO_MEMORY},
+    {HERO_PROC_AT_START, ERROR_DIRECTORY, HERO_PROC_WHY_FOLDER_FILE},
+#else
+    /* EWOULDBLOCK, where a system gives it a number of its own. */
+    {HERO_PROC_AT_START, EWOULDBLOCK, HERO_PROC_WHY_NO_PROCESS},
+#endif
+};
+
+#define HERO_PROC_REASONS (sizeof hero_proc_reasons / sizeof hero_proc_reasons[0])
+
+/* The row of `why` on this platform; NULL where it holds none. */
+static const hero_proc_reason *hero_proc_row(int64_t why) {
+    for (size_t at = 0; at < HERO_PROC_REASONS; at += 1) {
+        if (hero_proc_reasons[at].why == why) {
+            return &hero_proc_reasons[at];
+        }
+    }
+    return NULL;
+}
+
+/* The reason `number` is at `stage`, where the file says nothing more: the
+ * stage's row of that number, then a number another takes, then the stage's
+ * last row; 0 where the stage has none. */
+static int64_t hero_proc_reason_of(int64_t stage, int64_t number) {
+    int64_t last = 0;
+
+    for (size_t at = 0; at < HERO_PROC_REASONS; at += 1) {
+        const hero_proc_reason *row = &hero_proc_reasons[at];
+
+        if (row->stage != stage || row->by_file) {
+            continue;
+        }
+        if (row->number == number && number != HERO_PROC_ANY) {
+            return row->why;
+        }
+        if (row->number == HERO_PROC_ANY) {
+            last = row->why;
+        }
+    }
+    for (size_t at = 0; at < sizeof hero_proc_also / sizeof hero_proc_also[0]; at += 1) {
+        if (hero_proc_also[at].stage == stage && hero_proc_also[at].number == number) {
+            return hero_proc_also[at].why;
+        }
+    }
+    return last;
+}
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_PROC_OTHER` where this platform holds no row for it. */
+static void hero_proc_fail_why(int64_t why, int64_t os) {
+    const hero_proc_reason *row = hero_proc_row(why);
+
+    hero_proc_fail(row != NULL ? row->kind : HERO_PROC_OTHER, os);
+    hero_proc_why = row != NULL ? why : 0;
+}
+
+/* The failure the platform's number `number` is at `stage`. */
+static void hero_proc_failed_at(int64_t stage, int64_t number) {
+    hero_proc_fail_why(hero_proc_reason_of(stage, number), number);
+}
+
+/* -- the words ------------------------------------------------------------- */
+
+/* Where words are written: `out` holds `room` bytes, and `at` counts every
+ * byte asked, written or not, so one pass with no `out` measures. */
+typedef struct {
+    char *out;
+    uint64_t room;
+    uint64_t at;
+} hero_proc_pen;
+
+static void hero_proc_put_bytes(hero_proc_pen *pen, const char *bytes, size_t n) {
+    if (pen->out != NULL && pen->at <= pen->room && (uint64_t)n <= pen->room - pen->at) {
+        memcpy(pen->out + pen->at, bytes, n);
+    }
+    pen->at += (uint64_t)n;
+}
+
+static void hero_proc_put_text(hero_proc_pen *pen, const char *text) {
+    hero_proc_put_bytes(pen, text, strlen(text));
+}
+
+/* `value` in digits, a comma before each three from the right where
+ * `grouped`: a count as a reader reads one, `1,048,576`. */
+static void hero_proc_put_number(hero_proc_pen *pen, int64_t value, bool grouped) {
+    char backwards[32];
+    size_t n = 0;
+    uint64_t left = value < 0 ? (uint64_t)0 - (uint64_t)value : (uint64_t)value;
+    size_t digits = 0;
+
+    do {
+        if (grouped && digits > 0 && digits % 3 == 0) {
+            backwards[n] = ',';
+            n += 1;
+        }
+        backwards[n] = (char)('0' + (int)(left % 10));
+        n += 1;
+        digits += 1;
+        left /= 10;
+    } while (left != 0);
+    if (value < 0) {
+        backwards[n] = '-';
+        n += 1;
+    }
+    while (n > 0) {
+        n -= 1;
+        hero_proc_put_bytes(pen, &backwards[n], 1);
+    }
+}
+
+/* What the words of `row` say, the slots filled (the table's comment names
+ * them): `facts` the failure's counts and `interpreter` its `#!` line's. */
+typedef struct {
+    const char *program;
+    const char *found;
+    const char *folder;
+    const char *interpreter;
+    int64_t number;
+    const int64_t *facts;
+} hero_proc_told;
+
+static void hero_proc_put_slot(hero_proc_pen *pen, const hero_proc_reason *row, const hero_proc_told *told,
+                               const char *slot, size_t length) {
+    const char *const counts[HERO_PROC_FACTS] = {"arguments", "variables", "bytes", "longest", "line", "length"};
+
+    if (length == 7 && memcmp(slot, "program", 7) == 0) {
+        hero_proc_put_text(pen, told->program);
+    } else if (length == 2 && memcmp(slot, "at", 2) == 0) {
+        if (told->found[0] != '\0' && strcmp(told->found, told->program) != 0) {
+            hero_proc_put_text(pen, ", at \"");
+            hero_proc_put_text(pen, told->found);
+            hero_proc_put_text(pen, "\",");
+        }
+    } else if (length == 7 && memcmp(slot, "nothing", 7) == 0) {
+        bool path = strchr(told->program, '/') != NULL || strchr(told->program, '\\') != NULL;
+
+        hero_proc_put_text(pen, path ? "nothing that runs is at \"" : "no program \"");
+        hero_proc_put_text(pen, told->program);
+        hero_proc_put_text(pen, path ? "\"" : "\" in the folders of PATH");
+    } else if (length == 6 && memcmp(slot, "folder", 6) == 0) {
+        hero_proc_put_text(pen, told->folder);
+    } else if (length == 11 && memcmp(slot, "interpreter", 11) == 0) {
+        hero_proc_put_text(pen, told->interpreter);
+    } else if (length == 6 && memcmp(slot, "number", 6) == 0) {
+        hero_proc_put_number(pen, told->number, false);
+    } else if (length == 4 && memcmp(slot, "room", 4) == 0) {
+        hero_proc_put_number(pen, row->number, true);
+    } else {
+        for (size_t k = 0; k < HERO_PROC_FACTS; k += 1) {
+            if (strlen(counts[k]) == length && memcmp(slot, counts[k], length) == 0) {
+                hero_proc_put_number(pen, told->facts[k], true);
+                return;
+            }
+        }
+        /* A slot no row should hold, written as it stands so a test sees
+         * it. */
+        hero_proc_put_text(pen, "{");
+        hero_proc_put_bytes(pen, slot, length);
+        hero_proc_put_text(pen, "}");
+    }
+}
+
+static void hero_proc_put_words(hero_proc_pen *pen, const hero_proc_reason *row, const hero_proc_told *told) {
+    const char *at = row->words;
+
+    while (*at != '\0') {
+        const char *open = strchr(at, '{');
+        const char *close = open != NULL ? strchr(open, '}') : NULL;
+
+        if (open == NULL || close == NULL) {
+            hero_proc_put_text(pen, at);
+            return;
+        }
+        hero_proc_put_bytes(pen, at, (size_t)(open - at));
+        hero_proc_put_slot(pen, row, told, open + 1, (size_t)(close - open - 1));
+        at = close + 1;
+    }
 }
 
 /* The failure `hero_stream.h`'s last call reported, as this member's: its
@@ -977,8 +1594,21 @@ static int64_t hero_proc_counted(const unsigned char *bytes, uint64_t count, uin
     return (int64_t)words;
 }
 
+/* How many words `count` bytes ending with a zero byte hold, each counted:
+ * what a list past its bound is told as. */
+static int64_t hero_proc_words_in(const unsigned char *bytes, uint64_t count) {
+    int64_t words = 0;
+
+    for (uint64_t at = 0; at < count; at += 1) {
+        words += bytes[at] == 0 ? 1 : 0;
+    }
+    return words;
+}
+
 /* Whether a launch's arguments are ones the layer takes, the error set
- * where they are not; how many words and variables its lists hold. */
+ * where they are not; how many words and variables its lists hold. A list
+ * past its bound is `HERO_PROC_WHY_ARGUMENTS` or `HERO_PROC_WHY_VARIABLES`,
+ * its whole count kept; anything else refused `HERO_PROC_WHY_FORM`. */
 static bool hero_proc_asked(const char *program, const unsigned char *arguments, uint64_t arguments_count,
                             int64_t environment_kind, const unsigned char *environment, uint64_t environment_count,
                             const char *folder, const int64_t kinds[3], uint64_t *words, uint64_t *variables) {
@@ -988,18 +1618,23 @@ static bool hero_proc_asked(const char *program, const unsigned char *arguments,
     *variables = 0;
     if (program == NULL || program[0] == '\0' || folder == NULL ||
         (environment_kind != HERO_PROC_ENV_PARENT && environment_kind != HERO_PROC_ENV_GIVEN)) {
-        hero_proc_fail(HERO_PROC_INVALID, 0);
+        hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
         return false;
     }
     for (int which = 0; which < 3; which += 1) {
         if (kinds[which] < HERO_PROC_STDIO_PARENT || kinds[which] > HERO_PROC_STDIO_STREAM) {
-            hero_proc_fail(HERO_PROC_INVALID, 0);
+            hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
             return false;
         }
     }
     found = hero_proc_counted(arguments, arguments_count, HERO_PROC_WORDS_MOST);
+    if (found == -2) {
+        hero_proc_fail_why(HERO_PROC_WHY_ARGUMENTS, 0);
+        hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = hero_proc_words_in(arguments, arguments_count);
+        return false;
+    }
     if (found < 0) {
-        hero_proc_fail(found == -2 ? HERO_PROC_LIMIT : HERO_PROC_INVALID, 0);
+        hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
         return false;
     }
     *words = (uint64_t)found;
@@ -1007,8 +1642,13 @@ static bool hero_proc_asked(const char *program, const unsigned char *arguments,
         return true;
     }
     found = hero_proc_counted(environment, environment_count, HERO_PROC_VARIABLES_MOST);
+    if (found == -2) {
+        hero_proc_fail_why(HERO_PROC_WHY_VARIABLES, 0);
+        hero_proc_facts[HERO_PROC_FACT_VARIABLES] = hero_proc_words_in(environment, environment_count);
+        return false;
+    }
     if (found < 0) {
-        hero_proc_fail(found == -2 ? HERO_PROC_LIMIT : HERO_PROC_INVALID, 0);
+        hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
         return false;
     }
     *variables = (uint64_t)found;
@@ -1019,7 +1659,7 @@ static bool hero_proc_asked(const char *program, const unsigned char *arguments,
 
     for (uint64_t at = 0; at < *variables; at += 1) {
         if (entry[0] == '\0' || strchr(entry + 1, '=') == NULL) {
-            hero_proc_fail(HERO_PROC_INVALID, 0);
+            hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
             return false;
         }
         entry += strlen(entry) + 1;
@@ -1218,11 +1858,12 @@ static bool hero_proc_is_batch(const char *program) {
     return (a == 'b' && b == 'a' && c == 't') || (a == 'c' && b == 'm' && c == 'd');
 }
 
-/* Text the system would not take as UTF-16: no room for it, or not UTF-8. */
-static void hero_proc_fail_text(void) {
+/* Text the system would not take as UTF-16: no room for it, the reason
+ * `short_why`, or not UTF-8, `HERO_PROC_WHY_TEXT`. */
+static void hero_proc_fail_text(int64_t short_why) {
     DWORD why = GetLastError();
 
-    hero_proc_fail(why == ERROR_INSUFFICIENT_BUFFER ? HERO_PROC_LIMIT : HERO_PROC_INVALID, (int64_t)why);
+    hero_proc_fail_why(why == ERROR_INSUFFICIENT_BUFFER ? short_why : HERO_PROC_WHY_TEXT, (int64_t)why);
 }
 
 /* How long a variable's name is: up to the first `=` after its first unit. */
@@ -1256,7 +1897,7 @@ static bool hero_proc_block(const unsigned char *environment, uint64_t count, wc
         return true;
     }
     if (count > (uint64_t)INT_MAX) {
-        hero_proc_fail(HERO_PROC_LIMIT, 0);
+        hero_proc_fail_why(HERO_PROC_WHY_BLOCK, 0);
         return false;
     }
     /* The count is given, so every zero byte is converted too and the units
@@ -1265,7 +1906,7 @@ static bool hero_proc_block(const unsigned char *environment, uint64_t count, wc
                                     HERO_PROC_BLOCK_UNITS);
 
     if (units <= 0) {
-        hero_proc_fail_text();
+        hero_proc_fail_text(HERO_PROC_WHY_BLOCK);
         return false;
     }
     for (size_t at = 0; at < (size_t)units && held < HERO_PROC_VARIABLES_MOST; at += wcslen(scratch + at) + 1) {
@@ -1314,9 +1955,11 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
     const char *word = (const char *)arguments;
     size_t at = 0;
 
-    (void)variables;
+    /* What a line or a block past its room is told by. */
+    hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = (int64_t)words;
+    hero_proc_facts[HERO_PROC_FACT_VARIABLES] = (int64_t)variables;
     if (hero_proc_is_batch(program)) {
-        hero_proc_fail(HERO_PROC_NOT_A_PROGRAM, 0);
+        hero_proc_fail_why(HERO_PROC_WHY_BATCH, 0);
         return false;
     }
 
@@ -1331,13 +1974,13 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
         word += strlen(word) + 1;
     }
     if (!fits) {
-        hero_proc_fail(HERO_PROC_LIMIT, 0);
+        hero_proc_fail_why(HERO_PROC_WHY_LINE, 0);
         return false;
     }
     int units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, line_bytes, (int)at, line, HERO_PROC_LINE_UNITS - 1);
 
     if (units <= 0) {
-        hero_proc_fail_text();
+        hero_proc_fail_text(HERO_PROC_WHY_LINE);
         return false;
     }
     line[units] = 0;
@@ -1346,17 +1989,17 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
      * read as a missing program's. */
     if (folder[0] != '\0') {
         if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, folder, -1, folder_units, HERO_PROC_FOLDER_UNITS) <= 0) {
-            hero_proc_fail_text();
+            hero_proc_fail_text(HERO_PROC_WHY_FOLDER_LONG);
             return false;
         }
         DWORD is = GetFileAttributesW(folder_units);
 
         if (is == INVALID_FILE_ATTRIBUTES) {
-            hero_proc_fail(HERO_PROC_NOT_A_DIRECTORY, (int64_t)GetLastError());
+            hero_proc_failed_at(HERO_PROC_AT_FOLDER, (int64_t)GetLastError());
             return false;
         }
         if ((is & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-            hero_proc_fail(HERO_PROC_NOT_A_DIRECTORY, (int64_t)ERROR_DIRECTORY);
+            hero_proc_fail_why(HERO_PROC_WHY_FOLDER_FILE, (int64_t)ERROR_DIRECTORY);
             return false;
         }
         where = folder_units;
@@ -1427,7 +2070,7 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
     }
     hero_proc_stdio_shut_all(io, failed == 0);
     if (failed != 0) {
-        hero_proc_failed_with((int64_t)failed);
+        hero_proc_failed_at(HERO_PROC_AT_START, (int64_t)failed);
         return false;
     }
     (void)CloseHandle(made.hThread);
@@ -1460,15 +2103,15 @@ static bool hero_proc_folder_ok(const char *folder) {
     struct stat is;
 
     if (stat(folder, &is) != 0) {
-        hero_proc_fail(HERO_PROC_NOT_A_DIRECTORY, (int64_t)errno);
+        hero_proc_failed_at(HERO_PROC_AT_FOLDER, (int64_t)errno);
         return false;
     }
     if (!S_ISDIR(is.st_mode)) {
-        hero_proc_fail(HERO_PROC_NOT_A_DIRECTORY, (int64_t)ENOTDIR);
+        hero_proc_fail_why(HERO_PROC_WHY_FOLDER_FILE, (int64_t)ENOTDIR);
         return false;
     }
     if (faccessat(AT_FDCWD, folder, X_OK, AT_EACCESS) != 0) {
-        hero_proc_fail(HERO_PROC_NOT_A_DIRECTORY, (int64_t)errno);
+        hero_proc_failed_at(HERO_PROC_AT_FOLDER, (int64_t)errno);
         return false;
     }
     return true;
@@ -1479,23 +2122,91 @@ static bool hero_proc_runs(const char *path) {
     return faccessat(AT_FDCWD, path, X_OK, AT_EACCESS) == 0;
 }
 
+/* glibc names `statvfs`'s mark of a mount that runs nothing only under
+ * `_GNU_SOURCE`, which a member cannot define before its own header; its
+ * value there is 8, musl's is 8, and both are the kernel's `MS_NOEXEC`
+ * (statvfs(3)). */
+#if defined(__linux__) && !defined(ST_NOEXEC)
+#define HERO_PROC_ST_NOEXEC 8
+#elif defined(__linux__)
+#define HERO_PROC_ST_NOEXEC ST_NOEXEC
+#endif
+
+/* Whether the file at `path` stands on a mount that runs nothing: Darwin's
+ * `statfs` `MNT_NOEXEC`, Linux's `statvfs` `ST_NOEXEC`; false where the
+ * system says neither, and on any other. */
+static bool hero_proc_on_noexec(const char *path) {
+#if defined(__APPLE__)
+    struct statfs on;
+
+    return statfs(path, &on) == 0 && (on.f_flags & MNT_NOEXEC) != 0;
+#elif defined(__linux__)
+    struct statvfs on;
+
+    return statvfs(path, &on) == 0 && (on.f_flag & HERO_PROC_ST_NOEXEC) != 0;
+#else
+    (void)path;
+    return false;
+#endif
+}
+
+/* **WHY THIS USER MAY NOT RUN THE ORDINARY FILE AT `path`**, whose `stat` is
+ * `is`, asked in this order: no mark runs it (`HERO_PROC_WHY_NOT_RUNNABLE`),
+ * it stands on a mount that runs nothing (`HERO_PROC_WHY_NO_EXEC_MOUNT`),
+ * `faccessat` refuses it all the same (`HERO_PROC_WHY_NOT_RUNNABLE`, an
+ * access list's refusal or the marks of another user); 0 where it may. The
+ * mount before `faccessat`, since Linux's `faccessat(X_OK)` refuses a file
+ * on a noexec mount as it refuses one of no mark: measured in the Linux
+ * arm64 image on 2026-12-04, a script of mode 755 on its `/dev/shm`, which
+ * the search told *not this user's to run* until the walk of the table
+ * found it (lane b41-proctable). */
+static int64_t hero_proc_unrunnable(const char *path, const struct stat *is) {
+    if ((is->st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) == 0) {
+        return HERO_PROC_WHY_NOT_RUNNABLE;
+    }
+    if (hero_proc_on_noexec(path)) {
+        return HERO_PROC_WHY_NO_EXEC_MOUNT;
+    }
+    return hero_proc_runs(path) ? 0 : HERO_PROC_WHY_NOT_RUNNABLE;
+}
+
 /* The path the child's `execve` is handed, in `out`: `program` itself where
  * it holds a `/`, else the first file of that name a folder of this
  * process's `PATH` holds that this user may run. Written whole where
  * `whole`, since the child then reads it from another folder. False with
- * the error set: `HERO_PROC_NOT_FOUND` where nothing of that name is there,
- * `HERO_PROC_DENIED` where one is and may not be run. */
+ * the reason set: `HERO_PROC_WHY_NO_PROGRAM` where nothing of that name is
+ * there, `HERO_PROC_WHY_PATH_DENIED` where one is and may not be run, the
+ * search's row of `faccessat`'s number for a path, and a path longer than
+ * the system takes, as written or made whole, `HERO_PROC_WHY_PATH_ROOM` and
+ * `HERO_PROC_WHY_WHOLE_ROOM`, `HERO_PROC_INVALID` (defect 3090: until then
+ * `HERO_PROC_LIMIT`, *no process or descriptor left*; and a whole path past
+ * PATH_MAX was handed to the system, whose ENAMETOOLONG then read as no
+ * file there). */
 static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t room) {
     char found[HERO_PROC_PATH_ROOM];
+    char refused_at[HERO_PROC_PATH_ROOM];
+    int64_t refused_why = 0;
     size_t name = strlen(program);
 
     if (strchr(program, '/') != NULL) {
         if (name >= sizeof found) {
-            hero_proc_fail(HERO_PROC_LIMIT, (int64_t)ENAMETOOLONG);
+            hero_proc_fail_why(HERO_PROC_WHY_PATH_ROOM, (int64_t)ENAMETOOLONG);
+            hero_proc_facts[HERO_PROC_FACT_LENGTH] = (int64_t)name;
             return false;
         }
         if (!hero_proc_runs(program)) {
-            hero_proc_failed_with((int64_t)errno);
+            int failed = errno;
+            struct stat is;
+
+            /* A file there that this user may not run is told by the file
+             * (`hero_proc_unrunnable`): its mount among them, which Linux's
+             * `faccessat` answers EACCES for as for a mark. */
+            if (failed == EACCES && stat(program, &is) == 0 && S_ISREG(is.st_mode) &&
+                hero_proc_unrunnable(program, &is) == HERO_PROC_WHY_NO_EXEC_MOUNT) {
+                hero_proc_fail_why(HERO_PROC_WHY_NO_EXEC_MOUNT, (int64_t)failed);
+                return false;
+            }
+            hero_proc_failed_at(HERO_PROC_AT_SEARCH, (int64_t)failed);
             return false;
         }
         memcpy(found, program, name + 1);
@@ -1521,11 +2232,16 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
                 memcpy(found + folder_length + 1, program, name + 1);
                 if (stat(found, &is) == 0 && S_ISREG(is.st_mode)) {
                     /* The marks too: to the superuser `X_OK` may be granted
-                     * on a file nobody may run. */
-                    if ((is.st_mode & (S_IXUSR | S_IXGRP | S_IXOTH)) != 0 && hero_proc_runs(found)) {
+                     * on a file nobody may run. The first file refused is
+                     * kept, and why. */
+                    int64_t why = hero_proc_unrunnable(found, &is);
+
+                    if (why == 0) {
                         have = true;
-                    } else {
+                    } else if (!refused) {
                         refused = true;
+                        refused_why = why;
+                        memcpy(refused_at, found, strlen(found) + 1);
                     }
                 }
             }
@@ -1534,8 +2250,17 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
             }
             entry = end + 1;
         }
+        if (!have && refused && refused_why == HERO_PROC_WHY_NO_EXEC_MOUNT) {
+            size_t length = strlen(refused_at);
+
+            hero_proc_fail_why(HERO_PROC_WHY_NO_EXEC_MOUNT, (int64_t)EACCES);
+            memcpy(hero_proc_found, refused_at, length);
+            hero_proc_found_length = length;
+            return false;
+        }
         if (!have) {
-            hero_proc_fail(refused ? HERO_PROC_DENIED : HERO_PROC_NOT_FOUND, refused ? (int64_t)EACCES : (int64_t)ENOENT);
+            hero_proc_fail_why(refused ? HERO_PROC_WHY_PATH_DENIED : HERO_PROC_WHY_NO_PROGRAM,
+                               refused ? (int64_t)EACCES : (int64_t)ENOENT);
             return false;
         }
     }
@@ -1544,13 +2269,17 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
 
     if (whole && found[0] != '/') {
         if (getcwd(out, room) == NULL) {
-            hero_proc_failed_with((int64_t)errno);
+            hero_proc_fail_why(HERO_PROC_WHY_HERE_UNREAD, (int64_t)errno);
             return false;
         }
         size_t here = strlen(out);
 
-        if (here + 1 + length >= room) {
-            hero_proc_fail(HERO_PROC_LIMIT, (int64_t)ENAMETOOLONG);
+        /* The system takes a path of fewer than PATH_MAX bytes with its
+         * zero; a longer one it answers ENAMETOOLONG, which the start would
+         * read as no file there. */
+        if (here + 1 + length >= HERO_PROC_PATH_ROOM) {
+            hero_proc_fail_why(HERO_PROC_WHY_WHOLE_ROOM, (int64_t)ENAMETOOLONG);
+            hero_proc_facts[HERO_PROC_FACT_LENGTH] = (int64_t)(here + 1 + length);
             return false;
         }
         out[here] = '/';
@@ -1558,7 +2287,8 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
         return true;
     }
     if (length >= room) {
-        hero_proc_fail(HERO_PROC_LIMIT, (int64_t)ENAMETOOLONG);
+        hero_proc_fail_why(HERO_PROC_WHY_PATH_ROOM, (int64_t)ENAMETOOLONG);
+        hero_proc_facts[HERO_PROC_FACT_LENGTH] = (int64_t)length;
         return false;
     }
     memcpy(out, found, length + 1);
@@ -1589,15 +2319,15 @@ static bool hero_proc_unreached(int failed) {
  * measured on this Mac, a script of mode 755 opening `#!/nonexistent/...`
  * answers 2 and one opening `#!/etc/hosts/sh` 20. The search found `path` a
  * moment before, and where `stat` finds it there still the start is told
- * `HERO_PROC_NO_INTERPRETER`, the file kept for `hero_proc_last_found`;
- * Rebel's `not_found` said *nothing that runs is at* it until then. A spawn
- * that sets the child's folder answers `ENOENT` for a folder gone since it was
- * asked as well, so the folder is asked again first, its failure the folder's
- * (`hero_proc_folder_ok` sets it); and `stat` follows a link, so a link to
- * nothing is no file. `failed` is the system's answer, kept as its number. A
- * file `stat` no longer finds, gone since the search or its own path past
- * following, is a program that is not there, `HERO_PROC_NOT_FOUND`, whatever
- * the reason. */
+ * the start's row of the number, `HERO_PROC_WHY_NEEDS_*`, kind
+ * `HERO_PROC_NO_INTERPRETER`; Rebel's `not_found` said *nothing that runs is
+ * at* it until then. A spawn that sets the child's folder answers `ENOENT`
+ * for a folder gone since it was asked as well, so the folder is asked again
+ * first, its failure the folder's (`hero_proc_folder_ok` sets it); and `stat`
+ * follows a link, so a link to nothing is no file. `failed` is the system's
+ * answer, kept as its number. A file `stat` no longer finds, gone since the
+ * search or its own path past following, is told by the search's row of
+ * `stat`'s own answer, as if the search had not found it. */
 static void hero_proc_fail_absent(const char *path, const char *where, int failed) {
     struct stat is;
 
@@ -1605,14 +2335,258 @@ static void hero_proc_fail_absent(const char *path, const char *where, int faile
         return;
     }
     if (stat(path, &is) != 0) {
-        hero_proc_fail(HERO_PROC_NOT_FOUND, (int64_t)failed);
+        hero_proc_failed_at(HERO_PROC_AT_SEARCH, (int64_t)errno);
         return;
     }
-    size_t length = strlen(path);
+    hero_proc_failed_at(HERO_PROC_AT_START, (int64_t)failed);
+}
 
-    hero_proc_fail(HERO_PROC_NO_INTERPRETER, (int64_t)failed);
-    memcpy(hero_proc_found, path, length);
-    hero_proc_found_length = length;
+/* What a file's first bytes say of it as a script. */
+typedef struct {
+    /* The first bytes could be read. */
+    bool read;
+    /* They open with `#!`. */
+    bool script;
+    /* Its first line ends within the bytes read, or the file ends there. */
+    bool ended;
+    /* The first line's bytes, its line end not counted. */
+    size_t line;
+    /* The interpreter the line names, as it writes it, and its length. */
+    char interpreter[HERO_PROC_LINE_READ + 1];
+    size_t length;
+} hero_proc_bang;
+
+/* The first `HERO_PROC_LINE_READ` bytes of the file at `path`, read as
+ * `execve` reads a script's first line: `#!`, blanks, the interpreter up to
+ * a blank or the line's end. The file is an ordinary one (`stat` said so),
+ * opened not to wait and to give no terminal. */
+static void hero_proc_bang_of(const char *path, hero_proc_bang *bang) {
+    char bytes[HERO_PROC_LINE_READ];
+    size_t got = 0;
+    int fd = open(path, O_RDONLY | O_CLOEXEC | O_NOCTTY | O_NONBLOCK);
+
+    memset(bang, 0, sizeof *bang);
+    if (fd < 0) {
+        return;
+    }
+    while (got < sizeof bytes) {
+        ssize_t n = read(fd, bytes + got, sizeof bytes - got);
+
+        if (n > 0) {
+            got += (size_t)n;
+        } else if (n == 0 || errno != EINTR) {
+            break;
+        }
+    }
+    (void)close(fd);
+    bang->read = true;
+    if (got < 2 || bytes[0] != '#' || bytes[1] != '!') {
+        return;
+    }
+    bang->script = true;
+    const char *end = memchr(bytes, '\n', got);
+
+    bang->ended = end != NULL || got < sizeof bytes;
+    bang->line = end != NULL ? (size_t)(end - bytes) : got;
+    size_t at = 2;
+
+    while (at < bang->line && (bytes[at] == ' ' || bytes[at] == '\t')) {
+        at += 1;
+    }
+    while (at < bang->line && bytes[at] != ' ' && bytes[at] != '\t' && bytes[at] != '\0') {
+        bang->interpreter[bang->length] = bytes[at];
+        bang->length += 1;
+        at += 1;
+    }
+    bang->interpreter[bang->length] = '\0';
+}
+
+/* The interpreter `bang` names as the child's `execve` reads it: a relative
+ * one in the child's folder `where`, written into `out`; false where it does
+ * not fit. */
+static bool hero_proc_bang_path(const hero_proc_bang *bang, const char *where, char *out, size_t room) {
+    size_t before = where != NULL && bang->interpreter[0] != '/' ? strlen(where) + 1 : 0;
+
+    if (before + bang->length >= room) {
+        return false;
+    }
+    if (before > 0) {
+        memcpy(out, where, before - 1);
+        out[before - 1] = '/';
+    }
+    memcpy(out + before, bang->interpreter, bang->length + 1);
+    return true;
+}
+
+/* The failure of the reason `why`, the system's `failed`, that names the
+ * interpreter `bang` writes. */
+static void hero_proc_fail_naming(int64_t why, int failed, const hero_proc_bang *bang) {
+    hero_proc_fail_why(why, (int64_t)failed);
+    memcpy(hero_proc_interpreter, bang->interpreter, bang->length + 1);
+    hero_proc_facts[HERO_PROC_FACT_LINE] = (int64_t)bang->line;
+}
+
+/* **`EACCES` OF A FILE THE SEARCH FOUND RUNNABLE IS TOLD BY THE FILE**
+ * (defect 3092, 2026-12-04): until then *the system will not run* the file,
+ * a script of mode 755 whose `#!` line names a file of mode 644 or a folder
+ * among them, never the interpreter. The file is asked again: a folder (a
+ * path's `faccessat(X_OK)` grants a folder's search), no ordinary file, its
+ * mode no longer runnable, a mount that runs nothing; then the interpreter
+ * its `#!` line names, by the same questions; and where none answers, the
+ * plain row, which says what can be left. Measured on this Mac and in the
+ * Linux arm64 image, every shape EACCES: the interpreter of mode 644 or a
+ * folder, the program a folder or a fifo, and on Linux a script on, or
+ * naming an interpreter on, the noexec `/dev/shm`. The folder is asked again
+ * first, as `hero_proc_fail_absent` asks it. */
+static void hero_proc_fail_denied(const char *path, const char *where, int failed) {
+    struct stat is;
+    hero_proc_bang bang;
+    char interpreter[2 * HERO_PROC_PATH_ROOM];
+
+    if (where != NULL && !hero_proc_folder_ok(where)) {
+        return;
+    }
+    if (stat(path, &is) != 0) {
+        hero_proc_failed_at(HERO_PROC_AT_SEARCH, (int64_t)errno);
+        return;
+    }
+    if (S_ISDIR(is.st_mode)) {
+        hero_proc_fail_why(HERO_PROC_WHY_IS_FOLDER, (int64_t)failed);
+        return;
+    }
+    if (!S_ISREG(is.st_mode)) {
+        hero_proc_fail_why(HERO_PROC_WHY_NOT_A_FILE, (int64_t)failed);
+        return;
+    }
+    int64_t refused = hero_proc_unrunnable(path, &is);
+
+    if (refused != 0) {
+        hero_proc_fail_why(refused, (int64_t)failed);
+        return;
+    }
+    hero_proc_bang_of(path, &bang);
+    if (bang.script && bang.ended && bang.length > 0 &&
+        hero_proc_bang_path(&bang, where, interpreter, sizeof interpreter) && stat(interpreter, &is) == 0) {
+        if (S_ISDIR(is.st_mode)) {
+            hero_proc_fail_naming(HERO_PROC_WHY_INTERPRETER_FOLDER, failed, &bang);
+            return;
+        }
+        if (!S_ISREG(is.st_mode)) {
+            hero_proc_fail_naming(HERO_PROC_WHY_INTERPRETER_NOT_A_FILE, failed, &bang);
+            return;
+        }
+        int64_t refused = hero_proc_unrunnable(interpreter, &is);
+
+        if (refused != 0) {
+            hero_proc_fail_naming(refused == HERO_PROC_WHY_NO_EXEC_MOUNT ? HERO_PROC_WHY_INTERPRETER_NO_EXEC
+                                                                         : HERO_PROC_WHY_INTERPRETER_DENIED,
+                                  failed, &bang);
+            return;
+        }
+    }
+    hero_proc_fail_why(HERO_PROC_WHY_DENIED, (int64_t)failed);
+}
+
+/* Whether the file at `path` opens with `#!`. */
+static bool hero_proc_is_script(const char *path) {
+    hero_proc_bang bang;
+
+    hero_proc_bang_of(path, &bang);
+    return bang.script;
+}
+
+/* **`ENOEXEC` IS TOLD BY THE FILE'S FIRST LINE** (defect 3093, 2026-12-04):
+ * until then *no program this system starts; a batch file runs through
+ * `shell`* on every platform, Windows' advice on POSIX. No `#!` line is the
+ * plain row; a line that does not end within the bytes read is past what
+ * either system reads; an interpreter that cannot be found where the line
+ * names it is a line the system did not read whole, since a line read whole
+ * names a path the system answers for (2, 20, 62, 63 or 36, `ENAMETOOLONG`
+ * on Linux), never 8; an interpreter that is itself a script, Darwin's
+ * refusal and the shape Linux nests; else the interpreter is no program the
+ * system starts through, or the line was cut where its interpreter's name
+ * still stood. Measured on this Mac: a line of 705 bytes, a script naming a
+ * script, one naming an ELF file, a text with no `#!` line, `#!` alone, each
+ * 8; in the Linux arm64 image a line naming a folder of 260 or 300 bytes 8,
+ * a script naming a script started. */
+static void hero_proc_fail_unread(const char *path, const char *where, int failed) {
+    hero_proc_bang bang;
+    char interpreter[2 * HERO_PROC_PATH_ROOM];
+    struct stat is;
+
+    hero_proc_bang_of(path, &bang);
+    if (!bang.read) {
+        hero_proc_fail_why(HERO_PROC_WHY_SCRIPT_UNOPENED, (int64_t)failed);
+    } else if (!bang.script) {
+        hero_proc_fail_why(HERO_PROC_WHY_NOT_A_PROGRAM, (int64_t)failed);
+    } else if (!bang.ended) {
+        hero_proc_fail_why(HERO_PROC_WHY_SCRIPT_UNENDED, (int64_t)failed);
+    } else if (bang.length == 0) {
+        hero_proc_fail_naming(HERO_PROC_WHY_SCRIPT_NAMES_NONE, failed, &bang);
+    } else if (!hero_proc_bang_path(&bang, where, interpreter, sizeof interpreter) || stat(interpreter, &is) != 0) {
+        hero_proc_fail_naming(HERO_PROC_WHY_SCRIPT_UNREAD, failed, &bang);
+    } else if (S_ISREG(is.st_mode) && hero_proc_is_script(interpreter)) {
+        hero_proc_fail_naming(HERO_PROC_WHY_SCRIPT_NESTED, failed, &bang);
+    } else {
+        hero_proc_fail_naming(HERO_PROC_WHY_SCRIPT_FOREIGN, failed, &bang);
+    }
+}
+
+/* What a list of words holds, for E2BIG's words: how many, their bytes each
+ * with its zero, and the longest. */
+static void hero_proc_tally(char *const list[], int64_t *count, int64_t *bytes, int64_t *longest) {
+    for (size_t at = 0; list[at] != NULL; at += 1) {
+        size_t n = strlen(list[at]);
+
+        *count += 1;
+        *bytes += (int64_t)n + 1;
+        if ((int64_t)n > *longest) {
+            *longest = (int64_t)n;
+        }
+    }
+}
+
+/* **THE SYSTEM REFUSED TO START THE FILE THE SEARCH FOUND**: the reason by
+ * the system's number, the file asked again where one number is several
+ * reasons, and the file kept for `hero_proc_last_found` wherever the reason
+ * is the start's own. E2BIG keeps what was handed, the program's name and
+ * its arguments `words` and the variables `variables` (defect 3091); EPERM
+ * where the child was to join a group (`group` above 0) may be that group's
+ * refusal. */
+static void hero_proc_fail_start(const char *path, const char *where, int failed, char *const words[],
+                                 char *const variables[], pid_t group) {
+    if (hero_proc_unreached(failed)) {
+        hero_proc_fail_absent(path, where, failed);
+    } else if (failed == EACCES) {
+        hero_proc_fail_denied(path, where, failed);
+    } else if (failed == ENOEXEC) {
+        hero_proc_fail_unread(path, where, failed);
+    } else if (failed == EPERM && group > 0) {
+        hero_proc_fail_why(HERO_PROC_WHY_JOINING, (int64_t)failed);
+    } else if (failed == E2BIG) {
+        int64_t names = 0;
+        int64_t bytes = 0;
+        int64_t longest = 0;
+        int64_t variables_count = 0;
+
+        hero_proc_fail_why(HERO_PROC_WHY_ARGUMENT_BYTES, (int64_t)failed);
+        hero_proc_tally(words, &names, &bytes, &longest);
+        hero_proc_tally(variables, &variables_count, &bytes, &longest);
+        hero_proc_facts[HERO_PROC_FACT_ARGUMENTS] = names > 0 ? names - 1 : 0;
+        hero_proc_facts[HERO_PROC_FACT_VARIABLES] = variables_count;
+        hero_proc_facts[HERO_PROC_FACT_BYTES] = bytes;
+        hero_proc_facts[HERO_PROC_FACT_LONGEST] = longest;
+    } else {
+        hero_proc_failed_at(HERO_PROC_AT_START, (int64_t)failed);
+    }
+    const hero_proc_reason *row = hero_proc_row(hero_proc_why);
+
+    if (row != NULL && row->stage == HERO_PROC_AT_START) {
+        size_t length = strlen(path);
+
+        memcpy(hero_proc_found, path, length);
+        hero_proc_found_length = length;
+    }
 }
 
 /* Whether a spawn's file actions can name the child's folder here. */
@@ -1966,13 +2940,11 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
     hero_proc_stdio_shut_all(io, failed == 0);
     if (failed != 0) {
         if (stage == HERO_PROC_STAGE_FOLDER) {
-            hero_proc_fail(HERO_PROC_NOT_A_DIRECTORY, (int64_t)failed);
+            hero_proc_failed_at(HERO_PROC_AT_FOLDER, (int64_t)failed);
         } else if (stage == HERO_PROC_STAGE_GROUP) {
-            hero_proc_fail(HERO_PROC_DENIED, (int64_t)failed);
-        } else if (stage == HERO_PROC_STAGE_PROGRAM && hero_proc_unreached(failed)) {
-            hero_proc_fail_absent(path, where, failed);
+            hero_proc_fail_why(HERO_PROC_WHY_GROUP, (int64_t)failed);
         } else {
-            hero_proc_failed_with((int64_t)failed);
+            hero_proc_fail_start(path, where, failed, word_list, child_variables, (pid_t)group);
         }
         return false;
     }
@@ -2056,7 +3028,7 @@ hero_proc *hero_proc_start(const char *program,
     }
     if (group_kind < HERO_PROC_GROUP_PARENT || group_kind > HERO_PROC_GROUP_JOIN ||
         (group_kind == HERO_PROC_GROUP_JOIN) != (leader != NULL)) {
-        hero_proc_fail(HERO_PROC_INVALID, 0);
+        hero_proc_fail_why(HERO_PROC_WHY_FORM, 0);
         return NULL;
     }
 #if defined(_WIN32)
@@ -2079,11 +3051,10 @@ hero_proc *hero_proc_start(const char *program,
         }
         group = hero_proc_group_of(joined);
         if (group < 0) {
-            int64_t kind = hero_proc_kind;
-            int64_t os = hero_proc_os;
+            hero_proc_failure was = hero_proc_failure_now();
 
             (void)hero_proc_done(joined);
-            hero_proc_fail(kind, os);
+            hero_proc_failure_back(was);
             return NULL;
         }
     }
@@ -2093,7 +3064,7 @@ hero_proc *hero_proc_start(const char *program,
         if (joined != NULL) {
             (void)hero_proc_done(joined);
         }
-        hero_proc_fail(HERO_PROC_LIMIT, 0);
+        hero_proc_fail_why(HERO_PROC_WHY_PROCESSES, 0);
         return NULL;
     }
     bool started = hero_proc_launch(slot, program, arguments, words, environment_kind == HERO_PROC_ENV_GIVEN,
@@ -2102,11 +3073,10 @@ hero_proc *hero_proc_start(const char *program,
     /* The leader was kept busy so no release gave its slot back while its
      * group was joined; the new child does not depend on it from here. */
     if (joined != NULL) {
-        int64_t kind = hero_proc_kind;
-        int64_t os = hero_proc_os;
+        hero_proc_failure was = hero_proc_failure_now();
 
         (void)hero_proc_done(joined);
-        hero_proc_fail(kind, os);
+        hero_proc_failure_back(was);
     }
 
     hero_proc_enter();
@@ -2902,12 +3872,72 @@ int64_t hero_proc_last_found(void *buffer, uint64_t count) {
     (void)count;
     return 0;
 #else
-    if (hero_proc_kind != HERO_PROC_NO_INTERPRETER) {
-        return 0;
-    }
     if (buffer != NULL && (uint64_t)hero_proc_found_length <= count) {
         memcpy(buffer, hero_proc_found, hero_proc_found_length);
     }
     return (int64_t)hero_proc_found_length;
 #endif
+}
+
+/* -- the table's doors (lane b41-proctable) -------------------------------- */
+
+int64_t hero_proc_last_why(void) {
+    return hero_proc_why;
+}
+
+int64_t hero_proc_whys(void) {
+    return (int64_t)HERO_PROC_REASONS;
+}
+
+int64_t hero_proc_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_PROC_REASONS ? hero_proc_reasons[row].why : 0;
+}
+
+int64_t hero_proc_why_of(int64_t stage, int64_t number) {
+    return hero_proc_reason_of(stage, number);
+}
+
+int64_t hero_proc_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    const hero_proc_reason *row = hero_proc_row(why);
+
+    if (row == NULL) {
+        return -1;
+    }
+    if (stage != NULL) {
+        *stage = row->stage;
+    }
+    if (number != NULL) {
+        *number = row->number;
+    }
+    if (arises != NULL) {
+        *arises = row->arises ? 1 : 0;
+    }
+    return row->kind;
+}
+
+int64_t hero_proc_why_words(int64_t why, int64_t number, const char *program, const char *found,
+                            const char *folder, void *buffer, uint64_t count) {
+    const hero_proc_reason *row = hero_proc_row(why);
+    const int64_t none[HERO_PROC_FACTS] = {0, 0, 0, 0, 0, 0};
+    bool last = why == hero_proc_why;
+    hero_proc_told told = {
+        program != NULL ? program : "",
+        found != NULL ? found : "",
+        folder != NULL ? folder : "",
+        last ? hero_proc_interpreter : "",
+        number,
+        last ? hero_proc_facts : none,
+    };
+    hero_proc_pen measure = {NULL, 0, 0};
+
+    if (row == NULL) {
+        return -1;
+    }
+    hero_proc_put_words(&measure, row, &told);
+    if (buffer != NULL && measure.at <= count) {
+        hero_proc_pen pen = {(char *)buffer, count, 0};
+
+        hero_proc_put_words(&pen, row, &told);
+    }
+    return (int64_t)measure.at;
 }

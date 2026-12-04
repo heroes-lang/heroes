@@ -41,6 +41,7 @@ use process/internal/launch
 use process/internal/quoting
 use process/internal/search
 use process/internal/temporary
+use process/internal/whys
 use strings
 use time
 
@@ -60,14 +61,18 @@ constant FILE_NOT_FOUND: str
 constant NOT_A_DIRECTORY: str
     codes.NOT_A_DIRECTORY
 
-# The system will not run the program for this one.
+# The system will not run the program for this one: not this user's to run, a
+# folder, on a mount that runs nothing, or a script whose interpreter may not
+# be run, the message naming which.
 constant PERMISSION: str
     codes.PERMISSION
 
 # The input is not what the function reads: a zero byte in a word, a
 # variable's name that names none, a time limit not above 0, a child given up
-# already, a file that is no program this system starts, its interpreter or
-# loader missing among them; the message says which.
+# already, a program's path the system does not take (its links loop, or it
+# or a name in it is longer than the system takes), a file that is no program
+# this system starts, a script whose `#!` line it will not read, and one whose
+# interpreter or loader is missing among them; the message says which.
 constant INVALID: str
     codes.INVALID
 
@@ -79,8 +84,10 @@ constant CLOSED: str
 constant TIMEOUT: str
     codes.TIMEOUT
 
-# The system has no process or descriptor left, or a command holds more than
-# 4,096 arguments or variables.
+# The system has no process, descriptor or memory left; its arguments and
+# variables are more bytes than the system takes for a start; or a command
+# holds more than 4,096 arguments or variables, the most a start takes. The
+# message says which, by what was given.
 constant LIMIT: str
     codes.LIMIT
 
@@ -537,13 +544,16 @@ function with_group_of(c: Command, leader: Child) -> Command
 #
 # Fails `not_found` where the program is not there; `file_not_found` or
 # `not_a_directory` for its working folder; `permission` where the system
-# will not run it; `invalid` where a word holds a zero byte, a variable's
-# name names none, the time limit is not above 0 or the file is no program
-# this system starts, its interpreter or loader missing among them;
-# `closed` where a stream given to the child is closed; `limit` where the
-# system has no process or descriptor left or the command holds more than
-# 4,096 arguments or variables; and `failed`, with the system's number, where
-# it refuses for another reason. A child that ends with another code than 0
+# will not run it, or the interpreter its `#!` line names; `invalid` where a
+# word holds a zero byte, a variable's name names none, the time limit is not
+# above 0, the program's path is one the system does not take, or the file is
+# no program this system starts, its `#!` line unread or its interpreter or
+# loader missing among them; `closed` where a stream given to the child is
+# closed; `limit` where the system has no process, descriptor or memory left,
+# the arguments and variables are more bytes than it takes, or the command
+# holds more than 4,096 arguments or variables; and `failed`, with the
+# system's number, where it refuses for another reason. Each message names
+# the file and the cause (the floor's one table of reasons). A child that ends with another code than 0
 # is no failure: its status says so.
 #
 # What the child writes to a pipe passes through a temporary file in the
@@ -1455,6 +1465,13 @@ test "run: a program whose interpreter's path cannot be followed fails invalid, 
                 assert strings.has_prefix(s: e.msg, prefix: f"starting \"{tool}\": \"{tool}\" ")
 
     assert fixture.cleared(folder)
+
+# Lane b41-proctable (defects 3090 to 3093): every reason a start fails for is
+# a row of the floor's one table, its kind and its words beside it, and the
+# walk makes each row this machine can make, feeds the classifier the rest,
+# and asserts each code and each message whole (`process/internal/whys`).
+test "the floor's one table: every reason a start fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-proctable)"
+    assert whys.walked_all()
 
 test "run: a program that is not there, a zero byte, an empty program, and a variable's name that names none"
     none: [str] = []

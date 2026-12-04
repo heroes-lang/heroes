@@ -24,6 +24,14 @@ extern "hero_os.h"
     function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
     function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
 
+# The numbers the cases of defects 3091 to 3093 read a message's end by, the
+# same on Darwin and Linux, from this system's own `errno.h`, which C's
+# library on Windows has too.
+extern "errno.h"
+    constant E2BIG: i64
+    constant EACCES: i64
+    constant ENOEXEC: i64
+
 # Whether the tests run on Windows.
 function on_windows() -> bool
     return os.system() == .windows
@@ -329,6 +337,52 @@ function absolute(path: str) -> str
 # Whether a link was made at `name` to `target`, which need not be there.
 function linked(target: str, name: str) -> bool
     return hero_fs_symlink(target: target.cstr(), name: name.cstr()) == HERO_OS_OK
+
+# A file at `path` holding `text`, of mode `mode` (lane b41-proctable).
+function text_file(path: str, text: str, mode: i64) -> bool
+    return !write_file(path: path, text: text).is_err() && hero_fs_set_mode(path.cstr(), mode: mode) == HERO_OS_OK
+
+# `n`, 0 or above, with a comma before each three digits from the right, as
+# the floor writes a count in its words.
+function grouped(n: i64) -> str
+    digits = n.to_str()
+    out: str @= ""
+
+    for i in range(from: 0, to: digits.len())
+        if i > 0 && (digits.len() - i) % 3 == 0
+            out @ out + ","
+
+        out @ out + digits.slice(from: i, to: i + 1)
+
+    return out
+
+# The system's room for a path, in bytes with its zero, PATH_MAX: 1,024 on
+# Darwin and 4,096 on Linux, the two POSIX systems these tests run on. A
+# premise about the system, which the walk of the floor's table holds against
+# the floor's own `HERO_PROC_PATH_ROOM` (`process/internal/whys`), so a system
+# where it differs fails there by name.
+function path_room() -> i64
+    if on_linux()
+        return 4096
+    return 1024
+
+# The relative path of a script in `folder` two bytes shorter than the room
+# `room`, so a start finds it and the path made whole with this program's
+# folder, for a child given a folder, is past the room (defect 3090); made,
+# with its folders, in names of 200 bytes.
+function deep(folder: str, room: i64) -> str
+    base: str @= folder + "/whole"
+    pad: i64 @= room - 2 - 3 - base.len()
+
+    while pad > 255
+        base @ base + "/" + repeat("b", 200)
+        pad @ room - 2 - 3 - base.len()
+
+    inner = base + "/" + repeat("c", pad.to_u64().must())
+    _ = hero_fs_mkdir_all(inner.cstr())
+    path = inner + "/x"
+    assert text_file(path: path, text: "#!/bin/sh\n", mode: 493)
+    return path
 
 test "patient: a wait begun now asks again, one whose deadline has passed does not"
     assert patient(wait_deadline())
