@@ -73,6 +73,12 @@ function help() -> str
             rows @ rows.push("      " + spelling + "  " + flag.what + "\n")
 
     rows @ rows.push("\n  --version · --help\n\n")
+
+    # How a value that opens with `-` is written (panel 267's R1, defect 2575).
+    rows @ rows.push(
+        "values:  `--<flag>=<value>` gives a long flag its value, the one form for one that opens with `-`;\n"
+    )
+    rows @ rows.push("         after a short flag, a path that opens with `-` is written `./-x`.\n")
     rows @ rows.push("streams: the artifact on stdout, diagnostics and progress on stderr.\n")
     rows @ rows.push("exit:    0 nothing to report · 1 diagnostics were reported, no artifact was produced\n")
     rows @ rows.push("         2 the tool could not run. `run` forwards the program's own status.\n")
@@ -175,3 +181,15 @@ test "the footer names only the scheduled verbs the table does not hold"
     assert footer([]) == ""
     assert !has(text: help(), needle: "not built yet: add")
     assert !has(text: help(), needle: "· fetch")
+
+# Defect 2575 (panel 267's R1): the help shows, beside the contract, how a
+# value that opens with `-` is written, and `--operator` takes an operator's
+# id, which `<path>` misdescribed.
+test "the help shows a value after = and a path after ./, and --operator's id (defect 2575)"
+    text = help()
+    assert has(
+        text: text,
+        needle: "\n  --version · --help\n\nvalues:  `--<flag>=<value>` gives a long flag its value, the one form for one that opens with `-`;\n         after a short flag, a path that opens with `-` is written `./-x`.\nstreams: "
+    )
+    assert has(text: text, needle: "      --operator <id>  score this operator alone, by its id\n")
+    assert !has(text: text, needle: "--operator <path>")

@@ -14,6 +14,12 @@
 # (dispatch is an exhaustive match, so a table entry with no arm is a
 # compile error).
 #
+# How a word is read, a long flag's value after `=` and the guard on the
+# word after a value flag, and why each differs from Rebel's `flags`, is
+# written once, in `.claude/rules/cli-surface.md`'s contract of every
+# invocation (panel 267, defect 2575); what a line no `str` can hold is told
+# is `cli/argv_unheld.hero`'s.
+#
 # Port notes: the error is the fallible's own message (e.msg), read by
 # the driver — the language's e.code/e.msg is exactly Rust's
 # Result<_, String> here. And the one place the parser looks at the
@@ -70,6 +76,20 @@ function bare(tag: cli_table.Tag) -> Invocation
 function starts_with_dash(text: str) -> bool
     cs = text.chars()
     return cs.len() > 0 && cs[0] == "-"
+
+# A flag as written: `--only=-x` is the flag `--only` given the value `-x`,
+# the one word that gives a flag a value opening with `-` (defect 2575); a
+# word with no `=` is its own spelling, given no value in it.
+record Written
+    spelling: str
+    attached: str?
+
+function written(arg: str) -> Written
+    for at in range(from: 1, to: arg.len())
+        if arg[at] == '='
+            return Written(spelling: arg.slice(from: 0, to: at), attached: ok(arg.slice(from: at + 1, to: arg.len())))
+
+    return Written(spelling: arg, attached: fail(code: "none", msg: "no value"))
 
 # Parse argv against the table. The failure's msg is ready to print:
 # it names what was wrong AND what would have been accepted.
@@ -148,37 +168,50 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
             return ok(bare(tag: .help_cmd))
 
         if starts_with_dash(arg)
+            w = written(arg)
             known: i64 @= -1
             probe: i64 @= 0
 
             for f in command.flags
-                if f.spelling == arg && known == -1
+                if f.spelling == w.spelling && known == -1
                     known @ probe
                 probe @ probe + 1
 
             if known == -1
-                retired_f = cli_table.retired_flag(command: command.name, arg: arg)
+                retired_f = cli_table.retired_flag(command: command.name, arg: w.spelling)
 
                 if !retired_f.is_err()
                     return fail(
                         code: "bad_usage",
-                        msg: "`" + arg + "` is no longer a flag of `" + command.name + "` — use `" + retired_f.must() + "`"
+                        msg: "`" + w.spelling + "` is no longer a flag of `" + command.name + "` — use `" + retired_f.must() + "`"
                     )
                 return fail(code: "bad_usage", msg: argv_told.unknown_flag(command: command, arg: arg))
             wanted = command.flags[known]
-            value: str? @= fail(code: "none", msg: "no value")
+            value: str? @= w.attached
 
-            if wanted.value
-                if at + 1 >= given.len() || starts_with_dash(given[at + 1])
+            # After `=` only a long flag's value stands (panel 267's R1): a
+            # flag that takes none refuses one, and a short one's would be `=x`
+            # to getopt and clang and `x` to Rebel's `flags`.
+            if !value.is_err() && (!wanted.value || !argv_told.long(wanted))
+                return fail(code: "bad_usage", msg: argv_told.attached_refused(command, flag: wanted, given: arg))
+
+            if value.is_err() && wanted.value
+                if at + 1 >= given.len()
                     return fail(code: "bad_usage", msg: argv_told.value_missing(command, flag: wanted))
 
-                # An empty value names nothing, and is refused as a missing one
-                # is (defect 349): `-o ""` reached the writer, which told it as
-                # a link that cannot be followed.
-                if given[at + 1].len() == 0
-                    return fail(code: "bad_usage", msg: argv_told.value_empty(command, flag: wanted))
-                value @ ok(given[at + 1])
+                if starts_with_dash(given[at + 1])
+                    return fail(
+                        code: "bad_usage",
+                        msg: argv_told.value_dashed(command, flag: wanted, next: given[at + 1])
+                    )
                 at @ at + 1
+                value @ ok(given[at])
+
+            # An empty value names nothing, and is refused as a missing one
+            # is (defect 349): `-o ""` reached the writer, which told it as
+            # a link that cannot be followed. `--only=` is the same word.
+            if !value.is_err() && value.must().len() == 0
+                return fail(code: "bad_usage", msg: argv_told.value_empty(command, flag: wanted))
 
             # The one place this parser looks at the machine: a search
             # path that names nothing is the failure clang is SILENT
@@ -191,7 +224,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
                 if !dir_probe(value.must())
                     return fail(
                         code: "bad_usage",
-                        msg: "`" + arg + " " + value.must() + "` names no directory on this machine — clang searches it in silence and builds against whatever header it finds elsewhere, so this is refused here rather than discovered as a wrong answer"
+                        msg: "`" + wanted.spelling + " " + value.must() + "` names no directory on this machine — clang searches it in silence and builds against whatever header it finds elsewhere, so this is refused here rather than discovered as a wrong answer"
                     )
 
             # A second --include is ONE MORE search entry: dropping it
@@ -239,62 +272,6 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
     if needs_file && file.is_err()
         return fail(code: "bad_usage", msg: argv_told.missing_operand(command))
     return ok(Invocation(tag: command.tag, file: file, program_args: program_args, flags: flags))
-
-# A command line holding an argument that is not UTF-8, told by what that
-# argument is to the command (defect 281): the lines of the refusal. `given`
-# holds every argument, the one at `at` as its bytes written by their value
-# (`caf<0xE9>.hero`, which no command, flag or `--` is spelled as), and the
-# line is read against the table with no question asked of the machine:
-#
-# - what is no command and no flag is refused in this parser's own words,
-#   which name it;
-# - an argument after `run`'s `--` is the program's, which `heroes run` passes
-#   on as a `str`, and the program's author reaches it by building the
-#   program and reading `args_checked()`;
-# - any other is the compiler's own, a file or a flag's value: a file is told
-#   as defect 239's walk tells one, and a value is asked again in UTF-8, as is
-#   what `add` adds and the name of the folder `new` makes, which no file is.
-#
-# Until that day every one of them was told *build the program with `heroes
-# build` and read it with `args_checked()`*, a program author's repair handed
-# to the compiler's user, a misspelled flag and an `-o` included.
-function unheld(given: [str], at: i64) -> [str]
-    match parse(given, dir_probe: unasked)
-        .err e => return ["error: " + e.msg]
-        .ok inv =>
-            dash: i64 @= -1
-            index: i64 @= 1
-
-            while index < given.len() && dash < 0
-                if given[index] == "--"
-                    dash @ index
-                index @ index + 1
-
-            if inv.tag == .run_cmd && dash > 0 && at > dash
-                return [
-                    "error: argument " + (at + 1).to_str() + ", `" + given[at] + "`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)"
-                    "note: build the program with `heroes build`, run it with this argument, and read it with `args_checked()`"
-                ]
-
-            if at > 0 && !value_of(inv, spelling: given[at - 1]).is_err()
-                return [
-                    "error: the value of `" + given[at - 1] + "`, `" + given[at] + "`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
-                ]
-
-            if inv.tag == .add_cmd || inv.tag == .new_cmd
-                return [
-                    "error: `" + given[at] + "`, what `" + given[0] + "` was given, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
-                ]
-            return [
-                "error: the name of `" + given[at] + "` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
-            ]
-
-# No question asked of the machine: a line read for a refusal is read for
-# what its words are, never for whether a directory a flag names is there,
-# which its value written by its bytes is not.
-function unasked(path: str) -> bool
-    _ = path
-    return true
 
 ## Tests
 
@@ -383,35 +360,6 @@ test "a command's --help is the help at exit 0, and after -- the program's word"
     assert ran.tag == .run_cmd
     assert ran.program_args.len() == 1
     assert ran.program_args[0] == "--help"
-
-# Defect 281: an argument that is not UTF-8 is told by what it is to the
-# command, as `main` hands it over, its bytes written by their value; only an
-# argument after `run`'s `--` is the program's and draws the program author's
-# advice. The table is the one the compiler reads, so a flag or a command it
-# does not know is told by the parser's own refusal.
-test "an argument that is not UTF-8 is told by what it is to the command (defect 281)"
-    file: [str] = ["check", "caf<0xE9>.hero"]
-    assert unheld(file, at: 1) == ["error: the name of `caf<0xE9>.hero` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"]
-    out: [str] = ["build", "x.hero", "-o", "caf<0xE9>"]
-    assert unheld(out, at: 3) == ["error: the value of `-o`, `caf<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
-
-    # A directory's value is never asked of the machine, which holds no
-    # directory by the written name and would refuse it as absent.
-    searched: [str] = ["build", "x.hero", "--include", "inc<0xE9>"]
-    assert unheld(searched, at: 3)[0] == "error: the value of `--include`, `inc<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
-    command: [str] = ["<0xE9>"]
-    assert unheld(command, at: 0) == ["error: unknown command `<0xE9>` — the commands are lex, parse, check, doc, build, run, test, fmt, add, fetch, new, doctor, mutate, probe, measure, grammar, this"]
-    flag: [str] = ["check", "x.hero", "--<0xE9>"]
-    assert unheld(flag, at: 2) == ["error: `check` does not accept `--<0xE9>` — it accepts " + flag_list(name: "check")]
-    program: [str] = ["run", "x.hero", "--", "-o", "<0xE9>"]
-    assert unheld(program, at: 4) == ["error: argument 5, `<0xE9>`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)", "note: build the program with `heroes build`, run it with this argument, and read it with `args_checked()`"]
-
-    # The file `run` runs is the compiler's own, and `--` anywhere else is the
-    # parser's refusal.
-    ran: [str] = ["run", "caf<0xE9>.hero", "--", "a"]
-    assert unheld(ran, at: 1)[0] == "error: the name of `caf<0xE9>.hero` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
-    misplaced: [str] = ["check", "x.hero", "--", "<0xE9>"]
-    assert unheld(misplaced, at: 3) == ["error: `--` passes arguments to the program, and `check` does not run one — only `heroes run` does"]
 
 # Defect 349: an empty value names nothing, so a flag that takes one refuses
 # it, naming the flag, as it refuses a missing one: `-o ""` reached the
@@ -541,28 +489,42 @@ test "the folder new makes and the package add adds are named as what they are (
     assert made.tag == .new_cmd && made.file.must() == "hello" && has(made, spelling: "--package")
     assert value_of(made, spelling: "-C").must() == "deep"
     refusals = [
-        [["new"], ["`new` needs the name of the folder it makes: `heroes new <name>`, or `heroes new <name> --package` for a package"]]
-        [["new", "--package"], ["`new` needs the name of the folder it makes: `heroes new <name>`, or `heroes new <name> --package` for a package"]]
+        [
+            ["new"]
+            [
+                "`new` needs the name of the folder it makes: `heroes new <name>`, or `heroes new <name> --package` for a package"
+            ]
+        ]
+        [
+            ["new", "--package"]
+            [
+                "`new` needs the name of the folder it makes: `heroes new <name>`, or `heroes new <name> --package` for a package"
+            ]
+        ]
         [["new", ""], ["`new` was given an empty name, which names no folder: `heroes new <name>`"]]
         [["new", "my", "app"], ["`new` makes one folder, and was given two names, `my` and `app`: `heroes new <name>`"]]
-        [["add", "json", "yaml"], ["`add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add` once for each"]]
+        [
+            ["add", "json", "yaml"]
+            ["`add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add` once for each"]
+        ]
         [["check", "a.hero", "b.hero"], ["`check` takes one file, and two were given"]]
-        [["fetch", "json"], ["`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"]]
+        [
+            ["fetch", "json"]
+            [
+                "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
+            ]
+        ]
         [["grammar", "x.hero"], ["`grammar` takes nothing after its name, and was given `x.hero`: `heroes grammar`"]]
-        [["new", "x", "--", "y"], ["`--` passes arguments to the program, and `new` does not run one — only `heroes run` does"]]
+        [
+            ["new", "x", "--", "y"]
+            ["`--` passes arguments to the program, and `new` does not run one — only `heroes run` does"]
+        ]
     ]
 
     for one in refusals
         match parse(one[0], dir_probe: yes_dir)
             .ok _  => assert false
             .err e => assert e.code == "bad_usage" && e.msg == one[1][0]
-
-    named: [str] = ["new", "caf<0xE9>"]
-    assert unheld(named, at: 1) == ["error: `caf<0xE9>`, what `new` was given, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
-    added: [str] = ["add", "j<0xE9>"]
-    assert unheld(added, at: 1)[0] == "error: `j<0xE9>`, what `add` was given, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
-    within: [str] = ["new", "x", "-C", "d<0xE9>"]
-    assert unheld(within, at: 3)[0] == "error: the value of `-C`, `d<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
 
 # The flags the table gives a command, as `argv_told.unknown_flag` lists them.
 function flag_list(name: str) -> str
@@ -574,3 +536,85 @@ function flag_list(name: str) -> str
                 spellings @ spellings.push(f.spelling)
 
     return spellings.join(", ")
+
+# Defect 2575 (panel 267's R1): a long flag that takes a value takes it after
+# `=` as well, everything after the first `=` whatever it opens with, and the
+# `=` form is asked every check the two-word form is: the empty value (defect
+# 349), the directory probe, a second time across the two spellings (defect
+# 2536) and the guard on the next word. A short flag, or one that takes no
+# value, refuses a value after `=`. Asked of every flag of the table, so a
+# flag added to it is asked too.
+test "a long flag takes its value after =, every check of the next word's form asked of it (defect 2575)"
+    long_rows: i64 @= 0
+    short_rows: i64 @= 0
+
+    for c in cli_table.commands()
+        for f in c.flags
+            given: [str] @= [c.name]
+
+            if argv_told.operand_said(c).len() > 0
+                given @ given.push("x.hero")
+
+            if f.value && argv_told.long(f)
+                long_rows @ long_rows + 1
+                assert value_of(parse(given.push(f.spelling + "=-x"), dir_probe: yes_dir).must(), spelling: f.spelling).must() == "-x"
+                assert value_of(parse(given.push(f.spelling + "=a=b"), dir_probe: yes_dir).must(), spelling: f.spelling).must() == "a=b"
+                assert told(given.push(f.spelling + "="), probe: yes_dir) == argv_told.value_empty(c, flag: f)
+                probed = told(given.push(f.spelling + "=/ghost"), probe: no_dir)
+                assert probed == told(given.push(f.spelling).push("/ghost"), probe: no_dir) && probed != "" == f.directory
+
+                for twice in [given.push(f.spelling + "=a").push(f.spelling).push("b"), given.push(f.spelling).push("a").push(f.spelling + "=b")]
+                    match parse(twice, dir_probe: yes_dir)
+                        .ok inv => assert f.repeatable && values_of(inv, spelling: f.spelling) == ["a", "b"]
+                        .err e  => assert !f.repeatable && e.msg == argv_told.repeated(c, flag: f, first: ok("a"), second: ok("b"))
+
+                assert told(given.push(f.spelling).push("-x"), probe: yes_dir) == argv_told.value_dashed(c, flag: f, next: "-x")
+            else
+                if f.value
+                    short_rows @ short_rows + 1
+                assert told(given.push(f.spelling + "=x"), probe: yes_dir) == argv_told.attached_refused(c, flag: f, given: f.spelling + "=x")
+
+    assert long_rows == 18 && short_rows == 6
+
+    # The defect's own words: a title that opens with `-` is reached after `=`.
+    only = parse(["test", "t.hero", "--only=--help is the help"], dir_probe: yes_dir).must()
+    assert value_of(only, spelling: "--only").must() == "--help is the help"
+    assert told(["test", "t.hero", "--only="], probe: yes_dir) == "`--only` needs a text, and was given an empty one: `heroes test <file.hero> --only <text>`"
+
+    # The guard reads the next word's first character, never the table (the
+    # compiler-engineer's veto of route (e)): `--release`, a cargo habit, and
+    # `-O3`, a typo of `-O2`, are no flag of any command and are refused as
+    # `--emit-c` is, where a guard asking the table wrote a file of each name.
+    # A flag of the command keeps a missing value's words, with no form named.
+    for word in ["--release", "-O3"]
+        assert told(["build", "t.hero", "-o", word], probe: yes_dir) == "`-o` needs a path, and the word after it, `" + word + "`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o ./" + word + "` for a path that opens with `-`"
+
+    for word in ["--emit-c", "--include=foo", "--", "-h"]
+        assert told(["build", "t.hero", "-o", word], probe: yes_dir) == "`-o` needs a path: `heroes build <file.hero> -o <path>`"
+
+    assert told(["test", "t.hero", "--only", "-x"], probe: yes_dir) == "`--only` needs a text, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only=-x` for a text that opens with `-`"
+
+    # `=` on long flags alone: `-o=x` is the file `=x` to clang and getopt, and
+    # `-ox` is no flag, `-o2` being a typo of `-O2` as often as a path; each
+    # names the two-word form.
+    assert told(["build", "t.hero", "-o=x"], probe: yes_dir) == "`-o` takes its path as the next word, never after `=`, which getopt reads as part of it: `heroes build <file.hero> -o <path>`"
+    assert told(["fetch", "-C=x"], probe: yes_dir) == "`-C` takes its folder as the next word, never after `=`, which getopt reads as part of it: `heroes fetch -C <folder>`"
+    assert told(["build", "t.hero", "-ox"], probe: yes_dir) == "`build` does not accept `-ox` — it accepts " + flag_list(name: "build") + "; `-o` takes its path as the next word: `heroes build <file.hero> -o <path>`"
+    assert told(["fetch", "-Cx"], probe: yes_dir) == "`fetch` does not accept `-Cx` — it accepts -C; `-C` takes its folder as the next word: `heroes fetch -C <folder>`"
+
+    # A flag that takes no value refuses one after `=`, and a retired flag is
+    # named by its spelling.
+    assert told(["build", "t.hero", "--emit-c=x"], probe: yes_dir) == "`--emit-c` takes no value, and `--emit-c=x` gives one: `heroes build <file.hero> --emit-c`"
+    assert told(["build", "t.hero", "-O2=x"], probe: yes_dir) == "`-O2` takes no value, and `-O2=x` gives one: `heroes build <file.hero> -O2`"
+    assert told(["fmt", "x.hero", "--write=x"], probe: yes_dir) == "`--write` is no longer a flag of `fmt` — use `--in-place`"
+
+    # After `run`'s `--` every word is the program's, none split at `=` and
+    # none judged by the guard.
+    ran = parse(["run", "x.hero", "--", "--only=-x", "-o=y", "--emit-c=", "-o", "--release"], dir_probe: yes_dir).must()
+    assert ran.program_args == ["--only=-x", "-o=y", "--emit-c=", "-o", "--release"]
+
+# What a line is told, or "" where it parses.
+function told(given: [str], probe: (function(str) -> bool)) -> str
+    match parse(given, dir_probe: probe)
+        .ok _  => return ""
+        .err e => return e.msg

@@ -59,6 +59,44 @@ run. Inspection is `--dump-<stage>` (design.md §3.5 has the list); `--json` say
 output, not a dump. One argv table parses the arguments and prints the help, so
 the two cannot disagree.
 
+**How a word is read** (panel 267, 2026-12-04, provisional, author
+ratification pending; defect 2575), `compiler/cli/argv.hero` its reader. A
+flag that takes a value takes the next word, or, for a long flag, everything
+after the first `=` of its own word, whatever it opens with: `--only=-x`. The
+next word is refused as a value where it opens with `-`, judged by that first
+character alone and never by the table. The refusal names the `=` form, or
+`./` for a short flag's path or folder, only where the next word is no flag of
+the command and the flag's reader takes a value that opens with `-` (a path, a
+folder, `--only`'s text); a flag of the command after it is a value forgotten,
+told in a missing value's words, which panel 235's R19 fixes byte for byte for
+`add` and `fetch`. The `=` form is asked every check the two-word form is: an
+empty value refused (defect 349), the directory probe, a flag given twice
+across the two spellings refused (defect 2536). After `run`'s `--` every word
+is the program's, none split at `=`. **Rebel's `flags` reads a program's
+command line by POSIX's and GNU's rules, and this reader differs from it on
+purpose**, each difference for a reason:
+
+- **the next word, whatever it opens with**, is Rebel's value; here it is
+  refused, since `-o --emit-c` or `-o --release` would write a file under a
+  flag's name at exit 0, the silent outcome panel 016's guess ledger ranks
+  worst, and a guard asking the table instead wrote `--release` and `-O3`
+  (panel 267's route (e), built and vetoed);
+- **an empty value after `=`**, `--output=`, is Rebel's `""`; here it is
+  refused as `-o ""` is (defect 349);
+- **a short flag's value attached**, `-ofile` and `-o=file`, is Rebel's
+  `file`; here both are refused naming `-o <path>`, since clang and getopt
+  read `-o=x` as the file `=x`, `-o2` is a typo of `-O2` as often as a path,
+  and Windows PowerShell 5.1 hands `-o=x.y` to a program as two words, `-o=x`
+  and `.y`, where it hands `--only=-1.5` and `--include=..\lib.d` whole, and
+  cmd every one of them (run on the Windows box, 2026-12-04, lane b41-p267);
+- **`-O0` and `-O2` are words of their own**, clang's spelling of a level,
+  where Rebel's short options of one character would read `-O` given `0`;
+- **`--` ends the options** in Rebel; here it hands the words after it to the
+  program `heroes run` runs, and is refused on a command that runs none.
+
+Rebel's `flags` reads no argument of `heroes`: the package manager's verbs,
+written with Rebel, keep this reader, the one argv table.
+
 ## Four input classes: the catalogue is the fourth, and there is no fifth
 
 The shapes above answer *what does this capability do to the inputs the tool

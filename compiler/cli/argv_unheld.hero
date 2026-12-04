@@ -1,0 +1,127 @@
+# What a command line holding an argument that is not UTF-8 is told
+# (CLAUDE.md §10; defect 281): the argument stands in the line written by its
+# bytes, `caf<0xE9>.hero`, as `main` hands it over, and the line is read
+# against the table by `cli/argv.hero`'s parser for what that argument is to
+# the command. Out of `cli/argv.hero` since defect 2575, whose `=` form took
+# that module past its ceiling (panel 267's R1): that file reads a line, this
+# one tells a line no `str` can hold.
+
+use cli/argv
+
+# A command line holding an argument that is not UTF-8, told by what that
+# argument is to the command (defect 281): the lines of the refusal. `given`
+# holds every argument, the one at `at` as its bytes written by their value
+# (`caf<0xE9>.hero`, which no command, flag or `--` is spelled as), and the
+# line is read against the table with no question asked of the machine:
+#
+# - what is no command and no flag is refused in this parser's own words,
+#   which name it;
+# - an argument after `run`'s `--` is the program's, which `heroes run` passes
+#   on as a `str`, and the program's author reaches it by building the
+#   program and reading `args_checked()`;
+# - any other is the compiler's own, a file or a flag's value: a file is told
+#   as defect 239's walk tells one, and a value is asked again in UTF-8, as is
+#   what `add` adds and the name of the folder `new` makes, which no file is;
+#   a flag's value is the word after the flag, or what follows `=` in a long
+#   flag's word, `--only=caf<0xE9>` (defect 2575).
+#
+# Until that day every one of them was told *build the program with `heroes
+# build` and read it with `args_checked()`*, a program author's repair handed
+# to the compiler's user, a misspelled flag and an `-o` included.
+function unheld(given: [str], at: i64) -> [str]
+    match argv.parse(given, dir_probe: unasked)
+        .err e => return ["error: " + e.msg]
+        .ok inv =>
+            dash: i64 @= -1
+            index: i64 @= 1
+
+            while index < given.len() && dash < 0
+                if given[index] == "--"
+                    dash @ index
+                index @ index + 1
+
+            if inv.tag == .run_cmd && dash > 0 && at > dash
+                return [
+                    "error: argument " + (at + 1).to_str() + ", `" + given[at] + "`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)"
+                    "note: build the program with `heroes build`, run it with this argument, and read it with `args_checked()`"
+                ]
+
+            w = argv.written(given[at])
+            flag: str @= w.spelling
+            value: str @= w.attached.default("")
+
+            if (w.attached.is_err() || !argv.starts_with_dash(given[at])) && at > 0
+                flag @ given[at - 1]
+                value @ given[at]
+
+            if argv.starts_with_dash(flag) && !argv.value_of(inv, spelling: flag).is_err()
+                return [
+                    "error: the value of `" + flag + "`, `" + value + "`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+                ]
+
+            if inv.tag == .add_cmd || inv.tag == .new_cmd
+                return [
+                    "error: `" + given[at] + "`, what `" + given[0] + "` was given, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+                ]
+            return [
+                "error: the name of `" + given[at] + "` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
+            ]
+
+# No question asked of the machine: a line read for a refusal is read for
+# what its words are, never for whether a directory a flag names is there,
+# which its value written by its bytes is not.
+function unasked(path: str) -> bool
+    _ = path
+    return true
+
+## Tests
+
+# Defect 281: an argument that is not UTF-8 is told by what it is to the
+# command, as `main` hands it over, its bytes written by their value; only an
+# argument after `run`'s `--` is the program's and draws the program author's
+# advice. The table is the one the compiler reads, so a flag or a command it
+# does not know is told by the parser's own refusal.
+test "an argument that is not UTF-8 is told by what it is to the command (defect 281)"
+    file: [str] = ["check", "caf<0xE9>.hero"]
+    assert unheld(file, at: 1) == ["error: the name of `caf<0xE9>.hero` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"]
+    out: [str] = ["build", "x.hero", "-o", "caf<0xE9>"]
+    assert unheld(out, at: 3) == ["error: the value of `-o`, `caf<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
+
+    # A directory's value is never asked of the machine, which holds no
+    # directory by the written name and would refuse it as absent.
+    searched: [str] = ["build", "x.hero", "--include", "inc<0xE9>"]
+    assert unheld(searched, at: 3)[0] == "error: the value of `--include`, `inc<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+    command: [str] = ["<0xE9>"]
+    assert unheld(command, at: 0) == ["error: unknown command `<0xE9>` — the commands are lex, parse, check, doc, build, run, test, fmt, add, fetch, new, doctor, mutate, probe, measure, grammar, this"]
+    flag: [str] = ["check", "x.hero", "--<0xE9>"]
+    assert unheld(flag, at: 2) == ["error: `check` does not accept `--<0xE9>` — it accepts " + argv.flag_list(name: "check")]
+    program: [str] = ["run", "x.hero", "--", "-o", "<0xE9>"]
+    assert unheld(program, at: 4) == ["error: argument 5, `<0xE9>`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)", "note: build the program with `heroes build`, run it with this argument, and read it with `args_checked()`"]
+
+    # The file `run` runs is the compiler's own, and `--` anywhere else is the
+    # parser's refusal.
+    ran: [str] = ["run", "caf<0xE9>.hero", "--", "a"]
+    assert unheld(ran, at: 1)[0] == "error: the name of `caf<0xE9>.hero` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
+    misplaced: [str] = ["check", "x.hero", "--", "<0xE9>"]
+    assert unheld(misplaced, at: 3) == ["error: `--` passes arguments to the program, and `check` does not run one — only `heroes run` does"]
+
+# Feature 2441 (panel 244's R2): a word of `new` or `add` that is not UTF-8 is
+# asked again in UTF-8, where it was told to rename a file.
+test "a word new or add was given that is not UTF-8 is asked again in UTF-8, never told to rename a file (feature 2441)"
+    named: [str] = ["new", "caf<0xE9>"]
+    assert unheld(named, at: 1) == ["error: `caf<0xE9>`, what `new` was given, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
+    added: [str] = ["add", "j<0xE9>"]
+    assert unheld(added, at: 1)[0] == "error: `j<0xE9>`, what `add` was given, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+    within: [str] = ["new", "x", "-C", "d<0xE9>"]
+    assert unheld(within, at: 3)[0] == "error: the value of `-C`, `d<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+
+# Defect 2575 (panel 267's R1): a value given after `=` that is not UTF-8 is
+# told as the flag's value, never as a file to rename, and a word holding `=`
+# after a flag is that flag's value whole.
+test "a value after = that is not UTF-8 is told as the flag's value (defect 2575)"
+    assert unheld(["test", "x.hero", "--only=caf<0xE9>"], at: 2) == ["error: the value of `--only`, `caf<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
+    assert unheld(["test", "x.hero", "--only=a=caf<0xE9>"], at: 2) == ["error: the value of `--only`, `a=caf<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
+    assert unheld(["build", "x.hero", "-o", "a=caf<0xE9>"], at: 3) == ["error: the value of `-o`, `a=caf<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
+    assert unheld(["build", "x.hero", "--include=inc<0xE9>"], at: 2)[0] == "error: the value of `--include`, `inc<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+    assert unheld(["check", "--brief", "x=caf<0xE9>.hero"], at: 2) == ["error: the name of `x=caf<0xE9>.hero` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"]
+    assert unheld(["build", "x.hero", "-o=caf<0xE9>"], at: 2) == ["error: `-o` takes its path as the next word, never after `=`, which getopt reads as part of it: `heroes build <file.hero> -o <path>`"]
