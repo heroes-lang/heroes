@@ -80,8 +80,11 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
 
     if !swift.is_err()
         out @ out.push(swift.must())
+
+    # `ok` only where `uname -m` answered (defect 3086; it was `ok` of any).
     arch = doctor_asks.capture(program: "uname", words: ["uname", "-m"], scratch: scratch)
-    out @ out.push(Check(name: "arch", ok: true, detail: doctor_asks.told(arch, otherwise: "unknown")))
+    arch_said = doctor_asks.told(arch, otherwise: "unknown: `uname` is not on this machine")
+    out @ out.push(Check(name: "arch", ok: !arch.is_err(), detail: arch_said))
     out @ out.push(runtime_row(runtime_hint))
     tool = archiver_row(runtime_hint: runtime_hint, scratch: scratch)
 
@@ -506,7 +509,7 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
     for one in unasked
         if one.name == "clang" || one.name == "arch" || one.name == "linker" || one.name == "MSVC" || one.name == "archiver"
             assert one.detail == "not asked: no folder"
-            assert one.name == "arch" || !one.ok
+            assert !one.ok
 
         if one.name == "runtime"
             assert one.ok
@@ -554,3 +557,27 @@ test "the swiftc row never says swiftc is not found where `xcode-select` named n
     folder: str? = fail(code: "unasked", msg: "not asked: no folder")
     assert swift_without(folder).detail == "not asked: no folder"
     assert doctor_asks.told(failed, otherwise: "not found — run `xcode-select --install`") == "`xcode-select -p` exited 2, saying `xcode-select: error: unable to get active developer directory` on its errors"
+
+# Defect 3086: the architecture's row is `ok` only where `uname -m` answered.
+# Where it could not be asked, here no folder for its answer being made, it
+# fails, saying why; on a machine whose `uname` answers, as every machine
+# these tests run on, it is `ok` with that answer.
+test "the arch row is ok only where `uname -m` answered (defect 3086)"
+    dir = "build/selftest-doctor-3086"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir).is_err()
+    assert !write_file(path: dir + "/a-file", text: "x").is_err()
+    shut = row_named(
+        rows: checks(build_dir: dir + "/a-file/build", runtime_hint: ok(""), aside: ok("build")),
+        name: "arch"
+    ).must()
+    made = "could not create the directory " + dir + "/a-file/build: "
+    assert !shut.ok
+    assert shut.detail.len() > made.len() && shut.detail.slice(from: 0, to: made.len()) == made
+    world = doctor_asks.capture(program: "uname", words: ["uname", "-m"], scratch: ok("build"))
+    here = row_named(rows: checks(build_dir: "build", runtime_hint: ok(""), aside: ok("build")), name: "arch").must()
+    assert here.ok == !world.is_err()
+
+    if !world.is_err()
+        assert here.detail == world.must()
+    assert !process.remove_tree(dir).is_err()
