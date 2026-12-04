@@ -1,0 +1,7 @@
+add file://../git/yaml --tag -x -C <work>/app
+add file://../git/yaml --tag=-x -C <work>/app
+add json --index=-x -C <work>/app
+add --path=../local/yaml --as=-x -C <work>/app
+add file://../git/yaml --tag=v0.3.1 -C=<work>/app
+add json --index=file://../../../../../tests/golden/fetch/fixedbugs-2575-a-value-after-an-equals-sign-is-taken-and-judged-by-its-reader.case/idx -C <work>/app
+add file://../git/yaml --tag=v0.3.1 -C <work>/app

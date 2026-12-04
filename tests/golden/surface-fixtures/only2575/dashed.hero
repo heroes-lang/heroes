@@ -1,0 +1,15 @@
+# Defect 2575, 2026-12-04: `heroes test --only=<text>` reaches a title that
+# opens with `-`, which `--only <text>` cannot, the word after a value flag
+# being refused where it opens with `-`. The second test fails on purpose, so
+# a run that took it would say so.
+function double(n: i64) -> i64
+    return n * 2
+
+test "--help is the help"
+    assert double(1) == 2
+
+test "the help is the help"
+    assert double(2) == 5
+
+function main()
+    print(double(4))

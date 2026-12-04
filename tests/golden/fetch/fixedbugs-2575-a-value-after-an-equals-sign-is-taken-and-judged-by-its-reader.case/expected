@@ -1,0 +1,52 @@
+$ heroes add file://../git/yaml --tag -x -C <work>/app
+exit 2
+stdout:
+stderr:
+error: `--tag` needs a tag, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes add [package] --tag <tag>`
+$ heroes add file://../git/yaml --tag=-x -C <work>/app
+exit 1
+stdout:
+stderr:
+error[tag_refused]: `-x` has a part opening with `.` or `-`, which git reads as no tag or as an option
+$ heroes add json --index=-x -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `-x` is a path and no address: a repository inside the program's own is `file://` and its path, `file://./-x` here, read from the program's folder, and a package's folder while it is developed is its entry's `path`
+$ heroes add --path=../local/yaml --as=-x -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `-x` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; give one with `--as`
+$ heroes add file://../git/yaml --tag=v0.3.1 -C=<work>/app
+exit 2
+stdout:
+stderr:
+error: `-C` takes its folder as the next word, never after `=`, which getopt reads as part of it: `heroes add [package] -C <folder>`
+$ heroes add json --index=file://../../../../../tests/golden/fetch/fixedbugs-2575-a-value-after-an-equals-sign-is-taken-and-judged-by-its-reader.case/idx -C <work>/app
+exit 0
+stdout:
+added json 1.4.2
+wrote <work>/app/heroes.toml
+stderr:
+$ heroes add file://../git/yaml --tag=v0.3.1 -C <work>/app
+exit 0
+stdout:
+added yaml v0.3.1
+wrote <work>/app/heroes.toml
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/fixedbugs-2575-a-value-after-an-equals-sign-is-taken-and-judged-by-its-reader.case/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha256-c5e937500d7206bbee6d9fae216773d604f937abe1bc776b704a6fa48fceb463"
+
+[dependencies.yaml]
+git = "file://../git/yaml"
+tag = "v0.3.1"
+commit = "e45e574b74a1bb7f8a2ba6185f3785fd62409e37"
+sum = "sha256-bfddac11fb7fb73050fbf32002d8bd27031fb4441d191e019eeef29e34957207"
+heroes.packages:
+json@1.4.2-89d9ae475911dec4
+yaml@v0.3.1-0ee71d7abaa6570f

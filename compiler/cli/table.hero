@@ -222,7 +222,7 @@ function commands() -> [Command]
     ]
     mutate_flags: [Flag] = [
         plain(spelling: "--survivors", what: "print the mutants the compiler accepted, not only the rates")
-        valued(spelling: "--operator", what: "score this operator alone, by its id")
+        named(spelling: "--operator", what: "score this operator alone, by its id", placeholder: "id")
         plain(
             spelling: "--recovery",
             what: "replay the frozen plan of planted mistakes in the folder named (default: tests/golden/recovery) instead of scoring the metric (panel 187's R2)"

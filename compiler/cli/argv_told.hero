@@ -80,7 +80,16 @@ function unknown_flag(command: cli_table.Command, arg: str) -> str
     for f in command.flags
         accepted @ accepted.push(f.spelling)
 
-    return "`" + command.name + "` does not accept `" + arg + "` — it accepts " + accepted.join(", ")
+    said = "`" + command.name + "` does not accept `" + arg + "` — it accepts " + accepted.join(", ")
+
+    # A short flag's value written against it, `-ox`, is no flag (panel 267's
+    # R1): `-o2` is a typo of `-O2` as often as a path, so the list stays, and
+    # the two-word form follows it.
+    for f in command.flags
+        if f.value && !long(f) && arg.len() > f.spelling.len() && opens(text: arg, prefix: f.spelling)
+            return said + "; `" + f.spelling + "` takes its " + f.placeholder + " as the next word: " + usage_of(command, flag: f)
+
+    return said
 
 # A flag the table does not let repeat, given a second time (defect 2536): the
 # second was dropped in silence, so `-o a1 -o a2` wrote `a1` alone and `add
@@ -96,6 +105,82 @@ function repeated(command: cli_table.Command, flag: cli_table.Flag, first: str?,
 # another flag (defect 349's shape for an empty one, below).
 function value_missing(command: cli_table.Command, flag: cli_table.Flag) -> str
     return "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ": " + usage_of(command, flag: flag)
+
+# A flag that takes a value, whose next word opens with `-` and is refused as
+# that value (defect 2575; panel 267's R1 and R2). The guard reads the word's
+# first character alone and never the table, so `-o --release`, no flag of any
+# command, is refused as `-o --emit-c` is; the table chooses the words alone. A
+# word the command reads as its own is the value forgotten, told in a missing
+# value's words, which panel 235's R19 fixes byte for byte for `add` and
+# `fetch`, with no form named: one would write a file under a flag's name. Any
+# other word is told it opens with `-`, and the form that gives such a value is
+# named only where the flag's reader takes one: after `=` for a long flag,
+# after `./` for a short flag's path or folder.
+function value_dashed(command: cli_table.Command, flag: cli_table.Flag, next: str) -> str
+    if own_word(command, word: next)
+        return value_missing(command, flag: flag)
+    said = "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ", and the word after it, `" + next + "`, opens with `-` and is read as a flag: " + usage_of(command, flag: flag)
+    one = " for " + with_article(flag.placeholder) + " that opens with `-`"
+
+    if !held(DASH_TAKEN, one: flag.placeholder)
+        return said
+
+    if long(flag)
+        return said + ", or `" + flag.spelling + "=" + next + "`" + one
+
+    if flag.placeholder == "path" || flag.placeholder == "folder"
+        return said + ", or `" + flag.spelling + " ./" + next + "`" + one
+    return said
+
+# Whether `word` is one `command` reads as its own: one of its flags, given a
+# value after `=` or not, or `--`, `--help` and `-h`, which the parser reads
+# after every command.
+function own_word(command: cli_table.Command, word: str) -> bool
+    if word == "--" || word == "--help" || word == "-h"
+        return true
+
+    for f in command.flags
+        if word == f.spelling || opens(text: word, prefix: f.spelling + "=")
+            return true
+
+    return false
+
+# The placeholders whose value may open with `-`: a path, a folder, and
+# `--only`'s text, a part of a test's title.
+constant DASH_TAKEN: [str]
+    ["path", "folder", "text"]
+
+# The placeholders whose reader refuses a value that opens with `-`, so a
+# refusal never names a form the next run refuses: a tag (`fetch/git_words`,
+# panel 235's R9), an address (`fetch/address_form`), a name, an entry's
+# (`module/entry_name`) or one of the seven families, a count (`probe/judge`)
+# and an operator's id. A test holds every placeholder of the table to one of
+# the two lists, and defect 2575's `fetch` case and `surface` rows hold each
+# reader to its refusal.
+constant DASH_REFUSED: [str]
+    ["address", "tag", "name", "count", "id"]
+
+function held(list: [str], one: str) -> bool
+    for each in list
+        if each == one
+            return true
+
+    return false
+
+function opens(text: str, prefix: str) -> bool
+    return text.len() >= prefix.len() && text.slice(from: 0, to: prefix.len()) == prefix
+
+# A value after `=` where none is read (defect 2575; panel 267's R1): a flag
+# that takes none, or a short flag, whose `-o=x` is the path `=x` to getopt and
+# clang and `x` to Rebel's `flags`, so neither reading is taken.
+function attached_refused(command: cli_table.Command, flag: cli_table.Flag, given: str) -> str
+    if !flag.value
+        return "`" + flag.spelling + "` takes no value, and `" + given + "` gives one: " + usage_of(command, flag: flag)
+    return "`" + flag.spelling + "` takes its " + flag.placeholder + " as the next word, never after `=`, which getopt reads as part of it: " + usage_of(command, flag: flag)
+
+# Whether a flag is long, `--only`, the spelling a value may follow after `=`.
+function long(flag: cli_table.Flag) -> bool
+    return flag.spelling.len() > 2 && flag.spelling[1] == '-'
 
 # A flag that takes a value, given an empty one, which names nothing (defect
 # 349): `-o ""` reached the writer, which told it as a link that cannot be
@@ -152,7 +237,7 @@ test "a flag given twice names both values, and the form that gives it once (def
 # table writes, so a flag added with another placeholder fails here until its
 # article is read.
 constant READ_PLACEHOLDERS: [str]
-    ["path", "address", "tag", "folder", "name", "text", "count"]
+    ["path", "address", "tag", "folder", "name", "text", "count", "id"]
 
 test "a placeholder takes the article its sound does, and a missing address is told an address (defect 2541)"
     assert with_article("address") == "an address"
@@ -176,6 +261,66 @@ test "a placeholder takes the article its sound does, and a missing address is t
                 assert value_empty(c, flag: f) == "`--index` needs an address, and was given an empty one: `heroes add [package] --index <address>`"
 
     assert asked > 20
+
+# Defect 2575 (panel 267's R2): whether a refusal names the form that gives a
+# value opening with `-` rests on what the flag's reader takes, a premise
+# about modules this one does not read. So every placeholder the table writes
+# is in one of the two lists and never both, and a flag added with another
+# fails here until its reader is asked; `fetch`'s and `surface`'s cases of the
+# defect hold each reader of `DASH_REFUSED` to its refusal.
+test "every placeholder is one whose value may open with - or one whose reader refuses it (defect 2575)"
+    asked: i64 @= 0
+
+    for c in cli_table.commands()
+        for f in c.flags
+            if f.value
+                assert held(DASH_TAKEN, one: f.placeholder) != held(DASH_REFUSED, one: f.placeholder)
+                asked @ asked + 1
+
+    assert asked == 24
+
+    for one in DASH_TAKEN
+        assert !held(DASH_REFUSED, one: one) && held(READ_PLACEHOLDERS, one: one)
+
+    for one in DASH_REFUSED
+        assert held(READ_PLACEHOLDERS, one: one)
+
+# Defect 2575 (panel 267's R1 and R2): the word after a value flag is judged by
+# its first character, and the table chooses only what it is told. A word the
+# command reads as its own keeps a missing value's words, which panel 235's
+# R19 fixes for `add` and `fetch`; another names the form only where the
+# reader takes such a value; and an attached short value names the two words.
+test "a dashed word after a value flag is told by what it is to the command, the form named only where it is taken (defect 2575)"
+    asked: i64 @= 0
+
+    for c in cli_table.commands()
+        for f in c.flags
+            if c.name == "build" && f.spelling == "-o"
+                for word in ["--emit-c", "--include=foo", "--emit-c=x", "--", "--help", "-h"]
+                    assert value_dashed(c, flag: f, next: word) == "`-o` needs a path: `heroes build <file.hero> -o <path>`"
+
+                for word in ["--release", "-O3", "-x"]
+                    assert value_dashed(c, flag: f, next: word) == "`-o` needs a path, and the word after it, `" + word + "`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o ./" + word + "` for a path that opens with `-`"
+
+                assert unknown_flag(command: c, arg: "-ox") == "`build` does not accept `-ox` — it accepts --permissive, --dump-ir, --emit-c, -o, --include, --library, --sanitize, -O0, -O2; `-o` takes its path as the next word: `heroes build <file.hero> -o <path>`"
+                assert attached_refused(c, flag: f, given: "-o=x") == "`-o` takes its path as the next word, never after `=`, which getopt reads as part of it: `heroes build <file.hero> -o <path>`"
+                asked @ asked + 1
+
+            if c.name == "add" && f.spelling == "--tag"
+                assert value_dashed(c, flag: f, next: "-C") == "`--tag` needs a tag: `heroes add [package] --tag <tag>`"
+                assert value_dashed(c, flag: f, next: "-x") == "`--tag` needs a tag, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes add [package] --tag <tag>`"
+                asked @ asked + 1
+
+            if c.name == "test" && f.spelling == "--only"
+                assert value_dashed(c, flag: f, next: "--sanitize") == "`--only` needs a text: `heroes test <file.hero> --only <text>`"
+                assert value_dashed(c, flag: f, next: "--help is the help") == "`--only` needs a text, and the word after it, `--help is the help`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only=--help is the help` for a text that opens with `-`"
+                asked @ asked + 1
+
+            if c.name == "fetch" && f.spelling == "-C"
+                assert unknown_flag(command: c, arg: "-Capp") == "`fetch` does not accept `-Capp` — it accepts -C; `-C` takes its folder as the next word: `heroes fetch -C <folder>`"
+                asked @ asked + 1
+
+    assert asked == 4
 
 test "a word given to a command that takes none is named as the word it is (defect 2542)"
     asked: i64 @= 0
