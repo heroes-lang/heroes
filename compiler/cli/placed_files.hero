@@ -101,16 +101,22 @@ function lettered(path: str) -> bool
 # The place `path` names as the filesystem resolves it, a separator at its
 # end kept, since it says the last part is a folder; "" where it cannot be
 # resolved, which the letters then answer alone (the module doc's premise).
+# The last BYTE is asked, never sliced: a separator is one byte of ASCII, and
+# a path ending in a letter above it, `-o café`, ends in a byte no separator
+# is (defect 3099). Until then the last byte was cut out as a `str`, which
+# splits such a letter, and `build -o café` aborted at exit 134.
 function resolved_of(path: str) -> str
     found = files.resolved(path)
 
     if found.is_err()
         return ""
     windows = process.exe_suffix() == ".exe"
-    end = path.slice(from: path.len() - 1, to: path.len())
 
-    if end == "/" || windows && end == "\\"
-        return folder_place(found: found.must(), written: end, windows: windows)
+    if path.len() > 0 && path[path.len() - 1] == '/'
+        return folder_place(found: found.must(), written: "/", windows: windows)
+
+    if path.len() > 0 && windows && path[path.len() - 1] == '\\'
+        return folder_place(found: found.must(), written: "\\", windows: windows)
     return found.must()
 
 # `found`, a resolved place, named as a folder: ended by the separator it
@@ -247,6 +253,23 @@ test "a placed package's file is one whose folder is named heroes.packages, and 
     assert !folder_within(".")
     assert here_refused(writes: "the build's cache, `build/` of the folder this command runs in,", place: "app/heroes.packages/t/build/", instead: "run it from a folder outside them") == "the build's cache, `build/` of the folder this command runs in, names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: run it from a folder outside them; nothing was written"
     assert refused("p/heroes.packages/t/a.hero") == "cannot write p/heroes.packages/t/a.hero: it stands in a placed package's tree, under `heroes.packages/`, which the build holds to the catalogue's `sum`, so a byte written there refuses the program; a package's fix is written where its source is; nothing was written"
+
+# Defect 3099, 2026-12-04: a path whose last letter is above ASCII, of two,
+# three or four bytes, is asked by its last byte and never cut inside that
+# letter: `-o café` aborted at exit 134 in `resolved_of`. Each stands outside
+# every tree, and inside one below `heroes.packages/`; its own folder too.
+test "a path ending in a letter above ASCII is asked whole, never cut inside its last letter (defect 3099)"
+    for path in ["café", "日本", "😀", "é", "aé", "x/日本", "./café", "../😀", "-é"]
+        assert !within(path)
+        assert !folder_within(path)
+        assert resolved_of(path) != ""
+
+    # Inside a tree, a `..` left out: it would climb out of the folder.
+    for path in ["café", "日本", "😀", "é", "aé", "x/日本", "./café", "-é"]
+        assert within("heroes.packages/json@1.0.0-0123456789abcdef/" + path)
+        assert folder_within("app/heroes.packages/" + path)
+
+    assert named_refused(flag: "-o", place: "heroes.packages/t/日本") == "`-o heroes.packages/t/日本` names a place under `heroes.packages/`, in the placed packages' trees, which the build holds to the catalogue's `sum`, so a file written there refuses the program: name a place outside it; nothing was written"
 
 # Defect 2532, 2026-11-14: a resolved folder is ended by the separator its
 # place already uses, never the other one beside it, whichever separator the

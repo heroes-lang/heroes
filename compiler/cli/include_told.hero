@@ -14,6 +14,7 @@ use cli/given_path
 use cli/include_lines
 use cli/package_reads
 use cli/stands
+use cli/strings
 
 # A name found first as no file: as asked, where it stands, the file that
 # asks it and how deep that file is, and the group it was reached from.
@@ -93,7 +94,8 @@ function within(place: str, folders: [str]) -> bool
         if folder == "." && !given_path.rooted(at) && !(at.len() > 1 && at[0] == '.' && at[1] == '.')
             return true
 
-        if at.len() > folder.len() && at.slice(from: 0, to: folder.len()) == folder && at[folder.len()] == '/'
+        # Byte by byte, never `at` cut at the folder's length (defect 3099).
+        if at.len() > folder.len() && strings.starts_with(text: at, prefix: folder) && at[folder.len()] == '/'
             return true
 
     return false

@@ -22,10 +22,12 @@
 # that file is and which catalogue it reads.
 
 use cli/process
+use cli/shell_quote
 use cli/strings
 use diag
 use library_source
 use module/catalogue
+use module/entry_name
 use module/folders
 use module/packages
 use module/reading
@@ -75,9 +77,97 @@ function each_noted(said: [diag.Diagnostic], s: source.Source, code: str, note: 
     return out
 
 # What the one-line root of a package's module is, told beside a refusal
-# standing on it.
+# standing on it. The command is written as a POSIX shell hands it over whole
+# (defect 3101): `'` + `target` + `'` left a quote inside it unwritten, and
+# `heroes doc '<it's>/x'` is a line no shell closes.
 function root_note(target: str, root: str) -> str
-    return "`heroes doc '" + target + "'` reads the module through a program of one line, `use " + target + "`, held in memory as `" + root + "` in the folder it runs in and written nowhere, so the catalogue it reads is that folder's `" + catalogue.FILE + "`"
+    return "`heroes doc " + shell_quote.word(target) + "` reads the module through a program of one line, `use " + target + "`, held in memory as `" + root + "` in the folder it runs in and written nowhere, so the catalogue it reads is that folder's `" + catalogue.FILE + "`"
+
+## A package's module as the operand names it
+
+# Why no `use` line writes `target`, an operand opening with `<`, as the
+# package's module `<name>/<module>` it must be (spec § 1, `Use`: an `ident`
+# between `<` `>`, then `/` and names joined by `/`), as the refusal says it;
+# "" where one does (defect 3101). Until then the operand was handed to the
+# lexer as the line `use <it's>/x` of a root held in memory, and its mistake
+# was told as two lexer errors of `heroes-doc-root.hero`, a file nobody
+# wrote, at exit 1: an operand no `use` writes is the command line's, refused
+# before any root is made. The name is asked as a catalogue's entry is
+# (`module/entry_name`), each part of the path as the lexer reads a name.
+function operand_refused(target: str) -> str
+    opening = "`heroes doc` reads a package's module as a `use` line names it, `<name>/<module>`, and `" + target + "` is none"
+    close: i64 @= -1
+
+    for at in range(from: 0, to: target.len())
+        if target[at] == '>' && close < 0
+            close @ at
+
+    if close < 0
+        return opening + ": its `<` is closed by no `>`"
+    name = target.slice(from: 1, to: close)
+    named = entry_name.refused(name)
+
+    if named.len() > 0
+        return opening + ", since `" + name + "` is no entry's name: " + named
+
+    if close + 1 >= target.len() || target[close + 1] != '/'
+        return opening + ": its `>` is followed by no `/` and module"
+    path = path_refused(target.slice(from: close + 2, to: target.len()))
+
+    if path.len() > 0
+        return opening + ", since " + path
+    return ""
+
+# Why no `use` path writes `module`, each part a name the lexer reads whole,
+# letters, digits and `_` opening with a letter or `_`, and no word of the
+# language, as the clause a message says it in; "" where one does.
+function path_refused(module: str) -> str
+    if module.len() == 0
+        return "it names no module after its `/`"
+
+    for part in parts_of(module)
+        if part.len() == 0
+            return "a part of `" + module + "` is empty, two `/` together or one at its end"
+
+        if !name_shaped(part)
+            if strings.ends_with(text: part, suffix: ".hero")
+                return "`" + part + "` is a file's name, and a module is named without its `.hero`"
+            return "`" + part + "` is no name: each part of a `use` path is letters, digits and `_`, opening with a letter or `_`"
+        word = entry_name.in_path(part)
+
+        if word.len() > 0
+            return word
+
+    return ""
+
+# `module`'s parts, cut at each `/`, an ASCII byte, so on a character's edge.
+function parts_of(module: str) -> [str]
+    out: [str] @= []
+    from: i64 @= 0
+
+    for at in range(from: 0, to: module.len() + 1)
+        if at == module.len() || module[at] == '/'
+            out @ out.push(module.slice(from: from, to: at))
+            from @ at + 1
+
+    return out
+
+# Whether `part` is one name as the lexer reads it: letters, digits and `_`,
+# opening with a letter or `_`, every byte ASCII.
+function name_shaped(part: str) -> bool
+    if part.len() == 0 || !(letter(part[0]) || part[0] == '_')
+        return false
+
+    for at in range(from: 0, to: part.len())
+        b = part[at]
+
+        if !(letter(b) || b >= '0' && b <= '9' || b == '_')
+            return false
+
+    return true
+
+function letter(b: u8) -> bool
+    return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
 
 ## A module nested in a tree
 
@@ -125,11 +215,19 @@ function nested_note(path: str, root: str, folder: str) -> str
     listed = catalogue.read(opened: folder, named: folder)
     book = packages.book(named: folder, opened: folder)
 
+    unwritten = path_refused(module)
+
+    # A module whose path no `use` writes is read by no command as the
+    # tree's (defect 3101): the form named here would be refused as an
+    # operand no `use` line can write.
+    if unwritten.len() > 0
+        return opening + "no `use` line names it as a module of that tree, and no `heroes doc` reads it so: " + unwritten
+
     for e in listed.entries
         if same_folder(a: packages.rooted(book, e: e).root, b: root)
-            return opening + "`heroes doc '<" + e.name + ">/" + module + "'` reads it there, through the entry `" + e.name + "` of `" + listed.file + "`, which names that folder"
+            return opening + "`heroes doc " + shell_quote.word("<" + e.name + ">/" + module) + "` reads it there, through the entry `" + e.name + "` of `" + listed.file + "`, which names that folder"
 
-    return opening + "`heroes doc` reads such a module as a package's, through the catalogue `" + folder + catalogue.FILE + "` of the folder it runs in: an entry naming that folder, `[dependencies.tree]` with `path = \"" + entry_path(below(root: root, folder: folder)) + "\"`, then `heroes doc '<tree>/" + module + "'`"
+    return opening + "`heroes doc` reads such a module as a package's, through the catalogue `" + folder + catalogue.FILE + "` of the folder it runs in: an entry naming that folder, `[dependencies.tree]` with `path = \"" + entry_path(below(root: root, folder: folder)) + "\"`, then `heroes doc " + shell_quote.word("<tree>/" + module) + "`"
 
 # A folder as a message names it, `.` for the one the command runs in.
 function shown(folder: str) -> str
@@ -190,6 +288,37 @@ test "a folder is climbed by its spelling, never past `..`, `.` or the root"
     assert !climbable("C:\\")
     assert last_part("a/b") == "b"
     assert last_part("b") == "b"
+
+# Defect 3101: the command the root's note names is written as a POSIX shell
+# hands it over whole: `'` + `<it's>/x` + `'` printed `heroes doc
+# '<it's>/x'`, a quote no shell closes.
+test "the root's note names its command as a shell reads it whole (defect 3101)"
+    assert root_note(target: "<it's>/x", root: "r.hero") == "`heroes doc '<it'\\''s>/x'` reads the module through a program of one line, `use <it's>/x`, held in memory as `r.hero` in the folder it runs in and written nowhere, so the catalogue it reads is that folder's `heroes.toml`"
+    assert root_note(target: "<json>/x", root: "r.hero") == "`heroes doc '<json>/x'` reads the module through a program of one line, `use <json>/x`, held in memory as `r.hero` in the folder it runs in and written nowhere, so the catalogue it reads is that folder's `heroes.toml`"
+
+# Defect 3101: an operand naming a package's module is read as a `use` line
+# writes one before any root is made, and refused on the command line where
+# no `use` writes it, never told as a lexer's error of a root nobody wrote;
+# and the commands the notes name are written as a POSIX shell takes them
+# whole.
+test "an operand no use line writes is refused by what it lacks, and the notes' commands are quoted whole (defect 3101)"
+    assert operand_refused("<json>/parse") == ""
+    assert operand_refused("<json>/text/Parse_2") == ""
+    assert operand_refused("<json>/_inner") == ""
+    opening = "`heroes doc` reads a package's module as a `use` line names it, `<name>/<module>`, and "
+    assert operand_refused("<it's>/x") == opening + "`<it's>/x` is none, since `it's` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter"
+    assert operand_refused("<match>/x") == opening + "`<match>/x` is none, since `match` is no entry's name: `match` is a keyword of Heroes, which no `use` writes between `<` `>`"
+    assert operand_refused("<json") == opening + "`<json` is none: its `<` is closed by no `>`"
+    assert operand_refused("<json>") == opening + "`<json>` is none: its `>` is followed by no `/` and module"
+    assert operand_refused("<json>x") == opening + "`<json>x` is none: its `>` is followed by no `/` and module"
+    assert operand_refused("<json>/") == opening + "`<json>/` is none, since it names no module after its `/`"
+    assert operand_refused("<json>/a b") == opening + "`<json>/a b` is none, since `a b` is no name: each part of a `use` path is letters, digits and `_`, opening with a letter or `_`"
+    assert operand_refused("<json>/x//y") == opening + "`<json>/x//y` is none, since a part of `x//y` is empty, two `/` together or one at its end"
+    assert operand_refused("<json>/parse.hero") == opening + "`<json>/parse.hero` is none, since `parse.hero` is a file's name, and a module is named without its `.hero`"
+    assert operand_refused("<json>/2x") == opening + "`<json>/2x` is none, since `2x` is no name: each part of a `use` path is letters, digits and `_`, opening with a letter or `_`"
+    assert operand_refused("<json>/café") == opening + "`<json>/café` is none, since `café` is no name: each part of a `use` path is letters, digits and `_`, opening with a letter or `_`"
+    assert operand_refused("<json>/match") == opening + "`<json>/match` is none, since `match` is a keyword of Heroes, and each part of a `use` path is a name, never a word of the language, so a module or a folder named `match` is one no `use` reaches"
+    assert root_note(target: "<json>/x", root: "r.hero") == "`heroes doc '<json>/x'` reads the module through a program of one line, `use <json>/x`, held in memory as `r.hero` in the folder it runs in and written nowhere, so the catalogue it reads is that folder's `heroes.toml`"
 
 test "a folder is shown and written as a `path` entry writes it"
     assert shown("") == "."

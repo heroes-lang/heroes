@@ -24,6 +24,7 @@
 # (`fetch/staging.hero`), so what the disk holds is what the sum names.
 
 use cli/process
+use cli/shell_quote
 use cli/strings
 use fetch/address
 use fetch/index_files
@@ -152,7 +153,7 @@ function unserved(tools: transport.Tools, index: address.Address, name: str, ver
 
     if names.len() == 0
         return head + ", and its `" + name + "/versions` lists none"
-    return head + ": it lists " + names.join(", ") + ", and `heroes add " + name + "` writes the entry at the newest, " + newest + ", and places it"
+    return head + ": it lists " + names.join(", ") + ", and `" + shell_quote.line(["heroes", "add", name]) + "` writes the entry at the newest, " + newest + ", and places it"
 
 # `listed`'s refusal where it is an absence, which then says what is wrong
 # better than the listing's (no folder, or no package): else `otherwise`.

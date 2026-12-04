@@ -93,6 +93,11 @@ function answered(inv: argv.Invocation, library: str, folder: str) -> Answered
                 text: "error: `heroes doc` reads one module, and its operand holds a line break, which no module's name does"
             )
             return Answered(exit: .failed_exit, reference: "")
+        unwritten = doc_operand.operand_refused(path)
+
+        if unwritten.len() > 0
+            io.eprint(text: "error: " + unwritten)
+            return Answered(exit: .failed_exit, reference: "")
         root = modules.load_text(path: folder + ROOT, root_text: "use " + path + "\n", library: library)
 
         if root.is_err()

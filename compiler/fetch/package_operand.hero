@@ -20,6 +20,7 @@
 
 use cli/argv
 use cli/process
+use cli/shell_quote
 use fetch/told
 use fetch/verb_place
 use module/catalogue
@@ -64,12 +65,12 @@ function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, oper
 
     if private.len() > 0
         return private
-    first: str @= "heroes add " + head
+    first: str @= shell_quote.line(["heroes", "add", head])
     given = argv.value_of(inv, spelling: "--index")
 
     if !given.is_err()
-        first @ first + " --index " + given.must()
-    listed = "`heroes add " + name + "/" + inside + "` adds `" + inside + "` to its `packages` line"
+        first @ shell_quote.line(["heroes", "add", head, "--index", given.must()])
+    listed = "`" + shell_quote.line(["heroes", "add", name + "/" + inside]) + "` adds `" + inside + "` to its `packages` line"
 
     if name.len() < head.len()
         return [
@@ -87,7 +88,7 @@ function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, oper
         told.Said(
             code: "unknown_entry",
             at: "",
-            said: "`" + operand + "` names the package `" + inside + "` of the entry `" + name + "`, and " + held + ": `" + first + "` writes the entry from the index, `heroes add --path <folder> --as " + name + "` from a folder of yours, or a git address with `--tag` and `--as " + name + "` from git; then " + listed
+            said: "`" + operand + "` names the package `" + inside + "` of the entry `" + name + "`, and " + held + ": `" + first + "` writes the entry from the index, `heroes add --path <folder> --as " + shell_quote.word(name) + "` from a folder of yours, or a git address with `--tag` and `--as " + shell_quote.word(name) + "` from git; then " + listed
         )
     ]
 
@@ -115,7 +116,7 @@ function no_path(name: str, inside: str) -> told.Said
     return told.Said(
         code: "bad_usage",
         at: "",
-        said: what + ": a package of `" + name + "` is named as a `use` writes it after `<" + name + ">/`, names joined by `/`, `heroes add " + name + "/csv`"
+        said: what + ": a package of `" + name + "` is named as a `use` writes it after `<" + name + ">/`, names joined by `/`, `" + shell_quote.line(["heroes", "add", name + "/csv"]) + "`"
     )
 
 # The refusal of `heroes add <name>/<inside>` where `inside` is a module
@@ -132,7 +133,7 @@ function private_refused(name: str, inside: str) -> [told.Said]
     then: str @= "a program names the package's modules outside `internal`"
 
     if held.len() > 0
-        then @ "a program names what `" + owner + "` offers, and `heroes add " + name + "/" + held + "` lists it"
+        then @ "a program names what `" + owner + "` offers, and `" + shell_quote.line(["heroes", "add", name + "/" + held]) + "` lists it"
     return [
         told.Said(
             code: "private_module",
@@ -207,3 +208,16 @@ test "a private module is never added to a packages line, whatever the catalogue
     root = private_refused(name: "kit", inside: "internal/scan")
     assert root[0].said == "`<kit>/internal/scan` is private to `<kit>`: " + rule + ", so no program's `use` writes it and no `packages` line lists it; a program names the package's modules outside `internal`"
     assert private_refused(name: "kit", inside: "internals/scan").len() == 0
+
+# Defect 3100: the form that writes an absent entry from the index names the
+# index the line gave as a POSIX shell takes it whole.
+test "the form that writes an absent entry names its index as a shell reads it whole (defect 3100)"
+    none = catalogue.parsed(file: "", text: "")
+    said = unheld(
+        invoked(["add", "json/csv", "--index", "https://h/i?x=1&y=2"]),
+        program: "app/",
+        c: none,
+        operand: "json/csv"
+    )
+    assert said.len() == 1
+    assert said[0].said == "`json/csv` names the package `csv` of the entry `json`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add json --index 'https://h/i?x=1&y=2'` writes the entry from the index, `heroes add --path <folder> --as json` from a folder of yours, or a git address with `--tag` and `--as json` from git; then `heroes add json/csv` adds `csv` to its `packages` line"

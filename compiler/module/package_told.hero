@@ -28,6 +28,7 @@
 
 use ast
 use cli/files
+use cli/shell_quote
 use cli/strings
 use diag
 use module/bare_entry
@@ -107,7 +108,7 @@ function owner_lacks(s: source.Source, owner: str, entry: str) -> str
 
     for p in s.reached.packages
         if p.alias == owner && p.unverified
-            return opening + ", and the package is the folder its `path` names, read where it stands and never fetched, so that catalogue is yours to write — `heroes add` with `-C " + p.root + "` writes the entry there, and the program's catalogue, which holds every package of the build, must hold it too"
+            return opening + ", and the package is the folder its `path` names, read where it stands and never fetched, so that catalogue is yours to write — `heroes add` with `-C " + shell_quote.word(p.root) + "` writes the entry there, and the program's catalogue, which holds every package of the build, must hold it too"
 
     return opening + ", and its tree is the one its `sum` names, as it was published, so `heroes fetch` would place it as it is — the package's catalogue is its author's to repair, and `heroes add` with another version or tag of `" + owner + "`, one whose catalogue holds the entry, is the program's way round"
 
@@ -116,10 +117,10 @@ function owner_lacks(s: source.Source, owner: str, entry: str) -> str
 # path is there (R18).
 function no_entry(s: source.Source, listed: catalogue.Catalogue, entry: str, inside: str, span: token.Span) -> diag.Diagnostic
     base = paths.directory_text(s.name)
-    message: str @= "`<" + entry + ">` names no entry: there is no catalogue `" + base + catalogue.FILE + "` beside `" + s.name + "`, the file you compile, and a package's module is read only through its entry there — `heroes add " + entry + "` writes one"
+    message: str @= "`<" + entry + ">` names no entry: there is no catalogue `" + base + catalogue.FILE + "` beside `" + s.name + "`, the file you compile, and a package's module is read only through its entry there — `" + shell_quote.line(["heroes", "add", entry]) + "` writes one"
 
     if listed.file.len() > 0
-        message @ "`<" + entry + ">` is no entry of the catalogue `" + listed.file + "`" + entries_said(listed) + " — `heroes add " + entry + "` writes one"
+        message @ "`<" + entry + ">` is no entry of the catalogue `" + listed.file + "`" + entries_said(listed) + " — `" + shell_quote.line(["heroes", "add", entry]) + "` writes one"
     d: diag.Diagnostic @= diag.new_diagnostic(code: "unknown_entry", message: message, span: span)
 
     # A GUESS, never certain: where the catalogue or its entry was deleted,

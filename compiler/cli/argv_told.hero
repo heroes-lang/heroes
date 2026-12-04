@@ -6,6 +6,7 @@
 # it reads a line against the table.
 
 use cli/shell_quote
+use cli/strings
 use cli/table as cli_table
 
 # The operand as a usage line shows it, the help's form: `<file.hero>` where
@@ -215,8 +216,11 @@ function held(list: [str], one: str) -> bool
 
     return false
 
+# Whether `text` opens with `prefix`, asked byte by byte and never by cutting
+# `text` at `prefix`'s length (defect 3099): the words asked are the reader's,
+# and `-xé` cut at the length of `-o=` splits its `é`, an abort at exit 134.
 function opens(text: str, prefix: str) -> bool
-    return text.len() >= prefix.len() && text.slice(from: 0, to: prefix.len()) == prefix
+    return strings.starts_with(text: text, prefix: prefix)
 
 # A value after `=` where none is read (defect 2575; panel 267's R1): a flag
 # that takes none, or a short flag, whose `-o=x` is the path `=x` to getopt and
@@ -402,6 +406,50 @@ test "the form a dashed refusal names quotes its value where a POSIX shell would
                     assert value_dashed(c, flag: f, next: pair[0]) == "`-o` needs a path, and the word after it, `" + pair[0] + "`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o " + pair[1] + "` for a path that opens with `-`"
 
     assert asked == 17
+
+# Defect 3099: a word the reader gave is asked whether it opens with a flag's
+# spelling byte by byte, never cut at that spelling's length, which splits a
+# letter above ASCII standing there: `heroes build x.hero -é` and `-o -xé`
+# aborted at exit 134 in `opens`, every command and every flag that takes a
+# value. Asked of every flag of the table, as an unknown word and as a dashed
+# value, with letters of two, three and four bytes at each place a spelling's
+# length can fall.
+test "a word holding a letter above ASCII is asked byte by byte whether it opens with a flag, never cut inside the letter (defect 3099)"
+    words = [
+        "-é"
+        "-xé"
+        "-xéé"
+        "-xééé"
+        "--é"
+        "--onlé"
+        "--onlyé"
+        "--inclé"
+        "--incluéé"
+        "-日本"
+        "-x日本"
+        "--xx日本"
+        "--incl日本"
+        "-😀"
+        "--x😀"
+        "-é=x"
+        "--only=é"
+    ]
+    asked: i64 @= 0
+
+    for c in cli_table.commands()
+        for f in c.flags
+            for word in words
+                assert !opens(text: word, prefix: f.spelling + "=") || word == "--only=é"
+                said = unknown_flag(command: c, arg: word)
+                assert strings.starts_with(text: said, prefix: "`" + c.name + "` does not accept `" + word + "`")
+
+                if f.value && !own_word(c, word: word)
+                    assert strings.holds(text: value_dashed(c, flag: f, next: word), needle: "`" + word + "`")
+                asked @ asked + 1
+
+    assert asked > 0
+    assert opens(text: "--only=日本", prefix: "--only=")
+    assert opens(text: "-é", prefix: "-") && !opens(text: "-", prefix: "-é")
 
 test "a word given to a command that takes none is named as the word it is (defect 2542)"
     asked: i64 @= 0

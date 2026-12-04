@@ -11,6 +11,7 @@
 use cli/argv
 use cli/given_path
 use cli/process
+use cli/shell_quote
 use cli/stands
 use fetch/address
 use fetch/closure
@@ -154,7 +155,7 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
     if tag.is_err()
         return fail(
             code: "bad_usage",
-            msg: "a git source is added at a tag: `heroes add " + address_text + " --tag v1.0.0`"
+            msg: "a git source is added at a tag: `" + shell_quote.line(["heroes", "add", address_text, "--tag", "v1.0.0"]) + "`"
         )
 
     if argv.has(inv, spelling: "--index")
