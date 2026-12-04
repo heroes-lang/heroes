@@ -1,0 +1,454 @@
+# The values a reader gives the command line, and the commands a message
+# hands back for the reader to type (CLAUDE.md §10; `surface`'s checks, run
+# from `suite_surface.hero`'s `run_all`, as `apply_tree.hero`'s are). Two
+# families, each asked of the compiler from outside, as a reader's shell
+# hands it a line:
+#
+# - **a value is read whole** (defect 3099): a word whose letters stand above
+#   ASCII, of two, three or four bytes, given as an operand, a flag's value
+#   or a flag of its own, is never cut inside a letter; `-o café` writes the
+#   file `café`, and a word no table holds is refused at exit 2, never an
+#   abort at exit 134;
+# - **a command a message names is the command meant, typed as printed**
+#   (defect 3096 and the class after it): every hint whose command holds a
+#   value the reader gave is read from the message and handed to `/bin/sh -c`
+#   as a reader types it, and the words the shell makes of it are the ones
+#   meant. Skipped on Windows, where no POSIX shell reads a line.
+
+use report
+use shell
+use strings
+
+function run_all(scratch: str, compiler: str, @r: report.Report)
+    letters_whole(scratch: scratch, compiler: compiler, r: @r)
+    dash_hints_typed(scratch: scratch, compiler: compiler, r: @r)
+
+# **A word holding letters above ASCII is read whole, never cut inside one**
+# (defect 3099). `-o café` aborted at exit 134, `panic: string slice splits a
+# character`, in `cli/placed_files.hero`'s `resolved_of`, which cut out the
+# path's last byte; and the sweep that measured the class beside it, every
+# verb and every flag given such words, found 642 lines of 4,956 aborting in
+# three places: that one, `cli/argv_told.hero`'s `opens`, which cut a word the
+# reader gave at a flag's length (`heroes build x.hero -é`, `fetch -C -xé`),
+# and `cli/header_stands.hero`'s `folders_of`, which cut `-I` and a folder
+# above ASCII at `-iquote`'s length; and, once those three were repaired, 12
+# lines behind them, `emit/call_spelling.hero`'s `to_learn`, which cut
+# clang's line naming the unit at a count of characters taken for bytes,
+# under a folder of 31 `é`. Asked here of each: `-o` of `build`,
+# `--emit-c` and `run` writes the file of each name, at exit 0; every command
+# given such a dashed word, alone and as each value flag's value, refuses it
+# at exit 2 naming it; and a program whose `extern` header is searched for
+# under a folder above ASCII is told at exit 1, never an abort.
+function letters_whole(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/a word holding letters above ASCII is read whole, never cut inside one (defect 3099)"
+    dir = scratch + "/letters3099"
+    _ = shell.remove_tree(dir).is_err()
+
+    if shell.mkdir_all(dir + "/x").is_err()
+        report.keep_failure(@r, label: label, detail: "  the folder " + dir + " could not be made")
+        return
+    first = shell.whole_path("examples/gallery/00-first.hero")
+    wrong: [str] @= []
+
+    # `run` is given each name with its folder, `./café`: a name with none
+    # is started as the system reads such a name, on `PATH`, and `run -o out`
+    # is refused at exit 2 after writing the binary, ASCII or not, a defect
+    # of its own this check found on 2026-12-04, drafted apart.
+    for value in WRITTEN3099
+        for line in [[compiler, "build", first, "--emit-c", "-o", value], [compiler, "build", first, "-o", value], [compiler, "run", first, "-o", "./" + value]]
+            ran = shell.attempted_in(scratch: scratch, program: compiler, words: line, given: [], folder: dir)
+
+            if ran.is_err() || ran.must().code != 0 || !shell.exists(dir + "/" + value)
+                wrong @ wrong.push(
+                    "  `" + line.slice(from: 1, to: line.len()).join(" ") + "` wrote no file `" + value + "`: " + shell.ending(ran)
+                )
+            _ = shell.remove_tree(dir + "/" + value).is_err()
+
+    for word in DASHED3099
+        for command in COMMANDS3099
+            refused_named(
+                scratch: scratch,
+                compiler: compiler,
+                words: [compiler, command, word],
+                word: word,
+                wrong: @wrong
+            )
+
+        for line in DASH_LINES3096
+            given: [str] @= [compiler]
+
+            for one in line
+                if one == "<titles>" || one == "<first>"
+                    given @ given.push(first)
+                else
+                    given @ given.push(one)
+
+            refused_named(scratch: scratch, compiler: compiler, words: given.push(word), word: word, wrong: @wrong)
+
+    # Programs whose `extern` header is searched for under a folder whose
+    # name holds 31 letters above ASCII: `-I` and the folder were cut at
+    # `-iquote`'s seven bytes, and clang's lines naming the unit there at a
+    # count of characters taken for bytes (`emit/call_spelling.hero`). Each
+    # is told at exit 1, a header missing, refused or read otherwise.
+    deep = dir + "/" + "é".repeat(31)
+    made: bool @= !shell.mkdir_all(deep).is_err()
+
+    for file in FILES3099
+        made @ made && !write_file(path: deep + "/" + file[0], text: file[1]).is_err()
+
+    if !made
+        wrong @ wrong.push("  the programs under " + deep + " could not be written")
+    else
+        whole = shell.whole_path(deep)
+
+        for program in ["gone.hero", "bad.hero", "cb.hero"]
+            ran = shell.attempted_in(
+                scratch: scratch,
+                program: compiler,
+                words: [compiler, "build", whole + "/" + program, "--include", whole],
+                given: [],
+                folder: dir
+            )
+
+            if ran.is_err() || ran.must().code != 1 || !strings.has_prefix(s: ran.must().err, prefix: "error[ffi_")
+                wrong @ wrong.push(
+                    "  `" + program + "`, its header searched for under a folder above ASCII, is not told at exit 1: " + shell.ending(ran)
+                )
+
+    _ = shell.remove_tree(dir).is_err()
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# `words` refused at exit 2 with `word` named on stderr, and never an abort.
+function refused_named(scratch: str, compiler: str, words: [str], word: str, @wrong: [str])
+    ran = shell.attempted(scratch: scratch, program: compiler, words: words)
+
+    if ran.is_err() || ran.must().code != 2 || !strings.contains(s: ran.must().err, substr: "`" + word + "`") || strings.contains(s: ran.must().err, substr: "panic:")
+        wrong @ wrong.push(
+            "  `" + words.slice(from: 1, to: words.len()).join(" ") + "` is not refused at exit 2 naming `" + word + "`: " + shell.ending(ran)
+        )
+
+# The names `-o` is given, each ending in a letter above ASCII of two, three
+# or four bytes, one in a folder.
+constant WRITTEN3099: [str]
+    ["café", "日本", "😀", "é", "x/日本"]
+
+# Words that open with `-` and hold letters above ASCII where a flag's
+# spelling ends: `-o=`, `--only=` and `-iquote` cut inside each before the
+# repair.
+constant DASHED3099: [str]
+    ["-é", "-xé", "-xéé", "--onlé", "--inclé", "-x日本", "--xx日本", "-😀", "--x😀"]
+
+# Every command, each given such a word as the one word after its name.
+constant COMMANDS3099: [str]
+    [
+        "lex"
+        "parse"
+        "check"
+        "doc"
+        "build"
+        "run"
+        "test"
+        "fmt"
+        "add"
+        "fetch"
+        "new"
+        "doctor"
+        "mutate"
+        "probe"
+        "measure"
+        "grammar"
+        "this"
+    ]
+
+# The files written under that folder, each a name and its text: a program
+# binding a header no folder holds, one whose header clang refuses, and one
+# passing a callback whose parameter the header gives a struct tag above
+# ASCII.
+constant FILES3099: [[str]]
+    [
+        [
+            "gone.hero"
+            "extern \"gone3099.h\"\n    function twice(x: i32) -> i32\n\nfunction main()\n    print(twice(x: 2))\n"
+        ]
+        ["bad.h", "#error this header is refused\n"]
+        ["bad.hero", "extern \"bad.h\"\n    function twice(x: i32) -> i32\n\nfunction main()\n    print(twice(x: 2))\n"]
+        [
+            "cb3099.h"
+            "struct 日本日本 { int a; };\ntypedef int (*cb_t)(struct 日本日本 *p);\nstatic inline int call_it(cb_t f) { struct 日本日本 v = {1}; return f(&v); }\n"
+        ]
+        [
+            "cb.hero"
+            "extern \"cb3099.h\"\n    function call_it(f: (function(ptr) -> i32)) -> i32\n\nfunction cb(p: ptr) -> i32\n    _ = p\n    return 1\n\nfunction main()\n    print(call_it(f: cb))\n"
+        ]
+    ]
+
+# **A dash hint, typed as the refusal prints it, is the command meant** (defect
+# 3096): the refusal of a word that opens with `-` after a value flag names
+# `--only=<text>` for a long flag and `-o ./<path>` for a short one, and
+# printed the value as it was given, so `--only=--help is the help`, typed as
+# shown, reached `heroes` as four words and was refused as four files, and
+# `$HOME` as the reader's home. Each shape is given to the compiler, its hint
+# read from the refusal and handed to `/bin/sh -c` as a reader types it: every
+# flag of the table whose refusal names a form, the words the shell makes of
+# the hint being the flag and the value meant; `--only`'s hint runs exactly
+# the one test of that title at exit 0; `-o`'s writes `--emit-c`'s file under
+# exactly that name; and the directory a search path names is spelled as one
+# word. Skipped on Windows, where no POSIX shell reads the line and
+# PowerShell and cmd quote otherwise.
+function dash_hints_typed(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/a dash hint, typed as printed through /bin/sh, is the command meant (defect 3096)"
+
+    if shell.exe_suffix() == ".exe"
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  no POSIX shell reads a command line on Windows, whose shells quote otherwise"
+        )
+        return
+    dir = scratch + "/typed3096"
+    _ = shell.remove_tree(dir).is_err()
+
+    if shell.mkdir_all(dir).is_err()
+        report.keep_failure(@r, label: label, detail: "  the folder " + dir + " could not be made")
+        return
+    typing = sh_word(shell.whole_path(compiler))
+    titles = shell.whole_path("tests/golden/surface-fixtures/quoted3096/titles.hero")
+    first = shell.whole_path("examples/gallery/00-first.hero")
+    wrong: [str] @= []
+
+    # Every flag whose refusal names a form, each shape: the shell's words.
+    for line in DASH_LINES3096
+        for value in DASHED3096
+            given: [str] @= [compiler]
+
+            for one in line
+                if one == "<titles>"
+                    given @ given.push(titles)
+                else if one == "<first>"
+                    given @ given.push(first)
+                else
+                    given @ given.push(one)
+
+            flag = line[line.len() - 1]
+            hint = dash_hint(scratch: scratch, compiler: compiler, words: given.push(value))
+
+            if hint.is_err()
+                wrong @ wrong.push("  `" + given.join(" ") + " " + value + "` names no form: " + hint_failure(hint))
+                continue
+            meant: [str] @= [flag + "=" + value]
+
+            if flag == "-o" || flag == "-C"
+                meant @ [flag, "./" + value]
+            said = shell_words(scratch: scratch, folder: dir, typed: hint.must())
+
+            if said.is_err() || said.must() != meant
+                wrong @ wrong.push(
+                    "  the hint `" + hint.must() + "` is read by sh as " + words_or_failure(said) + ", where `" + flag + "` and `" + value + "` were meant"
+                )
+
+    # `--only`'s hint runs the one test of that title, and `-o`'s writes the
+    # file of that name.
+    for title in ONLY3096
+        hint = dash_hint(scratch: scratch, compiler: compiler, words: [compiler, "test", titles, "--only", title])
+
+        if hint.is_err()
+            wrong @ wrong.push("  `test --only " + title + "` names no form: " + hint_failure(hint))
+        else
+            ran = typed_in(
+                scratch: scratch,
+                folder: dir,
+                typed: typing + " test " + sh_word(titles) + " " + hint.must()
+            )
+
+            if ran.is_err() || ran.must().code != 0 || !strings.contains(s: ran.must().out, substr: "ok   \"" + title + "\"\n1 test, all passed\n")
+                wrong @ wrong.push(
+                    "  `test --only` typed as `" + hint.must() + "` did not run the test `" + title + "` alone: " + shell.ending(ran)
+                )
+
+    # Every value is written, a path whose last letter is above ASCII among
+    # them: this check found `-o './-é'` aborting at exit 134 on 2026-12-04,
+    # and kept such a path out of this loop until defect 3099's repair.
+    for value in DASHED3096
+        hint = dash_hint(
+            scratch: scratch,
+            compiler: compiler,
+            words: [compiler, "build", first, "--emit-c", "-o", value]
+        )
+
+        if hint.is_err()
+            wrong @ wrong.push("  `build --emit-c -o " + value + "` names no form: " + hint_failure(hint))
+        else
+            ran = typed_in(
+                scratch: scratch,
+                folder: dir,
+                typed: typing + " build " + sh_word(first) + " --emit-c " + hint.must()
+            )
+
+            if ran.is_err() || ran.must().code != 0 || !shell.exists(dir + "/" + value)
+                wrong @ wrong.push(
+                    "  `build -o` typed as `" + hint.must() + "` wrote no file `" + value + "`: " + shell.ending(ran)
+                )
+            _ = shell.remove_tree(dir + "/" + value).is_err()
+
+    # A search path that names no directory is spelled as the one word it is.
+    for value in ["my dir", "it's", "a$b"]
+        ran = shell.attempted_in(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "build", first, "--include", value],
+            given: [],
+            folder: dir
+        )
+        lead = "error: `"
+        opening = lead + "--include "
+
+        if ran.is_err() || !strings.has_prefix(s: ran.must().err, prefix: opening) || strings.index_of(text: ran.must().err, needle: "` names no directory").is_err()
+            wrong @ wrong.push(
+                "  `--include " + value + "` is not told as a directory named nowhere: " + shell.ending(ran)
+            )
+            continue
+        err = ran.must().err
+        spelled = err.slice(from: lead.len(), to: strings.index_of(text: err, needle: "` names no directory").must())
+        said = shell_words(scratch: scratch, folder: dir, typed: spelled)
+
+        if said.is_err() || said.must() != ["--include", value]
+            wrong @ wrong.push(
+                "  `" + spelled + "` is read by sh as " + words_or_failure(said) + ", where `--include` and `" + value + "` were given"
+            )
+
+    _ = shell.remove_tree(dir).is_err()
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# Every flag of the table whose dashed refusal names a form, each after the
+# words its command needs: `<titles>` and `<first>` stand for the two programs.
+constant DASH_LINES3096: [[str]]
+    [
+        ["test", "<titles>", "--only"]
+        ["test", "<titles>", "--include"]
+        ["test", "<titles>", "--library"]
+        ["build", "<first>", "-o"]
+        ["build", "<first>", "--include"]
+        ["build", "<first>", "--library"]
+        ["run", "<first>", "-o"]
+        ["run", "<first>", "--include"]
+        ["run", "<first>", "--library"]
+        ["add", "--path"]
+        ["add", "-C"]
+        ["fetch", "-C"]
+        ["new", "x", "-C"]
+        ["mutate", "--compiler"]
+        ["mutate", "-o"]
+        ["mutate", "--compare"]
+        ["mutate", "--cut"]
+    ]
+
+# The values the hints are asked of, each opening with `-`: a space, a quote,
+# `$`, a backslash, a newline, a tab, a glob, a separator, braces, a tilde, a
+# comment, a bang, a double quote, a letter above ASCII, a pipe, a backtick, a
+# bracket, and a plain one whose hint stays as it was.
+constant DASHED3096: [str]
+    [
+        "-x"
+        "--help is the help"
+        "-it's"
+        "-$HOME"
+        "-a\\b"
+        "-a\nb"
+        "-a\tb"
+        "-*"
+        "-a;b"
+        "-{a,b}"
+        "-~x"
+        "-#x"
+        "-!x"
+        "-a\"b"
+        "-é"
+        "-é x"
+        "-a|b&c"
+        "-`x`"
+        "-(x)<y>"
+        "-[x]?"
+    ]
+
+# The titles of `quoted3096/titles.hero` as `--only` matches them, the source's
+# spelling: each opens with `-` and holds a character a POSIX shell reads.
+constant ONLY3096: [str]
+    [
+        "--help is the help"
+        "-it's here"
+        "-$HOME stays"
+        "-back\\\\slash"
+        "-tab\\there"
+        "-a;b and c"
+        "-{x,y} braces"
+        "-*star"
+        "-q\\\"uote"
+        "-é accent"
+        "-a|b&c"
+        "-`x` ticks"
+        "-(paren) <angle>"
+        "-~tilde #hash !bang"
+        "-[set]? =eq"
+    ]
+
+# The form a dash refusal names, read from between its `, or `` ` `` and
+# `` ` for a``; a failure where the line is not refused so.
+function dash_hint(scratch: str, compiler: str, words: [str]) -> str?
+    ran = shell.attempted(scratch: scratch, program: compiler, words: words)?
+    err = ran.err
+    start = strings.index_of(text: err, needle: ", or `")
+    end = strings.index_of(text: err, needle: "` for a")
+
+    if ran.code != 2 || start.is_err() || end.is_err() || end.must() < start.must() + 6
+        return fail(code: "unnamed", msg: "exit " + ran.code.to_str() + ", " + err)
+    return ok(err.slice(from: start.must() + 6, to: end.must()))
+
+function hint_failure(hint: str?) -> str
+    match hint
+        .ok _  => return ""
+        .err e => return e.msg
+
+# The words `/bin/sh` makes of `typed`, as a reader typing it would give them
+# to a program.
+function shell_words(scratch: str, folder: str, typed: str) -> [str]?
+    ran = typed_in(scratch: scratch, folder: folder, typed: "for w in " + typed + "; do printf '%s\\037' \"$w\"; done")?
+
+    if ran.code != 0
+        return fail(code: "sh", msg: "exit " + ran.code.to_str() + ", " + ran.err)
+    return ok(strings.split_on(strings.without_suffix(text: ran.out, suffix: "\u{1f}"), byte: 0x1f))
+
+# `typed`, a command line, run by `/bin/sh -c` in `folder`.
+function typed_in(scratch: str, folder: str, typed: str) -> shell.Run?
+    return shell.attempted_in(
+        scratch: scratch,
+        program: "/bin/sh",
+        words: ["/bin/sh", "-c", typed],
+        given: [],
+        folder: folder
+    )
+
+# A path of this machine as one POSIX word, for the lines the check types: the
+# check's own quoting, never the compiler's it judges.
+function sh_word(path: str) -> str
+    parts: [str] @= ["'"]
+
+    for one in path.chars()
+        if one == "'"
+            parts @ parts.push("'\\''")
+        else
+            parts @ parts.push(one)
+
+    return parts.push("'").join("")
+
+function words_or_failure(said: [str]?) -> str
+    match said
+        .ok words => return "[" + words.join("] [") + "]"
+        .err e    => return "a failure, " + e.msg

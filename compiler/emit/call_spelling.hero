@@ -109,8 +109,12 @@ function to_learn(s: source.Source, decls: [ast.Decl], refusals: str) -> [str]
         at = ffi_lookup.char_index_of(text: row, needle: ERROR)
         expanded = ffi_lookup.after(text: row, marker: EXPANDED)
 
+        # `at` counts characters, as `char_index_of` does, so the place is
+        # cut from them (defect 3099): cut in bytes, it fell short by the
+        # bytes the letters above ASCII before it add, and named no unit of
+        # the program, or fell inside one of them, an abort at exit 134.
         if !at.is_err()
-            ours @ written_here(s, file: file_part(row.slice(from: 0, to: at.must())))
+            ours @ written_here(s, file: file_part(row.chars().slice(from: 0, to: at.must()).join("")))
         else if !ffi_lookup.has(text: row, needle: ": note: ")
             ours @ ours && !ffi_lookup.has(text: row, needle: ": warning: ")
         else if ours && !expanded.is_err() && !bound[ffi_lookup.up_to_quote(expanded.must())].is_err()
@@ -214,3 +218,20 @@ test "a round learns a bound function whose macro clang refused at the program's
     assert learn(s, parsed.decls, refusals: [said], struct_tags: @tags) == 1
     assert learn(s, parsed.decls, refusals: [said], struct_tags: @tags) == 0
     assert !learned(tags)["sigemptyset"].is_err()
+
+# Defect 3099: the unit's place under a folder whose letters stand above
+# ASCII, a folder the reader named, is cut where the error's words begin as
+# `char_index_of` counts them, in characters. Cut in bytes, it fell short by
+# the bytes those letters add: under `日本/`, 31 `é` and `😀/x/` the place
+# named no unit and nothing was learned (`café/`'s one byte fell among the
+# column's digits), and under a longer path inside a letter, an abort.
+test "a round reads the unit's place whole under a folder above ASCII (defect 3099)"
+    text = "extern \"signal.h\"\n    function sigemptyset(set: ptr) -> i32\n\nfunction main()\n    print(1)\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    unit = "build/tu-1/" + unit_names.c_name("t")
+
+    for folder in ["café/", "日本/", "é".repeat(31) + "/", "😀/x/"]
+        placed = folder + unit
+        under = placed + ":82:29: error: incomplete type 'void' is not assignable\n" + placed + ":71:41: note: expanded from macro 'HERO_RET_I32'\n/sdk/usr/include/signal.h:128:34: note: expanded from macro 'sigemptyset'\n"
+        assert to_learn(s, parsed.decls, refusals: under) == ["sigemptyset"]

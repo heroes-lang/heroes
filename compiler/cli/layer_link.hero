@@ -35,6 +35,7 @@ use cli/link_report
 use cli/probing
 use cli/runtime_bound
 use cli/runtime_key
+use cli/strings
 use cli/toolchain
 use diag
 use emit/c_words
@@ -189,7 +190,9 @@ function why_unbuilt(name: str, t: toolchain.Toolchain) -> str
     return "no member of the layer's names it, so no target's archive defines it"
 
 function inside(runtime: str, path: str) -> str
-    if path.len() > runtime.len() + 1 && path.slice(from: 0, to: runtime.len() + 1) == runtime + "/"
+    # Byte by byte, never `path` cut at the runtime's length (defect 3099):
+    # the runtime stands where the compiler was placed, `/Users/日本/...`.
+    if path.len() > runtime.len() + 1 && strings.starts_with(text: path, prefix: runtime + "/")
         return path.slice(from: runtime.len() + 1, to: path.len())
     return path
 
