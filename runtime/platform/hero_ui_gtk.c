@@ -11008,6 +11008,7 @@ static void hero_ui_gtk_session_watch(void) {
     const char *startup = NULL;
     char name[256];
     void *answer = NULL;
+    void *registered = NULL;
     bool managed = false;
     bool spent = true;
 
@@ -11037,16 +11038,20 @@ static void hero_ui_gtk_session_watch(void) {
     if (managed) {
         /* The startup id claimed by the one app that may spend it, read as
          * the environment stands, and given back where the manager refuses
-         * the registration, so a later app may spend it. */
+         * the registration, so a later app may spend it. Its answer is
+         * `registered`, never `answer`, whose reply was let go above: read
+         * again where no manager answers, it was a freed variant (the fault
+         * defect 3061's first repair, db57ee118, brought, every native case
+         * of `ui` failing on Linux with GLib's two criticals). */
         spent = atomic_exchange(&hero_ui_gtk_startup_spent, true);
         startup = spent ? NULL : getenv("DESKTOP_AUTOSTART_ID");
-        answer = hero_ui_gtk_session_call(HERO_UI_GTK_SM_PATH, HERO_UI_GTK_SM, "RegisterClient", hero_ui_gtk.variant_new("(ss)", name, startup != NULL ? startup : ""), "(o)");
-        if (answer == NULL && !spent) {
+        registered = hero_ui_gtk_session_call(HERO_UI_GTK_SM_PATH, HERO_UI_GTK_SM, "RegisterClient", hero_ui_gtk.variant_new("(ss)", name, startup != NULL ? startup : ""), "(o)");
+        if (registered == NULL && !spent) {
             atomic_store(&hero_ui_gtk_startup_spent, false);
         }
     }
-    if (answer != NULL) {
-        void *path = hero_ui_gtk.variant_get_child_value(answer, 0);
+    if (registered != NULL) {
+        void *path = hero_ui_gtk.variant_get_child_value(registered, 0);
         const char *client = hero_ui_gtk.variant_get_string(path, NULL);
         size_t bytes = strlen(client);
 
@@ -11055,7 +11060,7 @@ static void hero_ui_gtk_session_watch(void) {
             memcpy(hero_ui_gtk_session_client, client, bytes + 1);
         }
         hero_ui_gtk.variant_unref(path);
-        hero_ui_gtk.variant_unref(answer);
+        hero_ui_gtk.variant_unref(registered);
     }
     if (hero_ui_gtk_session_client == NULL) {
         hero_ui_gtk.object_unref(hero_ui_gtk_session_bus);
