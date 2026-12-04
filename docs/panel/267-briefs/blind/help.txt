@@ -1,0 +1,23 @@
+heroes — the Heroes compiler
+
+usage: heroes <command> [file] [flags]
+
+  test <file.hero>
+      run the file's `test` blocks
+      --permissive  drop the diagnostics that exist for the thesis and build what is left: the control arm of Part 11's measurement, which runs (panel 226)
+      --include <path>  search this directory for an `extern` group's header; may repeat
+      --library <path>  search this directory for a `link` library; may repeat
+      --sanitize  compile with -fsanitize=address,undefined -fno-sanitize=function
+      -O0  compile at -O0 (the default here)
+      -O2  compile at -O2
+      --only <text>  run only the tests whose title holds this text; none holding it is exit 2 (issue 1075, panel 018)
+
+  --version · --help
+
+values:  `--<flag>=<value>` gives a long flag its value, the one form for one that opens with `-`;
+         after a short flag, a path that opens with `-` is written `./-x`.
+streams: the artifact on stdout, diagnostics and progress on stderr.
+exit:    0 nothing to report · 1 diagnostics were reported, no artifact was produced
+         2 the tool could not run. `run` forwards the program's own status.
+env:     HEROES_RUNTIME  where heroes_runtime.h and runtime.c live, if not
+         under the working directory or beside the compiler.

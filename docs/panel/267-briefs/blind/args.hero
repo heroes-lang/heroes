@@ -1,0 +1,18 @@
+# Which words on a command line ask for the help.
+function is_help(word: str) -> bool
+    return word == "--help" || word == "-h" || word == "help"
+
+function main()
+    print(is_help("--help"))
+
+test "--help is the help"
+    assert is_help("--help")
+
+test "-h is the help"
+    assert is_help("-h")
+
+test "help is the help"
+    assert is_help("help")
+
+test "--helper is not the help"
+    assert !is_help("--helper")

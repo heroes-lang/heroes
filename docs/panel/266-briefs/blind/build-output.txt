@@ -1,0 +1,8 @@
+error: cannot build `clock.hero` on this machine: the platform layer's member `hero_printing`, `runtime/platform/hero_printing.c`, does not compile here, and clang stopped at `runtime/platform/hero_printing.c:392`: unterminated conditional directive. A program whose groups say `layer` is built with the layer's members whatever it calls of them, so nothing `clock.hero` says can change this: what clang refused is this machine's, a header it found ahead of the system's own, its SDK, its clang, the runtime's files as they stand here or the folder the build writes in, and `heroes doctor` names the clang and the runtime this build uses. `clang` said:
+compiling the platform layer's hero_printing failed:
+runtime/platform/hero_printing.c:392:2: error: unterminated conditional directive
+  392 | #if defined(_WIN32)
+      |  ^
+1 error generated.
+
+error: no platform layer

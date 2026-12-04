@@ -1,0 +1,55 @@
+2026-12-04 21:10:00 spec-warden 266 copied to warden-266-at-20261204-211000.md, sha256 d727cb178bd218d22d07431ac3c77eb898f9a794008125aecc16e132644ca2e9
+2026-12-04 21:10:00 spec-warden 267 copied to warden-267-at-20261204-211000.md, sha256 e12530ebe9f87edefe3522ec021f2f93d1afcf9bee772d9193fb4ce93689579d
+check_area: 11 folders, 0 faults
+2.1.326 (Claude Code)
+2026-12-04 21:10:01 compiler heroes 0.7.0 sources 2789750619b42a46 
+2026-12-04 21:10:03 preflight: preflight run exit=1 subtype=success is_error=True terminal_reason=api_error cost=0 models=none turns=1 denials=0 report.md=no session=14984629-33c5-46d6-9a21-f5a412b4213f does not count
+2026-12-04 21:10:03 preflight: /private/tmp/claude-501 listing before and after differ in 0 lines (other sessions on this Mac write there too)
+2026-12-04 21:10:03 preflight: cost 0, session 14984629-33c5-46d6-9a21-f5a412b4213f
+2026-12-04 21:10:03 preflight scan: preflight 14984629 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-04 21:10:03 preflight only: stopped before any paid session
+2026-12-04 21:10:24 spec-warden 266 copied to warden-266-at-20261204-211024.md, sha256 d727cb178bd218d22d07431ac3c77eb898f9a794008125aecc16e132644ca2e9
+2026-12-04 21:10:24 spec-warden 267 copied to warden-267-at-20261204-211024.md, sha256 e12530ebe9f87edefe3522ec021f2f93d1afcf9bee772d9193fb4ce93689579d
+check_area: 11 folders, 0 faults
+2.1.326 (Claude Code)
+2026-12-04 21:10:25 compiler heroes 0.7.0 sources 2789750619b42a46 
+2026-12-04 21:10:25 preflight: cost 0, session 14984629-33c5-46d6-9a21-f5a412b4213f
+2026-12-04 21:10:25 preflight scan: preflight 14984629 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+2026-12-04 21:10:25 k01 (spent 0.000000, cap 0.80)
+2026-12-04 21:10:57 k01 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1500082 models=claude-opus-5-5 turns=6 denials=0 report.md=no session=1e9558b4-3dbe-4a45-93a1-368882ffd58b counts
+2026-12-04 21:10:57 k02 (spent 0.150008, cap 0.80)
+2026-12-04 21:11:26 k02 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1407256 models=claude-opus-5-5 turns=6 denials=0 report.md=no session=96662ff0-08ff-4be1-bc1c-66be7617ccd8 counts
+2026-12-04 21:11:27 k02 try1: ran exactly the one test; line "heroes test args.hero '--only=--help is the help'"; status 0
+2026-12-04 21:11:27 k03 (spent 0.290734, cap 0.80)
+2026-12-04 21:11:57 k03 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.14086020000000002 models=claude-opus-5-5 turns=6 denials=0 report.md=no session=18e23470-f267-4fbe-9047-9ba160826be9 counts
+2026-12-04 21:11:57 k04 (spent 0.431594, cap 0.80)
+2026-12-04 21:12:37 k04 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18750440000000002 models=claude-opus-5-5 turns=7 denials=0 report.md=no session=a3195393-c83f-453e-a291-4c45e2281583 counts
+2026-12-04 21:12:39 k04 try1: ran exactly the one test; line "heroes test args.hero '--only=--help is the help'"; status 0
+2026-12-04 21:12:39 k05 (spent 0.619098, cap 0.80)
+2026-12-04 21:13:07 k05 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.13995020000000002 models=claude-opus-5-5 turns=6 denials=0 report.md=no session=4e5eccd2-d98e-4eb4-be67-76fce225472c counts
+2026-12-04 21:13:07 k06 (spent 0.759049, cap 0.80)
+2026-12-04 21:13:35 k06 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1405856 models=claude-opus-5-5 turns=6 denials=0 report.md=no session=8ca41a11-7a86-4ba4-bc9e-34c2c67f2794 counts
+2026-12-04 21:13:37 k06 try1: ran exactly the one test; line "heroes test args.hero '--only=--help is the help'"; status 0
+2026-12-04 21:13:37 k07 (spent 0.899634, cap 0.80)
+2026-12-04 21:14:11 k07 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.1547264 models=claude-opus-5-5 turns=7 denials=0 report.md=no session=14711885-4a44-4f0a-97e0-eefdab276e03 counts
+2026-12-04 21:14:11 k08 (spent 1.054361, cap 0.80)
+2026-12-04 21:14:37 k08 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.13504560000000002 models=claude-opus-5-5 turns=6 denials=0 report.md=no session=5992adae-c7f0-40a9-a483-64084dff480e counts
+2026-12-04 21:14:38 k08 try1: ran exactly the one test; line "heroes test args.hero '--only=--help is the help'"; status 0
+2026-12-04 21:14:38 k09 (spent 1.189406, cap 0.80)
+2026-12-04 21:15:08 k09 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.13958020000000002 models=claude-opus-5-5 turns=6 denials=0 report.md=no session=fc945d5e-221f-423c-b141-3a066e51c478 counts
+2026-12-04 21:15:08 k10 (spent 1.328986, cap 0.80)
+2026-12-04 21:15:53 k10 run exit=0 subtype=success is_error=False terminal_reason=completed cost=0.18353440000000001 models=claude-opus-5-5 turns=7 denials=0 report.md=no session=81acfd6c-074d-4100-b38b-0fae5da58568 counts
+2026-12-04 21:15:54 k10 try1: ran exactly the one test; line "heroes test args.hero '--only=--help is the help'"; status 0
+2026-12-04 21:15:54 spent 1.512521 USD in all
+k01 1e9558b4 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k02 96662ff0 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k03 18e23470 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k04 a3195393 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k05 4e5eccd2 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k06 8ca41a11 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k07 14711885 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k08 5992adae prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k09 fc945d5e prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+k10 81acfd6c prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+preflight 14984629 prompt-alone=yes git-status=reader, no commit claude-md-or-memory=no prompts=ok names=0 cwd-path=seen
+11 transcripts read; prompt-alone=NO: 0, git-status=LEAK: 0, claude-md-or-memory=YES: 0, prompts=OTHER: 0, names>0: 0, no transcript: 0
