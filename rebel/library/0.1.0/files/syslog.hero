@@ -31,8 +31,10 @@
 # It does not read a log back (the system's tools do), rotate one, or send a
 # line over the network (RFC 5424 and RFC 5425 to a remote collector).
 #
-# It fails with `invalid`, `unsupported`, `not_found`, `permission`, `limit`,
-# `exists` and `failed` (README § A4).
+# It fails with `invalid`, `unsupported`, `not_found`, `closed`,
+# `is_a_directory`, `permission`, `limit`, `exists` and `failed` (README
+# § A4), each failure the system gave told by its reason, its message naming
+# the socket's path or the source and the cause.
 
 use bytes
 use errors
@@ -43,11 +45,14 @@ use syslog/internal/checks
 use syslog/internal/failure
 use syslog/internal/forms
 use syslog/internal/machine
+use syslog/internal/whys
 use time
 
 ## Codes
 
-# The code of a name, a line or a socket the package refuses.
+# The code of a name, a line or a socket the package refuses: a path longer
+# than a socket's address holds, or one that loops; a file at the path that
+# is no socket, or a stream's socket there, where a log takes datagrams.
 constant INVALID: str
     "invalid"
 
@@ -55,9 +60,19 @@ constant INVALID: str
 constant UNSUPPORTED: str
     "unsupported"
 
-# The code of a socket nothing answers at, or a source nobody registered.
+# The code of a socket's path nothing stands at, or one that runs through a
+# file, and of a source nobody registered.
 constant NOT_FOUND: str
     "not_found"
+
+# The code of a socket file nothing receives on: the log that made it has
+# stopped, and the file stays.
+constant CLOSED: str
+    "closed"
+
+# The code of a folder at a socket's path.
+constant IS_A_DIRECTORY: str
+    "is_a_directory"
 
 # The code of a system that refuses the program: a socket's permission, the
 # registry's.
@@ -240,12 +255,17 @@ function format_syslog(name: str, level: Level, line: str, pid: i64, at: time.Da
 # - `line`: the message, any text but a zero byte; a newline stays in it. The
 #   unified log and the Event Log take at most 31,839 bytes.
 #
-# Fails `invalid` for a line holding a zero byte or too long, `not_found` where
-# nothing answers at a socket, `permission` where the system refuses the
-# program, `limit` where the log's queue is full, `unsupported` for a
-# destination this system does not have, `failed` for any other refusal.
+# Fails `invalid` for a line holding a zero byte or too long, a socket's path
+# longer than an address holds or that loops, a file at it that is no socket
+# or a stream's socket; `not_found` where nothing stands at a socket's path,
+# `closed` where a socket file stands and nothing receives on it,
+# `is_a_directory` for a folder there, `permission` where the system refuses
+# the program, `limit` where the log's queue is full or the line longer than
+# one datagram carries, `unsupported` for a destination this system does not
+# have, `failed` for any other refusal. The message names the socket's path
+# and the cause.
 function write(log: Log, level: Level, line: str) -> ()?
-    asked = f"writing to the system's log as \"{log.name}\""
+    asked = failure.writing(name: log.name, socket: log.socket)
     _ = checks.without_zero(line: line, asked: asked)?
     n = level_number(level)
 
@@ -303,6 +323,12 @@ function remove_source(name: str) -> ()?
     return ok()
 
 ## Tests
+
+# The floor's one table of the reasons a call fails for (lane b41-errno-sys):
+# the walk makes each row this machine can make, feeds the classifier the
+# rest, and asserts each code and each message whole (`syslog/internal/whys`).
+test "the floor's one table: every reason a call fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-sys)"
+    assert whys.walked_all()
 
 test "level_number: RFC 5424's eight severities, emergency 0 to debug 7"
     every: [Level] = [.emergency, .alert, .critical, .error, .warning, .notice, .info, .debug]
@@ -451,7 +477,7 @@ test "write: a notice under the program's name"
         .ok log =>
             match write(log, level: .notice, line: "the example ran")
                 .ok _  => assert true
-                .err e => assert e.code == NOT_FOUND
+                .err e => assert e.code == NOT_FOUND || e.code == CLOSED
 
 # An installer registering the program's source with the administrator's
 # rights, and its uninstaller removing it; off Windows there is none.
