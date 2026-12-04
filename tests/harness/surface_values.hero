@@ -23,6 +23,7 @@ function run_all(scratch: str, compiler: str, @r: report.Report)
     letters_whole(scratch: scratch, compiler: compiler, r: @r)
     dash_hints_typed(scratch: scratch, compiler: compiler, r: @r)
     hints_typed(scratch: scratch, compiler: compiler, r: @r)
+    doc_operands_refused(scratch: scratch, compiler: compiler, r: @r)
 
 # **A word holding letters above ASCII is read whole, never cut inside one**
 # (defect 3099). `-o café` aborted at exit 134, `panic: string slice splits a
@@ -622,3 +623,82 @@ function first_command(scratch: str, compiler: str, folder: str, words: [str]) -
 
 function listed(words: [str]) -> str
     return "[" + words.join("] [") + "]"
+
+# **An operand of `doc` no `use` line writes is the command line's** (defect
+# 3101): `heroes doc "<it's>/x"` was told as two lexer errors of
+# `heroes-doc-root.hero`, a root of one line held in memory, at exit 1, its
+# note naming `heroes doc '<it's>/x'`, a quote no shell closes. Each operand
+# here opens with `<` and is no `<name>/<module>` a `use` writes: refused at
+# exit 2, on stderr alone, naming the operand and never that root. And the
+# note a package's module no catalogue holds is told with names its command,
+# typed as printed, as the operand given (POSIX shells only, as the rest).
+function doc_operands_refused(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/an operand of doc no use line writes is refused on the command line, and the root's note names its command whole (defect 3101)"
+    dir = scratch + "/doc3101"
+    _ = shell.remove_tree(dir).is_err()
+
+    if shell.mkdir_all(dir).is_err()
+        report.keep_failure(@r, label: label, detail: "  the folder " + dir + " could not be made")
+        return
+    wrong: [str] @= []
+
+    for target in UNWRITTEN3101
+        ran = shell.attempted_in(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "doc", target],
+            given: [],
+            folder: dir
+        )
+
+        if ran.is_err() || ran.must().code != 2 || ran.must().out.len() > 0 || !strings.has_prefix(s: ran.must().err, prefix: "error: `heroes doc` reads a package's module as a `use` line names it, `<name>/<module>`, and `" + target + "` is none") || strings.contains(s: ran.must().err, substr: "heroes-doc-root.hero")
+            wrong @ wrong.push(
+                "  `doc " + target + "` is not refused on the command line at exit 2: " + shell.ending(ran)
+            )
+
+    if shell.exe_suffix() != ".exe"
+        for target in ["<nope>/x", "<nope>/a/b"]
+            hint: str @= ""
+            ran = shell.attempted_in(
+                scratch: scratch,
+                program: compiler,
+                words: [compiler, "doc", target],
+                given: [],
+                folder: dir
+            )
+
+            # The note's command, after the refusal's own `heroes add`.
+            for one in commands_in(ran)
+                if strings.has_prefix(s: one, prefix: "heroes doc ")
+                    hint @ one
+
+            meant = ["heroes", "doc", target]
+            said = shell_words(scratch: scratch, folder: dir, typed: hint)
+
+            if said.is_err() || said.must() != meant
+                wrong @ wrong.push(
+                    "  `doc " + target + "`'s note `" + hint + "` is read by sh as " + words_or_failure(said) + ", where " + listed(meant) + " was meant"
+                )
+
+    _ = shell.remove_tree(dir).is_err()
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# Operands opening with `<` that no `use` line writes: a name no entry takes,
+# a part that is no name, a keyword, a mark never closed, a file's name, a
+# name above ASCII.
+constant UNWRITTEN3101: [str]
+    [
+        "<it's>/x"
+        "<json>/it's"
+        "<json>/a b"
+        "<json>/match"
+        "<json"
+        "<json>/"
+        "<json>/x.hero"
+        "<Json>/x"
+        "<json>/café"
+    ]
