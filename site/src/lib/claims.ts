@@ -42,6 +42,7 @@ import { readText, filesIn, absolute, countLines } from './repo.ts';
 import { number } from './i18n.ts';
 import { version } from './tables.ts';
 import { checkNods, nodCount } from './nods.ts';
+import { tokenize, type Token } from './highlight.ts';
 
 const AGENTS_DIR = '.claude/agents';
 const DECL_FILE = 'compiler/parse/decl.hero';
@@ -261,11 +262,76 @@ function functionText(file: string, name: string): string {
   return next < 0 ? rest : rest.slice(0, next);
 }
 
-/** The verbs of the one command: the names in the `Command(` rows of the argv table. */
+/**
+ * The verbs of the one command: the `name:` of each `Command(` row of the argv
+ * table, read by tokens and never by lines.
+ *
+ * It read each row with one regular expression that wanted `Command(tag: ...,
+ * name: "..."` on one line, and defect 2881's formatter opens an argument list
+ * that passes 120 columns into one argument a line: fourteen of the seventeen
+ * rows opened, the reader found three, and the build went red under its floor
+ * of eight. How a row is laid out is the formatter's to decide, so the row is
+ * read as the site's tokenizer reads a program (`tokenize`, which `lexed.ts`
+ * holds to the compiler's lexer at every build): a string is one token, so a
+ * parenthesis inside a summary is text; a comment is one token, so a row
+ * written in prose is not a row. Each `Command(` is followed to the
+ * parenthesis that closes it, whatever lines it spans, and its `name:`
+ * argument is the label at the call's own depth with one string literal for
+ * its value. A row with no such name, or with two, is refused with its line:
+ * skipping it would make the count short in silence, which is the failure this
+ * reader exists to refuse.
+ *
+ * The tree and not the binary: `heroes --help` prints the verbs too, and the
+ * claims on the pages are about the tree being published, while the `heroes`
+ * at the root can be an earlier day's build (defect 2352).
+ */
 function verbs(): string[] {
-  const names = [...readText(TABLE_FILE).matchAll(/^\s*Command\(tag: \.[a-z_]+, name: "([a-z]+)"/gm)].map((m) => m[1]);
+  const source = readText(TABLE_FILE);
+  const tokens: { text: string; kind: Token['kind']; at: number }[] = [];
+  let offset = 0;
+  for (const token of tokenize(source)) {
+    if (token.kind !== 'c' && !(token.kind === 'other' && token.text.trim() === '')) {
+      tokens.push({ text: token.text, kind: token.kind, at: offset });
+    }
+    offset += token.text.length;
+  }
+  const lineOf = (at: number) => source.slice(0, at).split('\n').length;
+
+  const names: string[] = [];
+  for (let i = 0; i + 1 < tokens.length; i += 1) {
+    if (tokens[i].text !== 'Command' || tokens[i + 1].text !== '(') continue;
+    const where = `${TABLE_FILE}:${lineOf(tokens[i].at)}`;
+    const found: string[] = [];
+    let depth = 0;
+    let j = i + 1;
+    for (; j < tokens.length; j += 1) {
+      const text = tokens[j].text;
+      if (text === '(' || text === '[' || text === '{') {
+        depth += 1;
+      } else if (text === ')' || text === ']' || text === '}') {
+        depth -= 1;
+        if (depth === 0) break;
+      } else if (depth === 1 && text === 'name' && tokens[j + 1]?.text === ':' && tokens[j + 2]?.text !== ':') {
+        // The label of an argument of this call, and not of a call nested in
+        // one: punctuation is one token a character, so `::` is two colons.
+        const value = tokens[j + 2];
+        const after = tokens[j + 3]?.text;
+        const literal = value === undefined || value.kind !== 's' ? null : /^"([a-z]+)"$/.exec(value.text);
+        if (literal === null || (after !== ',' && after !== ')')) {
+          throw new Error(`${where}: a Command row whose \`name:\` is not one string literal of lowercase letters, which is what this reader takes for a verb.`);
+        }
+        found.push(literal[1]);
+      }
+    }
+    if (j === tokens.length) throw new Error(`${where}: a \`Command(\` that no parenthesis closes, so this reader cannot tell where the row ends.`);
+    if (found.length !== 1) {
+      throw new Error(`${where}: a Command row with ${found.length} \`name:\` arguments, and a row names one verb.`);
+    }
+    names.push(found[0]);
+    i = j;
+  }
   if (names.length < 8) {
-    throw new Error(`${TABLE_FILE}: read ${names.length} Command rows, and the table has eleven.`);
+    throw new Error(`${TABLE_FILE}: read ${names.length} Command rows, and the floor is eight.`);
   }
   return names;
 }
