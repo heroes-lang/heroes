@@ -63,7 +63,10 @@ constant NOT_A_DIRECTORY: str
 
 # The system will not run the program for this one: not this user's to run, a
 # folder, on a mount that runs nothing, or a script whose interpreter may not
-# be run, the message naming which.
+# be run, the message naming which. Or it will not let this one signal a child,
+# or its group, or hand the terminal to that group: the child runs as another
+# user now, the group stands in another session, or a rule of the system's
+# keeps it, the message naming which.
 constant PERMISSION: str
     codes.PERMISSION
 
@@ -816,7 +819,9 @@ function has_ended(@child: Child) -> bool?
 #
 # Fails `unsupported` on Windows, which has no such request for a console
 # program, so `kill` ends it there; `invalid` where `child` was given up by
-# `release`.
+# `release`; `permission` where the system will not let this program signal
+# it, a child that runs as another user now; and `failed` with the system's
+# number where it refuses otherwise.
 function terminate(child: Child) -> ()?
     asked = f"asking \"{child.command.program}\" to end"
 
@@ -836,8 +841,10 @@ function terminate(child: Child) -> ()?
 #
 # - `child`: the child to end. One that has ended already is sent nothing.
 #
-# Fails `invalid` where `child` was given up by `release`, and `failed` with
-# the system's number where it cannot be ended.
+# Fails `invalid` where `child` was given up by `release`, `permission` where
+# the system will not let this program signal it (POSIX), a child that runs
+# as another user now, and `failed` with the system's number where it cannot
+# be ended otherwise.
 #
 # The child may not have ended yet when this answers: `wait` for it.
 function kill(child: Child) -> ()?
@@ -1140,10 +1147,11 @@ function send_group_signal(child: Child, signal: os.Signal) -> ()?
 #   input; it stays the program's.
 #
 # Fails `unsupported` where `terminal` is no terminal, or not this process's
-# controlling one, and on Windows; `invalid` as `send_group_signal` fails it. This
-# process may be outside the terminal's front when it calls: the signal the
-# system would stop it with is held for the call. See also `take_terminal`,
-# `holds_terminal`.
+# controlling one, and on Windows; `invalid` as `send_group_signal` fails it;
+# `permission` where the group stands in another session than this process,
+# a child that made a session of its own. This process may be outside the
+# terminal's front when it calls: the signal the system would stop it with is
+# held for the call. See also `take_terminal`, `holds_terminal`.
 function give_terminal(child: Child, terminal: io.Stream) -> ()?
     asked = f"giving the terminal to the group of \"{child.command.program}\""
 
@@ -1470,7 +1478,10 @@ test "run: a program whose interpreter's path cannot be followed fails invalid, 
 # a row of the floor's one table, its kind and its words beside it, and the
 # walk makes each row this machine can make, feeds the classifier the rest,
 # and asserts each code and each message whole (`process/internal/whys`).
-test "the floor's one table: every reason a start fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-proctable)"
+# Lane b41-errno-sys (2026-12-05, the draft signal-permission-words): and
+# every reason the system refuses a signal, the terminal or a group read for,
+# each fed, and each this platform owes listed.
+test "the floor's one table: every reason a start, a signal, the terminal or a group read fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lanes b41-proctable, b41-errno-sys)"
     assert whys.walked_all()
 
 # Defect 3090: a program whose own path the system does not take fails

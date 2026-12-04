@@ -427,72 +427,14 @@ static void hero_proc_clear(void) {
     hero_proc_fail(HERO_PROC_OK, 0);
 }
 
-/* The kind a platform's number is, the same kind on every platform, for
- * every call but a start: a start's reasons are the table's below
- * (`hero_proc_reasons`, lane b41-proctable), each with its kind. */
-static int64_t hero_proc_kind_of(int64_t code) {
-    switch (code) {
-#if defined(_WIN32)
-    case ERROR_FILE_NOT_FOUND:
-    case ERROR_PATH_NOT_FOUND:
-    case ERROR_INVALID_NAME:
-    case ERROR_BAD_PATHNAME:
-    case ERROR_INVALID_DRIVE:
-        return HERO_PROC_NOT_FOUND;
-    case ERROR_ACCESS_DENIED:
-    case ERROR_ELEVATION_REQUIRED:
-        return HERO_PROC_DENIED;
-    case ERROR_BAD_EXE_FORMAT:
-    case ERROR_EXE_MACHINE_TYPE_MISMATCH:
-        return HERO_PROC_NOT_A_PROGRAM;
-    case ERROR_DIRECTORY:
-        return HERO_PROC_NOT_A_DIRECTORY;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_TOO_MANY_OPEN_FILES:
-    case ERROR_FILENAME_EXCED_RANGE:
-    case ERROR_INSUFFICIENT_BUFFER:
-        return HERO_PROC_LIMIT;
-    case ERROR_NO_UNICODE_TRANSLATION:
-        return HERO_PROC_INVALID;
-#else
-    case ENOENT:
-    case ENOTDIR:
-        return HERO_PROC_NOT_FOUND;
-    case EACCES:
-    case EPERM:
-        return HERO_PROC_DENIED;
-    case ENOEXEC:
-#if defined(EBADARCH)
-    case EBADARCH:
-#endif
-#if defined(EBADEXEC)
-    case EBADEXEC:
-#endif
-#if defined(EBADMACHO)
-    case EBADMACHO:
-#endif
-        return HERO_PROC_NOT_A_PROGRAM;
-    case EMFILE:
-    case ENFILE:
-    case ENOMEM:
-    case EAGAIN:
-    case E2BIG:
-    case ENAMETOOLONG:
-    case ERANGE:
-        return HERO_PROC_LIMIT;
-#endif
-    default:
-        return HERO_PROC_OTHER;
-    }
-}
-
 /* -- why a start failed: the one table ------------------------------------ */
 
 /* **EVERY REASON A START CAN FAIL FOR, ITS KIND AND ITS WORDS, IN ONE TABLE**
  * (lane b41-proctable, 2026-12-04; defects 3090 to 3093). Until then each
  * reason was classed where a lane met it: `hero_proc_kind_of` gave a number
- * its kind and Rebel's `codes.last` one sentence per kind, so E2BIG of 4,000
+ * its kind (taken out on 2026-12-05 by lane b41-errno-sys, once the calls
+ * that are no start had rows too and none read it) and Rebel's `codes.last`
+ * one sentence per kind, so E2BIG of 4,000
  * arguments read *more than 4,096 arguments were given* (3091), a program's
  * own path holding a name too long *no process or descriptor left* and its
  * own loop *the system refused* (3090), a script whose interpreter may not be
@@ -502,6 +444,13 @@ static int64_t hero_proc_kind_of(int64_t code) {
  * layer can meet it, and its words, true of every way the reason arises
  * there, the file and the cause named. A row the system documents and a start
  * of this layer cannot meet is kept, said so (`arises` false), never left out.
+ *
+ * THE CALLS THAT ARE NO START, below the start's rows (lane b41-errno-sys,
+ * 2026-12-05, the draft signal-permission-words): a signal to the process or
+ * to its group, the terminal handed or taken back or read, a group read, each
+ * its stage, every number its system gives them a row. A wait's number is
+ * not yet one (the system no longer knowing the child, `lost`): a draft of
+ * that lane's, `logs/b41/errno-sys/proc/draft-wait-lost-words.md`.
  *
  * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's execve(2)
  * (dated January 24, 1994), posix_spawn(2) (November 2, 2010), fork(2) (June
@@ -629,6 +578,24 @@ static const hero_proc_reason hero_proc_reasons[] = {
                   "the room this layer keeps for the child's handle list was short (system error {number})"),
     HERO_PROC_ROW(START_REFUSED, START, HERO_PROC_ANY, OTHER, true,
                   "the system refused to start \"{program}\" (system error {number})"),
+
+    /* `TerminateProcess`, `hero_proc_kill`'s, on the handle `CreateProcessW`
+     * gave, which holds every right to the process, `PROCESS_TERMINATE`
+     * among them. Microsoft's page (2025-12-30) names one failure: *after a
+     * process has terminated*, ERROR_ACCESS_DENIED. One that has exited is
+     * no failure here (`hero_proc_end` asks its object first), so the code
+     * is met by a process whose end has begun and whose object is not yet
+     * set, the page's *cannot exit until all pending I/O has been completed
+     * or canceled*: an inference from the page, unrun on the day. Never a
+     * refusal of a right, so `failed`, not `permission`. */
+    HERO_PROC_ROW(END_UNDER_WAY, SIGNAL, ERROR_ACCESS_DENIED, OTHER, true,
+                  "Windows refused to end \"{program}\": its end has begun already, and the process has not yet "
+                  "exited (system error {number})"),
+    HERO_PROC_ROW(END_HANDLE, SIGNAL, ERROR_INVALID_HANDLE, OTHER, false,
+                  "Windows was handed a handle that names no process, which this layer never hands it: the "
+                  "process's handle is held until it is released (system error {number})"),
+    HERO_PROC_ROW(SIGNAL_REFUSED, SIGNAL, HERO_PROC_ANY, OTHER, true,
+                  "Windows refused to end \"{program}\" (system error {number})"),
 #else
     HERO_PROC_ROW(PATH_ROOM, LAYER, HERO_PROC_PATH_ROOM, INVALID, true,
                   "the path \"{program}\" is {length} bytes, and this system takes a path of fewer than {room} "
@@ -847,6 +814,90 @@ static const hero_proc_reason hero_proc_reasons[] = {
                   "start (system error {number})"),
     HERO_PROC_ROW(START_REFUSED, START, HERO_PROC_ANY, OTHER, true,
                   "the system refused to start \"{program}\"{at} (system error {number})"),
+
+    /* THE CALLS THAT ARE NO START (lane b41-errno-sys, 2026-12-05, the draft
+     * signal-permission-words, lane proctable's, measured: a child of
+     * another user told *the system will not run* it). The pages, read that
+     * day: Darwin's kill(2) (April 19, 1994), tcsetpgrp(3) and tcgetpgrp(3)
+     * (June 4, 1993) and getpgid(2) (June 4, 1993); Linux's kill(2),
+     * tcgetpgrp(3) and setpgid(2) of man-pages 6.9.1 (2024-05-02). The
+     * reasons a page names that the layer answers itself are no rows: ESRCH
+     * of `kill` and `getpgid`, a process that has ended (`HERO_PROC_ENDED`,
+     * or no failure for a signal to the process alone, which is sent
+     * nothing); ENOTTY of the terminal's calls, and ENXIO measured beside
+     * it, a stream that is not this process's controlling terminal
+     * (`HERO_PROC_UNSUPPORTED`, the face's documented kind). Linux's
+     * tcsetpgrp answers ESRCH, not on its page, for a group that no longer
+     * stands, which the table's lock keeps from a group read from a child
+     * (the stage's last row holds it). */
+
+    /* `kill` of the process: EPERM. Darwin, *its effective user id does not
+     * match the effective user-id of the receiving process*; Linux, *does
+     * not have permission to send the signal to any of the target
+     * processes*, the real or saved user id compared, or a security module's
+     * rule. A child running a set-user-ID program that made itself root is
+     * one (measured, `logs/b41/errno-sys/linux/run-1.txt`). */
+    HERO_PROC_ROW(SIGNAL_DENIED, SIGNAL, EPERM, DENIED, true,
+                  "this program may not signal \"{program}\": the child runs as another user now, as a "
+                  "set-user-ID program may make itself, or a rule of this system's keeps the signal from it "
+                  "(system error {number})"),
+    /* EINVAL, a signal the system has not: the layer sends one from 1 to
+     * below `NSIG` (`hero_proc_signal`), or SIGTERM and SIGKILL; the group's
+     * signal shares the row (`hero_proc_also`). */
+    HERO_PROC_ROW(SIGNAL_INVALID, SIGNAL, EINVAL, OTHER, false,
+                  "the system refused the signal as none it takes, and this layer sends only a signal the "
+                  "system has (system error {number})"),
+    HERO_PROC_ROW(SIGNAL_REFUSED, SIGNAL, HERO_PROC_ANY, OTHER, true,
+                  "the system refused the signal to \"{program}\" (system error {number})"),
+
+    /* `kill` of the group: EPERM. Linux's page says it of every process of
+     * the group, none signalled; Darwin's, *if any members of the group could
+     * not be signaled*, which says nothing of the others, so its words say
+     * one process. */
+#if defined(__linux__)
+    HERO_PROC_ROW(GROUP_SIGNAL_DENIED, GROUP_SIGNAL, EPERM, DENIED, true,
+                  "this program may signal no process of the group \"{program}\" stands in: each runs as "
+                  "another user now, as a set-user-ID program may make itself, or a rule of this system's keeps "
+                  "the signal from it (system error {number})"),
+#else
+    HERO_PROC_ROW(GROUP_SIGNAL_DENIED, GROUP_SIGNAL, EPERM, DENIED, true,
+                  "a process of the group \"{program}\" stands in is not this program's to signal: it runs as "
+                  "another user now, as a set-user-ID program may make itself, or a rule of this system's keeps "
+                  "the signal from it (system error {number})"),
+#endif
+    HERO_PROC_ROW(GROUP_SIGNAL_REFUSED, GROUP_SIGNAL, HERO_PROC_ANY, OTHER, true,
+                  "the system refused the signal to the group \"{program}\" stands in (system error {number})"),
+
+    /* `tcsetpgrp` and `tcgetpgrp`: EPERM, *not the process group ID of a
+     * process in the same session as the calling process* (both pages), a
+     * child that made a session of its own among them (measured on this Mac
+     * and in the image, the draft's runs). The words name no program: taking
+     * the terminal back names none. */
+    HERO_PROC_ROW(TERMINAL_SESSION, TERMINAL, EPERM, DENIED, true,
+                  "the group named stands in another session than this process's, as a child that made a "
+                  "session of its own does, and a terminal is handed only to a group of its own session; or a "
+                  "rule of this system's keeps this program from it (system error {number})"),
+    /* EINVAL, *an invalid value*: Darwin's answer for a group that no
+     * longer stands, which the lock keeps from a group read from a child, and
+     * this process's own stands while it runs. */
+    HERO_PROC_ROW(TERMINAL_INVALID, TERMINAL, EINVAL, OTHER, false,
+                  "the system refused the group as none it takes, and this layer hands it only a group that "
+                  "stands: this process's own, or one a child stands in while nothing has taken its status "
+                  "(system error {number})"),
+    /* EBADF: the stream is held (`hero_stream_hold`) through the call. */
+    HERO_PROC_ROW(TERMINAL_DESCRIPTOR, TERMINAL, EBADF, OTHER, false,
+                  "the system was handed a descriptor that is not open, which this layer never hands it: the "
+                  "terminal's stream is held open through the call (system error {number})"),
+    HERO_PROC_ROW(TERMINAL_REFUSED, TERMINAL, HERO_PROC_ANY, OTHER, true,
+                  "the system refused to set or read the group in front at the terminal (system error {number})"),
+
+    /* `getpgid`: both pages name ESRCH alone, answered by the layer itself;
+     * any other number, a security module's rule on Linux, is the stage's
+     * last row. It names the child by no program: a start that joins a group
+     * names its own program, and reads the group of the child it joins. */
+    HERO_PROC_ROW(GROUP_READ_REFUSED, GROUP_READ, HERO_PROC_ANY, OTHER, true,
+                  "the system did not tell which process group the child that names the group stands in "
+                  "(system error {number})"),
 #endif
 };
 
@@ -868,6 +919,8 @@ static const hero_proc_also_row hero_proc_also[] = {
 #else
     /* EWOULDBLOCK, where a system gives it a number of its own. */
     {HERO_PROC_AT_START, EWOULDBLOCK, HERO_PROC_WHY_NO_PROCESS},
+    /* A signal the system has not, sent to a group. */
+    {HERO_PROC_AT_GROUP_SIGNAL, EINVAL, HERO_PROC_WHY_SIGNAL_INVALID},
 #endif
 };
 
@@ -922,6 +975,22 @@ static void hero_proc_fail_why(int64_t why, int64_t os) {
 /* The failure the platform's number `number` is at `stage`. */
 static void hero_proc_failed_at(int64_t stage, int64_t number) {
     hero_proc_fail_why(hero_proc_reason_of(stage, number), number);
+}
+
+/* What a call that is no start answers once it let its process go: the
+ * system's refusal, its number `os` met at `stage`, told by its row; else the
+ * layer's own refusal `kind`, which has no row; else 0, no failure. */
+static int64_t hero_proc_answered(int64_t kind, int64_t stage, int64_t os) {
+    if (stage != 0) {
+        hero_proc_failed_at(stage, os);
+        return -1;
+    }
+    if (kind != HERO_PROC_OK) {
+        hero_proc_fail(kind, os);
+        return -1;
+    }
+    hero_proc_clear();
+    return 0;
 }
 
 /* -- the words ------------------------------------------------------------- */
@@ -1176,8 +1245,10 @@ static void hero_proc_await(hero_proc_slot *slot) {
 }
 
 /* Ends a running process at once, or refuses the request Windows has no
- * word for; a process that ended meanwhile is no failure. Under the lock. */
-static void hero_proc_end(hero_proc_slot *slot, bool at_once, int64_t *kind, int64_t *os) {
+ * word for; a process that ended meanwhile is no failure. The system's
+ * refusal is `*os` at `*stage`, `HERO_PROC_AT_SIGNAL`, a row of the table
+ * (`hero_proc_stop` tells it). Under the lock. */
+static void hero_proc_end(hero_proc_slot *slot, bool at_once, int64_t *kind, int64_t *os, int64_t *stage) {
     if (!at_once) {
         *kind = HERO_PROC_UNSUPPORTED;
         return;
@@ -1186,7 +1257,7 @@ static void hero_proc_end(hero_proc_slot *slot, bool at_once, int64_t *kind, int
         DWORD why = GetLastError();
 
         if (WaitForSingleObject(slot->process, 0) != WAIT_OBJECT_0) {
-            *kind = hero_proc_kind_of((int64_t)why);
+            *stage = HERO_PROC_AT_SIGNAL;
             *os = (int64_t)why;
         }
     }
@@ -1368,11 +1439,14 @@ static void hero_proc_await_change(hero_proc_slot *slot) {
 
 /* Sends a running process the request to end, or the signal that ends it at
  * once. Under the lock, where the slot says its pid is still its own; a pid
- * the system no longer knows is a process that ended, and no failure. */
-static void hero_proc_end(hero_proc_slot *slot, bool at_once, int64_t *kind, int64_t *os) {
+ * the system no longer knows is a process that ended, and no failure. The
+ * system's refusal is `*os` at `*stage`, `HERO_PROC_AT_SIGNAL`, a row of the
+ * table (`hero_proc_stop` tells it); `*kind` is left. */
+static void hero_proc_end(hero_proc_slot *slot, bool at_once, int64_t *kind, int64_t *os, int64_t *stage) {
+    (void)kind;
     if (kill(slot->pid, at_once ? SIGKILL : SIGTERM) != 0 && errno != ESRCH) {
         *os = (int64_t)errno;
-        *kind = hero_proc_kind_of(*os);
+        *stage = HERO_PROC_AT_SIGNAL;
     }
 }
 
@@ -2968,16 +3042,29 @@ static int64_t hero_proc_group_of(hero_proc_slot *slot) {
     return -1;
 }
 #else
+/* The system's number `os` for a call on a process or its group: ESRCH, a
+ * process that has ended, is the layer's own `HERO_PROC_ENDED` into `*kind`;
+ * any other number is met at `at`, a row of the table, into `*stage`. */
+static void hero_proc_refused(int64_t os, int64_t at, int64_t *kind, int64_t *stage) {
+    if (os == ESRCH) {
+        *kind = HERO_PROC_ENDED;
+    } else {
+        *stage = at;
+    }
+}
+
 /* The group the slot's process stands in, read under the lock once a look
  * found it has not ended, so its pid, and with it the group it is a member
  * of, are still its own: the number, or -1 with `HERO_PROC_ENDED` where it
  * has ended (Darwin reads no group of a process that has ended and is not
  * yet waited for, `ESRCH`), `HERO_PROC_INVALID` where it is this process's
- * own group, or the system's number. The caller holds the slot busy. */
+ * own group, or the system's number told by its row
+ * (`HERO_PROC_AT_GROUP_READ`). The caller holds the slot busy. */
 static int64_t hero_proc_group_of(hero_proc_slot *slot) {
     int64_t answer = -1;
     int64_t kind = HERO_PROC_OK;
     int64_t os = 0;
+    int64_t stage = 0;
 
     hero_proc_enter();
     if (slot->state == HERO_PROC_STATE_RUNNING) {
@@ -2990,7 +3077,7 @@ static int64_t hero_proc_group_of(hero_proc_slot *slot) {
 
         if (group < 0) {
             os = (int64_t)errno;
-            kind = os == ESRCH ? HERO_PROC_ENDED : hero_proc_kind_of(os);
+            hero_proc_refused(os, HERO_PROC_AT_GROUP_READ, &kind, &stage);
         } else if (group == getpgrp()) {
             kind = HERO_PROC_INVALID;
         } else {
@@ -3000,7 +3087,7 @@ static int64_t hero_proc_group_of(hero_proc_slot *slot) {
     hero_proc_leave();
 
     if (answer < 0) {
-        hero_proc_fail(kind, os);
+        (void)hero_proc_answered(kind, stage, os);
     }
     return answer;
 }
@@ -3502,6 +3589,7 @@ int64_t hero_proc_heed(hero_proc *p, int64_t limit_ns, int64_t *stop_signal) {
 static int64_t hero_proc_stop(hero_proc *p, bool at_once) {
     int64_t kind = HERO_PROC_OK;
     int64_t os = 0;
+    int64_t stage = 0;
     hero_proc_slot *slot = hero_proc_take(p);
 
     if (slot == NULL) {
@@ -3512,7 +3600,7 @@ static int64_t hero_proc_stop(hero_proc *p, bool at_once) {
         hero_proc_look(slot);
     }
     if (slot->state == HERO_PROC_STATE_RUNNING) {
-        hero_proc_end(slot, at_once, &kind, &os);
+        hero_proc_end(slot, at_once, &kind, &os, &stage);
     }
     hero_proc_leave();
 
@@ -3520,12 +3608,7 @@ static int64_t hero_proc_stop(hero_proc *p, bool at_once) {
         hero_proc_fail(HERO_PROC_NOT_OPEN, 0);
         return -1;
     }
-    if (kind != HERO_PROC_OK) {
-        hero_proc_fail(kind, os);
-        return -1;
-    }
-    hero_proc_clear();
-    return 0;
+    return hero_proc_answered(kind, stage, os);
 }
 
 int64_t hero_proc_terminate(hero_proc *p) {
@@ -3551,6 +3634,7 @@ int64_t hero_proc_signal(hero_proc *p, int64_t sig, int64_t group) {
 #else
     int64_t kind = HERO_PROC_OK;
     int64_t os = 0;
+    int64_t stage = 0;
 
     if (sig < 1 || sig >= NSIG || (group != 0 && group != 1)) {
         kind = HERO_PROC_INVALID;
@@ -3561,7 +3645,7 @@ int64_t hero_proc_signal(hero_proc *p, int64_t sig, int64_t group) {
         }
         if (slot->state == HERO_PROC_STATE_RUNNING && kill(slot->pid, (int)sig) != 0 && errno != ESRCH) {
             os = (int64_t)errno;
-            kind = hero_proc_kind_of(os);
+            stage = HERO_PROC_AT_SIGNAL;
         }
         hero_proc_leave();
     } else {
@@ -3578,12 +3662,12 @@ int64_t hero_proc_signal(hero_proc *p, int64_t sig, int64_t group) {
 
             if (named < 0) {
                 os = (int64_t)errno;
-                kind = os == ESRCH ? HERO_PROC_ENDED : hero_proc_kind_of(os);
+                hero_proc_refused(os, HERO_PROC_AT_GROUP_READ, &kind, &stage);
             } else if (named == getpgrp()) {
                 kind = HERO_PROC_INVALID;
             } else if (kill(-named, (int)sig) != 0) {
                 os = (int64_t)errno;
-                kind = os == ESRCH ? HERO_PROC_ENDED : hero_proc_kind_of(os);
+                hero_proc_refused(os, HERO_PROC_AT_GROUP_SIGNAL, &kind, &stage);
             }
         }
         hero_proc_leave();
@@ -3592,12 +3676,7 @@ int64_t hero_proc_signal(hero_proc *p, int64_t sig, int64_t group) {
         hero_proc_fail(HERO_PROC_NOT_OPEN, 0);
         return -1;
     }
-    if (kind != HERO_PROC_OK) {
-        hero_proc_fail(kind, os);
-        return -1;
-    }
-    hero_proc_clear();
-    return 0;
+    return hero_proc_answered(kind, stage, os);
 #endif
 }
 
@@ -3619,11 +3698,17 @@ static int hero_proc_put_in_front(int fd, pid_t group) {
     return set == 0 ? 0 : why;
 }
 
-/* The kind of a terminal's refusal, asked of a stream that IS a terminal
+/* A terminal's refusal `why`, asked of a stream that IS a terminal
  * (`hero_proc_no_terminal` answered first): one that is not this process's
- * controlling terminal is one this platform does not have for the stream. */
-static int64_t hero_proc_terminal_kind(int why) {
-    return why == ENOTTY || why == ENXIO ? HERO_PROC_UNSUPPORTED : hero_proc_kind_of((int64_t)why);
+ * controlling terminal is one this platform does not have for the stream,
+ * the layer's own `HERO_PROC_UNSUPPORTED` into `*kind`; any other number is
+ * met at `HERO_PROC_AT_TERMINAL`, a row of the table, into `*stage`. */
+static void hero_proc_terminal_refused(int why, int64_t *kind, int64_t *stage) {
+    if (why == ENOTTY || why == ENXIO) {
+        *kind = HERO_PROC_UNSUPPORTED;
+    } else {
+        *stage = HERO_PROC_AT_TERMINAL;
+    }
 }
 
 /* Whether `fd` is no terminal, asked of the descriptor itself before any of
@@ -3656,6 +3741,7 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
 #else
     int64_t kind = HERO_PROC_OK;
     int64_t os = 0;
+    int64_t stage = 0;
     int64_t fd = hero_stream_hold(terminal);
 
     if (fd < 0) {
@@ -3674,7 +3760,7 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
 
         if (named < 0) {
             os = (int64_t)errno;
-            kind = os == ESRCH ? HERO_PROC_ENDED : hero_proc_kind_of(os);
+            hero_proc_refused(os, HERO_PROC_AT_GROUP_READ, &kind, &stage);
         } else if (named == getpgrp()) {
             kind = HERO_PROC_INVALID;
         } else {
@@ -3688,7 +3774,7 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
 
                 if (why != 0) {
                     os = (int64_t)why;
-                    kind = hero_proc_terminal_kind(why);
+                    hero_proc_terminal_refused(why, &kind, &stage);
                 }
             }
         }
@@ -3700,12 +3786,7 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
         hero_proc_fail(HERO_PROC_NOT_OPEN, 0);
         return -1;
     }
-    if (kind != HERO_PROC_OK) {
-        hero_proc_fail(kind, os);
-        return -1;
-    }
-    hero_proc_clear();
-    return 0;
+    return hero_proc_answered(kind, stage, os);
 #endif
 }
 
@@ -3729,14 +3810,14 @@ int64_t hero_proc_take_terminal(hero_stream *terminal) {
         return -1;
     }
     int why = hero_proc_put_in_front((int)fd, getpgrp());
+    int64_t kind = HERO_PROC_OK;
+    int64_t stage = 0;
 
     (void)hero_stream_release(terminal);
     if (why != 0) {
-        hero_proc_fail(hero_proc_terminal_kind(why), (int64_t)why);
-        return -1;
+        hero_proc_terminal_refused(why, &kind, &stage);
     }
-    hero_proc_clear();
-    return 0;
+    return hero_proc_answered(kind, stage, (int64_t)why);
 #endif
 }
 
@@ -3761,11 +3842,13 @@ int64_t hero_proc_holds_terminal(hero_stream *terminal) {
     }
     pid_t front = tcgetpgrp((int)fd);
     int why = errno;
+    int64_t kind = HERO_PROC_OK;
+    int64_t stage = 0;
 
     (void)hero_stream_release(terminal);
     if (front < 0) {
-        hero_proc_fail(hero_proc_terminal_kind(why), (int64_t)why);
-        return -1;
+        hero_proc_terminal_refused(why, &kind, &stage);
+        return hero_proc_answered(kind, stage, (int64_t)why);
     }
     hero_proc_clear();
     return front == getpgrp() ? 1 : 0;

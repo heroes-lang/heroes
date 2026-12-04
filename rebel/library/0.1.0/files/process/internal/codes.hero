@@ -56,8 +56,13 @@ function of<T>(code: str, asked: str, why: str) -> T?
 # its reason, a row of the floor's one table** (lane b41-proctable; defects
 # 3090 to 3093): the row's kind gives the code (`code_of`) and its words the
 # message, the file and the cause named (`said`); a working folder's code is
-# still the folder's own (`folder`). The words below by kind alone are every
-# other call's, and a start's that failed before the launch on a stream or a
+# still the folder's own (`folder`). **And so is the system's refusal of a
+# call that is no start** (lane b41-errno-sys, 2026-12-05, the draft
+# signal-permission-words, lane proctable's, measured): a signal, the
+# terminal, a group read, `program` the child's. It was this function's
+# `HERO_PROC_DENIED` words, *the system will not run* the program, of a child
+# that runs. The words below by kind alone are the floor's own refusals, a
+# wait's, and a start's that failed before the launch on a stream or a
 # group's leader.
 function last<T>(asked: str, program: str, dir: str) -> T?
     kind = hero_proc.last_error()
@@ -83,7 +88,7 @@ function last<T>(asked: str, program: str, dir: str) -> T?
         return of(
             code: PERMISSION,
             asked: asked,
-            why: f"the system will not run \"{program}\" (system error {os_number})"
+            why: f"the system does not let this program do it (system error {os_number})"
         )
 
     if kind == hero_proc.HERO_PROC_INVALID

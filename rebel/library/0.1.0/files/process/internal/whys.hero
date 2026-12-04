@@ -24,6 +24,13 @@
 # root, for whom a folder of mode 000 is entered and a file of mode 111 read,
 # so those two are fed there. Of Windows' rows seven are made and the rest
 # fed, unrun on the day this was written, 2026-12-04.
+#
+# **AND THE CALLS THAT ARE NO START** (lane b41-errno-sys, 2026-12-05, the
+# draft signal-permission-words): a signal to a child or to its group, the
+# terminal handed or taken back or read, a group read. Each row is fed here,
+# since `heroes test` holds no child of another user and no controlling
+# terminal, and each this platform owes is listed (`owed_calls`), so a row
+# left out of the table fails as much as one the walk does not know.
 
 use io/hero_stream
 use os
@@ -195,11 +202,21 @@ function by_file() -> [i64]
 # which its table keeps, said so.
 function never() -> [i64]
     if fixture.on_windows()
-        return [hero_proc.HERO_PROC_WHY_ATTRIBUTES]
+        return [hero_proc.HERO_PROC_WHY_ATTRIBUTES, hero_proc.HERO_PROC_WHY_END_HANDLE]
+    calls = [
+        hero_proc.HERO_PROC_WHY_SIGNAL_INVALID
+        hero_proc.HERO_PROC_WHY_TERMINAL_INVALID
+        hero_proc.HERO_PROC_WHY_TERMINAL_DESCRIPTOR
+    ]
+    out: [i64] @= [hero_proc.HERO_PROC_WHY_START_INVALID, hero_proc.HERO_PROC_WHY_DESCRIPTOR]
 
     if fixture.on_linux()
-        return [hero_proc.HERO_PROC_WHY_FAULT, hero_proc.HERO_PROC_WHY_DESCRIPTOR, hero_proc.HERO_PROC_WHY_NO_SPAWN]
-    return [hero_proc.HERO_PROC_WHY_START_INVALID, hero_proc.HERO_PROC_WHY_DESCRIPTOR]
+        out @ [hero_proc.HERO_PROC_WHY_FAULT, hero_proc.HERO_PROC_WHY_DESCRIPTOR, hero_proc.HERO_PROC_WHY_NO_SPAWN]
+
+    for why in calls
+        out @ out.push(why)
+
+    return out
 
 # Whether `list` holds `n`.
 function holds(list: [i64], n: i64) -> bool
@@ -971,8 +988,139 @@ function walked(why: i64, place: str) -> bool
             code: codes.FAILED,
             words: "the system refused to start \"./tool\" (system error 0)"
         )
+
+    # The calls that are no start (lane b41-errno-sys, 2026-12-05): none
+    # made here, since `heroes test` holds no child of another user and no
+    # controlling terminal; each fed.
+    return walked_calls(why)
+
+# The rows of the calls that are no start, walked on POSIX (lane
+# b41-errno-sys, 2026-12-05, the draft signal-permission-words): each fed by
+# its own number, its words this test's own; a group's signal refused EINVAL
+# is the process's row, asserted. Made where the draft's probe made them,
+# outside `heroes test`: a set-user-ID child that made itself root in the
+# Linux image, and a child in a session of its own here and there
+# (`logs/b41/errno-sys/probe-signal/`).
+function walked_calls(why: i64) -> bool
+    n = number_of(why)
+    by_user = "runs as another user now, as a set-user-ID program may make itself, or a rule of this system's keeps the signal from"
+
+    if why == hero_proc.HERO_PROC_WHY_SIGNAL_DENIED
+        return fed(
+            why: why,
+            number: n,
+            code: codes.PERMISSION,
+            words: f"this program may not signal \"./tool\": the child {by_user} it (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SIGNAL_INVALID
+        group = hero_proc.why_of(stage: hero_proc.HERO_PROC_AT_GROUP_SIGNAL, number: n)
+
+        if group != why
+            print(f"reason {why}: a group's signal refused {n} is reason {group}")
+            return false
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"the system refused the signal as none it takes, and this layer sends only a signal the system has (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SIGNAL_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "the system refused the signal to \"./tool\" (system error 0)"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_GROUP_SIGNAL_DENIED && fixture.on_linux()
+        return fed(
+            why: why,
+            number: n,
+            code: codes.PERMISSION,
+            words: f"this program may signal no process of the group \"./tool\" stands in: each {by_user} it (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_GROUP_SIGNAL_DENIED
+        return fed(
+            why: why,
+            number: n,
+            code: codes.PERMISSION,
+            words: f"a process of the group \"./tool\" stands in is not this program's to signal: it {by_user} it (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_GROUP_SIGNAL_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "the system refused the signal to the group \"./tool\" stands in (system error 0)"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_TERMINAL_SESSION
+        return fed(
+            why: why,
+            number: n,
+            code: codes.PERMISSION,
+            words: f"the group named stands in another session than this process's, as a child that made a session of its own does, and a terminal is handed only to a group of its own session; or a rule of this system's keeps this program from it (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_TERMINAL_INVALID
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"the system refused the group as none it takes, and this layer hands it only a group that stands: this process's own, or one a child stands in while nothing has taken its status (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_TERMINAL_DESCRIPTOR
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"the system was handed a descriptor that is not open, which this layer never hands it: the terminal's stream is held open through the call (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_TERMINAL_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "the system refused to set or read the group in front at the terminal (system error 0)"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_GROUP_READ_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "the system did not tell which process group the child that names the group stands in (system error 0)"
+        )
     print(f"reason {why}: no walk knows it")
     return false
+
+# The reasons of the calls that are no start this platform's table must
+# hold, so a row left out of it fails as much as one the walk does not know.
+function owed_calls() -> [i64]
+    if fixture.on_windows()
+        return [
+            hero_proc.HERO_PROC_WHY_END_UNDER_WAY
+            hero_proc.HERO_PROC_WHY_END_HANDLE
+            hero_proc.HERO_PROC_WHY_SIGNAL_REFUSED
+        ]
+    return [
+        hero_proc.HERO_PROC_WHY_SIGNAL_DENIED
+        hero_proc.HERO_PROC_WHY_SIGNAL_INVALID
+        hero_proc.HERO_PROC_WHY_SIGNAL_REFUSED
+        hero_proc.HERO_PROC_WHY_GROUP_SIGNAL_DENIED
+        hero_proc.HERO_PROC_WHY_GROUP_SIGNAL_REFUSED
+        hero_proc.HERO_PROC_WHY_TERMINAL_SESSION
+        hero_proc.HERO_PROC_WHY_TERMINAL_INVALID
+        hero_proc.HERO_PROC_WHY_TERMINAL_DESCRIPTOR
+        hero_proc.HERO_PROC_WHY_TERMINAL_REFUSED
+        hero_proc.HERO_PROC_WHY_GROUP_READ_REFUSED
+    ]
 
 # The row of `why` walked on Windows, unrun on the day it was written: seven
 # made (the two bounds, a request in no form, the line, a batch file, a
@@ -1184,6 +1332,30 @@ function walked_windows(why: i64, place: str) -> bool
             code: codes.FAILED,
             words: "the system refused to start \"./tool\" (system error 0)"
         )
+
+    if why == hero_proc.HERO_PROC_WHY_END_UNDER_WAY
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"Windows refused to end \"./tool\": its end has begun already, and the process has not yet exited (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_END_HANDLE
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"Windows was handed a handle that names no process, which this layer never hands it: the process's handle is held until it is released (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_SIGNAL_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "Windows refused to end \"./tool\" (system error 0)"
+        )
     print(f"reason {why}: no walk knows it")
     return false
 
@@ -1205,6 +1377,11 @@ function walked_all() -> bool
         walked_whys @ walked_whys.push(why)
 
         if !classified(why) || !walked(why, place: place)
+            every @ false
+
+    for why in owed_calls()
+        if !holds(walked_whys, n: why)
+            print(f"reason {why}: owed by a call that is no start, and no row of the table")
             every @ false
 
     unmade(place)

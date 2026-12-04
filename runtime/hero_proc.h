@@ -134,10 +134,19 @@ typedef struct hero_proc hero_proc;
  * kind, whether a start of this layer can meet it, and its words. The last
  * failed start's reason is `hero_proc_last_why`; its kind is
  * `hero_proc_last_error`'s. A refusal of a stream or of a group's leader
- * before the launch, and a failure of any other call, has none. The doors
- * below read the table, and none of them changes the last failure. */
+ * before the launch has none. The doors below read the table, and none of
+ * them changes the last failure.
+ *
+ * AND EVERY REASON THE SYSTEM REFUSES A CALL THAT IS NO START FOR, with a
+ * number of its own (lane b41-errno-sys, 2026-12-05, the draft
+ * signal-permission-words, lane proctable's, measured): a signal to the
+ * process or to its group, the terminal handed to a group or taken back, a
+ * group read; each its stage below, and the same doors. A refusal the layer
+ * makes itself, a child that has ended, a group that is this process's own, a
+ * stream that is no terminal or not this process's controlling one, has
+ * none: its kind says it. */
 
-/* Where a start met its reason. */
+/* Where a call met its reason. */
 /* The layer's own measure of what it was handed, before the system is asked:
  * a row's number is then the bound it holds, never a system's number. */
 #define HERO_PROC_AT_LAYER 1
@@ -150,6 +159,21 @@ typedef struct hero_proc hero_proc;
 #define HERO_PROC_AT_START 4
 /* The child's move into the process group it was to join (POSIX). */
 #define HERO_PROC_AT_GROUP 5
+/* A signal to the process alone: `kill` of its pid (POSIX), sent by
+ * `hero_proc_signal` with `group` 0, `hero_proc_terminate` and
+ * `hero_proc_kill`; on Windows `hero_proc_kill`'s `TerminateProcess`. */
+#define HERO_PROC_AT_SIGNAL 6
+/* A signal to every process of the group the process stands in: `kill` of
+ * the group's number (POSIX), `hero_proc_signal` with `group` 1. */
+#define HERO_PROC_AT_GROUP_SIGNAL 7
+/* The group in front at the terminal set or read: `tcsetpgrp`, by
+ * `hero_proc_give_terminal` and `hero_proc_take_terminal`, and `tcgetpgrp`,
+ * by `hero_proc_holds_terminal` (POSIX). */
+#define HERO_PROC_AT_TERMINAL 8
+/* The group a process stands in read: `getpgid` (POSIX), by
+ * `hero_proc_signal` with `group` 1, `hero_proc_give_terminal` and a start
+ * that joins a group. */
+#define HERO_PROC_AT_GROUP_READ 9
 
 /* The reasons. Each says, in its row's words, the file and the cause. */
 #define HERO_PROC_WHY_ARGUMENTS 1
@@ -219,6 +243,19 @@ typedef struct hero_proc hero_proc;
 #define HERO_PROC_WHY_BAD_NAME 65
 #define HERO_PROC_WHY_ELEVATION 66
 #define HERO_PROC_WHY_ATTRIBUTES 67
+/* The calls that are no start (lane b41-errno-sys, 2026-12-05). */
+#define HERO_PROC_WHY_SIGNAL_DENIED 68
+#define HERO_PROC_WHY_SIGNAL_INVALID 69
+#define HERO_PROC_WHY_SIGNAL_REFUSED 70
+#define HERO_PROC_WHY_END_UNDER_WAY 71
+#define HERO_PROC_WHY_END_HANDLE 72
+#define HERO_PROC_WHY_GROUP_SIGNAL_DENIED 73
+#define HERO_PROC_WHY_GROUP_SIGNAL_REFUSED 74
+#define HERO_PROC_WHY_TERMINAL_SESSION 75
+#define HERO_PROC_WHY_TERMINAL_INVALID 76
+#define HERO_PROC_WHY_TERMINAL_DESCRIPTOR 77
+#define HERO_PROC_WHY_TERMINAL_REFUSED 78
+#define HERO_PROC_WHY_GROUP_READ_REFUSED 79
 
 /* What each of the child's input, output and error is, for
  * `hero_proc_start`. */
@@ -496,8 +533,8 @@ int64_t hero_proc_last_os_error(void);
 int64_t hero_proc_last_found(void *buffer, uint64_t count);
 
 /* The reason of the last call's failure on this thread, a `HERO_PROC_WHY_*`
- * (above); 0 where the last call did not fail at a start, or failed for a
- * reason no row holds. */
+ * (above); 0 where the last call did not fail, failed on a refusal the
+ * layer makes itself, or failed for a reason no row holds. */
 int64_t hero_proc_last_why(void);
 
 /* How many rows the table holds on this platform, each a reason of its own,
@@ -516,13 +553,14 @@ int64_t hero_proc_why_of(int64_t stage, int64_t number);
 
 /* The kind of the reason `why` on this platform, and its stage, its number
  * (the system's, or the layer's bound at `HERO_PROC_AT_LAYER`; -1 where the
- * row is its stage's last, for every number) and 1 or 0 for whether a start
+ * row is its stage's last, for every number) and 1 or 0 for whether a call
  * of this layer can meet it, each set where its pointer is not NULL; -1 and
  * nothing set where this platform holds no row for it. */
 int64_t hero_proc_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
 
 /* The words of the reason `why`, said of the program `program` as the start
- * was handed it, the file `found` its search found ("" for none), the
+ * was handed it (a call that is no start: the child's program, as its start
+ * was handed it), the file `found` its search found ("" for none), the
  * working folder `folder` ("" for none) and the platform's number `number`,
  * into `buffer`, with no zero after them: answers their length in bytes, an
  * answer greater than `count` saying the buffer was short, which then holds

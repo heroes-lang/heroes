@@ -42,12 +42,19 @@ extern "hero_proc.h" layer
     constant HERO_PROC_NO_INTERPRETER: i64
     # Where a start met the reason it failed for (lane b41-proctable): the
     # layer's own measure, the search for the program, the working folder,
-    # the system's start of the file found, the move into a process group.
+    # the system's start of the file found, the move into a process group;
+    # and where a call that is no start met the system's refusal (lane
+    # b41-errno-sys): a signal to the process, one to its group, the
+    # terminal's front set or read, a group read.
     constant HERO_PROC_AT_LAYER: i64
     constant HERO_PROC_AT_SEARCH: i64
     constant HERO_PROC_AT_FOLDER: i64
     constant HERO_PROC_AT_START: i64
     constant HERO_PROC_AT_GROUP: i64
+    constant HERO_PROC_AT_SIGNAL: i64
+    constant HERO_PROC_AT_GROUP_SIGNAL: i64
+    constant HERO_PROC_AT_TERMINAL: i64
+    constant HERO_PROC_AT_GROUP_READ: i64
     # Why a start failed: one row each of the floor's one table, the same
     # number on every platform, each with its kind and its words.
     constant HERO_PROC_WHY_ARGUMENTS: i64
@@ -117,6 +124,19 @@ extern "hero_proc.h" layer
     constant HERO_PROC_WHY_BAD_NAME: i64
     constant HERO_PROC_WHY_ELEVATION: i64
     constant HERO_PROC_WHY_ATTRIBUTES: i64
+    # Why a call that is no start failed, the system refusing it.
+    constant HERO_PROC_WHY_SIGNAL_DENIED: i64
+    constant HERO_PROC_WHY_SIGNAL_INVALID: i64
+    constant HERO_PROC_WHY_SIGNAL_REFUSED: i64
+    constant HERO_PROC_WHY_END_UNDER_WAY: i64
+    constant HERO_PROC_WHY_END_HANDLE: i64
+    constant HERO_PROC_WHY_GROUP_SIGNAL_DENIED: i64
+    constant HERO_PROC_WHY_GROUP_SIGNAL_REFUSED: i64
+    constant HERO_PROC_WHY_TERMINAL_SESSION: i64
+    constant HERO_PROC_WHY_TERMINAL_INVALID: i64
+    constant HERO_PROC_WHY_TERMINAL_DESCRIPTOR: i64
+    constant HERO_PROC_WHY_TERMINAL_REFUSED: i64
+    constant HERO_PROC_WHY_GROUP_READ_REFUSED: i64
     # What each of the child's input, output and error is: the parent's own,
     # the null device, a new pipe, or a stream the program holds.
     constant HERO_PROC_STDIO_PARENT: i64
@@ -411,9 +431,11 @@ function last_found(@buffer: [u8], n: u64) -> i64
     return hero_proc_last_found(@buffer, n: n)
 
 # The reason the last call on this thread failed for, a `HERO_PROC_WHY_*`
-# (lane b41-proctable); 0 where it did not fail at a start, or failed for a
-# reason no row holds: a stream, or a group's leader, refused before the
-# launch, and every call that is no start.
+# (lane b41-proctable); 0 where it did not fail, or failed for a reason no row
+# holds: a stream, or a group's leader, refused before the launch, and a
+# refusal the floor makes itself. A call that is no start has one where the
+# system refused it (lane b41-errno-sys): a signal, the terminal, a group
+# read.
 function last_why() -> i64
     return hero_proc_last_why()
 
@@ -439,14 +461,15 @@ function why_of(stage: i64, number: i64) -> i64
     return hero_proc_why_of(stage: stage, number: number)
 
 # The kind of the reason `why` on this platform, and its stage, its number
-# (-1 where its row is its stage's last) and 1 or 0 for whether a start can
-# meet it; -1, nothing set, where this platform holds no row for it.
+# (-1 where its row is its stage's last) and 1 or 0 for whether a call of the
+# floor can meet it; -1, nothing set, where this platform holds no row for
+# it.
 #
 # - `why`: a `HERO_PROC_WHY_*`.
 # - `stage`: set to the row's `HERO_PROC_AT_*`.
 # - `number`: set to the row's number, the system's or, at the layer, its
 #   bound.
-# - `arises`: set to 1 where a start of the floor can meet the reason.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
 function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
     return hero_proc_why_kind(why: why, stage: @stage, number: @number, arises: @arises)
 
@@ -459,7 +482,8 @@ function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
 #
 # - `why`: a `HERO_PROC_WHY_*`.
 # - `number`: the platform's number the words end with.
-# - `program`: the program as the start was handed it.
+# - `program`: the program as the start was handed it, the child's for a
+#   call that is no start.
 # - `found`: the file the search found, "" for none.
 # - `folder`: the working folder, "" for none.
 # - `buffer`: room for the words, its first `n` bytes written.
