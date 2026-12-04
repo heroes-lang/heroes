@@ -1596,6 +1596,45 @@ test "run: a script whose interpreter may not be run fails permission naming the
 
     assert fixture.cleared(folder)
 
+# Defect 3093: a script whose `#!` line the system will not read fails
+# `invalid` told by that line: one that does not end within its first 512
+# bytes, one that names a script the system will not start it through, and on
+# Linux one cut where its interpreter's name still stood; never *no program
+# this system starts; a batch file runs through `shell`*, a batch file being
+# Windows'. POSIX's alone.
+test "run: a script whose #! line the system will not read fails invalid by that line, never a batch file's advice (defect 3093)"
+    if fixture.on_windows()
+        return
+    none: [str] = []
+    folder = fixture.scratch("run-unread-line")
+    unended = folder + "/unended"
+    assert fixture.text_file(path: unended, text: "#!/" + repeat("a", 600) + "\n", mode: 493)
+    inner = folder + "/inner"
+    assert fixture.text_file(path: inner, text: "#!\necho inner\n", mode: 493)
+    nested = fixture.interpreted(folder: folder, name: "nested", interpreter: fixture.absolute(inner))
+    cut = fixture.interpreted(folder: folder, name: "cut", interpreter: "/" + repeat("a", 300) + "/sh")
+
+    match run(command(unended, none))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"starting \"{unended}\": \"{unended}\" is a script whose `#!` line does not end within its first 512 bytes, and the system will not start it by that line (system error {fixture.ENOEXEC})"
+
+    match run(command(nested, none))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"starting \"{nested}\": \"{nested}\" is a script whose `#!` line names \"{fixture.absolute(inner)}\", itself a script, and the system did not start the one through the other (system error {fixture.ENOEXEC})"
+
+    if fixture.on_linux()
+        match run(command(cut, none))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert e.msg == f"starting \"{cut}\": \"{cut}\" is a script whose `#!` line, 306 bytes, is longer than this system reads of one (system error {fixture.ENOEXEC})"
+
+    assert fixture.cleared(folder)
+
 test "run: a program that is not there, a zero byte, an empty program, and a variable's name that names none"
     none: [str] = []
 
