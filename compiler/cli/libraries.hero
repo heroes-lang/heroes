@@ -305,7 +305,7 @@ function resolve_pkgconfigs(pkgconfigs: [str], build_dir: str) -> [str]?
         # option: until panel 188 `package "--atleast-pkgconfig-version=0"`
         # was answered with nothing at exit 0 and the group accepted.
         if !ran.started
-            return fail(code: "no_pkg_config", msg: pkgconfig_answer.unasked(pkgconfig: pkgconfig, why: ran.why))
+            return fail(code: "no_pkg_config", msg: pkgconfig_answer.unasked(pkgconfig: pkgconfig, ran: ran))
 
         # Installed or not is asked of `pkg-config`, never assumed (defect 292).
         if ran.code != 0
@@ -757,7 +757,7 @@ test "a package pkg-config reads and refuses is told installed, and one it canno
             .ok => assert false
             .err e =>
                 assert e.code == "no_pkg_config"
-                assert e.msg == pkgconfig_answer.unasked(pkgconfig: pc, why: tool.why)
+                assert e.msg == pkgconfig_answer.unasked(pkgconfig: pc, ran: tool)
 
     if tool.started
         match resolve_pkgconfigs(pkgconfigs: [pc], build_dir: dir)

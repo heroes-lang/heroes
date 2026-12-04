@@ -14,6 +14,7 @@
 # 243): a value that is not UTF-8 is held and named, never read as unset.
 
 use cli/process
+use cli/shown_answer
 use cli/strings
 
 extern "hero_os.h"
@@ -82,7 +83,7 @@ function env_written(name: str) -> str
     status: i64 @= 0
     marks: i64 @= 0
     got = hero_env_shown(name: name.cstr(), status: @status, marks: @marks)
-    return process.written_value(answer: got, marks: marks)
+    return shown_answer.written_value(answer: got, marks: marks)
 
 ## Tests
 
@@ -138,7 +139,10 @@ test "a program given variables holds this process's environment with exactly th
 
 test "a variable the user set is left as it is, and one unset is given (feature 2424)"
     kept = unless_set(
-        [process.Variable(name: "PATH", value: "x"), process.Variable(name: "HEROES_NO_SUCH_VARIABLE_EXISTS", value: "y")]
+        [
+            process.Variable(name: "PATH", value: "x")
+            process.Variable(name: "HEROES_NO_SUCH_VARIABLE_EXISTS", value: "y")
+        ]
     )
     assert kept == [process.Variable(name: "HEROES_NO_SUCH_VARIABLE_EXISTS", value: "y")]
 

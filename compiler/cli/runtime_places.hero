@@ -12,6 +12,7 @@
 
 use cli/environment
 use cli/process
+use cli/shown_answer
 use emit/runtime_abi
 use module/reading
 
@@ -72,7 +73,7 @@ function beside_the_compiler() -> Beside
     if status == HERO_OS_NOT_TEXT
         return Beside(
             above: none,
-            why: "the compiler's own path, `" + process.written_value(answer: got, marks: marks) + "`, is not UTF-8"
+            why: "the compiler's own path, `" + shown_answer.written_value(answer: got, marks: marks) + "`, is not UTF-8"
         )
     return Beside(above: none, why: "this machine did not say where the compiler is")
 

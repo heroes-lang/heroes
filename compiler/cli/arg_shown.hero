@@ -5,7 +5,7 @@
 # `compiler/main.hero` at batch 32's gate (2026-11-11), when two lanes'
 # additions met there and took it past §11's 300 lines.
 
-use cli/process
+use cli/shown_answer
 
 extern "hero_os.h"
     # An argument as the shown read gives a file.
@@ -16,4 +16,4 @@ function written(index: i64) -> str
     status: i64 @= 0
     marks: i64 @= 0
     got = hero_args_shown(index: index, status: @status, marks: @marks)
-    return process.written_value(answer: got, marks: marks)
+    return shown_answer.written_value(answer: got, marks: marks)

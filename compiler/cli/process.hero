@@ -35,9 +35,9 @@
 # module takes.
 
 use cli/os_reason
+use cli/shown_answer
 use cli/stands
 use cli/strings
-use not_text
 
 extern "hero_os.h"
     function hero_run_discard_path() -> str
@@ -89,6 +89,9 @@ record Ran
     # 2858; `cli/stream_refused`); -1 and "" where none was refused.
     stream: i64
     unopened: str
+    # The file the search found and could not start, "" where none stood: a
+    # `why` of 2 is no program only where this is "" (`cli/shown_answer`).
+    found: str
 
 # The runtime's status words. `0` is OK; `1` is "could not be started".
 constant RUN_OK: i64
@@ -149,11 +152,13 @@ function run_given(program: str, words: [str], out: str, err: str, given: [Varia
         err_path: err.cstr(),
         @status
     )
+    ran = ran_of(code: code, status: status, input: "", out: out, err: err)
     hero_run_reset()
-    return ran_of(code: code, status: status, input: "", out: out, err: err)
+    return ran
 
 # The `Ran` of the launch just made, from its answers and the paths it was
-# handed, the rest asked of the runtime, which keeps it until the next.
+# handed, the rest asked of the runtime, which keeps it until the next, and
+# **before `hero_run_reset`**, which gives back the file the search found.
 function ran_of(code: i64, status: i64, input: str, out: str, err: str) -> Ran
     stream: i64 @= -1
     unopened: str @= ""
@@ -167,7 +172,8 @@ function ran_of(code: i64, status: i64, input: str, out: str, err: str) -> Ran
         why: hero_run_why(),
         signal: hero_run_signal(),
         stream: stream,
-        unopened: unopened
+        unopened: unopened,
+        found: shown_answer.found()
     )
 
 # Where a stream goes to be thrown away, spelled the way this machine
@@ -279,7 +285,7 @@ function walk(dir: str) -> Walked?
         if status == HERO_OS_OK
             out @ out.push(dir + "/" + name)
         else
-            unnamed @ unnamed.push(dir + "/" + written_value(answer: name, marks: marks))
+            unnamed @ unnamed.push(dir + "/" + shown_answer.written_value(answer: name, marks: marks))
         at @ at + 1
 
     hero_dir_release()
@@ -297,15 +303,6 @@ function files_under(dir: str) -> [str]?
 # What a file whose name is not UTF-8 is told as, its bytes by their value.
 function unnamed_said(written: str) -> str
     return "the name of `" + written + "` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
-
-# The runtime's answer for a value, its marks before its shown text, as the
-# value with each byte that is not UTF-8 written by its value.
-function written_value(answer: str, marks: i64) -> str
-    shown = answer.slice(from: marks, to: answer.len())
-    return not_text.bytes_written(
-        shown,
-        faults: not_text.faults_of(marks: answer.slice(from: 0, to: marks), text: shown)
-    )
 
 # This process's own id, as the operating system numbers it: what makes a
 # file under `build/` one that no other `heroes` process in the same tree
@@ -528,13 +525,6 @@ test "a refusal the runtime makes itself is told as its own, never as the operat
         .err e => assert strings.holds(text: e.msg, needle: ": the operating system's own reason is ")
 
     assert !remove_file("build/selftest-346-file").is_err()
-
-# Defect 243: a value that is not UTF-8 is held and named, never read as
-# unset. No test can set one, so how it is quoted is asked of the runtime's
-# answer for `/nowhere/rt` and the byte 0xE9, its marks first.
-test "a value that is not UTF-8 is quoted with each such byte written by its value"
-    assert written_value(answer: "E9/nowhere/rt�", marks: 2) == "/nowhere/rt<0xE9>"
-    assert written_value(answer: "/plain", marks: 0) == "/plain"
 
 # A run the runtime refuses before it asks the system, a command line of no
 # word, carries its own reason, never a 0 a caller would tell as the system's

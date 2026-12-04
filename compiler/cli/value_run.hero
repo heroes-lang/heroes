@@ -321,9 +321,10 @@ function bounded(program: str, words: [str], out: str) -> process.Ran
         err_path: discarded.cstr(),
         @status
     )
+    ran = process.ran_of(code: code, status: status, input: discarded, out: out, err: discarded)
     hero_run_reset()
     hero_run_limit(seconds: 0)
-    return process.ran_of(code: code, status: status, input: discarded, out: out, err: discarded)
+    return ran
 
 ## Tests
 

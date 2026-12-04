@@ -19,6 +19,7 @@
 # both, the whole path and each part, for every reader of a source.
 
 use cli/process
+use cli/shown_answer
 use cli/strings
 
 extern "hero_compiler.h"
@@ -44,7 +45,7 @@ function judged(path: str) -> Judged
     whole = hero_path_judged_shown(path: path.cstr(), units: @units, status: @status, marks: @marks)
 
     if status == HERO_OS_NOT_TEXT
-        return Judged(whole: process.written_value(answer: whole, marks: marks), units: units)
+        return Judged(whole: shown_answer.written_value(answer: whole, marks: marks), units: units)
 
     if status != HERO_OS_OK
         return Judged(whole: path, units: -1)

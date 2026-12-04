@@ -1,0 +1,53 @@
+# A runtime answer that may not be UTF-8, shown with each byte that is not
+# written by its value, `<0xE9>` (design.md §4.17; defects 239 and 243): a
+# name a listing holds, a variable's value, an argument, and the file a
+# launch's search found and could not start. The runtime gives such an answer
+# as the shown read gives a file, its marks before its shown text
+# (`hero_bytes_shown`, `runtime/parts/os.c`).
+#
+# Its own module since 2026-12-04 (lane b41-dwarf), out of `cli/process`,
+# which stood at §11's 300 lines when a launch gained the file its search
+# found; it uses `not_text` alone, so every module that shows such an answer
+# reads it here, `cli/process` among them.
+
+use not_text
+
+extern "hero_os.h"
+    # The file the last launch on this thread found where it searched and
+    # could not start, "" where none stood (`runtime/hero_os.h`).
+    function hero_run_found(@status: i64, @marks: i64) -> str
+    constant HERO_OS_OK: i64
+
+# The runtime's answer for a value, its marks before its shown text, as the
+# value with each byte that is not UTF-8 written by its value.
+function written_value(answer: str, marks: i64) -> str
+    shown = answer.slice(from: marks, to: answer.len())
+    return not_text.bytes_written(
+        shown,
+        faults: not_text.faults_of(marks: answer.slice(from: 0, to: marks), text: shown)
+    )
+
+# **The file a launch's search found and could not start** (2026-12-04, lane
+# b41-dwarf, from lane b41-harness's draft beside defect 3057), shown; "" where
+# no file stood. POSIX's `execve` answers 2 for a file whose interpreter or
+# loader is missing as for no file, so a reason of 2 is a program not on this
+# machine only where this is "" (`cli/os_reason`'s `found_unstarted`). Asked
+# before `hero_run_reset`, which gives it back with the launch's words
+# (`process.ran_of`).
+function found() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    answer = hero_run_found(status: @status, marks: @marks)
+
+    if status == HERO_OS_OK
+        return answer
+    return written_value(answer: answer, marks: marks)
+
+## Tests
+
+# Defect 243: a value that is not UTF-8 is held and named, never read as
+# unset. No test can set one, so how it is quoted is asked of the runtime's
+# answer for `/nowhere/rt` and the byte 0xE9, its marks first.
+test "a value that is not UTF-8 is quoted with each such byte written by its value"
+    assert written_value(answer: "E9/nowhere/rt�", marks: 2) == "/nowhere/rt<0xE9>"
+    assert written_value(answer: "/plain", marks: 0) == "/plain"

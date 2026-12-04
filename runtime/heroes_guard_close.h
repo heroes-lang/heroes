@@ -566,6 +566,7 @@
 #pragma pop_macro("hero_run_discard_path")
 #pragma pop_macro("hero_run_env")
 #pragma pop_macro("hero_run_exe_suffix")
+#pragma pop_macro("hero_run_found")
 #pragma pop_macro("hero_run_go")
 #pragma pop_macro("hero_run_limit")
 #pragma pop_macro("hero_run_limit_writes")
