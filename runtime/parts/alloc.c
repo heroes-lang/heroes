@@ -330,11 +330,15 @@ static void hero_lend_audit_given(const char *when);
 
 /* `parts/run.c` and `parts/dir.c`, later in this unit: the scratch a launch's
  * argument list, its child's variables (feature 2424), its child's folder
- * (defect 2490) and a directory listing hold between calls, which the program
- * gives back by `hero_run_reset()` and `hero_dir_release()` (defect 573). */
+ * (defect 2490), the file its search found and could not start (2026-12-04,
+ * held only beside a list of words, so a program that left it is told by the
+ * words' sentence) and a directory listing hold between calls, which the
+ * program gives back by `hero_run_reset()` and `hero_dir_release()` (defect
+ * 573). */
 static int64_t hero_run_words_held_at_exit(void);
 static int64_t hero_run_variables_held_at_exit(void);
 static int64_t hero_run_folders_held_at_exit(void);
+static int64_t hero_run_found_held_at_exit(void);
 static int64_t hero_dir_names_held_at_exit(void);
 static int64_t hero_dir_blocks_held_at_exit(void);
 
@@ -405,9 +409,10 @@ void hero_runtime_check_leaks(void) {
         int64_t words = hero_run_words_held_at_exit();
         int64_t variables = hero_run_variables_held_at_exit();
         int64_t folders = hero_run_folders_held_at_exit();
+        int64_t found = hero_run_found_held_at_exit();
         int64_t names = hero_dir_names_held_at_exit();
         int64_t listing = names + hero_dir_blocks_held_at_exit();
-        int64_t rest = scratch - words - variables - folders - listing;
+        int64_t rest = scratch - words - variables - folders - found - listing;
         hero_report_begin();
         if (words > 0) {
             hero_report_printf("panic: a launch's argument list still holds %lld word(s) at exit — "

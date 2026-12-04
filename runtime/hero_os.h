@@ -458,6 +458,18 @@ int64_t hero_run_signal(void);
  * (defect 2858). `parts/run.c` carries why. */
 int64_t hero_run_stream(void);
 
+/* The file the last `hero_run_go` on this thread found where it searched and
+ * could not start, where it answered HERO_OS_NOT_FOUND and a file stood at one
+ * of the paths it tried: POSIX's `execve` answers ENOENT, 2, for a file whose
+ * interpreter or loader is missing exactly as for no file, and EACCES, 13, for
+ * one this user may not run, so `hero_run_why` alone cannot say the program is
+ * there. "" where no file stood, where the program started, and on Windows,
+ * whose search tells such a file by a number of its own. Read as
+ * `hero_dir_at_shown` reads a name: HERO_OS_NOT_TEXT with marks for a path that
+ * is not UTF-8, never a panic. Given back by the next `hero_run_go` and by
+ * `hero_run_reset`, so it is read before the reset. `parts/run.c` carries why. */
+HeroStr hero_run_found(int64_t *status, int64_t *marks);
+
 /* A number this process has not answered before, so a caller can name a file
  * that no earlier call can still be holding open. `parts/run.c` carries why it
  * is here rather than in the language (panel 174, route B). */

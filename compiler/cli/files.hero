@@ -14,6 +14,7 @@
 
 use cli/os_reason
 use cli/process
+use cli/shown_answer
 
 # `lent` on every path: each call reads it while it runs and keeps nothing
 # of it (panel 171).
@@ -181,7 +182,7 @@ function resolved(path: str) -> str?
         return ok(found)
 
     if status == HERO_OS_NOT_TEXT
-        return ok(process.written_value(answer: found, marks: marks))
+        return ok(shown_answer.written_value(answer: found, marks: marks))
     return fail(code: "unresolved", msg: os_reason.because())
 
 # How many names the file at `path` has, following a link; -1 where it

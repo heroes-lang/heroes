@@ -117,6 +117,17 @@ function answered(program: str, words: [str], what: str, err_path: str, out_path
             msg: stream_refused.said(ran: ran, program: "clang") + ", so " + what + " did not run"
         )
 
+    # **And a 2 of a file that is there is that file's** (2026-12-04, lane
+    # b41-dwarf, from lane b41-harness's draft beside defect 3057): POSIX's
+    # `execve` answers 2 for a clang whose interpreter or loader is missing as
+    # for no clang, and the note below sent the author to the PATH, where it
+    # stood. The runtime's search names the file (`ran.found`).
+    if !ran.started && ran.why == 2 && ran.found.len() > 0
+        return fail(
+            code: "not_started",
+            msg: os_reason.found_unstarted(program: "clang", found: ran.found) + ", so " + what + " did not run; " + os_reason.told(ran.why) + ".\n  " + os_reason.found_missing(ran.found)
+        )
+
     if !ran.started
         return fail(
             code: "not_started",
@@ -246,3 +257,32 @@ test "clang whose output's file cannot be made is told by that file, never as cl
         .err e =>
             assert e.code == "not_started"
             assert e.msg == "clang was not started: the file its output goes to, `" + dir + "/out.txt`, could not be opened; the operating system's own reason is 13 (13 is a file this user may not write, or a folder it may not write in, on Linux and macOS), so compiling the runtime did not run"
+
+# A clang that is there and whose interpreter is not (2026-12-04, lane
+# b41-dwarf): a script of mode 755 opening `#!/nonexistent/...`, asked by its
+# path, which POSIX's `execve` answers 2 as it answers no file. It is told by
+# that file and what it lacks, never by a note sending the author to the PATH;
+# a name nobody has keeps that note. Windows starts no script by its first
+# line, so the stranded half is asked off Windows alone.
+test "a clang that is there and cannot start is told by its file, never as not on the PATH"
+    dir = "build/selftest-clang-asked-stranded"
+    assert !process.mkdir_all(dir).is_err()
+
+    match asked(program: "heroes-no-such-clang", words: ["heroes-no-such-clang", "--version"], what: "compiling the runtime", err_path: dir + "/err.txt", out_path: "")
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert strings.holds(text: e.msg, needle: "If it is 2 the program is not on this machine's PATH")
+
+    if process.exe_suffix() == ".exe"
+        return
+    tool = dir + "/clang"
+    assert !write_file(path: tool, text: "#!/nonexistent/heroes-no-shell\necho clang\n").is_err()
+    made = process.run(program: "chmod", words: ["chmod", "755", tool], out: process.discard(), err: process.discard())
+    assert made.started && made.code == 0
+
+    match asked(program: tool, words: [tool, "--version"], what: "compiling the runtime", err_path: dir + "/err.txt", out_path: "")
+        .ok => assert false
+        .err e =>
+            assert e.code == "not_started"
+            assert e.msg == "clang is on this machine, at `" + tool + "`, and could not be started, so compiling the runtime did not run; the operating system's own reason is 2.\n  2 of a file that is there is a file it needs to start that is missing, a script's interpreter or a program's loader: repair or replace `" + tool + "`"

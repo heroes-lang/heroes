@@ -45,6 +45,21 @@ function told(why: i64) -> str
         return "no reason was kept"
     return "the operating system's own reason is " + why.to_str()
 
+# **A reason of 2 is a program not on this machine only where no file of its
+# name stood where its start looked** (2026-12-04, lane b41-dwarf, from lane
+# b41-harness's draft beside defect 3057). POSIX's `execve` answers 2, `ENOENT`,
+# for a file that is there and names what it needs to start as missing, a
+# script's interpreter or a program's loader, exactly as for no file (measured
+# on this Mac: a script of mode 755 opening `#!/nonexistent/...` and a path
+# holding nothing each answer 2), and the runtime's search names the file it
+# found (`process.Ran.found`). `program` is named as the caller names it.
+function found_unstarted(program: str, found: str) -> str
+    return program + " is on this machine, at `" + found + "`, and could not be started"
+
+# The way out of such a start, its 2 read for what it is.
+function found_missing(found: str) -> str
+    return "2 of a file that is there is a file it needs to start that is missing, a script's interpreter or a program's loader: repair or replace `" + found + "`"
+
 ## Tests
 
 # Defect d-lane-blocking-small2-1: a reason is the failed call's, and a 0 is

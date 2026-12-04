@@ -114,7 +114,21 @@ function worded(pkgconfig: str, complained: str, present: bool) -> str
 # other reason is the machine refusing to start one that may well be there, a
 # file of mode 644 on the PATH answering 13 (`EACCES`) on this Mac: it was told
 # *not on this machine* all the same, and is named by its number now.
-function unasked(pkgconfig: str, why: i64) -> str
+#
+# **And 2 is *not on this machine* only where no `pkg-config` stood where the
+# start looked** (2026-12-04, lane b41-dwarf, from lane b41-harness's draft
+# beside defect 3057): POSIX's `execve` answers 2 for a file that is there and
+# names what it needs to start as missing, a script's interpreter or a
+# program's loader, and the runtime's search names the file it found
+# (`ran.found`, `os_reason.found_unstarted`). A PATH whose first `pkg-config`
+# opened `#!/nonexistent/...` was told *pkg-config is not on this machine* and
+# *install pkg-config*, of a `pkg-config` standing first on it.
+function unasked(pkgconfig: str, ran: process.Ran) -> str
+    why = ran.why
+
+    if why == 2 && ran.found.len() > 0
+        return "heroes-ffi-pkgconfig `" + pkgconfig + "` cannot be looked up: " + os_reason.found_unstarted(program: "pkg-config", found: ran.found) + ": " + os_reason.told(why) + "; and `pkgconfig \"" + pkgconfig + "\"` asks it where the library is\n  " + os_reason.found_missing(ran.found) + ", or name the library directly with `link`"
+
     if why == 2
         return "heroes-ffi-pkgconfig `" + pkgconfig + "` cannot be looked up: pkg-config is not on this machine, and `pkgconfig \"" + pkgconfig + "\"` asks it where the library is\n  install pkg-config, or name the library directly with `link`"
     return "heroes-ffi-pkgconfig `" + pkgconfig + "` cannot be looked up: pkg-config could not be started: " + os_reason.told(why) + "; and `pkgconfig \"" + pkgconfig + "\"` asks it where the library is\n  the machine refused to start `pkg-config`, for the reason that number names (13 is a file it may not run, on Linux and macOS): make it a program the machine starts, or name the library directly with `link`"
@@ -340,7 +354,8 @@ test "a package asked where pkg-config does not start is told at its string, wit
     parsed = parse.parse(text)
     s = source.new_source(name: "nopc.hero", text: text)
     head = "heroes-ffi-pkgconfig `zlib` cannot be looked up: pkg-config is not on this machine, and `pkgconfig \"zlib\"` asks it where the library is"
-    told = unasked(pkgconfig: "zlib", why: 2)
+    nowhere = process.Ran(code: -1, started: false, why: 2, signal: 0, stream: -1, unopened: "", found: "")
+    told = unasked(pkgconfig: "zlib", ran: nowhere)
     assert told == head + "\n  install pkg-config, or name the library directly with `link`"
     d = ffi_build.pkgconfig_problem(s, parsed.decls, stderr: told, line: head).must()
     assert d.code == "ffi_pkgconfig"
@@ -362,7 +377,7 @@ test "a pkg-config the machine refuses to start is told by its reason, never as 
     assert !files.set_mode(path: tool, mode: 420).is_err()
     ran = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
     assert !ran.started
-    told = unasked(pkgconfig: "zlib", why: ran.why)
+    told = unasked(pkgconfig: "zlib", ran: ran)
 
     if process.exe_suffix() != ".exe"
         assert ran.why == 13
@@ -374,3 +389,42 @@ test "a pkg-config the machine refuses to start is told by its reason, never as 
         d = ffi_build.pkgconfig_problem(s, parsed.decls, stderr: told, line: head).must()
         assert d.code == "ffi_pkgconfig"
         assert source.span_text(s, d.span) == "\"zlib\""
+
+# A `pkg-config` that is there and whose interpreter is not (2026-12-04, lane
+# b41-dwarf, from lane b41-harness's draft beside defect 3057): a script of
+# mode 755 opening `#!/nonexistent/...`, started by its path, which POSIX's
+# `execve` answers 2 as it answers a file that is not there. The runtime names
+# the file its search found, and the refusal names it and never says *not on
+# this machine* or *install pkg-config*; a name nobody has finds no file and
+# keeps defect 249's words. Windows starts no script by its first line, so the
+# stranded half is asked off Windows alone.
+test "a pkg-config that is there and cannot start is told by its file, never as not on this machine"
+    absent = process.run(
+        program: "heroes-no-such-pkg-config",
+        words: ["heroes-no-such-pkg-config"],
+        out: process.discard(),
+        err: process.discard()
+    )
+    assert !absent.started && absent.found == ""
+
+    if process.exe_suffix() == ".exe"
+        return
+    assert absent.why == 2
+    assert unasked(pkgconfig: "zlib", ran: absent) == "heroes-ffi-pkgconfig `zlib` cannot be looked up: pkg-config is not on this machine, and `pkgconfig \"zlib\"` asks it where the library is\n  install pkg-config, or name the library directly with `link`"
+    dir = "build/selftest-package-stranded"
+    assert !process.mkdir_all(dir).is_err()
+    tool = dir + "/pkg-config"
+    assert !write_file(path: tool, text: "#!/nonexistent/heroes-no-shell\necho 0.29.2\n").is_err()
+    assert !files.set_mode(path: tool, mode: 493).is_err()
+    ran = process.run(program: tool, words: [tool, "--version"], out: process.discard(), err: process.discard())
+    assert !ran.started && ran.why == 2 && ran.found == tool
+    told = unasked(pkgconfig: "zlib", ran: ran)
+    head = "heroes-ffi-pkgconfig `zlib` cannot be looked up: pkg-config is on this machine, at `" + tool + "`, and could not be started: the operating system's own reason is 2; and `pkgconfig \"zlib\"` asks it where the library is"
+    way = "2 of a file that is there is a file it needs to start that is missing, a script's interpreter or a program's loader: repair or replace `" + tool + "`, or name the library directly with `link`"
+    assert told == head + "\n  " + way
+    text = "extern \"zlib.h\" pkgconfig \"zlib\"\n    constant Z_OK: i64\n\nfunction main()\n    print(Z_OK)\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "stranded.hero", text: text)
+    d = ffi_build.pkgconfig_problem(s, parsed.decls, stderr: told, line: head).must()
+    assert d.code == "ffi_pkgconfig" && source.span_text(s, d.span) == "\"zlib\""
+    assert d.notes == [way]

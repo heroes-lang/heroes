@@ -127,8 +127,54 @@ static void hero_run_drop_folder(void) {
     atomic_fetch_sub(&hero_run_folders_held, 1);
 }
 
-/* Drop every word, every variable and the folder. Safe to call twice, and
- * called before every build. */
+/* **THE FILE THE SEARCH FOUND AND COULD NOT START** (2026-12-04, lane
+ * b41-dwarf, from lane b41-harness's draft beside defect 3057): the path, one
+ * of those the search tried, at which a file stood where the last launch on
+ * this thread answered HERO_OS_NOT_FOUND; NULL where none stood or the program
+ * started. POSIX's `execve` answers ENOENT for a file that is there and names
+ * what it needs to start as missing, a script's interpreter or an ELF
+ * program's loader, exactly as for no file, so `hero_run_why`'s 2 alone told a
+ * `pkg-config` standing first on the PATH as *not on this machine*; and a file
+ * this user may not run answers EACCES, 13, whatever else the search finds.
+ * The search's own `stat` is what tells them apart (`hero_run_exec`), and this
+ * is its answer. Set by the launch, given back by the next `hero_run_go` and
+ * by `hero_run_reset` (the launch's scratch, so a program that ends after its
+ * last launch has given back what it held, the words included), and counted
+ * apart at exit as the folder is. Windows' search never sets it: a file there
+ * that cannot start is refused by its own number, never by 2. */
+static _Thread_local char *hero_run_found_path = NULL;
+static _Atomic int64_t hero_run_found_held = 0;
+
+static int64_t hero_run_found_held_at_exit(void) {
+    return atomic_load(&hero_run_found_held);
+}
+
+static void hero_run_drop_found(void) {
+    if (hero_run_found_path == NULL) return;
+    hero_release(hero_run_found_path);
+    hero_run_found_path = NULL;
+    atomic_fetch_sub(&hero_run_found_held, 1);
+}
+
+#if !defined(_WIN32)
+/* The path the search found, kept as this thread's answer (+1 scratch); the
+ * POSIX arm's alone, the one that searches by `execve`. */
+static void hero_run_keep_found(const char *path) {
+    hero_run_drop_found();
+    size_t n = strlen(path);
+    hero_run_found_path = hero_alloc(n + 1);
+    memcpy(hero_run_found_path, path, n + 1);
+    atomic_fetch_add(&hero_run_found_held, 1);
+}
+#endif
+
+HeroStr hero_run_found(int64_t *status, int64_t *marks) {
+    const char *path = hero_run_found_path != NULL ? hero_run_found_path : "";
+    return hero_bytes_shown(path, (int64_t)strlen(path), status, marks);
+}
+
+/* Drop every word, every variable, the folder and the file the last search
+ * found. Safe to call twice, and called before every build. */
 void hero_run_reset(void) {
     for (int64_t i = 0; i < hero_run_count; i += 1) {
         hero_release(hero_run_words[i]);
@@ -143,6 +189,7 @@ void hero_run_reset(void) {
     }
     hero_run_variable_count = 0;
     hero_run_drop_folder();
+    hero_run_drop_found();
 }
 
 /* One word, copied. The copy is this file's, because the `str` it came from may
@@ -887,10 +934,16 @@ static int64_t hero_run_prepare(HeroRunLaunch *launch, const char *program, int6
  * started, and its caller named clang and the PATH, never the folder. */
 #define HERO_RUN_FAILED_STREAM 2
 
-static void hero_run_say_failed(int report, int stage) {
-    int words[2];
+/* The third word is the start's alone (2026-12-04): the index, among the paths
+ * the search tried (`launch->candidates`), of the file the failed start is
+ * about, where `stat` found one there (`hero_run_exec`); -1 for every other
+ * stage and where no file stood. Twelve bytes, still one write a pipe
+ * delivers whole. */
+static void hero_run_say_failed(int report, int stage, int found) {
+    int words[3];
     words[1] = errno;
     words[0] = stage;
+    words[2] = found;
     ssize_t ignored = write(report, words, sizeof words);
     (void)ignored;
 }
@@ -1736,24 +1789,42 @@ static pid_t hero_run_reap(pid_t child, int slot, int *wait_status, int nohang,
  * program goes to the shell (ENOEXEC, `hero_run_shell_words`), whose own
  * answer is then the launch's; any other answer ends the search with itself.
  * Returns the reason the child tells its parent. `execve` and `stat` are on
- * POSIX's list; nothing here allocates or takes a lock. */
-static int hero_run_exec(const HeroRunLaunch *launch) {
+ * POSIX's list; nothing here allocates or takes a lock.
+ *
+ * **AND WHICH FILE THE REASON IS ABOUT, WHERE ONE STOOD** (2026-12-04, lane
+ * b41-dwarf): `*found` is the index of that path among the candidates, or -1.
+ * An ENOENT where `stat` finds a file is no missing program: `execve` says it
+ * of a file that is there and names what it needs to start as missing, a
+ * script's interpreter or an ELF program's loader (POSIX's `execve`, ENOENT:
+ * *"A component of path does not name an existing file"*, which the kernel
+ * applies to the interpreter's path; measured on this Mac, a script of mode
+ * 755 opening `#!/nonexistent/...`). The search goes on past it as `execvp`
+ * does, so a program of that name further along still starts; where none
+ * does, the first such file is the answer's, as the first refused one is for
+ * EACCES, which outranks it as before. A dangling link is no file (`stat`
+ * follows it). The parent names the file (`hero_run_found`). */
+static int hero_run_exec(const HeroRunLaunch *launch, int *found) {
     char **block = launch->environment != NULL ? launch->environment : environ;
-    bool refused = false;
-    for (char **at = launch->candidates; *at != NULL; at += 1) {
-        execve(*at, launch->words, block);
+    int refused = -1;
+    int stranded = -1;
+    *found = -1;
+    for (int k = 0; launch->candidates[k] != NULL; k += 1) {
+        char *at = launch->candidates[k];
+        execve(at, launch->words, block);
         int failure = errno;
+        struct stat seen;
         switch (failure) {
         case ENOEXEC:
-            launch->shell[1] = *at;
+            launch->shell[1] = at;
             execve(_PATH_BSHELL, launch->shell, block);
+            *found = k;
             return errno;
-        case EACCES: {
-            struct stat seen;
-            if (stat(*at, &seen) == 0) refused = true;
+        case EACCES:
+            if (refused < 0 && stat(at, &seen) == 0) refused = k;
             break;
-        }
         case ENOENT:
+            if (stranded < 0 && stat(at, &seen) == 0) stranded = k;
+            break;
         case ENOTDIR:
         case ELOOP:
         case ENAMETOOLONG:
@@ -1762,10 +1833,16 @@ static int hero_run_exec(const HeroRunLaunch *launch) {
         case ETIMEDOUT:
             break;
         default:
+            if (stat(at, &seen) == 0) *found = k;
             return failure;
         }
     }
-    return refused ? EACCES : ENOENT;
+    if (refused >= 0) {
+        *found = refused;
+        return EACCES;
+    }
+    *found = stranded;
+    return ENOENT;
 }
 
 static void hero_run_child(int report, int tty, const char *in_path,
@@ -1823,7 +1900,7 @@ static void hero_run_child(int report, int tty, const char *in_path,
         ignore.sa_handler = SIG_IGN;
         sigemptyset(&ignore.sa_mask);
         if (sigaction(SIGXFSZ, &ignore, NULL) != 0 || setrlimit(RLIMIT_FSIZE, &launch->most) != 0) {
-            hero_run_say_failed(report, HERO_RUN_FAILED_START);
+            hero_run_say_failed(report, HERO_RUN_FAILED_START, -1);
             _exit(126);
         }
     }
@@ -1845,7 +1922,7 @@ static void hero_run_child(int report, int tty, const char *in_path,
     if (!hero_run_inherits(in_path)) {
         int in = open(in_path, O_RDONLY);
         if (in < 0) {
-            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 0);
+            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 0, -1);
             _exit(126);
         }
         dup2(in, 0);
@@ -1854,7 +1931,7 @@ static void hero_run_child(int report, int tty, const char *in_path,
     if (!hero_run_inherits(out_path)) {
         int out = open(out_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (out < 0) {
-            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 1);
+            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 1, -1);
             _exit(126);
         }
         dup2(out, 1);
@@ -1863,7 +1940,7 @@ static void hero_run_child(int report, int tty, const char *in_path,
     if (!hero_run_inherits(err_path)) {
         int err = open(err_path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (err < 0) {
-            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 2);
+            hero_run_say_failed(report, HERO_RUN_FAILED_STREAM + 2, -1);
             _exit(126);
         }
         dup2(err, 2);
@@ -1877,19 +1954,21 @@ static void hero_run_child(int report, int tty, const char *in_path,
      * here (Linux's `O_PATH` asked no leave to enter) is the folder's, told
      * as the parent's own refusal would be. */
     if (launch->folder >= 0 && fchdir(launch->folder) != 0) {
-        hero_run_say_failed(report, HERO_RUN_FAILED_FOLDER);
+        hero_run_say_failed(report, HERO_RUN_FAILED_FOLDER, -1);
         _exit(126);
     }
 
     /* The program, found through THIS process's `PATH` (panel 242's R6) by
      * the paths the parent built, into the child's block or this process's
-     * own (`hero_run_exec`). */
-    errno = hero_run_exec(launch);
+     * own (`hero_run_exec`), and the file its answer is about where one
+     * stood. */
+    int found = -1;
+    errno = hero_run_exec(launch, &found);
 
     /* Only reachable when the exec failed. The pipe is close-on-exec, so the
      * parent seeing bytes here means "never started" and seeing none means the
      * program ran — which is the distinction `system()` cannot make. */
-    hero_run_say_failed(report, HERO_RUN_FAILED_START);
+    hero_run_say_failed(report, HERO_RUN_FAILED_START, found);
     _exit(127);
 }
 #endif
@@ -2034,6 +2113,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
     hero_run_why_code = 0;
     hero_run_signal_code = 0;
     hero_run_stream_code = -1;
+    hero_run_drop_found();
 
     /* A refusal of the runtime's own, before the system is asked, carries
      * its reason negated as `hero_fs_why`'s do (defect 346), so no caller
@@ -2484,7 +2564,11 @@ int64_t hero_run_go(const char *program, const char *in_path,
         hero_run_child(report[1], tty_holder != -1, in_path, out_path, err_path, &before, parent, &launch);
     }
 
-    /* The child holds its own copy of every piece from the fork on. */
+    /* The child holds its own copy of every piece from the fork on; the
+     * paths it tries stay here until its report is read, which may name one
+     * of them (`hero_run_exec`). */
+    char **tried = launch.candidates;
+    launch.candidates = NULL;
     hero_run_give_back(&launch);
 
     /* The other half of the race: EACCES here means the child has already
@@ -2499,6 +2583,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
     if (slot < 0) {
         kill(-child, SIGKILL);
         while (waitpid(child, NULL, 0) < 0 && errno == EINTR) { }
+        if (tried != NULL) hero_release(tried);
         hero_panic("more than 1024 children were waited on at once");
     }
 
@@ -2509,9 +2594,19 @@ int64_t hero_run_go(const char *program, const char *in_path,
     pthread_sigmask(SIG_SETMASK, &before, NULL);
 
     close(report[1]);
-    int failure[2] = {0, 0};
+    int failure[3] = {0, 0, -1};
     ssize_t got = read(report[0], failure, sizeof failure);
     close(report[0]);
+
+    /* The file a start that failed is about, kept as this thread's answer
+     * before the paths go: an index the child gave, held to the list it was
+     * an index of. */
+    if (got == (ssize_t)sizeof failure && failure[0] == HERO_RUN_FAILED_START && failure[2] >= 0 && tried != NULL) {
+        int k = 0;
+        while (tried[k] != NULL && k < failure[2]) k += 1;
+        if (k == failure[2] && tried[k] != NULL) hero_run_keep_found(tried[k]);
+    }
+    if (tried != NULL) hero_release(tried);
 
     int wait_status = 0;
     int killed = 0;
@@ -2552,6 +2647,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
             if (seen < 0 && errno != EINTR) {
                 hero_run_why_code = (int64_t)errno;
                 hero_run_let_go(slot);
+                hero_run_drop_found();
                 *status = HERO_OS_FAILED;
                 return -1;
             }
@@ -2605,6 +2701,7 @@ int64_t hero_run_go(const char *program, const char *in_path,
             if (seen < 0 && errno != EINTR) {
                 hero_run_why_code = (int64_t)errno;
                 hero_run_let_go(slot);
+                hero_run_drop_found();
                 *status = HERO_OS_FAILED;
                 return -1;
             }
@@ -2623,7 +2720,8 @@ int64_t hero_run_go(const char *program, const char *in_path,
          * of what `GetLastError` gives the Windows arm, and it was already
          * being read here to decide NOT_FOUND while its value was thrown
          * away. A stream's file the child could not open is that stream's,
-         * HERO_OS_NO_STREAM (defect 2858). */
+         * HERO_OS_NO_STREAM (defect 2858). `failure[2]`, the file a failed
+         * start is about, is kept above, `hero_run_found`'s answer. */
         hero_run_why_code = (int64_t)failure[1];
         if (failure[0] >= HERO_RUN_FAILED_STREAM && failure[0] <= HERO_RUN_FAILED_STREAM + 2) {
             hero_run_stream_code = (int64_t)(failure[0] - HERO_RUN_FAILED_STREAM);

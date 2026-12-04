@@ -83,9 +83,9 @@ function bounded(program: str, words: [str], capture: str) -> Answer?
         err_path: err_path.cstr(),
         @status
     )
+    ran = process.ran_of(code: code, status: status, input: "", out: out_path, err: err_path)
     hero_run_reset()
     hero_run_limit(seconds: 0)
-    ran = process.ran_of(code: code, status: status, input: "", out: out_path, err: err_path)
 
     if !ran.started
         return fail(code: "not_started", msg: unstarted(ran: ran, program: program))
