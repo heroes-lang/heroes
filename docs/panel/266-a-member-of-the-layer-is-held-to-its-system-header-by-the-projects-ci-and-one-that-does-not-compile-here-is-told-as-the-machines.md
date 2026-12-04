@@ -174,3 +174,5 @@ R3 and closes defect 2865 on them. It does not settle question 3: whether a buil
 that leaves out a member that does not compile here is the fallback refused on
 2026-11-25 stays the author's word, and with it whether a later sitting builds
 (b′) with (g) and amends panel 260's R5.
+
+**The author's answer to question 3, 2026-12-04 at about 20:51** (the coordinator's question 2, put in BIG BANG's session; the author's *2b*, meant as: *no, leaving out a member that does not compile here is not the fallback refused on 2026-11-25; a later sitting builds that route*). So a later sitting builds (b′) with panel 260's per-member cache (g), its holes of disagreement 2 closed and the critic's shapes run, and amends panel 260's R5 there; that sitting's item is filed as its own issue the same evening. R1 to R3 themselves await the author's ratification on issue 3066, which this answer does not give.

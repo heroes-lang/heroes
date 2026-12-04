@@ -191,3 +191,5 @@ amendment of 2026-11-22 reaches a choice where no robustness class is at stake (
 the conservative route, the refusal's message alone, is the author's to choose), nor question 3,
 whether R2's new `fetch` case may widen what panel 235's R19 fixes before the package
 manager's second version.
+
+**The author's answers to questions 2 and 3, 2026-12-04 at about 20:51** (the coordinator's questions 3 and 4, put in BIG BANG's session; the author's *3a* and *4a*). Question 2: the amendment of 2026-11-22 reaches this choice too, so R1 stands, `--flag=value` as landed at `2400f76d4`, the conservative route not taken. Question 3: R2's new `fetch` case may land before the package manager's second version, widening what panel 235's R19 fixes by one spelling. R1 to R4 themselves await the author's ratification on issue 3072, which these answers do not give.

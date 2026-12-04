@@ -317,3 +317,5 @@ Not convened: no route writes a token of the specification, the adopted one incl
 **Pending.** The decision issue opened with this sitting is titled `Panel 265:`,
 https://github.com/heroes-lang/heroes/issues/3065, filed 2026-12-03 at 21:22 (GitHub's `createdAt`, 20:22:31Z) on the milestone M-homed-issues, with
 the two questions of § What is open and unrun put to the author, each with its recommendation.
+
+**Read by the author, 2026-12-04 at about 20:51** (the coordinator's question 8, put in BIG BANG's session, which inherited this sitting's aftermath from ROAD that afternoon; the author's answer *8a*, meant as: *R1 as written, and the lesson in `docs/learn/`*). (a) The author gives no reason for *never* beyond the boundary's: R1 stands as written, its falsifier the one the sitting stated. (b) The register-allocation lesson QBE would have taught is a question of `docs/learn/`, on reading `clang -S` of the emitted C, not a backend: `docs/learn/2026-12/04/2026-12-04-2055-reading-clang-s-for-what-the-registers-hold.md`. A reading, not by delegation. Decision 3065 closes on this commit.
