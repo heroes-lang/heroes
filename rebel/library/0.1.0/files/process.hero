@@ -1473,6 +1473,57 @@ test "run: a program whose interpreter's path cannot be followed fails invalid, 
 test "the floor's one table: every reason a start fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-proctable)"
     assert whys.walked_all()
 
+# Defect 3090: a program whose own path the system does not take fails
+# `invalid`, the path and the cause named, by itself and with a working
+# folder: its links looping, a name in it of 300 bytes, the path itself past
+# the system's room; and a relative path the start must make whole for a
+# child given a folder, past the room that way, while the same file starts
+# with no folder. It was `limit`, *no process or descriptor left, or more
+# than 4,096 arguments*, of one argument, and `failed`, *the system
+# refused*, of the loop. POSIX's alone: Windows' search is the system's own.
+test "run: a program whose own path loops, holds a name too long or is longer than the system takes fails invalid, the path and the cause named, never limit or failed (defect 3090)"
+    if fixture.on_windows()
+        return
+    none: [str] = []
+    folder = fixture.scratch("run-own-path")
+    assert fixture.linked(target: fixture.absolute(folder + "/loop2"), name: folder + "/loop1")
+    assert fixture.linked(target: fixture.absolute(folder + "/loop1"), name: folder + "/loop2")
+    room = fixture.path_room()
+    loop = folder + "/loop1"
+    long = folder + "/" + repeat("a", 300) + "/x"
+    past = folder + repeat("/a", (room / 2).to_u64().must())
+
+    for dir in ["", fixture.a_folder()]
+        match run(with_dir(command(loop, none), dir: dir))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert e.msg == f"starting \"{loop}\": the path \"{loop}\" cannot be followed: it runs through links that loop, or through more links than the system follows (system error {codes.ELOOP})"
+
+        match run(with_dir(command(long, none), dir: dir))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert e.msg == f"starting \"{long}\": the path \"{long}\" holds a name longer than this system takes, or is longer than it takes once its links are followed (system error {codes.ENAMETOOLONG})"
+
+        match run(with_dir(command(past, none), dir: dir))
+            .ok _ => assert false
+            .err e =>
+                assert e.code == INVALID
+                assert e.msg == f"starting \"{past}\": the path \"{past}\" is {fixture.grouped(past.len())} bytes, and this system takes a path of fewer than {fixture.grouped(room)} (system error {codes.ENAMETOOLONG})"
+
+    deep = fixture.deep(folder: folder, room: room)
+    whole = fixture.absolute(deep)
+
+    match run(with_dir(command(deep, none), dir: fixture.a_folder()))
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"starting \"{deep}\": \"{deep}\" is there, and a child that works in \"{fixture.a_folder()}\" must be handed it as a whole path, {fixture.grouped(whole.len())} bytes made from this program's own folder, where this system takes a path of fewer than {fixture.grouped(room)} (system error {codes.ENAMETOOLONG})"
+
+    assert !run(command(deep, none)).is_err()
+    assert fixture.cleared(folder)
+
 test "run: a program that is not there, a zero byte, an empty program, and a variable's name that names none"
     none: [str] = []
 
