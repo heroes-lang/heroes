@@ -28,6 +28,7 @@
 # passes the real probe, a test passes its own.
 
 use cli/argv_told
+use cli/shell_quote
 use cli/table as cli_table
 
 record FlagHit
@@ -248,12 +249,13 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
             # being committed to a script. A missing directory is a
             # BAD FLAG — exit 2, the tool could not run — not a
             # diagnostic about the program, which keeps §7's exit-1
-            # narrowing intact.
+            # narrowing intact. The directory is spelled as the one word a
+            # POSIX shell takes, `'my dir'` never `my dir` (defect 3096).
             if wanted.directory && !value.is_err()
                 if !dir_probe(value.must())
                     return fail(
                         code: "bad_usage",
-                        msg: "`" + wanted.spelling + " " + value.must() + "` names no directory on this machine — clang searches it in silence and builds against whatever header it finds elsewhere, so this is refused here rather than discovered as a wrong answer"
+                        msg: "`" + wanted.spelling + " " + shell_quote.word(value.must()) + "` names no directory on this machine — clang searches it in silence and builds against whatever header it finds elsewhere, so this is refused here rather than discovered as a wrong answer"
                     )
 
             # A second --include is ONE MORE search entry: dropping it
