@@ -319,14 +319,94 @@ void h_fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder_main(v
     t38 = HERO_STR_LIT(hero_str_73); t121 = h37_s37; hero_str_incref(t38); h37_s37 = t38; hero_str_decref(t121);
     t39 = HERO_STR_LIT(hero_str_73); t122 = h38_s38; hero_str_incref(t39); h38_s38 = t39; hero_str_decref(t122);
     t40 = HERO_STR_LIT(hero_str_73); t123 = h39_s39; hero_str_incref(t40); h39_s39 = t40; hero_str_decref(t123);
+#line 182
+    t41 = ((__INT64_TYPE__)1);
+#line 184
+    t42 = ((__INT64_TYPE__)2);
+#line 186
+    t43 = ((__INT64_TYPE__)3);
+#line 188
+    t44 = ((__INT64_TYPE__)4);
+#line 190
+    t45 = ((__INT64_TYPE__)5);
+#line 192
+    t46 = ((__INT64_TYPE__)6);
+#line 194
+    t47 = ((__INT64_TYPE__)7);
+#line 196
+    t48 = ((__INT64_TYPE__)8);
+#line 198
+    t49 = ((__INT64_TYPE__)9);
+#line 200
+    t50 = ((__INT64_TYPE__)10);
+#line 202
+    t51 = ((__INT64_TYPE__)11);
+#line 204
+    t52 = ((__INT64_TYPE__)12);
+#line 206
+    t53 = ((__INT64_TYPE__)13);
+#line 208
+    t54 = ((__INT64_TYPE__)14);
+#line 210
+    t55 = ((__INT64_TYPE__)15);
+#line 212
+    t56 = ((__INT64_TYPE__)16);
+#line 214
+    t57 = ((__INT64_TYPE__)17);
+#line 216
+    t58 = ((__INT64_TYPE__)18);
+#line 218
+    t59 = ((__INT64_TYPE__)19);
+#line 220
+    t60 = ((__INT64_TYPE__)20);
+#line 222
+    t61 = ((__INT64_TYPE__)21);
+#line 224
+    t62 = ((__INT64_TYPE__)22);
+#line 226
+    t63 = ((__INT64_TYPE__)23);
+#line 228
+    t64 = ((__INT64_TYPE__)24);
+#line 230
+    t65 = ((__INT64_TYPE__)25);
+#line 232
+    t66 = ((__INT64_TYPE__)26);
+#line 234
+    t67 = ((__INT64_TYPE__)27);
+#line 236
+    t68 = ((__INT64_TYPE__)28);
+#line 238
+    t69 = ((__INT64_TYPE__)29);
+#line 240
+    t70 = ((__INT64_TYPE__)30);
+#line 242
+    t71 = ((__INT64_TYPE__)31);
+#line 244
+    t72 = ((__INT64_TYPE__)32);
+#line 246
+    t73 = ((__INT64_TYPE__)33);
+#line 248
+    t74 = ((__INT64_TYPE__)34);
+#line 250
+    t75 = ((__INT64_TYPE__)35);
+#line 252
+    t76 = ((__INT64_TYPE__)36);
+#line 254
+    t77 = ((__INT64_TYPE__)37);
+#line 256
+    t78 = ((__INT64_TYPE__)38);
+#line 258
+    t79 = ((__INT64_TYPE__)39);
+#line 260
+    t80 = ((__INT64_TYPE__)40);
 #line 181
-    t41 = ((__INT64_TYPE__)1); t42 = ((__INT64_TYPE__)2); t43 = ((__INT64_TYPE__)3); t44 = ((__INT64_TYPE__)4); t45 = ((__INT64_TYPE__)5); t46 = ((__INT64_TYPE__)6); t47 = ((__INT64_TYPE__)7); t48 = ((__INT64_TYPE__)8); t49 = ((__INT64_TYPE__)9); t50 = ((__INT64_TYPE__)10); t51 = ((__INT64_TYPE__)11); t52 = ((__INT64_TYPE__)12); t53 = ((__INT64_TYPE__)13); t54 = ((__INT64_TYPE__)14); t55 = ((__INT64_TYPE__)15); t56 = ((__INT64_TYPE__)16); t57 = ((__INT64_TYPE__)17); t58 = ((__INT64_TYPE__)18); t59 = ((__INT64_TYPE__)19); t60 = ((__INT64_TYPE__)20); t61 = ((__INT64_TYPE__)21); t62 = ((__INT64_TYPE__)22); t63 = ((__INT64_TYPE__)23); t64 = ((__INT64_TYPE__)24); t65 = ((__INT64_TYPE__)25); t66 = ((__INT64_TYPE__)26); t67 = ((__INT64_TYPE__)27); t68 = ((__INT64_TYPE__)28); t69 = ((__INT64_TYPE__)29); t70 = ((__INT64_TYPE__)30); t71 = ((__INT64_TYPE__)31); t72 = ((__INT64_TYPE__)32); t73 = ((__INT64_TYPE__)33); t74 = ((__INT64_TYPE__)34); t75 = ((__INT64_TYPE__)35); t76 = ((__INT64_TYPE__)36); t77 = ((__INT64_TYPE__)37); t78 = ((__INT64_TYPE__)38); t79 = ((__INT64_TYPE__)39); t80 = ((__INT64_TYPE__)40); t81 = h_fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder_mix(t41, &h0_s0, t42, &h1_s1, t43, &h2_s2, t44, &h3_s3, t45, &h4_s4, t46, &h5_s5, t47, &h6_s6, t48, &h7_s7, t49, &h8_s8, t50, &h9_s9, t51, &h10_s10, t52, &h11_s11, t53, &h12_s12, t54, &h13_s13, t55, &h14_s14, t56, &h15_s15, t57, &h16_s16, t58, &h17_s17, t59, &h18_s18, t60, &h19_s19, t61, &h20_s20, t62, &h21_s21, t63, &h22_s22, t64, &h23_s23, t65, &h24_s24, t66, &h25_s25, t67, &h26_s26, t68, &h27_s27, t69, &h28_s28, t70, &h29_s29, t71, &h30_s30, t72, &h31_s31, t73, &h32_s32, t74, &h33_s33, t75, &h34_s34, t76, &h35_s35, t77, &h36_s36, t78, &h37_s37, t79, &h38_s38, t80, &h39_s39);
+    t81 = h_fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder_mix(t41, &h0_s0, t42, &h1_s1, t43, &h2_s2, t44, &h3_s3, t45, &h4_s4, t46, &h5_s5, t47, &h6_s6, t48, &h7_s7, t49, &h8_s8, t50, &h9_s9, t51, &h10_s10, t52, &h11_s11, t53, &h12_s12, t54, &h13_s13, t55, &h14_s14, t56, &h15_s15, t57, &h16_s16, t58, &h17_s17, t59, &h18_s18, t60, &h19_s19, t61, &h20_s20, t62, &h21_s21, t63, &h22_s22, t64, &h23_s23, t65, &h24_s24, t66, &h25_s25, t67, &h26_s26, t68, &h27_s27, t69, &h28_s28, t70, &h29_s29, t71, &h30_s30, t72, &h31_s31, t73, &h32_s32, t74, &h33_s33, t75, &h34_s34, t76, &h35_s35, t77, &h36_s36, t78, &h37_s37, t79, &h38_s38, t80, &h39_s39);
 #line 180
     hero_print_int(t81); hero_print_end();
-#line 183
+#line 264
     t82 = h0_s0; hero_print_str(t82); hero_print_end();
     t83 = h39_s39; hero_print_str(t83); hero_print_end();
-#line 330 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
+#line 410 "fixedbugs478aprologuemeetsaparameteralocalandanatplaceineveryorder.c"
     hero_str_release_at(&h0_s0);
     hero_str_release_at(&h1_s1);
     hero_str_release_at(&h2_s2);

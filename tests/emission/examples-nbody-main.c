@@ -389,19 +389,27 @@ HeroArrayHeader * h_main_offset_momentum(HeroArrayHeader * h0_bodies) { double h
     t28 = h5_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("main.hero", "main.offset_momentum", 163, 9); h5_i0 = t30; goto hero_bb1; hero_bb4:
 #line 168
     t31 = h0_bodies; t32 = ((__INT64_TYPE__)0); t33 = ((void)((t31 == ((void *)0) || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "main.hero", "main.offset_momentum", 168, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t31) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t31 + 1))[t32]); h7_first = t33;
+#line 171
+    t34 = h7_first.f_x;
+    t35 = h7_first.f_y;
+    t36 = h7_first.f_z;
+    t37 = h1_px; t38 = -t37; t39 = h_main_solar_mass(); t40 = t38 / t39;
+    t41 = h2_py; t42 = -t41; t43 = h_main_solar_mass(); t44 = t42 / t43;
+    t45 = h3_pz; t46 = -t45; t47 = h_main_solar_mass(); t48 = t46 / t47;
+    t49 = h7_first.f_mass;
 #line 170
-    t34 = h7_first.f_x; t35 = h7_first.f_y; t36 = h7_first.f_z; t37 = h1_px; t38 = -t37; t39 = h_main_solar_mass(); t40 = t38 / t39; t41 = h2_py; t42 = -t41; t43 = h_main_solar_mass(); t44 = t42 / t43; t45 = h3_pz; t46 = -t45; t47 = h_main_solar_mass(); t48 = t46 / t47; t49 = h7_first.f_mass; t50 = (h_main_Body){.f_x = t34, .f_y = t35, .f_z = t36, .f_vx = t40, .f_vy = t44, .f_vz = t48, .f_mass = t49};
+    t50 = (h_main_Body){.f_x = t34, .f_y = t35, .f_z = t36, .f_vx = t40, .f_vy = t44, .f_vz = t48, .f_mass = t49};
 #line 169
     t51 = hero_array_new(&h_main_0Body_desc, 1); hero_array_push_owned(&t51, &t50); t67 = h10_own10; h10_own10 = t51; hero_array_decref(t67); t68 = h8_out; hero_array_incref(t51); h8_out = t51; hero_array_decref(t68);
-#line 172
+#line 180
     t52 = ((__INT64_TYPE__)1); h9_at = t52; goto hero_bb5; hero_bb5:
-#line 174
+#line 182
     t53 = h9_at; t54 = h0_bodies; t55 = ((void)(t54 == ((void *)0) ? ((void)hero_array_len(t54), hero_unreachable()) : (void)0), t54->len); t56 = t53 < t55; if (t56) goto hero_bb6; else goto hero_bb7; hero_bb6:
-    t58 = h0_bodies; t59 = h9_at; t60 = ((void)((t58 == ((void *)0) || t59 < 0 || t59 >= t58->len) ? hero_panic_index_at(t58, t59, "main.hero", "main.offset_momentum", 175, 24) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t58) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t58 + 1))[t59]); hero_array_push_owned(&h8_out, &t60);
-    t62 = h9_at; t63 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t62, t63, &t64)) hero_panic_overflow_at("main.hero", "main.offset_momentum", 176, 14); h9_at = t64; goto hero_bb5; hero_bb7:
-#line 178
+    t58 = h0_bodies; t59 = h9_at; t60 = ((void)((t58 == ((void *)0) || t59 < 0 || t59 >= t58->len) ? hero_panic_index_at(t58, t59, "main.hero", "main.offset_momentum", 183, 24) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t58) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t58 + 1))[t59]); hero_array_push_owned(&h8_out, &t60);
+    t62 = h9_at; t63 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t62, t63, &t64)) hero_panic_overflow_at("main.hero", "main.offset_momentum", 184, 14); h9_at = t64; goto hero_bb5; hero_bb7:
+#line 186
     t65 = h8_out;
-#line 405 "main.c"
+#line 413 "main.c"
     hero_array_incref(t65);
     hero_array_release_at(&h4_xs0);
     hero_array_release_at(&h8_out);
@@ -409,32 +417,32 @@ HeroArrayHeader * h_main_offset_momentum(HeroArrayHeader * h0_bodies) { double h
     return t65;
 }
 
-#line 184 "examples/nbody/main.hero"
+#line 192 "examples/nbody/main.hero"
 HeroArrayHeader * h_main_advanced(HeroArrayHeader * h0_bodies, double h1_dt) { HeroArrayHeader * h2_moved = {0}; int64_t h3_i; int64_t h4_j; h_main_Body h5_b; h_main_Body h6_other; double h7_dx; double h8_dy; double h9_dz; double h10_distance; double h11_mag; int64_t h12_at; h_main_Body h13_b; HERO_NODEBUG HeroArrayHeader *t1, *t4, *t11, *t14, *t17, *t73, *t76, *t103, *t104; HERO_NODEBUG int64_t t2, t3, t5, t7, t8, t9, t10, t12, t15, t18, t48, t57, t65, t66, t67, t68, t69, t70, t71, t72, t74, t77, t79, t100, t101, t102; HERO_NODEBUG _Bool t6, t13, t75; HERO_NODEBUG h_main_Body t16, t19, t49, t56, t58, t64, t78, t99; HERO_NODEBUG double t20, t21, t22, t23, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t50, t51, t52, t53, t54, t55, t59, t60, t61, t62, t63, t80, t81, t82, t83, t84, t85, t86, t87, t88, t89, t90, t91, t92, t93, t94, t95, t96, t97, t98; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_bodies; t104 = h2_moved; hero_array_incref(t1); h2_moved = t1; hero_array_decref(t104);
     t2 = ((__INT64_TYPE__)0); h3_i = t2; goto hero_bb1; hero_bb1:
-#line 188
+#line 196
     t3 = h3_i; t4 = h2_moved; t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len); t6 = t3 < t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("main.hero", "main.advanced", 189, 19); h4_j = t9; goto hero_bb4; hero_bb3:
-#line 205
+    t7 = h3_i; t8 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t7, t8, &t9)) hero_panic_overflow_at("main.hero", "main.advanced", 197, 19); h4_j = t9; goto hero_bb4; hero_bb3:
+#line 213
     t71 = ((__INT64_TYPE__)0); h12_at = t71; goto hero_bb7; hero_bb4:
-#line 191
+#line 199
     t10 = h4_j; t11 = h2_moved; t12 = ((void)(t11 == ((void *)0) ? ((void)hero_array_len(t11), hero_unreachable()) : (void)0), t11->len); t13 = t10 < t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb5:
-    t14 = h2_moved; t15 = h3_i; t16 = ((void)((t14 == ((void *)0) || t15 < 0 || t15 >= t14->len) ? hero_panic_index_at(t14, t15, "main.hero", "main.advanced", 192, 17) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t14) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t14 + 1))[t15]); h5_b = t16;
-    t17 = h2_moved; t18 = h4_j; t19 = ((void)((t17 == ((void *)0) || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "main.hero", "main.advanced", 193, 21) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t17) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t17 + 1))[t18]); h6_other = t19;
+    t14 = h2_moved; t15 = h3_i; t16 = ((void)((t14 == ((void *)0) || t15 < 0 || t15 >= t14->len) ? hero_panic_index_at(t14, t15, "main.hero", "main.advanced", 200, 17) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t14) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t14 + 1))[t15]); h5_b = t16;
+    t17 = h2_moved; t18 = h4_j; t19 = ((void)((t17 == ((void *)0) || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "main.hero", "main.advanced", 201, 21) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t17) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t17 + 1))[t18]); h6_other = t19;
     t20 = h5_b.f_x; t21 = h6_other.f_x; t22 = t20 - t21; h7_dx = t22;
     t23 = h5_b.f_y; t24 = h6_other.f_y; t25 = t23 - t24; h8_dy = t25;
     t26 = h5_b.f_z; t27 = h6_other.f_z; t28 = t26 - t27; h9_dz = t28;
-    t29 = h7_dx; t30 = h7_dx; t31 = t29 * t30; t32 = h8_dy; t33 = h8_dy; t34 = t32 * t33; t35 = t31 + t34; t36 = h9_dz; t37 = h9_dz; t38 = t36 * t37; t39 = t35 + t38; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.advanced", 197, 24}; t40 = sqrt(t39); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } h10_distance = t40;
+    t29 = h7_dx; t30 = h7_dx; t31 = t29 * t30; t32 = h8_dy; t33 = h8_dy; t34 = t32 * t33; t35 = t31 + t34; t36 = h9_dz; t37 = h9_dz; t38 = t36 * t37; t39 = t35 + t38; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.advanced", 205, 24}; t40 = sqrt(t39); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } h10_distance = t40;
     t41 = h1_dt; t42 = h10_distance; t43 = h10_distance; t44 = t42 * t43; t45 = h10_distance; t46 = t44 * t45; t47 = t41 / t46; h11_mag = t47;
-    t48 = h3_i; t49 = h5_b; t50 = h7_dx; t51 = h8_dy; t52 = h9_dz; t53 = h6_other.f_mass; t54 = h11_mag; t55 = -t54; t56 = h_main_pulled(t49, t50, t51, t52, t53, t55); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_moved); if (*hero_slot == ((void *)0) || t48 < 0 || t48 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t48, "main.hero", "main.advanced", 199, 13); hero_array_set(hero_slot, t48, &t56); }
-    t57 = h4_j; t58 = h6_other; t59 = h7_dx; t60 = h8_dy; t61 = h9_dz; t62 = h5_b.f_mass; t63 = h11_mag; t64 = h_main_pulled(t58, t59, t60, t61, t62, t63); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_moved); if (*hero_slot == ((void *)0) || t57 < 0 || t57 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t57, "main.hero", "main.advanced", 200, 13); hero_array_set(hero_slot, t57, &t64); }
-    t65 = h4_j; t66 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t65, t66, &t67)) hero_panic_overflow_at("main.hero", "main.advanced", 201, 17); h4_j = t67; goto hero_bb4; hero_bb6:
-#line 203
-    t68 = h3_i; t69 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t68, t69, &t70)) hero_panic_overflow_at("main.hero", "main.advanced", 203, 13); h3_i = t70; goto hero_bb1; hero_bb7:
-#line 207
+    t48 = h3_i; t49 = h5_b; t50 = h7_dx; t51 = h8_dy; t52 = h9_dz; t53 = h6_other.f_mass; t54 = h11_mag; t55 = -t54; t56 = h_main_pulled(t49, t50, t51, t52, t53, t55); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_moved); if (*hero_slot == ((void *)0) || t48 < 0 || t48 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t48, "main.hero", "main.advanced", 207, 13); hero_array_set(hero_slot, t48, &t56); }
+    t57 = h4_j; t58 = h6_other; t59 = h7_dx; t60 = h8_dy; t61 = h9_dz; t62 = h5_b.f_mass; t63 = h11_mag; t64 = h_main_pulled(t58, t59, t60, t61, t62, t63); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_moved); if (*hero_slot == ((void *)0) || t57 < 0 || t57 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t57, "main.hero", "main.advanced", 208, 13); hero_array_set(hero_slot, t57, &t64); }
+    t65 = h4_j; t66 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t65, t66, &t67)) hero_panic_overflow_at("main.hero", "main.advanced", 209, 17); h4_j = t67; goto hero_bb4; hero_bb6:
+#line 211
+    t68 = h3_i; t69 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t68, t69, &t70)) hero_panic_overflow_at("main.hero", "main.advanced", 211, 13); h3_i = t70; goto hero_bb1; hero_bb7:
+#line 215
     t72 = h12_at; t73 = h2_moved; t74 = ((void)(t73 == ((void *)0) ? ((void)hero_array_len(t73), hero_unreachable()) : (void)0), t73->len); t75 = t72 < t74; if (t75) goto hero_bb8; else goto hero_bb9; hero_bb8:
-    t76 = h2_moved; t77 = h12_at; t78 = ((void)((t76 == ((void *)0) || t77 < 0 || t77 >= t76->len) ? hero_panic_index_at(t76, t77, "main.hero", "main.advanced", 208, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t76) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t76 + 1))[t77]); h13_b = t78;
+    t76 = h2_moved; t77 = h12_at; t78 = ((void)((t76 == ((void *)0) || t77 < 0 || t77 >= t76->len) ? hero_panic_index_at(t76, t77, "main.hero", "main.advanced", 216, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t76) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t76 + 1))[t77]); h13_b = t78;
     t79 = h12_at;
     t80 = h13_b.f_x; t81 = h1_dt; t82 = h13_b.f_vx; t83 = t81 * t82; t84 = t80 + t83;
     t85 = h13_b.f_y; t86 = h1_dt; t87 = h13_b.f_vy; t88 = t86 * t87; t89 = t85 + t88;
@@ -443,21 +451,21 @@ HeroArrayHeader * h_main_advanced(HeroArrayHeader * h0_bodies, double h1_dt) { H
     t96 = h13_b.f_vy;
     t97 = h13_b.f_vz;
     t98 = h13_b.f_mass;
-#line 209
-    t99 = (h_main_Body){.f_x = t84, .f_y = t89, .f_z = t94, .f_vx = t95, .f_vy = t96, .f_vz = t97, .f_mass = t98}; { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_moved); if (*hero_slot == ((void *)0) || t79 < 0 || t79 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t79, "main.hero", "main.advanced", 209, 9); hero_array_set(hero_slot, t79, &t99); }
-#line 218
-    t100 = h12_at; t101 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t100, t101, &t102)) hero_panic_overflow_at("main.hero", "main.advanced", 218, 14); h12_at = t102; goto hero_bb7; hero_bb9:
-#line 220
+#line 217
+    t99 = (h_main_Body){.f_x = t84, .f_y = t89, .f_z = t94, .f_vx = t95, .f_vy = t96, .f_vz = t97, .f_mass = t98}; { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h2_moved); if (*hero_slot == ((void *)0) || t79 < 0 || t79 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t79, "main.hero", "main.advanced", 217, 9); hero_array_set(hero_slot, t79, &t99); }
+#line 226
+    t100 = h12_at; t101 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t100, t101, &t102)) hero_panic_overflow_at("main.hero", "main.advanced", 226, 14); h12_at = t102; goto hero_bb7; hero_bb9:
+#line 228
     t103 = h2_moved;
-#line 453 "main.c"
+#line 461 "main.c"
     hero_array_incref(t103);
     hero_array_release_at(&h2_moved);
     return t103;
 }
 
-#line 225 "examples/nbody/main.hero"
+#line 233 "examples/nbody/main.hero"
 h_main_Body h_main_pulled(h_main_Body h0_b, double h1_dx, double h2_dy, double h3_dz, double h4_mass, double h5_mag) { HERO_NODEBUG double t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25; HERO_NODEBUG h_main_Body t26; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-#line 227
+#line 235
     t1 = h0_b.f_x;
     t2 = h0_b.f_y;
     t3 = h0_b.f_z;
@@ -465,60 +473,60 @@ h_main_Body h_main_pulled(h_main_Body h0_b, double h1_dx, double h2_dy, double h
     t11 = h0_b.f_vy; t12 = h2_dy; t13 = h4_mass; t14 = t12 * t13; t15 = h5_mag; t16 = t14 * t15; t17 = t11 + t16;
     t18 = h0_b.f_vz; t19 = h3_dz; t20 = h4_mass; t21 = t19 * t20; t22 = h5_mag; t23 = t21 * t22; t24 = t18 + t23;
     t25 = h0_b.f_mass;
-#line 226
+#line 234
     t26 = (h_main_Body){.f_x = t1, .f_y = t2, .f_z = t3, .f_vx = t10, .f_vy = t17, .f_vz = t24, .f_mass = t25}; return t26;
-#line 471 "main.c"
+#line 479 "main.c"
 }
 
-#line 239 "examples/nbody/main.hero"
+#line 247 "examples/nbody/main.hero"
 double h_main_energy(HeroArrayHeader * h0_bodies) { double h1_e; int64_t h2_i; h_main_Body h3_b; int64_t h4_j; h_main_Body h5_other; double h6_dx; double h7_dy; double h8_dz; HERO_NODEBUG double t1, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24, t25, t26, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48, t49, t50, t51, t52, t53, t54, t55, t56, t57, t58, t59, t60, t61, t62, t63, t70; HERO_NODEBUG int64_t t2, t3, t5, t8, t27, t28, t29, t30, t32, t35, t64, t65, t66, t67, t68, t69; HERO_NODEBUG HeroArrayHeader *t4, *t7, *t31, *t34; HERO_NODEBUG _Bool t6, t33; HERO_NODEBUG h_main_Body t9, t36; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x0p+0; h1_e = t1;
     t2 = ((__INT64_TYPE__)0); h2_i = t2; goto hero_bb1; hero_bb1:
-#line 243
+#line 251
     t3 = h2_i; t4 = h0_bodies; t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len); t6 = t3 < t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h0_bodies; t8 = h2_i; t9 = ((void)((t7 == ((void *)0) || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "main.hero", "main.energy", 244, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t7 + 1))[t8]); h3_b = t9;
+    t7 = h0_bodies; t8 = h2_i; t9 = ((void)((t7 == ((void *)0) || t8 < 0 || t8 >= t7->len) ? hero_panic_index_at(t7, t8, "main.hero", "main.energy", 252, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t7) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t7 + 1))[t8]); h3_b = t9;
     t10 = h1_e; t11 = 0x1p-1; t12 = h3_b.f_mass; t13 = t11 * t12; t14 = h3_b.f_vx; t15 = h3_b.f_vx; t16 = t14 * t15; t17 = h3_b.f_vy; t18 = h3_b.f_vy; t19 = t17 * t18; t20 = t16 + t19; t21 = h3_b.f_vz; t22 = h3_b.f_vz; t23 = t21 * t22; t24 = t20 + t23; t25 = t13 * t24; t26 = t10 + t25; h1_e = t26;
-    t27 = h2_i; t28 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t27, t28, &t29)) hero_panic_overflow_at("main.hero", "main.energy", 246, 19); h4_j = t29; goto hero_bb4; hero_bb3:
-#line 258
+    t27 = h2_i; t28 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t27, t28, &t29)) hero_panic_overflow_at("main.hero", "main.energy", 254, 19); h4_j = t29; goto hero_bb4; hero_bb3:
+#line 266
     t70 = h1_e; return t70; hero_bb4:
-#line 248
+#line 256
     t30 = h4_j; t31 = h0_bodies; t32 = ((void)(t31 == ((void *)0) ? ((void)hero_array_len(t31), hero_unreachable()) : (void)0), t31->len); t33 = t30 < t32; if (t33) goto hero_bb5; else goto hero_bb6; hero_bb5:
-    t34 = h0_bodies; t35 = h4_j; t36 = ((void)((t34 == ((void *)0) || t35 < 0 || t35 >= t34->len) ? hero_panic_index_at(t34, t35, "main.hero", "main.energy", 249, 21) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t34) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t34 + 1))[t35]); h5_other = t36;
+    t34 = h0_bodies; t35 = h4_j; t36 = ((void)((t34 == ((void *)0) || t35 < 0 || t35 >= t34->len) ? hero_panic_index_at(t34, t35, "main.hero", "main.energy", 257, 21) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t34) != sizeof(h_main_Body) ? hero_unreachable() : (void)0), ((h_main_Body const *)(const void *)(t34 + 1))[t35]); h5_other = t36;
     t37 = h3_b.f_x; t38 = h5_other.f_x; t39 = t37 - t38; h6_dx = t39;
     t40 = h3_b.f_y; t41 = h5_other.f_y; t42 = t40 - t41; h7_dy = t42;
     t43 = h3_b.f_z; t44 = h5_other.f_z; t45 = t43 - t44; h8_dz = t45;
-    t46 = h1_e; t47 = h3_b.f_mass; t48 = h5_other.f_mass; t49 = t47 * t48; t50 = h6_dx; t51 = h6_dx; t52 = t50 * t51; t53 = h7_dy; t54 = h7_dy; t55 = t53 * t54; t56 = t52 + t55; t57 = h8_dz; t58 = h8_dz; t59 = t57 * t58; t60 = t56 + t59; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.energy", 253, 43}; t61 = sqrt(t60); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } t62 = t49 / t61; t63 = t46 - t62; h1_e = t63;
-    t64 = h4_j; t65 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t64, t65, &t66)) hero_panic_overflow_at("main.hero", "main.energy", 254, 17); h4_j = t66; goto hero_bb4; hero_bb6:
-#line 256
-    t67 = h2_i; t68 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t67, t68, &t69)) hero_panic_overflow_at("main.hero", "main.energy", 256, 13); h2_i = t69; goto hero_bb1;
-#line 495 "main.c"
+    t46 = h1_e; t47 = h3_b.f_mass; t48 = h5_other.f_mass; t49 = t47 * t48; t50 = h6_dx; t51 = h6_dx; t52 = t50 * t51; t53 = h7_dy; t54 = h7_dy; t55 = t53 * t54; t56 = t52 + t55; t57 = h8_dz; t58 = h8_dz; t59 = t57 * t58; t60 = t56 + t59; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.energy", 261, 43}; t61 = sqrt(t60); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqrt"); } t62 = t49 / t61; t63 = t46 - t62; h1_e = t63;
+    t64 = h4_j; t65 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t64, t65, &t66)) hero_panic_overflow_at("main.hero", "main.energy", 262, 17); h4_j = t66; goto hero_bb4; hero_bb6:
+#line 264
+    t67 = h2_i; t68 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t67, t68, &t69)) hero_panic_overflow_at("main.hero", "main.energy", 264, 13); h2_i = t69; goto hero_bb1;
+#line 503 "main.c"
 }
 
-#line 261 "examples/nbody/main.hero"
+#line 269 "examples/nbody/main.hero"
 int64_t h_main_STEPS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1000); return t1;
-#line 501 "main.c"
+#line 509 "main.c"
 }
 
-#line 264 "examples/nbody/main.hero"
+#line 272 "examples/nbody/main.hero"
 double h_main_STEP(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.47ae147ae147bp-7; return t1;
-#line 507 "main.c"
+#line 515 "main.c"
 }
 
-#line 267 "examples/nbody/main.hero"
+#line 275 "examples/nbody/main.hero"
 void h_main_main(void) { HeroArrayHeader * h0_start = {0}; HeroArrayHeader * h1_moved = {0}; int64_t h2_step; HERO_NODEBUG HeroArrayHeader *h3_own3 = {0}, *h4_own4 = {0}, *h6_own6 = {0}, *t1, *t2, *t3, *t6, *t11, *t13, *t17, *t20, *t21, *t22, *t24, *t25, *t26; HERO_NODEBUG HeroStr h5_own5 = {0}, h7_own7 = {0}, t5, t19, t23, t27; HERO_NODEBUG double t4, t12, t18; HERO_NODEBUG int64_t t7, t8, t9, t14, t15, t16; HERO_NODEBUG _Bool t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_main_system(); t20 = h3_own3; h3_own3 = t1; hero_array_decref(t20); t2 = h_main_offset_momentum(t1); t21 = h4_own4; h4_own4 = t2; hero_array_decref(t21); t22 = h0_start; hero_array_incref(t2); h0_start = t2; hero_array_decref(t22);
     t3 = h0_start; t4 = h_main_energy(t3); t5 = h_main_nine_places(t4); t23 = h5_own5; h5_own5 = t5; hero_str_decref(t23); hero_print_str(t5); hero_print_end();
     t6 = h0_start; t24 = h1_moved; hero_array_incref(t6); h1_moved = t6; hero_array_decref(t24);
     t7 = ((__INT64_TYPE__)0); h2_step = t7; goto hero_bb1; hero_bb1:
-#line 273
+#line 281
     t8 = h2_step; t9 = h_main_STEPS(); t10 = t8 < t9; if (t10) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t11 = h1_moved; t12 = h_main_STEP(); t13 = h_main_advanced(t11, t12); t25 = h6_own6; h6_own6 = t13; hero_array_decref(t25); t26 = h1_moved; hero_array_incref(t13); h1_moved = t13; hero_array_decref(t26);
-    t14 = h2_step; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("main.hero", "main.main", 275, 16); h2_step = t16; goto hero_bb1; hero_bb3:
-#line 277
+    t14 = h2_step; t15 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("main.hero", "main.main", 283, 16); h2_step = t16; goto hero_bb1; hero_bb3:
+#line 285
     t17 = h1_moved; t18 = h_main_energy(t17); t19 = h_main_nine_places(t18); t27 = h7_own7; h7_own7 = t19; hero_str_decref(t27); hero_print_str(t19); hero_print_end();
-#line 522 "main.c"
+#line 530 "main.c"
     hero_array_release_at(&h0_start);
     hero_array_release_at(&h1_moved);
     hero_array_release_at(&h3_own3);
@@ -529,39 +537,39 @@ void h_main_main(void) { HeroArrayHeader * h0_start = {0}; HeroArrayHeader * h1_
     return;
 }
 
-#line 289 "examples/nbody/main.hero"
+#line 297 "examples/nbody/main.hero"
 double h_main_BILLION(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1.dcd65p+29; return t1;
-#line 536 "main.c"
+#line 544 "main.c"
 }
 
-#line 292 "examples/nbody/main.hero"
+#line 300 "examples/nbody/main.hero"
 HeroStr h_main_nine_places(double h0_v) { _Bool h1_negative; double h2_size; HERO_NODEBUG h_0opt_e201354 h3_f0 = {0}, h9_own9 = {0}, t13, t14, t18, t20, t41, t42; int64_t h4_scaled; int64_t h5_whole; int64_t h6_rest; HeroStr h7_text = {0}; HERO_NODEBUG HeroStr h8_ret0 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, h13_own13 = {0}, h14_own14 = {0}, t29, t30, t31, t33, t34, t36, t37, t38, t39, t40, t43, t44, t45, t46, t47, t48; HERO_NODEBUG double t1, t2, t4, t6, t7, t8, t9, t10, t11, t12; HERO_NODEBUG _Bool t3, t5, t17, t35; HERO_NODEBUG int64_t t15, t16, t21, t22, t23, t24, t25, t26, t27, t28, t32; HERO_NODEBUG HeroFailure t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_v; t2 = 0x0p+0; if (t1 != t1 || t2 != t2) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.nine_places", 293, 16); t3 = t1 < t2; h1_negative = t3;
+    t1 = h0_v; t2 = 0x0p+0; if (t1 != t1 || t2 != t2) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.nine_places", 301, 16); t3 = t1 < t2; h1_negative = t3;
     t4 = h0_v; h2_size = t4;
-#line 296
+#line 304
     t5 = h1_negative; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 298
+#line 306
     t8 = h2_size; t9 = h_main_BILLION(); t10 = t8 * t9; t11 = 0x1p-1; t12 = t10 + t11; if (hero_f64_fits_int(t12)) { t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_f64_to_int(t12)}; } else { t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t41 = h9_own9; h9_own9 = t13; h_0opt_e201354_release(&t41); t42 = h3_f0; h_0opt_e201354_retain(&t13); h3_f0 = t13; h_0opt_e201354_release(&t42); t14 = h3_f0; t15 = t14.hero_tag; t16 = ((__INT64_TYPE__)0); t17 = t15 == t16; if (t17) goto hero_bb4; else goto hero_bb5; hero_bb2:
-#line 297
+#line 305
     t6 = h0_v; t7 = -t6; h2_size = t7; goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
     t20 = h3_f0; t21 = t20.hero_as.hero_ok; h4_scaled = t21;
-    t22 = h4_scaled; t23 = ((__INT64_TYPE__)1000000000); if (t23 == 0) hero_panic_at("division by zero", "main.hero", "main.nine_places", 299, 13); if (t22 == (-__INT64_MAX__ - 1) && t23 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("main.hero", "main.nine_places", 299, 13); t24 = t22 / t23; h5_whole = t24;
-    t25 = h4_scaled; t26 = ((__INT64_TYPE__)1000000000); if (t26 == 0) hero_panic_at("division by zero", "main.hero", "main.nine_places", 300, 12); if (t25 == (-__INT64_MAX__ - 1) && t26 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "main.hero", "main.nine_places", 300, 12); t27 = t25 % t26; h6_rest = t27;
+    t22 = h4_scaled; t23 = ((__INT64_TYPE__)1000000000); if (t23 == 0) hero_panic_at("division by zero", "main.hero", "main.nine_places", 307, 13); if (t22 == (-__INT64_MAX__ - 1) && t23 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("main.hero", "main.nine_places", 307, 13); t24 = t22 / t23; h5_whole = t24;
+    t25 = h4_scaled; t26 = ((__INT64_TYPE__)1000000000); if (t26 == 0) hero_panic_at("division by zero", "main.hero", "main.nine_places", 308, 12); if (t25 == (-__INT64_MAX__ - 1) && t26 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "main.hero", "main.nine_places", 308, 12); t27 = t25 % t26; h6_rest = t27;
     t28 = h5_whole; t29 = hero_int_to_str(t28); t43 = h10_own10; h10_own10 = t29; hero_str_decref(t43); t30 = HERO_STR_LIT(hero_str_2e); t31 = hero_str_concat(t29, t30); t44 = h11_own11; h11_own11 = t31; hero_str_decref(t44); t32 = h6_rest; t33 = h_main_padded(t32); t45 = h12_own12; h12_own12 = t33; hero_str_decref(t45); t34 = hero_str_concat(t31, t33); t46 = h13_own13; h13_own13 = t34; hero_str_decref(t46); t47 = h7_text; hero_str_incref(t34); h7_text = t34; hero_str_decref(t47);
-#line 303
+#line 311
     t35 = h1_negative; if (t35) goto hero_bb7; else goto hero_bb8; hero_bb5:
-#line 298
+#line 306
     t18 = h3_f0; t19 = t18.hero_as.hero_err;
-#line 557 "main.c"
-    hero_panic_must_at(t19, "main.hero", "main.nine_places", 298, 14);
+#line 565 "main.c"
+    hero_panic_must_at(t19, "main.hero", "main.nine_places", 306, 14);
     hero_unreachable();
 hero_bb6:
-#line 305 "examples/nbody/main.hero"
+#line 313 "examples/nbody/main.hero"
     t39 = h7_text; h8_ret0 = t39; goto hero_bb9; hero_bb7:
-#line 304
+#line 312
     t36 = HERO_STR_LIT(hero_str_2d); t37 = h7_text; t38 = hero_str_concat(t36, t37); t48 = h14_own14; h14_own14 = t38; hero_str_decref(t48); h8_ret0 = t38; goto hero_bb9; hero_bb8: goto hero_bb6; hero_bb9:
-#line 565 "main.c"
+#line 573 "main.c"
     t40 = h8_ret0;
     hero_str_incref(t40);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -575,15 +583,15 @@ hero_bb6:
     return t40;
 }
 
-#line 309 "examples/nbody/main.hero"
+#line 317 "examples/nbody/main.hero"
 HeroStr h_main_padded(int64_t h0_rest) { HeroStr h1_digits = {0}; HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, t2, t3, t7, t8, t9, t10, t11, t12, t13, t14; HERO_NODEBUG int64_t t1, t4, t5; HERO_NODEBUG _Bool t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_rest; t2 = hero_int_to_str(t1); t11 = h2_own2; h2_own2 = t2; hero_str_decref(t11); t12 = h1_digits; hero_str_incref(t2); h1_digits = t2; hero_str_decref(t12); goto hero_bb1; hero_bb1:
-#line 312
+#line 320
     t3 = h1_digits; t4 = hero_str_len(t3); t5 = ((__INT64_TYPE__)9); t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb2:
     t7 = HERO_STR_LIT(hero_str_30); t8 = h1_digits; t9 = hero_str_concat(t7, t8); t13 = h3_own3; h3_own3 = t9; hero_str_decref(t13); t14 = h1_digits; hero_str_incref(t9); h1_digits = t9; hero_str_decref(t14); goto hero_bb1; hero_bb3:
-#line 315
+#line 323
     t10 = h1_digits;
-#line 587 "main.c"
+#line 595 "main.c"
     hero_str_incref(t10);
     hero_str_release_at(&h1_digits);
     hero_str_release_at(&h2_own2);
@@ -591,16 +599,16 @@ HeroStr h_main_padded(int64_t h0_rest) { HeroStr h1_digits = {0}; HERO_NODEBUG H
     return t10;
 }
 
-#line 400 "examples/nbody/main.hero"
+#line 408 "examples/nbody/main.hero"
 _Bool h_main_near(double h0_a, double h1_b) { double h2_d; HERO_NODEBUG _Bool h3_ret0, t6, t10, t13, t14; HERO_NODEBUG double t1, t2, t3, t4, t5, t7, t8, t9, t11, t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_a; t2 = h1_b; t3 = t1 - t2; h2_d = t3;
-#line 403
-    t4 = h2_d; t5 = 0x0p+0; if (t4 != t4 || t5 != t5) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 403, 8); t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 405
-    t11 = h2_d; t12 = 0x1.19799812dea11p-40; if (t11 != t11 || t12 != t12) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 405, 12); t13 = t11 < t12; h3_ret0 = t13; goto hero_bb4; hero_bb2:
-#line 404
-    t7 = h2_d; t8 = -t7; t9 = 0x1.19799812dea11p-40; if (t8 != t8 || t9 != t9) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 404, 16); t10 = t8 < t9; h3_ret0 = t10; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 604 "main.c"
+#line 411
+    t4 = h2_d; t5 = 0x0p+0; if (t4 != t4 || t5 != t5) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 411, 8); t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 413
+    t11 = h2_d; t12 = 0x1.19799812dea11p-40; if (t11 != t11 || t12 != t12) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 413, 12); t13 = t11 < t12; h3_ret0 = t13; goto hero_bb4; hero_bb2:
+#line 412
+    t7 = h2_d; t8 = -t7; t9 = 0x1.19799812dea11p-40; if (t8 != t8 || t9 != t9) hero_panic_at("a nan in `<`: it is neither less nor greater, so both arms would be false", "main.hero", "main.near", 412, 16); t10 = t8 < t9; h3_ret0 = t10; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
+#line 612 "main.c"
     t14 = h3_ret0;
     return t14;
 }

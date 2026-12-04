@@ -275,12 +275,10 @@ HeroArrayHeader * h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_bytes_of(Hero
 HeroStr h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_hex(HeroArrayHeader * h0_b);
 HeroStr h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_derived(int64_t h0_digest, HeroStr h1_password, HeroStr h2_salt, uint64_t h3_iterations, uint64_t h4_length);
 void h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 
 #line 17 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
 int64_t h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_OK(void) {
-#line 284 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 282 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
     _Static_assert(HERO_RET_INT(HERO_CRYPTO_PBKDF2_OK), "heroes-ffi-return HERO_CRYPTO_PBKDF2_OK i64");
     _Static_assert(__builtin_constant_p(HERO_CRYPTO_PBKDF2_OK), "heroes-ffi-const HERO_CRYPTO_PBKDF2_OK");
 #pragma clang diagnostic push
@@ -292,7 +290,7 @@ int64_t h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_OK(v
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 17 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
     return HERO_CRYPTO_PBKDF2_OK;
-#line 296 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 294 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -310,7 +308,7 @@ int64_t h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_OK(v
 
 #line 18 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
 int64_t h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_SHA1(void) {
-#line 314 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 312 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
     _Static_assert(HERO_RET_INT(HERO_CRYPTO_PBKDF2_SHA1), "heroes-ffi-return HERO_CRYPTO_PBKDF2_SHA1 i64");
     _Static_assert(__builtin_constant_p(HERO_CRYPTO_PBKDF2_SHA1), "heroes-ffi-const HERO_CRYPTO_PBKDF2_SHA1");
 #pragma clang diagnostic push
@@ -322,7 +320,7 @@ int64_t h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_SHA1
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 18 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
     return HERO_CRYPTO_PBKDF2_SHA1;
-#line 326 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 324 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -340,7 +338,7 @@ int64_t h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_SHA1
 
 #line 19 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
 int64_t h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_SHA256(void) {
-#line 344 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 342 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
     _Static_assert(HERO_RET_INT(HERO_CRYPTO_PBKDF2_SHA256), "heroes-ffi-return HERO_CRYPTO_PBKDF2_SHA256 i64");
     _Static_assert(__builtin_constant_p(HERO_CRYPTO_PBKDF2_SHA256), "heroes-ffi-const HERO_CRYPTO_PBKDF2_SHA256");
 #pragma clang diagnostic push
@@ -352,7 +350,7 @@ int64_t h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_SHA2
 #pragma clang diagnostic error "-Wdivision-by-zero"
 #line 19 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
     return HERO_CRYPTO_PBKDF2_SHA256;
-#line 356 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 354 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -378,7 +376,7 @@ HeroArrayHeader * h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_bytes_of(Hero
     t12 = h2_at; t13 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.bytes_of", 30, 14); h2_at = t14; goto hero_bb1; hero_bb3:
 #line 32
     t15 = h1_out;
-#line 382 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 380 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
     hero_array_incref(t15);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h3_own3);
@@ -396,7 +394,7 @@ HeroStr h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_hex(HeroArrayHeader * h
     t45 = h4_i0; t46 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t45, t46, &t47)) hero_panic_overflow_at("fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 38, 9); h4_i0 = t47; goto hero_bb1; hero_bb4:
 #line 42
     t48 = h2_out;
-#line 400 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 398 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
     hero_str_incref(t48);
     hero_str_release_at(&h1_digits);
     hero_str_release_at(&h2_out);
@@ -414,73 +412,72 @@ hero_bb5:
     t22 = h2_out; t23 = h1_digits; t24 = h7_v; t25 = ((__INT64_TYPE__)16); if (t25 == 0) hero_panic_at("division by zero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 40); if (t24 == (-__INT64_MAX__ - 1) && t25 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 40); t26 = t24 / t25; t27 = h7_v; t28 = ((__INT64_TYPE__)16); if (t28 == 0) hero_panic_at("division by zero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 52); if (t27 == (-__INT64_MAX__ - 1) && t28 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 52); t29 = t27 / t28; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 52); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 21}; t32 = hero_str_slice_at(t23, t26, t31, &hero_here); } t54 = h9_own9; h9_own9 = t32; hero_str_decref(t54); t33 = hero_str_concat(t22, t32); t55 = h10_own10; h10_own10 = t33; hero_str_decref(t55); t34 = h1_digits; t35 = h7_v; t36 = ((__INT64_TYPE__)16); if (t36 == 0) hero_panic_at("division by zero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 85); if (t35 == (-__INT64_MAX__ - 1) && t36 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 85); t37 = t35 % t36; t38 = h7_v; t39 = ((__INT64_TYPE__)16); if (t39 == 0) hero_panic_at("division by zero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 97); if (t38 == (-__INT64_MAX__ - 1) && t39 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 97); t40 = t38 % t39; t41 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t40, t41, &t42)) hero_panic_overflow_at("fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 97); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 40, 66}; t43 = hero_str_slice_at(t34, t37, t42, &hero_here); } t56 = h11_own11; h11_own11 = t43; hero_str_decref(t56); t44 = hero_str_concat(t33, t43); t57 = h12_own12; h12_own12 = t44; hero_str_decref(t57); t58 = h2_out; hero_str_incref(t44); h2_out = t44; hero_str_decref(t58); goto hero_bb3; hero_bb6:
 #line 39
     t18 = h6_f0; t19 = t18.hero_as.hero_err;
-#line 418 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 416 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
     hero_panic_must_at(t19, "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hex", 39, 13);
     hero_unreachable();
 }
 
 #line 44 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
-HeroStr h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_derived(int64_t h0_digest, HeroStr h1_password, HeroStr h2_salt, uint64_t h3_iterations, uint64_t h4_length) { HeroArrayHeader * h5_secret = {0}; HeroArrayHeader * h6_given = {0}; HeroArrayHeader * h7_key = {0}; HERO_NODEBUG h_0opt_e201354 h8_f0 = {0}, h15_f3 = {0}, h20_own20 = {0}, h24_own24 = {0}, t8, t9, t13, t15, t57, t58, t62, t64, t89, t90, t97, t98; HERO_NODEBUG HeroArrayHeader *h9_xs0 = {0}, *h17_own17 = {0}, *h18_own18 = {0}, *h19_own19 = {0}, *h21_own21 = {0}, *t2, *t4, *t5, *t17, *t20, *t30, *t41, *t80, *t83, *t84, *t85, *t86, *t87, *t88, *t91, *t92; HERO_NODEBUG int64_t h10_i0, t6, t10, t11, t16, t18, t19, t21, t26, t27, t28, t29, t31, t34, t35, t42, t45, t46, t54, t55, t59, t60, t65, t67, t68, t71, t72; HERO_NODEBUG h_0opt_fbbb698 h11_f1 = {0}, h12_f2 = {0}, h22_own22 = {0}, h23_own23 = {0}, t32, t33, t37, t39, t43, t44, t48, t50, t93, t94, t95, t96; int64_t h13_made; HERO_NODEBUG _Bool h14_b0, t12, t22, t36, t47, t61, t66, t69, t70; HERO_NODEBUG HeroStr h16_ret0 = {0}, h25_own25 = {0}, h26_own26 = {0}, h27_own27 = {0}, h28_own28 = {0}, h29_own29 = {0}, h30_own30 = {0}, t1, t3, t73, t74, t75, t76, t77, t78, t79, t81, t82, t99, t100, t101, t102, t103, t104; HERO_NODEBUG uint64_t t7, t40, t51, t52, t53, t56; HERO_NODEBUG HeroFailure t14, t38, t49, t63; HERO_NODEBUG uint8_t t24; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h1_password; t2 = h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_bytes_of(t1); t83 = h17_own17; h17_own17 = t2; hero_array_decref(t83); t84 = h5_secret; hero_array_incref(t2); h5_secret = t2; hero_array_decref(t84);
-    t3 = h2_salt; t4 = h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_bytes_of(t3); t85 = h18_own18; h18_own18 = t4; hero_array_decref(t85); t86 = h6_given; hero_array_incref(t4); h6_given = t4; hero_array_decref(t86);
-    t5 = hero_array_new(&hero_desc_u8, 1); t87 = h19_own19; h19_own19 = t5; hero_array_decref(t87); t88 = h7_key; hero_array_incref(t5); h7_key = t5; hero_array_decref(t88);
+HeroStr h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_derived(int64_t h0_digest, HeroStr h1_password, HeroStr h2_salt, uint64_t h3_iterations, uint64_t h4_length) { HeroArrayHeader * h5_secret = {0}; HeroArrayHeader * h6_given = {0}; HeroArrayHeader * h7_key = {0}; HERO_NODEBUG h_0opt_e201354 h8_f0 = {0}, h15_f3 = {0}, h20_own20 = {0}, h23_own23 = {0}, t8, t9, t13, t15, t54, t55, t59, t61, t86, t87, t92, t93; HERO_NODEBUG int64_t h9_to0, h10_i0, t6, t10, t11, t16, t17, t18, t23, t24, t25, t26, t28, t31, t32, t39, t42, t43, t51, t52, t56, t57, t62, t64, t65, t68, t69; HERO_NODEBUG h_0opt_fbbb698 h11_f1 = {0}, h12_f2 = {0}, h21_own21 = {0}, h22_own22 = {0}, t29, t30, t34, t36, t40, t41, t45, t47, t88, t89, t90, t91; int64_t h13_made; HERO_NODEBUG _Bool h14_b0, t12, t19, t33, t44, t58, t63, t66, t67; HERO_NODEBUG HeroStr h16_ret0 = {0}, h24_own24 = {0}, h25_own25 = {0}, h26_own26 = {0}, h27_own27 = {0}, h28_own28 = {0}, h29_own29 = {0}, t1, t3, t70, t71, t72, t73, t74, t75, t76, t78, t79, t94, t95, t96, t97, t98, t99; HERO_NODEBUG HeroArrayHeader *h17_own17 = {0}, *h18_own18 = {0}, *h19_own19 = {0}, *t2, *t4, *t5, *t27, *t38, *t77, *t80, *t81, *t82, *t83, *t84, *t85; HERO_NODEBUG uint64_t t7, t37, t48, t49, t50, t53; HERO_NODEBUG HeroFailure t14, t35, t46, t60; HERO_NODEBUG uint8_t t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h1_password; t2 = h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_bytes_of(t1); t80 = h17_own17; h17_own17 = t2; hero_array_decref(t80); t81 = h5_secret; hero_array_incref(t2); h5_secret = t2; hero_array_decref(t81);
+    t3 = h2_salt; t4 = h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_bytes_of(t3); t82 = h18_own18; h18_own18 = t4; hero_array_decref(t82); t83 = h6_given; hero_array_incref(t4); h6_given = t4; hero_array_decref(t83);
+    t5 = hero_array_new(&hero_desc_u8, 1); t84 = h19_own19; h19_own19 = t5; hero_array_decref(t84); t85 = h7_key; hero_array_incref(t5); h7_key = t5; hero_array_decref(t85);
 #line 49
-    t6 = ((__INT64_TYPE__)0); t7 = h4_length; if (t7 <= 9223372036854775807ULL) { t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t7}; } else { t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t89 = h20_own20; h20_own20 = t8; h_0opt_e201354_release(&t89); t90 = h8_f0; h_0opt_e201354_retain(&t8); h8_f0 = t8; h_0opt_e201354_release(&t90); t9 = h8_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; if (t12) goto hero_bb1; else goto hero_bb2; hero_bb1: t15 = h8_f0; t16 = t15.hero_as.hero_ok; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 49, 14}; t17 = h_library_range(t6, t16, &hero_here); } t91 = h21_own21; h21_own21 = t17; hero_array_decref(t91); t92 = h9_xs0; hero_array_incref(t17); h9_xs0 = t17; hero_array_decref(t92); t18 = ((__INT64_TYPE__)0); h10_i0 = t18; goto hero_bb3; hero_bb2: t13 = h8_f0; t14 = t13.hero_as.hero_err;
-#line 430 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+    t6 = ((__INT64_TYPE__)0); t7 = h4_length; if (t7 <= 9223372036854775807ULL) { t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t7}; } else { t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t86 = h20_own20; h20_own20 = t8; h_0opt_e201354_release(&t86); t87 = h8_f0; h_0opt_e201354_retain(&t8); h8_f0 = t8; h_0opt_e201354_release(&t87); t9 = h8_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)0); t12 = t10 == t11; if (t12) goto hero_bb1; else goto hero_bb2; hero_bb1: t15 = h8_f0; t16 = t15.hero_as.hero_ok; h9_to0 = t16; h10_i0 = t6; goto hero_bb3; hero_bb2: t13 = h8_f0; t14 = t13.hero_as.hero_err;
+#line 428 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
     hero_panic_must_at(t14, "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 49, 33);
     hero_unreachable();
 hero_bb3:
 #line 49 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
-    t19 = h10_i0; t20 = h9_xs0; t21 = ((void)(t20 == ((void *)0) ? ((void)hero_array_len(t20), hero_unreachable()) : (void)0), t20->len); t22 = t19 < t21; if (t22) goto hero_bb4; else goto hero_bb6; hero_bb4:
-    t24 = ((__UINT64_TYPE__)0); hero_array_push_owned(&h7_key, &t24); goto hero_bb5; hero_bb5:
+    t17 = h10_i0; t18 = h9_to0; t19 = t17 < t18; if (t19) goto hero_bb4; else goto hero_bb6; hero_bb4:
+    t21 = ((__UINT64_TYPE__)0); hero_array_push_owned(&h7_key, &t21); goto hero_bb5; hero_bb5:
 #line 49
-    t26 = h10_i0; t27 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 49, 9); h10_i0 = t28; goto hero_bb3; hero_bb6:
+    t23 = h10_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 49, 9); h10_i0 = t25; goto hero_bb3; hero_bb6:
 #line 53
-    t29 = h0_digest;
+    t26 = h0_digest;
 #line 55
-    t30 = h5_secret; t31 = ((void)(t30 == ((void *)0) ? ((void)hero_array_len(t30), hero_unreachable()) : (void)0), t30->len); if (t31 >= 0LL) { t32 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t31}; } else { t32 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t93 = h22_own22; h22_own22 = t32; h_0opt_fbbb698_release(&t93); t94 = h11_f1; h_0opt_fbbb698_retain(&t32); h11_f1 = t32; h_0opt_fbbb698_release(&t94); t33 = h11_f1; t34 = t33.hero_tag; t35 = ((__INT64_TYPE__)0); t36 = t34 == t35; if (t36) goto hero_bb7; else goto hero_bb8; hero_bb7: t39 = h11_f1; t40 = t39.hero_as.hero_ok;
+    t27 = h5_secret; t28 = ((void)(t27 == ((void *)0) ? ((void)hero_array_len(t27), hero_unreachable()) : (void)0), t27->len); if (t28 >= 0LL) { t29 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t28}; } else { t29 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t88 = h21_own21; h21_own21 = t29; h_0opt_fbbb698_release(&t88); t89 = h11_f1; h_0opt_fbbb698_retain(&t29); h11_f1 = t29; h_0opt_fbbb698_release(&t89); t30 = h11_f1; t31 = t30.hero_tag; t32 = ((__INT64_TYPE__)0); t33 = t31 == t32; if (t33) goto hero_bb7; else goto hero_bb8; hero_bb7: t36 = h11_f1; t37 = t36.hero_as.hero_ok;
 #line 57
-    t41 = h6_given; t42 = ((void)(t41 == ((void *)0) ? ((void)hero_array_len(t41), hero_unreachable()) : (void)0), t41->len); if (t42 >= 0LL) { t43 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t42}; } else { t43 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t95 = h23_own23; h23_own23 = t43; h_0opt_fbbb698_release(&t95); t96 = h12_f2; h_0opt_fbbb698_retain(&t43); h12_f2 = t43; h_0opt_fbbb698_release(&t96); t44 = h12_f2; t45 = t44.hero_tag; t46 = ((__INT64_TYPE__)0); t47 = t45 == t46; if (t47) goto hero_bb9; else goto hero_bb10; hero_bb8:
+    t38 = h6_given; t39 = ((void)(t38 == ((void *)0) ? ((void)hero_array_len(t38), hero_unreachable()) : (void)0), t38->len); if (t39 >= 0LL) { t40 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint64_t)t39}; } else { t40 = (h_0opt_fbbb698){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t90 = h22_own22; h22_own22 = t40; h_0opt_fbbb698_release(&t90); t91 = h12_f2; h_0opt_fbbb698_retain(&t40); h12_f2 = t40; h_0opt_fbbb698_release(&t91); t41 = h12_f2; t42 = t41.hero_tag; t43 = ((__INT64_TYPE__)0); t44 = t42 == t43; if (t44) goto hero_bb9; else goto hero_bb10; hero_bb8:
 #line 55
-    t37 = h11_f1; t38 = t37.hero_as.hero_err;
-#line 447 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
-    hero_panic_must_at(t38, "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 55, 25);
+    t34 = h11_f1; t35 = t34.hero_as.hero_err;
+#line 445 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+    hero_panic_must_at(t35, "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 55, 25);
     hero_unreachable();
 hero_bb9:
 #line 57 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
-    t50 = h12_f2; t51 = t50.hero_as.hero_ok;
-    t52 = h3_iterations;
+    t47 = h12_f2; t48 = t47.hero_as.hero_ok;
+    t49 = h3_iterations;
 #line 60
-    t53 = h4_length;
+    t50 = h4_length;
 #line 52
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 52, 12}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(const void *)0), void), "heroes-ffi-buffer hero_crypto_pbkdf2 password 1374 1382 u8 const void *"); HERO_NODEBUG int64_t hero_lend_e14_1 = hero_lend_count_u64_at((uint64_t)(t40), "hero_crypto_pbkdf2", "password", &hero_here); HERO_NODEBUG void *hero_lend_b14_1 = hero_lend_take_at(h5_secret, hero_lend_e14_1, "hero_crypto_pbkdf2", "password", &hero_here); _Static_assert((__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(const void *)0), void), "heroes-ffi-buffer hero_crypto_pbkdf2 salt 1443 1447 u8 const void *"); HERO_NODEBUG int64_t hero_lend_e14_3 = hero_lend_count_u64_at((uint64_t)(t51), "hero_crypto_pbkdf2", "salt", &hero_here); HERO_NODEBUG void *hero_lend_b14_3 = hero_lend_take_at(h6_given, hero_lend_e14_3, "hero_crypto_pbkdf2", "salt", &hero_here); _Static_assert((__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(void *)0), void), "heroes-ffi-buffer hero_crypto_pbkdf2 buffer 1517 1523 u8 void *"); HERO_NODEBUG int64_t hero_lend_e14_6 = hero_lend_count_u64_at((uint64_t)(t53), "hero_crypto_pbkdf2", "buffer", &hero_here); HERO_NODEBUG void *hero_lend_b14_6 = hero_lend_take_at(h7_key, hero_lend_e14_6, "hero_crypto_pbkdf2", "buffer", &hero_here); t54 = hero_crypto_pbkdf2(t29, (void *)hero_lend_b14_1, t40, (void *)hero_lend_b14_3, t51, t52, (void *)hero_lend_b14_6, t53); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_crypto_pbkdf2"); h7_key = hero_lend_give_at(h7_key, hero_lend_b14_6, hero_lend_e14_6, &hero_here); h6_given = hero_lend_give_at(h6_given, hero_lend_b14_3, hero_lend_e14_3, &hero_here); h5_secret = hero_lend_give_at(h5_secret, hero_lend_b14_1, hero_lend_e14_1, &hero_here); } } h13_made = t54;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 52, 12}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(const void *)0), void), "heroes-ffi-buffer hero_crypto_pbkdf2 password 1374 1382 u8 const void *"); HERO_NODEBUG int64_t hero_lend_e12_1 = hero_lend_count_u64_at((uint64_t)(t37), "hero_crypto_pbkdf2", "password", &hero_here); HERO_NODEBUG void *hero_lend_b12_1 = hero_lend_take_at(h5_secret, hero_lend_e12_1, "hero_crypto_pbkdf2", "password", &hero_here); _Static_assert((__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(const void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(const void *)0), void), "heroes-ffi-buffer hero_crypto_pbkdf2 salt 1443 1447 u8 const void *"); HERO_NODEBUG int64_t hero_lend_e12_3 = hero_lend_count_u64_at((uint64_t)(t48), "hero_crypto_pbkdf2", "salt", &hero_here); HERO_NODEBUG void *hero_lend_b12_3 = hero_lend_take_at(h6_given, hero_lend_e12_3, "hero_crypto_pbkdf2", "salt", &hero_here); _Static_assert((__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(void *)0), void), "heroes-ffi-buffer hero_crypto_pbkdf2 buffer 1517 1523 u8 void *"); HERO_NODEBUG int64_t hero_lend_e12_6 = hero_lend_count_u64_at((uint64_t)(t50), "hero_crypto_pbkdf2", "buffer", &hero_here); HERO_NODEBUG void *hero_lend_b12_6 = hero_lend_take_at(h7_key, hero_lend_e12_6, "hero_crypto_pbkdf2", "buffer", &hero_here); t51 = hero_crypto_pbkdf2(t26, (void *)hero_lend_b12_1, t37, (void *)hero_lend_b12_3, t48, t49, (void *)hero_lend_b12_6, t50); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_crypto_pbkdf2"); h7_key = hero_lend_give_at(h7_key, hero_lend_b12_6, hero_lend_e12_6, &hero_here); h6_given = hero_lend_give_at(h6_given, hero_lend_b12_3, hero_lend_e12_3, &hero_here); h5_secret = hero_lend_give_at(h5_secret, hero_lend_b12_1, hero_lend_e12_1, &hero_here); } } h13_made = t51;
 #line 63
-    t55 = h13_made; t56 = h4_length; if (t56 <= 9223372036854775807ULL) { t57 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t56}; } else { t57 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t97 = h24_own24; h24_own24 = t57; h_0opt_e201354_release(&t97); t98 = h15_f3; h_0opt_e201354_retain(&t57); h15_f3 = t57; h_0opt_e201354_release(&t98); t58 = h15_f3; t59 = t58.hero_tag; t60 = ((__INT64_TYPE__)0); t61 = t59 == t60; if (t61) goto hero_bb12; else goto hero_bb13; hero_bb10:
+    t52 = h13_made; t53 = h4_length; if (t53 <= 9223372036854775807ULL) { t54 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t53}; } else { t54 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t92 = h23_own23; h23_own23 = t54; h_0opt_e201354_release(&t92); t93 = h15_f3; h_0opt_e201354_retain(&t54); h15_f3 = t54; h_0opt_e201354_release(&t93); t55 = h15_f3; t56 = t55.hero_tag; t57 = ((__INT64_TYPE__)0); t58 = t56 == t57; if (t58) goto hero_bb12; else goto hero_bb13; hero_bb10:
 #line 57
-    t48 = h12_f2; t49 = t48.hero_as.hero_err;
-#line 462 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
-    hero_panic_must_at(t49, "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 57, 21);
+    t45 = h12_f2; t46 = t45.hero_as.hero_err;
+#line 460 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+    hero_panic_must_at(t46, "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 57, 21);
     hero_unreachable();
 hero_bb11:
 #line 65 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
-    t80 = h7_key; t81 = h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_hex(t80); t99 = h25_own25; h25_own25 = t81; hero_str_decref(t99); h16_ret0 = t81; goto hero_bb18; hero_bb12:
+    t77 = h7_key; t78 = h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_hex(t77); t94 = h24_own24; h24_own24 = t78; hero_str_decref(t94); h16_ret0 = t78; goto hero_bb18; hero_bb12:
 #line 63
-    t64 = h15_f3; t65 = t64.hero_as.hero_ok; t66 = t55 != t65; h14_b0 = t66; if (t66) goto hero_bb15; else goto hero_bb14; hero_bb13: t62 = h15_f3; t63 = t62.hero_as.hero_err;
-#line 470 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
-    hero_panic_must_at(t63, "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 63, 16);
+    t61 = h15_f3; t62 = t61.hero_as.hero_ok; t63 = t52 != t62; h14_b0 = t63; if (t63) goto hero_bb15; else goto hero_bb14; hero_bb13: t59 = h15_f3; t60 = t59.hero_as.hero_err;
+#line 468 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+    hero_panic_must_at(t60, "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 63, 16);
     hero_unreachable();
 hero_bb14:
 #line 63 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 63, 41}; t67 = hero_crypto_pbkdf2_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_crypto_pbkdf2_last_error"); } t68 = h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_OK(); t69 = t67 != t68; h14_b0 = t69; goto hero_bb15; hero_bb15: t70 = h14_b0; if (t70) goto hero_bb16; else goto hero_bb17; hero_bb16:
-    t71 = h13_made; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 64, 40}; t72 = hero_crypto_pbkdf2_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_crypto_pbkdf2_last_error"); } t73 = HERO_STR_LIT(hero_str_2ac9b1a0); t74 = hero_int_to_str(t71); t100 = h26_own26; h26_own26 = t74; hero_str_decref(t100); t75 = HERO_STR_LIT(hero_str_63a7d80f); t76 = hero_int_to_str(t72); t101 = h27_own27; h27_own27 = t76; hero_str_decref(t101); t77 = hero_str_concat(t73, t74); t102 = h28_own28; h28_own28 = t77; hero_str_decref(t102); t78 = hero_str_concat(t77, t75); t103 = h29_own29; h29_own29 = t78; hero_str_decref(t103); t79 = hero_str_concat(t78, t76); t104 = h30_own30; h30_own30 = t79; hero_str_decref(t104); h16_ret0 = t79; goto hero_bb18; hero_bb17: goto hero_bb11; hero_bb18:
-#line 477 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
-    t82 = h16_ret0;
-    hero_str_incref(t82);
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 63, 41}; t64 = hero_crypto_pbkdf2_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_crypto_pbkdf2_last_error"); } t65 = h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_HERO_CRYPTO_PBKDF2_OK(); t66 = t64 != t65; h14_b0 = t66; goto hero_bb15; hero_bb15: t67 = h14_b0; if (t67) goto hero_bb16; else goto hero_bb17; hero_bb16:
+    t68 = h13_made; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.derived", 64, 40}; t69 = hero_crypto_pbkdf2_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_crypto_pbkdf2_last_error"); } t70 = HERO_STR_LIT(hero_str_2ac9b1a0); t71 = hero_int_to_str(t68); t95 = h25_own25; h25_own25 = t71; hero_str_decref(t95); t72 = HERO_STR_LIT(hero_str_63a7d80f); t73 = hero_int_to_str(t69); t96 = h26_own26; h26_own26 = t73; hero_str_decref(t96); t74 = hero_str_concat(t70, t71); t97 = h27_own27; h27_own27 = t74; hero_str_decref(t97); t75 = hero_str_concat(t74, t72); t98 = h28_own28; h28_own28 = t75; hero_str_decref(t98); t76 = hero_str_concat(t75, t73); t99 = h29_own29; h29_own29 = t76; hero_str_decref(t99); h16_ret0 = t76; goto hero_bb18; hero_bb17: goto hero_bb11; hero_bb18:
+#line 475 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+    t79 = h16_ret0;
+    hero_str_incref(t79);
     hero_array_release_at(&h5_secret);
     hero_array_release_at(&h6_given);
     hero_array_release_at(&h7_key);
     h_0opt_e201354_release(hero_slot_escape(&h8_f0));
-    hero_array_release_at(&h9_xs0);
     h_0opt_fbbb698_release(hero_slot_escape(&h11_f1));
     h_0opt_fbbb698_release(hero_slot_escape(&h12_f2));
     h_0opt_e201354_release(hero_slot_escape(&h15_f3));
@@ -488,17 +485,16 @@ hero_bb14:
     hero_array_release_at(&h18_own18);
     hero_array_release_at(&h19_own19);
     h_0opt_e201354_release(hero_slot_escape(&h20_own20));
-    hero_array_release_at(&h21_own21);
+    h_0opt_fbbb698_release(hero_slot_escape(&h21_own21));
     h_0opt_fbbb698_release(hero_slot_escape(&h22_own22));
-    h_0opt_fbbb698_release(hero_slot_escape(&h23_own23));
-    h_0opt_e201354_release(hero_slot_escape(&h24_own24));
+    h_0opt_e201354_release(hero_slot_escape(&h23_own23));
+    hero_str_release_at(&h24_own24);
     hero_str_release_at(&h25_own25);
     hero_str_release_at(&h26_own26);
     hero_str_release_at(&h27_own27);
     hero_str_release_at(&h28_own28);
     hero_str_release_at(&h29_own29);
-    hero_str_release_at(&h30_own30);
-    return t82;
+    return t79;
 }
 
 #line 67 "tests/golden/run/fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero"
@@ -526,7 +522,7 @@ void h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_main(void) { HeroArrayHead
     t33 = h3_refused; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.hero", "fixedbugs-2687-pbkdf2-is-a-member-of-the-layer-of-its-own.main", 91, 57}; t34 = hero_crypto_pbkdf2_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_crypto_pbkdf2_last_error"); } t35 = HERO_STR_LIT(hero_str_197d9558); t36 = hero_int_to_str(t33); t50 = h9_own9; h9_own9 = t36; hero_str_decref(t50); t37 = HERO_STR_LIT(hero_str_63a7d80f); t38 = hero_int_to_str(t34); t51 = h10_own10; h10_own10 = t38; hero_str_decref(t51); t39 = hero_str_concat(t35, t36); t52 = h11_own11; h11_own11 = t39; hero_str_decref(t52); t40 = hero_str_concat(t39, t37); t53 = h12_own12; h12_own12 = t40; hero_str_decref(t53); t41 = hero_str_concat(t40, t38); t54 = h13_own13; h13_own13 = t41; hero_str_decref(t54); hero_print_str(t41); hero_print_end(); goto hero_bb4; hero_bb2:
 #line 69
     t5 = HERO_STR_LIT(hero_str_769d7e8e); hero_print_str(t5); hero_print_end(); goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 530 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
+#line 526 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
     hero_array_release_at(&h0_secret);
     hero_array_release_at(&h1_salt);
     hero_array_release_at(&h2_key);
@@ -541,25 +537,6 @@ void h_fixedbugs2687pbkdf2isamemberofthelayerofitsown_main(void) { HeroArrayHead
     hero_str_release_at(&h12_own12);
     hero_str_release_at(&h13_own13);
     return;
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 555 "fixedbugs2687pbkdf2isamemberofthelayerofitsown.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

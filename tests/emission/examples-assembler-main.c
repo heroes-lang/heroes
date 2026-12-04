@@ -748,73 +748,97 @@ h_0opt_2270cbe7 h_assemble_encode(h_program_Line h0_line, HeroMapHeader * h1_lab
     t1 = h0_line.f_mnemonic; t250 = h2_m; hero_str_incref(t1); h2_m = t1; hero_str_decref(t250);
 #line 76
     t2 = h2_m; t3 = HERO_STR_LIT(hero_str_e960052); t4 = hero_str_eq(t2, t3); if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 82
+#line 86
     t48 = h2_m; t49 = HERO_STR_LIT(hero_str_d614da1); t50 = hero_str_eq(t48, t49); h7_b1 = t50; if (t50) goto hero_bb12; else goto hero_bb11; hero_bb2:
 #line 77
     t5 = h0_line; t6 = ((__INT64_TYPE__)2); t7 = h_assemble_expect(t5, t6); t251 = h20_own20; h20_own20 = t7; h_0opt_e201354_release(&t251); t252 = h3_f0; h_0opt_e201354_retain(&t7); h3_f0 = t7; h_0opt_e201354_release(&t252); t8 = h3_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb4; else goto hero_bb5; hero_bb3: goto hero_bb1; hero_bb4:
-#line 79
-    t17 = h_program_OP_LOAD(); t18 = h0_line.f_operands; t19 = ((__INT64_TYPE__)0); t20 = ((void)((t18 == ((void *)0) || t19 < 0 || t19 >= t18->len) ? hero_panic_index_at(t18, t19, "assemble.hero", "assemble.encode", 79, 51) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t18) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t18 + 1))[t19]); t21 = h0_line.f_number; t22 = h_program_register_of(t20, t21); t253 = h21_own21; h21_own21 = t22; h_0opt_e201354_release(&t253); t254 = h4_f1; h_0opt_e201354_retain(&t22); h4_f1 = t22; h_0opt_e201354_release(&t254); t23 = h4_f1; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb6; else goto hero_bb7; hero_bb5:
+#line 80
+    t17 = h_program_OP_LOAD();
+    t18 = h0_line.f_operands; t19 = ((__INT64_TYPE__)0); t20 = ((void)((t18 == ((void *)0) || t19 < 0 || t19 >= t18->len) ? hero_panic_index_at(t18, t19, "assemble.hero", "assemble.encode", 81, 37) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t18) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t18 + 1))[t19]); t21 = h0_line.f_number; t22 = h_program_register_of(t20, t21); t253 = h21_own21; h21_own21 = t22; h_0opt_e201354_release(&t253); t254 = h4_f1; h_0opt_e201354_retain(&t22); h4_f1 = t22; h_0opt_e201354_release(&t254); t23 = h4_f1; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb6; else goto hero_bb7; hero_bb5:
 #line 77
     t12 = h3_f0; t13 = t12.hero_as.hero_err; hero_failure_retain(&t13); t14 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t13}; t255 = h22_own22; h22_own22 = t14; h_0opt_2270cbe7_release(&t255); h19_ret0 = t14; goto hero_bb51; hero_bb6:
+#line 81
+    t30 = h4_f1; t31 = t30.hero_as.hero_ok;
+    t32 = h0_line.f_operands; t33 = ((__INT64_TYPE__)1); t34 = ((void)((t32 == ((void *)0) || t33 < 0 || t33 >= t32->len) ? hero_panic_index_at(t32, t33, "assemble.hero", "assemble.encode", 82, 35) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t32) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t32 + 1))[t33]); t35 = h0_line.f_number; t36 = h_program_number_of(t34, t35); t256 = h23_own23; h23_own23 = t36; h_0opt_e201354_release(&t256); t257 = h5_f2; h_0opt_e201354_retain(&t36); h5_f2 = t36; h_0opt_e201354_release(&t257); t37 = h5_f2; t38 = t37.hero_tag; t39 = ((__INT64_TYPE__)0); t40 = t38 == t39; if (t40) goto hero_bb8; else goto hero_bb9; hero_bb7:
+#line 81
+    t27 = h4_f1; t28 = t27.hero_as.hero_err; hero_failure_retain(&t28); t29 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t28}; t258 = h24_own24; h24_own24 = t29; h_0opt_2270cbe7_release(&t258); h19_ret0 = t29; goto hero_bb51; hero_bb8:
+    t44 = h5_f2; t45 = t44.hero_as.hero_ok;
 #line 79
-    t30 = h4_f1; t31 = t30.hero_as.hero_ok; t32 = h0_line.f_operands; t33 = ((__INT64_TYPE__)1); t34 = ((void)((t32 == ((void *)0) || t33 < 0 || t33 >= t32->len) ? hero_panic_index_at(t32, t33, "assemble.hero", "assemble.encode", 79, 102) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t32) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t32 + 1))[t33]); t35 = h0_line.f_number; t36 = h_program_number_of(t34, t35); t256 = h23_own23; h23_own23 = t36; h_0opt_e201354_release(&t256); t257 = h5_f2; h_0opt_e201354_retain(&t36); h5_f2 = t36; h_0opt_e201354_release(&t257); t37 = h5_f2; t38 = t37.hero_tag; t39 = ((__INT64_TYPE__)0); t40 = t38 == t39; if (t40) goto hero_bb8; else goto hero_bb9; hero_bb7: t27 = h4_f1; t28 = t27.hero_as.hero_err; hero_failure_retain(&t28); t29 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t28}; t258 = h24_own24; h24_own24 = t29; h_0opt_2270cbe7_release(&t258); h19_ret0 = t29; goto hero_bb51; hero_bb8: t44 = h5_f2; t45 = t44.hero_as.hero_ok; t46 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t46, &t17); hero_array_push_owned(&t46, &t31); hero_array_push_owned(&t46, &t45); t259 = h25_own25; h25_own25 = t46; hero_array_decref(t259);
+    t46 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t46, &t17); hero_array_push_owned(&t46, &t31); hero_array_push_owned(&t46, &t45); t259 = h25_own25; h25_own25 = t46; hero_array_decref(t259);
 #line 78
     hero_array_incref(t46); t47 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t46}; t260 = h26_own26; h26_own26 = t47; h_0opt_2270cbe7_release(&t260); h19_ret0 = t47; goto hero_bb51; hero_bb9:
-    t41 = h5_f2; t42 = t41.hero_as.hero_err; hero_failure_retain(&t42); t43 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t42}; t261 = h27_own27; h27_own27 = t43; h_0opt_2270cbe7_release(&t261); h19_ret0 = t43; goto hero_bb51; hero_bb10:
-#line 88
-    t103 = h2_m; t104 = HERO_STR_LIT(hero_str_3d6209f4); t105 = hero_str_eq(t103, t104); if (t105) goto hero_bb24; else goto hero_bb25; hero_bb11:
 #line 82
+    t41 = h5_f2; t42 = t41.hero_as.hero_err; hero_failure_retain(&t42); t43 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t42}; t261 = h27_own27; h27_own27 = t43; h_0opt_2270cbe7_release(&t261); h19_ret0 = t43; goto hero_bb51; hero_bb10:
+#line 96
+    t103 = h2_m; t104 = HERO_STR_LIT(hero_str_3d6209f4); t105 = hero_str_eq(t103, t104); if (t105) goto hero_bb24; else goto hero_bb25; hero_bb11:
+#line 86
     t51 = h2_m; t52 = HERO_STR_LIT(hero_str_1999f9); t53 = hero_str_eq(t51, t52); h7_b1 = t53; goto hero_bb12; hero_bb12: t54 = h7_b1; h6_b0 = t54; if (t54) goto hero_bb14; else goto hero_bb13; hero_bb13: t55 = h2_m; t56 = HERO_STR_LIT(hero_str_1e594c); t57 = hero_str_eq(t55, t56); h6_b0 = t57; goto hero_bb14; hero_bb14: t58 = h6_b0; if (t58) goto hero_bb15; else goto hero_bb16; hero_bb15:
     t59 = h0_line; t60 = ((__INT64_TYPE__)2); t61 = h_assemble_expect(t59, t60); t262 = h28_own28; h28_own28 = t61; h_0opt_e201354_release(&t262); t263 = h8_f3; h_0opt_e201354_retain(&t61); h8_f3 = t61; h_0opt_e201354_release(&t263); t62 = h8_f3; t63 = t62.hero_tag; t64 = ((__INT64_TYPE__)0); t65 = t63 == t64; if (t65) goto hero_bb17; else goto hero_bb18; hero_bb16: goto hero_bb10; hero_bb17:
-#line 85
-    t71 = h2_m; t72 = h_assemble_opcode_of(t71); t73 = h0_line.f_operands; t74 = ((__INT64_TYPE__)0); t75 = ((void)((t73 == ((void *)0) || t74 < 0 || t74 >= t73->len) ? hero_panic_index_at(t73, t74, "assemble.hero", "assemble.encode", 85, 48) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t73) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t73 + 1))[t74]); t76 = h0_line.f_number; t77 = h_program_register_of(t75, t76); t264 = h29_own29; h29_own29 = t77; h_0opt_e201354_release(&t264); t265 = h9_f4; h_0opt_e201354_retain(&t77); h9_f4 = t77; h_0opt_e201354_release(&t265); t78 = h9_f4; t79 = t78.hero_tag; t80 = ((__INT64_TYPE__)0); t81 = t79 == t80; if (t81) goto hero_bb19; else goto hero_bb20; hero_bb18:
-#line 83
+#line 90
+    t71 = h2_m; t72 = h_assemble_opcode_of(t71);
+    t73 = h0_line.f_operands; t74 = ((__INT64_TYPE__)0); t75 = ((void)((t73 == ((void *)0) || t74 < 0 || t74 >= t73->len) ? hero_panic_index_at(t73, t74, "assemble.hero", "assemble.encode", 91, 37) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t73) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t73 + 1))[t74]); t76 = h0_line.f_number; t77 = h_program_register_of(t75, t76); t264 = h29_own29; h29_own29 = t77; h_0opt_e201354_release(&t264); t265 = h9_f4; h_0opt_e201354_retain(&t77); h9_f4 = t77; h_0opt_e201354_release(&t265); t78 = h9_f4; t79 = t78.hero_tag; t80 = ((__INT64_TYPE__)0); t81 = t79 == t80; if (t81) goto hero_bb19; else goto hero_bb20; hero_bb18:
+#line 87
     t66 = h8_f3; t67 = t66.hero_as.hero_err; hero_failure_retain(&t67); t68 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t67}; t266 = h30_own30; h30_own30 = t68; h_0opt_2270cbe7_release(&t266); h19_ret0 = t68; goto hero_bb51; hero_bb19:
-#line 85
-    t85 = h9_f4; t86 = t85.hero_as.hero_ok; t87 = h0_line.f_operands; t88 = ((__INT64_TYPE__)1); t89 = ((void)((t87 == ((void *)0) || t88 < 0 || t88 >= t87->len) ? hero_panic_index_at(t87, t88, "assemble.hero", "assemble.encode", 85, 101) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t87) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t87 + 1))[t88]); t90 = h0_line.f_number; t91 = h_program_register_of(t89, t90); t267 = h31_own31; h31_own31 = t91; h_0opt_e201354_release(&t267); t268 = h10_f5; h_0opt_e201354_retain(&t91); h10_f5 = t91; h_0opt_e201354_release(&t268); t92 = h10_f5; t93 = t92.hero_tag; t94 = ((__INT64_TYPE__)0); t95 = t93 == t94; if (t95) goto hero_bb21; else goto hero_bb22; hero_bb20: t82 = h9_f4; t83 = t82.hero_as.hero_err; hero_failure_retain(&t83); t84 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t83}; t269 = h32_own32; h32_own32 = t84; h_0opt_2270cbe7_release(&t269); h19_ret0 = t84; goto hero_bb51; hero_bb21: t99 = h10_f5; t100 = t99.hero_as.hero_ok; t101 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t101, &t72); hero_array_push_owned(&t101, &t86); hero_array_push_owned(&t101, &t100); t270 = h33_own33; h33_own33 = t101; hero_array_decref(t270);
-#line 84
+#line 91
+    t85 = h9_f4; t86 = t85.hero_as.hero_ok;
+    t87 = h0_line.f_operands; t88 = ((__INT64_TYPE__)1); t89 = ((void)((t87 == ((void *)0) || t88 < 0 || t88 >= t87->len) ? hero_panic_index_at(t87, t88, "assemble.hero", "assemble.encode", 92, 37) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t87) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t87 + 1))[t88]); t90 = h0_line.f_number; t91 = h_program_register_of(t89, t90); t267 = h31_own31; h31_own31 = t91; h_0opt_e201354_release(&t267); t268 = h10_f5; h_0opt_e201354_retain(&t91); h10_f5 = t91; h_0opt_e201354_release(&t268); t92 = h10_f5; t93 = t92.hero_tag; t94 = ((__INT64_TYPE__)0); t95 = t93 == t94; if (t95) goto hero_bb21; else goto hero_bb22; hero_bb20:
+#line 91
+    t82 = h9_f4; t83 = t82.hero_as.hero_err; hero_failure_retain(&t83); t84 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t83}; t269 = h32_own32; h32_own32 = t84; h_0opt_2270cbe7_release(&t269); h19_ret0 = t84; goto hero_bb51; hero_bb21:
+    t99 = h10_f5; t100 = t99.hero_as.hero_ok;
+#line 89
+    t101 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t101, &t72); hero_array_push_owned(&t101, &t86); hero_array_push_owned(&t101, &t100); t270 = h33_own33; h33_own33 = t101; hero_array_decref(t270);
+#line 88
     hero_array_incref(t101); t102 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t101}; t271 = h34_own34; h34_own34 = t102; h_0opt_2270cbe7_release(&t271); h19_ret0 = t102; goto hero_bb51; hero_bb22:
-    t96 = h10_f5; t97 = t96.hero_as.hero_err; hero_failure_retain(&t97); t98 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t97}; t272 = h35_own35; h35_own35 = t98; h_0opt_2270cbe7_release(&t272); h19_ret0 = t98; goto hero_bb51; hero_bb23:
 #line 92
+    t96 = h10_f5; t97 = t96.hero_as.hero_err; hero_failure_retain(&t97); t98 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t97}; t272 = h35_own35; h35_own35 = t98; h_0opt_2270cbe7_release(&t272); h19_ret0 = t98; goto hero_bb51; hero_bb23:
+#line 100
     t136 = h2_m; t137 = HERO_STR_LIT(hero_str_e50e6cd); t138 = hero_str_eq(t136, t137); if (t138) goto hero_bb31; else goto hero_bb32; hero_bb24:
-#line 89
+#line 97
     t106 = h0_line; t107 = ((__INT64_TYPE__)1); t108 = h_assemble_expect(t106, t107); t273 = h36_own36; h36_own36 = t108; h_0opt_e201354_release(&t273); t274 = h11_f6; h_0opt_e201354_retain(&t108); h11_f6 = t108; h_0opt_e201354_release(&t274); t109 = h11_f6; t110 = t109.hero_tag; t111 = ((__INT64_TYPE__)0); t112 = t110 == t111; if (t112) goto hero_bb26; else goto hero_bb27; hero_bb25: goto hero_bb23; hero_bb26:
-    t118 = h_program_OP_PRINT(); t119 = h0_line.f_operands; t120 = ((__INT64_TYPE__)0); t121 = ((void)((t119 == ((void *)0) || t120 < 0 || t120 >= t119->len) ? hero_panic_index_at(t119, t120, "assemble.hero", "assemble.encode", 90, 58) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t119) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t119 + 1))[t120]); t122 = h0_line.f_number; t123 = h_program_register_of(t121, t122); t275 = h37_own37; h37_own37 = t123; h_0opt_e201354_release(&t275); t276 = h12_f7; h_0opt_e201354_retain(&t123); h12_f7 = t123; h_0opt_e201354_release(&t276); t124 = h12_f7; t125 = t124.hero_tag; t126 = ((__INT64_TYPE__)0); t127 = t125 == t126; if (t127) goto hero_bb28; else goto hero_bb29; hero_bb27:
-#line 89
+    t118 = h_program_OP_PRINT(); t119 = h0_line.f_operands; t120 = ((__INT64_TYPE__)0); t121 = ((void)((t119 == ((void *)0) || t120 < 0 || t120 >= t119->len) ? hero_panic_index_at(t119, t120, "assemble.hero", "assemble.encode", 98, 58) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t119) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t119 + 1))[t120]); t122 = h0_line.f_number; t123 = h_program_register_of(t121, t122); t275 = h37_own37; h37_own37 = t123; h_0opt_e201354_release(&t275); t276 = h12_f7; h_0opt_e201354_retain(&t123); h12_f7 = t123; h_0opt_e201354_release(&t276); t124 = h12_f7; t125 = t124.hero_tag; t126 = ((__INT64_TYPE__)0); t127 = t125 == t126; if (t127) goto hero_bb28; else goto hero_bb29; hero_bb27:
+#line 97
     t113 = h11_f6; t114 = t113.hero_as.hero_err; hero_failure_retain(&t114); t115 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t114}; t277 = h38_own38; h38_own38 = t115; h_0opt_2270cbe7_release(&t277); h19_ret0 = t115; goto hero_bb51; hero_bb28:
     t131 = h12_f7; t132 = t131.hero_as.hero_ok; t133 = ((__INT64_TYPE__)0); t134 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t134, &t118); hero_array_push_owned(&t134, &t132); hero_array_push_owned(&t134, &t133); t278 = h39_own39; h39_own39 = t134; hero_array_decref(t278); hero_array_incref(t134); t135 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t134}; t279 = h40_own40; h40_own40 = t135; h_0opt_2270cbe7_release(&t279); h19_ret0 = t135; goto hero_bb51; hero_bb29: t128 = h12_f7; t129 = t128.hero_as.hero_err; hero_failure_retain(&t129); t130 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t129}; t280 = h41_own41; h41_own41 = t130; h_0opt_2270cbe7_release(&t280); h19_ret0 = t130; goto hero_bb51; hero_bb30:
-#line 98
+#line 110
     t183 = h2_m; t184 = HERO_STR_LIT(hero_str_1bf9f1); t185 = hero_str_eq(t183, t184); if (t185) goto hero_bb40; else goto hero_bb41; hero_bb31:
-#line 93
+#line 101
     t139 = h0_line; t140 = ((__INT64_TYPE__)2); t141 = h_assemble_expect(t139, t140); t281 = h42_own42; h42_own42 = t141; h_0opt_e201354_release(&t281); t282 = h13_f8; h_0opt_e201354_retain(&t141); h13_f8 = t141; h_0opt_e201354_release(&t282); t142 = h13_f8; t143 = t142.hero_tag; t144 = ((__INT64_TYPE__)0); t145 = t143 == t144; if (t145) goto hero_bb33; else goto hero_bb34; hero_bb32: goto hero_bb30; hero_bb33:
-#line 95
-    t151 = h_program_OP_JMPZ(); t152 = h0_line.f_operands; t153 = ((__INT64_TYPE__)0); t154 = ((void)((t152 == ((void *)0) || t153 < 0 || t153 >= t152->len) ? hero_panic_index_at(t152, t153, "assemble.hero", "assemble.encode", 95, 51) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t152) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t152 + 1))[t153]); t155 = h0_line.f_number; t156 = h_program_register_of(t154, t155); t283 = h43_own43; h43_own43 = t156; h_0opt_e201354_release(&t283); t284 = h14_f9; h_0opt_e201354_retain(&t156); h14_f9 = t156; h_0opt_e201354_release(&t284); t157 = h14_f9; t158 = t157.hero_tag; t159 = ((__INT64_TYPE__)0); t160 = t158 == t159; if (t160) goto hero_bb35; else goto hero_bb36; hero_bb34:
-#line 93
+#line 104
+    t151 = h_program_OP_JMPZ();
+    t152 = h0_line.f_operands; t153 = ((__INT64_TYPE__)0); t154 = ((void)((t152 == ((void *)0) || t153 < 0 || t153 >= t152->len) ? hero_panic_index_at(t152, t153, "assemble.hero", "assemble.encode", 105, 37) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t152) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t152 + 1))[t153]); t155 = h0_line.f_number; t156 = h_program_register_of(t154, t155); t283 = h43_own43; h43_own43 = t156; h_0opt_e201354_release(&t283); t284 = h14_f9; h_0opt_e201354_retain(&t156); h14_f9 = t156; h_0opt_e201354_release(&t284); t157 = h14_f9; t158 = t157.hero_tag; t159 = ((__INT64_TYPE__)0); t160 = t158 == t159; if (t160) goto hero_bb35; else goto hero_bb36; hero_bb34:
+#line 101
     t146 = h13_f8; t147 = t146.hero_as.hero_err; hero_failure_retain(&t147); t148 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t147}; t285 = h44_own44; h44_own44 = t148; h_0opt_2270cbe7_release(&t285); h19_ret0 = t148; goto hero_bb51; hero_bb35:
-#line 95
-    t164 = h14_f9; t165 = t164.hero_as.hero_ok; t166 = h0_line.f_operands; t167 = ((__INT64_TYPE__)1); t168 = ((void)((t166 == ((void *)0) || t167 < 0 || t167 >= t166->len) ? hero_panic_index_at(t166, t167, "assemble.hero", "assemble.encode", 95, 94) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t166) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t166 + 1))[t167]); t169 = h1_labels; t170 = h0_line.f_number; t171 = h_assemble_target_of(t168, t169, t170); t286 = h45_own45; h45_own45 = t171; h_0opt_e201354_release(&t286); t287 = h15_f10; h_0opt_e201354_retain(&t171); h15_f10 = t171; h_0opt_e201354_release(&t287); t172 = h15_f10; t173 = t172.hero_tag; t174 = ((__INT64_TYPE__)0); t175 = t173 == t174; if (t175) goto hero_bb37; else goto hero_bb38; hero_bb36: t161 = h14_f9; t162 = t161.hero_as.hero_err; hero_failure_retain(&t162); t163 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t162}; t288 = h46_own46; h46_own46 = t163; h_0opt_2270cbe7_release(&t288); h19_ret0 = t163; goto hero_bb51; hero_bb37: t179 = h15_f10; t180 = t179.hero_as.hero_ok; t181 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t181, &t151); hero_array_push_owned(&t181, &t165); hero_array_push_owned(&t181, &t180); t289 = h47_own47; h47_own47 = t181; hero_array_decref(t289);
-#line 94
-    hero_array_incref(t181); t182 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t181}; t290 = h48_own48; h48_own48 = t182; h_0opt_2270cbe7_release(&t290); h19_ret0 = t182; goto hero_bb51; hero_bb38:
-    t176 = h15_f10; t177 = t176.hero_as.hero_err; hero_failure_retain(&t177); t178 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t177}; t291 = h49_own49; h49_own49 = t178; h_0opt_2270cbe7_release(&t291); h19_ret0 = t178; goto hero_bb51; hero_bb39:
+#line 105
+    t164 = h14_f9; t165 = t164.hero_as.hero_ok;
+    t166 = h0_line.f_operands; t167 = ((__INT64_TYPE__)1); t168 = ((void)((t166 == ((void *)0) || t167 < 0 || t167 >= t166->len) ? hero_panic_index_at(t166, t167, "assemble.hero", "assemble.encode", 106, 27) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t166) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t166 + 1))[t167]); t169 = h1_labels; t170 = h0_line.f_number; t171 = h_assemble_target_of(t168, t169, t170); t286 = h45_own45; h45_own45 = t171; h_0opt_e201354_release(&t286); t287 = h15_f10; h_0opt_e201354_retain(&t171); h15_f10 = t171; h_0opt_e201354_release(&t287); t172 = h15_f10; t173 = t172.hero_tag; t174 = ((__INT64_TYPE__)0); t175 = t173 == t174; if (t175) goto hero_bb37; else goto hero_bb38; hero_bb36:
+#line 105
+    t161 = h14_f9; t162 = t161.hero_as.hero_err; hero_failure_retain(&t162); t163 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t162}; t288 = h46_own46; h46_own46 = t163; h_0opt_2270cbe7_release(&t288); h19_ret0 = t163; goto hero_bb51; hero_bb37:
+    t179 = h15_f10; t180 = t179.hero_as.hero_ok;
+#line 103
+    t181 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t181, &t151); hero_array_push_owned(&t181, &t165); hero_array_push_owned(&t181, &t180); t289 = h47_own47; h47_own47 = t181; hero_array_decref(t289);
 #line 102
+    hero_array_incref(t181); t182 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t181}; t290 = h48_own48; h48_own48 = t182; h_0opt_2270cbe7_release(&t290); h19_ret0 = t182; goto hero_bb51; hero_bb38:
+#line 106
+    t176 = h15_f10; t177 = t176.hero_as.hero_err; hero_failure_retain(&t177); t178 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t177}; t291 = h49_own49; h49_own49 = t178; h_0opt_2270cbe7_release(&t291); h19_ret0 = t178; goto hero_bb51; hero_bb39:
+#line 114
     t217 = h2_m; t218 = HERO_STR_LIT(hero_str_e092519); t219 = hero_str_eq(t217, t218); if (t219) goto hero_bb47; else goto hero_bb48; hero_bb40:
-#line 99
+#line 111
     t186 = h0_line; t187 = ((__INT64_TYPE__)1); t188 = h_assemble_expect(t186, t187); t292 = h50_own50; h50_own50 = t188; h_0opt_e201354_release(&t292); t293 = h16_f11; h_0opt_e201354_retain(&t188); h16_f11 = t188; h_0opt_e201354_release(&t293); t189 = h16_f11; t190 = t189.hero_tag; t191 = ((__INT64_TYPE__)0); t192 = t190 == t191; if (t192) goto hero_bb42; else goto hero_bb43; hero_bb41: goto hero_bb39; hero_bb42:
-    t198 = h_program_OP_JMP(); t199 = h0_line.f_operands; t200 = ((__INT64_TYPE__)0); t201 = ((void)((t199 == ((void *)0) || t200 < 0 || t200 >= t199->len) ? hero_panic_index_at(t199, t200, "assemble.hero", "assemble.encode", 100, 46) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t199) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t199 + 1))[t200]); t202 = h1_labels; t203 = h0_line.f_number; t204 = h_assemble_target_of(t201, t202, t203); t294 = h51_own51; h51_own51 = t204; h_0opt_e201354_release(&t294); t295 = h17_f12; h_0opt_e201354_retain(&t204); h17_f12 = t204; h_0opt_e201354_release(&t295); t205 = h17_f12; t206 = t205.hero_tag; t207 = ((__INT64_TYPE__)0); t208 = t206 == t207; if (t208) goto hero_bb44; else goto hero_bb45; hero_bb43:
-#line 99
+    t198 = h_program_OP_JMP(); t199 = h0_line.f_operands; t200 = ((__INT64_TYPE__)0); t201 = ((void)((t199 == ((void *)0) || t200 < 0 || t200 >= t199->len) ? hero_panic_index_at(t199, t200, "assemble.hero", "assemble.encode", 112, 46) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t199) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t199 + 1))[t200]); t202 = h1_labels; t203 = h0_line.f_number; t204 = h_assemble_target_of(t201, t202, t203); t294 = h51_own51; h51_own51 = t204; h_0opt_e201354_release(&t294); t295 = h17_f12; h_0opt_e201354_retain(&t204); h17_f12 = t204; h_0opt_e201354_release(&t295); t205 = h17_f12; t206 = t205.hero_tag; t207 = ((__INT64_TYPE__)0); t208 = t206 == t207; if (t208) goto hero_bb44; else goto hero_bb45; hero_bb43:
+#line 111
     t193 = h16_f11; t194 = t193.hero_as.hero_err; hero_failure_retain(&t194); t195 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t194}; t296 = h52_own52; h52_own52 = t195; h_0opt_2270cbe7_release(&t296); h19_ret0 = t195; goto hero_bb51; hero_bb44:
     t212 = h17_f12; t213 = t212.hero_as.hero_ok; t214 = ((__INT64_TYPE__)0); t215 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t215, &t198); hero_array_push_owned(&t215, &t213); hero_array_push_owned(&t215, &t214); t297 = h53_own53; h53_own53 = t215; hero_array_decref(t297); hero_array_incref(t215); t216 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t215}; t298 = h54_own54; h54_own54 = t216; h_0opt_2270cbe7_release(&t298); h19_ret0 = t216; goto hero_bb51; hero_bb45: t209 = h17_f12; t210 = t209.hero_as.hero_err; hero_failure_retain(&t210); t211 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t210}; t299 = h55_own55; h55_own55 = t211; h_0opt_2270cbe7_release(&t299); h19_ret0 = t211; goto hero_bb51; hero_bb46:
-#line 106
+#line 118
     t237 = h_assemble_ERR_UNKNOWN_INSTRUCTION(); t300 = h56_own56; h56_own56 = t237; hero_str_decref(t300);
     t238 = HERO_STR_LIT(hero_str_75f7c07a); t239 = h0_line.f_number; t240 = hero_int_to_str(t239); t301 = h57_own57; h57_own57 = t240; hero_str_decref(t301); t241 = hero_str_concat(t238, t240); t302 = h58_own58; h58_own58 = t241; hero_str_decref(t302); t242 = HERO_STR_LIT(hero_str_3e09749b); t243 = hero_str_concat(t241, t242); t303 = h59_own59; h59_own59 = t243; hero_str_decref(t303); t244 = h2_m; t245 = hero_str_concat(t243, t244); t304 = h60_own60; h60_own60 = t245; hero_str_decref(t304); t246 = HERO_STR_LIT(hero_str_19325099); t247 = hero_str_concat(t245, t246); t305 = h61_own61; h61_own61 = t247; hero_str_decref(t305);
-#line 105
+#line 117
     hero_str_incref(t237); hero_str_incref(t247); t248 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t237, .hero_msg = t247}}; t306 = h62_own62; h62_own62 = t248; h_0opt_2270cbe7_release(&t306); h19_ret0 = t248; goto hero_bb51; hero_bb47:
-#line 103
+#line 115
     t220 = h0_line; t221 = ((__INT64_TYPE__)0); t222 = h_assemble_expect(t220, t221); t307 = h63_own63; h63_own63 = t222; h_0opt_e201354_release(&t307); t308 = h18_f13; h_0opt_e201354_retain(&t222); h18_f13 = t222; h_0opt_e201354_release(&t308); t223 = h18_f13; t224 = t223.hero_tag; t225 = ((__INT64_TYPE__)0); t226 = t224 == t225; if (t226) goto hero_bb49; else goto hero_bb50; hero_bb48: goto hero_bb46; hero_bb49:
     t232 = h_program_OP_HALT(); t233 = ((__INT64_TYPE__)0); t234 = ((__INT64_TYPE__)0); t235 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t235, &t232); hero_array_push_owned(&t235, &t233); hero_array_push_owned(&t235, &t234); t309 = h64_own64; h64_own64 = t235; hero_array_decref(t309); hero_array_incref(t235); t236 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t235}; t310 = h65_own65; h65_own65 = t236; h_0opt_2270cbe7_release(&t310); h19_ret0 = t236; goto hero_bb51; hero_bb50:
-#line 103
+#line 115
     t227 = h18_f13; t228 = t227.hero_as.hero_err; hero_failure_retain(&t228); t229 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t228}; t311 = h66_own66; h66_own66 = t229; h_0opt_2270cbe7_release(&t311); h19_ret0 = t229; goto hero_bb51; hero_bb51:
-#line 818 "main.c"
+#line 842 "main.c"
     t249 = h19_ret0;
     h_0opt_2270cbe7_retain(&t249);
     hero_str_release_at(&h2_m);
@@ -882,33 +906,33 @@ h_0opt_2270cbe7 h_assemble_encode(h_program_Line h0_line, HeroMapHeader * h1_lab
     return t249;
 }
 
-#line 110 "examples/assembler/assemble.hero"
+#line 122 "examples/assembler/assemble.hero"
 int64_t h_assemble_opcode_of(HeroStr h0_m) { HERO_NODEBUG int64_t h1_ret0, t4, t8, t9, t10; HERO_NODEBUG HeroStr t1, t2, t5, t6; HERO_NODEBUG _Bool t3, t7; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_m; t2 = HERO_STR_LIT(hero_str_d614da1); t3 = hero_str_eq(t1, t2); if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 114
+#line 126
     t5 = h0_m; t6 = HERO_STR_LIT(hero_str_1999f9); t7 = hero_str_eq(t5, t6); if (t7) goto hero_bb5; else goto hero_bb6; hero_bb2:
-#line 112
+#line 124
     t4 = h_program_OP_COPY(); h1_ret0 = t4; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
-#line 116
+#line 128
     t9 = h_program_OP_SUB(); h1_ret0 = t9; goto hero_bb7; hero_bb5:
-#line 115
+#line 127
     t8 = h_program_OP_ADD(); h1_ret0 = t8; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 897 "main.c"
+#line 921 "main.c"
     t10 = h1_ret0;
     return t10;
 }
 
-#line 118 "examples/assembler/assemble.hero"
+#line 130 "examples/assembler/assemble.hero"
 h_0opt_e201354 h_assemble_expect(h_program_Line h0_line, int64_t h1_wanted) { HERO_NODEBUG h_0opt_e201354 h2_ret0 = {0}, h3_own3 = {0}, h15_own15 = {0}, t25, t27, t28, t29, t41; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, h13_own13 = {0}, h14_own14 = {0}, t5, t6, t8, t9, t10, t11, t12, t13, t14, t15, t17, t18, t19, t20, t23, t24, t30, t31, t32, t33, t34, t35, t36, t37, t38, t39, t40; HERO_NODEBUG HeroArrayHeader *t1, *t21; HERO_NODEBUG int64_t t2, t3, t7, t16, t22, t26; HERO_NODEBUG _Bool t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_line.f_operands; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); t3 = h1_wanted; t4 = t2 != t3; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 124
+#line 136
     t26 = h1_wanted; t27 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t26}; t29 = h3_own3; h3_own3 = t27; h_0opt_e201354_release(&t29); h2_ret0 = t27; goto hero_bb4; hero_bb2:
-#line 121
+#line 133
     t5 = h_assemble_ERR_BAD_OPERAND_COUNT(); t30 = h4_own4; h4_own4 = t5; hero_str_decref(t30);
     t6 = HERO_STR_LIT(hero_str_75f7c07a); t7 = h0_line.f_number; t8 = hero_int_to_str(t7); t31 = h5_own5; h5_own5 = t8; hero_str_decref(t31); t9 = hero_str_concat(t6, t8); t32 = h6_own6; h6_own6 = t9; hero_str_decref(t32); t10 = HERO_STR_LIT(hero_str_f40ca); t11 = hero_str_concat(t9, t10); t33 = h7_own7; h7_own7 = t11; hero_str_decref(t33); t12 = h0_line.f_mnemonic; t13 = hero_str_concat(t11, t12); t34 = h8_own8; h8_own8 = t13; hero_str_decref(t34); t14 = HERO_STR_LIT(hero_str_b55ab14); t15 = hero_str_concat(t13, t14); t35 = h9_own9; h9_own9 = t15; hero_str_decref(t35); t16 = h1_wanted; t17 = hero_int_to_str(t16); t36 = h10_own10; h10_own10 = t17; hero_str_decref(t36); t18 = hero_str_concat(t15, t17); t37 = h11_own11; h11_own11 = t18; hero_str_decref(t37); t19 = HERO_STR_LIT(hero_str_7b4e69fb); t20 = hero_str_concat(t18, t19); t38 = h12_own12; h12_own12 = t20; hero_str_decref(t38); t21 = h0_line.f_operands; t22 = ((void)(t21 == ((void *)0) ? ((void)hero_array_len(t21), hero_unreachable()) : (void)0), t21->len); t23 = hero_int_to_str(t22); t39 = h13_own13; h13_own13 = t23; hero_str_decref(t39); t24 = hero_str_concat(t20, t23); t40 = h14_own14; h14_own14 = t24; hero_str_decref(t40);
-#line 120
+#line 132
     hero_str_incref(t5); hero_str_incref(t24); t25 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t5, .hero_msg = t24}}; t41 = h15_own15; h15_own15 = t25; h_0opt_e201354_release(&t41); h2_ret0 = t25; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 912 "main.c"
+#line 936 "main.c"
     t28 = h2_ret0;
     h_0opt_e201354_retain(&t28);
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
@@ -927,16 +951,16 @@ h_0opt_e201354 h_assemble_expect(h_program_Line h0_line, int64_t h1_wanted) { HE
     return t28;
 }
 
-#line 128 "examples/assembler/assemble.hero"
+#line 140 "examples/assembler/assemble.hero"
 h_0opt_e201354 h_assemble_target_of(HeroStr h0_name, HeroMapHeader * h1_labels, int64_t h2_number) { HERO_NODEBUG h_0opt_e201354 h3_s0 = {0}, h5_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h14_own14 = {0}, t3, t4, t6, t11, t23, t24, t25, t26, t27, t34; int64_t h4_at; HERO_NODEBUG HeroStr h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, h13_own13 = {0}, t2, t12, t13, t15, t16, t17, t18, t19, t20, t21, t22, t28, t29, t30, t31, t32, t33; HERO_NODEBUG HeroMapHeader *t1; HERO_NODEBUG int64_t t5, t7, t8, t9, t10, t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h1_labels; t2 = h0_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"assemble.hero", "assemble.target_of", 129, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t1, &t2, &hero_here); if (hero_found == ((void *)0)) { t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t3.hero_as.hero_ok, hero_found); } } t25 = h6_own6; h6_own6 = t3; h_0opt_e201354_release(&t25); t26 = h3_s0; h_0opt_e201354_retain(&t3); h3_s0 = t3; h_0opt_e201354_release(&t26); t4 = h3_s0; t5 = t4.hero_tag; switch (t5) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
-    t6 = h3_s0; t7 = t6.hero_as.hero_ok; h4_at = t7; t8 = h4_at; t9 = h_program_WORDS(); if (__builtin_mul_overflow(t8, t9, &t10)) hero_panic_overflow_at("assemble.hero", "assemble.target_of", 130, 29); t11 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t10}; t27 = h7_own7; h7_own7 = t11; h_0opt_e201354_release(&t27); h5_ret0 = t11; goto hero_bb4; hero_bb3:
-#line 132
+    t1 = h1_labels; t2 = h0_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"assemble.hero", "assemble.target_of", 141, 11}; HERO_NODEBUG const void *hero_found = hero_map_find_at(t1, &t2, &hero_here); if (hero_found == ((void *)0)) { t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_missing_key()}; } else { t3 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0)}; HERO_DESC_COPY(&hero_desc_int)(&t3.hero_as.hero_ok, hero_found); } } t25 = h6_own6; h6_own6 = t3; h_0opt_e201354_release(&t25); t26 = h3_s0; h_0opt_e201354_retain(&t3); h3_s0 = t3; h_0opt_e201354_release(&t26); t4 = h3_s0; t5 = t4.hero_tag; switch (t5) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
+    t6 = h3_s0; t7 = t6.hero_as.hero_ok; h4_at = t7; t8 = h4_at; t9 = h_program_WORDS(); if (__builtin_mul_overflow(t8, t9, &t10)) hero_panic_overflow_at("assemble.hero", "assemble.target_of", 142, 29); t11 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t10}; t27 = h7_own7; h7_own7 = t11; h_0opt_e201354_release(&t27); h5_ret0 = t11; goto hero_bb4; hero_bb3:
+#line 144
     t12 = h_assemble_ERR_UNKNOWN_LABEL(); t28 = h8_own8; h8_own8 = t12; hero_str_decref(t28);
     t13 = HERO_STR_LIT(hero_str_75f7c07a); t14 = h2_number; t15 = hero_int_to_str(t14); t29 = h9_own9; h9_own9 = t15; hero_str_decref(t29); t16 = hero_str_concat(t13, t15); t30 = h10_own10; h10_own10 = t16; hero_str_decref(t30); t17 = HERO_STR_LIT(hero_str_393bfd31); t18 = hero_str_concat(t16, t17); t31 = h11_own11; h11_own11 = t18; hero_str_decref(t31); t19 = h0_name; t20 = hero_str_concat(t18, t19); t32 = h12_own12; h12_own12 = t20; hero_str_decref(t32); t21 = HERO_STR_LIT(hero_str_60); t22 = hero_str_concat(t20, t21); t33 = h13_own13; h13_own13 = t22; hero_str_decref(t33);
-#line 131
+#line 143
     hero_str_incref(t12); hero_str_incref(t22); t23 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t12, .hero_msg = t22}}; t34 = h14_own14; h14_own14 = t23; h_0opt_e201354_release(&t34); h5_ret0 = t23; goto hero_bb4; hero_bb4:
-#line 940 "main.c"
+#line 964 "main.c"
     t24 = h5_ret0;
     h_0opt_e201354_retain(&t24);
     h_0opt_e201354_release(hero_slot_escape(&h3_s0));
@@ -952,10 +976,10 @@ h_0opt_e201354 h_assemble_target_of(HeroStr h0_name, HeroMapHeader * h1_labels, 
     return t24;
 }
 
-#line 165 "examples/assembler/assemble.hero"
+#line 177 "examples/assembler/assemble.hero"
 HeroStr h_assemble_code_of(HeroStr h0_text) { HERO_NODEBUG h_0opt_40eff9f5 h1_s0 = {0}, h5_own5 = {0}, t3, t4, t7, t12, t13; HERO_NODEBUG HeroStr h2_r0 = {0}, t1, t6, t9, t10, t14, t16; HeroFailure h3_e = {0}; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t2, *t11; HERO_NODEBUG int64_t t5; HERO_NODEBUG HeroFailure t8, t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_text; t2 = h_program_read(t1); t11 = h4_own4; h4_own4 = t2; hero_array_decref(t11); t3 = h_assemble_assemble(t2); t12 = h5_own5; h5_own5 = t3; h_0opt_40eff9f5_release(&t12); t13 = h1_s0; h_0opt_40eff9f5_retain(&t3); h1_s0 = t3; h_0opt_40eff9f5_release(&t13); t4 = h1_s0; t5 = t4.hero_tag; switch (t5) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t10 = h2_r0;
-#line 959 "main.c"
+#line 983 "main.c"
     hero_str_incref(t10);
     h_0opt_40eff9f5_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_r0);
@@ -964,21 +988,21 @@ HeroStr h_assemble_code_of(HeroStr h0_text) { HERO_NODEBUG h_0opt_40eff9f5 h1_s0
     h_0opt_40eff9f5_release(hero_slot_escape(&h5_own5));
     return t10;
 hero_bb2:
-#line 167 "examples/assembler/assemble.hero"
+#line 179 "examples/assembler/assemble.hero"
     t6 = HERO_STR_LIT(hero_str_7b992235);
-#line 166
+#line 178
     t14 = h2_r0; hero_str_incref(t6); h2_r0 = t6; hero_str_decref(t14); goto hero_bb1; hero_bb3:
-#line 168
+#line 180
     t7 = h1_s0; t8 = t7.hero_as.hero_err; t15 = h3_e; hero_failure_retain(&t8); h3_e = t8; hero_failure_release(&t15); t9 = h3_e.hero_code;
-#line 166
+#line 178
     t16 = h2_r0; hero_str_incref(t9); h2_r0 = t9; hero_str_decref(t16); goto hero_bb1;
-#line 976 "main.c"
+#line 1000 "main.c"
 }
 
 #line 26 "examples/assembler/machine.hero"
 HeroStr h_machine_ERR_BAD_OPCODE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_37102433);
-#line 982 "main.c"
+#line 1006 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -986,7 +1010,7 @@ HeroStr h_machine_ERR_BAD_OPCODE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STO
 #line 29 "examples/assembler/machine.hero"
 HeroStr h_machine_ERR_OUT_OF_FUEL(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_2ba30e4);
-#line 990 "main.c"
+#line 1014 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -994,7 +1018,7 @@ HeroStr h_machine_ERR_OUT_OF_FUEL(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_ST
 #line 32 "examples/assembler/machine.hero"
 HeroStr h_machine_ERR_RAN_OFF_THE_END(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_5eb0412c);
-#line 998 "main.c"
+#line 1022 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1002,7 +1026,7 @@ HeroStr h_machine_ERR_RAN_OFF_THE_END(void) { HERO_NODEBUG HeroStr t1; HERO_ENTR
 #line 35 "examples/assembler/machine.hero"
 HeroStr h_machine_ERR_DOES_NOT_FIT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_2633b9f3);
-#line 1006 "main.c"
+#line 1030 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1010,13 +1034,13 @@ HeroStr h_machine_ERR_DOES_NOT_FIT(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_S
 #line 39 "examples/assembler/machine.hero"
 int64_t h_machine_MAX(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)9223372036854775807); return t1;
-#line 1014 "main.c"
+#line 1038 "main.c"
 }
 
 #line 42 "examples/assembler/machine.hero"
 int64_t h_machine_MIN(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (-__INT64_MAX__ - 1); return t1;
-#line 1020 "main.c"
+#line 1044 "main.c"
 }
 
 #line 50 "examples/assembler/machine.hero"
@@ -1044,7 +1068,7 @@ h_0opt_5a58f2ca h_machine_run(HeroArrayHeader * h0_code, int64_t h1_fuel) { h_ma
 #line 64
     t45 = h2_m.f_output; hero_array_incref(t45); t46 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t45}; t82 = h21_own21; h21_own21 = t46; h_0opt_5a58f2ca_release(&t82); h9_ret0 = t46; goto hero_bb14; hero_bb11: goto hero_bb9; hero_bb12:
     goto hero_bb1; hero_bb13: t55 = h8_f0; t56 = t55.hero_as.hero_err; hero_failure_retain(&t56); t57 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t56}; t83 = h22_own22; h22_own22 = t57; h_0opt_5a58f2ca_release(&t83); h9_ret0 = t57; goto hero_bb14; hero_bb14:
-#line 1048 "main.c"
+#line 1072 "main.c"
     t68 = h9_ret0;
     h_0opt_5a58f2ca_retain(&t68);
     h_machine_0Machine_release(hero_slot_escape(&h2_m));
@@ -1097,7 +1121,7 @@ h_0opt_e201354 h_machine_step(h_machine_Machine *ph0_m, int64_t h1_opcode, int64
 #line 89
     t76 = h3_b; (*ph0_m).f_pc = t76;
     t77 = h1_opcode; t78 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t77}; t109 = h20_own20; h20_own20 = t78; h_0opt_e201354_release(&t109); h6_ret0 = t78; goto hero_bb23; hero_bb22: goto hero_bb20; hero_bb23:
-#line 1101 "main.c"
+#line 1125 "main.c"
     t92 = h6_ret0;
     h_0opt_e201354_retain(&t92);
     h_0opt_e201354_release(hero_slot_escape(&h4_f0));
@@ -1132,7 +1156,7 @@ h_0opt_e201354 h_machine_sum(int64_t h0_left, int64_t h1_right) { HERO_NODEBUG _
 #line 105
     t17 = h0_left; t18 = h_machine_MIN(); t19 = h1_right; if (__builtin_sub_overflow(t18, t19, &t20)) hero_panic_overflow_at("machine.hero", "machine.sum", 105, 28); t21 = t17 < t20; h3_b1 = t21; goto hero_bb8; hero_bb8: t22 = h3_b1; if (t22) goto hero_bb9; else goto hero_bb10; hero_bb9:
     t23 = h0_left; t24 = HERO_STR_LIT(hero_str_2b); t25 = h1_right; t26 = h_machine_outside(t23, t24, t25); t34 = h7_own7; h7_own7 = t26; h_0opt_e201354_release(&t34); h4_ret0 = t26; goto hero_bb11; hero_bb10: goto hero_bb6; hero_bb11:
-#line 1136 "main.c"
+#line 1160 "main.c"
     t31 = h4_ret0;
     h_0opt_e201354_retain(&t31);
     h_0opt_e201354_release(hero_slot_escape(&h5_own5));
@@ -1154,7 +1178,7 @@ h_0opt_e201354 h_machine_difference(int64_t h0_left, int64_t h1_right) { HERO_NO
 #line 116
     t17 = h0_left; t18 = h_machine_MIN(); t19 = h1_right; if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("machine.hero", "machine.difference", 116, 28); t21 = t17 < t20; h3_b1 = t21; goto hero_bb8; hero_bb8: t22 = h3_b1; if (t22) goto hero_bb9; else goto hero_bb10; hero_bb9:
     t23 = h0_left; t24 = HERO_STR_LIT(hero_str_2d); t25 = h1_right; t26 = h_machine_outside(t23, t24, t25); t34 = h7_own7; h7_own7 = t26; h_0opt_e201354_release(&t34); h4_ret0 = t26; goto hero_bb11; hero_bb10: goto hero_bb6; hero_bb11:
-#line 1158 "main.c"
+#line 1182 "main.c"
     t31 = h4_ret0;
     h_0opt_e201354_retain(&t31);
     h_0opt_e201354_release(hero_slot_escape(&h5_own5));
@@ -1166,7 +1190,7 @@ h_0opt_e201354 h_machine_difference(int64_t h0_left, int64_t h1_right) { HERO_NO
 #line 122 "examples/assembler/machine.hero"
 h_0opt_e201354 h_machine_outside(int64_t h0_left, HeroStr h1_op, int64_t h2_right) { HERO_NODEBUG HeroStr h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, h10_own10 = {0}, t1, t3, t5, t6, t7, t8, t9, t10, t11, t12, t13, t14, t16, t17, t18, t19, t20, t21, t22, t23; HERO_NODEBUG h_0opt_e201354 h11_own11 = {0}, t15, t24; HERO_NODEBUG int64_t t2, t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_machine_ERR_DOES_NOT_FIT(); t16 = h3_own3; h3_own3 = t1; hero_str_decref(t16); t2 = h0_left; t3 = h1_op; t4 = h2_right; t5 = hero_int_to_str(t2); t17 = h4_own4; h4_own4 = t5; hero_str_decref(t17); t6 = HERO_STR_LIT(hero_str_20); t7 = HERO_STR_LIT(hero_str_20); t8 = hero_int_to_str(t4); t18 = h5_own5; h5_own5 = t8; hero_str_decref(t18); t9 = HERO_STR_LIT(hero_str_2fa7d3cc); t10 = hero_str_concat(t5, t6); t19 = h6_own6; h6_own6 = t10; hero_str_decref(t19); t11 = hero_str_concat(t10, t3); t20 = h7_own7; h7_own7 = t11; hero_str_decref(t20); t12 = hero_str_concat(t11, t7); t21 = h8_own8; h8_own8 = t12; hero_str_decref(t21); t13 = hero_str_concat(t12, t8); t22 = h9_own9; h9_own9 = t13; hero_str_decref(t22); t14 = hero_str_concat(t13, t9); t23 = h10_own10; h10_own10 = t14; hero_str_decref(t23); hero_str_incref(t1); hero_str_incref(t14); t15 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t14}}; t24 = h11_own11; h11_own11 = t15; h_0opt_e201354_release(&t24);
-#line 1170 "main.c"
+#line 1194 "main.c"
     h_0opt_e201354_retain(&t15);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -1186,7 +1210,7 @@ h_0opt_5a58f2ca h_machine_execute(HeroStr h0_text, int64_t h1_fuel) { HERO_NODEB
     t13 = h3_out.f_code; t14 = h1_fuel; t15 = h_machine_run(t13, t14); t21 = h7_own7; h7_own7 = t15; h_0opt_5a58f2ca_release(&t21); h4_ret0 = t15; goto hero_bb3; hero_bb2:
 #line 129
     t8 = h2_f0; t9 = t8.hero_as.hero_err; hero_failure_retain(&t9); t10 = (h_0opt_5a58f2ca){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t9}; t22 = h8_own8; h8_own8 = t10; h_0opt_5a58f2ca_release(&t22); h4_ret0 = t10; goto hero_bb3; hero_bb3:
-#line 1190 "main.c"
+#line 1214 "main.c"
     t16 = h4_ret0;
     h_0opt_5a58f2ca_retain(&t16);
     h_0opt_40eff9f5_release(hero_slot_escape(&h2_f0));
@@ -1201,7 +1225,7 @@ h_0opt_5a58f2ca h_machine_execute(HeroStr h0_text, int64_t h1_fuel) { HERO_NODEB
 #line 188 "examples/assembler/machine.hero"
 HeroStr h_machine_code_of(HeroStr h0_text, int64_t h1_fuel) { HERO_NODEBUG h_0opt_5a58f2ca h2_s0 = {0}, h5_own5 = {0}, t3, t4, t7, t11, t12; HERO_NODEBUG HeroStr h3_r0 = {0}, t1, t6, t9, t10, t13, t15; HeroFailure h4_e = {0}; HERO_NODEBUG int64_t t2, t5; HERO_NODEBUG HeroFailure t8, t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_text; t2 = h1_fuel; t3 = h_machine_execute(t1, t2); t11 = h5_own5; h5_own5 = t3; h_0opt_5a58f2ca_release(&t11); t12 = h2_s0; h_0opt_5a58f2ca_retain(&t3); h2_s0 = t3; h_0opt_5a58f2ca_release(&t12); t4 = h2_s0; t5 = t4.hero_tag; switch (t5) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t10 = h3_r0;
-#line 1205 "main.c"
+#line 1229 "main.c"
     hero_str_incref(t10);
     h_0opt_5a58f2ca_release(hero_slot_escape(&h2_s0));
     hero_str_release_at(&h3_r0);
@@ -1217,13 +1241,13 @@ hero_bb2:
     t7 = h2_s0; t8 = t7.hero_as.hero_err; t14 = h4_e; hero_failure_retain(&t8); h4_e = t8; hero_failure_release(&t14); t9 = h4_e.hero_code;
 #line 189
     t15 = h3_r0; hero_str_incref(t9); h3_r0 = t9; hero_str_decref(t15); goto hero_bb1;
-#line 1221 "main.c"
+#line 1245 "main.c"
 }
 
 #line 32 "examples/assembler/program.hero"
 HeroStr h_program_ERR_BAD_NUMBER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_14a4096d);
-#line 1227 "main.c"
+#line 1251 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1231,7 +1255,7 @@ HeroStr h_program_ERR_BAD_NUMBER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STO
 #line 35 "examples/assembler/program.hero"
 HeroStr h_program_ERR_BAD_REGISTER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_52629714);
-#line 1235 "main.c"
+#line 1259 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1239,61 +1263,61 @@ HeroStr h_program_ERR_BAD_REGISTER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_S
 #line 38 "examples/assembler/program.hero"
 int64_t h_program_OP_LOAD(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); return t1;
-#line 1243 "main.c"
+#line 1267 "main.c"
 }
 
 #line 41 "examples/assembler/program.hero"
 int64_t h_program_OP_COPY(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); return t1;
-#line 1249 "main.c"
+#line 1273 "main.c"
 }
 
 #line 44 "examples/assembler/program.hero"
 int64_t h_program_OP_ADD(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)2); return t1;
-#line 1255 "main.c"
+#line 1279 "main.c"
 }
 
 #line 47 "examples/assembler/program.hero"
 int64_t h_program_OP_SUB(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); return t1;
-#line 1261 "main.c"
+#line 1285 "main.c"
 }
 
 #line 50 "examples/assembler/program.hero"
 int64_t h_program_OP_PRINT(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)4); return t1;
-#line 1267 "main.c"
+#line 1291 "main.c"
 }
 
 #line 53 "examples/assembler/program.hero"
 int64_t h_program_OP_JMPZ(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)5); return t1;
-#line 1273 "main.c"
+#line 1297 "main.c"
 }
 
 #line 56 "examples/assembler/program.hero"
 int64_t h_program_OP_JMP(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)6); return t1;
-#line 1279 "main.c"
+#line 1303 "main.c"
 }
 
 #line 59 "examples/assembler/program.hero"
 int64_t h_program_OP_HALT(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)7); return t1;
-#line 1285 "main.c"
+#line 1309 "main.c"
 }
 
 #line 62 "examples/assembler/program.hero"
 int64_t h_program_WORDS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)3); return t1;
-#line 1291 "main.c"
+#line 1315 "main.c"
 }
 
 #line 65 "examples/assembler/program.hero"
 int64_t h_program_REGISTERS(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)4); return t1;
-#line 1297 "main.c"
+#line 1321 "main.c"
 }
 
 #line 78 "examples/assembler/program.hero"
@@ -1306,7 +1330,7 @@ HeroArrayHeader * h_program_split_on(HeroStr h0_text, uint8_t h1_c) { HeroArrayH
     t8 = h4_i; t9 = h0_text; t10 = hero_str_len(t9); t11 = t8 == t10; h5_b0 = t11; if (t11) goto hero_bb6; else goto hero_bb5; hero_bb3:
 #line 92
     t35 = h2_out;
-#line 1310 "main.c"
+#line 1334 "main.c"
     hero_array_incref(t35);
     hero_array_release_at(&h2_out);
     hero_str_release_at(&h6_piece);
@@ -1326,7 +1350,7 @@ hero_bb4:
     t29 = h4_i; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("program.hero", "program.split_on", 89, 21); h3_start = t31; goto hero_bb4; hero_bb10:
 #line 88
     t27 = h6_piece; hero_array_push_owned(&h2_out, &t27); goto hero_bb9; hero_bb11: goto hero_bb9;
-#line 1330 "main.c"
+#line 1354 "main.c"
 }
 
 #line 99 "examples/assembler/program.hero"
@@ -1362,7 +1386,7 @@ h_program_Line h_program_read_line(HeroStr h0_text, int64_t h1_number) { HeroStr
     t48 = h5_label; t49 = h2_body; t50 = hero_array_new(&hero_desc_str, 1); t78 = h22_own22; h22_own22 = t50; hero_array_decref(t78); t51 = h1_number; hero_str_incref(t48); hero_str_incref(t49); hero_array_incref(t50); t52 = (h_program_Line){.f_label = t48, .f_mnemonic = t49, .f_operands = t50, .f_number = t51}; t79 = h23_own23; h23_own23 = t52; h_program_0Line_release(&t79);
 #line 118
     t80 = h9_r0; h_program_0Line_retain(&t52); h9_r0 = t52; h_program_0Line_release(&t80); goto hero_bb10; hero_bb13:
-#line 1366 "main.c"
+#line 1390 "main.c"
     t54 = h11_ret0;
     h_program_0Line_retain(&t54);
     hero_str_release_at(&h2_body);
@@ -1401,7 +1425,7 @@ HeroArrayHeader * h_program_read(HeroStr h0_text) { HeroArrayHeader * h1_out = {
     t21 = h4_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("program.hero", "program.read", 126, 9); h4_i0 = t23; goto hero_bb1; hero_bb4:
 #line 130
     t24 = h1_out;
-#line 1405 "main.c"
+#line 1429 "main.c"
     hero_array_incref(t24);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h3_xs0);
@@ -1430,7 +1454,7 @@ h_0opt_e201354 h_program_register_of(HeroStr h0_word, int64_t h1_number) { HERO_
     t49 = h6_n; t50 = h_program_REGISTERS(); t51 = t49 >= t50; if (t51) goto hero_bb13; else goto hero_bb14; hero_bb11:
 #line 146
     t45 = h5_f0; t46 = t45.hero_as.hero_err;
-#line 1434 "main.c"
+#line 1458 "main.c"
     hero_panic_must_at(t46, "program.hero", "program.register_of", 146, 9);
     hero_unreachable();
 hero_bb12:
@@ -1441,7 +1465,7 @@ hero_bb12:
     t53 = HERO_STR_LIT(hero_str_75f7c07a); t54 = h1_number; t55 = hero_int_to_str(t54); t78 = h18_own18; h18_own18 = t55; hero_str_decref(t78); t56 = hero_str_concat(t53, t55); t79 = h19_own19; h19_own19 = t56; hero_str_decref(t79); t57 = HERO_STR_LIT(hero_str_f40ca); t58 = hero_str_concat(t56, t57); t80 = h20_own20; h20_own20 = t58; hero_str_decref(t80); t59 = h0_word; t60 = hero_str_concat(t58, t59); t81 = h21_own21; h21_own21 = t60; hero_str_decref(t81); t61 = HERO_STR_LIT(hero_str_7494754c); t62 = hero_str_concat(t60, t61); t82 = h22_own22; h22_own22 = t62; hero_str_decref(t82);
 #line 149
     hero_str_incref(t52); hero_str_incref(t62); t63 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t52, .hero_msg = t62}}; t83 = h23_own23; h23_own23 = t63; h_0opt_e201354_release(&t83); h7_ret0 = t63; goto hero_bb15; hero_bb14: goto hero_bb12; hero_bb15:
-#line 1445 "main.c"
+#line 1469 "main.c"
     t66 = h7_ret0;
     h_0opt_e201354_retain(&t66);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
@@ -1469,7 +1493,7 @@ h_0opt_e201354 h_program_number_of(HeroStr h0_word, int64_t h1_number) { HERO_NO
     t1 = h0_word; t2 = h_numbers_atoi(t1); t22 = h6_own6; h6_own6 = t2; h_0opt_e201354_release(&t22); t23 = h2_s0; h_0opt_e201354_retain(&t2); h2_s0 = t2; h_0opt_e201354_release(&t23); t3 = h2_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb2:
     t5 = h2_s0; t6 = t5.hero_as.hero_ok; h3_n = t6; t7 = h3_n; t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t7}; t24 = h7_own7; h7_own7 = t8; h_0opt_e201354_release(&t24); h5_ret0 = t8; goto hero_bb4; hero_bb3:
     t9 = h2_s0; t10 = t9.hero_as.hero_err; t25 = h4_e; hero_failure_retain(&t10); h4_e = t10; hero_failure_release(&t25); t11 = h_program_ERR_BAD_NUMBER(); t26 = h8_own8; h8_own8 = t11; hero_str_decref(t26); t12 = HERO_STR_LIT(hero_str_75f7c07a); t13 = h1_number; t14 = hero_int_to_str(t13); t27 = h9_own9; h9_own9 = t14; hero_str_decref(t27); t15 = hero_str_concat(t12, t14); t28 = h10_own10; h10_own10 = t15; hero_str_decref(t28); t16 = HERO_STR_LIT(hero_str_1dce); t17 = hero_str_concat(t15, t16); t29 = h11_own11; h11_own11 = t17; hero_str_decref(t29); t18 = h4_e.hero_msg; t19 = hero_str_concat(t17, t18); t30 = h12_own12; h12_own12 = t19; hero_str_decref(t30); hero_str_incref(t11); hero_str_incref(t19); t20 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t11, .hero_msg = t19}}; t31 = h13_own13; h13_own13 = t20; h_0opt_e201354_release(&t31); h5_ret0 = t20; goto hero_bb4; hero_bb4:
-#line 1473 "main.c"
+#line 1497 "main.c"
     t21 = h5_ret0;
     h_0opt_e201354_retain(&t21);
     h_0opt_e201354_release(hero_slot_escape(&h2_s0));
@@ -1488,7 +1512,7 @@ h_0opt_e201354 h_program_number_of(HeroStr h0_word, int64_t h1_number) { HERO_NO
 #line 11 "examples/assembler/numbers.hero"
 HeroStr h_numbers_NOT_A_NUMBER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_71877a9b);
-#line 1492 "main.c"
+#line 1516 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -1496,13 +1520,13 @@ HeroStr h_numbers_NOT_A_NUMBER(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP;
 #line 18 "examples/assembler/numbers.hero"
 int64_t h_numbers_CUTOFF(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)-922337203685477580); return t1;
-#line 1500 "main.c"
+#line 1524 "main.c"
 }
 
 #line 21 "examples/assembler/numbers.hero"
 int64_t h_numbers_CUTLIM(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)8); return t1;
-#line 1506 "main.c"
+#line 1530 "main.c"
 }
 
 #line 27 "examples/assembler/numbers.hero"
@@ -1534,7 +1558,7 @@ h_0opt_e201354 h_numbers_atoi(HeroStr h0_s) { int64_t h1_at; HERO_NODEBUG _Bool 
     t65 = h4_total; t66 = h_numbers_CUTOFF(); t67 = t65 < t66; h8_b3 = t67; if (t67) goto hero_bb23; else goto hero_bb22; hero_bb20:
 #line 40
     t61 = h6_f0; t62 = t61.hero_as.hero_err;
-#line 1538 "main.c"
+#line 1562 "main.c"
     hero_panic_must_at(t62, "numbers.hero", "numbers.atoi", 40, 17);
     hero_unreachable();
 hero_bb21:
@@ -1552,7 +1576,7 @@ hero_bb21:
     t110 = h4_total; if (__builtin_sub_overflow(((__INT64_TYPE__)0), t110, &t111)) hero_panic_overflow_at("numbers.hero", "numbers.atoi", 52, 15); t112 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t111}; t128 = h24_own24; h24_own24 = t112; h_0opt_e201354_release(&t128); h10_ret0 = t112; goto hero_bb34; hero_bb32:
 #line 51
     t104 = HERO_STR_LIT(hero_str_2633b9f3); t105 = h0_s; t106 = h_numbers_quoted(t105); t129 = h25_own25; h25_own25 = t106; hero_str_decref(t129); t107 = HERO_STR_LIT(hero_str_34adc7ac); t108 = hero_str_concat(t106, t107); t130 = h26_own26; h26_own26 = t108; hero_str_decref(t130); hero_str_incref(t104); hero_str_incref(t108); t109 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t104, .hero_msg = t108}}; t131 = h27_own27; h27_own27 = t109; h_0opt_e201354_release(&t131); h10_ret0 = t109; goto hero_bb34; hero_bb33: goto hero_bb31; hero_bb34:
-#line 1556 "main.c"
+#line 1580 "main.c"
     t113 = h10_ret0;
     h_0opt_e201354_retain(&t113);
     h_0opt_e201354_release(hero_slot_escape(&h6_f0));
@@ -1583,7 +1607,7 @@ HeroStr h_numbers_quoted(HeroStr h0_s) { HERO_NODEBUG HeroStr h1_ret0 = {0}, h2_
     t12 = h0_s; t13 = HERO_STR_LIT(hero_str_22); t14 = HERO_STR_LIT(hero_str_22); t15 = hero_str_concat(t13, t12); t18 = h2_own2; h2_own2 = t15; hero_str_decref(t18); t16 = hero_str_concat(t15, t14); t19 = h3_own3; h3_own3 = t16; hero_str_decref(t19); h1_ret0 = t16; goto hero_bb4; hero_bb2:
 #line 58
     t5 = h0_s; t6 = hero_str_len(t5); t7 = HERO_STR_LIT(hero_str_75bf279b); t8 = hero_int_to_str(t6); t20 = h4_own4; h4_own4 = t8; hero_str_decref(t20); t9 = HERO_STR_LIT(hero_str_391e7e27); t10 = hero_str_concat(t7, t8); t21 = h5_own5; h5_own5 = t10; hero_str_decref(t21); t11 = hero_str_concat(t10, t9); t22 = h6_own6; h6_own6 = t11; hero_str_decref(t22); h1_ret0 = t11; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 1587 "main.c"
+#line 1611 "main.c"
     t17 = h1_ret0;
     hero_str_incref(t17);
     hero_str_release_at(&h2_own2);
@@ -1606,7 +1630,7 @@ h_0opt_e201354 h_strings_first_at(HeroStr h0_s, HeroStr h1_part) { int64_t h2_at
     t15 = h2_at; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("strings.hero", "strings.first_at", 20, 14); h2_at = t17; goto hero_bb1; hero_bb5:
 #line 19
     t13 = h2_at; t14 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t29 = h7_own7; h7_own7 = t14; h_0opt_e201354_release(&t29); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 1610 "main.c"
+#line 1634 "main.c"
     t25 = h3_ret0;
     h_0opt_e201354_retain(&t25);
     hero_str_release_at(&h4_own4);
@@ -1628,7 +1652,7 @@ _Bool h_strings_holds_at(HeroStr h0_s, HeroStr h1_part, int64_t h2_at) { int64_t
     t16 = h3_i; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("strings.hero", "strings.holds_at", 32, 13); h3_i = t18; goto hero_bb1; hero_bb5:
 #line 31
     t15 = false; h4_ret0 = t15; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 1632 "main.c"
+#line 1656 "main.c"
     t20 = h4_ret0;
     return t20;
 }
@@ -1639,7 +1663,7 @@ h_0opt_10d3efb6 h_strings_split_once(HeroStr h0_s, HeroStr h1_sep) { HERO_NODEBU
     t13 = h0_s; t14 = ((__INT64_TYPE__)0); t15 = h3_at; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.split_once", 46, 30}; t16 = hero_str_slice_at(t13, t14, t15, &hero_here); } t30 = h6_own6; h6_own6 = t16; hero_str_decref(t30); t17 = h0_s; t18 = h3_at; t19 = h1_sep; t20 = hero_str_len(t19); if (__builtin_add_overflow(t18, t20, &t21)) hero_panic_overflow_at("strings.hero", "strings.split_once", 46, 77); t22 = h0_s; t23 = hero_str_len(t22); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.split_once", 46, 63}; t24 = hero_str_slice_at(t17, t21, t23, &hero_here); } t31 = h7_own7; h7_own7 = t24; hero_str_decref(t31); hero_str_incref(t16); hero_str_incref(t24); t25 = (h_strings_Halves){.f_before = t16, .f_after = t24}; t32 = h8_own8; h8_own8 = t25; h_strings_0Halves_release(&t32); h_strings_0Halves_retain(&t25); t26 = (h_0opt_10d3efb6){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t25}; t33 = h9_own9; h9_own9 = t26; h_0opt_10d3efb6_release(&t33); h4_ret0 = t26; goto hero_bb3; hero_bb2:
 #line 45
     t8 = h2_f0; t9 = t8.hero_as.hero_err; hero_failure_retain(&t9); t10 = (h_0opt_10d3efb6){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t9}; t34 = h10_own10; h10_own10 = t10; h_0opt_10d3efb6_release(&t34); h4_ret0 = t10; goto hero_bb3; hero_bb3:
-#line 1643 "main.c"
+#line 1667 "main.c"
     t27 = h4_ret0;
     h_0opt_10d3efb6_retain(&t27);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
@@ -1676,7 +1700,7 @@ HeroArrayHeader * h_strings_split_lines(HeroStr h0_s) { HeroArrayHeader * h1_out
     t25 = h4_cut; t26 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t25, t26, &t27)) hero_panic_overflow_at("strings.hero", "strings.split_lines", 61, 23); h4_cut = t27; goto hero_bb7; hero_bb11: goto hero_bb7; hero_bb12:
 #line 68
     t51 = h1_out;
-#line 1680 "main.c"
+#line 1704 "main.c"
     hero_array_incref(t51);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h6_own6);
@@ -1686,7 +1710,7 @@ HeroArrayHeader * h_strings_split_lines(HeroStr h0_s) { HeroArrayHeader * h1_out
 hero_bb13:
 #line 67 "examples/assembler/strings.hero"
     t45 = h0_s; t46 = h2_start; t47 = h0_s; t48 = hero_str_len(t47); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.split_lines", 67, 24}; t49 = hero_str_slice_at(t45, t46, t48, &hero_here); } t55 = h8_own8; h8_own8 = t49; hero_str_decref(t55); hero_array_push_owned(&h1_out, &t49); goto hero_bb12; hero_bb14: goto hero_bb12;
-#line 1690 "main.c"
+#line 1714 "main.c"
 }
 
 #line 71 "examples/assembler/strings.hero"
@@ -1704,14 +1728,14 @@ HeroStr h_strings_trim_space(HeroStr h0_s) { int64_t h1_start; HERO_NODEBUG _Boo
     t28 = h3_end; t29 = h0_s; t30 = h3_end; t31 = h_strings_space_ending(t29, t30); if (__builtin_sub_overflow(t28, t31, &t32)) hero_panic_overflow_at("strings.hero", "strings.trim_space", 80, 15); h3_end = t32; goto hero_bb6; hero_bb8:
 #line 82
     t33 = h0_s; t34 = h1_start; t35 = h3_end; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"strings.hero", "strings.trim_space", 82, 12}; t36 = hero_str_slice_at(t33, t34, t35, &hero_here); } t37 = h5_own5; h5_own5 = t36; hero_str_decref(t37);
-#line 1708 "main.c"
+#line 1732 "main.c"
     hero_str_incref(t36);
     hero_str_release_at(&h5_own5);
     return t36;
 hero_bb9:
 #line 79 "examples/assembler/strings.hero"
     t22 = h0_s; t23 = h3_end; t24 = h_strings_space_ending(t22, t23); t25 = ((__INT64_TYPE__)0); t26 = t24 > t25; h4_b1 = t26; goto hero_bb10; hero_bb10: t27 = h4_b1; if (t27) goto hero_bb7; else goto hero_bb8;
-#line 1715 "main.c"
+#line 1739 "main.c"
 }
 
 #line 87 "examples/assembler/strings.hero"
@@ -1728,7 +1752,7 @@ int64_t h_strings_space_ending(HeroStr h0_s, int64_t h1_at) { int64_t h2_first; 
     t32 = ((__INT64_TYPE__)0); h5_ret0 = t32; goto hero_bb11; hero_bb9:
 #line 94
     t29 = h1_at; t30 = h2_first; if (__builtin_sub_overflow(t29, t30, &t31)) hero_panic_overflow_at("strings.hero", "strings.space_ending", 94, 16); h5_ret0 = t31; goto hero_bb11; hero_bb10: goto hero_bb8; hero_bb11:
-#line 1732 "main.c"
+#line 1756 "main.c"
     t33 = h5_ret0;
     return t33;
 }
@@ -1775,34 +1799,34 @@ int64_t h_strings_space_at(HeroStr h0_s, int64_t h1_at) { uint8_t h2_c; HERO_NOD
 #line 126
     t115 = h8_second; t116 = ((__UINT64_TYPE__)128); t117 = t115 == t116; h21_b16 = t117; goto hero_bb51; hero_bb51: t118 = h21_b16; h20_b15 = t118; if (t118) goto hero_bb52; else goto hero_bb53; hero_bb52: t119 = h9_third; t120 = ((__UINT64_TYPE__)128); t121 = t119 == t120; h20_b15 = t121; goto hero_bb53; hero_bb53: t122 = h20_b15; if (t122) goto hero_bb54; else goto hero_bb55; hero_bb54:
     t123 = ((__INT64_TYPE__)3); h22_ret0 = t123; goto hero_bb56; hero_bb55: goto hero_bb49; hero_bb56:
-#line 1779 "main.c"
+#line 1803 "main.c"
     t125 = h22_ret0;
     return t125;
 }
 
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 1786 "main.c"
+#line 1810 "main.c"
 }
 
 #line 110 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_FOUND(void) { return HERO_OS_NOT_FOUND;
-#line 1791 "main.c"
+#line 1815 "main.c"
 }
 
 #line 111 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_TEXT(void) { return HERO_OS_NOT_TEXT;
-#line 1796 "main.c"
+#line 1820 "main.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 1801 "main.c"
+#line 1825 "main.c"
 }
 
 #line 122 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 1806 "main.c"
+#line 1830 "main.c"
 }
 
 #line 152 "<heroes library>"
@@ -1822,7 +1846,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 158
     t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 1826 "main.c"
+#line 1850 "main.c"
     t18 = h3_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h2_text);
@@ -1864,7 +1888,7 @@ h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller
     t33 = HERO_STR_LIT(hero_str_3e46668); t34 = HERO_STR_LIT(hero_str_b908f30); t35 = h0_path; t36 = hero_str_concat(t34, t35); t45 = h9_own9; h9_own9 = t36; hero_str_decref(t45); hero_str_incref(t33); hero_str_incref(t36); t37 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t33, .hero_msg = t36}}; t46 = h10_own10; h10_own10 = t37; h_0opt_f87774a_release(&t46); h3_ret0 = t37; goto hero_bb13; hero_bb11:
 #line 181
     t26 = HERO_STR_LIT(hero_str_34624695); t27 = HERO_STR_LIT(hero_str_d028710); t28 = h0_path; t29 = hero_str_concat(t27, t28); t47 = h11_own11; h11_own11 = t29; hero_str_decref(t47); t30 = HERO_STR_LIT(hero_str_612f4355); t31 = hero_str_concat(t29, t30); t48 = h12_own12; h12_own12 = t31; hero_str_decref(t48); hero_str_incref(t26); hero_str_incref(t31); t32 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t31}}; t49 = h13_own13; h13_own13 = t32; h_0opt_f87774a_release(&t49); h3_ret0 = t32; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 1868 "main.c"
+#line 1892 "main.c"
     t38 = h3_ret0;
     h_0opt_f87774a_retain(&t38);
     hero_str_release_at(&h2_text);
@@ -1895,7 +1919,7 @@ HeroArrayHeader * h_library_args_checked(const HeroPlace *hero_caller) { HeroArr
     t7 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t8 = (const char *)hero_args_raw(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t9 = h_library_validated(t8, hero_caller); t17 = h3_own3; h3_own3 = t9; h_0opt_f87774a_release(&t17); hero_array_push_owned(&h0_out, &t9);
     t11 = h1_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t13; goto hero_bb1; hero_bb3:
     t14 = h0_out;
-#line 1899 "main.c"
+#line 1923 "main.c"
     hero_array_incref(t14);
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h2_own2);
@@ -1912,7 +1936,7 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
-#line 1916 "main.c"
+#line 1940 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -1924,7 +1948,7 @@ hero_bb2:
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 1928 "main.c"
+#line 1952 "main.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
