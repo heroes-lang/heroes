@@ -1,0 +1,85 @@
+# Fixed 2026-12-04, lane b41-emit (defect 2879, found by lane rv32).
+# Symptom: `for k in range(from: 0, to: n)` made the whole list of `n`
+# numbers before its first pass, 8 bytes and more each: a loop to twenty
+# million held 431,439,872 bytes of resident set where its `while` twin
+# held 2,588,672, and a count read from a hostile file took a test past
+# 1 GB before the loop began.
+# Repair: a `for` over the built-in `range`, called by its name or with a
+# dot, is lowered as the count it is (`compiler/ir/counted.hero`), so its
+# blessed emission calls no `range` but the one a name holds below.
+# What this program pins is that every shape of such a loop means what the
+# list meant: the sum, a loop naming nothing, an empty range either way,
+# each bound evaluated once with `from` first, a bound the body moves,
+# `break` and `continue`, the two ends of `i64` with no overflow, the
+# dotted call, two loops nested, and a range held in a name, still a list.
+
+function told(word: str, value: i64) -> i64
+    print("evaluated ", word)
+    return value
+
+function main()
+    total: i64 @= 0
+
+    for k in range(from: 0, to: 20)
+        total @ total + k
+
+    print("sum ", total)
+    passes: i64 @= 0
+
+    for _ in range(from: 0, to: 3)
+        passes @ passes + 1
+
+    print("passes ", passes)
+
+    for k in range(from: 5, to: 2)
+        print("never ", k)
+
+    for k in range(from: 3, to: 3)
+        print("never ", k)
+
+    for k in range(from: told(word: "from", value: 1), to: told(word: "to", value: 4))
+        print("k ", k)
+
+    n: i64 @= 3
+    seen: i64 @= 0
+
+    for k in range(from: 0, to: n)
+        n @ n + 1
+        seen @ seen + k
+
+    print("n ", n, " seen ", seen)
+
+    for k in range(from: 0, to: 10)
+        if k == 2
+            continue
+
+        if k == 5
+            break
+        print("kept ", k)
+
+    top = 9223372036854775807
+
+    for k in range(from: top - 2, to: top)
+        print("high ", k)
+
+    least = 0 - 9223372036854775807 - 1
+
+    for k in range(from: least, to: least + 2)
+        print("low ", k)
+
+    start = 3
+
+    for k in start.range(to: 6)
+        print("dotted ", k)
+
+    pairs: i64 @= 0
+
+    for i in range(from: 0, to: 4)
+        for _ in range(from: i, to: 4)
+            pairs @ pairs + 1
+
+    print("pairs ", pairs)
+    xs = range(from: 0, to: 3)
+
+    for x in xs
+        print("held ", x)

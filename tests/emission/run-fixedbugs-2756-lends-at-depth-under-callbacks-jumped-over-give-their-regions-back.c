@@ -259,8 +259,6 @@ int64_t h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_
 int64_t h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_outer(int64_t h0_n);
 int64_t h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_local_then(int64_t h0_n);
 void h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_by_helper(int64_t h0_n);
 int64_t h_0cb_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_by_helper(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_by_helper(void);
@@ -357,7 +355,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2756lendsatdepthu
     t1 = hero_array_new(&hero_desc_u8, 1); t16 = h3_own3; h3_own3 = t1; hero_array_decref(t16); t17 = h1_md; hero_array_incref(t1); h1_md = t1; hero_array_decref(t17);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.lend_buffer", 23, 9}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer lv_fill_throw md 1106 1108 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e0_0 = ((__INT64_TYPE__)4096); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h1_md, hero_lend_e0_0, "lv_fill_throw", "md", &hero_here); (void)hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_fill_throw((void *)hero_lend_b0_0); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_fill_throw"); hero_unwind_returned(__builtin_frame_address(0)); h1_md = hero_lend_give_at(h1_md, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } }
     t3 = h1_md; t4 = ((void)(t3 == ((void *)0) ? ((void)hero_array_len(t3), hero_unreachable()) : (void)0), t3->len); t5 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t4}; t18 = h4_own4; h4_own4 = t5; h_0opt_e201354_release(&t18); t19 = h2_f0; h_0opt_e201354_retain(&t5); h2_f0 = t5; h_0opt_e201354_release(&t19); t6 = h2_f0; t7 = t6.hero_tag; t8 = ((__INT64_TYPE__)0); t9 = t7 == t8; if (t9) goto hero_bb1; else goto hero_bb2; hero_bb1: t12 = h2_f0; t13 = t12.hero_as.hero_ok; t14 = h0_n; if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.lend_buffer", 24, 12);
-#line 361 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 359 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
     hero_array_release_at(&h1_md);
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     hero_array_release_at(&h3_own3);
@@ -366,7 +364,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2756lendsatdepthu
 hero_bb2:
 #line 24 "tests/golden/run/fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero"
     t10 = h2_f0; t11 = t10.hero_as.hero_err;
-#line 370 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 368 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
     hero_panic_must_at(t11, "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.lend_buffer", 24, 12);
     hero_unreachable();
 }
@@ -380,7 +378,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2756lendsatdepthu
     t1 = ((__INT64_TYPE__)0); h1_x = t1;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.lend_local", 28, 9}; hero_lend_local_name(hero_lend_h1_x, "lv_put_throw", "x"); (void)hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_put_throw((void *)&h1_x); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_put_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = h1_x; t4 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t3}; t15 = h3_own3; h3_own3 = t4; h_0opt_e201354_release(&t15); t16 = h2_f0; h_0opt_e201354_retain(&t4); h2_f0 = t4; h_0opt_e201354_release(&t16); t5 = h2_f0; t6 = t5.hero_tag; t7 = ((__INT64_TYPE__)0); t8 = t6 == t7; if (t8) goto hero_bb1; else goto hero_bb2; hero_bb1: t11 = h2_f0; t12 = t11.hero_as.hero_ok; t13 = h0_n; if (__builtin_add_overflow(t12, t13, &t14)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.lend_local", 29, 12);
-#line 384 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 382 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_f0));
     h_0opt_e201354_release(hero_slot_escape(&h3_own3));
     hero_lend_local_give(hero_lend_h1_x);
@@ -388,7 +386,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2756lendsatdepthu
 hero_bb2:
 #line 29 "tests/golden/run/fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero"
     t9 = h2_f0; t10 = t9.hero_as.hero_err;
-#line 392 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 390 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
     hero_panic_must_at(t10, "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.lend_local", 29, 12);
     hero_unreachable();
 }
@@ -397,7 +395,7 @@ hero_bb2:
 #line 31 "tests/golden/run/fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero"
 int64_t h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_by_helper(int64_t h0_n) { hero_thread_guard("fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.by_helper"); HERO_NODEBUG int64_t t1, t2, t3, t4, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lend_buffer(t1); t3 = h0_n; t4 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lend_local(t3); if (__builtin_add_overflow(t2, t4, &t5)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.by_helper", 32, 12); return t5;
-#line 401 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 399 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
 }
 
 HERO_CB_DESC(hero_cbd_h_0cb_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_by_helper);
@@ -421,7 +419,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2756lendsatdepthu
     t1 = hero_array_new(&hero_desc_u8, 1); t4 = h2_own2; h2_own2 = t1; hero_array_decref(t4); t5 = h1_md; hero_array_incref(t1); h1_md = t1; hero_array_decref(t5);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.inner", 36, 9}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer lv_fill_throw md 1106 1108 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e0_0 = ((__INT64_TYPE__)4096); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h1_md, hero_lend_e0_0, "lv_fill_throw", "md", &hero_here); (void)hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_fill_throw((void *)hero_lend_b0_0); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_fill_throw"); hero_unwind_returned(__builtin_frame_address(0)); h1_md = hero_lend_give_at(h1_md, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } }
     t3 = h0_n;
-#line 425 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 423 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
     hero_array_release_at(&h1_md);
     hero_array_release_at(&h2_own2);
     return t3;
@@ -448,7 +446,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2756lendsatdepthu
     t1 = hero_array_new(&hero_desc_u8, 1); t19 = h4_own4; h4_own4 = t1; hero_array_decref(t19); t20 = h1_md; hero_array_incref(t1); h1_md = t1; hero_array_decref(t20);
     t2 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_inner; t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.outer", 41, 11}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(unsigned char *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(unsigned char *)0), void), "heroes-ffi-buffer lv_fill_then md 1171 1173 u8 unsigned char *"); HERO_NODEBUG int64_t hero_lend_e0_0 = ((__INT64_TYPE__)4096); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h1_md, hero_lend_e0_0, "lv_fill_then", "md", &hero_here); t4 = hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_fill_then((void *)hero_lend_b0_0, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t2), t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_fill_then"); hero_unwind_returned(__builtin_frame_address(0)); h1_md = hero_lend_give_at(h1_md, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } } h2_got = t4;
     t5 = h2_got; t6 = h1_md; t7 = ((__INT64_TYPE__)0); t8 = ((void)((t6 == ((void *)0) || t7 < 0 || t7 >= t6->len) ? hero_panic_index_at(t6, t7, "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.outer", 42, 18) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t6) != sizeof(uint8_t) ? hero_unreachable() : (void)0), ((uint8_t const *)(const void *)(t6 + 1))[t7]); t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t8}; t21 = h5_own5; h5_own5 = t9; h_0opt_e201354_release(&t21); t22 = h3_f0; h_0opt_e201354_retain(&t9); h3_f0 = t9; h_0opt_e201354_release(&t22); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)0); t13 = t11 == t12; if (t13) goto hero_bb1; else goto hero_bb2; hero_bb1: t16 = h3_f0; t17 = t16.hero_as.hero_ok; if (__builtin_add_overflow(t5, t17, &t18)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.outer", 42, 12);
-#line 452 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 450 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
     hero_array_release_at(&h1_md);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_array_release_at(&h4_own4);
@@ -457,7 +455,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugs2756lendsatdepthu
 hero_bb2:
 #line 42 "tests/golden/run/fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero"
     t14 = h3_f0; t15 = t14.hero_as.hero_err;
-#line 461 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 459 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
     hero_panic_must_at(t15, "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.outer", 42, 18);
     hero_unreachable();
 }
@@ -487,7 +485,7 @@ int64_t h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_
     t1 = ((__INT64_TYPE__)3); h1_x = t1;
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.local_then", 46, 9}; hero_lend_local_name(hero_lend_h1_x, "lv_put_throw", "x"); (void)hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_put_throw((void *)&h1_x); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_put_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = h0_n; hero_lend_local_give(hero_lend_h1_x); return t3;
-#line 491 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
+#line 489 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
 }
 #undef h1_x
 
@@ -508,38 +506,16 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 }
 
 #line 49 "tests/golden/run/fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero"
-void h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_main(void) { int64_t h0_total; HERO_NODEBUG HeroArrayHeader *h1_xs0 = {0}, *h4_own4 = {0}, *t4, *t7, *t10, *t31, *t32; HERO_NODEBUG int64_t h2_i0, t1, t2, t3, t5, t6, t8, t11, t12, t13, t15, t16, t17, t19, t20, t21, t23, t24, t25, t26, t27, t28, t30; int64_t h3_i; HERO_NODEBUG _Bool t9; HERO_NODEBUG h_0fn_48ac9712 t14, t18, t22; HERO_NODEBUG HeroStr t29; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_main(void) { int64_t h0_total; HERO_NODEBUG int64_t h1_to0, h2_i0, t1, t2, t3, t4, t5, t7, t8, t10, t11, t12, t14, t15, t16, t18, t19, t20, t21, t22, t23, t25; int64_t h3_i; HERO_NODEBUG _Bool t6; HERO_NODEBUG h_0fn_48ac9712 t9, t13, t17; HERO_NODEBUG HeroStr t24; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_total = t1;
 #line 52
-    t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)2000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 52, 14}; t4 = h_library_range(t2, t3, &hero_here); } t31 = h4_own4; h4_own4 = t4; hero_array_decref(t31); t32 = h1_xs0; hero_array_incref(t4); h1_xs0 = t4; hero_array_decref(t32); t5 = ((__INT64_TYPE__)0); h2_i0 = t5; goto hero_bb1; hero_bb1: t6 = h2_i0; t7 = h1_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h1_xs0; t11 = h2_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 52, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h3_i = t12;
-    t13 = h0_total; t14 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_by_helper; t15 = h3_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 25}; t16 = hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t14), t15); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t13, t16, &t17)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 17); t18 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_outer; t19 = h3_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 55}; t20 = hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t18), t19); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t17, t20, &t21)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 17); t22 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_local_then; t23 = h3_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 81}; t24 = hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t22), t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t21, t24, &t25)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 17); h0_total = t25; goto hero_bb3; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)2000); h1_to0 = t3; h2_i0 = t2; goto hero_bb1; hero_bb1: t4 = h2_i0; t5 = h1_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h2_i0; h3_i = t7;
+    t8 = h0_total; t9 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_by_helper; t10 = h3_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 25}; t11 = hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t9), t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t8, t11, &t12)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 17); t13 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_outer; t14 = h3_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 55}; t15 = hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t13), t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t12, t15, &t16)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 17); t17 = h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_local_then; t18 = h3_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 81}; t19 = hero_ccd_h_fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback_lv_try((h_0fn_48ac9712)hero_callback_of((void (*)(void))t17), t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lv_try"); hero_unwind_returned(__builtin_frame_address(0)); } if (__builtin_add_overflow(t16, t19, &t20)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 53, 17); h0_total = t20; goto hero_bb3; hero_bb3:
 #line 52
-    t26 = h2_i0; t27 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 52, 9); h2_i0 = t28; goto hero_bb1; hero_bb4:
+    t21 = h2_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.hero", "fixedbugs-2756-lends-at-depth-under-callbacks-jumped-over-give-their-regions-back.main", 52, 9); h2_i0 = t23; goto hero_bb1; hero_bb4:
 #line 55
-    t29 = HERO_STR_LIT(hero_str_6be498c9); t30 = h0_total; hero_print_str(t29); hero_print_int(t30); hero_print_end();
-#line 521 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
-    hero_array_release_at(&h1_xs0);
-    hero_array_release_at(&h4_own4);
-    return;
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 535 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
+    t24 = HERO_STR_LIT(hero_str_6be498c9); t25 = h0_total; hero_print_str(t24); hero_print_int(t25); hero_print_end(); return;
+#line 519 "fixedbugs2756lendsatdepthundercallbacksjumpedovergivetheirregionsback.c"
 }
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

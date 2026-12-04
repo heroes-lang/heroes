@@ -479,8 +479,6 @@ h_0opt_f87774a h_json_number_text(double h0_x);
 HeroStr h_json_quoted(HeroStr h0_s);
 HeroStr h_json_escape_of(uint8_t h0_c);
 HeroStr h_json_HEX(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_library_HERO_OS_OK(void);
 int64_t h_library_HERO_OS_NOT_FOUND(void);
 int64_t h_library_HERO_OS_NOT_TEXT(void);
@@ -510,7 +508,7 @@ HeroArrayHeader * h_main_text_arguments(void) { HeroArrayHeader * h0_given = {0}
     t29 = h2_i0; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("main.hero", "main.text_arguments", 25, 9); h2_i0 = t31; goto hero_bb1; hero_bb4:
 #line 32
     t32 = h0_given;
-#line 514 "main.c"
+#line 512 "main.c"
     hero_array_incref(t32);
     hero_array_release_at(&h0_given);
     hero_array_release_at(&h1_xs0);
@@ -531,7 +529,7 @@ hero_bb6:
 #line 29
     t19 = h0_given; t20 = ((void)(t19 == ((void *)0) ? ((void)hero_array_len(t19), hero_unreachable()) : (void)0), t19->len); t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("main.hero", "main.text_arguments", 29, 41); t23 = HERO_STR_LIT(hero_str_39de35d5); t24 = hero_int_to_str(t22); t40 = h8_own8; h8_own8 = t24; hero_str_decref(t40); t25 = HERO_STR_LIT(hero_str_5cf4fc9f); t26 = hero_str_concat(t23, t24); t41 = h9_own9; h9_own9 = t26; hero_str_decref(t41); t27 = hero_str_concat(t26, t25); t42 = h10_own10; h10_own10 = t27; hero_str_decref(t42); hero_print_str(t27); hero_print_end();
     t28 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.text_arguments", 30, 17}; h_library_exit(t28, &hero_here); } hero_unreachable(); goto hero_bb5;
-#line 535 "main.c"
+#line 533 "main.c"
 }
 
 #line 34 "examples/json/main.hero"
@@ -544,7 +542,7 @@ void h_main_main(void) { HeroArrayHeader * h0_given = {0}; HERO_NODEBUG h_0opt_f
 #line 38
     t6 = HERO_STR_LIT(hero_str_5b00a8bf); hero_print_str(t6); hero_print_end();
     t7 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.main", 39, 9}; h_library_exit(t7, &hero_here); } hero_unreachable(); goto hero_bb1; hero_bb3: goto hero_bb1; hero_bb4:
-#line 548 "main.c"
+#line 546 "main.c"
     hero_array_release_at(&h0_given);
     h_0opt_f87774a_release(hero_slot_escape(&h1_s0));
     hero_failure_release(&h2_e);
@@ -559,20 +557,20 @@ hero_bb5:
 #line 42 "examples/json/main.hero"
     t14 = h1_s0; t15 = t14.hero_as.hero_err; t33 = h2_e; hero_failure_retain(&t15); h2_e = t15; hero_failure_release(&t33); t16 = HERO_STR_LIT(hero_str_2d78c599); t17 = h0_given; t18 = ((__INT64_TYPE__)0); t19 = ((void)((t17 == ((void *)0) || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "main.hero", "main.main", 42, 43) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t17) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t17 + 1))[t18]); t20 = hero_str_concat(t16, t19); t34 = h6_own6; h6_own6 = t20; hero_str_decref(t34); t21 = HERO_STR_LIT(hero_str_1dce); t22 = hero_str_concat(t20, t21); t35 = h7_own7; h7_own7 = t22; hero_str_decref(t35); t23 = h2_e.hero_code; t24 = hero_str_concat(t22, t23); t36 = h8_own8; h8_own8 = t24; hero_str_decref(t36); h_main_stop(t24); goto hero_bb4; hero_bb6:
     t25 = h1_s0; t26 = t25.hero_as.hero_ok; t37 = h3_text; hero_str_incref(t26); h3_text = t26; hero_str_decref(t37); t27 = h3_text; t28 = h0_given; h_main_report(t27, t28); goto hero_bb4;
-#line 563 "main.c"
+#line 561 "main.c"
 }
 
 #line 46 "examples/json/main.hero"
 void h_main_stop(HeroStr h0_message) { HERO_NODEBUG HeroStr t1; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_message; hero_print_str(t1); hero_print_end();
     t2 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.stop", 48, 5}; h_library_exit(t2, &hero_here); } hero_unreachable(); return;
-#line 570 "main.c"
+#line 568 "main.c"
 }
 
 #line 50 "examples/json/main.hero"
 void h_main_report(HeroStr h0_text, HeroArrayHeader * h1_given) { HERO_NODEBUG h_0opt_2b821190 h2_s0 = {0}, h5_own5 = {0}, t2, t3, t5, t12, t16, t17; HeroFailure h3_e = {0}; h_json_Value h4_doc = {0}; HERO_NODEBUG HeroStr h6_own6 = {0}, h7_own7 = {0}, t1, t7, t8, t9, t10, t11, t19, t20; HERO_NODEBUG int64_t t4; HERO_NODEBUG HeroFailure t6, t18; HERO_NODEBUG h_json_Value t13, t14, t21; HERO_NODEBUG HeroArrayHeader *t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_text; t2 = h_json_parse(t1); t16 = h5_own5; h5_own5 = t2; h_0opt_2b821190_release(&t16); t17 = h2_s0; h_0opt_2b821190_retain(&t2); h2_s0 = t2; h_0opt_2b821190_release(&t17); t3 = h2_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb3; case 1: goto hero_bb2; default: hero_unreachable(); } hero_bb1:
-#line 576 "main.c"
+#line 574 "main.c"
     h_0opt_2b821190_release(hero_slot_escape(&h2_s0));
     hero_failure_release(&h3_e);
     h_json_0Value_release(hero_slot_escape(&h4_doc));
@@ -584,7 +582,7 @@ hero_bb2:
 #line 52 "examples/json/main.hero"
     t5 = h2_s0; t6 = t5.hero_as.hero_err; t18 = h3_e; hero_failure_retain(&t6); h3_e = t6; hero_failure_release(&t18); t7 = h3_e.hero_code; t8 = HERO_STR_LIT(hero_str_1dce); t9 = hero_str_concat(t7, t8); t19 = h6_own6; h6_own6 = t9; hero_str_decref(t19); t10 = h3_e.hero_msg; t11 = hero_str_concat(t9, t10); t20 = h7_own7; h7_own7 = t11; hero_str_decref(t20); h_main_stop(t11); goto hero_bb1; hero_bb3:
     t12 = h2_s0; t13 = t12.hero_as.hero_ok; t21 = h4_doc; h_json_0Value_retain(&t13); h4_doc = t13; h_json_0Value_release(&t21); t14 = h4_doc; t15 = h1_given; h_main_describe(t14, t15); goto hero_bb1;
-#line 588 "main.c"
+#line 586 "main.c"
 }
 
 #line 55 "examples/json/main.hero"
@@ -594,7 +592,7 @@ void h_main_describe(h_json_Value h0_doc, HeroArrayHeader * h1_given) { HERO_NOD
     t7 = h0_doc; t8 = h_main_shown(t7); t37 = h5_own5; h5_own5 = t8; hero_str_decref(t37); hero_print_str(t8); hero_print_end();
 #line 60
     t9 = h1_given; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = ((__INT64_TYPE__)1); t12 = t10 > t11; if (t12) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 598 "main.c"
+#line 596 "main.c"
     h_0opt_2b821190_release(hero_slot_escape(&h2_s0));
     hero_failure_release(&h3_e);
     h_json_0Value_release(hero_slot_escape(&h4_got));
@@ -607,13 +605,13 @@ hero_bb2:
     t13 = h0_doc; t14 = h1_given; t15 = ((__INT64_TYPE__)1); t16 = ((void)((t14 == ((void *)0) || t15 < 0 || t15 >= t14->len) ? hero_panic_index_at(t14, t15, "main.hero", "main.describe", 61, 31) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t14) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t14 + 1))[t15]); t17 = h_json_field(t13, t16); t38 = h6_own6; h6_own6 = t17; h_0opt_2b821190_release(&t38); t39 = h2_s0; h_0opt_2b821190_retain(&t17); h2_s0 = t17; h_0opt_2b821190_release(&t39); t18 = h2_s0; t19 = t18.hero_tag; switch (t19) { case 0: goto hero_bb6; case 1: goto hero_bb5; default: hero_unreachable(); } hero_bb3: goto hero_bb1; hero_bb4: goto hero_bb1; hero_bb5:
     t20 = h2_s0; t21 = t20.hero_as.hero_err; t40 = h3_e; hero_failure_retain(&t21); h3_e = t21; hero_failure_release(&t40); t22 = HERO_STR_LIT(hero_str_777af780); t23 = h1_given; t24 = ((__INT64_TYPE__)1); t25 = ((void)((t23 == ((void *)0) || t24 < 0 || t24 >= t23->len) ? hero_panic_index_at(t23, t24, "main.hero", "main.describe", 62, 40) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t23) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t23 + 1))[t24]); t26 = HERO_STR_LIT(hero_str_1dce); t27 = h3_e.hero_code; hero_print_str(t22); hero_print_str(t25); hero_print_str(t26); hero_print_str(t27); hero_print_end(); goto hero_bb4; hero_bb6:
     t28 = h2_s0; t29 = t28.hero_as.hero_ok; t41 = h4_got; h_json_0Value_retain(&t29); h4_got = t29; h_json_0Value_release(&t41); t30 = HERO_STR_LIT(hero_str_777af780); t31 = h1_given; t32 = ((__INT64_TYPE__)1); t33 = ((void)((t31 == ((void *)0) || t32 < 0 || t32 >= t31->len) ? hero_panic_index_at(t31, t32, "main.hero", "main.describe", 63, 40) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t31) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t31 + 1))[t32]); t34 = HERO_STR_LIT(hero_str_1dce); t35 = h4_got; t36 = h_main_shown(t35); t42 = h7_own7; h7_own7 = t36; hero_str_decref(t42); hero_print_str(t30); hero_print_str(t33); hero_print_str(t34); hero_print_str(t36); hero_print_end(); goto hero_bb4;
-#line 611 "main.c"
+#line 609 "main.c"
 }
 
 #line 68 "examples/json/main.hero"
 HeroStr h_main_shown(h_json_Value h0_v) { HERO_NODEBUG h_0opt_f87774a h1_s0 = {0}, h5_own5 = {0}, t2, t3, t5, t8, t16, t17; HERO_NODEBUG HeroStr h2_r0 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t7, t10, t11, t12, t13, t14, t15, t18, t19, t21, t22, t23; HeroStr h3_text = {0}; HeroFailure h4_e = {0}; HERO_NODEBUG h_json_Value t1; HERO_NODEBUG int64_t t4; HERO_NODEBUG HeroFailure t9, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t2 = h_json_render(t1); t16 = h5_own5; h5_own5 = t2; h_0opt_f87774a_release(&t16); t17 = h1_s0; h_0opt_f87774a_retain(&t2); h1_s0 = t2; h_0opt_f87774a_release(&t17); t3 = h1_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb2; case 1: goto hero_bb3; default: hero_unreachable(); } hero_bb1: t15 = h2_r0;
-#line 617 "main.c"
+#line 615 "main.c"
     hero_str_incref(t15);
     h_0opt_f87774a_release(hero_slot_escape(&h1_s0));
     hero_str_release_at(&h2_r0);
@@ -632,13 +630,13 @@ hero_bb2:
     t8 = h1_s0; t9 = t8.hero_as.hero_err; t20 = h4_e; hero_failure_retain(&t9); h4_e = t9; hero_failure_release(&t20); t10 = HERO_STR_LIT(hero_str_28); t11 = h4_e.hero_code; t12 = hero_str_concat(t10, t11); t21 = h6_own6; h6_own6 = t12; hero_str_decref(t21); t13 = HERO_STR_LIT(hero_str_29); t14 = hero_str_concat(t12, t13); t22 = h7_own7; h7_own7 = t14; hero_str_decref(t22);
 #line 69
     t23 = h2_r0; hero_str_incref(t14); h2_r0 = t14; hero_str_decref(t23); goto hero_bb1;
-#line 636 "main.c"
+#line 634 "main.c"
 }
 
 #line 74 "examples/json/main.hero"
 int64_t h_main_size(h_json_Value h0_v) { HERO_NODEBUG h_json_Value h1_s0 = {0}, t1, t2, t5, t11, t19; HERO_NODEBUG int64_t h2_r0, t3, t4, t7, t9, t10, t13, t16, t17, t18; h_json_0Value_c_array h3_a = {0}; h_json_0Value_c_object h4_o = {0}; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t8, *t15, *t22; HERO_NODEBUG h_json_0Value_c_array t6, t20; HERO_NODEBUG h_json_0Value_c_object t12, t21; HERO_NODEBUG HeroMapHeader *t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t19 = h1_s0; h_json_0Value_retain(&t1); h1_s0 = t1; h_json_0Value_release(&t19); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb2; case 2: goto hero_bb2; case 3: goto hero_bb2; case 4: goto hero_bb3; case 5: goto hero_bb4; default: hero_unreachable(); } hero_bb1: t18 = h2_r0;
-#line 642 "main.c"
+#line 640 "main.c"
     h_json_0Value_release(hero_slot_escape(&h1_s0));
     h_json_0Value_c_array_release(hero_slot_escape(&h3_a));
     h_json_0Value_c_object_release(hero_slot_escape(&h4_o));
@@ -657,7 +655,7 @@ hero_bb2:
     t11 = h1_s0; t12 = t11.hero_as.hero_c_object; t21 = h4_o; h_json_0Value_c_object_retain(&t12); h4_o = t12; h_json_0Value_c_object_release(&t21); t13 = ((__INT64_TYPE__)1); t14 = h4_o.f_fields; t15 = h_main_values_of(t14); t22 = h5_own5; h5_own5 = t15; hero_array_decref(t22); t16 = h_main_size_of_all(t15); if (__builtin_add_overflow(t13, t16, &t17)) hero_panic_overflow_at("main.hero", "main.size", 78, 58);
 #line 75
     h2_r0 = t17; goto hero_bb1;
-#line 661 "main.c"
+#line 659 "main.c"
 }
 
 #line 80 "examples/json/main.hero"
@@ -670,7 +668,7 @@ int64_t h_main_size_of_all(HeroArrayHeader * h0_items) { int64_t h1_total; HERO_
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("main.hero", "main.size_of_all", 83, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 86
     t18 = h1_total;
-#line 674 "main.c"
+#line 672 "main.c"
     hero_array_release_at(&h2_xs0);
     h_json_0Value_release(hero_slot_escape(&h4_item));
     return t18;
@@ -679,7 +677,7 @@ int64_t h_main_size_of_all(HeroArrayHeader * h0_items) { int64_t h1_total; HERO_
 #line 89 "examples/json/main.hero"
 int64_t h_main_depth(h_json_Value h0_v) { HERO_NODEBUG h_json_Value h1_s0 = {0}, t1, t2, t5, t11, t19; HERO_NODEBUG int64_t h2_r0, t3, t4, t7, t9, t10, t13, t16, t17, t18; h_json_0Value_c_array h3_a = {0}; h_json_0Value_c_object h4_o = {0}; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t8, *t15, *t22; HERO_NODEBUG h_json_0Value_c_array t6, t20; HERO_NODEBUG h_json_0Value_c_object t12, t21; HERO_NODEBUG HeroMapHeader *t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t19 = h1_s0; h_json_0Value_retain(&t1); h1_s0 = t1; h_json_0Value_release(&t19); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb2; case 2: goto hero_bb2; case 3: goto hero_bb2; case 4: goto hero_bb3; case 5: goto hero_bb4; default: hero_unreachable(); } hero_bb1: t18 = h2_r0;
-#line 683 "main.c"
+#line 681 "main.c"
     h_json_0Value_release(hero_slot_escape(&h1_s0));
     h_json_0Value_c_array_release(hero_slot_escape(&h3_a));
     h_json_0Value_c_object_release(hero_slot_escape(&h4_o));
@@ -698,7 +696,7 @@ hero_bb2:
     t11 = h1_s0; t12 = t11.hero_as.hero_c_object; t21 = h4_o; h_json_0Value_c_object_retain(&t12); h4_o = t12; h_json_0Value_c_object_release(&t21); t13 = ((__INT64_TYPE__)1); t14 = h4_o.f_fields; t15 = h_main_values_of(t14); t22 = h5_own5; h5_own5 = t15; hero_array_decref(t22); t16 = h_main_deepest(t15); if (__builtin_add_overflow(t13, t16, &t17)) hero_panic_overflow_at("main.hero", "main.depth", 93, 58);
 #line 90
     h2_r0 = t17; goto hero_bb1;
-#line 702 "main.c"
+#line 700 "main.c"
 }
 
 #line 95 "examples/json/main.hero"
@@ -713,7 +711,7 @@ int64_t h_main_deepest(HeroArrayHeader * h0_items) { int64_t h1_best; HERO_NODEB
     t17 = h3_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("main.hero", "main.deepest", 98, 9); h3_i0 = t19; goto hero_bb1; hero_bb4:
 #line 104
     t20 = h1_best;
-#line 717 "main.c"
+#line 715 "main.c"
     hero_array_release_at(&h2_xs0);
     h_json_0Value_release(hero_slot_escape(&h4_item));
     return t20;
@@ -722,7 +720,7 @@ hero_bb5:
 hero_bb6:
 #line 102 "examples/json/main.hero"
     t16 = h5_d; h1_best = t16; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 726 "main.c"
+#line 724 "main.c"
 }
 
 #line 108 "examples/json/main.hero"
@@ -735,7 +733,7 @@ HeroArrayHeader * h_main_values_of(HeroMapHeader * h0_fields) { HeroArrayHeader 
     t25 = h3_i0; t26 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("main.hero", "main.values_of", 111, 9); h3_i0 = t27; goto hero_bb1; hero_bb4:
 #line 114
     t28 = h1_out;
-#line 739 "main.c"
+#line 737 "main.c"
     hero_array_incref(t28);
     hero_array_release_at(&h1_out);
     hero_array_release_at(&h2_xs0);
@@ -748,7 +746,7 @@ HeroArrayHeader * h_main_values_of(HeroMapHeader * h0_fields) { HeroArrayHeader 
 hero_bb5:
 #line 112 "examples/json/main.hero"
     t22 = h5_f0; t23 = t22.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t23); goto hero_bb3; hero_bb6: t20 = h5_f0; t21 = t20.hero_as.hero_err;
-#line 752 "main.c"
+#line 750 "main.c"
     hero_panic_must_at(t21, "main.hero", "main.values_of", 112, 24);
     hero_unreachable();
 }
@@ -756,7 +754,7 @@ hero_bb5:
 #line 46 "examples/json/json.hero"
 HeroStr h_json_NOT_JSON(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_330ee464);
-#line 760 "main.c"
+#line 758 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -764,7 +762,7 @@ HeroStr h_json_NOT_JSON(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto h
 #line 51 "examples/json/json.hero"
 HeroStr h_json_NO_FIELD(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_beeb508);
-#line 768 "main.c"
+#line 766 "main.c"
     hero_str_incref(t1);
     return t1;
 }
@@ -772,13 +770,13 @@ HeroStr h_json_NO_FIELD(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto h
 #line 55 "examples/json/json.hero"
 int64_t h_json_DEEPEST(void) { HERO_NODEBUG int64_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)512); return t1;
-#line 776 "main.c"
+#line 774 "main.c"
 }
 
 #line 60 "examples/json/json.hero"
 double h_json_EXACT(void) { HERO_NODEBUG double t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = 0x1p+53; return t1;
-#line 782 "main.c"
+#line 780 "main.c"
 }
 
 #line 71 "examples/json/json.hero"
@@ -795,7 +793,7 @@ h_0opt_2b821190 h_json_parse(HeroStr h0_s) { h_json_Reader h1_r = {0}; HERO_NODE
     t22 = h3_v; h_json_0Value_retain(&t22); t23 = (h_0opt_2b821190){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t22}; t31 = h8_own8; h8_own8 = t23; h_0opt_2b821190_release(&t31); h4_ret0 = t23; goto hero_bb6; hero_bb4:
 #line 78
     t19 = h1_r; t20 = HERO_STR_LIT(hero_str_7638802b); t21 = h_json_0refused_1d7a8246(t19, t20); t32 = h9_own9; h9_own9 = t21; h_0opt_2b821190_release(&t32); h4_ret0 = t21; goto hero_bb6; hero_bb5: goto hero_bb3; hero_bb6:
-#line 799 "main.c"
+#line 797 "main.c"
     t24 = h4_ret0;
     h_0opt_2b821190_retain(&t24);
     h_json_0Reader_release(hero_slot_escape(&h1_r));
@@ -852,7 +850,7 @@ h_0opt_2b821190 h_json_value(h_json_Reader *ph0_r, int64_t h1_depth) { uint8_t h
     t90 = (*ph0_r); t91 = HERO_STR_LIT(hero_str_2f070c9a); t92 = h_json_0refused_1d7a8246(t90, t91); t114 = h27_own27; h27_own27 = t92; h_0opt_2b821190_release(&t114); h8_ret0 = t92; goto hero_bb38; hero_bb36:
 #line 108
     t88 = (h_json_Value){.hero_tag = h_json_0Value_tag_nothing}; t115 = h28_own28; h28_own28 = t88; h_json_0Value_release(&t115); h_json_0Value_retain(&t88); t89 = (h_0opt_2b821190){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t88}; t116 = h29_own29; h29_own29 = t89; h_0opt_2b821190_release(&t116); h8_ret0 = t89; goto hero_bb38; hero_bb37: goto hero_bb35; hero_bb38:
-#line 856 "main.c"
+#line 854 "main.c"
     t93 = h8_ret0;
     h_0opt_2b821190_retain(&t93);
     h_0opt_f87774a_release(hero_slot_escape(&h4_f0));
@@ -929,7 +927,7 @@ h_0opt_2b821190 h_json_object(h_json_Reader *ph0_r, int64_t h1_depth) { HeroMapH
     t70 = (*ph0_r).f_at; t71 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t70, t71, &t72)) hero_panic_overflow_at("json.hero", "json.object", 142, 16); (*ph0_r).f_at = t72; goto hero_bb4; hero_bb21:
 #line 141
     t67 = (*ph0_r); t68 = HERO_STR_LIT(hero_str_7d71fd66); t69 = h_json_0refused_1d7a8246(t67, t68); t93 = h19_own19; h19_own19 = t69; h_0opt_2b821190_release(&t93); h6_ret0 = t69; goto hero_bb23; hero_bb22: goto hero_bb20; hero_bb23:
-#line 933 "main.c"
+#line 931 "main.c"
     t76 = h6_ret0;
     h_0opt_2b821190_retain(&t76);
     hero_map_release_at(&h2_fields);
@@ -983,7 +981,7 @@ h_0opt_2b821190 h_json_array(h_json_Reader *ph0_r, int64_t h1_depth) { HeroArray
     t44 = (*ph0_r).f_at; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at("json.hero", "json.array", 167, 16); (*ph0_r).f_at = t46; goto hero_bb4; hero_bb13:
 #line 166
     t41 = (*ph0_r); t42 = HERO_STR_LIT(hero_str_790bc311); t43 = h_json_0refused_1d7a8246(t41, t42); t61 = h13_own13; h13_own13 = t43; h_0opt_2b821190_release(&t61); h4_ret0 = t43; goto hero_bb15; hero_bb14: goto hero_bb12; hero_bb15:
-#line 987 "main.c"
+#line 985 "main.c"
     t50 = h4_ret0;
     h_0opt_2b821190_retain(&t50);
     hero_array_release_at(&h2_items);
@@ -1016,7 +1014,7 @@ h_0opt_f87774a h_json_string(h_json_Reader *ph0_r) { HeroArrayHeader * h1_bytes 
 #line 182
     t15 = (*ph0_r).f_at; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("json.hero", "json.string", 182, 20); (*ph0_r).f_at = t17;
     t18 = h1_bytes; { HERO_NODEBUG int64_t hero_vb_status = 0; HERO_NODEBUG HeroStr hero_vb_text = hero_str_try_from_array(t18, &hero_vb_status); if (hero_vb_status == HERO_STR_OK) { t19 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_vb_text}; } else { t19 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_not_text()}; } } t61 = h8_own8; h8_own8 = t19; h_0opt_f87774a_release(&t61); t62 = h3_f0; h_0opt_f87774a_retain(&t19); h3_f0 = t19; h_0opt_f87774a_release(&t62); t20 = h3_f0; t21 = t20.hero_tag; t22 = ((__INT64_TYPE__)0); t23 = t21 == t22; if (t23) goto hero_bb7; else goto hero_bb8; hero_bb6: goto hero_bb4; hero_bb7: t26 = h3_f0; t27 = t26.hero_as.hero_ok; hero_str_incref(t27); t28 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t27}; t63 = h9_own9; h9_own9 = t28; h_0opt_f87774a_release(&t63); h5_ret0 = t28; goto hero_bb17; hero_bb8: t24 = h3_f0; t25 = t24.hero_as.hero_err;
-#line 1020 "main.c"
+#line 1018 "main.c"
     hero_panic_must_at(t25, "json.hero", "json.string", 183, 23);
     hero_unreachable();
 hero_bb9:
@@ -1029,7 +1027,7 @@ hero_bb9:
     t41 = (*ph0_r).f_at; t42 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t41, t42, &t43)) hero_panic_overflow_at("json.hero", "json.string", 190, 20); (*ph0_r).f_at = t43; goto hero_bb12; hero_bb14:
 #line 192
     t44 = h_json_escaped(&(*ph0_r), &h1_bytes); t65 = h11_own11; h11_own11 = t44; h_0opt_a8ea2_release(&t65); t66 = h4_f1; h_0opt_a8ea2_retain(&t44); h4_f1 = t44; h_0opt_a8ea2_release(&t66); t45 = h4_f1; t46 = t45.hero_tag; t47 = ((__INT64_TYPE__)0); t48 = t46 == t47; if (t48) goto hero_bb15; else goto hero_bb16; hero_bb15: goto hero_bb12; hero_bb16: t49 = h4_f1; t50 = t49.hero_as.hero_err; hero_failure_retain(&t50); t51 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t50}; t67 = h12_own12; h12_own12 = t51; h_0opt_f87774a_release(&t67); h5_ret0 = t51; goto hero_bb17; hero_bb17:
-#line 1033 "main.c"
+#line 1031 "main.c"
     t57 = h5_ret0;
     h_0opt_f87774a_retain(&t57);
     hero_array_release_at(&h1_bytes);
@@ -1080,7 +1078,7 @@ h_0opt_a8ea2 h_json_escaped(h_json_Reader *ph0_r, HeroArrayHeader * *ph1_bytes) 
     t75 = h6_point; h_json_utf8(&(*ph1_bytes), t75); goto hero_bb4; hero_bb24:
 #line 216
     t70 = h5_f0; t71 = t70.hero_as.hero_err; hero_failure_retain(&t71); t72 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t71}; t89 = h12_own12; h12_own12 = t72; h_0opt_a8ea2_release(&t89); h7_ret0 = t72; goto hero_bb25; hero_bb25:
-#line 1084 "main.c"
+#line 1082 "main.c"
     t83 = h7_ret0;
     h_0opt_a8ea2_retain(&t83);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
@@ -1126,7 +1124,7 @@ h_0opt_e201354 h_json_code_point(h_json_Reader *ph0_r) { HERO_NODEBUG h_0opt_e20
 #line 241
     t69 = h8_second; t70 = ((__INT64_TYPE__)57343); t71 = t69 > t70; h9_b4 = t71; goto hero_bb24; hero_bb24: t72 = h9_b4; if (t72) goto hero_bb25; else goto hero_bb26; hero_bb25:
     t73 = (*ph0_r); t74 = HERO_STR_LIT(hero_str_66e81768); t75 = h_json_0refused_1b9a87(t73, t74); t99 = h19_own19; h19_own19 = t75; h_0opt_e201354_release(&t99); h10_ret0 = t75; goto hero_bb27; hero_bb26: goto hero_bb22; hero_bb27:
-#line 1130 "main.c"
+#line 1128 "main.c"
     t88 = h10_ret0;
     h_0opt_e201354_retain(&t88);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
@@ -1144,35 +1142,33 @@ h_0opt_e201354 h_json_code_point(h_json_Reader *ph0_r) { HERO_NODEBUG h_0opt_e20
 }
 
 #line 246 "examples/json/json.hero"
-h_0opt_e201354 h_json_hex4(h_json_Reader *ph0_r) { int64_t h1_total; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *t4, *t7, *t41, *t42; HERO_NODEBUG int64_t h3_i0, t1, t2, t3, t5, t6, t8, t10, t12, t18, t20, t21, t22, t27, t28, t29, t30, t31, t32, t33, t34, t35, t36, t37, t38; int64_t h4_digit; HERO_NODEBUG h_0opt_e201354 h5_ret0 = {0}, h7_own7 = {0}, h8_own8 = {0}, h9_own9 = {0}, t16, t26, t39, t40, t43, t44, t45; HERO_NODEBUG _Bool t9, t13, t23; HERO_NODEBUG HeroStr t11, t15, t17, t25; HERO_NODEBUG h_json_Reader t14, t24; HERO_NODEBUG uint8_t t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+h_0opt_e201354 h_json_hex4(h_json_Reader *ph0_r) { int64_t h1_total; HERO_NODEBUG int64_t h2_to0, h3_i0, t1, t2, t3, t4, t5, t7, t9, t15, t17, t18, t19, t24, t25, t26, t27, t28, t29, t30, t31, t32, t33, t34, t35; int64_t h4_digit; HERO_NODEBUG h_0opt_e201354 h5_ret0 = {0}, h6_own6 = {0}, h7_own7 = {0}, h8_own8 = {0}, t13, t23, t36, t37, t38, t39, t40; HERO_NODEBUG _Bool t6, t10, t20; HERO_NODEBUG HeroStr t8, t12, t14, t22; HERO_NODEBUG h_json_Reader t11, t21; HERO_NODEBUG uint8_t t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h1_total = t1;
 #line 249
-    t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.hex4", 249, 14}; t4 = h_library_range(t2, t3, &hero_here); } t41 = h6_own6; h6_own6 = t4; hero_array_decref(t41); t42 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t42); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2:
-    t10 = (*ph0_r).f_at; t11 = (*ph0_r).f_text; t12 = hero_str_len(t11); t13 = t10 >= t12; if (t13) goto hero_bb6; else goto hero_bb7; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)4); h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2:
+    t7 = (*ph0_r).f_at; t8 = (*ph0_r).f_text; t9 = hero_str_len(t8); t10 = t7 >= t9; if (t10) goto hero_bb6; else goto hero_bb7; hero_bb3:
 #line 249
-    t35 = h3_i0; t36 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t35, t36, &t37)) hero_panic_overflow_at("json.hero", "json.hex4", 249, 9); h3_i0 = t37; goto hero_bb1; hero_bb4:
+    t32 = h3_i0; t33 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t32, t33, &t34)) hero_panic_overflow_at("json.hero", "json.hex4", 249, 9); h3_i0 = t34; goto hero_bb1; hero_bb4:
 #line 259
-    t38 = h1_total; t39 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t38}; t43 = h7_own7; h7_own7 = t39; h_0opt_e201354_release(&t43); h5_ret0 = t39; goto hero_bb11; hero_bb5:
+    t35 = h1_total; t36 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t35}; t38 = h6_own6; h6_own6 = t36; h_0opt_e201354_release(&t38); h5_ret0 = t36; goto hero_bb11; hero_bb5:
 #line 252
-    t17 = (*ph0_r).f_text; t18 = (*ph0_r).f_at; t19 = ((void)((t17.ptr == ((void *)0) || t18 < 0 || t18 >= t17.len) ? hero_panic_byte_at(t17, t18, "json.hero", "json.hex4", 252, 27) : (void)0), (int64_t)(unsigned char)t17.ptr[t18]); t20 = h_json_hex_digit(t19); h4_digit = t20;
+    t14 = (*ph0_r).f_text; t15 = (*ph0_r).f_at; t16 = ((void)((t14.ptr == ((void *)0) || t15 < 0 || t15 >= t14.len) ? hero_panic_byte_at(t14, t15, "json.hero", "json.hex4", 252, 27) : (void)0), (int64_t)(unsigned char)t14.ptr[t15]); t17 = h_json_hex_digit(t16); h4_digit = t17;
 #line 254
-    t21 = h4_digit; t22 = ((__INT64_TYPE__)0); t23 = t21 < t22; if (t23) goto hero_bb9; else goto hero_bb10; hero_bb6:
+    t18 = h4_digit; t19 = ((__INT64_TYPE__)0); t20 = t18 < t19; if (t20) goto hero_bb9; else goto hero_bb10; hero_bb6:
 #line 251
-    t14 = (*ph0_r); t15 = HERO_STR_LIT(hero_str_55377e40); t16 = h_json_0refused_1b9a87(t14, t15); t44 = h8_own8; h8_own8 = t16; h_0opt_e201354_release(&t44); h5_ret0 = t16; goto hero_bb11; hero_bb7: goto hero_bb5; hero_bb8:
+    t11 = (*ph0_r); t12 = HERO_STR_LIT(hero_str_55377e40); t13 = h_json_0refused_1b9a87(t11, t12); t39 = h7_own7; h7_own7 = t13; h_0opt_e201354_release(&t39); h5_ret0 = t13; goto hero_bb11; hero_bb7: goto hero_bb5; hero_bb8:
 #line 256
-    t27 = h1_total; t28 = ((__INT64_TYPE__)16); if (__builtin_mul_overflow(t27, t28, &t29)) hero_panic_overflow_at("json.hero", "json.hex4", 256, 17); t30 = h4_digit; if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("json.hero", "json.hex4", 256, 17); h1_total = t31;
-    t32 = (*ph0_r).f_at; t33 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t32, t33, &t34)) hero_panic_overflow_at("json.hero", "json.hex4", 257, 16); (*ph0_r).f_at = t34; goto hero_bb3; hero_bb9:
+    t24 = h1_total; t25 = ((__INT64_TYPE__)16); if (__builtin_mul_overflow(t24, t25, &t26)) hero_panic_overflow_at("json.hero", "json.hex4", 256, 17); t27 = h4_digit; if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("json.hero", "json.hex4", 256, 17); h1_total = t28;
+    t29 = (*ph0_r).f_at; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("json.hero", "json.hex4", 257, 16); (*ph0_r).f_at = t31; goto hero_bb3; hero_bb9:
 #line 255
-    t24 = (*ph0_r); t25 = HERO_STR_LIT(hero_str_2d048e80); t26 = h_json_0refused_1b9a87(t24, t25); t45 = h9_own9; h9_own9 = t26; h_0opt_e201354_release(&t45); h5_ret0 = t26; goto hero_bb11; hero_bb10: goto hero_bb8; hero_bb11:
-#line 1168 "main.c"
-    t40 = h5_ret0;
-    h_0opt_e201354_retain(&t40);
-    hero_array_release_at(&h2_xs0);
-    hero_array_release_at(&h6_own6);
+    t21 = (*ph0_r); t22 = HERO_STR_LIT(hero_str_2d048e80); t23 = h_json_0refused_1b9a87(t21, t22); t40 = h8_own8; h8_own8 = t23; h_0opt_e201354_release(&t40); h5_ret0 = t23; goto hero_bb11; hero_bb10: goto hero_bb8; hero_bb11:
+#line 1166 "main.c"
+    t37 = h5_ret0;
+    h_0opt_e201354_retain(&t37);
+    h_0opt_e201354_release(hero_slot_escape(&h6_own6));
     h_0opt_e201354_release(hero_slot_escape(&h7_own7));
     h_0opt_e201354_release(hero_slot_escape(&h8_own8));
-    h_0opt_e201354_release(hero_slot_escape(&h9_own9));
-    return t40;
+    return t37;
 }
 
 #line 262 "examples/json/json.hero"
@@ -1183,7 +1179,7 @@ int64_t h_json_hex_digit(uint8_t h0_c) { HERO_NODEBUG _Bool h1_b0, h3_b1, h5_b2,
 #line 263
     t4 = h0_c; t5 = ((__UINT64_TYPE__)57); t6 = t4 <= t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = h0_c; t9 = ((__UINT64_TYPE__)48); if (__builtin_sub_overflow(t8, t9, &t10)) hero_panic_overflow_at("json.hero", "json.hex_digit", 264, 23); t11 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t10}; t64 = h8_own8; h8_own8 = t11; h_0opt_e201354_release(&t64); t65 = h2_f0; h_0opt_e201354_retain(&t11); h2_f0 = t11; h_0opt_e201354_release(&t65); t12 = h2_f0; t13 = t12.hero_tag; t14 = ((__INT64_TYPE__)0); t15 = t13 == t14; if (t15) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: t18 = h2_f0; t19 = t18.hero_as.hero_ok; h7_ret0 = t19; goto hero_bb22; hero_bb7: t16 = h2_f0; t17 = t16.hero_as.hero_err;
-#line 1187 "main.c"
+#line 1183 "main.c"
     hero_panic_must_at(t17, "json.hero", "json.hex_digit", 264, 16);
     hero_unreachable();
 hero_bb8:
@@ -1192,7 +1188,7 @@ hero_bb8:
 #line 266
     t23 = h0_c; t24 = ((__UINT64_TYPE__)102); t25 = t23 <= t24; h3_b1 = t25; goto hero_bb10; hero_bb10: t26 = h3_b1; if (t26) goto hero_bb11; else goto hero_bb12; hero_bb11:
     t27 = h0_c; t28 = ((__UINT64_TYPE__)97); if (__builtin_sub_overflow(t27, t28, &t29)) hero_panic_overflow_at("json.hero", "json.hex_digit", 267, 23); t30 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t29}; t66 = h9_own9; h9_own9 = t30; h_0opt_e201354_release(&t66); t67 = h4_f1; h_0opt_e201354_retain(&t30); h4_f1 = t30; h_0opt_e201354_release(&t67); t31 = h4_f1; t32 = t31.hero_tag; t33 = ((__INT64_TYPE__)0); t34 = t32 == t33; if (t34) goto hero_bb13; else goto hero_bb14; hero_bb12: goto hero_bb8; hero_bb13: t37 = h4_f1; t38 = t37.hero_as.hero_ok; t39 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t38, t39, &t40)) hero_panic_overflow_at("json.hero", "json.hex_digit", 267, 16); h7_ret0 = t40; goto hero_bb22; hero_bb14: t35 = h4_f1; t36 = t35.hero_as.hero_err;
-#line 1196 "main.c"
+#line 1192 "main.c"
     hero_panic_must_at(t36, "json.hero", "json.hex_digit", 267, 16);
     hero_unreachable();
 hero_bb15:
@@ -1201,7 +1197,7 @@ hero_bb15:
 #line 269
     t44 = h0_c; t45 = ((__UINT64_TYPE__)70); t46 = t44 <= t45; h5_b2 = t46; goto hero_bb17; hero_bb17: t47 = h5_b2; if (t47) goto hero_bb18; else goto hero_bb19; hero_bb18:
     t48 = h0_c; t49 = ((__UINT64_TYPE__)65); if (__builtin_sub_overflow(t48, t49, &t50)) hero_panic_overflow_at("json.hero", "json.hex_digit", 270, 23); t51 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (int64_t)t50}; t68 = h10_own10; h10_own10 = t51; h_0opt_e201354_release(&t68); t69 = h6_f2; h_0opt_e201354_retain(&t51); h6_f2 = t51; h_0opt_e201354_release(&t69); t52 = h6_f2; t53 = t52.hero_tag; t54 = ((__INT64_TYPE__)0); t55 = t53 == t54; if (t55) goto hero_bb20; else goto hero_bb21; hero_bb19: goto hero_bb15; hero_bb20: t58 = h6_f2; t59 = t58.hero_as.hero_ok; t60 = ((__INT64_TYPE__)10); if (__builtin_add_overflow(t59, t60, &t61)) hero_panic_overflow_at("json.hero", "json.hex_digit", 270, 16); h7_ret0 = t61; goto hero_bb22; hero_bb21: t56 = h6_f2; t57 = t56.hero_as.hero_err;
-#line 1205 "main.c"
+#line 1201 "main.c"
     hero_panic_must_at(t57, "json.hero", "json.hex_digit", 270, 16);
     hero_unreachable();
 hero_bb22:
@@ -1218,7 +1214,7 @@ hero_bb22:
 #line 274 "examples/json/json.hero"
 void h_json_utf8(HeroArrayHeader * *ph0_bytes, int64_t h1_point) { HERO_NODEBUG h_0opt_1ec004 h2_f0 = {0}, h3_f1 = {0}, h4_f2 = {0}, h5_f3 = {0}, h6_f4 = {0}, h7_f5 = {0}, h8_f6 = {0}, h9_f7 = {0}, h10_f8 = {0}, h11_f9 = {0}, h12_own12 = {0}, h13_own13 = {0}, h14_own14 = {0}, h15_own15 = {0}, h16_own16 = {0}, h17_own17 = {0}, h18_own18 = {0}, h19_own19 = {0}, h20_own20 = {0}, h21_own21 = {0}, t6, t7, t11, t13, t25, t26, t30, t32, t41, t42, t46, t48, t60, t61, t65, t67, t78, t79, t83, t85, t94, t95, t99, t101, t110, t111, t115, t117, t128, t129, t133, t135, t146, t147, t151, t153, t162, t163, t167, t169, t172, t173, t174, t175, t176, t177, t178, t179, t180, t181, t182, t183, t184, t185, t186, t187, t188, t189, t190, t191; HERO_NODEBUG int64_t t1, t2, t5, t8, t9, t16, t17, t20, t21, t22, t23, t24, t27, t28, t36, t37, t38, t39, t40, t43, t44, t51, t52, t55, t56, t57, t58, t59, t62, t63, t71, t72, t73, t74, t75, t76, t77, t80, t81, t89, t90, t91, t92, t93, t96, t97, t105, t106, t107, t108, t109, t112, t113, t121, t122, t123, t124, t125, t126, t127, t130, t131, t139, t140, t141, t142, t143, t144, t145, t148, t149, t157, t158, t159, t160, t161, t164, t165; HERO_NODEBUG _Bool t3, t10, t18, t29, t45, t53, t64, t82, t98, t114, t132, t150, t166; HERO_NODEBUG HeroFailure t12, t31, t47, t66, t84, t100, t116, t134, t152, t168; HERO_NODEBUG uint8_t t14, t33, t49, t68, t86, t102, t118, t136, t154, t170; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_point; t2 = ((__INT64_TYPE__)128); t3 = t1 < t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 1222 "main.c"
+#line 1218 "main.c"
     h_0opt_1ec004_release(hero_slot_escape(&h2_f0));
     h_0opt_1ec004_release(hero_slot_escape(&h3_f1));
     h_0opt_1ec004_release(hero_slot_escape(&h4_f2));
@@ -1246,12 +1242,12 @@ hero_bb2:
     t16 = h1_point; t17 = ((__INT64_TYPE__)2048); t18 = t16 < t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb4:
 #line 276
     t13 = h2_f0; t14 = t13.hero_as.hero_ok; hero_array_push_owned(&(*ph0_bytes), &t14); goto hero_bb1; hero_bb5: t11 = h2_f0; t12 = t11.hero_as.hero_err;
-#line 1250 "main.c"
+#line 1246 "main.c"
     hero_panic_must_at(t12, "json.hero", "json.utf8", 276, 28);
     hero_unreachable();
 hero_bb6:
 #line 278 "examples/json/json.hero"
-    t20 = ((__INT64_TYPE__)192); t21 = h1_point; t22 = ((__INT64_TYPE__)6); if (t22 < 0 || t22 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 278, 41); t23 = (t21 < 0) ? ~(int64_t)((~(uint64_t)t21) >> (uint64_t)t22) : (int64_t)((uint64_t)t21 >> (uint64_t)t22); t24 = t20 | t23; if (t24 >= 0LL && t24 <= 255LL) { t25 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t24}; } else { t25 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t174 = h13_own13; h13_own13 = t25; h_0opt_1ec004_release(&t174); t175 = h3_f1; h_0opt_1ec004_retain(&t25); h3_f1 = t25; h_0opt_1ec004_release(&t175); t26 = h3_f1; t27 = t26.hero_tag; t28 = ((__INT64_TYPE__)0); t29 = t27 == t28; if (t29) goto hero_bb8; else goto hero_bb9; hero_bb7:
+    t20 = ((__INT64_TYPE__)192); t21 = h1_point; t22 = ((__INT64_TYPE__)6); if (t22 < 0 || t22 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 278, 41); t23 = (int64_t)(((uint64_t)t21 ^ (uint64_t)-(int64_t)((uint64_t)t21 >> 63)) >> (uint64_t)t22) ^ -(int64_t)((uint64_t)t21 >> 63); t24 = t20 | t23; if (t24 >= 0LL && t24 <= 255LL) { t25 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t24}; } else { t25 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t174 = h13_own13; h13_own13 = t25; h_0opt_1ec004_release(&t174); t175 = h3_f1; h_0opt_1ec004_retain(&t25); h3_f1 = t25; h_0opt_1ec004_release(&t175); t26 = h3_f1; t27 = t26.hero_tag; t28 = ((__INT64_TYPE__)0); t29 = t27 == t28; if (t29) goto hero_bb8; else goto hero_bb9; hero_bb7:
 #line 280
     t51 = h1_point; t52 = ((__INT64_TYPE__)65536); t53 = t51 < t52; if (t53) goto hero_bb12; else goto hero_bb13; hero_bb8:
 #line 278
@@ -1259,26 +1255,26 @@ hero_bb6:
     t36 = ((__INT64_TYPE__)128); t37 = h1_point; t38 = ((__INT64_TYPE__)63); t39 = t37 & t38; t40 = t36 | t39; if (t40 >= 0LL && t40 <= 255LL) { t41 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t40}; } else { t41 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t176 = h14_own14; h14_own14 = t41; h_0opt_1ec004_release(&t176); t177 = h4_f2; h_0opt_1ec004_retain(&t41); h4_f2 = t41; h_0opt_1ec004_release(&t177); t42 = h4_f2; t43 = t42.hero_tag; t44 = ((__INT64_TYPE__)0); t45 = t43 == t44; if (t45) goto hero_bb10; else goto hero_bb11; hero_bb9:
 #line 278
     t30 = h3_f1; t31 = t30.hero_as.hero_err;
-#line 1263 "main.c"
+#line 1259 "main.c"
     hero_panic_must_at(t31, "json.hero", "json.utf8", 278, 28);
     hero_unreachable();
 hero_bb10:
 #line 279 "examples/json/json.hero"
     t48 = h4_f2; t49 = t48.hero_as.hero_ok; hero_array_push_owned(&(*ph0_bytes), &t49); goto hero_bb1; hero_bb11: t46 = h4_f2; t47 = t46.hero_as.hero_err;
-#line 1269 "main.c"
+#line 1265 "main.c"
     hero_panic_must_at(t47, "json.hero", "json.utf8", 279, 28);
     hero_unreachable();
 hero_bb12:
 #line 281 "examples/json/json.hero"
-    t55 = ((__INT64_TYPE__)224); t56 = h1_point; t57 = ((__INT64_TYPE__)12); if (t57 < 0 || t57 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 281, 41); t58 = (t56 < 0) ? ~(int64_t)((~(uint64_t)t56) >> (uint64_t)t57) : (int64_t)((uint64_t)t56 >> (uint64_t)t57); t59 = t55 | t58; if (t59 >= 0LL && t59 <= 255LL) { t60 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t59}; } else { t60 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t178 = h15_own15; h15_own15 = t60; h_0opt_1ec004_release(&t178); t179 = h5_f3; h_0opt_1ec004_retain(&t60); h5_f3 = t60; h_0opt_1ec004_release(&t179); t61 = h5_f3; t62 = t61.hero_tag; t63 = ((__INT64_TYPE__)0); t64 = t62 == t63; if (t64) goto hero_bb14; else goto hero_bb15; hero_bb13:
+    t55 = ((__INT64_TYPE__)224); t56 = h1_point; t57 = ((__INT64_TYPE__)12); if (t57 < 0 || t57 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 281, 41); t58 = (int64_t)(((uint64_t)t56 ^ (uint64_t)-(int64_t)((uint64_t)t56 >> 63)) >> (uint64_t)t57) ^ -(int64_t)((uint64_t)t56 >> 63); t59 = t55 | t58; if (t59 >= 0LL && t59 <= 255LL) { t60 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t59}; } else { t60 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t178 = h15_own15; h15_own15 = t60; h_0opt_1ec004_release(&t178); t179 = h5_f3; h_0opt_1ec004_retain(&t60); h5_f3 = t60; h_0opt_1ec004_release(&t179); t61 = h5_f3; t62 = t61.hero_tag; t63 = ((__INT64_TYPE__)0); t64 = t62 == t63; if (t64) goto hero_bb14; else goto hero_bb15; hero_bb13:
 #line 285
-    t105 = ((__INT64_TYPE__)240); t106 = h1_point; t107 = ((__INT64_TYPE__)18); if (t107 < 0 || t107 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 285, 41); t108 = (t106 < 0) ? ~(int64_t)((~(uint64_t)t106) >> (uint64_t)t107) : (int64_t)((uint64_t)t106 >> (uint64_t)t107); t109 = t105 | t108; if (t109 >= 0LL && t109 <= 255LL) { t110 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t109}; } else { t110 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t180 = h16_own16; h16_own16 = t110; h_0opt_1ec004_release(&t180); t181 = h8_f6; h_0opt_1ec004_retain(&t110); h8_f6 = t110; h_0opt_1ec004_release(&t181); t111 = h8_f6; t112 = t111.hero_tag; t113 = ((__INT64_TYPE__)0); t114 = t112 == t113; if (t114) goto hero_bb20; else goto hero_bb21; hero_bb14:
+    t105 = ((__INT64_TYPE__)240); t106 = h1_point; t107 = ((__INT64_TYPE__)18); if (t107 < 0 || t107 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 285, 41); t108 = (int64_t)(((uint64_t)t106 ^ (uint64_t)-(int64_t)((uint64_t)t106 >> 63)) >> (uint64_t)t107) ^ -(int64_t)((uint64_t)t106 >> 63); t109 = t105 | t108; if (t109 >= 0LL && t109 <= 255LL) { t110 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t109}; } else { t110 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t180 = h16_own16; h16_own16 = t110; h_0opt_1ec004_release(&t180); t181 = h8_f6; h_0opt_1ec004_retain(&t110); h8_f6 = t110; h_0opt_1ec004_release(&t181); t111 = h8_f6; t112 = t111.hero_tag; t113 = ((__INT64_TYPE__)0); t114 = t112 == t113; if (t114) goto hero_bb20; else goto hero_bb21; hero_bb14:
 #line 281
     t67 = h5_f3; t68 = t67.hero_as.hero_ok; hero_array_push_owned(&(*ph0_bytes), &t68);
-    t71 = ((__INT64_TYPE__)128); t72 = h1_point; t73 = ((__INT64_TYPE__)6); if (t73 < 0 || t73 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 282, 41); t74 = (t72 < 0) ? ~(int64_t)((~(uint64_t)t72) >> (uint64_t)t73) : (int64_t)((uint64_t)t72 >> (uint64_t)t73); t75 = ((__INT64_TYPE__)63); t76 = t74 & t75; t77 = t71 | t76; if (t77 >= 0LL && t77 <= 255LL) { t78 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t77}; } else { t78 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t182 = h17_own17; h17_own17 = t78; h_0opt_1ec004_release(&t182); t183 = h6_f4; h_0opt_1ec004_retain(&t78); h6_f4 = t78; h_0opt_1ec004_release(&t183); t79 = h6_f4; t80 = t79.hero_tag; t81 = ((__INT64_TYPE__)0); t82 = t80 == t81; if (t82) goto hero_bb16; else goto hero_bb17; hero_bb15:
+    t71 = ((__INT64_TYPE__)128); t72 = h1_point; t73 = ((__INT64_TYPE__)6); if (t73 < 0 || t73 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 282, 41); t74 = (int64_t)(((uint64_t)t72 ^ (uint64_t)-(int64_t)((uint64_t)t72 >> 63)) >> (uint64_t)t73) ^ -(int64_t)((uint64_t)t72 >> 63); t75 = ((__INT64_TYPE__)63); t76 = t74 & t75; t77 = t71 | t76; if (t77 >= 0LL && t77 <= 255LL) { t78 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t77}; } else { t78 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t182 = h17_own17; h17_own17 = t78; h_0opt_1ec004_release(&t182); t183 = h6_f4; h_0opt_1ec004_retain(&t78); h6_f4 = t78; h_0opt_1ec004_release(&t183); t79 = h6_f4; t80 = t79.hero_tag; t81 = ((__INT64_TYPE__)0); t82 = t80 == t81; if (t82) goto hero_bb16; else goto hero_bb17; hero_bb15:
 #line 281
     t65 = h5_f3; t66 = t65.hero_as.hero_err;
-#line 1282 "main.c"
+#line 1278 "main.c"
     hero_panic_must_at(t66, "json.hero", "json.utf8", 281, 28);
     hero_unreachable();
 hero_bb16:
@@ -1287,31 +1283,31 @@ hero_bb16:
     t89 = ((__INT64_TYPE__)128); t90 = h1_point; t91 = ((__INT64_TYPE__)63); t92 = t90 & t91; t93 = t89 | t92; if (t93 >= 0LL && t93 <= 255LL) { t94 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t93}; } else { t94 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t184 = h18_own18; h18_own18 = t94; h_0opt_1ec004_release(&t184); t185 = h7_f5; h_0opt_1ec004_retain(&t94); h7_f5 = t94; h_0opt_1ec004_release(&t185); t95 = h7_f5; t96 = t95.hero_tag; t97 = ((__INT64_TYPE__)0); t98 = t96 == t97; if (t98) goto hero_bb18; else goto hero_bb19; hero_bb17:
 #line 282
     t83 = h6_f4; t84 = t83.hero_as.hero_err;
-#line 1291 "main.c"
+#line 1287 "main.c"
     hero_panic_must_at(t84, "json.hero", "json.utf8", 282, 28);
     hero_unreachable();
 hero_bb18:
 #line 283 "examples/json/json.hero"
     t101 = h7_f5; t102 = t101.hero_as.hero_ok; hero_array_push_owned(&(*ph0_bytes), &t102); goto hero_bb1; hero_bb19: t99 = h7_f5; t100 = t99.hero_as.hero_err;
-#line 1297 "main.c"
+#line 1293 "main.c"
     hero_panic_must_at(t100, "json.hero", "json.utf8", 283, 28);
     hero_unreachable();
 hero_bb20:
 #line 285 "examples/json/json.hero"
     t117 = h8_f6; t118 = t117.hero_as.hero_ok; hero_array_push_owned(&(*ph0_bytes), &t118);
-    t121 = ((__INT64_TYPE__)128); t122 = h1_point; t123 = ((__INT64_TYPE__)12); if (t123 < 0 || t123 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 286, 41); t124 = (t122 < 0) ? ~(int64_t)((~(uint64_t)t122) >> (uint64_t)t123) : (int64_t)((uint64_t)t122 >> (uint64_t)t123); t125 = ((__INT64_TYPE__)63); t126 = t124 & t125; t127 = t121 | t126; if (t127 >= 0LL && t127 <= 255LL) { t128 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t127}; } else { t128 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t186 = h19_own19; h19_own19 = t128; h_0opt_1ec004_release(&t186); t187 = h9_f7; h_0opt_1ec004_retain(&t128); h9_f7 = t128; h_0opt_1ec004_release(&t187); t129 = h9_f7; t130 = t129.hero_tag; t131 = ((__INT64_TYPE__)0); t132 = t130 == t131; if (t132) goto hero_bb22; else goto hero_bb23; hero_bb21:
+    t121 = ((__INT64_TYPE__)128); t122 = h1_point; t123 = ((__INT64_TYPE__)12); if (t123 < 0 || t123 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 286, 41); t124 = (int64_t)(((uint64_t)t122 ^ (uint64_t)-(int64_t)((uint64_t)t122 >> 63)) >> (uint64_t)t123) ^ -(int64_t)((uint64_t)t122 >> 63); t125 = ((__INT64_TYPE__)63); t126 = t124 & t125; t127 = t121 | t126; if (t127 >= 0LL && t127 <= 255LL) { t128 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t127}; } else { t128 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t186 = h19_own19; h19_own19 = t128; h_0opt_1ec004_release(&t186); t187 = h9_f7; h_0opt_1ec004_retain(&t128); h9_f7 = t128; h_0opt_1ec004_release(&t187); t129 = h9_f7; t130 = t129.hero_tag; t131 = ((__INT64_TYPE__)0); t132 = t130 == t131; if (t132) goto hero_bb22; else goto hero_bb23; hero_bb21:
 #line 285
     t115 = h8_f6; t116 = t115.hero_as.hero_err;
-#line 1306 "main.c"
+#line 1302 "main.c"
     hero_panic_must_at(t116, "json.hero", "json.utf8", 285, 28);
     hero_unreachable();
 hero_bb22:
 #line 286 "examples/json/json.hero"
     t135 = h9_f7; t136 = t135.hero_as.hero_ok; hero_array_push_owned(&(*ph0_bytes), &t136);
-    t139 = ((__INT64_TYPE__)128); t140 = h1_point; t141 = ((__INT64_TYPE__)6); if (t141 < 0 || t141 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 287, 41); t142 = (t140 < 0) ? ~(int64_t)((~(uint64_t)t140) >> (uint64_t)t141) : (int64_t)((uint64_t)t140 >> (uint64_t)t141); t143 = ((__INT64_TYPE__)63); t144 = t142 & t143; t145 = t139 | t144; if (t145 >= 0LL && t145 <= 255LL) { t146 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t145}; } else { t146 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t188 = h20_own20; h20_own20 = t146; h_0opt_1ec004_release(&t188); t189 = h10_f8; h_0opt_1ec004_retain(&t146); h10_f8 = t146; h_0opt_1ec004_release(&t189); t147 = h10_f8; t148 = t147.hero_tag; t149 = ((__INT64_TYPE__)0); t150 = t148 == t149; if (t150) goto hero_bb24; else goto hero_bb25; hero_bb23:
+    t139 = ((__INT64_TYPE__)128); t140 = h1_point; t141 = ((__INT64_TYPE__)6); if (t141 < 0 || t141 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.utf8", 287, 41); t142 = (int64_t)(((uint64_t)t140 ^ (uint64_t)-(int64_t)((uint64_t)t140 >> 63)) >> (uint64_t)t141) ^ -(int64_t)((uint64_t)t140 >> 63); t143 = ((__INT64_TYPE__)63); t144 = t142 & t143; t145 = t139 | t144; if (t145 >= 0LL && t145 <= 255LL) { t146 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t145}; } else { t146 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t188 = h20_own20; h20_own20 = t146; h_0opt_1ec004_release(&t188); t189 = h10_f8; h_0opt_1ec004_retain(&t146); h10_f8 = t146; h_0opt_1ec004_release(&t189); t147 = h10_f8; t148 = t147.hero_tag; t149 = ((__INT64_TYPE__)0); t150 = t148 == t149; if (t150) goto hero_bb24; else goto hero_bb25; hero_bb23:
 #line 286
     t133 = h9_f7; t134 = t133.hero_as.hero_err;
-#line 1315 "main.c"
+#line 1311 "main.c"
     hero_panic_must_at(t134, "json.hero", "json.utf8", 286, 28);
     hero_unreachable();
 hero_bb24:
@@ -1320,13 +1316,13 @@ hero_bb24:
     t157 = ((__INT64_TYPE__)128); t158 = h1_point; t159 = ((__INT64_TYPE__)63); t160 = t158 & t159; t161 = t157 | t160; if (t161 >= 0LL && t161 <= 255LL) { t162 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = (uint8_t)t161}; } else { t162 = (h_0opt_1ec004){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_does_not_fit()}; } t190 = h21_own21; h21_own21 = t162; h_0opt_1ec004_release(&t190); t191 = h11_f9; h_0opt_1ec004_retain(&t162); h11_f9 = t162; h_0opt_1ec004_release(&t191); t163 = h11_f9; t164 = t163.hero_tag; t165 = ((__INT64_TYPE__)0); t166 = t164 == t165; if (t166) goto hero_bb26; else goto hero_bb27; hero_bb25:
 #line 287
     t151 = h10_f8; t152 = t151.hero_as.hero_err;
-#line 1324 "main.c"
+#line 1320 "main.c"
     hero_panic_must_at(t152, "json.hero", "json.utf8", 287, 28);
     hero_unreachable();
 hero_bb26:
 #line 288 "examples/json/json.hero"
     t169 = h11_f9; t170 = t169.hero_as.hero_ok; hero_array_push_owned(&(*ph0_bytes), &t170); goto hero_bb1; hero_bb27: t167 = h11_f9; t168 = t167.hero_as.hero_err;
-#line 1330 "main.c"
+#line 1326 "main.c"
     hero_panic_must_at(t168, "json.hero", "json.utf8", 288, 28);
     hero_unreachable();
 }
@@ -1378,7 +1374,7 @@ h_0opt_db92a83 h_json_number(h_json_Reader *ph0_r) { int64_t h1_start; int64_t h
     t98 = h9_v; t99 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t98}; t106 = h16_own16; h16_own16 = t99; h_0opt_db92a83_release(&t106); h10_ret0 = t99; goto hero_bb40; hero_bb38:
 #line 325
     t95 = (*ph0_r); t96 = HERO_STR_LIT(hero_str_2df05290); t97 = h_json_0refused_1ad16c(t95, t96); t107 = h17_own17; h17_own17 = t97; h_0opt_db92a83_release(&t107); h10_ret0 = t97; goto hero_bb40; hero_bb39: goto hero_bb37; hero_bb40:
-#line 1382 "main.c"
+#line 1378 "main.c"
     t100 = h10_ret0;
     h_0opt_db92a83_retain(&t100);
     h_0opt_db92a83_release(hero_slot_escape(&h11_own11));
@@ -1401,37 +1397,35 @@ int64_t h_json_digits(h_json_Reader *ph0_r) { int64_t h1_start; HERO_NODEBUG _Bo
     t21 = (*ph0_r).f_at; t22 = h1_start; if (__builtin_sub_overflow(t21, t22, &t23)) hero_panic_overflow_at("json.hero", "json.digits", 335, 12); return t23; hero_bb4:
 #line 332
     t6 = (*ph0_r).f_text; t7 = (*ph0_r).f_at; t8 = ((void)((t6.ptr == ((void *)0) || t7 < 0 || t7 >= t6.len) ? hero_panic_byte_at(t6, t7, "json.hero", "json.digits", 332, 34) : (void)0), (int64_t)(unsigned char)t6.ptr[t7]); t9 = ((__UINT64_TYPE__)48); t10 = t8 >= t9; h3_b1 = t10; goto hero_bb5; hero_bb5: t11 = h3_b1; h2_b0 = t11; if (t11) goto hero_bb6; else goto hero_bb7; hero_bb6: t12 = (*ph0_r).f_text; t13 = (*ph0_r).f_at; t14 = ((void)((t12.ptr == ((void *)0) || t13 < 0 || t13 >= t12.len) ? hero_panic_byte_at(t12, t13, "json.hero", "json.digits", 332, 57) : (void)0), (int64_t)(unsigned char)t12.ptr[t13]); t15 = ((__UINT64_TYPE__)57); t16 = t14 <= t15; h2_b0 = t16; goto hero_bb7; hero_bb7: t17 = h2_b0; if (t17) goto hero_bb2; else goto hero_bb3;
-#line 1405 "main.c"
+#line 1401 "main.c"
 }
 
 #line 338 "examples/json/json.hero"
-_Bool h_json_word(h_json_Reader *ph0_r, HeroStr h1_said) { HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *t12, *t15, *t18, *t40, *t41; HERO_NODEBUG int64_t h3_i0, t1, t3, t4, t6, t9, t11, t13, t14, t16, t19, t20, t22, t23, t24, t27, t31, t32, t33, t34, t36, t37; int64_t h4_i; HERO_NODEBUG _Bool h5_ret0, t7, t8, t17, t29, t30, t38, t39; HERO_NODEBUG HeroStr t2, t5, t10, t21, t26, t35; HERO_NODEBUG uint8_t t25, t28; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+_Bool h_json_word(h_json_Reader *ph0_r, HeroStr h1_said) { HERO_NODEBUG int64_t h2_to0, h3_i0, t1, t3, t4, t6, t9, t11, t12, t13, t15, t17, t18, t19, t22, t26, t27, t28, t29, t31, t32; int64_t h4_i; HERO_NODEBUG _Bool h5_ret0, t7, t8, t14, t24, t25, t33, t34; HERO_NODEBUG HeroStr t2, t5, t10, t16, t21, t30; HERO_NODEBUG uint8_t t20, t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = (*ph0_r).f_at; t2 = h1_said; t3 = hero_str_len(t2); if (__builtin_add_overflow(t1, t3, &t4)) hero_panic_overflow_at("json.hero", "json.word", 339, 8); t5 = (*ph0_r).f_text; t6 = hero_str_len(t5); t7 = t4 > t6; if (t7) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 342
-    t9 = ((__INT64_TYPE__)0); t10 = h1_said; t11 = hero_str_len(t10); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.word", 342, 14}; t12 = h_library_range(t9, t11, &hero_here); } t40 = h6_own6; h6_own6 = t12; hero_array_decref(t40); t41 = h2_xs0; hero_array_incref(t12); h2_xs0 = t12; hero_array_decref(t41); t13 = ((__INT64_TYPE__)0); h3_i0 = t13; goto hero_bb4; hero_bb2:
+    t9 = ((__INT64_TYPE__)0); t10 = h1_said; t11 = hero_str_len(t10); h2_to0 = t11; h3_i0 = t9; goto hero_bb4; hero_bb2:
 #line 340
     t8 = false; h5_ret0 = t8; goto hero_bb11; hero_bb3: goto hero_bb1; hero_bb4:
 #line 342
-    t14 = h3_i0; t15 = h2_xs0; t16 = ((void)(t15 == ((void *)0) ? ((void)hero_array_len(t15), hero_unreachable()) : (void)0), t15->len); t17 = t14 < t16; if (t17) goto hero_bb5; else goto hero_bb7; hero_bb5: t18 = h2_xs0; t19 = h3_i0; t20 = ((void)((t18 == ((void *)0) || t19 < 0 || t19 >= t18->len) ? hero_panic_index_at(t18, t19, "json.hero", "json.word", 342, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t18) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t18 + 1))[t19]); h4_i = t20;
-    t21 = (*ph0_r).f_text; t22 = (*ph0_r).f_at; t23 = h4_i; if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("json.hero", "json.word", 343, 19); t25 = ((void)((t21.ptr == ((void *)0) || t24 < 0 || t24 >= t21.len) ? hero_panic_byte_at(t21, t24, "json.hero", "json.word", 343, 12) : (void)0), (int64_t)(unsigned char)t21.ptr[t24]); t26 = h1_said; t27 = h4_i; t28 = ((void)((t26.ptr == ((void *)0) || t27 < 0 || t27 >= t26.len) ? hero_panic_byte_at(t26, t27, "json.hero", "json.word", 343, 32) : (void)0), (int64_t)(unsigned char)t26.ptr[t27]); t29 = t25 != t28; if (t29) goto hero_bb9; else goto hero_bb10; hero_bb6:
+    t12 = h3_i0; t13 = h2_to0; t14 = t12 < t13; if (t14) goto hero_bb5; else goto hero_bb7; hero_bb5: t15 = h3_i0; h4_i = t15;
+    t16 = (*ph0_r).f_text; t17 = (*ph0_r).f_at; t18 = h4_i; if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("json.hero", "json.word", 343, 19); t20 = ((void)((t16.ptr == ((void *)0) || t19 < 0 || t19 >= t16.len) ? hero_panic_byte_at(t16, t19, "json.hero", "json.word", 343, 12) : (void)0), (int64_t)(unsigned char)t16.ptr[t19]); t21 = h1_said; t22 = h4_i; t23 = ((void)((t21.ptr == ((void *)0) || t22 < 0 || t22 >= t21.len) ? hero_panic_byte_at(t21, t22, "json.hero", "json.word", 343, 32) : (void)0), (int64_t)(unsigned char)t21.ptr[t22]); t24 = t20 != t23; if (t24) goto hero_bb9; else goto hero_bb10; hero_bb6:
 #line 342
-    t31 = h3_i0; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("json.hero", "json.word", 342, 9); h3_i0 = t33; goto hero_bb4; hero_bb7:
+    t26 = h3_i0; t27 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("json.hero", "json.word", 342, 9); h3_i0 = t28; goto hero_bb4; hero_bb7:
 #line 346
-    t34 = (*ph0_r).f_at; t35 = h1_said; t36 = hero_str_len(t35); if (__builtin_add_overflow(t34, t36, &t37)) hero_panic_overflow_at("json.hero", "json.word", 346, 12); (*ph0_r).f_at = t37;
-    t38 = true; h5_ret0 = t38; goto hero_bb11; hero_bb8: goto hero_bb6; hero_bb9:
+    t29 = (*ph0_r).f_at; t30 = h1_said; t31 = hero_str_len(t30); if (__builtin_add_overflow(t29, t31, &t32)) hero_panic_overflow_at("json.hero", "json.word", 346, 12); (*ph0_r).f_at = t32;
+    t33 = true; h5_ret0 = t33; goto hero_bb11; hero_bb8: goto hero_bb6; hero_bb9:
 #line 344
-    t30 = false; h5_ret0 = t30; goto hero_bb11; hero_bb10: goto hero_bb8; hero_bb11:
-#line 1425 "main.c"
-    t39 = h5_ret0;
-    hero_array_release_at(&h2_xs0);
-    hero_array_release_at(&h6_own6);
-    return t39;
+    t25 = false; h5_ret0 = t25; goto hero_bb11; hero_bb10: goto hero_bb8; hero_bb11:
+#line 1421 "main.c"
+    t34 = h5_ret0;
+    return t34;
 }
 
 #line 350 "examples/json/json.hero"
 _Bool h_json_at_byte(h_json_Reader h0_r, uint8_t h1_byte) { HERO_NODEBUG _Bool h2_b0, t4, t9, t10; HERO_NODEBUG int64_t t1, t3, t6; HERO_NODEBUG HeroStr t2, t5; HERO_NODEBUG uint8_t t7, t8; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_r.f_at; t2 = h0_r.f_text; t3 = hero_str_len(t2); t4 = t1 < t3; h2_b0 = t4; if (t4) goto hero_bb1; else goto hero_bb2; hero_bb1: t5 = h0_r.f_text; t6 = h0_r.f_at; t7 = ((void)((t5.ptr == ((void *)0) || t6 < 0 || t6 >= t5.len) ? hero_panic_byte_at(t5, t6, "json.hero", "json.at_byte", 351, 35) : (void)0), (int64_t)(unsigned char)t5.ptr[t6]); t8 = h1_byte; t9 = t7 == t8; h2_b0 = t9; goto hero_bb2; hero_bb2: t10 = h2_b0; return t10;
-#line 1435 "main.c"
+#line 1429 "main.c"
 }
 
 #line 354 "examples/json/json.hero"
@@ -1440,13 +1434,13 @@ void h_json_skip_space(h_json_Reader *ph0_r) { HERO_NODEBUG _Bool h1_b0, h2_b1, 
     t29 = (*ph0_r).f_at; t30 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t29, t30, &t31)) hero_panic_overflow_at("json.hero", "json.skip_space", 356, 16); (*ph0_r).f_at = t31; goto hero_bb1; hero_bb3: return; hero_bb4:
 #line 355
     t5 = (*ph0_r).f_text; t6 = (*ph0_r).f_at; t7 = ((void)((t5.ptr == ((void *)0) || t6 < 0 || t6 >= t5.len) ? hero_panic_byte_at(t5, t6, "json.hero", "json.skip_space", 355, 35) : (void)0), (int64_t)(unsigned char)t5.ptr[t6]); t8 = ((__UINT64_TYPE__)32); t9 = t7 == t8; h4_b3 = t9; if (t9) goto hero_bb7; else goto hero_bb6; hero_bb5: t28 = h1_b0; if (t28) goto hero_bb2; else goto hero_bb3; hero_bb6: t10 = (*ph0_r).f_text; t11 = (*ph0_r).f_at; t12 = ((void)((t10.ptr == ((void *)0) || t11 < 0 || t11 >= t10.len) ? hero_panic_byte_at(t10, t11, "json.hero", "json.skip_space", 355, 58) : (void)0), (int64_t)(unsigned char)t10.ptr[t11]); t13 = ((__UINT64_TYPE__)9); t14 = t12 == t13; h4_b3 = t14; goto hero_bb7; hero_bb7: t15 = h4_b3; h3_b2 = t15; if (t15) goto hero_bb9; else goto hero_bb8; hero_bb8: t16 = (*ph0_r).f_text; t17 = (*ph0_r).f_at; t18 = ((void)((t16.ptr == ((void *)0) || t17 < 0 || t17 >= t16.len) ? hero_panic_byte_at(t16, t17, "json.hero", "json.skip_space", 355, 82) : (void)0), (int64_t)(unsigned char)t16.ptr[t17]); t19 = ((__UINT64_TYPE__)10); t20 = t18 == t19; h3_b2 = t20; goto hero_bb9; hero_bb9: t21 = h3_b2; h2_b1 = t21; if (t21) goto hero_bb11; else goto hero_bb10; hero_bb10: t22 = (*ph0_r).f_text; t23 = (*ph0_r).f_at; t24 = ((void)((t22.ptr == ((void *)0) || t23 < 0 || t23 >= t22.len) ? hero_panic_byte_at(t22, t23, "json.hero", "json.skip_space", 355, 106) : (void)0), (int64_t)(unsigned char)t22.ptr[t23]); t25 = ((__UINT64_TYPE__)13); t26 = t24 == t25; h2_b1 = t26; goto hero_bb11; hero_bb11: t27 = h2_b1; h1_b0 = t27; goto hero_bb5;
-#line 1444 "main.c"
+#line 1438 "main.c"
 }
 
 #line 365 "examples/json/json.hero"
 h_0opt_2b821190 h_json_field(h_json_Value h0_v, HeroStr h1_name) { HERO_NODEBUG h_json_Value h2_s0 = {0}, t1, t2, t4, t12, t13, t31, t41; HERO_NODEBUG h_0opt_2b821190 h3_r0 = {0}, h5_s1 = {0}, h6_r1 = {0}, h8_own8 = {0}, h12_own12 = {0}, h13_own13 = {0}, h17_own17 = {0}, t8, t9, t11, t14, t21, t22, t29, t30, t33, t34, t38, t39, t40, t42, t43, t47, t48; h_json_0Value_c_object h4_o = {0}; h_json_Value h7_got = {0}; HERO_NODEBUG HeroStr h9_own9 = {0}, h10_own10 = {0}, h11_own11 = {0}, h14_own14 = {0}, h15_own15 = {0}, h16_own16 = {0}, t7, t15, t16, t17, t18, t19, t20, t23, t24, t25, t26, t27, t28, t35, t36, t37, t44, t45, t46; HERO_NODEBUG int64_t t3, t10; HERO_NODEBUG h_json_0Value_c_object t5, t32; HERO_NODEBUG HeroMapHeader *t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t31 = h2_s0; h_json_0Value_retain(&t1); h2_s0 = t1; h_json_0Value_release(&t31); t2 = h2_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb3; case 1: goto hero_bb3; case 2: goto hero_bb3; case 3: goto hero_bb3; case 4: goto hero_bb3; case 5: goto hero_bb2; default: hero_unreachable(); } hero_bb1: t30 = h3_r0;
-#line 1450 "main.c"
+#line 1444 "main.c"
     h_0opt_2b821190_retain(&t30);
     h_json_0Value_release(hero_slot_escape(&h2_s0));
     h_0opt_2b821190_release(hero_slot_escape(&h3_r0));
@@ -1488,13 +1482,13 @@ hero_bb2:
     t15 = h_json_NO_FIELD(); t44 = h14_own14; h14_own14 = t15; hero_str_decref(t44); t16 = HERO_STR_LIT(hero_str_512ff0f1); t17 = h1_name; t18 = hero_str_concat(t16, t17); t45 = h15_own15; h15_own15 = t18; hero_str_decref(t45); t19 = HERO_STR_LIT(hero_str_60); t20 = hero_str_concat(t18, t19); t46 = h16_own16; h16_own16 = t20; hero_str_decref(t46); hero_str_incref(t15); hero_str_incref(t20); t21 = (h_0opt_2b821190){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t20}}; t47 = h17_own17; h17_own17 = t21; h_0opt_2b821190_release(&t47);
 #line 368
     t48 = h6_r1; h_0opt_2b821190_retain(&t21); h6_r1 = t21; h_0opt_2b821190_release(&t48); goto hero_bb4;
-#line 1492 "main.c"
+#line 1486 "main.c"
 }
 
 #line 380 "examples/json/json.hero"
 h_0opt_f87774a h_json_render(h_json_Value h0_v) { HERO_NODEBUG h_json_Value h1_s0 = {0}, t1, t2, t6, t11, t15, t20, t24, t29; HERO_NODEBUG h_0opt_f87774a h2_r0 = {0}, h8_own8 = {0}, h10_own10 = {0}, h11_own11 = {0}, h13_own13 = {0}, h14_own14 = {0}, h15_own15 = {0}, t5, t10, t14, t19, t23, t27, t28, t30, t31, t33, t34, t35, t36, t39, t40, t42, t43, t45, t46; h_json_0Value_c_boolean h3_b; h_json_0Value_c_number h4_n; h_json_0Value_c_string h5_s = {0}; h_json_0Value_c_array h6_a = {0}; h_json_0Value_c_object h7_o = {0}; HERO_NODEBUG HeroStr h9_own9 = {0}, h12_own12 = {0}, t4, t9, t17, t18, t32, t38; HERO_NODEBUG int64_t t3; HERO_NODEBUG h_json_0Value_c_boolean t7; HERO_NODEBUG _Bool t8; HERO_NODEBUG h_json_0Value_c_number t12; HERO_NODEBUG double t13; HERO_NODEBUG h_json_0Value_c_string t16, t37; HERO_NODEBUG h_json_0Value_c_array t21, t41; HERO_NODEBUG HeroArrayHeader *t22; HERO_NODEBUG h_json_0Value_c_object t25, t44; HERO_NODEBUG HeroMapHeader *t26; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_v; t29 = h1_s0; h_json_0Value_retain(&t1); h1_s0 = t1; h_json_0Value_release(&t29); t2 = h1_s0; t3 = t2.hero_tag; switch (t3) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; case 3: goto hero_bb5; case 4: goto hero_bb6; case 5: goto hero_bb7; default: hero_unreachable(); } hero_bb1: t28 = h2_r0;
-#line 1498 "main.c"
+#line 1492 "main.c"
     h_0opt_f87774a_retain(&t28);
     h_json_0Value_release(hero_slot_escape(&h1_s0));
     h_0opt_f87774a_release(hero_slot_escape(&h2_r0));
@@ -1535,7 +1529,7 @@ hero_bb2:
     t24 = h1_s0; t25 = t24.hero_as.hero_c_object; t44 = h7_o; h_json_0Value_c_object_retain(&t25); h7_o = t25; h_json_0Value_c_object_release(&t44); t26 = h7_o.f_fields; t27 = h_json_members_text(t26); t45 = h15_own15; h15_own15 = t27; h_0opt_f87774a_release(&t45);
 #line 381
     t46 = h2_r0; h_0opt_f87774a_retain(&t27); h2_r0 = t27; h_0opt_f87774a_release(&t46); goto hero_bb1;
-#line 1539 "main.c"
+#line 1533 "main.c"
 }
 
 #line 389 "examples/json/json.hero"
@@ -1550,7 +1544,7 @@ h_0opt_f87774a h_json_items_text(HeroArrayHeader * h0_items) { HeroArrayHeader *
     t27 = HERO_STR_LIT(hero_str_5b); t28 = h1_parts; t29 = HERO_STR_LIT(hero_str_2c); t30 = hero_str_join(t28, t29); t42 = h9_own9; h9_own9 = t30; hero_str_decref(t42); t31 = hero_str_concat(t27, t30); t43 = h10_own10; h10_own10 = t31; hero_str_decref(t43); t32 = HERO_STR_LIT(hero_str_5d); t33 = hero_str_concat(t31, t32); t44 = h11_own11; h11_own11 = t33; hero_str_decref(t44); hero_str_incref(t33); t34 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t33}; t45 = h12_own12; h12_own12 = t34; h_0opt_f87774a_release(&t45); h6_ret0 = t34; goto hero_bb7; hero_bb5:
 #line 393
     t21 = h5_f0; t22 = t21.hero_as.hero_ok; hero_array_push_owned(&h1_parts, &t22); goto hero_bb3; hero_bb6: t18 = h5_f0; t19 = t18.hero_as.hero_err; hero_failure_retain(&t19); t20 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t19}; t46 = h13_own13; h13_own13 = t20; h_0opt_f87774a_release(&t46); h6_ret0 = t20; goto hero_bb7; hero_bb7:
-#line 1554 "main.c"
+#line 1548 "main.c"
     t35 = h6_ret0;
     h_0opt_f87774a_retain(&t35);
     hero_array_release_at(&h1_parts);
@@ -1579,13 +1573,13 @@ h_0opt_f87774a h_json_members_text(HeroMapHeader * h0_fields) { HeroArrayHeader 
     t44 = HERO_STR_LIT(hero_str_7b); t45 = h1_parts; t46 = HERO_STR_LIT(hero_str_2c); t47 = hero_str_join(t45, t46); t63 = h14_own14; h14_own14 = t47; hero_str_decref(t63); t48 = hero_str_concat(t44, t47); t64 = h15_own15; h15_own15 = t48; hero_str_decref(t64); t49 = HERO_STR_LIT(hero_str_7d); t50 = hero_str_concat(t48, t49); t65 = h16_own16; h16_own16 = t50; hero_str_decref(t65); hero_str_incref(t50); t51 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t50}; t66 = h17_own17; h17_own17 = t51; h_0opt_f87774a_release(&t66); h7_ret0 = t51; goto hero_bb9; hero_bb5:
 #line 401
     t27 = h5_f0; t28 = t27.hero_as.hero_ok; t29 = h_json_render(t28); t67 = h18_own18; h18_own18 = t29; h_0opt_f87774a_release(&t67); t68 = h6_f1; h_0opt_f87774a_retain(&t29); h6_f1 = t29; h_0opt_f87774a_release(&t68); t30 = h6_f1; t31 = t30.hero_tag; t32 = ((__INT64_TYPE__)0); t33 = t31 == t32; if (t33) goto hero_bb7; else goto hero_bb8; hero_bb6: t25 = h5_f0; t26 = t25.hero_as.hero_err;
-#line 1583 "main.c"
+#line 1577 "main.c"
     hero_panic_must_at(t26, "json.hero", "json.members_text", 401, 56);
     hero_unreachable();
 hero_bb7:
 #line 401 "examples/json/json.hero"
     t37 = h6_f1; t38 = t37.hero_as.hero_ok; t39 = hero_str_concat(t17, t38); t69 = h19_own19; h19_own19 = t39; hero_str_decref(t69); hero_array_push_owned(&h1_parts, &t39); goto hero_bb3; hero_bb8: t34 = h6_f1; t35 = t34.hero_as.hero_err; hero_failure_retain(&t35); t36 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t35}; t70 = h20_own20; h20_own20 = t36; h_0opt_f87774a_release(&t70); h7_ret0 = t36; goto hero_bb9; hero_bb9:
-#line 1589 "main.c"
+#line 1583 "main.c"
     t52 = h7_ret0;
     h_0opt_f87774a_retain(&t52);
     hero_array_release_at(&h1_parts);
@@ -1626,7 +1620,7 @@ h_0opt_f87774a h_json_number_text(double h0_x) { HERO_NODEBUG _Bool h1_b0, h2_b1
     t34 = h4_whole; t35 = hero_int_to_f64(t34); t36 = h0_x; t37 = t35 == t36; if (t37) goto hero_bb14; else goto hero_bb15; hero_bb12:
 #line 412
     t30 = h3_f0; t31 = t30.hero_as.hero_err;
-#line 1630 "main.c"
+#line 1624 "main.c"
     hero_panic_must_at(t31, "json.hero", "json.number_text", 412, 17);
     hero_unreachable();
 hero_bb13:
@@ -1634,7 +1628,7 @@ hero_bb13:
 hero_bb14:
 #line 415 "examples/json/json.hero"
     t38 = h4_whole; t39 = hero_int_to_str(t38); t53 = h13_own13; h13_own13 = t39; hero_str_decref(t53); hero_str_incref(t39); t40 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t39}; t54 = h14_own14; h14_own14 = t40; h_0opt_f87774a_release(&t54); h5_ret0 = t40; goto hero_bb16; hero_bb15: goto hero_bb13; hero_bb16:
-#line 1638 "main.c"
+#line 1632 "main.c"
     t44 = h5_ret0;
     h_0opt_f87774a_retain(&t44);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -1651,40 +1645,38 @@ hero_bb14:
 }
 
 #line 419 "examples/json/json.hero"
-HeroStr h_json_quoted(HeroStr h0_s) { HeroArrayHeader * h1_parts = {0}; int64_t h2_start; HERO_NODEBUG HeroArrayHeader *h3_xs0 = {0}, *h9_own9 = {0}, *h10_own10 = {0}, *t2, *t7, *t10, *t13, *t56, *t59, *t60, *t61, *t62; HERO_NODEBUG int64_t h4_i0, t3, t4, t6, t8, t9, t11, t14, t15, t17, t32, t33, t40, t41, t42, t43, t44, t45, t48, t50; int64_t h5_at; uint8_t h6_c; HERO_NODEBUG _Bool h7_b0, h8_b1, t12, t21, t24, t25, t28, t29; HERO_NODEBUG HeroStr h11_own11 = {0}, h12_own12 = {0}, h13_own13 = {0}, h14_own14 = {0}, t1, t5, t16, t31, t34, t38, t47, t49, t51, t54, t57, t58, t63, t64, t65, t66; HERO_NODEBUG uint8_t t18, t19, t20, t22, t23, t26, t27, t37; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_22); t2 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t2, &t1); t59 = h9_own9; h9_own9 = t2; hero_array_decref(t59); t60 = h1_parts; hero_array_incref(t2); h1_parts = t2; hero_array_decref(t60);
+HeroStr h_json_quoted(HeroStr h0_s) { HeroArrayHeader * h1_parts = {0}; int64_t h2_start; HERO_NODEBUG int64_t h3_to0, h4_i0, t3, t4, t6, t7, t8, t10, t12, t27, t28, t35, t36, t37, t38, t39, t40, t43, t45; int64_t h5_at; uint8_t h6_c; HERO_NODEBUG _Bool h7_b0, h8_b1, t9, t16, t19, t20, t23, t24; HERO_NODEBUG HeroArrayHeader *h9_own9 = {0}, *t2, *t51, *t54, *t55; HERO_NODEBUG HeroStr h10_own10 = {0}, h11_own11 = {0}, h12_own12 = {0}, h13_own13 = {0}, t1, t5, t11, t26, t29, t33, t42, t44, t46, t49, t52, t53, t56, t57, t58, t59; HERO_NODEBUG uint8_t t13, t14, t15, t17, t18, t21, t22, t32; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_22); t2 = hero_array_new(&hero_desc_str, 1); hero_array_push_owned(&t2, &t1); t54 = h9_own9; h9_own9 = t2; hero_array_decref(t54); t55 = h1_parts; hero_array_incref(t2); h1_parts = t2; hero_array_decref(t55);
     t3 = ((__INT64_TYPE__)0); h2_start = t3;
 #line 423
-    t4 = ((__INT64_TYPE__)0); t5 = h0_s; t6 = hero_str_len(t5); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.quoted", 423, 15}; t7 = h_library_range(t4, t6, &hero_here); } t61 = h10_own10; h10_own10 = t7; hero_array_decref(t61); t62 = h3_xs0; hero_array_incref(t7); h3_xs0 = t7; hero_array_decref(t62); t8 = ((__INT64_TYPE__)0); h4_i0 = t8; goto hero_bb1; hero_bb1: t9 = h4_i0; t10 = h3_xs0; t11 = ((void)(t10 == ((void *)0) ? ((void)hero_array_len(t10), hero_unreachable()) : (void)0), t10->len); t12 = t9 < t11; if (t12) goto hero_bb2; else goto hero_bb4; hero_bb2: t13 = h3_xs0; t14 = h4_i0; t15 = ((void)((t13 == ((void *)0) || t14 < 0 || t14 >= t13->len) ? hero_panic_index_at(t13, t14, "json.hero", "json.quoted", 423, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t13) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t13 + 1))[t14]); h5_at = t15;
-    t16 = h0_s; t17 = h5_at; t18 = ((void)((t16.ptr == ((void *)0) || t17 < 0 || t17 >= t16.len) ? hero_panic_byte_at(t16, t17, "json.hero", "json.quoted", 424, 13) : (void)0), (int64_t)(unsigned char)t16.ptr[t17]); h6_c = t18;
+    t4 = ((__INT64_TYPE__)0); t5 = h0_s; t6 = hero_str_len(t5); h3_to0 = t6; h4_i0 = t4; goto hero_bb1; hero_bb1: t7 = h4_i0; t8 = h3_to0; t9 = t7 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h4_i0; h5_at = t10;
+    t11 = h0_s; t12 = h5_at; t13 = ((void)((t11.ptr == ((void *)0) || t12 < 0 || t12 >= t11.len) ? hero_panic_byte_at(t11, t12, "json.hero", "json.quoted", 424, 13) : (void)0), (int64_t)(unsigned char)t11.ptr[t12]); h6_c = t13;
 #line 426
-    t19 = h6_c; t20 = ((__UINT64_TYPE__)34); t21 = t19 == t20; h8_b1 = t21; if (t21) goto hero_bb7; else goto hero_bb6; hero_bb3:
+    t14 = h6_c; t15 = ((__UINT64_TYPE__)34); t16 = t14 == t15; h8_b1 = t16; if (t16) goto hero_bb7; else goto hero_bb6; hero_bb3:
 #line 423
-    t43 = h4_i0; t44 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t43, t44, &t45)) hero_panic_overflow_at("json.hero", "json.quoted", 423, 9); h4_i0 = t45; goto hero_bb1; hero_bb4:
+    t38 = h4_i0; t39 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t38, t39, &t40)) hero_panic_overflow_at("json.hero", "json.quoted", 423, 9); h4_i0 = t40; goto hero_bb1; hero_bb4:
 #line 431
-    t47 = h0_s; t48 = h2_start; t49 = h0_s; t50 = hero_str_len(t49); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.quoted", 431, 24}; t51 = hero_str_slice_at(t47, t48, t50, &hero_here); } t63 = h11_own11; h11_own11 = t51; hero_str_decref(t63); hero_array_push_owned(&h1_parts, &t51);
-    t54 = HERO_STR_LIT(hero_str_22); hero_array_push_owned(&h1_parts, &t54);
-    t56 = h1_parts; t57 = HERO_STR_LIT(hero_str_0); t58 = hero_str_join(t56, t57); t64 = h12_own12; h12_own12 = t58; hero_str_decref(t64);
-#line 1669 "main.c"
-    hero_str_incref(t58);
+    t42 = h0_s; t43 = h2_start; t44 = h0_s; t45 = hero_str_len(t44); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.quoted", 431, 24}; t46 = hero_str_slice_at(t42, t43, t45, &hero_here); } t56 = h10_own10; h10_own10 = t46; hero_str_decref(t56); hero_array_push_owned(&h1_parts, &t46);
+    t49 = HERO_STR_LIT(hero_str_22); hero_array_push_owned(&h1_parts, &t49);
+    t51 = h1_parts; t52 = HERO_STR_LIT(hero_str_0); t53 = hero_str_join(t51, t52); t57 = h11_own11; h11_own11 = t53; hero_str_decref(t57);
+#line 1663 "main.c"
+    hero_str_incref(t53);
     hero_array_release_at(&h1_parts);
-    hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h9_own9);
-    hero_array_release_at(&h10_own10);
+    hero_str_release_at(&h10_own10);
     hero_str_release_at(&h11_own11);
     hero_str_release_at(&h12_own12);
     hero_str_release_at(&h13_own13);
-    hero_str_release_at(&h14_own14);
-    return t58;
+    return t53;
 hero_bb5:
     goto hero_bb3;
 hero_bb6:
 #line 426 "examples/json/json.hero"
-    t22 = h6_c; t23 = ((__UINT64_TYPE__)92); t24 = t22 == t23; h8_b1 = t24; goto hero_bb7; hero_bb7: t25 = h8_b1; h7_b0 = t25; if (t25) goto hero_bb9; else goto hero_bb8; hero_bb8: t26 = h6_c; t27 = ((__UINT64_TYPE__)32); t28 = t26 < t27; h7_b0 = t28; goto hero_bb9; hero_bb9: t29 = h7_b0; if (t29) goto hero_bb10; else goto hero_bb11; hero_bb10:
-    t31 = h0_s; t32 = h2_start; t33 = h5_at; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.quoted", 427, 32}; t34 = hero_str_slice_at(t31, t32, t33, &hero_here); } t65 = h13_own13; h13_own13 = t34; hero_str_decref(t65); hero_array_push_owned(&h1_parts, &t34);
-    t37 = h6_c; t38 = h_json_escape_of(t37); t66 = h14_own14; h14_own14 = t38; hero_str_decref(t66); hero_array_push_owned(&h1_parts, &t38);
-    t40 = h5_at; t41 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t40, t41, &t42)) hero_panic_overflow_at("json.hero", "json.quoted", 429, 21); h2_start = t42; goto hero_bb5; hero_bb11: goto hero_bb5;
-#line 1688 "main.c"
+    t17 = h6_c; t18 = ((__UINT64_TYPE__)92); t19 = t17 == t18; h8_b1 = t19; goto hero_bb7; hero_bb7: t20 = h8_b1; h7_b0 = t20; if (t20) goto hero_bb9; else goto hero_bb8; hero_bb8: t21 = h6_c; t22 = ((__UINT64_TYPE__)32); t23 = t21 < t22; h7_b0 = t23; goto hero_bb9; hero_bb9: t24 = h7_b0; if (t24) goto hero_bb10; else goto hero_bb11; hero_bb10:
+    t26 = h0_s; t27 = h2_start; t28 = h5_at; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.quoted", 427, 32}; t29 = hero_str_slice_at(t26, t27, t28, &hero_here); } t58 = h12_own12; h12_own12 = t29; hero_str_decref(t58); hero_array_push_owned(&h1_parts, &t29);
+    t32 = h6_c; t33 = h_json_escape_of(t32); t59 = h13_own13; h13_own13 = t33; hero_str_decref(t59); hero_array_push_owned(&h1_parts, &t33);
+    t35 = h5_at; t36 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t35, t36, &t37)) hero_panic_overflow_at("json.hero", "json.quoted", 429, 21); h2_start = t37; goto hero_bb5; hero_bb11: goto hero_bb5;
+#line 1680 "main.c"
 }
 
 #line 436 "examples/json/json.hero"
@@ -1711,10 +1703,10 @@ HeroStr h_json_escape_of(uint8_t h0_c) { HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}
 #line 450
     t20 = HERO_STR_LIT(hero_str_2f88); h3_ret0 = t20; goto hero_bb18; hero_bb15: goto hero_bb13; hero_bb16:
     t29 = h1_f0; t30 = t29.hero_as.hero_ok; h2_n = t30;
-    t31 = HERO_STR_LIT(hero_str_c729f91); t32 = h_json_HEX(); t57 = h5_own5; h5_own5 = t32; hero_str_decref(t57); t33 = h2_n; t34 = ((__INT64_TYPE__)4); if (t34 < 0 || t34 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.escape_of", 452, 38); t35 = (t33 < 0) ? ~(int64_t)((~(uint64_t)t33) >> (uint64_t)t34) : (int64_t)((uint64_t)t33 >> (uint64_t)t34); t36 = h2_n; t37 = ((__INT64_TYPE__)4); if (t37 < 0 || t37 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.escape_of", 452, 51); t38 = (t36 < 0) ? ~(int64_t)((~(uint64_t)t36) >> (uint64_t)t37) : (int64_t)((uint64_t)t36 >> (uint64_t)t37); t39 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t38, t39, &t40)) hero_panic_overflow_at("json.hero", "json.escape_of", 452, 50); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.escape_of", 452, 22}; t41 = hero_str_slice_at(t32, t35, t40, &hero_here); } t58 = h6_own6; h6_own6 = t41; hero_str_decref(t58); t42 = hero_str_concat(t31, t41); t59 = h7_own7; h7_own7 = t42; hero_str_decref(t59); t43 = h_json_HEX(); t60 = h8_own8; h8_own8 = t43; hero_str_decref(t60); t44 = h2_n; t45 = ((__INT64_TYPE__)15); t46 = t44 & t45; t47 = h2_n; t48 = ((__INT64_TYPE__)15); t49 = t47 & t48; t50 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t49, t50, &t51)) hero_panic_overflow_at("json.hero", "json.escape_of", 452, 94); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.escape_of", 452, 66}; t52 = hero_str_slice_at(t43, t46, t51, &hero_here); } t61 = h9_own9; h9_own9 = t52; hero_str_decref(t61); t53 = hero_str_concat(t42, t52); t62 = h10_own10; h10_own10 = t53; hero_str_decref(t62); h3_ret0 = t53; goto hero_bb18; hero_bb17:
+    t31 = HERO_STR_LIT(hero_str_c729f91); t32 = h_json_HEX(); t57 = h5_own5; h5_own5 = t32; hero_str_decref(t57); t33 = h2_n; t34 = ((__INT64_TYPE__)4); if (t34 < 0 || t34 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.escape_of", 452, 38); t35 = (int64_t)(((uint64_t)t33 ^ (uint64_t)-(int64_t)((uint64_t)t33 >> 63)) >> (uint64_t)t34) ^ -(int64_t)((uint64_t)t33 >> 63); t36 = h2_n; t37 = ((__INT64_TYPE__)4); if (t37 < 0 || t37 > 63) hero_panic_at("shift count outside 0..63", "json.hero", "json.escape_of", 452, 51); t38 = (int64_t)(((uint64_t)t36 ^ (uint64_t)-(int64_t)((uint64_t)t36 >> 63)) >> (uint64_t)t37) ^ -(int64_t)((uint64_t)t36 >> 63); t39 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t38, t39, &t40)) hero_panic_overflow_at("json.hero", "json.escape_of", 452, 50); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.escape_of", 452, 22}; t41 = hero_str_slice_at(t32, t35, t40, &hero_here); } t58 = h6_own6; h6_own6 = t41; hero_str_decref(t58); t42 = hero_str_concat(t31, t41); t59 = h7_own7; h7_own7 = t42; hero_str_decref(t59); t43 = h_json_HEX(); t60 = h8_own8; h8_own8 = t43; hero_str_decref(t60); t44 = h2_n; t45 = ((__INT64_TYPE__)15); t46 = t44 & t45; t47 = h2_n; t48 = ((__INT64_TYPE__)15); t49 = t47 & t48; t50 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t49, t50, &t51)) hero_panic_overflow_at("json.hero", "json.escape_of", 452, 94); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"json.hero", "json.escape_of", 452, 66}; t52 = hero_str_slice_at(t43, t46, t51, &hero_here); } t61 = h9_own9; h9_own9 = t52; hero_str_decref(t61); t53 = hero_str_concat(t42, t52); t62 = h10_own10; h10_own10 = t53; hero_str_decref(t62); h3_ret0 = t53; goto hero_bb18; hero_bb17:
 #line 451
     t27 = h1_f0; t28 = t27.hero_as.hero_err;
-#line 1718 "main.c"
+#line 1710 "main.c"
     hero_panic_must_at(t28, "json.hero", "json.escape_of", 451, 9);
     hero_unreachable();
 hero_bb18:
@@ -1734,53 +1726,34 @@ hero_bb18:
 #line 454 "examples/json/json.hero"
 HeroStr h_json_HEX(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_35b2f7b2);
-#line 1738 "main.c"
+#line 1730 "main.c"
     hero_str_incref(t1);
     return t1;
 }
 
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 1751 "main.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
-}
-
 #line 109 "<heroes library>"
 int64_t h_library_HERO_OS_OK(void) { return HERO_OS_OK;
-#line 1764 "main.c"
+#line 1737 "main.c"
 }
 
 #line 110 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_FOUND(void) { return HERO_OS_NOT_FOUND;
-#line 1769 "main.c"
+#line 1742 "main.c"
 }
 
 #line 111 "<heroes library>"
 int64_t h_library_HERO_OS_NOT_TEXT(void) { return HERO_OS_NOT_TEXT;
-#line 1774 "main.c"
+#line 1747 "main.c"
 }
 
 #line 112 "<heroes library>"
 int64_t h_library_HERO_OS_BAD_NAME(void) { return HERO_OS_BAD_NAME;
-#line 1779 "main.c"
+#line 1752 "main.c"
 }
 
 #line 122 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 1784 "main.c"
+#line 1757 "main.c"
 }
 
 #line 152 "<heroes library>"
@@ -1800,7 +1773,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 158
     t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 1804 "main.c"
+#line 1777 "main.c"
     t18 = h3_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h2_text);
@@ -1842,7 +1815,7 @@ h_0opt_f87774a h_library_read_file(HeroStr h0_path, const HeroPlace *hero_caller
     t33 = HERO_STR_LIT(hero_str_3e46668); t34 = HERO_STR_LIT(hero_str_b908f30); t35 = h0_path; t36 = hero_str_concat(t34, t35); t45 = h9_own9; h9_own9 = t36; hero_str_decref(t45); hero_str_incref(t33); hero_str_incref(t36); t37 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t33, .hero_msg = t36}}; t46 = h10_own10; h10_own10 = t37; h_0opt_f87774a_release(&t46); h3_ret0 = t37; goto hero_bb13; hero_bb11:
 #line 181
     t26 = HERO_STR_LIT(hero_str_34624695); t27 = HERO_STR_LIT(hero_str_d028710); t28 = h0_path; t29 = hero_str_concat(t27, t28); t47 = h11_own11; h11_own11 = t29; hero_str_decref(t47); t30 = HERO_STR_LIT(hero_str_612f4355); t31 = hero_str_concat(t29, t30); t48 = h12_own12; h12_own12 = t31; hero_str_decref(t48); hero_str_incref(t26); hero_str_incref(t31); t32 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t26, .hero_msg = t31}}; t49 = h13_own13; h13_own13 = t32; h_0opt_f87774a_release(&t49); h3_ret0 = t32; goto hero_bb13; hero_bb12: goto hero_bb10; hero_bb13:
-#line 1846 "main.c"
+#line 1819 "main.c"
     t38 = h3_ret0;
     h_0opt_f87774a_retain(&t38);
     hero_str_release_at(&h2_text);
@@ -1873,7 +1846,7 @@ HeroArrayHeader * h_library_args_checked(const HeroPlace *hero_caller) { HeroArr
     t7 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t8 = (const char *)hero_args_raw(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_raw"); } t9 = h_library_validated(t8, hero_caller); t17 = h3_own3; h3_own3 = t9; h_0opt_f87774a_release(&t17); hero_array_push_owned(&h0_out, &t9);
     t11 = h1_i; t12 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t11, t12, &t13)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h1_i = t13; goto hero_bb1; hero_bb3:
     t14 = h0_out;
-#line 1877 "main.c"
+#line 1850 "main.c"
     hero_array_incref(t14);
     hero_array_release_at(&h0_out);
     hero_array_release_at(&h2_own2);
@@ -1890,7 +1863,7 @@ void h_library_exit(int64_t h0_code, const HeroPlace *hero_caller) { HERO_NODEBU
     t1 = h0_code; t2 = ((__INT64_TYPE__)0); t3 = t1 < t2; h1_b0 = t3; if (t3) goto hero_bb3; else goto hero_bb2; hero_bb1:
 #line 235
     t23 = h0_code; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; (void)hero_exit(t23); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exit"); }
-#line 1894 "main.c"
+#line 1867 "main.c"
     h_0opt_e201354_release(hero_slot_escape(&h2_status));
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
     hero_str_release_at(&h4_own4);
@@ -1902,7 +1875,7 @@ hero_bb2:
     t4 = h0_code; t5 = ((__INT64_TYPE__)255); t6 = t4 > t5; h1_b0 = t6; goto hero_bb3; hero_bb3: t7 = h1_b0; if (t7) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t8 = HERO_STR_LIT(hero_str_2633b9f3); t9 = HERO_STR_LIT(hero_str_1744a71f); t10 = h0_code; t11 = hero_int_to_str(t10); t24 = h4_own4; h4_own4 = t11; hero_str_decref(t24); t12 = hero_str_concat(t9, t11); t25 = h5_own5; h5_own5 = t12; hero_str_decref(t25); hero_str_incref(t8); hero_str_incref(t12); t13 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t8, .hero_msg = t12}}; t26 = h6_own6; h6_own6 = t13; h_0opt_e201354_release(&t26); t27 = h2_status; h_0opt_e201354_retain(&t13); h2_status = t13; h_0opt_e201354_release(&t27);
     t14 = h2_status; t28 = h3_f0; h_0opt_e201354_retain(&t14); h3_f0 = t14; h_0opt_e201354_release(&t28); t15 = h3_f0; t16 = t15.hero_tag; t17 = ((__INT64_TYPE__)0); t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb5: goto hero_bb1; hero_bb6: goto hero_bb1; hero_bb7: t19 = h3_f0; t20 = t19.hero_as.hero_err;
-#line 1906 "main.c"
+#line 1879 "main.c"
     hero_panic_library_at(t20, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
@@ -1914,7 +1887,7 @@ __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code) {
 #line 359 "examples/json/json.hero"
 /* refused<Value> */ HERO_TU_LOCAL h_0opt_2b821190 h_json_0refused_1d7a8246(h_json_Reader h0_r, HeroStr h1_why) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, t1, t3, t4, t5, t6, t7, t8, t9, t11, t12, t13, t14, t15; HERO_NODEBUG h_0opt_2b821190 h7_own7 = {0}, t10, t16; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_json_NOT_JSON(); t11 = h2_own2; h2_own2 = t1; hero_str_decref(t11); t2 = h0_r.f_at; t3 = h1_why; t4 = HERO_STR_LIT(hero_str_48950d35); t5 = hero_int_to_str(t2); t12 = h3_own3; h3_own3 = t5; hero_str_decref(t12); t6 = HERO_STR_LIT(hero_str_1dce); t7 = hero_str_concat(t4, t5); t13 = h4_own4; h4_own4 = t7; hero_str_decref(t13); t8 = hero_str_concat(t7, t6); t14 = h5_own5; h5_own5 = t8; hero_str_decref(t14); t9 = hero_str_concat(t8, t3); t15 = h6_own6; h6_own6 = t9; hero_str_decref(t15); hero_str_incref(t1); hero_str_incref(t9); t10 = (h_0opt_2b821190){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t9}}; t16 = h7_own7; h7_own7 = t10; h_0opt_2b821190_release(&t16);
-#line 1918 "main.c"
+#line 1891 "main.c"
     h_0opt_2b821190_retain(&t10);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -1928,7 +1901,7 @@ __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code) {
 #line 359 "examples/json/json.hero"
 /* refused<str> */ HERO_TU_LOCAL h_0opt_f87774a h_json_0refused_1e58d9(h_json_Reader h0_r, HeroStr h1_why) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, t1, t3, t4, t5, t6, t7, t8, t9, t11, t12, t13, t14, t15; HERO_NODEBUG h_0opt_f87774a h7_own7 = {0}, t10, t16; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_json_NOT_JSON(); t11 = h2_own2; h2_own2 = t1; hero_str_decref(t11); t2 = h0_r.f_at; t3 = h1_why; t4 = HERO_STR_LIT(hero_str_48950d35); t5 = hero_int_to_str(t2); t12 = h3_own3; h3_own3 = t5; hero_str_decref(t12); t6 = HERO_STR_LIT(hero_str_1dce); t7 = hero_str_concat(t4, t5); t13 = h4_own4; h4_own4 = t7; hero_str_decref(t13); t8 = hero_str_concat(t7, t6); t14 = h5_own5; h5_own5 = t8; hero_str_decref(t14); t9 = hero_str_concat(t8, t3); t15 = h6_own6; h6_own6 = t9; hero_str_decref(t15); hero_str_incref(t1); hero_str_incref(t9); t10 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t9}}; t16 = h7_own7; h7_own7 = t10; h_0opt_f87774a_release(&t16);
-#line 1932 "main.c"
+#line 1905 "main.c"
     h_0opt_f87774a_retain(&t10);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -1942,7 +1915,7 @@ __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code) {
 #line 359 "examples/json/json.hero"
 /* refused<()> */ HERO_TU_LOCAL h_0opt_a8ea2 h_json_0refused_14a1(h_json_Reader h0_r, HeroStr h1_why) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, t1, t3, t4, t5, t6, t7, t8, t9, t11, t12, t13, t14, t15; HERO_NODEBUG h_0opt_a8ea2 h7_own7 = {0}, t10, t16; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_json_NOT_JSON(); t11 = h2_own2; h2_own2 = t1; hero_str_decref(t11); t2 = h0_r.f_at; t3 = h1_why; t4 = HERO_STR_LIT(hero_str_48950d35); t5 = hero_int_to_str(t2); t12 = h3_own3; h3_own3 = t5; hero_str_decref(t12); t6 = HERO_STR_LIT(hero_str_1dce); t7 = hero_str_concat(t4, t5); t13 = h4_own4; h4_own4 = t7; hero_str_decref(t13); t8 = hero_str_concat(t7, t6); t14 = h5_own5; h5_own5 = t8; hero_str_decref(t14); t9 = hero_str_concat(t8, t3); t15 = h6_own6; h6_own6 = t9; hero_str_decref(t15); hero_str_incref(t1); hero_str_incref(t9); t10 = (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t9}}; t16 = h7_own7; h7_own7 = t10; h_0opt_a8ea2_release(&t16);
-#line 1946 "main.c"
+#line 1919 "main.c"
     h_0opt_a8ea2_retain(&t10);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -1956,7 +1929,7 @@ __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code) {
 #line 359 "examples/json/json.hero"
 /* refused<i64> */ HERO_TU_LOCAL h_0opt_e201354 h_json_0refused_1b9a87(h_json_Reader h0_r, HeroStr h1_why) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, t1, t3, t4, t5, t6, t7, t8, t9, t11, t12, t13, t14, t15; HERO_NODEBUG h_0opt_e201354 h7_own7 = {0}, t10, t16; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_json_NOT_JSON(); t11 = h2_own2; h2_own2 = t1; hero_str_decref(t11); t2 = h0_r.f_at; t3 = h1_why; t4 = HERO_STR_LIT(hero_str_48950d35); t5 = hero_int_to_str(t2); t12 = h3_own3; h3_own3 = t5; hero_str_decref(t12); t6 = HERO_STR_LIT(hero_str_1dce); t7 = hero_str_concat(t4, t5); t13 = h4_own4; h4_own4 = t7; hero_str_decref(t13); t8 = hero_str_concat(t7, t6); t14 = h5_own5; h5_own5 = t8; hero_str_decref(t14); t9 = hero_str_concat(t8, t3); t15 = h6_own6; h6_own6 = t9; hero_str_decref(t15); hero_str_incref(t1); hero_str_incref(t9); t10 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t9}}; t16 = h7_own7; h7_own7 = t10; h_0opt_e201354_release(&t16);
-#line 1960 "main.c"
+#line 1933 "main.c"
     h_0opt_e201354_retain(&t10);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -1970,7 +1943,7 @@ __attribute__((__unused__)) void hero_value_h_library_exit(int64_t h0_code) {
 #line 359 "examples/json/json.hero"
 /* refused<f64> */ HERO_TU_LOCAL h_0opt_db92a83 h_json_0refused_1ad16c(h_json_Reader h0_r, HeroStr h1_why) { HERO_NODEBUG HeroStr h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, t1, t3, t4, t5, t6, t7, t8, t9, t11, t12, t13, t14, t15; HERO_NODEBUG h_0opt_db92a83 h7_own7 = {0}, t10, t16; HERO_NODEBUG int64_t t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_json_NOT_JSON(); t11 = h2_own2; h2_own2 = t1; hero_str_decref(t11); t2 = h0_r.f_at; t3 = h1_why; t4 = HERO_STR_LIT(hero_str_48950d35); t5 = hero_int_to_str(t2); t12 = h3_own3; h3_own3 = t5; hero_str_decref(t12); t6 = HERO_STR_LIT(hero_str_1dce); t7 = hero_str_concat(t4, t5); t13 = h4_own4; h4_own4 = t7; hero_str_decref(t13); t8 = hero_str_concat(t7, t6); t14 = h5_own5; h5_own5 = t8; hero_str_decref(t14); t9 = hero_str_concat(t8, t3); t15 = h6_own6; h6_own6 = t9; hero_str_decref(t15); hero_str_incref(t1); hero_str_incref(t9); t10 = (h_0opt_db92a83){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t1, .hero_msg = t9}}; t16 = h7_own7; h7_own7 = t10; h_0opt_db92a83_release(&t16);
-#line 1974 "main.c"
+#line 1947 "main.c"
     h_0opt_db92a83_retain(&t10);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);

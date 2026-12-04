@@ -246,8 +246,6 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(int64_t h0_n);
 void h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(int64_t h0_n);
 int64_t h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(int64_t h0_n);
 void hero_cbt_h_0cb_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body(void);
@@ -297,7 +295,7 @@ __attribute__((__no_sanitize__("address"))) int64_t h_unwindajumpwhosetargetnowa
     t5 = h1_held; t6 = HERO_STR_LIT(hero_str_446cba7c); t7 = hero_array_new(&hero_desc_str, 2); hero_array_push_owned(&t7, &t5); hero_array_push_owned(&t7, &t6); t13 = h5_own5; h5_own5 = t7; hero_array_decref(t13); t14 = h2_words; hero_array_incref(t7); h2_words = t7; hero_array_decref(t14);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.body", 25, 5}; (void)hero_ccd_h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_uw_throw(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_throw"); hero_unwind_returned(__builtin_frame_address(0)); }
     t8 = h2_words; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len);
-#line 301 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
+#line 299 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
     hero_str_release_at(&h1_held);
     hero_array_release_at(&h2_words);
     hero_str_release_at(&h3_own3);
@@ -323,44 +321,18 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 }
 
 #line 28 "tests/golden/run/unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero"
-void h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_main(void) { int64_t h0_jumped; HERO_NODEBUG HeroArrayHeader *h1_xs0 = {0}, *h4_own4 = {0}, *t4, *t7, *t10, *t27, *t28; HERO_NODEBUG int64_t h2_i0, t1, t2, t3, t5, t6, t8, t11, t12, t14, t15, t16, t18, t19, t20, t21, t22, t23, t25; int64_t h3_round; HERO_NODEBUG _Bool t9, t17; HERO_NODEBUG h_0fn_48ac9712 t13; HERO_NODEBUG HeroStr t24, t26; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_main(void) { int64_t h0_jumped; HERO_NODEBUG int64_t h1_to0, h2_i0, t1, t2, t3, t4, t5, t7, t9, t10, t11, t13, t14, t15, t16, t17, t18, t20; int64_t h3_round; HERO_NODEBUG _Bool t6, t12; HERO_NODEBUG h_0fn_48ac9712 t8; HERO_NODEBUG HeroStr t19, t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_jumped = t1;
 #line 31
-    t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)1000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 31, 18}; t4 = h_library_range(t2, t3, &hero_here); } t27 = h4_own4; h4_own4 = t4; hero_array_decref(t27); t28 = h1_xs0; hero_array_incref(t4); h1_xs0 = t4; hero_array_decref(t28); t5 = ((__INT64_TYPE__)0); h2_i0 = t5; goto hero_bb1; hero_bb1: t6 = h2_i0; t7 = h1_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h1_xs0; t11 = h2_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 31, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h3_round = t12;
-    t13 = h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body; t14 = h3_round; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 32, 12}; t15 = hero_ccd_h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_uw_guard_moved((h_0fn_48ac9712)hero_callback_of((void (*)(void))t13), t14); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_guard_moved"); hero_unwind_returned(__builtin_frame_address(0)); } t16 = ((__INT64_TYPE__)-1); t17 = t15 == t16; if (t17) goto hero_bb6; else goto hero_bb7; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = ((__INT64_TYPE__)1000); h1_to0 = t3; h2_i0 = t2; goto hero_bb1; hero_bb1: t4 = h2_i0; t5 = h1_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h2_i0; h3_round = t7;
+    t8 = h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_body; t9 = h3_round; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 32, 12}; t10 = hero_ccd_h_unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas_uw_guard_moved((h_0fn_48ac9712)hero_callback_of((void (*)(void))t8), t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "uw_guard_moved"); hero_unwind_returned(__builtin_frame_address(0)); } t11 = ((__INT64_TYPE__)-1); t12 = t10 == t11; if (t12) goto hero_bb6; else goto hero_bb7; hero_bb3:
 #line 31
-    t21 = h2_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 31, 9); h2_i0 = t23; goto hero_bb1; hero_bb4:
+    t16 = h2_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 31, 9); h2_i0 = t18; goto hero_bb1; hero_bb4:
 #line 35
-    t24 = HERO_STR_LIT(hero_str_5d0cf573); t25 = h0_jumped; t26 = HERO_STR_LIT(hero_str_62cf2eeb); hero_print_str(t24); hero_print_int(t25); hero_print_str(t26); hero_print_end();
+    t19 = HERO_STR_LIT(hero_str_5d0cf573); t20 = h0_jumped; t21 = HERO_STR_LIT(hero_str_62cf2eeb); hero_print_str(t19); hero_print_int(t20); hero_print_str(t21); hero_print_end(); return; hero_bb5: goto hero_bb3; hero_bb6:
+#line 33
+    t13 = h0_jumped; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 33, 22); h0_jumped = t15; goto hero_bb5; hero_bb7: goto hero_bb5;
 #line 336 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
-    hero_array_release_at(&h1_xs0);
-    hero_array_release_at(&h4_own4);
-    return;
-hero_bb5:
-    goto hero_bb3;
-hero_bb6:
-#line 33 "tests/golden/run/unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero"
-    t18 = h0_jumped; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.hero", "unwind-a-jump-whose-target-no-walked-frame-stands-at-leaves-the-jump-as-it-was.main", 33, 22); h0_jumped = t20; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 345 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 356 "unwindajumpwhosetargetnowalkedframestandsatleavesthejumpasitwas.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

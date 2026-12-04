@@ -112,8 +112,6 @@ int64_t h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_clear(HeroA
 int64_t h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(HeroArrayHeader * h0_xs, int64_t h1_n);
 int64_t h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_later(int64_t h0_n, HeroArrayHeader * h1_xs);
 void h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 
 #line 9 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
 h_0opt_e201354 h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(int64_t h0_n) { HERO_NODEBUG h_0opt_e201354 h1_ret0 = {0}, h2_own2 = {0}, h3_own3 = {0}, t9, t12, t13, t14, t15; HERO_NODEBUG int64_t t1, t2, t3, t4, t6, t7, t8; HERO_NODEBUG _Bool t5; HERO_NODEBUG HeroStr t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
@@ -122,7 +120,7 @@ h_0opt_e201354 h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half
     t10 = HERO_STR_LIT(hero_str_1d4477); t11 = HERO_STR_LIT(hero_str_1d4477); hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 11
     t6 = h0_n; t7 = ((__INT64_TYPE__)2); if (t7 == 0) hero_panic_at("division by zero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.half", 11, 19); if (t6 == (-__INT64_MAX__ - 1) && t7 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.half", 11, 19); t8 = t6 / t7; t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t8}; t15 = h3_own3; h3_own3 = t9; h_0opt_e201354_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 126 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+#line 124 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -134,14 +132,14 @@ h_0opt_e201354 h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half
 int64_t h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_bump(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG int64_t t2, t5; HERO_NODEBUG HeroArrayHeader *t4; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t2 = ((__INT64_TYPE__)100); hero_array_push_owned(&(*ph0_xs), &t2);
     t4 = (*ph0_xs); t5 = ((void)(t4 == ((void *)0) ? ((void)hero_array_len(t4), hero_unreachable()) : (void)0), t4->len); return t5;
-#line 138 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+#line 136 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
 }
 
 #line 18 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
 int64_t h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_clear(HeroArrayHeader * *ph0_xs) { HERO_NODEBUG HeroArrayHeader *h1_own1 = {0}, *t4, *t6, *t7; HERO_NODEBUG int64_t t1, t2, t3, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)9); t2 = ((__INT64_TYPE__)9); t3 = ((__INT64_TYPE__)9); t4 = hero_array_new(&hero_desc_int, 3); hero_array_push_owned(&t4, &t1); hero_array_push_owned(&t4, &t2); hero_array_push_owned(&t4, &t3); t6 = h1_own1; h1_own1 = t4; hero_array_decref(t6); t7 = (*ph0_xs); hero_array_incref(t4); (*ph0_xs) = t4; hero_array_decref(t7);
     t5 = ((__INT64_TYPE__)0);
-#line 145 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+#line 143 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
     hero_array_release_at(&h1_own1);
     return t5;
 }
@@ -149,61 +147,61 @@ int64_t h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_clear(HeroA
 #line 22 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
 int64_t h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(HeroArrayHeader * h0_xs, int64_t h1_n) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_xs; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); t3 = ((__INT64_TYPE__)1000); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.total", 23, 12); t5 = h1_n; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.total", 23, 12); return t6;
-#line 153 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+#line 151 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
 }
 
 #line 25 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
 int64_t h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_later(int64_t h0_n, HeroArrayHeader * h1_xs) { HERO_NODEBUG HeroArrayHeader *t1; HERO_NODEBUG int64_t t2, t3, t4, t5, t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_xs; t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); t3 = ((__INT64_TYPE__)1000); if (__builtin_mul_overflow(t2, t3, &t4)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.later", 26, 12); t5 = h0_n; if (__builtin_add_overflow(t4, t5, &t6)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.later", 26, 12); return t6;
-#line 159 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+#line 157 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
 }
 
 #line 28 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
-void h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_main(void) { HeroArrayHeader * h0_a = {0}; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h3_f1 = {0}, h5_f2 = {0}, h11_f3 = {0}, h14_own14 = {0}, h17_own17 = {0}, h20_own20 = {0}, h24_own24 = {0}, t7, t8, t12, t14, t28, t29, t33, t35, t48, t49, t53, t55, t81, t82, t86, t88, t104, t105, t109, t110, t114, t115, t121, t122; HeroArrayHeader * h2_b = {0}; HeroArrayHeader * h4_c = {0}; HeroArrayHeader * h6_d = {0}; int64_t h7_sum; HERO_NODEBUG HeroArrayHeader *h8_xs0 = {0}, *h12_own12 = {0}, *h13_own13 = {0}, *h15_own15 = {0}, *h16_own16 = {0}, *h18_own18 = {0}, *h19_own19 = {0}, *h21_own21 = {0}, *h22_own22 = {0}, *h23_own23 = {0}, *t1, *t5, *t20, *t22, *t26, *t37, *t42, *t58, *t60, *t67, *t70, *t73, *t77, *t99, *t101, *t102, *t103, *t106, *t107, *t108, *t111, *t112, *t113, *t116, *t117, *t118, *t119, *t120; HERO_NODEBUG int64_t h9_i0, t3, t6, t9, t10, t15, t16, t17, t18, t21, t24, t27, t30, t31, t36, t38, t39, t40, t41, t44, t46, t47, t50, t51, t56, t57, t59, t62, t64, t65, t66, t68, t69, t71, t74, t75, t76, t78, t79, t80, t83, t84, t89, t90, t91, t92, t93, t94, t95, t96, t97, t100; int64_t h10_at; HERO_NODEBUG _Bool t11, t32, t52, t72, t85; HERO_NODEBUG HeroFailure t13, t34, t54, t87; HERO_NODEBUG HeroStr t19, t98; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t101 = h12_own12; h12_own12 = t1; hero_array_decref(t101); t102 = h0_a; hero_array_incref(t1); h0_a = t1; hero_array_decref(t102);
+void h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_main(void) { HeroArrayHeader * h0_a = {0}; HERO_NODEBUG h_0opt_e201354 h1_f0 = {0}, h3_f1 = {0}, h5_f2 = {0}, h11_f3 = {0}, h14_own14 = {0}, h17_own17 = {0}, h20_own20 = {0}, h23_own23 = {0}, t7, t8, t12, t14, t28, t29, t33, t35, t48, t49, t53, t55, t76, t77, t81, t83, t99, t100, t104, t105, t109, t110, t114, t115; HeroArrayHeader * h2_b = {0}; HeroArrayHeader * h4_c = {0}; HeroArrayHeader * h6_d = {0}; int64_t h7_sum; HERO_NODEBUG int64_t h8_to0, h9_i0, t3, t6, t9, t10, t15, t16, t17, t18, t21, t24, t27, t30, t31, t36, t38, t39, t40, t41, t44, t46, t47, t50, t51, t56, t57, t59, t62, t64, t65, t66, t67, t68, t70, t71, t73, t74, t75, t78, t79, t84, t85, t86, t87, t88, t89, t90, t91, t92, t95; int64_t h10_at; HERO_NODEBUG HeroArrayHeader *h12_own12 = {0}, *h13_own13 = {0}, *h15_own15 = {0}, *h16_own16 = {0}, *h18_own18 = {0}, *h19_own19 = {0}, *h21_own21 = {0}, *h22_own22 = {0}, *t1, *t5, *t20, *t22, *t26, *t37, *t42, *t58, *t60, *t72, *t94, *t96, *t97, *t98, *t101, *t102, *t103, *t106, *t107, *t108, *t111, *t112, *t113; HERO_NODEBUG _Bool t11, t32, t52, t69, t80; HERO_NODEBUG HeroFailure t13, t34, t54, t82; HERO_NODEBUG HeroStr t19, t93; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_int, 1); t96 = h12_own12; h12_own12 = t1; hero_array_decref(t96); t97 = h0_a; hero_array_incref(t1); h0_a = t1; hero_array_decref(t97);
     t3 = ((__INT64_TYPE__)5); hero_array_push_owned(&h0_a, &t3);
-    t5 = h0_a; hero_array_incref(t5); t103 = h13_own13; h13_own13 = t5; hero_array_decref(t103); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(t6); t104 = h14_own14; h14_own14 = t7; h_0opt_e201354_release(&t104); t105 = h1_f0; h_0opt_e201354_retain(&t7); h1_f0 = t7; h_0opt_e201354_release(&t105); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t14 = h1_f0; t15 = t14.hero_as.hero_ok; t16 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_clear(&h0_a); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 31, 20); t18 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(t5, t17); t19 = HERO_STR_LIT(hero_str_20); t20 = h0_a; t21 = ((void)(t20 == ((void *)0) ? ((void)hero_array_len(t20), hero_unreachable()) : (void)0), t20->len); hero_print_int(t18); hero_print_str(t19); hero_print_int(t21); hero_print_end();
-    t22 = hero_array_new(&hero_desc_int, 1); t106 = h15_own15; h15_own15 = t22; hero_array_decref(t106); t107 = h2_b; hero_array_incref(t22); h2_b = t22; hero_array_decref(t107);
+    t5 = h0_a; hero_array_incref(t5); t98 = h13_own13; h13_own13 = t5; hero_array_decref(t98); t6 = ((__INT64_TYPE__)4); t7 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(t6); t99 = h14_own14; h14_own14 = t7; h_0opt_e201354_release(&t99); t100 = h1_f0; h_0opt_e201354_retain(&t7); h1_f0 = t7; h_0opt_e201354_release(&t100); t8 = h1_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb1; else goto hero_bb2; hero_bb1: t14 = h1_f0; t15 = t14.hero_as.hero_ok; t16 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_clear(&h0_a); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 31, 20); t18 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(t5, t17); t19 = HERO_STR_LIT(hero_str_20); t20 = h0_a; t21 = ((void)(t20 == ((void *)0) ? ((void)hero_array_len(t20), hero_unreachable()) : (void)0), t20->len); hero_print_int(t18); hero_print_str(t19); hero_print_int(t21); hero_print_end();
+    t22 = hero_array_new(&hero_desc_int, 1); t101 = h15_own15; h15_own15 = t22; hero_array_decref(t101); t102 = h2_b; hero_array_incref(t22); h2_b = t22; hero_array_decref(t102);
     t24 = ((__INT64_TYPE__)5); hero_array_push_owned(&h2_b, &t24);
-    t26 = h2_b; hero_array_incref(t26); t108 = h16_own16; h16_own16 = t26; hero_array_decref(t108); t27 = ((__INT64_TYPE__)4); t28 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(t27); t109 = h17_own17; h17_own17 = t28; h_0opt_e201354_release(&t109); t110 = h3_f1; h_0opt_e201354_retain(&t28); h3_f1 = t28; h_0opt_e201354_release(&t110); t29 = h3_f1; t30 = t29.hero_tag; t31 = ((__INT64_TYPE__)0); t32 = t30 == t31; if (t32) goto hero_bb3; else goto hero_bb4; hero_bb2:
+    t26 = h2_b; hero_array_incref(t26); t103 = h16_own16; h16_own16 = t26; hero_array_decref(t103); t27 = ((__INT64_TYPE__)4); t28 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(t27); t104 = h17_own17; h17_own17 = t28; h_0opt_e201354_release(&t104); t105 = h3_f1; h_0opt_e201354_retain(&t28); h3_f1 = t28; h_0opt_e201354_release(&t105); t29 = h3_f1; t30 = t29.hero_tag; t31 = ((__INT64_TYPE__)0); t32 = t30 == t31; if (t32) goto hero_bb3; else goto hero_bb4; hero_bb2:
 #line 31
     t12 = h1_f0; t13 = t12.hero_as.hero_err;
-#line 172 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+#line 170 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
     hero_panic_must_at(t13, "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 31, 20);
     hero_unreachable();
 hero_bb3:
 #line 34 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
-    t35 = h3_f1; t36 = t35.hero_as.hero_ok; t37 = h2_b; hero_array_incref(t37); t111 = h18_own18; h18_own18 = t37; hero_array_decref(t111); t38 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_bump(&h2_b); t39 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(t37, t38); if (__builtin_add_overflow(t36, t39, &t40)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 34, 20); t41 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(t26, t40); hero_print_int(t41); hero_print_end();
-    t42 = hero_array_new(&hero_desc_int, 1); t112 = h19_own19; h19_own19 = t42; hero_array_decref(t112); t113 = h4_c; hero_array_incref(t42); h4_c = t42; hero_array_decref(t113);
+    t35 = h3_f1; t36 = t35.hero_as.hero_ok; t37 = h2_b; hero_array_incref(t37); t106 = h18_own18; h18_own18 = t37; hero_array_decref(t106); t38 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_bump(&h2_b); t39 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(t37, t38); if (__builtin_add_overflow(t36, t39, &t40)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 34, 20); t41 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(t26, t40); hero_print_int(t41); hero_print_end();
+    t42 = hero_array_new(&hero_desc_int, 1); t107 = h19_own19; h19_own19 = t42; hero_array_decref(t107); t108 = h4_c; hero_array_incref(t42); h4_c = t42; hero_array_decref(t108);
     t44 = ((__INT64_TYPE__)5); hero_array_push_owned(&h4_c, &t44);
-    t46 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_bump(&h4_c); t47 = ((__INT64_TYPE__)4); t48 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(t47); t114 = h20_own20; h20_own20 = t48; h_0opt_e201354_release(&t114); t115 = h5_f2; h_0opt_e201354_retain(&t48); h5_f2 = t48; h_0opt_e201354_release(&t115); t49 = h5_f2; t50 = t49.hero_tag; t51 = ((__INT64_TYPE__)0); t52 = t50 == t51; if (t52) goto hero_bb5; else goto hero_bb6; hero_bb4:
+    t46 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_bump(&h4_c); t47 = ((__INT64_TYPE__)4); t48 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(t47); t109 = h20_own20; h20_own20 = t48; h_0opt_e201354_release(&t109); t110 = h5_f2; h_0opt_e201354_retain(&t48); h5_f2 = t48; h_0opt_e201354_release(&t110); t49 = h5_f2; t50 = t49.hero_tag; t51 = ((__INT64_TYPE__)0); t52 = t50 == t51; if (t52) goto hero_bb5; else goto hero_bb6; hero_bb4:
 #line 34
     t33 = h3_f1; t34 = t33.hero_as.hero_err;
-#line 183 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+#line 181 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
     hero_panic_must_at(t34, "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 34, 20);
     hero_unreachable();
 hero_bb5:
 #line 37 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
     t55 = h5_f2; t56 = t55.hero_as.hero_ok; if (__builtin_add_overflow(t46, t56, &t57)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 37, 17); t58 = h4_c; t59 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_later(t57, t58); hero_print_int(t59); hero_print_end();
-    t60 = hero_array_new(&hero_desc_int, 1); t116 = h21_own21; h21_own21 = t60; hero_array_decref(t116); t117 = h6_d; hero_array_incref(t60); h6_d = t60; hero_array_decref(t117);
+    t60 = hero_array_new(&hero_desc_int, 1); t111 = h21_own21; h21_own21 = t60; hero_array_decref(t111); t112 = h6_d; hero_array_incref(t60); h6_d = t60; hero_array_decref(t112);
     t62 = ((__INT64_TYPE__)5); hero_array_push_owned(&h6_d, &t62);
     t64 = ((__INT64_TYPE__)0); h7_sum = t64;
 #line 42
-    t65 = ((__INT64_TYPE__)0); t66 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 42, 15}; t67 = h_library_range(t65, t66, &hero_here); } t118 = h22_own22; h22_own22 = t67; hero_array_decref(t118); t119 = h8_xs0; hero_array_incref(t67); h8_xs0 = t67; hero_array_decref(t119); t68 = ((__INT64_TYPE__)0); h9_i0 = t68; goto hero_bb7; hero_bb6:
+    t65 = ((__INT64_TYPE__)0); t66 = ((__INT64_TYPE__)4); h8_to0 = t66; h9_i0 = t65; goto hero_bb7; hero_bb6:
 #line 37
     t53 = h5_f2; t54 = t53.hero_as.hero_err;
-#line 196 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+#line 194 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
     hero_panic_must_at(t54, "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 37, 28);
     hero_unreachable();
 hero_bb7:
 #line 42 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
-    t69 = h9_i0; t70 = h8_xs0; t71 = ((void)(t70 == ((void *)0) ? ((void)hero_array_len(t70), hero_unreachable()) : (void)0), t70->len); t72 = t69 < t71; if (t72) goto hero_bb8; else goto hero_bb10; hero_bb8: t73 = h8_xs0; t74 = h9_i0; t75 = ((void)((t73 == ((void *)0) || t74 < 0 || t74 >= t73->len) ? hero_panic_index_at(t73, t74, "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 42, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t73) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t73 + 1))[t74]); h10_at = t75;
-    t76 = h7_sum; t77 = h6_d; hero_array_incref(t77); t120 = h23_own23; h23_own23 = t77; hero_array_decref(t120); t78 = h10_at; t79 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t78, t79, &t80)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 43, 35); t81 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(t80); t121 = h24_own24; h24_own24 = t81; h_0opt_e201354_release(&t121); t122 = h11_f3; h_0opt_e201354_retain(&t81); h11_f3 = t81; h_0opt_e201354_release(&t122); t82 = h11_f3; t83 = t82.hero_tag; t84 = ((__INT64_TYPE__)0); t85 = t83 == t84; if (t85) goto hero_bb11; else goto hero_bb12; hero_bb9:
+    t67 = h9_i0; t68 = h8_to0; t69 = t67 < t68; if (t69) goto hero_bb8; else goto hero_bb10; hero_bb8: t70 = h9_i0; h10_at = t70;
+    t71 = h7_sum; t72 = h6_d; hero_array_incref(t72); t113 = h22_own22; h22_own22 = t72; hero_array_decref(t113); t73 = h10_at; t74 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t73, t74, &t75)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 43, 35); t76 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_half(t75); t114 = h23_own23; h23_own23 = t76; h_0opt_e201354_release(&t114); t115 = h11_f3; h_0opt_e201354_retain(&t76); h11_f3 = t76; h_0opt_e201354_release(&t115); t77 = h11_f3; t78 = t77.hero_tag; t79 = ((__INT64_TYPE__)0); t80 = t78 == t79; if (t80) goto hero_bb11; else goto hero_bb12; hero_bb9:
 #line 42
-    t94 = h9_i0; t95 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t94, t95, &t96)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 42, 9); h9_i0 = t96; goto hero_bb7; hero_bb10:
+    t89 = h9_i0; t90 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t89, t90, &t91)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 42, 9); h9_i0 = t91; goto hero_bb7; hero_bb10:
 #line 45
-    t97 = h7_sum; t98 = HERO_STR_LIT(hero_str_20); t99 = h6_d; t100 = ((void)(t99 == ((void *)0) ? ((void)hero_array_len(t99), hero_unreachable()) : (void)0), t99->len); hero_print_int(t97); hero_print_str(t98); hero_print_int(t100); hero_print_end();
-#line 207 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+    t92 = h7_sum; t93 = HERO_STR_LIT(hero_str_20); t94 = h6_d; t95 = ((void)(t94 == ((void *)0) ? ((void)hero_array_len(t94), hero_unreachable()) : (void)0), t94->len); hero_print_int(t92); hero_print_str(t93); hero_print_int(t95); hero_print_end();
+#line 205 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
     hero_array_release_at(&h0_a);
     h_0opt_e201354_release(hero_slot_escape(&h1_f0));
     hero_array_release_at(&h2_b);
@@ -211,7 +209,6 @@ hero_bb7:
     hero_array_release_at(&h4_c);
     h_0opt_e201354_release(hero_slot_escape(&h5_f2));
     hero_array_release_at(&h6_d);
-    hero_array_release_at(&h8_xs0);
     h_0opt_e201354_release(hero_slot_escape(&h11_f3));
     hero_array_release_at(&h12_own12);
     hero_array_release_at(&h13_own13);
@@ -224,34 +221,14 @@ hero_bb7:
     h_0opt_e201354_release(hero_slot_escape(&h20_own20));
     hero_array_release_at(&h21_own21);
     hero_array_release_at(&h22_own22);
-    hero_array_release_at(&h23_own23);
-    h_0opt_e201354_release(hero_slot_escape(&h24_own24));
+    h_0opt_e201354_release(hero_slot_escape(&h23_own23));
     return;
 hero_bb11:
 #line 43 "tests/golden/run/fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero"
-    t88 = h11_f3; t89 = t88.hero_as.hero_ok; t90 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_bump(&h6_d); if (__builtin_add_overflow(t89, t90, &t91)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 43, 30); t92 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(t77, t91); if (__builtin_add_overflow(t76, t92, &t93)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 43, 15); h7_sum = t93; goto hero_bb9; hero_bb12: t86 = h11_f3; t87 = t86.hero_as.hero_err;
-#line 234 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
-    hero_panic_must_at(t87, "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 43, 30);
+    t83 = h11_f3; t84 = t83.hero_as.hero_ok; t85 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_bump(&h6_d); if (__builtin_add_overflow(t84, t85, &t86)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 43, 30); t87 = h_fixedbugs387awritebyastoreanestedcallorinaloopaftertheread_total(t72, t86); if (__builtin_add_overflow(t71, t87, &t88)) hero_panic_overflow_at("fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 43, 15); h7_sum = t88; goto hero_bb9; hero_bb12: t81 = h11_f3; t82 = t81.hero_as.hero_err;
+#line 230 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
+    hero_panic_must_at(t82, "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.hero", "fixedbugs-387-a-write-by-a-store-a-nested-call-or-in-a-loop-after-the-read.main", 43, 30);
     hero_unreachable();
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 247 "fixedbugs387awritebyastoreanestedcallorinaloopaftertheread.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

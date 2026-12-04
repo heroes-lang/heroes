@@ -264,8 +264,6 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugsafixedarrayelementiswrittenatacomputedindex_bump(struct quad *ph0_q, int64_t h1_at);
 void h_fixedbugsafixedarrayelementiswrittenatacomputedindex_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_library_HERO_STR_OK(void);
 h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
 __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
@@ -284,51 +282,30 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 void h_fixedbugsafixedarrayelementiswrittenatacomputedindex_bump(struct quad *ph0_q, int64_t h1_at) { HERO_NODEBUG int64_t t1, t2, t6, t7; HERO_NODEBUG int32_t t3, t4, t5, t8, t9, t10; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h1_at; t2 = h1_at; t3 = (*ph0_q).a[((uint64_t)(t2) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.bump", 23, 15), (int64_t)0) : (t2))]; t4 = ((__INT64_TYPE__)100); if (__builtin_add_overflow(t3, t4, &t5)) hero_panic_overflow_at("fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.bump", 23, 15); (*ph0_q).a[((uint64_t)(t1) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.bump", 23, 5), (int64_t)0) : (t1))] = t5;
     t6 = ((__INT64_TYPE__)0); t7 = ((__INT64_TYPE__)0); t8 = (*ph0_q).a[((uint64_t)(t7) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.bump", 24, 14), (int64_t)0) : (t7))]; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.bump", 24, 14); (*ph0_q).a[((uint64_t)(t6) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.bump", 24, 5), (int64_t)0) : (t6))] = t10; return;
-#line 288 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
+#line 286 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
 }
 
 #line 26 "tests/golden/run/fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero"
-void h_fixedbugsafixedarrayelementiswrittenatacomputedindex_main(void) { struct quad h0_q; HERO_NODEBUG HeroArrayHeader *h1_xs0 = {0}, *h5_own5 = {0}, *h6_own6 = {0}, *t10, *t13, *t16, *t41, *t56, *t57, *t58; HERO_NODEBUG int64_t h2_i0, t6, t8, t9, t11, t12, t14, t17, t18, t19, t20, t24, t25, t26, t27, t30, t33, t36, t40, t42, t43, t44, t45, t46, t49, t52, t55; int64_t h3_i; int64_t h4_last; HERO_NODEBUG int32_t t1, t2, t3, t4, t21, t22, t23, t28, t31, t34, t37, t47, t50; HERO_NODEBUG struct quad t7, t39, t54; HERO_NODEBUG _Bool t15; HERO_NODEBUG HeroStr t29, t32, t35, t38, t48, t51, t53; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_fixedbugsafixedarrayelementiswrittenatacomputedindex_main(void) { struct quad h0_q; HERO_NODEBUG int64_t h1_to0, h2_i0, t6, t8, t9, t10, t11, t13, t14, t15, t19, t20, t21, t22, t25, t28, t31, t35, t37, t38, t39, t40, t41, t44, t47, t50; int64_t h3_i; int64_t h4_last; HERO_NODEBUG HeroArrayHeader *h5_own5 = {0}, *t36, *t51; HERO_NODEBUG int32_t t1, t2, t3, t4, t16, t17, t18, t23, t26, t29, t32, t42, t45; HERO_NODEBUG struct quad t7, t34, t49; HERO_NODEBUG _Bool t12; HERO_NODEBUG HeroStr t24, t27, t30, t33, t43, t46, t48; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)1); t2 = ((__INT64_TYPE__)2); t3 = ((__INT64_TYPE__)3); t4 = ((__INT64_TYPE__)4); t6 = ((__INT64_TYPE__)1000); t7 = (struct quad){.a = {t1, t2, t3, t4}, .after = t6}; h0_q = t7; hero_pad_fill(&h0_q, sizeof(struct quad), 1, hero_pad_g_0, hero_pad_n_0);
 #line 29
-    t8 = ((__INT64_TYPE__)0); t9 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 29, 14}; t10 = h_library_range(t8, t9, &hero_here); } t56 = h5_own5; h5_own5 = t10; hero_array_decref(t56); t57 = h1_xs0; hero_array_incref(t10); h1_xs0 = t10; hero_array_decref(t57); t11 = ((__INT64_TYPE__)0); h2_i0 = t11; goto hero_bb1; hero_bb1: t12 = h2_i0; t13 = h1_xs0; t14 = ((void)(t13 == ((void *)0) ? ((void)hero_array_len(t13), hero_unreachable()) : (void)0), t13->len); t15 = t12 < t14; if (t15) goto hero_bb2; else goto hero_bb4; hero_bb2: t16 = h1_xs0; t17 = h2_i0; t18 = ((void)((t16 == ((void *)0) || t17 < 0 || t17 >= t16->len) ? hero_panic_index_at(t16, t17, "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 29, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t16) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t16 + 1))[t17]); h3_i = t18;
-    t19 = h3_i; t20 = h3_i; t21 = h0_q.a[((uint64_t)(t20) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 30, 18), (int64_t)0) : (t20))]; t22 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 30, 18); h0_q.a[((uint64_t)(t19) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 30, 9), (int64_t)0) : (t19))] = t23; goto hero_bb3; hero_bb3:
+    t8 = ((__INT64_TYPE__)0); t9 = ((__INT64_TYPE__)4); h1_to0 = t9; h2_i0 = t8; goto hero_bb1; hero_bb1: t10 = h2_i0; t11 = h1_to0; t12 = t10 < t11; if (t12) goto hero_bb2; else goto hero_bb4; hero_bb2: t13 = h2_i0; h3_i = t13;
+    t14 = h3_i; t15 = h3_i; t16 = h0_q.a[((uint64_t)(t15) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 30, 18), (int64_t)0) : (t15))]; t17 = ((__INT64_TYPE__)10); if (__builtin_mul_overflow(t16, t17, &t18)) hero_panic_overflow_at("fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 30, 18); h0_q.a[((uint64_t)(t14) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 30, 9), (int64_t)0) : (t14))] = t18; goto hero_bb3; hero_bb3:
 #line 29
-    t24 = h2_i0; t25 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t24, t25, &t26)) hero_panic_overflow_at("fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 29, 9); h2_i0 = t26; goto hero_bb1; hero_bb4:
+    t19 = h2_i0; t20 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t19, t20, &t21)) hero_panic_overflow_at("fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 29, 9); h2_i0 = t21; goto hero_bb1; hero_bb4:
 #line 32
-    t27 = ((__INT64_TYPE__)0); t28 = h0_q.a[((uint64_t)(t27) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 11), (int64_t)0) : (t27))]; t29 = HERO_STR_LIT(hero_str_20); t30 = ((__INT64_TYPE__)1); t31 = h0_q.a[((uint64_t)(t30) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 24), (int64_t)0) : (t30))]; t32 = HERO_STR_LIT(hero_str_20); t33 = ((__INT64_TYPE__)2); t34 = h0_q.a[((uint64_t)(t33) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 37), (int64_t)0) : (t33))]; t35 = HERO_STR_LIT(hero_str_20); t36 = ((__INT64_TYPE__)3); t37 = h0_q.a[((uint64_t)(t36) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 50), (int64_t)0) : (t36))]; t38 = HERO_STR_LIT(hero_str_62fc778b); t39 = h0_q; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 68}; t40 = quad_sum(t39); if (hero_c_watched != 0) hero_c_returned(&hero_here, "quad_sum"); } hero_print_int(t28); hero_print_str(t29); hero_print_int(t31); hero_print_str(t32); hero_print_int(t34); hero_print_str(t35); hero_print_int(t37); hero_print_str(t38); hero_print_int(t40); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 33, 21}; t41 = h_library_args(&hero_here); } t58 = h6_own6; h6_own6 = t41; hero_array_decref(t58); t42 = ((void)(t41 == ((void *)0) ? ((void)hero_array_len(t41), hero_unreachable()) : (void)0), t41->len); t43 = ((__INT64_TYPE__)3); if (__builtin_add_overflow(t42, t43, &t44)) hero_panic_overflow_at("fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 33, 17); h4_last = t44;
-    t45 = h4_last; h_fixedbugsafixedarrayelementiswrittenatacomputedindex_bump(&h0_q, t45);
-    t46 = ((__INT64_TYPE__)0); t47 = h0_q.a[((uint64_t)(t46) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 35, 11), (int64_t)0) : (t46))]; t48 = HERO_STR_LIT(hero_str_20); t49 = ((__INT64_TYPE__)3); t50 = h0_q.a[((uint64_t)(t49) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 35, 24), (int64_t)0) : (t49))]; t51 = HERO_STR_LIT(hero_str_1d925d25); t52 = h0_q.after; t53 = HERO_STR_LIT(hero_str_62fc778b); t54 = h0_q; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 35, 63}; t55 = quad_sum(t54); if (hero_c_watched != 0) hero_c_returned(&hero_here, "quad_sum"); } hero_print_int(t47); hero_print_str(t48); hero_print_int(t50); hero_print_str(t51); hero_print_int(t52); hero_print_str(t53); hero_print_int(t55); hero_print_end();
-#line 304 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
-    hero_array_release_at(&h1_xs0);
+    t22 = ((__INT64_TYPE__)0); t23 = h0_q.a[((uint64_t)(t22) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 11), (int64_t)0) : (t22))]; t24 = HERO_STR_LIT(hero_str_20); t25 = ((__INT64_TYPE__)1); t26 = h0_q.a[((uint64_t)(t25) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 24), (int64_t)0) : (t25))]; t27 = HERO_STR_LIT(hero_str_20); t28 = ((__INT64_TYPE__)2); t29 = h0_q.a[((uint64_t)(t28) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 37), (int64_t)0) : (t28))]; t30 = HERO_STR_LIT(hero_str_20); t31 = ((__INT64_TYPE__)3); t32 = h0_q.a[((uint64_t)(t31) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 50), (int64_t)0) : (t31))]; t33 = HERO_STR_LIT(hero_str_62fc778b); t34 = h0_q; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 32, 68}; t35 = quad_sum(t34); if (hero_c_watched != 0) hero_c_returned(&hero_here, "quad_sum"); } hero_print_int(t23); hero_print_str(t24); hero_print_int(t26); hero_print_str(t27); hero_print_int(t29); hero_print_str(t30); hero_print_int(t32); hero_print_str(t33); hero_print_int(t35); hero_print_end();
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 33, 21}; t36 = h_library_args(&hero_here); } t51 = h5_own5; h5_own5 = t36; hero_array_decref(t51); t37 = ((void)(t36 == ((void *)0) ? ((void)hero_array_len(t36), hero_unreachable()) : (void)0), t36->len); t38 = ((__INT64_TYPE__)3); if (__builtin_add_overflow(t37, t38, &t39)) hero_panic_overflow_at("fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 33, 17); h4_last = t39;
+    t40 = h4_last; h_fixedbugsafixedarrayelementiswrittenatacomputedindex_bump(&h0_q, t40);
+    t41 = ((__INT64_TYPE__)0); t42 = h0_q.a[((uint64_t)(t41) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 35, 11), (int64_t)0) : (t41))]; t43 = HERO_STR_LIT(hero_str_20); t44 = ((__INT64_TYPE__)3); t45 = h0_q.a[((uint64_t)(t44) >= ((__UINT64_TYPE__)4) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 35, 24), (int64_t)0) : (t44))]; t46 = HERO_STR_LIT(hero_str_1d925d25); t47 = h0_q.after; t48 = HERO_STR_LIT(hero_str_62fc778b); t49 = h0_q; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.hero", "fixedbugs-a-fixed-array-element-is-written-at-a-computed-index.main", 35, 63}; t50 = quad_sum(t49); if (hero_c_watched != 0) hero_c_returned(&hero_here, "quad_sum"); } hero_print_int(t42); hero_print_str(t43); hero_print_int(t45); hero_print_str(t46); hero_print_int(t47); hero_print_str(t48); hero_print_int(t50); hero_print_end();
+#line 302 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
     hero_array_release_at(&h5_own5);
-    hero_array_release_at(&h6_own6);
     return;
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 319 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
 }
 
 #line 122 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 332 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
+#line 309 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
 }
 
 #line 152 "<heroes library>"
@@ -348,7 +325,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 158
     t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 352 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
+#line 329 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
     t18 = h3_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h2_text);
@@ -374,7 +351,7 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 207
     t47 = h0_out;
-#line 378 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
+#line 355 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -399,13 +376,13 @@ hero_bb4:
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
 #line 203
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 403 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
+#line 380 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
 #line 205 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 409 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
+#line 386 "fixedbugsafixedarrayelementiswrittenatacomputedindex.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }

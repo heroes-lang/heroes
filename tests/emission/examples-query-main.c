@@ -1164,7 +1164,7 @@ int64_t h_datarow_stepped(int64_t h0_seed) { HERO_NODEBUG int64_t t1, t2, t3, t4
 
 #line 111 "examples/query/data/row.hero"
 int64_t h_datarow_spread(int64_t h0_seed) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h0_seed; t2 = ((__INT64_TYPE__)16); if (t2 < 0 || t2 > 63) hero_panic_at("shift count outside 0..63", "data/row.hero", "row.spread", 112, 12); t3 = (t1 < 0) ? ~(int64_t)((~(uint64_t)t1) >> (uint64_t)t2) : (int64_t)((uint64_t)t1 >> (uint64_t)t2); return t3;
+    t1 = h0_seed; t2 = ((__INT64_TYPE__)16); if (t2 < 0 || t2 > 63) hero_panic_at("shift count outside 0..63", "data/row.hero", "row.spread", 112, 12); t3 = (int64_t)(((uint64_t)t1 ^ (uint64_t)-(int64_t)((uint64_t)t1 >> 63)) >> (uint64_t)t2) ^ -(int64_t)((uint64_t)t1 >> 63); return t3;
 #line 1169 "main.c"
 }
 

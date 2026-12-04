@@ -154,20 +154,18 @@ int64_t h_fixedbugs147onestatementonanarmsline_measured(h_fixedbugs147onestateme
 int64_t h_fixedbugs147onestatementonanarmsline_nested(h_fixedbugs147onestatementonanarmsline_Color h0_c, int64_t h1_n);
 int64_t h_fixedbugs147onestatementonanarmsline_early(h_fixedbugs147onestatementonanarmsline_Color h0_c);
 void h_fixedbugs147onestatementonanarmsline_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 
 #line 28 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
 int64_t h_fixedbugs147onestatementonanarmsline_twice(int64_t h0_k) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.twice", 29, 12); return t3;
-#line 164 "fixedbugs147onestatementonanarmsline.c"
+#line 162 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 31 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
 int64_t h_fixedbugs147onestatementonanarmsline_noisy(int64_t h0_k) { HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_k; hero_print_int(t1); hero_print_end();
     t2 = h0_k; return t2;
-#line 171 "fixedbugs147onestatementonanarmsline.c"
+#line 169 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 35 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -179,7 +177,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_mutations(h_fixedbugs147onestatem
     t7 = h0_c; h4_s0 = t7; t8 = h4_s0; t9 = t8.hero_tag; switch (t9) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; default: hero_unreachable(); } hero_bb1:
 #line 45
     t14 = h1_n; t15 = h2_b.f_v; if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.mutations", 45, 12); t17 = h3_ys; t18 = ((__INT64_TYPE__)1); t19 = ((void)((t17 == ((void *)0) || t18 < 0 || t18 >= t17->len) ? hero_panic_index_at(t17, t18, "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.mutations", 45, 22) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t17) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t17 + 1))[t18]); if (__builtin_add_overflow(t16, t19, &t20)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.mutations", 45, 12);
-#line 183 "fixedbugs147onestatementonanarmsline.c"
+#line 181 "fixedbugs147onestatementonanarmsline.c"
     hero_array_release_at(&h3_ys);
     hero_array_release_at(&h5_own5);
     return t20;
@@ -188,7 +186,7 @@ hero_bb2:
     t10 = ((__INT64_TYPE__)1); h1_n = t10; goto hero_bb1; hero_bb3:
     t11 = ((__INT64_TYPE__)2); h2_b.f_v = t11; goto hero_bb1; hero_bb4:
     t12 = ((__INT64_TYPE__)1); t13 = ((__INT64_TYPE__)3); { HERO_NODEBUG HeroArrayHeader **hero_slot = &(h3_ys); if (*hero_slot == ((void *)0) || t12 < 0 || t12 >= (*hero_slot)->len) hero_panic_index_at(*hero_slot, t12, "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.mutations", 43, 19); hero_array_set(hero_slot, t12, &t13); } goto hero_bb1;
-#line 192 "fixedbugs147onestatementonanarmsline.c"
+#line 190 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 47 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -198,7 +196,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_loops(h_fixedbugs147onestatemento
     t2 = h0_c; h2_s0 = t2; t3 = h2_s0; t4 = t3.hero_tag; switch (t4) { case 0: goto hero_bb2; case 1: goto hero_bb3; case 2: goto hero_bb4; default: hero_unreachable(); } hero_bb1:
 #line 58
     t32 = h1_n;
-#line 202 "fixedbugs147onestatementonanarmsline.c"
+#line 200 "fixedbugs147onestatementonanarmsline.c"
     hero_array_release_at(&h3_xs0);
     hero_array_release_at(&h6_own6);
     return t32;
@@ -218,49 +216,49 @@ hero_bb3:
     t25 = h4_i0; t26 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.loops", 53, 23); h4_i0 = t27; goto hero_bb8; hero_bb11: goto hero_bb1; hero_bb12: goto hero_bb1; hero_bb13:
 #line 56
     t31 = ((__INT64_TYPE__)7); h1_n = t31; goto hero_bb12; hero_bb14: goto hero_bb12;
-#line 222 "fixedbugs147onestatementonanarmsline.c"
+#line 220 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 60 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
-int64_t h_fixedbugs147onestatementonanarmsline_jumps(int64_t h0_n) { int64_t h1_total; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h9_own9 = {0}, *t4, *t7, *t10, *t52, *t53; HERO_NODEBUG int64_t h3_i0, h5_s0, h6_s1, h7_s2, h8_ret0, t1, t2, t3, t5, t6, t8, t11, t12, t13, t14, t15, t16, t17, t19, t20, t22, t23, t25, t26, t27, t29, t30, t31, t32, t35, t36, t37, t39, t41, t42, t43, t44, t45, t46, t48, t49, t50, t51; int64_t h4_i; HERO_NODEBUG _Bool t9, t18, t21, t24, t33, t38, t47; HERO_NODEBUG HeroStr t28; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+int64_t h_fixedbugs147onestatementonanarmsline_jumps(int64_t h0_n) { int64_t h1_total; HERO_NODEBUG int64_t h2_to0, h3_i0, h5_s0, h6_s1, h7_s2, h8_ret0, t1, t2, t3, t4, t5, t7, t8, t9, t10, t11, t12, t14, t15, t17, t18, t20, t21, t22, t24, t25, t26, t27, t30, t31, t32, t34, t36, t37, t38, t39, t40, t41, t43, t44, t45, t46; int64_t h4_i; HERO_NODEBUG _Bool t6, t13, t16, t19, t28, t33, t42; HERO_NODEBUG HeroStr t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h1_total = t1;
 #line 63
-    t2 = ((__INT64_TYPE__)0); t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 63, 14}; t4 = h_library_range(t2, t3, &hero_here); } t52 = h9_own9; h9_own9 = t4; hero_array_decref(t52); t53 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t53); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 63, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_i = t12;
-    t13 = h4_i; t14 = ((__INT64_TYPE__)4); if (t14 == 0) hero_panic_at("division by zero", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 64, 15); if (t13 == (-__INT64_MAX__ - 1) && t14 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 64, 15); t15 = t13 % t14; h5_s0 = t15; t16 = h5_s0;
-    t17 = ((__INT64_TYPE__)0);
+    t2 = ((__INT64_TYPE__)0); t3 = h0_n; h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_i = t7;
+    t8 = h4_i; t9 = ((__INT64_TYPE__)4); if (t9 == 0) hero_panic_at("division by zero", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 64, 15); if (t8 == (-__INT64_MAX__ - 1) && t9 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 64, 15); t10 = t8 % t9; h5_s0 = t10; t11 = h5_s0;
+    t12 = ((__INT64_TYPE__)0);
 #line 64
-    t18 = t16 == t17; if (t18) goto hero_bb6; else goto hero_bb7; hero_bb3:
+    t13 = t11 == t12; if (t13) goto hero_bb6; else goto hero_bb7; hero_bb3:
 #line 63
-    t41 = h3_i0; t42 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t41, t42, &t43)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 63, 9); h3_i0 = t43; goto hero_bb1; hero_bb4:
+    t36 = h3_i0; t37 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t36, t37, &t38)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 63, 9); h3_i0 = t38; goto hero_bb1; hero_bb4:
 #line 74
-    t44 = h1_total; h7_s2 = t44; t45 = h7_s2;
-    t46 = ((__INT64_TYPE__)0);
+    t39 = h1_total; h7_s2 = t39; t40 = h7_s2;
+    t41 = ((__INT64_TYPE__)0);
 #line 74
-    t47 = t45 == t46; if (t47) goto hero_bb20; else goto hero_bb21; hero_bb5:
+    t42 = t40 == t41; if (t42) goto hero_bb20; else goto hero_bb21; hero_bb5:
 #line 70
-    t35 = h4_i; h6_s1 = t35; t36 = h6_s1;
-    t37 = ((__INT64_TYPE__)6);
+    t30 = h4_i; h6_s1 = t30; t31 = h6_s1;
+    t32 = ((__INT64_TYPE__)6);
 #line 70
-    t38 = t36 == t37; if (t38) goto hero_bb16; else goto hero_bb17; hero_bb6: goto hero_bb3; hero_bb7:
+    t33 = t31 == t32; if (t33) goto hero_bb16; else goto hero_bb17; hero_bb6: goto hero_bb3; hero_bb7:
 #line 64
-    t19 = h5_s0;
+    t14 = h5_s0;
 #line 66
-    t20 = ((__INT64_TYPE__)1);
+    t15 = ((__INT64_TYPE__)1);
 #line 64
-    t21 = t19 == t20; if (t21) goto hero_bb8; else goto hero_bb9; hero_bb8:
+    t16 = t14 == t15; if (t16) goto hero_bb8; else goto hero_bb9; hero_bb8:
 #line 66
-    t25 = h1_total; t26 = h4_i; if (__builtin_add_overflow(t25, t26, &t27)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 66, 26); h1_total = t27; goto hero_bb5; hero_bb9:
+    t20 = h1_total; t21 = h4_i; if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 66, 26); h1_total = t22; goto hero_bb5; hero_bb9:
 #line 64
-    t22 = h5_s0;
+    t17 = h5_s0;
 #line 67
-    t23 = ((__INT64_TYPE__)2);
+    t18 = ((__INT64_TYPE__)2);
 #line 64
-    t24 = t22 == t23; if (t24) goto hero_bb10; else goto hero_bb11; hero_bb10:
+    t19 = t17 == t18; if (t19) goto hero_bb10; else goto hero_bb11; hero_bb10:
 #line 67
-    t28 = HERO_STR_LIT(hero_str_5c684f9f); t29 = h4_i; t30 = ((__INT64_TYPE__)2); if (t30 == 0) hero_panic_at("division by zero", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25); if (t29 == (-__INT64_MAX__ - 1) && t30 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25); t31 = t29 % t30; t32 = ((__INT64_TYPE__)0); t33 = t31 == t32; if (t33) goto hero_bb13; else goto hero_bb14; hero_bb11: goto hero_bb12; hero_bb12:
+    t23 = HERO_STR_LIT(hero_str_5c684f9f); t24 = h4_i; t25 = ((__INT64_TYPE__)2); if (t25 == 0) hero_panic_at("division by zero", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25); if (t24 == (-__INT64_MAX__ - 1) && t25 == ((__INT64_TYPE__)-1)) hero_panic_at("`%` by -1 at the smallest i64: the remainder is 0, but C reaches it through a quotient that has no int64", "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25); t26 = t24 % t25; t27 = ((__INT64_TYPE__)0); t28 = t26 == t27; if (t28) goto hero_bb13; else goto hero_bb14; hero_bb11: goto hero_bb12; hero_bb12:
     goto hero_bb5; hero_bb13: goto hero_bb5; hero_bb14:
-#line 263 "fixedbugs147onestatementonanarmsline.c"
-    hero_panic_assert_shown_at(t28, hero_show_i64, &t31, &t32, 1, "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25);
+#line 261 "fixedbugs147onestatementonanarmsline.c"
+    hero_panic_assert_shown_at(t23, hero_show_i64, &t26, &t27, 1, "fixedbugs-147-one-statement-on-an-arm-s-line.hero", "fixedbugs-147-one-statement-on-an-arm-s-line.jumps", 67, 25);
     hero_unreachable();
 hero_bb15:
     goto hero_bb3;
@@ -270,17 +268,15 @@ hero_bb17:
     goto hero_bb18;
 hero_bb18:
 #line 72 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
-    t39 = h4_i; h_fixedbugs147onestatementonanarmsline_noisy(t39); goto hero_bb15; hero_bb19:
+    t34 = h4_i; h_fixedbugs147onestatementonanarmsline_noisy(t34); goto hero_bb15; hero_bb19:
 #line 78
-    t50 = h1_total; h8_ret0 = t50; goto hero_bb23; hero_bb20:
+    t45 = h1_total; h8_ret0 = t45; goto hero_bb23; hero_bb20:
 #line 75
-    t48 = ((__INT64_TYPE__)-1); h8_ret0 = t48; goto hero_bb23; hero_bb21: goto hero_bb22; hero_bb22:
-    t49 = h1_total; hero_print_int(t49); hero_print_end(); goto hero_bb19; hero_bb23:
-#line 280 "fixedbugs147onestatementonanarmsline.c"
-    t51 = h8_ret0;
-    hero_array_release_at(&h2_xs0);
-    hero_array_release_at(&h9_own9);
-    return t51;
+    t43 = ((__INT64_TYPE__)-1); h8_ret0 = t43; goto hero_bb23; hero_bb21: goto hero_bb22; hero_bb22:
+    t44 = h1_total; hero_print_int(t44); hero_print_end(); goto hero_bb19; hero_bb23:
+#line 278 "fixedbugs147onestatementonanarmsline.c"
+    t46 = h8_ret0;
+    return t46;
 }
 
 #line 80 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -299,7 +295,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_discards(h_fixedbugs147onestateme
     t12 = ((__INT64_TYPE__)15); h_fixedbugs147onestatementonanarmsline_twice(t12); goto hero_bb4; hero_bb6:
     t14 = ((__INT64_TYPE__)1); h1_k = t14; goto hero_bb4; hero_bb7:
     t15 = ((__INT64_TYPE__)2); h1_k = t15; goto hero_bb4;
-#line 303 "fixedbugs147onestatementonanarmsline.c"
+#line 299 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 94 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -312,7 +308,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_measured(h_fixedbugs147onestateme
 #line 98
     goto hero_bb1; hero_bb3:
     t6 = h2_s0; t7 = t6.hero_as.hero_c_line; h3_l = t7; t8 = h3_l.f_length; h1_total = t8; goto hero_bb1;
-#line 316 "fixedbugs147onestatementonanarmsline.c"
+#line 312 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 103 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -332,7 +328,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_nested(h_fixedbugs147onestatement
 #line 108
     goto hero_bb4; hero_bb6: goto hero_bb7; hero_bb7:
     t10 = h1_n; h2_m = t10; goto hero_bb4;
-#line 336 "fixedbugs147onestatementonanarmsline.c"
+#line 332 "fixedbugs147onestatementonanarmsline.c"
 }
 
 #line 114 "tests/golden/run/fixedbugs-147-one-statement-on-an-arm-s-line.hero"
@@ -343,7 +339,7 @@ int64_t h_fixedbugs147onestatementonanarmsline_early(h_fixedbugs147onestatemento
 #line 116
     t4 = ((__INT64_TYPE__)100); h2_ret0 = t4; goto hero_bb4; hero_bb3:
     goto hero_bb1; hero_bb4:
-#line 347 "fixedbugs147onestatementonanarmsline.c"
+#line 343 "fixedbugs147onestatementonanarmsline.c"
     t7 = h2_ret0;
     return t7;
 }
@@ -357,26 +353,7 @@ void h_fixedbugs147onestatementonanarmsline_main(void) { HERO_NODEBUG h_fixedbug
     t24 = (h_fixedbugs147onestatementonanarmsline_Shape){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Shape_tag_dot}; t25 = h_fixedbugs147onestatementonanarmsline_measured(t24); t26 = HERO_STR_LIT(hero_str_20); t27 = ((__INT64_TYPE__)9); t28 = (h_fixedbugs147onestatementonanarmsline_Shape){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Shape_tag_line, .hero_as.hero_c_line = {.f_length = t27}}; t29 = h_fixedbugs147onestatementonanarmsline_measured(t28); hero_print_int(t25); hero_print_str(t26); hero_print_int(t29); hero_print_end();
     t30 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_red}; t31 = ((__INT64_TYPE__)0); t32 = h_fixedbugs147onestatementonanarmsline_nested(t30, t31); t33 = HERO_STR_LIT(hero_str_20); t34 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_red}; t35 = ((__INT64_TYPE__)5); t36 = h_fixedbugs147onestatementonanarmsline_nested(t34, t35); t37 = HERO_STR_LIT(hero_str_20); t38 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_blue}; t39 = ((__INT64_TYPE__)5); t40 = h_fixedbugs147onestatementonanarmsline_nested(t38, t39); hero_print_int(t32); hero_print_str(t33); hero_print_int(t36); hero_print_str(t37); hero_print_int(t40); hero_print_end();
     t41 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_red}; t42 = h_fixedbugs147onestatementonanarmsline_early(t41); t43 = HERO_STR_LIT(hero_str_20); t44 = (h_fixedbugs147onestatementonanarmsline_Color){.hero_tag = h_fixedbugs147onestatementonanarmsline_0Color_tag_green}; t45 = h_fixedbugs147onestatementonanarmsline_early(t44); hero_print_int(t42); hero_print_str(t43); hero_print_int(t45); hero_print_end(); return;
-#line 361 "fixedbugs147onestatementonanarmsline.c"
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 372 "fixedbugs147onestatementonanarmsline.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
+#line 357 "fixedbugs147onestatementonanarmsline.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugs147onestatementonanarmsline_0Color_eq(const h_fixedbugs147onestatementonanarmsline_Color *hero_a, const h_fixedbugs147onestatementonanarmsline_Color *hero_b) {
     if (hero_a->hero_tag != hero_b->hero_tag) return false;

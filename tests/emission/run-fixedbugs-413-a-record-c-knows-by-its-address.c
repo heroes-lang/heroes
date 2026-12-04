@@ -328,8 +328,6 @@ int32_t h_fixedbugs413arecordcknowsbyitsaddress_passed_on(struct keeper *ph0_k);
 int32_t h_fixedbugs413arecordcknowsbyitsaddress_deep(struct keeper *ph0_k, int64_t h1_n);
 int64_t h_fixedbugs413arecordcknowsbyitsaddress_every_one(HeroArrayHeader * *ph0_ks);
 void h_fixedbugs413arecordcknowsbyitsaddress_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 void *hero_pad_nowhere(void);
 #pragma push_macro("self")
 #undef self
@@ -368,13 +366,13 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 34 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
 int32_t h_fixedbugs413arecordcknowsbyitsaddress_start(struct keeper *ph0_k) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.start", 35, 12}; hero_lend_local_name(ph0_k, "keep_init", "k"); hero_pad_fill(&(*ph0_k), sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t1 = keep_init(&(*ph0_k)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_init"); } return t1;
-#line 372 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 370 "fixedbugs413arecordcknowsbyitsaddress.c"
 }
 
 #line 37 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
 int32_t h_fixedbugs413arecordcknowsbyitsaddress_passed_on(struct keeper *ph0_k) { HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h_fixedbugs413arecordcknowsbyitsaddress_start(&(*ph0_k)); return t1;
-#line 378 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 376 "fixedbugs413arecordcknowsbyitsaddress.c"
 }
 
 #line 40 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
@@ -384,31 +382,24 @@ int32_t h_fixedbugs413arecordcknowsbyitsaddress_deep(struct keeper *ph0_k, int64
     t5 = h1_n; t6 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t5, t6, &t7)) hero_panic_overflow_at("fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.deep", 43, 24); t8 = h_fixedbugs413arecordcknowsbyitsaddress_deep(&(*ph0_k), t7); h2_ret0 = t8; goto hero_bb4; hero_bb2:
 #line 42
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.deep", 42, 16}; hero_lend_local_name(ph0_k, "keep_init", "k"); hero_pad_fill(&(*ph0_k), sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t4 = keep_init(&(*ph0_k)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_init"); } h2_ret0 = t4; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 388 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 386 "fixedbugs413arecordcknowsbyitsaddress.c"
     t9 = h2_ret0;
     return t9;
 }
 
 #line 45 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
-int64_t h_fixedbugs413arecordcknowsbyitsaddress_every_one(HeroArrayHeader * *ph0_ks) { int64_t h1_refused; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h5_own5 = {0}, *t3, *t5, *t8, *t11, *t25, *t26; HERO_NODEBUG int64_t h3_i0, t1, t2, t4, t6, t7, t9, t12, t13, t14, t18, t19, t20, t21, t22, t23, t24; int64_t h4_i; HERO_NODEBUG _Bool t10, t17; HERO_NODEBUG int32_t t15, t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+int64_t h_fixedbugs413arecordcknowsbyitsaddress_every_one(HeroArrayHeader * *ph0_ks) { int64_t h1_refused; HERO_NODEBUG int64_t h2_to0, h3_i0, t1, t2, t4, t5, t6, t8, t9, t13, t14, t15, t16, t17, t18, t19; int64_t h4_i; HERO_NODEBUG HeroArrayHeader *t3; HERO_NODEBUG _Bool t7, t12; HERO_NODEBUG int32_t t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h1_refused = t1;
 #line 48
-    t2 = ((__INT64_TYPE__)0); t3 = (*ph0_ks); t4 = ((void)(t3 == ((void *)0) ? ((void)hero_array_len(t3), hero_unreachable()) : (void)0), t3->len); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 48, 14}; t5 = h_library_range(t2, t4, &hero_here); } t25 = h5_own5; h5_own5 = t5; hero_array_decref(t25); t26 = h2_xs0; hero_array_incref(t5); h2_xs0 = t5; hero_array_decref(t26); t6 = ((__INT64_TYPE__)0); h3_i0 = t6; goto hero_bb1; hero_bb1: t7 = h3_i0; t8 = h2_xs0; t9 = ((void)(t8 == ((void *)0) ? ((void)hero_array_len(t8), hero_unreachable()) : (void)0), t8->len); t10 = t7 < t9; if (t10) goto hero_bb2; else goto hero_bb4; hero_bb2: t11 = h2_xs0; t12 = h3_i0; t13 = ((void)((t11 == ((void *)0) || t12 < 0 || t12 >= t11->len) ? hero_panic_index_at(t11, t12, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 48, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t11) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t11 + 1))[t12]); h4_i = t13;
-    t14 = h4_i; hero_array_unshare(&((*ph0_ks))); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 49, 12}; hero_pad_fill(&(*((void)(((*ph0_ks) == ((void *)0) || t14 < 0 || t14 >= (*ph0_ks)->len) ? hero_panic_index_at((*ph0_ks), t14, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 49, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE((*ph0_ks)) != sizeof(struct keeper) ? hero_unreachable() : (void)0), (struct keeper *)(void *)((*ph0_ks) + 1) + t14)), sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t15 = keep_init(&(*((void)(((*ph0_ks) == ((void *)0) || t14 < 0 || t14 >= (*ph0_ks)->len) ? hero_panic_index_at((*ph0_ks), t14, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 49, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE((*ph0_ks)) != sizeof(struct keeper) ? hero_unreachable() : (void)0), (struct keeper *)(void *)((*ph0_ks) + 1) + t14))); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_init"); } t16 = ((__INT64_TYPE__)0); t17 = t15 != t16; if (t17) goto hero_bb6; else goto hero_bb7; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = (*ph0_ks); t4 = ((void)(t3 == ((void *)0) ? ((void)hero_array_len(t3), hero_unreachable()) : (void)0), t3->len); h2_to0 = t4; h3_i0 = t2; goto hero_bb1; hero_bb1: t5 = h3_i0; t6 = h2_to0; t7 = t5 < t6; if (t7) goto hero_bb2; else goto hero_bb4; hero_bb2: t8 = h3_i0; h4_i = t8;
+    t9 = h4_i; hero_array_unshare(&((*ph0_ks))); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 49, 12}; hero_pad_fill(&(*((void)(((*ph0_ks) == ((void *)0) || t9 < 0 || t9 >= (*ph0_ks)->len) ? hero_panic_index_at((*ph0_ks), t9, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 49, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE((*ph0_ks)) != sizeof(struct keeper) ? hero_unreachable() : (void)0), (struct keeper *)(void *)((*ph0_ks) + 1) + t9)), sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t10 = keep_init(&(*((void)(((*ph0_ks) == ((void *)0) || t9 < 0 || t9 >= (*ph0_ks)->len) ? hero_panic_index_at((*ph0_ks), t9, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 49, 12) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE((*ph0_ks)) != sizeof(struct keeper) ? hero_unreachable() : (void)0), (struct keeper *)(void *)((*ph0_ks) + 1) + t9))); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_init"); } t11 = ((__INT64_TYPE__)0); t12 = t10 != t11; if (t12) goto hero_bb6; else goto hero_bb7; hero_bb3:
 #line 48
-    t21 = h3_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 48, 9); h3_i0 = t23; goto hero_bb1; hero_bb4:
+    t16 = h3_i0; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 48, 9); h3_i0 = t18; goto hero_bb1; hero_bb4:
 #line 52
-    t24 = h1_refused;
+    t19 = h1_refused; return t19; hero_bb5: goto hero_bb3; hero_bb6:
+#line 50
+    t13 = h1_refused; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 50, 23); h1_refused = t15; goto hero_bb5; hero_bb7: goto hero_bb5;
 #line 403 "fixedbugs413arecordcknowsbyitsaddress.c"
-    hero_array_release_at(&h2_xs0);
-    hero_array_release_at(&h5_own5);
-    return t24;
-hero_bb5:
-    goto hero_bb3;
-hero_bb6:
-#line 50 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
-    t18 = h1_refused; t19 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t18, t19, &t20)) hero_panic_overflow_at("fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.every_one", 50, 23); h1_refused = t20; goto hero_bb5; hero_bb7: goto hero_bb5;
-#line 412 "fixedbugs413arecordcknowsbyitsaddress.c"
 }
 
 #line 54 "tests/golden/run/fixedbugs-413-a-record-c-knows-by-its-address.hero"
@@ -446,7 +437,7 @@ void h_fixedbugs413arecordcknowsbyitsaddress_main(void) {
     t66 = h1_ks; t67 = ((__INT64_TYPE__)1); t68 = ((void)((t66 == ((void *)0) || t67 < 0 || t67 >= t66->len) ? hero_panic_index_at(t66, t67, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 73, 11) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t66) != sizeof(struct keeper) ? hero_unreachable() : (void)0), ((struct keeper const *)(const void *)(t66 + 1))[t67]); t69 = t68.uses; t70 = HERO_STR_LIT(hero_str_20); t71 = h2_ws; t72 = ((__INT64_TYPE__)1); t73 = ((void)((t71 == ((void *)0) || t72 < 0 || t72 >= t71->len) ? hero_panic_index_at(t71, t72, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 73, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t71) != sizeof(struct wrap) ? hero_unreachable() : (void)0), ((struct wrap const *)(const void *)(t71 + 1))[t72]); t74 = t73.before; t75 = HERO_STR_LIT(hero_str_20); t76 = h2_ws; t77 = ((__INT64_TYPE__)1); t78 = ((void)((t76 == ((void *)0) || t77 < 0 || t77 >= t76->len) ? hero_panic_index_at(t76, t77, "fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 73, 47) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t76) != sizeof(struct wrap) ? hero_unreachable() : (void)0), ((struct wrap const *)(const void *)(t76 + 1))[t77]); t79 = t78.k; t80 = t79.uses; t81 = HERO_STR_LIT(hero_str_20); t82 = h3_p.after; hero_print_int(t69); hero_print_str(t70); hero_print_int(t74); hero_print_str(t75); hero_print_int(t80); hero_print_str(t81); hero_print_int(t82); hero_print_end();
     t83 = h0_k; h8_copy = t83; hero_pad_fill(&h8_copy, sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 75, 11}; hero_lend_local_name(hero_lend_h8_copy, "keep_use", "k"); hero_pad_fill(&h8_copy, sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t84 = keep_use(&h8_copy); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_use"); } t85 = HERO_STR_LIT(hero_str_20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-413-a-record-c-knows-by-its-address.hero", "fixedbugs-413-a-record-c-knows-by-its-address.main", 75, 33}; hero_lend_local_name(hero_lend_h0_k, "keep_use", "k"); hero_pad_fill(&h0_k, sizeof(struct keeper), 1, hero_pad_g_0, hero_pad_n_0); t86 = keep_use(&h0_k); if (hero_c_watched != 0) hero_c_returned(&hero_here, "keep_use"); } hero_print_int(t84); hero_print_str(t85); hero_print_int(t86); hero_print_end();
-#line 450 "fixedbugs413arecordcknowsbyitsaddress.c"
+#line 441 "fixedbugs413arecordcknowsbyitsaddress.c"
     hero_array_release_at(&h1_ks);
     hero_array_release_at(&h2_ws);
     hero_array_release_at(&h9_own9);
@@ -463,25 +454,6 @@ void h_fixedbugs413arecordcknowsbyitsaddress_main(void) {
 #undef h6_b
 #undef h7_d
 #undef h8_copy
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 476 "fixedbugs413arecordcknowsbyitsaddress.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
-}
 HERO_TU_LOCAL _Bool h_fixedbugs413arecordcknowsbyitsaddress_0Keeper_eq(const struct keeper *hero_a, const struct keeper *hero_b) {
     if (!(hero_a->self == hero_b->self)) return false;
     if (!(hero_a->uses == hero_b->uses)) return false;

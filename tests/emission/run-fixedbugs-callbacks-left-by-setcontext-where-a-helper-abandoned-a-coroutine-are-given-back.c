@@ -259,8 +259,6 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 int64_t h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body(int64_t h0_n);
 void h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 int64_t h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body(int64_t h0_n);
 int64_t h_0cb_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body(int64_t h0_n);
 void hero_cbt_h_0cb_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body(void);
@@ -341,7 +339,7 @@ __attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugscallbacksleftbyse
 __attribute__((__no_sanitize__("address"))) int64_t h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body(int64_t h0_n) { hero_thread_guard("fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.body"); HeroStr h1_held __attribute__((__cleanup__(hero_unwind_str))) = {0}; HERO_NODEBUG HeroStr h2_own2 __attribute__((__cleanup__(hero_unwind_str))) = {0}, h3_own3 __attribute__((__cleanup__(hero_unwind_str))) = {0}, t2, t3, t4, t6, t9, t10, t11; HERO_NODEBUG int64_t t1, t5, t7, t8; HERO_NODEBUG char hero_unwind_mark __attribute__((__cleanup__(hero_unwind_frame))) = 0; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_n; t2 = HERO_STR_LIT(hero_str_3ec4b3a8); t3 = hero_int_to_str(t1); t9 = h2_own2; h2_own2 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h3_own3; h3_own3 = t4; hero_str_decref(t10); t11 = h1_held; hero_str_incref(t4); h1_held = t4; hero_str_decref(t11);
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.body", 26, 12}; t5 = hero_ccd_h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_co_leave(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_leave"); hero_unwind_returned(__builtin_frame_address(0)); } t6 = h1_held; t7 = hero_str_len(t6); if (__builtin_add_overflow(t5, t7, &t8)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.body", 26, 12);
-#line 345 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
+#line 343 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
     hero_str_release_at(&h1_held);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
@@ -365,57 +363,36 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) int64_
 }
 
 #line 28 "tests/golden/run/fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero"
-void h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_main(void) { HERO_NODEBUG HeroArrayHeader *h0_xs0 = {0}, *h4_xs1 = {0}, *h7_own7 = {0}, *h8_own8 = {0}, *t6, *t9, *t12, *t18, *t21, *t24, *t54, *t55, *t56, *t57; HERO_NODEBUG int64_t h1_i0, h5_i1, t2, t3, t4, t5, t7, t8, t10, t13, t14, t15, t16, t17, t19, t20, t22, t25, t26, t28, t29, t30, t31, t33, t34, t35, t36, t37, t38, t40, t42, t44, t45, t46, t48, t50, t51, t52; int64_t h2_above; int64_t h3_left; int64_t h6_round; HERO_NODEBUG HeroStr t1, t39, t41, t43, t47, t53; HERO_NODEBUG _Bool t11, t23, t32; HERO_NODEBUG h_0fn_48ac9712 t27, t49; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_main(void) { HERO_NODEBUG HeroArrayHeader *h0_xs0 = {0}, *h7_own7 = {0}, *t6, *t9, *t12, *t49, *t50; HERO_NODEBUG int64_t h1_i0, h4_to0, h5_i1, t2, t3, t4, t5, t7, t8, t10, t13, t14, t15, t16, t17, t18, t19, t21, t23, t24, t25, t26, t28, t29, t30, t31, t32, t33, t35, t37, t39, t40, t41, t43, t45, t46, t47; int64_t h2_above; int64_t h3_left; int64_t h6_round; HERO_NODEBUG HeroStr t1, t34, t36, t38, t42, t48; HERO_NODEBUG _Bool t11, t20, t27; HERO_NODEBUG h_0fn_48ac9712 t22, t44; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_104e717); t2 = ((__INT64_TYPE__)2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 29, 48}; t3 = hero_ccd_h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_co_carve(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_carve"); hero_unwind_returned(__builtin_frame_address(0)); } hero_print_str(t1); hero_print_int(t3); hero_print_end();
 #line 31
-    t4 = ((__INT64_TYPE__)256); t5 = ((__INT64_TYPE__)128); t6 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t6, &t4); hero_array_push_owned(&t6, &t5); t54 = h7_own7; h7_own7 = t6; hero_array_decref(t54); t55 = h0_xs0; hero_array_incref(t6); h0_xs0 = t6; hero_array_decref(t55); t7 = ((__INT64_TYPE__)0); h1_i0 = t7; goto hero_bb1; hero_bb1: t8 = h1_i0; t9 = h0_xs0; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2: t12 = h0_xs0; t13 = h1_i0; t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 31, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); h2_above = t14;
+    t4 = ((__INT64_TYPE__)256); t5 = ((__INT64_TYPE__)128); t6 = hero_array_new(&hero_desc_int, 2); hero_array_push_owned(&t6, &t4); hero_array_push_owned(&t6, &t5); t49 = h7_own7; h7_own7 = t6; hero_array_decref(t49); t50 = h0_xs0; hero_array_incref(t6); h0_xs0 = t6; hero_array_decref(t50); t7 = ((__INT64_TYPE__)0); h1_i0 = t7; goto hero_bb1; hero_bb1: t8 = h1_i0; t9 = h0_xs0; t10 = ((void)(t9 == ((void *)0) ? ((void)hero_array_len(t9), hero_unreachable()) : (void)0), t9->len); t11 = t8 < t10; if (t11) goto hero_bb2; else goto hero_bb4; hero_bb2: t12 = h0_xs0; t13 = h1_i0; t14 = ((void)((t12 == ((void *)0) || t13 < 0 || t13 >= t12->len) ? hero_panic_index_at(t12, t13, "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 31, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t12) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t12 + 1))[t13]); h2_above = t14;
     t15 = ((__INT64_TYPE__)0); h3_left = t15;
 #line 34
-    t16 = ((__INT64_TYPE__)0); t17 = ((__INT64_TYPE__)20000); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 34, 22}; t18 = h_library_range(t16, t17, &hero_here); } t56 = h8_own8; h8_own8 = t18; hero_array_decref(t56); t57 = h4_xs1; hero_array_incref(t18); h4_xs1 = t18; hero_array_decref(t57); t19 = ((__INT64_TYPE__)0); h5_i1 = t19; goto hero_bb5; hero_bb3:
+    t16 = ((__INT64_TYPE__)0); t17 = ((__INT64_TYPE__)20000); h4_to0 = t17; h5_i1 = t16; goto hero_bb5; hero_bb3:
 #line 31
-    t44 = h1_i0; t45 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t44, t45, &t46)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 31, 9); h1_i0 = t46; goto hero_bb1; hero_bb4:
+    t39 = h1_i0; t40 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t39, t40, &t41)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 31, 9); h1_i0 = t41; goto hero_bb1; hero_bb4:
 #line 41
-    t47 = HERO_STR_LIT(hero_str_3286f97f);
-    t48 = ((__INT64_TYPE__)1); t49 = h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body; t50 = ((__INT64_TYPE__)0); t51 = ((__INT64_TYPE__)128); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 42, 9}; t52 = hero_ccd_h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_co_twice(t48, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t49), t50, t51); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_twice"); hero_unwind_returned(__builtin_frame_address(0)); }
-    t53 = HERO_STR_LIT(hero_str_72eea0ec);
+    t42 = HERO_STR_LIT(hero_str_3286f97f);
+    t43 = ((__INT64_TYPE__)1); t44 = h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body; t45 = ((__INT64_TYPE__)0); t46 = ((__INT64_TYPE__)128); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 42, 9}; t47 = hero_ccd_h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_co_twice(t43, (h_0fn_48ac9712)hero_callback_of((void (*)(void))t44), t45, t46); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_twice"); hero_unwind_returned(__builtin_frame_address(0)); }
+    t48 = HERO_STR_LIT(hero_str_72eea0ec);
 #line 40
-    hero_print_str(t47); hero_print_int(t52); hero_print_str(t53); hero_print_end();
-#line 384 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
+    hero_print_str(t42); hero_print_int(t47); hero_print_str(t48); hero_print_end();
+#line 382 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
     hero_array_release_at(&h0_xs0);
-    hero_array_release_at(&h4_xs1);
     hero_array_release_at(&h7_own7);
-    hero_array_release_at(&h8_own8);
     return;
 hero_bb5:
 #line 34 "tests/golden/run/fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero"
-    t20 = h5_i1; t21 = h4_xs1; t22 = ((void)(t21 == ((void *)0) ? ((void)hero_array_len(t21), hero_unreachable()) : (void)0), t21->len); t23 = t20 < t22; if (t23) goto hero_bb6; else goto hero_bb8; hero_bb6: t24 = h4_xs1; t25 = h5_i1; t26 = ((void)((t24 == ((void *)0) || t25 < 0 || t25 >= t24->len) ? hero_panic_index_at(t24, t25, "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 34, 13) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t24) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t24 + 1))[t25]); h6_round = t26;
-    t27 = h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body; t28 = h6_round; t29 = h2_above; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 35, 16}; t30 = hero_ccd_h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_co_round((h_0fn_48ac9712)hero_callback_of((void (*)(void))t27), t28, t29); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_round"); hero_unwind_returned(__builtin_frame_address(0)); } t31 = ((__INT64_TYPE__)1); t32 = t30 == t31; if (t32) goto hero_bb10; else goto hero_bb11; hero_bb7:
+    t18 = h5_i1; t19 = h4_to0; t20 = t18 < t19; if (t20) goto hero_bb6; else goto hero_bb8; hero_bb6: t21 = h5_i1; h6_round = t21;
+    t22 = h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_body; t23 = h6_round; t24 = h2_above; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 35, 16}; t25 = hero_ccd_h_fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback_co_round((h_0fn_48ac9712)hero_callback_of((void (*)(void))t22), t23, t24); if (hero_c_watched != 0) hero_c_returned(&hero_here, "co_round"); hero_unwind_returned(__builtin_frame_address(0)); } t26 = ((__INT64_TYPE__)1); t27 = t25 == t26; if (t27) goto hero_bb10; else goto hero_bb11; hero_bb7:
 #line 34
-    t36 = h5_i1; t37 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t36, t37, &t38)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 34, 13); h5_i1 = t38; goto hero_bb5; hero_bb8:
+    t31 = h5_i1; t32 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t31, t32, &t33)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 34, 13); h5_i1 = t33; goto hero_bb5; hero_bb8:
 #line 38
-    t39 = HERO_STR_LIT(hero_str_4f783e0f); t40 = h2_above; t41 = HERO_STR_LIT(hero_str_3acc3427); t42 = h3_left; t43 = HERO_STR_LIT(hero_str_72eea0ec); hero_print_str(t39); hero_print_int(t40); hero_print_str(t41); hero_print_int(t42); hero_print_str(t43); hero_print_end(); goto hero_bb3; hero_bb9: goto hero_bb7; hero_bb10:
+    t34 = HERO_STR_LIT(hero_str_4f783e0f); t35 = h2_above; t36 = HERO_STR_LIT(hero_str_3acc3427); t37 = h3_left; t38 = HERO_STR_LIT(hero_str_72eea0ec); hero_print_str(t34); hero_print_int(t35); hero_print_str(t36); hero_print_int(t37); hero_print_str(t38); hero_print_end(); goto hero_bb3; hero_bb9: goto hero_bb7; hero_bb10:
 #line 36
-    t33 = h3_left; t34 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t33, t34, &t35)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 36, 24); h3_left = t35; goto hero_bb9; hero_bb11: goto hero_bb9;
-#line 400 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 411 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
+    t28 = h3_left; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.hero", "fixedbugs-callbacks-left-by-setcontext-where-a-helper-abandoned-a-coroutine-are-given-back.main", 36, 24); h3_left = t30; goto hero_bb9; hero_bb11: goto hero_bb9;
+#line 396 "fixedbugscallbacksleftbysetcontextwhereahelperabandonedacoroutinearegivenback.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

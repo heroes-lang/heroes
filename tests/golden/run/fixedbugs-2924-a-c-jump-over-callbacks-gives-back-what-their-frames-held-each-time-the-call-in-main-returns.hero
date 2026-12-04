@@ -16,6 +16,9 @@
 # kept, whose last frame's record links to the chain's last, ended there,
 # where the frame at that record is no thunk (`runtime/parts/unwind.c`,
 # `hero_unwind_to_entry`).
+# Since 2026-12-04 (defect 2879) each count that read 1 reads 0: the 1 was
+# the list `range` made for the loop over the rounds, held to `main`'s end,
+# which a `for` over `range` no longer makes.
 extern "unwind-a-c-jump-over-callbacks-on-a-stack-of-the-runtimes-own-gives-back-what-their-frames-held.h"
     function uw_guard(cb: (function(i64) -> i64), n: i64) -> i64
     function uw_throw()

@@ -298,8 +298,6 @@ int64_t h_pollamailboxinasetistoldateachsendfromanythread_sender(h_pollamailboxi
 HeroStr h_pollamailboxinasetistoldateachsendfromanythread_run(int64_t h0_senders, int64_t h1_each, _Bool h2_one);
 HeroStr h_pollamailboxinasetistoldateachsendfromanythread_closed_is_told(void);
 void h_pollamailboxinasetistoldateachsendfromanythread_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 
 #line 20 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
 int64_t h_pollamailboxinasetistoldateachsendfromanythread_sender(h_pollamailboxinasetistoldateachsendfromanythread_Job h0_job) { int64_t h1_i; HERO_NODEBUG h_0opt_a8ea2 h2_f0 = {0}, h3_own3 = {0}, t7, t8, t12, t20, t21; HERO_NODEBUG int64_t t1, t2, t3, t6, t9, t10, t16, t17, t18, t19; HERO_NODEBUG _Bool t4, t11; HERO_NODEBUG HeroMail *t5; HERO_NODEBUG HeroFailure t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
@@ -309,7 +307,7 @@ int64_t h_pollamailboxinasetistoldateachsendfromanythread_sender(h_pollamailboxi
     t5 = h0_job.f_m; t6 = h1_i; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.sender", 24, 9}; HERO_NODEBUG int64_t hero_answer = hero_mail_send(t5, h_0put_1b9a87, ((void *)0), (void *)&t6, &hero_here); t7 = hero_answer == 0 ? (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)0)} : (h_0opt_a8ea2){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 2 ? hero_failure_send_closed() : hero_failure_send_stopped()}; } t20 = h3_own3; h3_own3 = t7; h_0opt_a8ea2_release(&t20); t21 = h2_f0; h_0opt_a8ea2_retain(&t7); h2_f0 = t7; h_0opt_a8ea2_release(&t21); t8 = h2_f0; t9 = t8.hero_tag; t10 = ((__INT64_TYPE__)0); t11 = t9 == t10; if (t11) goto hero_bb4; else goto hero_bb5; hero_bb3:
 #line 27
     t19 = h0_job.f_sends;
-#line 313 "pollamailboxinasetistoldateachsendfromanythread.c"
+#line 311 "pollamailboxinasetistoldateachsendfromanythread.c"
     h_0opt_a8ea2_release(hero_slot_escape(&h2_f0));
     h_0opt_a8ea2_release(hero_slot_escape(&h3_own3));
     return t19;
@@ -318,109 +316,108 @@ hero_bb4:
     t16 = h1_i; t17 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t16, t17, &t18)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.sender", 25, 13); h1_i = t18; goto hero_bb1; hero_bb5:
 #line 24
     t12 = h2_f0; t13 = t12.hero_as.hero_err;
-#line 322 "pollamailboxinasetistoldateachsendfromanythread.c"
+#line 320 "pollamailboxinasetistoldateachsendfromanythread.c"
     hero_panic_must_at(t13, "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.sender", 24, 9);
     hero_unreachable();
 }
 
 #line 29 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
-HeroStr h_pollamailboxinasetistoldateachsendfromanythread_run(int64_t h0_senders, int64_t h1_each, _Bool h2_one) { HeroMail * h3_m = {0}; hero_poll_set * h4_set; HeroArrayHeader * h5_threads = {0}; HERO_NODEBUG HeroArrayHeader *h6_xs0 = {0}, *h21_xs1 = {0}, *h26_own26 = {0}, *h27_own27 = {0}, *h30_own30 = {0}, *t11, *t14, *t17, *t52, *t106, *t109, *t112, *t157, *t158, *t159, *t160, *t164, *t165, *t166; HERO_NODEBUG int64_t h7_i0, h22_i1, t2, t7, t8, t9, t12, t13, t15, t16, t18, t23, t27, t28, t33, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48, t49, t50, t51, t53, t54, t56, t57, t61, t63, t65, t66, t68, t69, t71, t72, t73, t74, t75, t76, t78, t81, t82, t83, t84, t85, t86, t87, t88, t89, t90, t91, t92, t96, t99, t100, t101, t102, t107, t108, t110, t113, t114, t115, t117, t118, t119, t127, t128, t130, t131, t132; HERO_NODEBUG h_0opt_16d320dd h8_f0 = {0}, h29_own29 = {0}, t25, t26, t30, t32, t162, t163; int64_t h9_expected; int64_t h10_taken; int64_t h11_wakes; int64_t h12_timeouts; int64_t h13_lost; int64_t h14_quiet; HeroArrayHeader * h15_events = {0}; HERO_NODEBUG _Bool h16_b0, t10, t19, t29, t55, t58, t59, t67, t70, t93, t94, t103, t104, t105, t111, t123; int64_t h17_n; HERO_NODEBUG h_0opt_e201354 h18_s0 = {0}, h20_s1 = {0}, h31_own31 = {0}, h32_own32 = {0}, t79, t80, t97, t98, t167, t168, t169, t170; _Bool h19_more; int64_t h23_t; HeroStr h24_style = {0}; HERO_NODEBUG HeroMail *h25_own25 = {0}, *t1, *t6, *t22, *t77, *t95, *t155, *t156; HERO_NODEBUG h_pollamailboxinasetistoldateachsendfromanythread_Job h28_own28 = {0}, t24, t161; HERO_NODEBUG HeroStr h33_own33 = {0}, h34_own34 = {0}, h35_own35 = {0}, h36_own36 = {0}, h37_own37 = {0}, h38_own38 = {0}, h39_own39 = {0}, h40_own40 = {0}, h41_own41 = {0}, h42_own42 = {0}, h43_own43 = {0}, h44_own44 = {0}, h45_own45 = {0}, h46_own46 = {0}, h47_own47 = {0}, h48_own48 = {0}, t4, t64, t122, t124, t129, t133, t134, t135, t136, t137, t138, t139, t140, t141, t142, t143, t144, t145, t146, t147, t148, t149, t150, t151, t152, t153, t154, t171, t172, t173, t174, t175, t176, t177, t178, t179, t180, t181, t182, t183, t184, t185, t186, t187, t188; HERO_NODEBUG hero_poll_set *t3, *t5, *t60, *t120; HERO_NODEBUG h_0fn_31aecfbb t21; HERO_NODEBUG HeroFailure t31; HERO_NODEBUG uint64_t t62; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 30, 24}; t1 = hero_mail_new(h_0take_1b9a87, &hero_desc_int, &hero_here); } t155 = h25_own25; h25_own25 = t1; hero_mail_decref(t155); t156 = h3_m; hero_mail_incref(t1); h3_m = t1; hero_mail_decref(t156);
+HeroStr h_pollamailboxinasetistoldateachsendfromanythread_run(int64_t h0_senders, int64_t h1_each, _Bool h2_one) { HeroMail * h3_m = {0}; hero_poll_set * h4_set; HeroArrayHeader * h5_threads = {0}; HERO_NODEBUG int64_t h6_to0, h7_i0, h22_i1, t2, t7, t8, t9, t12, t13, t14, t15, t20, t24, t25, t30, t32, t33, t34, t35, t36, t37, t38, t39, t40, t41, t42, t43, t44, t45, t46, t47, t48, t50, t51, t53, t54, t58, t60, t62, t63, t65, t66, t68, t69, t70, t71, t72, t73, t75, t78, t79, t80, t81, t82, t83, t84, t85, t86, t87, t88, t89, t93, t96, t97, t98, t99, t104, t105, t107, t110, t111, t112, t114, t115, t116, t124, t125, t127, t128, t129; HERO_NODEBUG h_0opt_16d320dd h8_f0 = {0}, h28_own28 = {0}, t22, t23, t27, t29, t157, t158; int64_t h9_expected; int64_t h10_taken; int64_t h11_wakes; int64_t h12_timeouts; int64_t h13_lost; int64_t h14_quiet; HeroArrayHeader * h15_events = {0}; HERO_NODEBUG _Bool h16_b0, t10, t16, t26, t52, t55, t56, t64, t67, t90, t91, t100, t101, t102, t108, t120; int64_t h17_n; HERO_NODEBUG h_0opt_e201354 h18_s0 = {0}, h20_s1 = {0}, h30_own30 = {0}, h31_own31 = {0}, t76, t77, t94, t95, t162, t163, t164, t165; _Bool h19_more; HERO_NODEBUG HeroArrayHeader *h21_xs0 = {0}, *h26_own26 = {0}, *h29_own29 = {0}, *t11, *t49, *t103, *t106, *t109, *t154, *t155, *t159, *t160, *t161; int64_t h23_t; HeroStr h24_style = {0}; HERO_NODEBUG HeroMail *h25_own25 = {0}, *t1, *t6, *t19, *t74, *t92, *t152, *t153; HERO_NODEBUG h_pollamailboxinasetistoldateachsendfromanythread_Job h27_own27 = {0}, t21, t156; HERO_NODEBUG HeroStr h32_own32 = {0}, h33_own33 = {0}, h34_own34 = {0}, h35_own35 = {0}, h36_own36 = {0}, h37_own37 = {0}, h38_own38 = {0}, h39_own39 = {0}, h40_own40 = {0}, h41_own41 = {0}, h42_own42 = {0}, h43_own43 = {0}, h44_own44 = {0}, h45_own45 = {0}, h46_own46 = {0}, h47_own47 = {0}, t4, t61, t119, t121, t126, t130, t131, t132, t133, t134, t135, t136, t137, t138, t139, t140, t141, t142, t143, t144, t145, t146, t147, t148, t149, t150, t151, t166, t167, t168, t169, t170, t171, t172, t173, t174, t175, t176, t177, t178, t179, t180, t181, t182, t183; HERO_NODEBUG hero_poll_set *t3, *t5, *t57, *t117; HERO_NODEBUG h_0fn_31aecfbb t18; HERO_NODEBUG HeroFailure t28; HERO_NODEBUG uint64_t t59; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 30, 24}; t1 = hero_mail_new(h_0take_1b9a87, &hero_desc_int, &hero_here); } t152 = h25_own25; h25_own25 = t1; hero_mail_decref(t152); t153 = h3_m; hero_mail_incref(t1); h3_m = t1; hero_mail_decref(t153);
     t2 = ((__INT64_TYPE__)4); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 31, 11}; t3 = hero_poll_make(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_poll_make"); hero_handle_acquired_at(t3, "hero_poll_close", &hero_here); } h4_set = t3;
     t4 = HERO_STR_LIT(hero_str_2b775fcd); t5 = h4_set; t6 = h3_m; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 32, 47}; t7 = hero_mail_number(t6, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 32, 12}; hero_handle_alive_at(t5, "the argument `set` of `hero_poll_add_mailbox`", &hero_here); t8 = hero_poll_add_mailbox(t5, t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_poll_add_mailbox"); } t9 = ((__INT64_TYPE__)0); t10 = t8 > t9; if (t10) goto hero_bb1; else goto hero_bb2; hero_bb1:
-    t11 = hero_array_new(&hero_desc_thread, 1); t157 = h26_own26; h26_own26 = t11; hero_array_decref(t157); t158 = h5_threads; hero_array_incref(t11); h5_threads = t11; hero_array_decref(t158);
+    t11 = hero_array_new(&hero_desc_thread, 1); t154 = h26_own26; h26_own26 = t11; hero_array_decref(t154); t155 = h5_threads; hero_array_incref(t11); h5_threads = t11; hero_array_decref(t155);
 #line 35
-    t12 = ((__INT64_TYPE__)0); t13 = h0_senders; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 35, 14}; t14 = h_library_range(t12, t13, &hero_here); } t159 = h27_own27; h27_own27 = t14; hero_array_decref(t159); t160 = h6_xs0; hero_array_incref(t14); h6_xs0 = t14; hero_array_decref(t160); t15 = ((__INT64_TYPE__)0); h7_i0 = t15; goto hero_bb3; hero_bb2:
-#line 335 "pollamailboxinasetistoldateachsendfromanythread.c"
+    t12 = ((__INT64_TYPE__)0); t13 = h0_senders; h6_to0 = t13; h7_i0 = t12; goto hero_bb3; hero_bb2:
+#line 333 "pollamailboxinasetistoldateachsendfromanythread.c"
     hero_panic_assert_shown_at(t4, hero_show_i64, &t8, &t9, 0, "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 32, 12);
     hero_unreachable();
 hero_bb3:
 #line 35 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
-    t16 = h7_i0; t17 = h6_xs0; t18 = ((void)(t17 == ((void *)0) ? ((void)hero_array_len(t17), hero_unreachable()) : (void)0), t17->len); t19 = t16 < t18; if (t19) goto hero_bb4; else goto hero_bb6; hero_bb4:
-    t21 = h_pollamailboxinasetistoldateachsendfromanythread_sender; t22 = h3_m; t23 = h1_each; hero_mail_incref(t22); t24 = (h_pollamailboxinasetistoldateachsendfromanythread_Job){.f_m = t22, .f_sends = t23}; t161 = h28_own28; h28_own28 = t24; h_pollamailboxinasetistoldateachsendfromanythread_0Job_release(&t161); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 36, 32}; HERO_NODEBUG h_0box_31aecfbb *hero_box = (h_0box_31aecfbb *)hero_thread_box_new((int64_t)sizeof(h_0box_31aecfbb)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_31aecfbb; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t21; hero_box->hero_fn = t21; h_0put_4abfb8dd(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t24); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t25 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG h_pollamailboxinasetistoldateachsendfromanythread_Job hero_left; h_0take_4abfb8dd(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); h_pollamailboxinasetistoldateachsendfromanythread_0Job_release(&hero_left); } hero_thread_box_free(&hero_box->hero_head); t25 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t162 = h29_own29; h29_own29 = t25; h_0opt_16d320dd_release(&t162); t163 = h8_f0; h_0opt_16d320dd_retain(&t25); h8_f0 = t25; h_0opt_16d320dd_release(&t163); t26 = h8_f0; t27 = t26.hero_tag; t28 = ((__INT64_TYPE__)0); t29 = t27 == t28; if (t29) goto hero_bb7; else goto hero_bb8; hero_bb5:
+    t14 = h7_i0; t15 = h6_to0; t16 = t14 < t15; if (t16) goto hero_bb4; else goto hero_bb6; hero_bb4:
+    t18 = h_pollamailboxinasetistoldateachsendfromanythread_sender; t19 = h3_m; t20 = h1_each; hero_mail_incref(t19); t21 = (h_pollamailboxinasetistoldateachsendfromanythread_Job){.f_m = t19, .f_sends = t20}; t156 = h27_own27; h27_own27 = t21; h_pollamailboxinasetistoldateachsendfromanythread_0Job_release(&t156); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 36, 32}; HERO_NODEBUG h_0box_31aecfbb *hero_box = (h_0box_31aecfbb *)hero_thread_box_new((int64_t)sizeof(h_0box_31aecfbb)); HERO_THREAD_BOX_RUN(&hero_box->hero_head) = h_0run_31aecfbb; HERO_THREAD_BOX_BODY(&hero_box->hero_head) = (void (*)(void))t18; hero_box->hero_fn = t18; h_0put_4abfb8dd(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &t21); HERO_NODEBUG int64_t hero_why = 0; HERO_NODEBUG int64_t hero_thread = hero_thread_begin(&hero_box->hero_head, ((__INT64_TYPE__)0), &hero_why, &hero_here); if (hero_thread >= 0) { t22 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = hero_thread}; } else { { HERO_NODEBUG h_pollamailboxinasetistoldateachsendfromanythread_Job hero_left; h_0take_4abfb8dd(HERO_THREAD_BOX_ARG(&hero_box->hero_head), &hero_left); h_pollamailboxinasetistoldateachsendfromanythread_0Job_release(&hero_left); } hero_thread_box_free(&hero_box->hero_head); t22 = (h_0opt_16d320dd){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_failure_limit(hero_why)}; } } t157 = h28_own28; h28_own28 = t22; h_0opt_16d320dd_release(&t157); t158 = h8_f0; h_0opt_16d320dd_retain(&t22); h8_f0 = t22; h_0opt_16d320dd_release(&t158); t23 = h8_f0; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb7; else goto hero_bb8; hero_bb5:
 #line 35
-    t35 = h7_i0; t36 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t35, t36, &t37)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 35, 9); h7_i0 = t37; goto hero_bb3; hero_bb6:
+    t32 = h7_i0; t33 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t32, t33, &t34)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 35, 9); h7_i0 = t34; goto hero_bb3; hero_bb6:
 #line 38
-    t38 = h0_senders; t39 = h1_each; if (__builtin_mul_overflow(t38, t39, &t40)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 38, 16); h9_expected = t40;
-    t41 = ((__INT64_TYPE__)0); h10_taken = t41;
-    t42 = ((__INT64_TYPE__)0); h11_wakes = t42;
-    t43 = ((__INT64_TYPE__)0); h12_timeouts = t43;
-    t44 = ((__INT64_TYPE__)0); h13_lost = t44;
-    t45 = ((__INT64_TYPE__)0); h14_quiet = t45;
-    t46 = ((__INT64_TYPE__)0); t47 = ((__INT64_TYPE__)0); t48 = ((__INT64_TYPE__)0); t49 = ((__INT64_TYPE__)0); t50 = ((__INT64_TYPE__)0); t51 = ((__INT64_TYPE__)0); t52 = hero_array_new(&hero_desc_int, 6); hero_array_push_owned(&t52, &t46); hero_array_push_owned(&t52, &t47); hero_array_push_owned(&t52, &t48); hero_array_push_owned(&t52, &t49); hero_array_push_owned(&t52, &t50); hero_array_push_owned(&t52, &t51); t164 = h30_own30; h30_own30 = t52; hero_array_decref(t164); t165 = h15_events; hero_array_incref(t52); h15_events = t52; hero_array_decref(t165); goto hero_bb9; hero_bb7:
+    t35 = h0_senders; t36 = h1_each; if (__builtin_mul_overflow(t35, t36, &t37)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 38, 16); h9_expected = t37;
+    t38 = ((__INT64_TYPE__)0); h10_taken = t38;
+    t39 = ((__INT64_TYPE__)0); h11_wakes = t39;
+    t40 = ((__INT64_TYPE__)0); h12_timeouts = t40;
+    t41 = ((__INT64_TYPE__)0); h13_lost = t41;
+    t42 = ((__INT64_TYPE__)0); h14_quiet = t42;
+    t43 = ((__INT64_TYPE__)0); t44 = ((__INT64_TYPE__)0); t45 = ((__INT64_TYPE__)0); t46 = ((__INT64_TYPE__)0); t47 = ((__INT64_TYPE__)0); t48 = ((__INT64_TYPE__)0); t49 = hero_array_new(&hero_desc_int, 6); hero_array_push_owned(&t49, &t43); hero_array_push_owned(&t49, &t44); hero_array_push_owned(&t49, &t45); hero_array_push_owned(&t49, &t46); hero_array_push_owned(&t49, &t47); hero_array_push_owned(&t49, &t48); t159 = h29_own29; h29_own29 = t49; hero_array_decref(t159); t160 = h15_events; hero_array_incref(t49); h15_events = t49; hero_array_decref(t160); goto hero_bb9; hero_bb7:
 #line 36
-    t32 = h8_f0; t33 = t32.hero_as.hero_ok; hero_array_push_owned(&h5_threads, &t33); goto hero_bb5; hero_bb8: t30 = h8_f0; t31 = t30.hero_as.hero_err;
-#line 354 "pollamailboxinasetistoldateachsendfromanythread.c"
-    hero_panic_must_at(t31, "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 36, 32);
+    t29 = h8_f0; t30 = t29.hero_as.hero_ok; hero_array_push_owned(&h5_threads, &t30); goto hero_bb5; hero_bb8: t27 = h8_f0; t28 = t27.hero_as.hero_err;
+#line 352 "pollamailboxinasetistoldateachsendfromanythread.c"
+    hero_panic_must_at(t28, "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 36, 32);
     hero_unreachable();
 hero_bb9:
 #line 46 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
-    t53 = h10_taken; t54 = h9_expected; t55 = t53 < t54; h16_b0 = t55; if (t55) goto hero_bb12; else goto hero_bb13; hero_bb10:
-    t60 = h4_set; t61 = ((__INT64_TYPE__)1000000000); t62 = ((__UINT64_TYPE__)6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 47, 13}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(int64_t *)0), signed char) && sizeof(signed char) == sizeof(int64_t)) || (__builtin_types_compatible_p(__typeof__(*(int64_t *)0), short) && sizeof(short) == sizeof(int64_t)) || (__builtin_types_compatible_p(__typeof__(*(int64_t *)0), int) && sizeof(int) == sizeof(int64_t)) || (__builtin_types_compatible_p(__typeof__(*(int64_t *)0), long) && sizeof(long) == sizeof(int64_t)) || (__builtin_types_compatible_p(__typeof__(*(int64_t *)0), long long) && sizeof(long long) == sizeof(int64_t)), "heroes-ffi-buffer hero_poll_wait events 784 790 i64 int64_t *"); HERO_NODEBUG int64_t hero_lend_e22_2 = hero_lend_count_u64_at((uint64_t)(t62), "hero_poll_wait", "events", &hero_here); HERO_NODEBUG void *hero_lend_b22_2 = hero_lend_take_at(h15_events, hero_lend_e22_2, "hero_poll_wait", "events", &hero_here); hero_handle_alive_at(t60, "the argument `set` of `hero_poll_wait`", &hero_here); t63 = hero_poll_wait(t60, t61, (void *)hero_lend_b22_2, t62); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_poll_wait"); h15_events = hero_lend_give_at(h15_events, hero_lend_b22_2, hero_lend_e22_2, &hero_here); } } h17_n = t63;
-    t64 = HERO_STR_LIT(hero_str_4cee1285); t65 = h17_n; t66 = ((__INT64_TYPE__)0); t67 = t65 >= t66; if (t67) goto hero_bb14; else goto hero_bb15; hero_bb11:
+    t50 = h10_taken; t51 = h9_expected; t52 = t50 < t51; h16_b0 = t52; if (t52) goto hero_bb12; else goto hero_bb13; hero_bb10:
+    t57 = h4_set; t58 = ((__INT64_TYPE__)1000000000); t59 = ((__UINT64_TYPE__)6); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 47, 13}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(int64_t *)0), signed char) && sizeof(signed char) == sizeof(int64_t)) || (__builtin_types_compatible_p(__typeof__(*(int64_t *)0), short) && sizeof(short) == sizeof(int64_t)) || (__builtin_types_compatible_p(__typeof__(*(int64_t *)0), int) && sizeof(int) == sizeof(int64_t)) || (__builtin_types_compatible_p(__typeof__(*(int64_t *)0), long) && sizeof(long) == sizeof(int64_t)) || (__builtin_types_compatible_p(__typeof__(*(int64_t *)0), long long) && sizeof(long long) == sizeof(int64_t)), "heroes-ffi-buffer hero_poll_wait events 784 790 i64 int64_t *"); HERO_NODEBUG int64_t hero_lend_e20_2 = hero_lend_count_u64_at((uint64_t)(t59), "hero_poll_wait", "events", &hero_here); HERO_NODEBUG void *hero_lend_b20_2 = hero_lend_take_at(h15_events, hero_lend_e20_2, "hero_poll_wait", "events", &hero_here); hero_handle_alive_at(t57, "the argument `set` of `hero_poll_wait`", &hero_here); t60 = hero_poll_wait(t57, t58, (void *)hero_lend_b20_2, t59); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_poll_wait"); h15_events = hero_lend_give_at(h15_events, hero_lend_b20_2, hero_lend_e20_2, &hero_here); } } h17_n = t60;
+    t61 = HERO_STR_LIT(hero_str_4cee1285); t62 = h17_n; t63 = ((__INT64_TYPE__)0); t64 = t62 >= t63; if (t64) goto hero_bb14; else goto hero_bb15; hero_bb11:
 #line 71
-    t106 = h5_threads; t166 = h21_xs1; hero_array_incref(t106); h21_xs1 = t106; hero_array_decref(t166); t107 = ((__INT64_TYPE__)0); h22_i1 = t107; goto hero_bb28; hero_bb12:
+    t103 = h5_threads; t161 = h21_xs0; hero_array_incref(t103); h21_xs0 = t103; hero_array_decref(t161); t104 = ((__INT64_TYPE__)0); h22_i1 = t104; goto hero_bb28; hero_bb12:
 #line 46
-    t56 = h14_quiet; t57 = ((__INT64_TYPE__)3); t58 = t56 < t57; h16_b0 = t58; goto hero_bb13; hero_bb13: t59 = h16_b0; if (t59) goto hero_bb10; else goto hero_bb11; hero_bb14:
+    t53 = h14_quiet; t54 = ((__INT64_TYPE__)3); t55 = t53 < t54; h16_b0 = t55; goto hero_bb13; hero_bb13: t56 = h16_b0; if (t56) goto hero_bb10; else goto hero_bb11; hero_bb14:
 #line 50
-    t68 = h17_n; t69 = ((__INT64_TYPE__)0); t70 = t68 == t69; if (t70) goto hero_bb17; else goto hero_bb18; hero_bb15:
-#line 368 "pollamailboxinasetistoldateachsendfromanythread.c"
-    hero_panic_assert_shown_at(t64, hero_show_i64, &t65, &t66, 0, "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 48, 16);
+    t65 = h17_n; t66 = ((__INT64_TYPE__)0); t67 = t65 == t66; if (t67) goto hero_bb17; else goto hero_bb18; hero_bb15:
+#line 366 "pollamailboxinasetistoldateachsendfromanythread.c"
+    hero_panic_assert_shown_at(t61, hero_show_i64, &t62, &t63, 0, "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 48, 16);
     hero_unreachable();
 hero_bb16:
     goto hero_bb9;
 hero_bb17:
 #line 51 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
-    t71 = h12_timeouts; t72 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t71, t72, &t73)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 51, 24); h12_timeouts = t73;
-    t74 = h14_quiet; t75 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t74, t75, &t76)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 52, 21); h14_quiet = t76;
+    t68 = h12_timeouts; t69 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t68, t69, &t70)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 51, 24); h12_timeouts = t70;
+    t71 = h14_quiet; t72 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t71, t72, &t73)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 52, 21); h14_quiet = t73;
 #line 54
-    t77 = h3_m; t78 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 54, 19}; t79 = *(h_0opt_e201354 *)__builtin_memset(&t79, 0, sizeof t79); t79.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t77, &t79.hero_as.hero_ok, t78, &hero_here); if (hero_answer != 0) t79 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t167 = h31_own31; h31_own31 = t79; h_0opt_e201354_release(&t167); t168 = h18_s0; h_0opt_e201354_retain(&t79); h18_s0 = t79; h_0opt_e201354_release(&t168); t80 = h18_s0; t81 = t80.hero_tag; switch (t81) { case 0: goto hero_bb20; case 1: goto hero_bb21; default: hero_unreachable(); } hero_bb18:
+    t74 = h3_m; t75 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 54, 19}; t76 = *(h_0opt_e201354 *)__builtin_memset(&t76, 0, sizeof t76); t76.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t74, &t76.hero_as.hero_ok, t75, &hero_here); if (hero_answer != 0) t76 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t162 = h30_own30; h30_own30 = t76; h_0opt_e201354_release(&t162); t163 = h18_s0; h_0opt_e201354_retain(&t76); h18_s0 = t76; h_0opt_e201354_release(&t163); t77 = h18_s0; t78 = t77.hero_tag; switch (t78) { case 0: goto hero_bb20; case 1: goto hero_bb21; default: hero_unreachable(); } hero_bb18:
 #line 60
-    t89 = h11_wakes; t90 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t89, t90, &t91)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 60, 21); h11_wakes = t91;
-    t92 = ((__INT64_TYPE__)0); h14_quiet = t92;
-    t93 = true; h19_more = t93; goto hero_bb22; hero_bb19: goto hero_bb16; hero_bb20:
+    t86 = h11_wakes; t87 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t86, t87, &t88)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 60, 21); h11_wakes = t88;
+    t89 = ((__INT64_TYPE__)0); h14_quiet = t89;
+    t90 = true; h19_more = t90; goto hero_bb22; hero_bb19: goto hero_bb16; hero_bb20:
 #line 56
-    t82 = h13_lost; t83 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t82, t83, &t84)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 56, 28); h13_lost = t84;
-    t85 = h10_taken; t86 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t85, t86, &t87)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 57, 29); h10_taken = t87; goto hero_bb19; hero_bb21:
-    t88 = h13_lost; h13_lost = t88; goto hero_bb19; hero_bb22:
+    t79 = h13_lost; t80 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t79, t80, &t81)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 56, 28); h13_lost = t81;
+    t82 = h10_taken; t83 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t82, t83, &t84)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 57, 29); h10_taken = t84; goto hero_bb19; hero_bb21:
+    t85 = h13_lost; h13_lost = t85; goto hero_bb19; hero_bb22:
 #line 64
-    t94 = h19_more; if (t94) goto hero_bb23; else goto hero_bb24; hero_bb23:
-    t95 = h3_m; t96 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 65, 23}; t97 = *(h_0opt_e201354 *)__builtin_memset(&t97, 0, sizeof t97); t97.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t95, &t97.hero_as.hero_ok, t96, &hero_here); if (hero_answer != 0) t97 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t169 = h32_own32; h32_own32 = t97; h_0opt_e201354_release(&t169); t170 = h20_s1; h_0opt_e201354_retain(&t97); h20_s1 = t97; h_0opt_e201354_release(&t170); t98 = h20_s1; t99 = t98.hero_tag; switch (t99) { case 0: goto hero_bb26; case 1: goto hero_bb27; default: hero_unreachable(); } hero_bb24: goto hero_bb16; hero_bb25: goto hero_bb22; hero_bb26:
+    t91 = h19_more; if (t91) goto hero_bb23; else goto hero_bb24; hero_bb23:
+    t92 = h3_m; t93 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 65, 23}; t94 = *(h_0opt_e201354 *)__builtin_memset(&t94, 0, sizeof t94); t94.hero_tag = ((__INT64_TYPE__)0); HERO_NODEBUG int64_t hero_answer = hero_mail_receive(t92, &t94.hero_as.hero_ok, t93, &hero_here); if (hero_answer != 0) t94 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = hero_answer == 1 ? hero_failure_timeout() : hero_answer == 2 ? hero_failure_closed() : hero_failure_stopped()}; } t164 = h31_own31; h31_own31 = t94; h_0opt_e201354_release(&t164); t165 = h20_s1; h_0opt_e201354_retain(&t94); h20_s1 = t94; h_0opt_e201354_release(&t165); t95 = h20_s1; t96 = t95.hero_tag; switch (t96) { case 0: goto hero_bb26; case 1: goto hero_bb27; default: hero_unreachable(); } hero_bb24: goto hero_bb16; hero_bb25: goto hero_bb22; hero_bb26:
 #line 67
-    t100 = h10_taken; t101 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t100, t101, &t102)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 67, 33); h10_taken = t102;
-    t103 = h2_one; t104 = !t103; h19_more = t104; goto hero_bb25; hero_bb27:
-    t105 = false; h19_more = t105; goto hero_bb25; hero_bb28:
+    t97 = h10_taken; t98 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t97, t98, &t99)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 67, 33); h10_taken = t99;
+    t100 = h2_one; t101 = !t100; h19_more = t101; goto hero_bb25; hero_bb27:
+    t102 = false; h19_more = t102; goto hero_bb25; hero_bb28:
 #line 71
-    t108 = h22_i1; t109 = h21_xs1; t110 = ((void)(t109 == ((void *)0) ? ((void)hero_array_len(t109), hero_unreachable()) : (void)0), t109->len); t111 = t108 < t110; if (t111) goto hero_bb29; else goto hero_bb31; hero_bb29: t112 = h21_xs1; t113 = h22_i1; t114 = ((void)((t112 == ((void *)0) || t113 < 0 || t113 >= t112->len) ? hero_panic_index_at(t112, t113, "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 71, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t112) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t112 + 1))[t113]); h23_t = t114;
-    t115 = h23_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 72, 13}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t115, &hero_here); hero_thread_box_free(hero_box); } goto hero_bb30; hero_bb30:
+    t105 = h22_i1; t106 = h21_xs0; t107 = ((void)(t106 == ((void *)0) ? ((void)hero_array_len(t106), hero_unreachable()) : (void)0), t106->len); t108 = t105 < t107; if (t108) goto hero_bb29; else goto hero_bb31; hero_bb29: t109 = h21_xs0; t110 = h22_i1; t111 = ((void)((t109 == ((void *)0) || t110 < 0 || t110 >= t109->len) ? hero_panic_index_at(t109, t110, "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 71, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t109) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t109 + 1))[t110]); h23_t = t111;
+    t112 = h23_t; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 72, 13}; HERO_NODEBUG HeroThreadBox *hero_box = hero_thread_end(t112, &hero_here); hero_thread_box_free(hero_box); } goto hero_bb30; hero_bb30:
 #line 71
-    t117 = h22_i1; t118 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t117, t118, &t119)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 71, 9); h22_i1 = t119; goto hero_bb28; hero_bb31:
+    t114 = h22_i1; t115 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t114, t115, &t116)) hero_panic_overflow_at("poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 71, 9); h22_i1 = t116; goto hero_bb28; hero_bb31:
 #line 74
-    t120 = h4_set; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 74, 9}; { hero_handle_alive_at(t120, "the argument `set` of `hero_poll_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t120, "hero_poll_close", ((void *)0), &hero_here); (void)hero_poll_close(t120); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_poll_close"); if (hero_handle_ended(t120, hero_life_0_0) && h4_set == t120) h4_set = hero_handle_dead(); } }
-    t122 = HERO_STR_LIT(hero_str_6abb6349); t171 = h24_style; hero_str_incref(t122); h24_style = t122; hero_str_decref(t171);
+    t117 = h4_set; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.run", 74, 9}; { hero_handle_alive_at(t117, "the argument `set` of `hero_poll_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t117, "hero_poll_close", ((void *)0), &hero_here); (void)hero_poll_close(t117); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_poll_close"); if (hero_handle_ended(t117, hero_life_0_0) && h4_set == t117) h4_set = hero_handle_dead(); } }
+    t119 = HERO_STR_LIT(hero_str_6abb6349); t166 = h24_style; hero_str_incref(t119); h24_style = t119; hero_str_decref(t166);
 #line 77
-    t123 = h2_one; if (t123) goto hero_bb33; else goto hero_bb34; hero_bb32:
+    t120 = h2_one; if (t120) goto hero_bb33; else goto hero_bb34; hero_bb32:
 #line 81
-    t127 = h0_senders; t128 = h1_each; t129 = h24_style; t130 = h10_taken; t131 = h9_expected; t132 = h13_lost; t133 = hero_int_to_str(t127); t172 = h33_own33; h33_own33 = t133; hero_str_decref(t172); t134 = HERO_STR_LIT(hero_str_3b576e24); t135 = hero_int_to_str(t128); t173 = h34_own34; h34_own34 = t135; hero_str_decref(t173); t136 = HERO_STR_LIT(hero_str_597d6be); t137 = HERO_STR_LIT(hero_str_1243ed62); t138 = hero_int_to_str(t130); t174 = h35_own35; h35_own35 = t138; hero_str_decref(t174); t139 = HERO_STR_LIT(hero_str_466f899); t140 = hero_int_to_str(t131); t175 = h36_own36; h36_own36 = t140; hero_str_decref(t175); t141 = HERO_STR_LIT(hero_str_7f42a729); t142 = hero_int_to_str(t132); t176 = h37_own37; h37_own37 = t142; hero_str_decref(t176); t143 = HERO_STR_LIT(hero_str_721b839b); t144 = hero_str_concat(t133, t134); t177 = h38_own38; h38_own38 = t144; hero_str_decref(t177); t145 = hero_str_concat(t144, t135); t178 = h39_own39; h39_own39 = t145; hero_str_decref(t178); t146 = hero_str_concat(t145, t136); t179 = h40_own40; h40_own40 = t146; hero_str_decref(t179); t147 = hero_str_concat(t146, t129); t180 = h41_own41; h41_own41 = t147; hero_str_decref(t180); t148 = hero_str_concat(t147, t137); t181 = h42_own42; h42_own42 = t148; hero_str_decref(t181); t149 = hero_str_concat(t148, t138); t182 = h43_own43; h43_own43 = t149; hero_str_decref(t182); t150 = hero_str_concat(t149, t139); t183 = h44_own44; h44_own44 = t150; hero_str_decref(t183); t151 = hero_str_concat(t150, t140); t184 = h45_own45; h45_own45 = t151; hero_str_decref(t184); t152 = hero_str_concat(t151, t141); t185 = h46_own46; h46_own46 = t152; hero_str_decref(t185); t153 = hero_str_concat(t152, t142); t186 = h47_own47; h47_own47 = t153; hero_str_decref(t186); t154 = hero_str_concat(t153, t143); t187 = h48_own48; h48_own48 = t154; hero_str_decref(t187);
-#line 406 "pollamailboxinasetistoldateachsendfromanythread.c"
-    hero_str_incref(t154);
+    t124 = h0_senders; t125 = h1_each; t126 = h24_style; t127 = h10_taken; t128 = h9_expected; t129 = h13_lost; t130 = hero_int_to_str(t124); t167 = h32_own32; h32_own32 = t130; hero_str_decref(t167); t131 = HERO_STR_LIT(hero_str_3b576e24); t132 = hero_int_to_str(t125); t168 = h33_own33; h33_own33 = t132; hero_str_decref(t168); t133 = HERO_STR_LIT(hero_str_597d6be); t134 = HERO_STR_LIT(hero_str_1243ed62); t135 = hero_int_to_str(t127); t169 = h34_own34; h34_own34 = t135; hero_str_decref(t169); t136 = HERO_STR_LIT(hero_str_466f899); t137 = hero_int_to_str(t128); t170 = h35_own35; h35_own35 = t137; hero_str_decref(t170); t138 = HERO_STR_LIT(hero_str_7f42a729); t139 = hero_int_to_str(t129); t171 = h36_own36; h36_own36 = t139; hero_str_decref(t171); t140 = HERO_STR_LIT(hero_str_721b839b); t141 = hero_str_concat(t130, t131); t172 = h37_own37; h37_own37 = t141; hero_str_decref(t172); t142 = hero_str_concat(t141, t132); t173 = h38_own38; h38_own38 = t142; hero_str_decref(t173); t143 = hero_str_concat(t142, t133); t174 = h39_own39; h39_own39 = t143; hero_str_decref(t174); t144 = hero_str_concat(t143, t126); t175 = h40_own40; h40_own40 = t144; hero_str_decref(t175); t145 = hero_str_concat(t144, t134); t176 = h41_own41; h41_own41 = t145; hero_str_decref(t176); t146 = hero_str_concat(t145, t135); t177 = h42_own42; h42_own42 = t146; hero_str_decref(t177); t147 = hero_str_concat(t146, t136); t178 = h43_own43; h43_own43 = t147; hero_str_decref(t178); t148 = hero_str_concat(t147, t137); t179 = h44_own44; h44_own44 = t148; hero_str_decref(t179); t149 = hero_str_concat(t148, t138); t180 = h45_own45; h45_own45 = t149; hero_str_decref(t180); t150 = hero_str_concat(t149, t139); t181 = h46_own46; h46_own46 = t150; hero_str_decref(t181); t151 = hero_str_concat(t150, t140); t182 = h47_own47; h47_own47 = t151; hero_str_decref(t182);
+#line 404 "pollamailboxinasetistoldateachsendfromanythread.c"
+    hero_str_incref(t151);
     hero_mail_release_at(&h3_m);
     hero_array_release_at(&h5_threads);
-    hero_array_release_at(&h6_xs0);
     h_0opt_16d320dd_release(hero_slot_escape(&h8_f0));
     hero_array_release_at(&h15_events);
     h_0opt_e201354_release(hero_slot_escape(&h18_s0));
     h_0opt_e201354_release(hero_slot_escape(&h20_s1));
-    hero_array_release_at(&h21_xs1);
+    hero_array_release_at(&h21_xs0);
     hero_str_release_at(&h24_style);
     hero_mail_release_at(&h25_own25);
     hero_array_release_at(&h26_own26);
-    hero_array_release_at(&h27_own27);
-    h_pollamailboxinasetistoldateachsendfromanythread_0Job_release(hero_slot_escape(&h28_own28));
-    h_0opt_16d320dd_release(hero_slot_escape(&h29_own29));
-    hero_array_release_at(&h30_own30);
+    h_pollamailboxinasetistoldateachsendfromanythread_0Job_release(hero_slot_escape(&h27_own27));
+    h_0opt_16d320dd_release(hero_slot_escape(&h28_own28));
+    hero_array_release_at(&h29_own29);
+    h_0opt_e201354_release(hero_slot_escape(&h30_own30));
     h_0opt_e201354_release(hero_slot_escape(&h31_own31));
-    h_0opt_e201354_release(hero_slot_escape(&h32_own32));
+    hero_str_release_at(&h32_own32);
     hero_str_release_at(&h33_own33);
     hero_str_release_at(&h34_own34);
     hero_str_release_at(&h35_own35);
@@ -436,12 +433,11 @@ hero_bb17:
     hero_str_release_at(&h45_own45);
     hero_str_release_at(&h46_own46);
     hero_str_release_at(&h47_own47);
-    hero_str_release_at(&h48_own48);
-    return t154;
+    return t151;
 hero_bb33:
 #line 78 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
-    t124 = HERO_STR_LIT(hero_str_1d4996); t188 = h24_style; hero_str_incref(t124); h24_style = t124; hero_str_decref(t188); goto hero_bb32; hero_bb34: goto hero_bb32;
-#line 445 "pollamailboxinasetistoldateachsendfromanythread.c"
+    t121 = HERO_STR_LIT(hero_str_1d4996); t183 = h24_style; hero_str_incref(t121); h24_style = t121; hero_str_decref(t183); goto hero_bb32; hero_bb34: goto hero_bb32;
+#line 441 "pollamailboxinasetistoldateachsendfromanythread.c"
 }
 
 #line 83 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
@@ -459,7 +455,7 @@ HeroStr h_pollamailboxinasetistoldateachsendfromanythread_closed_is_told(void) {
 #line 97
     t43 = h1_set; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero", "poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.closed_is_told", 97, 9}; { hero_handle_alive_at(t43, "the argument `set` of `hero_poll_close`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t43, "hero_poll_close", ((void *)0), &hero_here); (void)hero_poll_close(t43); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_poll_close"); if (hero_handle_ended(t43, hero_life_0_0) && h1_set == t43) h1_set = hero_handle_dead(); } }
     t45 = h4_before; t46 = h7_told; t47 = HERO_STR_LIT(hero_str_297400fd); t48 = hero_int_to_str(t45); t60 = h14_own14; h14_own14 = t48; hero_str_decref(t60); t49 = HERO_STR_LIT(hero_str_e0f83e); t50 = hero_bool_to_str(t46); t61 = h15_own15; h15_own15 = t50; hero_str_decref(t61); t51 = hero_str_concat(t47, t48); t62 = h16_own16; h16_own16 = t51; hero_str_decref(t62); t52 = hero_str_concat(t51, t49); t63 = h17_own17; h17_own17 = t52; hero_str_decref(t63); t53 = hero_str_concat(t52, t50); t64 = h18_own18; h18_own18 = t53; hero_str_decref(t64);
-#line 463 "pollamailboxinasetistoldateachsendfromanythread.c"
+#line 459 "pollamailboxinasetistoldateachsendfromanythread.c"
     hero_str_incref(t53);
     hero_mail_release_at(&h0_m);
     hero_array_release_at(&h3_events);
@@ -478,7 +474,7 @@ hero_bb4:
 #line 94 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
     t35 = false; h7_told = t35; goto hero_bb3; hero_bb5:
     t36 = h8_s0; t37 = t36.hero_as.hero_err; t65 = h9_e; hero_failure_retain(&t37); h9_e = t37; hero_failure_release(&t65); t38 = h7_told; h10_b1 = t38; if (t38) goto hero_bb6; else goto hero_bb7; hero_bb6: t39 = h9_e.hero_code; t40 = HERO_STR_LIT(hero_str_3af015f9); t41 = hero_str_eq(t39, t40); h10_b1 = t41; goto hero_bb7; hero_bb7: t42 = h10_b1; h7_told = t42; goto hero_bb3;
-#line 482 "pollamailboxinasetistoldateachsendfromanythread.c"
+#line 478 "pollamailboxinasetistoldateachsendfromanythread.c"
 }
 
 #line 100 "tests/golden/run/poll-a-mailbox-in-a-set-is-told-at-each-send-from-any-thread.hero"
@@ -486,30 +482,11 @@ void h_pollamailboxinasetistoldateachsendfromanythread_main(void) { HERO_NODEBUG
     t1 = ((__INT64_TYPE__)4); t2 = ((__INT64_TYPE__)5000); t3 = true; t4 = h_pollamailboxinasetistoldateachsendfromanythread_run(t1, t2, t3); t10 = h0_own0; h0_own0 = t4; hero_str_decref(t10); hero_print_str(t4); hero_print_end();
     t5 = ((__INT64_TYPE__)4); t6 = ((__INT64_TYPE__)5000); t7 = false; t8 = h_pollamailboxinasetistoldateachsendfromanythread_run(t5, t6, t7); t11 = h1_own1; h1_own1 = t8; hero_str_decref(t11); hero_print_str(t8); hero_print_end();
     t9 = h_pollamailboxinasetistoldateachsendfromanythread_closed_is_told(); t12 = h2_own2; h2_own2 = t9; hero_str_decref(t12); hero_print_str(t9); hero_print_end();
-#line 490 "pollamailboxinasetistoldateachsendfromanythread.c"
+#line 486 "pollamailboxinasetistoldateachsendfromanythread.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
     return;
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 505 "pollamailboxinasetistoldateachsendfromanythread.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
 }
 HERO_TU_LOCAL _Bool h_pollamailboxinasetistoldateachsendfromanythread_0Set_eq(hero_poll_set * const *hero_a, hero_poll_set * const *hero_b) {
     return hero_handle_eq(*hero_a, *hero_b);

@@ -132,8 +132,6 @@ HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_a
 HeroStr h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_shown(HeroArrayHeader * h0_xs);
 HeroStr h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_said(HeroArrayHeader * h0_xs);
 void h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_main(void);
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller);
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to);
 
 #line 13 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
 h_0opt_e201354 h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(int64_t h0_n) { HERO_NODEBUG h_0opt_e201354 h1_ret0 = {0}, h2_own2 = {0}, h3_own3 = {0}, t9, t12, t13, t14, t15; HERO_NODEBUG int64_t t1, t2, t3, t4, t6, t7, t8; HERO_NODEBUG _Bool t5; HERO_NODEBUG HeroStr t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
@@ -142,7 +140,7 @@ h_0opt_e201354 h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(int64_t
     t10 = HERO_STR_LIT(hero_str_1d4477); t11 = HERO_STR_LIT(hero_str_1d4477); hero_str_incref(t10); hero_str_incref(t11); t12 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t10, .hero_msg = t11}}; t14 = h2_own2; h2_own2 = t12; h_0opt_e201354_release(&t14); h1_ret0 = t12; goto hero_bb4; hero_bb2:
 #line 15
     t6 = h0_n; t7 = ((__INT64_TYPE__)2); if (t7 == 0) hero_panic_at("division by zero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.half", 15, 19); if (t6 == (-__INT64_MAX__ - 1) && t7 == ((__INT64_TYPE__)-1)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.half", 15, 19); t8 = t6 / t7; t9 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t8}; t15 = h3_own3; h3_own3 = t9; h_0opt_e201354_release(&t15); h1_ret0 = t9; goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4:
-#line 146 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+#line 144 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
     t13 = h1_ret0;
     h_0opt_e201354_retain(&t13);
     h_0opt_e201354_release(hero_slot_escape(&h2_own2));
@@ -159,7 +157,7 @@ HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_m
     t7 = h2_at; t8 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t7, t8, &t9)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_must", 23, 29); t10 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t9); t26 = h5_own5; h5_own5 = t10; h_0opt_e201354_release(&t26); t27 = h3_f0; h_0opt_e201354_retain(&t10); h3_f0 = t10; h_0opt_e201354_release(&t27); t11 = h3_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb4; else goto hero_bb5; hero_bb3:
 #line 26
     t23 = h1_out;
-#line 163 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+#line 161 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
     hero_array_incref(t23);
     hero_array_release_at(&h1_out);
     h_0opt_e201354_release(hero_slot_escape(&h3_f0));
@@ -172,192 +170,178 @@ hero_bb4:
     t20 = h2_at; t21 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t20, t21, &t22)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_must", 24, 14); h2_at = t22; goto hero_bb1; hero_bb5:
 #line 23
     t15 = h3_f0; t16 = t15.hero_as.hero_err;
-#line 176 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+#line 174 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
     hero_panic_must_at(t16, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_must", 23, 24);
     hero_unreachable();
 }
 
 #line 28 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_default(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h7_own7 = {0}, *h8_own8 = {0}, *t1, *t4, *t7, *t10, *t30, *t31, *t32, *t33, *t34; HERO_NODEBUG int64_t h3_i0, h6_r0, t2, t3, t5, t6, t8, t11, t12, t14, t17, t18, t21, t22, t23, t24, t25, t27, t28, t29; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h9_own9 = {0}, t15, t16, t20, t35, t36; HERO_NODEBUG _Bool t9, t19; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t31 = h7_own7; h7_own7 = t1; hero_array_decref(t31); t32 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t32);
+HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_default(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, h6_r0, t2, t3, t4, t5, t7, t9, t12, t13, t16, t17, t18, t19, t20, t22, t23, t24; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h8_own8 = {0}, t10, t11, t15, t28, t29; HERO_NODEBUG HeroArrayHeader *h7_own7 = {0}, *t1, *t25, *t26, *t27; HERO_NODEBUG _Bool t6, t14; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_int, 1); t26 = h7_own7; h7_own7 = t1; hero_array_decref(t26); t27 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t27);
 #line 31
-    t2 = ((__INT64_TYPE__)0); t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_default", 31, 15}; t4 = h_library_range(t2, t3, &hero_here); } t33 = h8_own8; h8_own8 = t4; hero_array_decref(t33); t34 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t34); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_default", 31, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_at = t12;
-    t14 = h4_at; t15 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t14); t35 = h9_own9; h9_own9 = t15; h_0opt_e201354_release(&t35); t36 = h5_f0; h_0opt_e201354_retain(&t15); h5_f0 = t15; h_0opt_e201354_release(&t36); t16 = h5_f0; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb5; else goto hero_bb6; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_n; h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_at = t7;
+    t9 = h4_at; t10 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t9); t28 = h8_own8; h8_own8 = t10; h_0opt_e201354_release(&t28); t29 = h5_f0; h_0opt_e201354_retain(&t10); h5_f0 = t10; h_0opt_e201354_release(&t29); t11 = h5_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 31
-    t27 = h3_i0; t28 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t27, t28, &t29)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_default", 31, 9); h3_i0 = t29; goto hero_bb1; hero_bb4:
+    t22 = h3_i0; t23 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_default", 31, 9); h3_i0 = t24; goto hero_bb1; hero_bb4:
 #line 34
-    t30 = h1_out;
-#line 191 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    hero_array_incref(t30);
+    t25 = h1_out;
+#line 189 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    hero_array_incref(t25);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     hero_array_release_at(&h7_own7);
-    hero_array_release_at(&h8_own8);
-    h_0opt_e201354_release(hero_slot_escape(&h9_own9));
-    return t30;
+    h_0opt_e201354_release(hero_slot_escape(&h8_own8));
+    return t25;
 hero_bb5:
 #line 32 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-    t20 = h5_f0; t21 = t20.hero_as.hero_ok; h6_r0 = t21; goto hero_bb7; hero_bb6: t22 = ((__INT64_TYPE__)0); t23 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_default", 32, 41); h6_r0 = t24; goto hero_bb7; hero_bb7: t25 = h6_r0; hero_array_push_owned(&h1_out, &t25); goto hero_bb3;
-#line 203 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    t15 = h5_f0; t16 = t15.hero_as.hero_ok; h6_r0 = t16; goto hero_bb7; hero_bb6: t17 = ((__INT64_TYPE__)0); t18 = ((__INT64_TYPE__)1); if (__builtin_sub_overflow(t17, t18, &t19)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_default", 32, 41); h6_r0 = t19; goto hero_bb7; hero_bb7: t20 = h6_r0; hero_array_push_owned(&h1_out, &t20); goto hero_bb3;
+#line 199 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
 }
 
 #line 36 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-h_0opt_2270cbe7 h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_question(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h7_own7 = {0}, *h8_own8 = {0}, *t1, *t4, *t7, *t10, *t31, *t34, *t35, *t36, *t37; HERO_NODEBUG int64_t h3_i0, t2, t3, t5, t6, t8, t11, t12, t14, t15, t16, t19, t20, t26, t28, t29, t30; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h9_own9 = {0}, t17, t18, t22, t25, t38, t39; HERO_NODEBUG h_0opt_2270cbe7 h6_ret0 = {0}, h10_own10 = {0}, h11_own11 = {0}, t24, t32, t33, t40, t41; HERO_NODEBUG _Bool t9, t21; HERO_NODEBUG HeroFailure t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t34 = h7_own7; h7_own7 = t1; hero_array_decref(t34); t35 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t35);
+h_0opt_2270cbe7 h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_question(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t3, t4, t5, t7, t9, t10, t11, t14, t15, t21, t23, t24, t25; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h8_own8 = {0}, t12, t13, t17, t20, t31, t32; HERO_NODEBUG h_0opt_2270cbe7 h6_ret0 = {0}, h9_own9 = {0}, h10_own10 = {0}, t19, t27, t28, t33, t34; HERO_NODEBUG HeroArrayHeader *h7_own7 = {0}, *t1, *t26, *t29, *t30; HERO_NODEBUG _Bool t6, t16; HERO_NODEBUG HeroFailure t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_int, 1); t29 = h7_own7; h7_own7 = t1; hero_array_decref(t29); t30 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t30);
 #line 39
-    t2 = ((__INT64_TYPE__)0); t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_question", 39, 15}; t4 = h_library_range(t2, t3, &hero_here); } t36 = h8_own8; h8_own8 = t4; hero_array_decref(t36); t37 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t37); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_question", 39, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_at = t12;
-    t14 = h4_at; t15 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_question", 40, 29); t17 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t16); t38 = h9_own9; h9_own9 = t17; h_0opt_e201354_release(&t38); t39 = h5_f0; h_0opt_e201354_retain(&t17); h5_f0 = t17; h_0opt_e201354_release(&t39); t18 = h5_f0; t19 = t18.hero_tag; t20 = ((__INT64_TYPE__)0); t21 = t19 == t20; if (t21) goto hero_bb5; else goto hero_bb6; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_n; h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_at = t7;
+    t9 = h4_at; t10 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_question", 40, 29); t12 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t11); t31 = h8_own8; h8_own8 = t12; h_0opt_e201354_release(&t31); t32 = h5_f0; h_0opt_e201354_retain(&t12); h5_f0 = t12; h_0opt_e201354_release(&t32); t13 = h5_f0; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 39
-    t28 = h3_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_question", 39, 9); h3_i0 = t30; goto hero_bb1; hero_bb4:
+    t23 = h3_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_question", 39, 9); h3_i0 = t25; goto hero_bb1; hero_bb4:
 #line 42
-    t31 = h1_out; hero_array_incref(t31); t32 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t31}; t40 = h10_own10; h10_own10 = t32; h_0opt_2270cbe7_release(&t40); h6_ret0 = t32; goto hero_bb7; hero_bb5:
+    t26 = h1_out; hero_array_incref(t26); t27 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t26}; t33 = h9_own9; h9_own9 = t27; h_0opt_2270cbe7_release(&t33); h6_ret0 = t27; goto hero_bb7; hero_bb5:
 #line 40
-    t25 = h5_f0; t26 = t25.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t26); goto hero_bb3; hero_bb6: t22 = h5_f0; t23 = t22.hero_as.hero_err; hero_failure_retain(&t23); t24 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t23}; t41 = h11_own11; h11_own11 = t24; h_0opt_2270cbe7_release(&t41); h6_ret0 = t24; goto hero_bb7; hero_bb7:
-#line 218 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    t33 = h6_ret0;
-    h_0opt_2270cbe7_retain(&t33);
+    t20 = h5_f0; t21 = t20.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t21); goto hero_bb3; hero_bb6: t17 = h5_f0; t18 = t17.hero_as.hero_err; hero_failure_retain(&t18); t19 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t18}; t34 = h10_own10; h10_own10 = t19; h_0opt_2270cbe7_release(&t34); h6_ret0 = t19; goto hero_bb7; hero_bb7:
+#line 214 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    t28 = h6_ret0;
+    h_0opt_2270cbe7_retain(&t28);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     hero_array_release_at(&h7_own7);
-    hero_array_release_at(&h8_own8);
-    h_0opt_e201354_release(hero_slot_escape(&h9_own9));
+    h_0opt_e201354_release(hero_slot_escape(&h8_own8));
+    h_0opt_2270cbe7_release(hero_slot_escape(&h9_own9));
     h_0opt_2270cbe7_release(hero_slot_escape(&h10_own10));
-    h_0opt_2270cbe7_release(hero_slot_escape(&h11_own11));
-    return t33;
+    return t28;
 }
 
 #line 44 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-h_0opt_2270cbe7 h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_stops_at_question(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h7_own7 = {0}, *h8_own8 = {0}, *t1, *t4, *t7, *t10, *t29, *t32, *t33, *t34, *t35; HERO_NODEBUG int64_t h3_i0, t2, t3, t5, t6, t8, t11, t12, t14, t17, t18, t24, t26, t27, t28; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h9_own9 = {0}, t15, t16, t20, t23, t36, t37; HERO_NODEBUG h_0opt_2270cbe7 h6_ret0 = {0}, h10_own10 = {0}, h11_own11 = {0}, t22, t30, t31, t38, t39; HERO_NODEBUG _Bool t9, t19; HERO_NODEBUG HeroFailure t21; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t32 = h7_own7; h7_own7 = t1; hero_array_decref(t32); t33 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t33);
+h_0opt_2270cbe7 h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_stops_at_question(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t3, t4, t5, t7, t9, t12, t13, t19, t21, t22, t23; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h8_own8 = {0}, t10, t11, t15, t18, t29, t30; HERO_NODEBUG h_0opt_2270cbe7 h6_ret0 = {0}, h9_own9 = {0}, h10_own10 = {0}, t17, t25, t26, t31, t32; HERO_NODEBUG HeroArrayHeader *h7_own7 = {0}, *t1, *t24, *t27, *t28; HERO_NODEBUG _Bool t6, t14; HERO_NODEBUG HeroFailure t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_int, 1); t27 = h7_own7; h7_own7 = t1; hero_array_decref(t27); t28 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t28);
 #line 47
-    t2 = ((__INT64_TYPE__)0); t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.stops_at_question", 47, 15}; t4 = h_library_range(t2, t3, &hero_here); } t34 = h8_own8; h8_own8 = t4; hero_array_decref(t34); t35 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t35); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.stops_at_question", 47, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_at = t12;
-    t14 = h4_at; t15 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t14); t36 = h9_own9; h9_own9 = t15; h_0opt_e201354_release(&t36); t37 = h5_f0; h_0opt_e201354_retain(&t15); h5_f0 = t15; h_0opt_e201354_release(&t37); t16 = h5_f0; t17 = t16.hero_tag; t18 = ((__INT64_TYPE__)0); t19 = t17 == t18; if (t19) goto hero_bb5; else goto hero_bb6; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_n; h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_at = t7;
+    t9 = h4_at; t10 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t9); t29 = h8_own8; h8_own8 = t10; h_0opt_e201354_release(&t29); t30 = h5_f0; h_0opt_e201354_retain(&t10); h5_f0 = t10; h_0opt_e201354_release(&t30); t11 = h5_f0; t12 = t11.hero_tag; t13 = ((__INT64_TYPE__)0); t14 = t12 == t13; if (t14) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 47
-    t26 = h3_i0; t27 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t26, t27, &t28)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.stops_at_question", 47, 9); h3_i0 = t28; goto hero_bb1; hero_bb4:
+    t21 = h3_i0; t22 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t21, t22, &t23)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.stops_at_question", 47, 9); h3_i0 = t23; goto hero_bb1; hero_bb4:
 #line 50
-    t29 = h1_out; hero_array_incref(t29); t30 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t29}; t38 = h10_own10; h10_own10 = t30; h_0opt_2270cbe7_release(&t38); h6_ret0 = t30; goto hero_bb7; hero_bb5:
+    t24 = h1_out; hero_array_incref(t24); t25 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t24}; t31 = h9_own9; h9_own9 = t25; h_0opt_2270cbe7_release(&t31); h6_ret0 = t25; goto hero_bb7; hero_bb5:
 #line 48
-    t23 = h5_f0; t24 = t23.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t24); goto hero_bb3; hero_bb6: t20 = h5_f0; t21 = t20.hero_as.hero_err; hero_failure_retain(&t21); t22 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t21}; t39 = h11_own11; h11_own11 = t22; h_0opt_2270cbe7_release(&t39); h6_ret0 = t22; goto hero_bb7; hero_bb7:
-#line 244 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    t31 = h6_ret0;
-    h_0opt_2270cbe7_retain(&t31);
+    t18 = h5_f0; t19 = t18.hero_as.hero_ok; hero_array_push_owned(&h1_out, &t19); goto hero_bb3; hero_bb6: t15 = h5_f0; t16 = t15.hero_as.hero_err; hero_failure_retain(&t16); t17 = (h_0opt_2270cbe7){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = t16}; t32 = h10_own10; h10_own10 = t17; h_0opt_2270cbe7_release(&t32); h6_ret0 = t17; goto hero_bb7; hero_bb7:
+#line 238 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    t26 = h6_ret0;
+    h_0opt_2270cbe7_retain(&t26);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     hero_array_release_at(&h7_own7);
-    hero_array_release_at(&h8_own8);
-    h_0opt_e201354_release(hero_slot_escape(&h9_own9));
+    h_0opt_e201354_release(hero_slot_escape(&h8_own8));
+    h_0opt_2270cbe7_release(hero_slot_escape(&h9_own9));
     h_0opt_2270cbe7_release(hero_slot_escape(&h10_own10));
-    h_0opt_2270cbe7_release(hero_slot_escape(&h11_own11));
-    return t31;
+    return t26;
 }
 
 #line 52 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_and(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *h7_own7 = {0}, *t1, *t4, *t7, *t10, *t25, *t26, *t27, *t28, *t29; HERO_NODEBUG int64_t h3_i0, t2, t3, t5, t6, t8, t11, t12, t14, t15, t17, t18, t22, t23, t24; int64_t h4_at; HERO_NODEBUG _Bool h5_b0, t9, t16, t19, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_bool, 1); t26 = h6_own6; h6_own6 = t1; hero_array_decref(t26); t27 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t27);
+HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_and(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t3, t4, t5, t7, t9, t10, t12, t13, t17, t18, t19; int64_t h4_at; HERO_NODEBUG _Bool h5_b0, t6, t11, t14, t15; HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *t1, *t20, *t21, *t22; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_bool, 1); t21 = h6_own6; h6_own6 = t1; hero_array_decref(t21); t22 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t22);
 #line 55
-    t2 = ((__INT64_TYPE__)0); t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_and", 55, 15}; t4 = h_library_range(t2, t3, &hero_here); } t28 = h7_own7; h7_own7 = t4; hero_array_decref(t28); t29 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t29); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_and", 55, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_at = t12;
-    t14 = h4_at; t15 = ((__INT64_TYPE__)1); t16 = t14 > t15; h5_b0 = t16; if (t16) goto hero_bb5; else goto hero_bb6; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_n; h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_at = t7;
+    t9 = h4_at; t10 = ((__INT64_TYPE__)1); t11 = t9 > t10; h5_b0 = t11; if (t11) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 55
-    t22 = h3_i0; t23 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_and", 55, 9); h3_i0 = t24; goto hero_bb1; hero_bb4:
+    t17 = h3_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_and", 55, 9); h3_i0 = t19; goto hero_bb1; hero_bb4:
 #line 58
-    t25 = h1_out;
-#line 268 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    hero_array_incref(t25);
+    t20 = h1_out;
+#line 260 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    hero_array_incref(t20);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h6_own6);
-    hero_array_release_at(&h7_own7);
-    return t25;
+    return t20;
 hero_bb5:
 #line 56 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-    t17 = h4_at; t18 = ((__INT64_TYPE__)4); t19 = t17 < t18; h5_b0 = t19; goto hero_bb6; hero_bb6: t20 = h5_b0; hero_array_push_owned(&h1_out, &t20); goto hero_bb3;
-#line 278 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    t12 = h4_at; t13 = ((__INT64_TYPE__)4); t14 = t12 < t13; h5_b0 = t14; goto hero_bb6; hero_bb6: t15 = h5_b0; hero_array_push_owned(&h1_out, &t15); goto hero_bb3;
+#line 268 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
 }
 
 #line 60 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_or(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *h7_own7 = {0}, *t1, *t4, *t7, *t10, *t25, *t26, *t27, *t28, *t29; HERO_NODEBUG int64_t h3_i0, t2, t3, t5, t6, t8, t11, t12, t14, t15, t17, t18, t22, t23, t24; int64_t h4_at; HERO_NODEBUG _Bool h5_b0, t9, t16, t19, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_bool, 1); t26 = h6_own6; h6_own6 = t1; hero_array_decref(t26); t27 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t27);
+HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_or(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t3, t4, t5, t7, t9, t10, t12, t13, t17, t18, t19; int64_t h4_at; HERO_NODEBUG _Bool h5_b0, t6, t11, t14, t15; HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *t1, *t20, *t21, *t22; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_bool, 1); t21 = h6_own6; h6_own6 = t1; hero_array_decref(t21); t22 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t22);
 #line 63
-    t2 = ((__INT64_TYPE__)0); t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_or", 63, 15}; t4 = h_library_range(t2, t3, &hero_here); } t28 = h7_own7; h7_own7 = t4; hero_array_decref(t28); t29 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t29); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_or", 63, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_at = t12;
-    t14 = h4_at; t15 = ((__INT64_TYPE__)1); t16 = t14 < t15; h5_b0 = t16; if (t16) goto hero_bb6; else goto hero_bb5; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_n; h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_at = t7;
+    t9 = h4_at; t10 = ((__INT64_TYPE__)1); t11 = t9 < t10; h5_b0 = t11; if (t11) goto hero_bb6; else goto hero_bb5; hero_bb3:
 #line 63
-    t22 = h3_i0; t23 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t22, t23, &t24)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_or", 63, 9); h3_i0 = t24; goto hero_bb1; hero_bb4:
+    t17 = h3_i0; t18 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t17, t18, &t19)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_or", 63, 9); h3_i0 = t19; goto hero_bb1; hero_bb4:
 #line 66
-    t25 = h1_out;
-#line 291 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    hero_array_incref(t25);
+    t20 = h1_out;
+#line 281 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    hero_array_incref(t20);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     hero_array_release_at(&h6_own6);
-    hero_array_release_at(&h7_own7);
-    return t25;
+    return t20;
 hero_bb5:
 #line 64 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-    t17 = h4_at; t18 = ((__INT64_TYPE__)3); t19 = t17 > t18; h5_b0 = t19; goto hero_bb6; hero_bb6: t20 = h5_b0; hero_array_push_owned(&h1_out, &t20); goto hero_bb3;
-#line 301 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    t12 = h4_at; t13 = ((__INT64_TYPE__)3); t14 = t12 > t13; h5_b0 = t14; goto hero_bb6; hero_bb6: t15 = h5_b0; hero_array_push_owned(&h1_out, &t15); goto hero_bb3;
+#line 289 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
 }
 
 #line 68 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_two(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h8_own8 = {0}, *h9_own9 = {0}, *t1, *t4, *t7, *t10, *t41, *t42, *t43, *t44, *t45; HERO_NODEBUG int64_t h3_i0, h7_r0, t2, t3, t5, t6, t8, t11, t12, t14, t15, t16, t19, t20, t25, t26, t29, t30, t33, t34, t35, t36, t38, t39, t40; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h6_f1 = {0}, h10_own10 = {0}, h11_own11 = {0}, t17, t18, t22, t24, t27, t28, t32, t46, t47, t48, t49; HERO_NODEBUG _Bool t9, t21, t31; HERO_NODEBUG HeroFailure t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t42 = h8_own8; h8_own8 = t1; hero_array_decref(t42); t43 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t43);
+HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_two(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, h7_r0, t2, t3, t4, t5, t7, t9, t10, t11, t14, t15, t20, t21, t24, t25, t28, t29, t30, t31, t33, t34, t35; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h6_f1 = {0}, h9_own9 = {0}, h10_own10 = {0}, t12, t13, t17, t19, t22, t23, t27, t39, t40, t41, t42; HERO_NODEBUG HeroArrayHeader *h8_own8 = {0}, *t1, *t36, *t37, *t38; HERO_NODEBUG _Bool t6, t16, t26; HERO_NODEBUG HeroFailure t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_int, 1); t37 = h8_own8; h8_own8 = t1; hero_array_decref(t37); t38 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t38);
 #line 71
-    t2 = ((__INT64_TYPE__)0); t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 71, 15}; t4 = h_library_range(t2, t3, &hero_here); } t44 = h9_own9; h9_own9 = t4; hero_array_decref(t44); t45 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t45); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 71, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_at = t12;
-    t14 = h4_at; t15 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 72, 29); t17 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t16); t46 = h10_own10; h10_own10 = t17; h_0opt_e201354_release(&t46); t47 = h5_f0; h_0opt_e201354_retain(&t17); h5_f0 = t17; h_0opt_e201354_release(&t47); t18 = h5_f0; t19 = t18.hero_tag; t20 = ((__INT64_TYPE__)0); t21 = t19 == t20; if (t21) goto hero_bb5; else goto hero_bb6; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_n; h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_at = t7;
+    t9 = h4_at; t10 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 72, 29); t12 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t11); t39 = h9_own9; h9_own9 = t12; h_0opt_e201354_release(&t39); t40 = h5_f0; h_0opt_e201354_retain(&t12); h5_f0 = t12; h_0opt_e201354_release(&t40); t13 = h5_f0; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 71
-    t38 = h3_i0; t39 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t38, t39, &t40)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 71, 9); h3_i0 = t40; goto hero_bb1; hero_bb4:
+    t33 = h3_i0; t34 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t33, t34, &t35)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 71, 9); h3_i0 = t35; goto hero_bb1; hero_bb4:
 #line 74
-    t41 = h1_out;
-#line 314 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    hero_array_incref(t41);
+    t36 = h1_out;
+#line 302 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    hero_array_incref(t36);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     h_0opt_e201354_release(hero_slot_escape(&h6_f1));
     hero_array_release_at(&h8_own8);
-    hero_array_release_at(&h9_own9);
+    h_0opt_e201354_release(hero_slot_escape(&h9_own9));
     h_0opt_e201354_release(hero_slot_escape(&h10_own10));
-    h_0opt_e201354_release(hero_slot_escape(&h11_own11));
-    return t41;
+    return t36;
 hero_bb5:
 #line 72 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-    t24 = h5_f0; t25 = t24.hero_as.hero_ok; t26 = h4_at; t27 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t26); t48 = h11_own11; h11_own11 = t27; h_0opt_e201354_release(&t48); t49 = h6_f1; h_0opt_e201354_retain(&t27); h6_f1 = t27; h_0opt_e201354_release(&t49); t28 = h6_f1; t29 = t28.hero_tag; t30 = ((__INT64_TYPE__)0); t31 = t29 == t30; if (t31) goto hero_bb7; else goto hero_bb8; hero_bb6: t22 = h5_f0; t23 = t22.hero_as.hero_err;
-#line 328 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    hero_panic_must_at(t23, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 72, 24);
+    t19 = h5_f0; t20 = t19.hero_as.hero_ok; t21 = h4_at; t22 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t21); t41 = h10_own10; h10_own10 = t22; h_0opt_e201354_release(&t41); t42 = h6_f1; h_0opt_e201354_retain(&t22); h6_f1 = t22; h_0opt_e201354_release(&t42); t23 = h6_f1; t24 = t23.hero_tag; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb7; else goto hero_bb8; hero_bb6: t17 = h5_f0; t18 = t17.hero_as.hero_err;
+#line 314 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    hero_panic_must_at(t18, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 72, 24);
     hero_unreachable();
 hero_bb7:
 #line 72 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-    t32 = h6_f1; t33 = t32.hero_as.hero_ok; h7_r0 = t33; goto hero_bb9; hero_bb8: t34 = ((__INT64_TYPE__)7); h7_r0 = t34; goto hero_bb9; hero_bb9: t35 = h7_r0; if (__builtin_add_overflow(t25, t35, &t36)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 72, 24); hero_array_push_owned(&h1_out, &t36); goto hero_bb3;
-#line 334 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    t27 = h6_f1; t28 = t27.hero_as.hero_ok; h7_r0 = t28; goto hero_bb9; hero_bb8: t29 = ((__INT64_TYPE__)7); h7_r0 = t29; goto hero_bb9; hero_bb9: t30 = h7_r0; if (__builtin_add_overflow(t20, t30, &t31)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_two", 72, 24); hero_array_push_owned(&h1_out, &t31); goto hero_bb3;
+#line 320 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
 }
 
 #line 76 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_a_call(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG HeroArrayHeader *h2_xs0 = {0}, *h6_own6 = {0}, *h7_own7 = {0}, *t1, *t4, *t7, *t10, *t31, *t32, *t33, *t34, *t35; HERO_NODEBUG int64_t h3_i0, t2, t3, t5, t6, t8, t11, t12, t14, t15, t16, t19, t20, t25, t28, t29, t30; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h8_own8 = {0}, t17, t18, t22, t24, t36, t37; HERO_NODEBUG HeroStr h9_own9 = {0}, t26, t38; HERO_NODEBUG _Bool t9, t21; HERO_NODEBUG HeroFailure t23; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_str, 1); t32 = h6_own6; h6_own6 = t1; hero_array_decref(t32); t33 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t33);
+HeroArrayHeader * h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_a_call(int64_t h0_n) { HeroArrayHeader * h1_out = {0}; HERO_NODEBUG int64_t h2_to0, h3_i0, t2, t3, t4, t5, t7, t9, t10, t11, t14, t15, t20, t23, t24, t25; int64_t h4_at; HERO_NODEBUG h_0opt_e201354 h5_f0 = {0}, h7_own7 = {0}, t12, t13, t17, t19, t29, t30; HERO_NODEBUG HeroArrayHeader *h6_own6 = {0}, *t1, *t26, *t27, *t28; HERO_NODEBUG HeroStr h8_own8 = {0}, t21, t31; HERO_NODEBUG _Bool t6, t16; HERO_NODEBUG HeroFailure t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = hero_array_new(&hero_desc_str, 1); t27 = h6_own6; h6_own6 = t1; hero_array_decref(t27); t28 = h1_out; hero_array_incref(t1); h1_out = t1; hero_array_decref(t28);
 #line 79
-    t2 = ((__INT64_TYPE__)0); t3 = h0_n; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_a_call", 79, 15}; t4 = h_library_range(t2, t3, &hero_here); } t34 = h7_own7; h7_own7 = t4; hero_array_decref(t34); t35 = h2_xs0; hero_array_incref(t4); h2_xs0 = t4; hero_array_decref(t35); t5 = ((__INT64_TYPE__)0); h3_i0 = t5; goto hero_bb1; hero_bb1: t6 = h3_i0; t7 = h2_xs0; t8 = ((void)(t7 == ((void *)0) ? ((void)hero_array_len(t7), hero_unreachable()) : (void)0), t7->len); t9 = t6 < t8; if (t9) goto hero_bb2; else goto hero_bb4; hero_bb2: t10 = h2_xs0; t11 = h3_i0; t12 = ((void)((t10 == ((void *)0) || t11 < 0 || t11 >= t10->len) ? hero_panic_index_at(t10, t11, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_a_call", 79, 9) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t10) != sizeof(int64_t) ? hero_unreachable() : (void)0), ((int64_t const *)(const void *)(t10 + 1))[t11]); h4_at = t12;
-    t14 = h4_at; t15 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t14, t15, &t16)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_a_call", 80, 36); t17 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t16); t36 = h8_own8; h8_own8 = t17; h_0opt_e201354_release(&t36); t37 = h5_f0; h_0opt_e201354_retain(&t17); h5_f0 = t17; h_0opt_e201354_release(&t37); t18 = h5_f0; t19 = t18.hero_tag; t20 = ((__INT64_TYPE__)0); t21 = t19 == t20; if (t21) goto hero_bb5; else goto hero_bb6; hero_bb3:
+    t2 = ((__INT64_TYPE__)0); t3 = h0_n; h2_to0 = t3; h3_i0 = t2; goto hero_bb1; hero_bb1: t4 = h3_i0; t5 = h2_to0; t6 = t4 < t5; if (t6) goto hero_bb2; else goto hero_bb4; hero_bb2: t7 = h3_i0; h4_at = t7;
+    t9 = h4_at; t10 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t9, t10, &t11)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_a_call", 80, 36); t12 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_half(t11); t29 = h7_own7; h7_own7 = t12; h_0opt_e201354_release(&t29); t30 = h5_f0; h_0opt_e201354_retain(&t12); h5_f0 = t12; h_0opt_e201354_release(&t30); t13 = h5_f0; t14 = t13.hero_tag; t15 = ((__INT64_TYPE__)0); t16 = t14 == t15; if (t16) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 79
-    t28 = h3_i0; t29 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t28, t29, &t30)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_a_call", 79, 9); h3_i0 = t30; goto hero_bb1; hero_bb4:
+    t23 = h3_i0; t24 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t23, t24, &t25)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_a_call", 79, 9); h3_i0 = t25; goto hero_bb1; hero_bb4:
 #line 82
-    t31 = h1_out;
-#line 347 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    hero_array_incref(t31);
+    t26 = h1_out;
+#line 333 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    hero_array_incref(t26);
     hero_array_release_at(&h1_out);
-    hero_array_release_at(&h2_xs0);
     h_0opt_e201354_release(hero_slot_escape(&h5_f0));
     hero_array_release_at(&h6_own6);
-    hero_array_release_at(&h7_own7);
-    h_0opt_e201354_release(hero_slot_escape(&h8_own8));
-    hero_str_release_at(&h9_own9);
-    return t31;
+    h_0opt_e201354_release(hero_slot_escape(&h7_own7));
+    hero_str_release_at(&h8_own8);
+    return t26;
 hero_bb5:
 #line 80 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
-    t24 = h5_f0; t25 = t24.hero_as.hero_ok; t26 = hero_int_to_str(t25); t38 = h9_own9; h9_own9 = t26; hero_str_decref(t38); hero_array_push_owned(&h1_out, &t26); goto hero_bb3; hero_bb6: t22 = h5_f0; t23 = t22.hero_as.hero_err;
-#line 360 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    hero_panic_must_at(t23, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_a_call", 80, 31);
+    t19 = h5_f0; t20 = t19.hero_as.hero_ok; t21 = hero_int_to_str(t20); t31 = h8_own8; h8_own8 = t21; hero_str_decref(t31); hero_array_push_owned(&h1_out, &t21); goto hero_bb3; hero_bb6: t17 = h5_f0; t18 = t17.hero_as.hero_err;
+#line 344 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+    hero_panic_must_at(t18, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.through_a_call", 80, 31);
     hero_unreachable();
 }
 
@@ -371,7 +355,7 @@ HeroStr h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_shown(HeroArrayHead
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.shown", 87, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 90
     t18 = h1_parts; t19 = HERO_STR_LIT(hero_str_2c); t20 = hero_str_join(t18, t19); t25 = h7_own7; h7_own7 = t20; hero_str_decref(t25);
-#line 375 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+#line 359 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
     hero_str_incref(t20);
     hero_array_release_at(&h1_parts);
     hero_array_release_at(&h2_xs0);
@@ -391,7 +375,7 @@ HeroStr h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_said(HeroArrayHeade
     t15 = h3_i0; t16 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t15, t16, &t17)) hero_panic_overflow_at("fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.said", 95, 9); h3_i0 = t17; goto hero_bb1; hero_bb4:
 #line 98
     t18 = h1_parts; t19 = HERO_STR_LIT(hero_str_2c); t20 = hero_str_join(t18, t19); t25 = h7_own7; h7_own7 = t20; hero_str_decref(t25);
-#line 395 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+#line 379 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
     hero_str_incref(t20);
     hero_array_release_at(&h1_parts);
     hero_array_release_at(&h2_xs0);
@@ -410,7 +394,7 @@ void h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_main(void) { HERO_NODE
     t18 = ((__INT64_TYPE__)5); t19 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_stops_at_question(t18); t51 = h10_own10; h10_own10 = t19; h_0opt_2270cbe7_release(&t51); t52 = h1_s0; h_0opt_2270cbe7_retain(&t19); h1_s0 = t19; h_0opt_2270cbe7_release(&t52); t20 = h1_s0; t21 = t20.hero_tag; switch (t21) { case 0: goto hero_bb4; case 1: goto hero_bb5; default: hero_unreachable(); } hero_bb2:
 #line 103
     t13 = h0_f0; t14 = t13.hero_as.hero_err;
-#line 414 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+#line 398 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
     hero_panic_must_at(t14, "fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero", "fixedbugs-381-each-branching-pushed-value-keeps-its-values.main", 103, 17);
     hero_unreachable();
 hero_bb3:
@@ -419,7 +403,7 @@ hero_bb3:
     t34 = ((__INT64_TYPE__)5); t35 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_or(t34); t55 = h13_own13; h13_own13 = t35; hero_array_decref(t55); t36 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_said(t35); t56 = h14_own14; h14_own14 = t36; hero_str_decref(t56); hero_print_str(t36); hero_print_end();
     t37 = ((__INT64_TYPE__)4); t38 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_two(t37); t57 = h15_own15; h15_own15 = t38; hero_array_decref(t57); t39 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_shown(t38); t58 = h16_own16; h16_own16 = t39; hero_str_decref(t58); hero_print_str(t39); hero_print_end();
     t40 = ((__INT64_TYPE__)4); t41 = h_fixedbugs381eachbranchingpushedvaluekeepsitsvalues_through_a_call(t40); t59 = h17_own17; h17_own17 = t41; hero_array_decref(t59); t42 = HERO_STR_LIT(hero_str_2c); t43 = hero_str_join(t41, t42); t60 = h18_own18; h18_own18 = t43; hero_str_decref(t60); hero_print_str(t43); hero_print_end();
-#line 423 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
+#line 407 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
     h_0opt_2270cbe7_release(hero_slot_escape(&h0_f0));
     h_0opt_2270cbe7_release(hero_slot_escape(&h1_s0));
     hero_array_release_at(&h2_xs);
@@ -444,26 +428,7 @@ hero_bb4:
 #line 106 "tests/golden/run/fixedbugs-381-each-branching-pushed-value-keeps-its-values.hero"
     t22 = h1_s0; t23 = t22.hero_as.hero_ok; t61 = h2_xs; hero_array_incref(t23); h2_xs = t23; hero_array_decref(t61); t24 = HERO_STR_LIT(hero_str_354737bc); t25 = h2_xs; t26 = ((void)(t25 == ((void *)0) ? ((void)hero_array_len(t25), hero_unreachable()) : (void)0), t25->len); hero_print_str(t24); hero_print_int(t26); hero_print_end(); goto hero_bb3; hero_bb5:
     t27 = h1_s0; t28 = t27.hero_as.hero_err; t62 = h3_e; hero_failure_retain(&t28); h3_e = t28; hero_failure_release(&t62); t29 = HERO_STR_LIT(hero_str_12cd9df2); t30 = h3_e.hero_code; hero_print_str(t29); hero_print_str(t30); hero_print_end(); goto hero_bb3;
-#line 448 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-}
-
-#line 26 "<heroes library>"
-HeroArrayHeader * h_library_range(int64_t h0_from, int64_t h1_to, const HeroPlace *hero_caller) { HeroArrayHeader * h2_out = {0}; int64_t h3_i; HERO_NODEBUG HeroArrayHeader *h4_own4 = {0}, *t1, *t12, *t13, *t14; HERO_NODEBUG int64_t t2, t3, t4, t7, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = hero_array_new(&hero_desc_int, 1); t13 = h4_own4; h4_own4 = t1; hero_array_decref(t13); t14 = h2_out; hero_array_incref(t1); h2_out = t1; hero_array_decref(t14);
-    t2 = h0_from; h3_i = t2; goto hero_bb1; hero_bb1:
-    t3 = h3_i; t4 = h1_to; t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t7 = h3_i; hero_array_push_owned(&h2_out, &t7);
-    t9 = h3_i; t10 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t9, t10, &t11)) hero_panic_overflow_at(HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller)); h3_i = t11; goto hero_bb1; hero_bb3:
-    t12 = h2_out;
-#line 459 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
-    hero_array_incref(t12);
-    hero_array_release_at(&h2_out);
-    hero_array_release_at(&h4_own4);
-    return t12;
-}
-__attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_range(int64_t h0_from, int64_t h1_to) {
-    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.range", 26, 1};
-    return h_library_range(h0_from, h1_to, &hero_here);
+#line 432 "fixedbugs381eachbranchingpushedvaluekeepsitsvalues.c"
 }
 HERO_TU_LOCAL void h_0opt_e201354_retain(const h_0opt_e201354 *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
