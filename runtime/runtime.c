@@ -434,7 +434,10 @@
  * the CryptoKit member and the AppKit member written in Swift and their C
  * headers, which the layer compiles on an Apple target alone
  * (`compiler/cli/layer_swift.hero`, the names under `platform/` that end in
- * `.swift`); the header every web view's arm and `hero_ui.c` share,
+ * `.swift`); what the printing member knows of CUPS, its records, numbers and
+ * functions, `platform/hero_printing_cups.h`, which the net's `runtime` suite
+ * holds to CUPS's own header (panel 266's R1); the header every web view's
+ * arm and `hero_ui.c` share,
  * `platform/hero_ui_web.h`, and the one `hero_ui.c` shares with its two C
  * arms, `platform/hero_ui_arm.h`, the Win32 arm's table of the events its
  * wait watches, `platform/hero_ui_win32_watch.h`, the pure half of its
@@ -486,6 +489,7 @@
 #include "platform/hero_poll.c"
 #include "hero_printing.h"
 #include "platform/hero_printing.c"
+#include "platform/hero_printing_cups.h"
 #include "platform/hero_ui_print_text.h"
 #include "platform/hero_ui_appkit_print.h"
 #include "platform/hero_ui_appkit_print.swift"

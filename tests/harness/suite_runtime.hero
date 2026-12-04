@@ -50,6 +50,11 @@
 #    in C a write beside another thread's `getenv` is undefined). The ruling
 #    was a sentence until defect 3061, when the GTK arm's `unsetenv` at
 #    `ui.open` was found by reading, two weeks after it landed.
+# 6. The printing member's copies of CUPS, held to CUPS's own header (panel
+#    266's R1, defect 2865): `tests/runtime/hero_printing_cups.c` compiled by
+#    clang on every Darwin and Linux leg, red where CUPS's header is missing,
+#    never a skip, since the member reads no `cups.h` in a program's build.
+#    The one rule here that asks clang; Rule 6 below says why.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -556,6 +561,7 @@ function run_all(scratch: str) -> report.Report?
     keep_shared_state(@r, sources: sources)
     keep_layer(@r, sources: sources)
     keep_environment(@r, sources: every)
+    keep_cups(@r, scratch: scratch)
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.
@@ -1514,6 +1520,57 @@ function conditional(directive: str) -> bool
 
     return false
 
+## Rule 6 — the printing member's copies of CUPS (panel 266's R1)
+
+# `hero_printing.c` opens `libcups.so.2` at run time and reads no `cups.h`
+# while it compiles, since a foreign or broken header on a building machine
+# stopped every program whose groups say `layer` (defect 2865, reproduced
+# with a `cups.h` planted under `/usr/local/include`). What it knows of CUPS,
+# five records, the numbers it passes, and the 34 functions it finds with
+# `dlsym`, is `runtime/platform/hero_printing_cups.h`'s, one list the member's
+# loader reads too, and this check holds every part of it to CUPS's header,
+# the functions' types included, which nothing held before the sitting.
+#
+# **Red where the header is missing, never a skip** (the ffi-pragmatist's
+# condition 1): the CI's two Linux legs install `libcups2-dev` and macOS's
+# SDK carries the header, so a leg that cannot read it is a leg that no
+# longer judges the copies, which is what a skip would hide. On Windows the
+# member's arm is the spooler's and reads nothing of CUPS, so the check is not
+# that leg's, said as a skip with its reason.
+constant CUPS_CHECK: str
+    "tests/runtime/hero_printing_cups.c"
+
+function keep_cups(@r: report.Report, scratch: str)
+    if shell.exe_suffix() == ".exe"
+        report.keep_skip(
+            @r,
+            label: "runtime/cups",
+            detail: "  on Windows `hero_printing.c`'s arm is the spooler's and reads nothing of CUPS, so " + CUPS_CHECK + " is the Darwin and Linux legs' to judge"
+        )
+        return
+    ran = shell.attempted(
+        scratch: scratch,
+        program: "clang",
+        words: ["clang", "-std=gnu11", "-fsyntax-only", "-Wall", "-I", RUNTIME, CUPS_CHECK]
+    )
+
+    if ran.is_err()
+        report.keep_failure(@r, label: "runtime/cups", detail: "  clang could not be asked: " + shell.refusal(ran))
+        return
+
+    if ran.must().code == 0
+        report.keep_pass(@r)
+        return
+    report.keep_failure(@r, label: "runtime/cups", detail: cups_refused(ran.must().err))
+
+# What a refused check says: a leg missing CUPS's header told as that, with
+# the package that carries it; any other refusal the member's copies
+# disagreeing with CUPS's header, clang's words beneath.
+function cups_refused(err: str) -> str
+    if strings.contains(s: err, substr: "'cups/cups.h' file not found")
+        return "  this machine has no CUPS header, `<cups/cups.h>`, so `hero_printing.c`'s copies of CUPS are judged by nothing here (panel 266's R1: red, never a skip); install it, `libcups2-dev` on Debian and Ubuntu, `cups-devel` on Fedora. Clang said:\n" + err
+    return "  `runtime/platform/hero_printing_cups.h` disagrees with this machine's CUPS header: a record's layout, a number or a function's type the member binds is not CUPS's, and the member would call libcups with it (panel 266's R1). Clang said:\n" + err
+
 ## The reader
 
 # A line of `text` per line of source, with every comment and every
@@ -1974,3 +2031,17 @@ test "a write of the environment is found in its function, and prose or a longer
     assert enclosing_function(code_lines("(void)setenv(\"A\", \"1\", 1);\n"), at: 0) == ""
     assert decided_writer("runtime/parts/calls.c hero_calls_channel")
     assert !decided_writer("runtime/platform/hero_ui_gtk.c hero_ui_gtk_session_watch")
+
+# Panel 266's R1: a leg with no CUPS header is told as that, red, with the
+# package that carries it; a header that disagrees is told as the copies'.
+test "a check of CUPS with no header is told as the leg's lack, and any other refusal as the copies disagreeing (panel 266)"
+    missing = cups_refused("tests/runtime/hero_printing_cups.c:31:10: fatal error: 'cups/cups.h' file not found\n")
+    assert strings.contains(s: missing, substr: "no CUPS header")
+    assert strings.contains(s: missing, substr: "libcups2-dev")
+    assert strings.contains(s: missing, substr: "never a skip")
+    other = cups_refused(
+        "tests/runtime/hero_printing_cups.c:49:1: error: static assertion failed: cups_option_t's layout\n"
+    )
+    assert strings.contains(s: other, substr: "disagrees with this machine's CUPS header")
+    assert strings.contains(s: other, substr: "cups_option_t's layout")
+    assert !strings.contains(s: other, substr: "libcups2-dev")

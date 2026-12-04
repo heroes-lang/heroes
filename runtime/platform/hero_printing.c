@@ -22,10 +22,12 @@
  * document calls for a job (`cupsCreateJob`, `cupsStartDocument`,
  * `cupsWriteRequestData`, `cupsFinishDocument`), and IPP's
  * Get-Job-Attributes for a job's state, its reasons, its words and its pages.
- * Where CUPS's own header stands (macOS), the layouts this file declares are
- * held to it at compile time. Windows: the spooler's calls (`EnumPrintersW`,
- * `DeviceCapabilitiesW`, `GetJobW`, `SetJobW`, `EnumJobsW`) for the printers,
- * their papers and their jobs, and for a document the system's own PDF
+ * The copies of CUPS's records and the types of the functions found are
+ * `hero_printing_cups.h`'s, held to CUPS's own header by the project's CI
+ * and never by a program's build (panel 266's R1). Windows: the spooler's
+ * calls (`EnumPrintersW`, `DeviceCapabilitiesW`, `GetJobW`, `SetJobW`,
+ * `EnumJobsW`) for the printers, their papers and their jobs, and for a
+ * document the system's own PDF
  * renderer (`Windows.Data.Pdf`, through `PdfCreateRenderer`) drawing each
  * page through Direct2D's print control into a print job the spooler opens
  * from a print ticket the printer's driver writes from the job's settings
@@ -1815,106 +1817,28 @@ out:
 #include <stdlib.h>
 #include <time.h>
 
-/* CUPS's structures, as its header lays them out since CUPS 1.6, the
- * oldest a supported system ships. */
-typedef struct {
-    char *name;
-    char *value;
-} hero_cups_option;
-
-typedef struct {
-    char *name;
-    char *instance;
-    int is_default;
-    int num_options;
-    hero_cups_option *options;
-} hero_cups_dest;
-
-typedef struct {
-    char media[128];
-    int width;
-    int length;
-    int bottom;
-    int left;
-    int right;
-    int top;
-} hero_cups_size;
-
-typedef struct {
-    const char *pwg;
-    const char *legacy;
-    const char *ppd;
-    int width;
-    int length;
-} hero_pwg_media;
-
-typedef struct {
-    int id;
-    char *dest;
-    char *title;
-    char *user;
-    char *format;
-    int state;
-    int size;
-    int priority;
-    time_t completed_time;
-    time_t creation_time;
-    time_t processing_time;
-} hero_cups_job;
-
-#if defined(__has_include)
-#if __has_include(<cups/cups.h>)
-/* Where CUPS's header stands, the layouts above are held to it. */
-#include <cups/cups.h>
-_Static_assert(sizeof(hero_cups_option) == sizeof(cups_option_t), "cups_option_t's layout");
-_Static_assert(sizeof(hero_cups_dest) == sizeof(cups_dest_t) && offsetof(hero_cups_dest, options) == offsetof(cups_dest_t, options), "cups_dest_t's layout");
-_Static_assert(sizeof(hero_cups_size) == sizeof(cups_size_t) && offsetof(hero_cups_size, top) == offsetof(cups_size_t, top), "cups_size_t's layout");
-_Static_assert(sizeof(hero_pwg_media) == sizeof(pwg_media_t) && offsetof(hero_pwg_media, length) == offsetof(pwg_media_t, length), "pwg_media_t's layout");
-_Static_assert(sizeof(hero_cups_job) == sizeof(cups_job_t) && offsetof(hero_cups_job, processing_time) == offsetof(cups_job_t, processing_time), "cups_job_t's layout");
-_Static_assert(IPP_OP_GET_JOB_ATTRIBUTES == 0x0009 && IPP_TAG_OPERATION == 0x01 && IPP_TAG_URI == 0x45 && IPP_TAG_NAME == 0x42, "IPP's numbers");
-_Static_assert(IPP_TAG_ENUM == 0x23 && IPP_TAG_KEYWORD == 0x44 && IPP_TAG_TEXT == 0x41 && IPP_TAG_INTEGER == 0x21 && HTTP_STATUS_CONTINUE == 100, "IPP's numbers");
-#endif
-#endif
-
-/* The functions of libcups this arm calls. An `http_t *`, an `ipp_t *`, an
- * attribute and a destination's information are pointers this file never
- * reads through, so they are `void *`; IPP's enumerations are `int`. */
-typedef struct {
-    int (*get_dests2)(void *http, hero_cups_dest **dests);
-    void (*free_dests)(int count, hero_cups_dest *dests);
-    hero_cups_dest *(*get_dest)(const char *name, const char *instance, int count, hero_cups_dest *dests);
-    const char *(*get_option)(const char *name, int count, hero_cups_option *options);
-    void *(*copy_dest_info)(void *http, hero_cups_dest *dest);
-    void (*free_dest_info)(void *info);
-    int (*media_count)(void *http, hero_cups_dest *dest, void *info, unsigned flags);
-    int (*media_by_index)(void *http, hero_cups_dest *dest, void *info, int n, unsigned flags, hero_cups_size *size);
-    int (*media_default)(void *http, hero_cups_dest *dest, void *info, unsigned flags, hero_cups_size *size);
-    const char *(*localize_media)(void *http, hero_cups_dest *dest, void *info, unsigned flags, hero_cups_size *size);
-    hero_pwg_media *(*pwg_media)(const char *pwg);
-    int (*check_supported)(void *http, hero_cups_dest *dest, void *info, const char *option, const char *value);
-    void *(*find_supported)(void *http, hero_cups_dest *dest, void *info, const char *option);
-    int (*ipp_get_range)(void *attribute, int element, int *upper);
-    int (*add_option)(const char *name, const char *value, int count, hero_cups_option **options);
-    void (*free_options)(int count, hero_cups_option *options);
-    int (*create_job)(void *http, const char *name, const char *title, int count, hero_cups_option *options);
-    int (*start_document)(void *http, const char *name, int job, const char *document, const char *format, int last);
-    int (*write_request_data)(void *http, const char *buffer, size_t length);
-    int (*finish_document)(void *http, const char *name);
-    int (*cancel_job2)(void *http, const char *name, int job, int purge);
-    int (*last_error)(void);
-    const char *(*last_error_string)(void);
-    void *(*ipp_new_request)(int operation);
-    void *(*ipp_add_string)(void *ipp, int group, int tag, const char *name, const char *language, const char *value);
-    void *(*do_request)(void *http, void *request, const char *resource);
-    void *(*ipp_find_attribute)(void *ipp, const char *name, int tag);
-    int (*ipp_get_count)(void *attribute);
-    int (*ipp_get_integer)(void *attribute, int element);
-    const char *(*ipp_get_string)(void *attribute, int element, const char **language);
-    void (*ipp_delete)(void *ipp);
-    const char *(*user)(void);
-    int (*get_jobs2)(void *http, hero_cups_job **jobs, const char *name, int mine, int which);
-    void (*free_jobs)(int count, hero_cups_job *jobs);
-} hero_printing_cups;
+/* What this arm knows of CUPS, its records, its numbers and the functions it
+ * finds, is `hero_printing_cups.h`'s, spelled here as the pointers this file
+ * never reads through and IPP's enumerations as `int`. **No `cups.h` is read
+ * here** (panel 266's R1, defect 2865): the library this arm opens is
+ * `libcups.so.2`'s ABI, fixed by its name, and a foreign or broken header on
+ * the building machine stopped every program whose groups say `layer`. The
+ * copies are held to CUPS's header by `tests/runtime/hero_printing_cups.c`,
+ * which the net's `runtime` suite compiles on every Darwin and Linux leg. */
+#define HERO_CUPS_HTTP void
+#define HERO_CUPS_IPP void
+#define HERO_CUPS_ATTR void
+#define HERO_CUPS_INFO void
+#define HERO_CUPS_DEST hero_cups_dest
+#define HERO_CUPS_OPTION hero_cups_option
+#define HERO_CUPS_SIZE hero_cups_size
+#define HERO_CUPS_MEDIA hero_pwg_media
+#define HERO_CUPS_JOB hero_cups_job
+#define HERO_CUPS_OP int
+#define HERO_CUPS_TAG int
+#define HERO_CUPS_IPP_STATUS int
+#define HERO_CUPS_HTTP_STATUS int
+#include "hero_printing_cups.h"
 
 /* Found once inside `pthread_once` and only read after it, as
  * `hero_keyring.c`'s libsecret functions are: the functions are the
@@ -1934,7 +1858,8 @@ static bool hero_printing_find(void *library, const char *name, void *slot, size
     return true;
 }
 
-#define HERO_PRINTING_FIND(field, name) ok = ok && hero_printing_find(library, name, &hero_printing_functions.field, sizeof hero_printing_functions.field)
+/* One entry of `HERO_CUPS_FUNCTIONS` found, by the name the list gives it. */
+#define HERO_PRINTING_FIND(slot, function, returns, parameters) ok = ok && hero_printing_find(library, #function, &hero_printing_functions.slot, sizeof hero_printing_functions.slot);
 
 static void hero_printing_load(void) {
     bool ok = true;
@@ -1947,40 +1872,7 @@ static void hero_printing_load(void) {
     if (library == NULL) {
         return;
     }
-    HERO_PRINTING_FIND(get_dests2, "cupsGetDests2");
-    HERO_PRINTING_FIND(free_dests, "cupsFreeDests");
-    HERO_PRINTING_FIND(get_dest, "cupsGetDest");
-    HERO_PRINTING_FIND(get_option, "cupsGetOption");
-    HERO_PRINTING_FIND(copy_dest_info, "cupsCopyDestInfo");
-    HERO_PRINTING_FIND(free_dest_info, "cupsFreeDestInfo");
-    HERO_PRINTING_FIND(media_count, "cupsGetDestMediaCount");
-    HERO_PRINTING_FIND(media_by_index, "cupsGetDestMediaByIndex");
-    HERO_PRINTING_FIND(media_default, "cupsGetDestMediaDefault");
-    HERO_PRINTING_FIND(localize_media, "cupsLocalizeDestMedia");
-    HERO_PRINTING_FIND(pwg_media, "pwgMediaForPWG");
-    HERO_PRINTING_FIND(check_supported, "cupsCheckDestSupported");
-    HERO_PRINTING_FIND(find_supported, "cupsFindDestSupported");
-    HERO_PRINTING_FIND(ipp_get_range, "ippGetRange");
-    HERO_PRINTING_FIND(add_option, "cupsAddOption");
-    HERO_PRINTING_FIND(free_options, "cupsFreeOptions");
-    HERO_PRINTING_FIND(create_job, "cupsCreateJob");
-    HERO_PRINTING_FIND(start_document, "cupsStartDocument");
-    HERO_PRINTING_FIND(write_request_data, "cupsWriteRequestData");
-    HERO_PRINTING_FIND(finish_document, "cupsFinishDocument");
-    HERO_PRINTING_FIND(cancel_job2, "cupsCancelJob2");
-    HERO_PRINTING_FIND(last_error, "cupsLastError");
-    HERO_PRINTING_FIND(last_error_string, "cupsLastErrorString");
-    HERO_PRINTING_FIND(ipp_new_request, "ippNewRequest");
-    HERO_PRINTING_FIND(ipp_add_string, "ippAddString");
-    HERO_PRINTING_FIND(do_request, "cupsDoRequest");
-    HERO_PRINTING_FIND(ipp_find_attribute, "ippFindAttribute");
-    HERO_PRINTING_FIND(ipp_get_count, "ippGetCount");
-    HERO_PRINTING_FIND(ipp_get_integer, "ippGetInteger");
-    HERO_PRINTING_FIND(ipp_get_string, "ippGetString");
-    HERO_PRINTING_FIND(ipp_delete, "ippDelete");
-    HERO_PRINTING_FIND(user, "cupsUser");
-    HERO_PRINTING_FIND(get_jobs2, "cupsGetJobs2");
-    HERO_PRINTING_FIND(free_jobs, "cupsFreeJobs");
+    HERO_CUPS_FUNCTIONS(HERO_PRINTING_FIND)
     hero_printing_found = ok;
 }
 
@@ -1994,20 +1886,8 @@ static bool hero_printing_ready(void) {
     return true;
 }
 
-/* IPP's status codes (RFC 8011, 4.1.6; CUPS's additions from 0x1000). */
-#define HERO_IPP_OK_MOST 0x00FF
-#define HERO_IPP_FORBIDDEN 0x0401
-#define HERO_IPP_NOT_AUTHENTICATED 0x0402
-#define HERO_IPP_NOT_AUTHORIZED 0x0403
-#define HERO_IPP_NOT_FOUND 0x0406
-#define HERO_IPP_GONE 0x0407
-#define HERO_IPP_FORMAT_UNSUPPORTED 0x040A
-#define HERO_IPP_VALUES_UNSUPPORTED 0x040B
-#define HERO_IPP_OPERATION_UNSUPPORTED 0x0501
-#define HERO_IPP_SERVICE_UNAVAILABLE 0x0502
-#define HERO_IPP_TOO_MANY_JOBS 0x050B
-#define HERO_IPP_TOO_MANY_DOCUMENTS 0x050C
-#define HERO_IPP_AUTHENTICATION_CANCELED 0x1000
+/* IPP's status codes (RFC 8011, 4.1.6; CUPS's additions from 0x1000) are
+ * `hero_printing_cups.h`'s, held there to CUPS's names. */
 
 static int64_t hero_printing_cups_kind(int status) {
     switch (status) {
@@ -2132,7 +2012,7 @@ int64_t hero_printing_printers(void *buffer, uint64_t count) {
  * `Letter`), else its PWG name. */
 static const char *hero_printing_label(hero_cups_dest *dest, void *info, hero_cups_size *size) {
     const hero_printing_cups *f = &hero_printing_functions;
-    const char *localized = f->localize_media(NULL, dest, info, 0, size);
+    const char *localized = f->localize_media(NULL, dest, info, HERO_CUPS_MEDIA_FLAGS_DEFAULT, size);
     const hero_pwg_media *known;
 
     if (localized != NULL && localized[0] != '\0') {
@@ -2168,7 +2048,7 @@ static bool hero_printing_pwg_name(char *key) {
  * failure recorded; `kept` is the caller's to give back. */
 static int hero_printing_papers_of(hero_cups_dest *dest, void *info, hero_cups_size **kept) {
     const hero_printing_cups *f = &hero_printing_functions;
-    int listed = f->media_count(NULL, dest, info, 0);
+    int listed = f->media_count(NULL, dest, info, HERO_CUPS_MEDIA_FLAGS_DEFAULT);
     hero_cups_size *all;
     bool *edgeless;
     int count = 0;
@@ -2186,7 +2066,7 @@ static int hero_printing_papers_of(hero_cups_dest *dest, void *info, hero_cups_s
         return -1;
     }
     for (int i = 0; i < listed; i++) {
-        if (f->media_by_index(NULL, dest, info, i, 0, &all[count]) != 0) {
+        if (f->media_by_index(NULL, dest, info, i, HERO_CUPS_MEDIA_FLAGS_DEFAULT, &all[count]) != 0) {
             all[count].media[sizeof all[count].media - 1] = '\0';
             count++;
         }
@@ -2240,7 +2120,7 @@ int64_t hero_printing_media(const char *printer, void *buffer, uint64_t count) {
         f->free_dests(n, dests);
         return failed;
     }
-    has_default = f->media_default(NULL, dest, info, 0, &fallback) != 0;
+    has_default = f->media_default(NULL, dest, info, HERO_CUPS_MEDIA_FLAGS_DEFAULT, &fallback) != 0;
     if (has_default) {
         fallback.media[sizeof fallback.media - 1] = '\0';
         (void)hero_printing_pwg_name(fallback.media);
@@ -2382,14 +2262,14 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
         hero_printing_cups_fail("the job could not be made");
         goto out;
     }
-    if (f->start_document(NULL, printer, job, title[0] == '\0' ? "Untitled" : title, "application/pdf", 1) != 100) {
+    if (f->start_document(NULL, printer, job, title[0] == '\0' ? "Untitled" : title, "application/pdf", 1) != HERO_HTTP_STATUS_CONTINUE) {
         hero_printing_cups_fail("the document could not be begun");
         goto cancel;
     }
     for (uint64_t sent = 0; sent < size;) {
         size_t piece = size - sent < 65536 ? (size_t)(size - sent) : 65536;
 
-        if (f->write_request_data(NULL, (const char *)pdf + sent, piece) != 100) {
+        if (f->write_request_data(NULL, (const char *)pdf + sent, piece) != HERO_HTTP_STATUS_CONTINUE) {
             hero_printing_cups_fail("the document could not be sent");
             (void)f->finish_document(NULL, printer);
             goto cancel;
@@ -2490,12 +2370,12 @@ static int64_t hero_printing_job_state(const char *printer, int64_t job, int *st
     }
     f = &hero_printing_functions;
     snprintf(uri, sizeof uri, "ipp://localhost/jobs/%lld", (long long)job);
-    request = f->ipp_new_request(0x0009);
+    request = f->ipp_new_request(HERO_IPP_OP_GET_JOB_ATTRIBUTES);
     if (request == NULL) {
         return hero_printing_fail(HERO_PRINTING_LIMIT, 0, "the system has no memory for the request");
     }
-    (void)f->ipp_add_string(request, 0x01, 0x45, "job-uri", NULL, uri);
-    (void)f->ipp_add_string(request, 0x01, 0x42, "requesting-user-name", NULL, f->user());
+    (void)f->ipp_add_string(request, HERO_IPP_TAG_OPERATION, HERO_IPP_TAG_URI, "job-uri", NULL, uri);
+    (void)f->ipp_add_string(request, HERO_IPP_TAG_OPERATION, HERO_IPP_TAG_NAME, "requesting-user-name", NULL, f->user());
     answer = f->do_request(NULL, request, "/");
     status = f->last_error();
     if (answer == NULL || status > HERO_IPP_OK_MOST) {
@@ -2509,20 +2389,20 @@ static int64_t hero_printing_job_state(const char *printer, int64_t job, int *st
     }
     /* The job is the printer's where its printer's URI's last part, its
      * escapes read, is the printer's own name. */
-    attribute = f->ipp_find_attribute(answer, "job-printer-uri", 0x45);
+    attribute = f->ipp_find_attribute(answer, "job-printer-uri", HERO_IPP_TAG_URI);
     where = attribute == NULL ? NULL : f->ipp_get_string(attribute, 0, NULL);
     if (where == NULL || !hero_printing_uri_names(where, printer)) {
         f->ipp_delete(answer);
         return hero_printing_fail(HERO_PRINTING_NOT_FOUND, HERO_IPP_NOT_FOUND, "no job %lld stands on printer \"%s\"", (long long)job, printer);
     }
-    attribute = f->ipp_find_attribute(answer, "job-state", 0x23);
-    *state = attribute == NULL ? 3 : f->ipp_get_integer(attribute, 0);
+    attribute = f->ipp_find_attribute(answer, "job-state", HERO_IPP_TAG_ENUM);
+    *state = attribute == NULL ? HERO_IPP_JSTATE_PENDING : f->ipp_get_integer(attribute, 0);
     if (fields != NULL) {
         hero_printing_add(fields, hero_printing_job_word(*state));
-        hero_printing_add_keywords(fields, f->ipp_find_attribute(answer, "job-state-reasons", 0x44));
-        attribute = f->ipp_find_attribute(answer, "job-state-message", 0x41);
+        hero_printing_add_keywords(fields, f->ipp_find_attribute(answer, "job-state-reasons", HERO_IPP_TAG_KEYWORD));
+        attribute = f->ipp_find_attribute(answer, "job-state-message", HERO_IPP_TAG_TEXT);
         hero_printing_add(fields, attribute == NULL ? "" : f->ipp_get_string(attribute, 0, NULL));
-        attribute = f->ipp_find_attribute(answer, "job-impressions-completed", 0x21);
+        attribute = f->ipp_find_attribute(answer, "job-impressions-completed", HERO_IPP_TAG_INTEGER);
         hero_printing_add_number(fields, attribute == NULL ? 0 : f->ipp_get_integer(attribute, 0));
     }
     f->ipp_delete(answer);
@@ -2542,7 +2422,7 @@ int64_t hero_printing_jobs(const char *printer, void *buffer, uint64_t count) {
     }
     f = &hero_printing_functions;
     f->free_dests(n, dests);
-    found = f->get_jobs2(NULL, &jobs, printer, 0, 0);
+    found = f->get_jobs2(NULL, &jobs, printer, 0, HERO_CUPS_WHICHJOBS_ACTIVE);
     if (found < 0 || (found == 0 && f->last_error() > HERO_IPP_OK_MOST && f->last_error() != HERO_IPP_NOT_FOUND)) {
         return hero_printing_cups_fail("the printer's jobs could not be listed");
     }

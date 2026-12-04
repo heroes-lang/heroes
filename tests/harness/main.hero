@@ -83,7 +83,8 @@
 #   order         §4.9's `# ORDER:` mark on every map walk in compiler/
 #   runtime       Part 7.13's two v1 invariants over runtime/: one
 #                 allocation point, and a refcount boundary clang
-#                 cannot inline away
+#                 cannot inline away; and the layer's rules, the
+#                 printing member's copies of CUPS among them
 #   emission      every program's emitted C against the bytes two
 #                 compilers agreed on (M-bootstrap-archive step 1)
 #   descriptors   every descriptor the blessed C names is defined in it,
@@ -637,10 +638,11 @@ function main()
         total @ report.tally(one: total, two: got.must())
         ran @ ran + 1
 
-    # Part 7.13's two invariants over the runtime's own C. Reads files and
-    # runs no compiler, like `layout` and `order` above it — and unlike
-    # every other suite here, its subject is `runtime/` rather than
-    # `compiler/`, the goldens or the corpus.
+    # Part 7.13's two invariants over the runtime's own C. Reads files, like
+    # `layout` and `order` above it, and asks clang one question, the
+    # printing member's copies of CUPS held to CUPS's header (panel 266's
+    # R1) — and unlike every other suite here, its subject is `runtime/`
+    # rather than `compiler/`, the goldens or the corpus.
     if only == "" || only == "runtime"
         got = suite_runtime.run_all(scratch)
 

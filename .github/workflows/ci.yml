@@ -449,7 +449,13 @@ jobs:
           # stayed installed here for no test at all.
           # Since 2026-10-12 the net's `lldb` suite (`tests/harness/suite_lldb.hero`)
           # is what runs here, on both Linux legs, since this step is theirs.
-          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev
+          # `libcups2-dev` since panel 266's R1 (defect 2865): the printing
+          # member reads no `cups.h` in a program's build, and its copies of
+          # CUPS's records and functions are held to CUPS's header by the
+          # net's `runtime` suite alone (`tests/runtime/hero_printing_cups.c`),
+          # red where the header is missing, so a Linux leg without it would
+          # judge them nowhere.
+          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev
           # That suite says SKIP where lldb cannot run, which on this leg would
           # be the silent pass above under a new name, so a leg whose lldb does
           # not answer stops here instead.
@@ -1720,7 +1726,7 @@ jobs:
       - name: Install clang, pkg-config, and the C libraries the FFI examples bind
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev
+          sudo apt-get install -y clang lldb pkg-config libsqlite3-dev libcurl4-openssl-dev libcups2-dev
           lldb --version \
             || { echo '::error::lldb does not answer `--version` after the install, so the lldb suite of the net would SKIP on a leg meant to run it'; exit 1; }
 

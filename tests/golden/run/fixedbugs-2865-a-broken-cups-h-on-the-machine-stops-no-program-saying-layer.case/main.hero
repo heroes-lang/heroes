@@ -1,0 +1,28 @@
+# fixedbugs, defect 2865 (panel 266's R1): a `cups.h` foreign to the machine,
+# found ahead of the system's own (here by `CPATH`, as a `/usr/local/include`
+# leftover is), holding an `#error`. Every member of the platform layer is
+# compiled for a program whose groups say `layer`, and the printing member
+# read `<cups/cups.h>` wherever clang found one, so this clock, which never
+# prints, exited 2 with *internal error: the platform layer did not compile*,
+# clang at the header's line 1 (measured on this Mac and in Linux arm64 on
+# 2026-12-03 and 04). The member reads no `cups.h` since: its copies of CUPS
+# are held to CUPS's header by the net's `runtime` suite alone
+# (`tests/runtime/hero_printing_cups.c`), and the clock builds and runs.
+# Bulk regression case, a correct program.
+extern "hero_time.h" layer
+    function hero_time_monotonic_ns() -> i64
+
+function main()
+    first = hero_time_monotonic_ns()
+    last: i64 @= first
+    back: i64 @= 0
+
+    for _ in range(from: 0, to: 1000)
+        now = hero_time_monotonic_ns()
+
+        if now < last
+            back @ back + 1
+        last @ now
+
+    print(f"the clock reads: {first >= 0}")
+    print(f"readings that went back: {back}")
