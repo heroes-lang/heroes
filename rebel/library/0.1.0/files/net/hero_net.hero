@@ -37,6 +37,113 @@ extern "hero_net.h" layer
     constant HERO_NET_STOPPED: i64
     constant HERO_NET_TOO_LONG: i64
     constant HERO_NET_NOT_FOUND: i64
+    # Where a call met the reason it failed for (lane b41-errno-net).
+    constant HERO_NET_AT_EVERY: i64
+    constant HERO_NET_AT_LAYER: i64
+    constant HERO_NET_AT_BIND: i64
+    constant HERO_NET_AT_CONNECT: i64
+    constant HERO_NET_AT_ACCEPT: i64
+    constant HERO_NET_AT_SEND: i64
+    constant HERO_NET_AT_RECEIVE: i64
+    constant HERO_NET_AT_NAME: i64
+    constant HERO_NET_AT_RESOLVER: i64
+    constant HERO_NET_AT_ADDRESS: i64
+    constant HERO_NET_AT_SHUTDOWN: i64
+    constant HERO_NET_AT_OPTION: i64
+    constant HERO_NET_AT_INTERFACES: i64
+    constant HERO_NET_AT_ECHO: i64
+    constant HERO_NET_AT_STOP: i64
+    constant HERO_NET_AT_CLOSE: i64
+    constant HERO_NET_AT_ADOPT: i64
+    # Why a call failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_NET_WHY_SLOTS: i64
+    constant HERO_NET_WHY_DATAGRAM_ROOM: i64
+    constant HERO_NET_WHY_PORT_ZERO: i64
+    constant HERO_NET_WHY_NO_DESCRIPTOR: i64
+    constant HERO_NET_WHY_NO_OPEN_FILE: i64
+    constant HERO_NET_WHY_NO_BUFFERS: i64
+    constant HERO_NET_WHY_NO_MEMORY: i64
+    constant HERO_NET_WHY_INTERRUPTED: i64
+    constant HERO_NET_WHY_FAULT: i64
+    constant HERO_NET_WHY_BAD_DESCRIPTOR: i64
+    constant HERO_NET_WHY_NOT_A_SOCKET: i64
+    constant HERO_NET_WHY_WOULD_WAIT: i64
+    constant HERO_NET_WHY_IN_PROGRESS: i64
+    constant HERO_NET_WHY_NO_OPERATION: i64
+    constant HERO_NET_WHY_NETWORK_DOWN: i64
+    constant HERO_NET_WHY_NETWORK_UNREACHABLE: i64
+    constant HERO_NET_WHY_HOST_UNREACHABLE: i64
+    constant HERO_NET_WHY_HOST_DOWN: i64
+    constant HERO_NET_WHY_NO_FAMILY: i64
+    constant HERO_NET_WHY_NO_PROTOCOL: i64
+    constant HERO_NET_WHY_RESET: i64
+    constant HERO_NET_WHY_ABORTED: i64
+    constant HERO_NET_WHY_BROKEN: i64
+    constant HERO_NET_WHY_NOT_CONNECTED: i64
+    constant HERO_NET_WHY_SHUT_DOWN: i64
+    constant HERO_NET_WHY_FIREWALL: i64
+    constant HERO_NET_WHY_NOT_READY: i64
+    constant HERO_NET_WHY_OLD_WINSOCK: i64
+    constant HERO_NET_WHY_TOO_MANY_TASKS: i64
+    constant HERO_NET_WHY_BIND_IN_USE: i64
+    constant HERO_NET_WHY_BIND_FOREIGN: i64
+    constant HERO_NET_WHY_BIND_PROTECTED: i64
+    constant HERO_NET_WHY_BIND_INVALID: i64
+    constant HERO_NET_WHY_BIND_REFUSED: i64
+    constant HERO_NET_WHY_CONNECT_REFUSED: i64
+    constant HERO_NET_WHY_CONNECT_TIMED_OUT: i64
+    constant HERO_NET_WHY_CONNECT_NO_PORT: i64
+    constant HERO_NET_WHY_CONNECT_DENIED: i64
+    constant HERO_NET_WHY_CONNECT_ROUTES: i64
+    constant HERO_NET_WHY_CONNECT_INVALID: i64
+    constant HERO_NET_WHY_CONNECT_REFUSED_OTHER: i64
+    constant HERO_NET_WHY_ACCEPT_ABORTED: i64
+    constant HERO_NET_WHY_ACCEPT_PROTOCOL: i64
+    constant HERO_NET_WHY_ACCEPT_INVALID: i64
+    constant HERO_NET_WHY_ACCEPT_REFUSED: i64
+    constant HERO_NET_WHY_DATAGRAM_REFUSED: i64
+    constant HERO_NET_WHY_DATAGRAM_TOO_LONG: i64
+    constant HERO_NET_WHY_DATAGRAM_DENIED: i64
+    constant HERO_NET_WHY_SEND_DROPPED: i64
+    constant HERO_NET_WHY_SEND_REFUSED: i64
+    constant HERO_NET_WHY_RECEIVE_DROPPED: i64
+    constant HERO_NET_WHY_RECEIVE_CUT: i64
+    constant HERO_NET_WHY_RECEIVE_REFUSED: i64
+    constant HERO_NET_WHY_NAME_UNKNOWN: i64
+    constant HERO_NET_WHY_NAME_NO_ADDRESS: i64
+    constant HERO_NET_WHY_NAME_NO_FAMILY: i64
+    constant HERO_NET_WHY_NAME_AGAIN: i64
+    constant HERO_NET_WHY_NAME_FAILED: i64
+    constant HERO_NET_WHY_NAME_MEMORY: i64
+    constant HERO_NET_WHY_NAME_ARGUMENT: i64
+    constant HERO_NET_WHY_NAME_ROOM: i64
+    constant HERO_NET_WHY_NAME_REFUSED: i64
+    constant HERO_NET_WHY_RESOLVER_REFUSED: i64
+    constant HERO_NET_WHY_ADDRESS_SHUT: i64
+    constant HERO_NET_WHY_ADDRESS_REFUSED: i64
+    constant HERO_NET_WHY_SHUTDOWN_INVALID: i64
+    constant HERO_NET_WHY_SHUTDOWN_REFUSED: i64
+    constant HERO_NET_WHY_OPTION_NONE: i64
+    constant HERO_NET_WHY_OPTION_INVALID: i64
+    constant HERO_NET_WHY_OPTION_NO_ADDRESS: i64
+    constant HERO_NET_WHY_OPTION_NO_INTERFACE: i64
+    constant HERO_NET_WHY_OPTION_IN_USE: i64
+    constant HERO_NET_WHY_OPTION_REFUSED: i64
+    constant HERO_NET_WHY_INTERFACES_REFUSED: i64
+    constant HERO_NET_WHY_ECHO_DENIED: i64
+    constant HERO_NET_WHY_ECHO_UNSUPPORTED: i64
+    constant HERO_NET_WHY_ECHO_TIMED_OUT: i64
+    constant HERO_NET_WHY_ECHO_UNREACHABLE: i64
+    constant HERO_NET_WHY_ECHO_TOO_BIG: i64
+    constant HERO_NET_WHY_ECHO_REFUSED: i64
+    constant HERO_NET_WHY_STOP_REFUSED: i64
+    constant HERO_NET_WHY_CLOSE_FAILED: i64
+    constant HERO_NET_WHY_CLOSE_REFUSED: i64
+    constant HERO_NET_WHY_ADOPT_REFUSED: i64
+    constant HERO_NET_WHY_ECHO_NO_RESOURCES: i64
+    constant HERO_NET_WHY_ECHO_INVALID: i64
+    constant HERO_NET_WHY_INTERFACES_ROOM: i64
     # The bytes a buffer must have for the layer to write an address into it.
     constant HERO_NET_ADDRESS_MOST: u64
     # What a call taking a time takes for no limit, -1; 0 is then a time
@@ -57,6 +164,12 @@ extern "hero_net.h" layer
     function hero_net_set_deadline(s: Socket, ms: i64) -> i64
     function hero_net_last_error() -> i64
     function hero_net_last_os_error() -> i64
+    function hero_net_last_why() -> i64
+    function hero_net_whys() -> i64
+    function hero_net_why_at(row: i64) -> i64
+    function hero_net_why_of(stage: i64, os_number: i64) -> i64
+    function hero_net_why_kind(why: i64, @stage: i64, @os_number: i64, @arises: i64) -> i64
+    function hero_net_why_words(why: i64, os_number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
     function hero_net_udp(address: cstr lent, port: i64) -> Socket acquires hero_net_close | hero_net_number
     function hero_net_udp_shared(address: cstr lent, port: i64) -> Socket acquires hero_net_close | hero_net_number
     function hero_net_send_to(s: Socket, @data: [u8] counted_by n lent, n: u64, address: cstr lent, port: i64) -> i64
@@ -218,6 +331,56 @@ function last_error() -> i64
 # refused.
 function last_os_error() -> i64
     return hero_net_last_os_error()
+
+# The reason of the last call's failure on this thread, a `HERO_NET_WHY_*`;
+# 0 where it did not fail, or failed for a reason no row holds (an argument,
+# a handle, a deadline, the stop).
+function last_why() -> i64
+    return hero_net_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of
+# its own.
+function whys() -> i64
+    return hero_net_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_net_why_at(row)
+
+# The reason the floor gives the platform's number `os_number` at the stage
+# `stage`: the stage's row of that number, then the row every stage shares,
+# then the stage's last row; 0 for a stage this platform does not meet.
+#
+# - `stage`: a `HERO_NET_AT_*`.
+# - `os_number`: the platform's number.
+function why_of(stage: i64, os_number: i64) -> i64
+    return hero_net_why_of(stage: stage, os_number: os_number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_NET_WHY_*`.
+# - `stage`: set to the row's `HERO_NET_AT_*`.
+# - `os_number`: set to the row's number, the system's, or 0 at the layer.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @os_number: i64, @arises: i64) -> i64
+    return hero_net_why_kind(why: why, stage: @stage, os_number: @os_number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `os_number` in them, into
+# `buffer`, with no zero after them: their length in bytes, an answer greater
+# than `n` saying the buffer was short, which then holds nothing; -1 where
+# this platform holds no row for `why`.
+#
+# - `why`: a `HERO_NET_WHY_*`.
+# - `os_number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, os_number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_net_why_words(why: why, os_number: os_number, @buffer, n: n)
 
 # A datagram socket bound to `address` at `port`, or `nullptr`. The address
 # is a number, or "" for every address of the machine, and port 0 asks the
