@@ -1,0 +1,3 @@
+# A folder clang searches ahead of the platform's, from the repository's root,
+# holding the case's `cups/cups.h`.
+CPATH=tests/golden/run/fixedbugs-2865-a-broken-cups-h-on-the-machine-stops-no-program-saying-layer.case/envdir

@@ -1,0 +1,29 @@
+# fixedbugs, defect 2865 (panel 266's R1): a `cups.h` ahead of the system's
+# own that reads it and widens `cups_option_t` past the printing member's copy
+# of it, the shape of a header that disagrees with the layer. The member held
+# its copies to whatever `<cups/cups.h>` clang found, by `_Static_assert`s in
+# its own text, so this clock, which never prints, exited 2 with *internal
+# error: the platform layer did not compile*, clang stopped at
+# `runtime/platform/hero_printing.c:1869` (measured on this Mac on
+# 2026-12-04, the panel's compiler-engineer the night before). The member
+# reads no `cups.h` since, its copies held to CUPS's header by the net's
+# `runtime` suite alone, and the clock builds and runs; where the machine has
+# no CUPS header of its own the file below is a broken one, which stops it
+# no more. Bulk regression case, a correct program.
+extern "hero_time.h" layer
+    function hero_time_monotonic_ns() -> i64
+
+function main()
+    first = hero_time_monotonic_ns()
+    last: i64 @= first
+    back: i64 @= 0
+
+    for _ in range(from: 0, to: 1000)
+        now = hero_time_monotonic_ns()
+
+        if now < last
+            back @ back + 1
+        last @ now
+
+    print(f"the clock reads: {first >= 0}")
+    print(f"readings that went back: {back}")

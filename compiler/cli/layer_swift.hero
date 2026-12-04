@@ -57,6 +57,7 @@ use bytes
 use cli/deps
 use cli/files
 use cli/flags
+use cli/layer_refused
 use cli/link_flags
 use cli/os_reason
 use cli/process
@@ -161,8 +162,9 @@ record Built
 # `<stem>-<name>.o` and archived by its second name `<folder>/<name>.o`, its
 # listing, its header and its check in `folder`, the layer's private one;
 # nothing where `named` holds none. A member `swiftc` refuses, or whose
-# header disagrees with its Swift, is code `clang`, the compiler's own; no
-# `swiftc` on this Mac is the machine's.
+# header disagrees with its Swift, is the member's refusal, told as the
+# machine's (`cli/layer_refused.hero`, panel 266's R2); no `swiftc` on this
+# Mac is the machine's too.
 function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, level: str, sanitize: bool, @memo: {str: str}) -> Built?
     built: Built @= Built(objects: [], rows: [], needs: [])
 
@@ -191,10 +193,19 @@ function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, 
         line @ strings.with_all(list: line, more: words(level: level, sanitize: sanitize))
         line @ strings.with_all(
             list: line,
-            more: ["-module-cache-path", t.build + "/swift-module-cache", "-emit-dependencies", "-output-file-map", outputs, "-emit-clang-header-path", header, member]
+            more: [
+                "-module-cache-path"
+                t.build + "/swift-module-cache"
+                "-emit-dependencies"
+                "-output-file-map"
+                outputs
+                "-emit-clang-header-path"
+                header
+                member
+            ]
         )
-        swift(line: line, folder: folder, what: "compiling the platform layer's " + name)?
-        held(t, member: member, level: level, sanitize: sanitize, folder: folder)?
+        layer_refused.of(swift(line: line, folder: folder, what: "compiling the platform layer's " + name), member: member, by: "swiftc")?
+        layer_refused.of(held(t, member: member, level: level, sanitize: sanitize, folder: folder), member: member, by: "clang")?
         rows = deps.rows_of(depfile: listing, skip: t.runtime + "/", @memo)
 
         if rows.is_err()

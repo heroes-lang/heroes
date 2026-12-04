@@ -75,6 +75,15 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends curl \
  && rm -rf /var/lib/apt/lists/*
 
+# `libcups2-dev` since 2026-12-04 (panel 266's R1, defect 2865), in a layer
+# of its own for `curl`'s reason above: the net's `runtime` suite holds the
+# printing member's copies of CUPS's records and functions to CUPS's header
+# (`tests/runtime/hero_printing_cups.c`) and is red where the header is
+# missing, as on the CI's Linux legs, which install the same package.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libcups2-dev \
+ && rm -rf /var/lib/apt/lists/*
+
 # Where the repository is copied to. It is COPIED, from a read-only mount,
 # never mounted writable: the compiler keeps its cache in `build/`, and a
 # writable mount would leave Linux objects in the Mac's own cache directory.

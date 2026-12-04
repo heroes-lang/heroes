@@ -1,0 +1,170 @@
+# What a build says where a member of the platform layer did not compile on
+# the machine the program is built on: the machine's refusal told as the
+# machine's, at exit 2, the member named, where clang stopped and its own
+# words, and that nothing the program says can change it; never `internal
+# error` (design.md §1.12, §4.17, §4.19; panel 266's R2, provisional, author
+# ratification pending, decision 3066; defect 2865). As
+# `cli/runtime_refused.hero` tells clang's refusal of the runtime itself.
+#
+# **What it replaces, measured on this Mac on 2026-12-04** with the round's
+# compiler: a member refused, by a `cups.h` foreign to the machine that
+# clang found under `CPATH`, by a `termios.h` the same way, or by an
+# `#error` planted in a copy of the runtime's `hero_printing.c` (the sitting's
+# reproduction), made every program whose groups say `layer` exit 2 with
+# *internal error: the platform layer did not compile*: the compiler blamed
+# for the machine's header, and a program that cannot fix it told nothing of
+# what can. Every member is compiled for such a program, the ones it never
+# calls included (panel 234's R6, panel 260's R5), and the project's CI
+# builds the layer on each platform it supports, so a member refused where a
+# program is built is refused by what that machine gives clang: a header
+# found ahead of the system's own, its SDK, its clang, the runtime's files as
+# they stand there, or the folder the build writes in.
+#
+# **Never decided by where clang stopped** (both builders' runs at the
+# sitting): a header that disagrees with a member stops clang inside the
+# runtime's own text, at the member's line that holds it, and a broken one
+# stops it in the header. So every member's refusal is told so, its place
+# named as where to look and never read to choose between the machine and
+# the compiler. A refusal is a member's where clang, or `swiftc` for a member
+# written in Swift, ran and refused that member's compile (`of`, asked where
+# each member is compiled, `cli/layer.hero` and `cli/layer_swift.hero`); a
+# clang that could not start, or died, stays the failure it was, and one that
+# could not write its object, a full disk's shape, is a refusal clang words
+# itself, told as the machine's with those words.
+
+use bytes
+use cli/clang_first
+use cli/strings
+use emit/ffi_lookup
+use source
+
+# The code a member's refusal goes up with, from where it was compiled to the
+# build that tells it (`cli/layer_reach.hero`).
+constant CODE: str
+    "member"
+
+# `failed`, the compile of `member`, as it goes up: as it came where it
+# compiled or failed otherwise; where the program `by` names, `clang` or
+# `swiftc`, ran and refused it, code `CODE`, its first line `by`, a tab and
+# the member's path, and its words after.
+function of(failed: ()?, member: str, by: str) -> ()?
+    match failed
+        .ok => return ok()
+        .err e =>
+            if e.code == "clang"
+                return fail(code: CODE, msg: by + "\t" + member + "\n" + e.msg)
+            return fail(code: e.code, msg: e.msg)
+
+# What the build prints where a member did not compile here, `carried` the
+# message `of` sent up: the sentence, then the refusing program's words under
+# it.
+function told(s: source.Source, carried: str) -> str
+    cut = bytes.locate(text: carried, needle: "\n", from: 0).default(carried.len())
+    first = carried.slice(from: 0, to: cut)
+    tab = bytes.locate(text: first, needle: "\t", from: 0)
+    by: str @= "clang"
+    member: str @= first
+
+    if !tab.is_err()
+        by @ first.slice(from: 0, to: tab.must())
+        member @ first.slice(from: tab.must() + 1, to: first.len())
+
+    note = if cut < carried.len()
+        carried.slice(from: cut + 1, to: carried.len())
+    else
+        ""
+    return "error: cannot build `" + s.name + "` on this machine: the platform layer's member `" + name_of(member) + "`, `" + member + "`, does not compile here, and " + stopped(note: note, by: by) + ". A program whose groups say `layer` is built with the layer's members whatever it calls of them, so nothing `" + s.name + "` says can change this: what " + by + " refused is this machine's, a header it found ahead of the system's own, its SDK, its " + by + ", the runtime's files as they stand here or the folder the build writes in, and `heroes doctor` names the " + by + " and the runtime this build uses. `" + by + "` said:\n" + note
+
+# Where `by` stopped, its first error with a place, and what it said there;
+# that it named none, where its words hold no such line.
+function stopped(note: str, by: str) -> str
+    match clang_first.first_error(ffi_lookup.lines(note))
+        .ok first => return by + " stopped at `" + first.place.path + ":" + first.place.row.to_str() + "`: " + first.message
+        .err => return by + " named no place where it stopped"
+
+# A member's name without its folder or its kind: `hero_printing` for
+# `runtime/platform/hero_printing.c`, and for a member written in Swift.
+function name_of(member: str) -> str
+    from: i64 @= member.len()
+
+    while from > 0 && member[from - 1] != '/'
+        from @ from - 1
+
+    to: i64 @= member.len()
+
+    while to > from && member[to - 1] != '.'
+        to @ to - 1
+
+    if to == from
+        return member.slice(from: from, to: member.len())
+    return member.slice(from: from, to: to - 1)
+
+## Tests
+
+# Panel 266's R2, the sentence: the member, where clang or `swiftc` stopped and its words,
+# that the program cannot change it, and never the compiler's internal error,
+# whether clang stopped inside the runtime's text or in a header of the
+# machine's.
+test "a member refused here is told as the machine's, wherever clang stopped (panel 266's R2)"
+    s = source.new_source(name: "clock.hero", text: "")
+    inside = told(
+        s,
+        carried: "clang\truntime/platform/hero_printing.c\ncompiling the platform layer's hero_printing failed:\nruntime/platform/hero_printing.c:2599:2: error: \"planted\"\n 2599 | #error \"planted\"\n      |  ^\n1 error generated.\n"
+    )
+    assert strings.holds(
+        text: inside,
+        needle: "error: cannot build `clock.hero` on this machine: the platform layer's member `hero_printing`, `runtime/platform/hero_printing.c`, does not compile here"
+    )
+    assert strings.holds(text: inside, needle: "clang stopped at `runtime/platform/hero_printing.c:2599`: \"planted\"")
+    assert strings.holds(
+        text: inside,
+        needle: "nothing `clock.hero` says can change this: what clang refused is this machine's"
+    )
+    assert strings.holds(text: inside, needle: "`clang` said:\ncompiling the platform layer's hero_printing failed:\n")
+    assert !strings.holds(text: inside, needle: "internal error")
+    outside = told(
+        s,
+        carried: "clang\truntime/platform/hero_serial.c\ncompiling the platform layer's hero_serial failed:\nIn file included from runtime/platform/hero_serial.c:83:\n/elsewhere/termios.h:1:2: error: \"foreign\"\n1 error generated.\n"
+    )
+    assert strings.holds(text: outside, needle: "member `hero_serial`")
+    assert strings.holds(text: outside, needle: "clang stopped at `/elsewhere/termios.h:1`: \"foreign\"")
+    assert !strings.holds(text: outside, needle: "internal error")
+    bare = told(
+        s,
+        carried: "swiftc\truntime/platform/hero_crypto_cryptokit.swift\ncompiling the platform layer's hero_crypto_cryptokit failed: swiftc exited 1\n"
+    )
+    assert strings.holds(text: bare, needle: "member `hero_crypto_cryptokit`")
+    assert strings.holds(text: bare, needle: "swiftc named no place where it stopped")
+    assert strings.holds(
+        text: bare,
+        needle: "what swiftc refused is this machine's, a header it found ahead of the system's own, its SDK, its swiftc,"
+    )
+    assert strings.holds(
+        text: bare,
+        needle: "`swiftc` said:\ncompiling the platform layer's hero_crypto_cryptokit failed: swiftc exited 1\n"
+    )
+
+# Only clang's refusal of the member is the member's: a clang that died, or
+# never started, goes up as it came.
+test "a member's refusal goes up as the member's, and any other failure as it came (panel 266's R2)"
+    compiled: ()? = ok()
+    assert !of(compiled, member: "m.c", by: "clang").is_err()
+    refused: ()? = fail(code: "clang", msg: "compiling the platform layer's m failed:\nwords\n")
+
+    match of(refused, member: "runtime/platform/m.c", by: "clang")
+        .ok => assert false
+        .err e =>
+            assert e.code == CODE
+            assert e.msg == "clang\truntime/platform/m.c\ncompiling the platform layer's m failed:\nwords\n"
+
+    died: ()? = fail(code: "crashed", msg: "clang died")
+
+    match of(died, member: "runtime/platform/m.c", by: "clang")
+        .ok => assert false
+        .err e =>
+            assert e.code == "crashed"
+            assert e.msg == "clang died"
+
+    assert name_of("runtime/platform/hero_printing.c") == "hero_printing"
+    assert name_of("/a.b/platform/hero_crypto_cryptokit.swift") == "hero_crypto_cryptokit"
+    assert name_of("hero_time") == "hero_time"

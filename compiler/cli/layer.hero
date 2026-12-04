@@ -49,6 +49,7 @@ use cli/digest
 use cli/files
 use cli/flags
 use cli/layer_reach
+use cli/layer_refused
 use cli/layer_swift
 use cli/link
 use cli/link_flags
@@ -123,7 +124,8 @@ record Archived
 
 # Every member compiled into `folder` under its own name, the archive written
 # there, sealed and published beside `stem`; the folder is the caller's to
-# remove.
+# remove. A member clang refuses stops the archive, its refusal carried up as
+# the member's (`cli/layer_refused.hero`, panel 266's R2).
 function compiled(t: toolchain.Toolchain, members: [str], swift: [str], words: [str], stem: str, folder: str, suffix: str, level: str, sanitize: bool, @memo: {str: str}) -> Archived?
     process.mkdir_all(folder)?
     objects: [str] @= []
@@ -140,7 +142,7 @@ function compiled(t: toolchain.Toolchain, members: [str], swift: [str], words: [
             more: ["-c", "-MD", "-MT", "dep", "-MF", depfile, member, "-I", t.runtime, "-o", object]
         )
         line @ strings.with_all(list: line, more: toolchain.object_words(t, named: stem + "-" + name + ".o"))
-        toolchain.run_clang(line: line, what: "compiling the platform layer's " + name, err_path: folder + "/" + name + ".err.txt")?
+        layer_refused.of(toolchain.run_clang(line: line, what: "compiling the platform layer's " + name, err_path: folder + "/" + name + ".err.txt"), member: member, by: "clang")?
         read = deps.rows_of(depfile: depfile, skip: t.runtime + "/", @memo)
 
         if read.is_err()
@@ -588,8 +590,59 @@ test "a runtime with no layer adds nothing to the link, and a member clang refus
     match archive(bare, level: "-O0", sanitize: false, swift: layer_reach.no_members())
         .ok => assert false
         .err e =>
-            assert e.code == "clang"
+            assert e.code == layer_refused.CODE
+            assert strings.starts_with(text: e.msg, prefix: "clang\t" + copy + "/platform/hero_time.c\n")
             assert strings.holds(text: e.msg, needle: "conflicting types for 'hero_time_monotonic_ns'")
+
+    assert !process.remove_tree(t.build).is_err()
+
+# Panel 266's R2, the sitting's reproduction and a header of the machine's: an
+# `#error` planted in a copy of `hero_printing.c`, which stops clang in the
+# runtime's own text, and a `termios.h` in a folder searched ahead of the
+# system's, which stops it in the header, the serial member's POSIX arm
+# reading it and its Windows arm nothing. Each member, compiled alone, goes up
+# as that member's refusal, its path first and clang's words after, which a
+# build tells as the machine's (`cli/layer_refused.hero`); until then both
+# were *internal error: the platform layer did not compile*.
+test "a member that does not compile here goes up as that member's, wherever clang stopped (panel 266's R2)"
+    t = fresh_toolchain("build/selftest-layer-refused")
+    copy = t.build + "/runtime"
+    assert !runtime_key.copy_made(runtime: t.runtime, copy: copy).is_err()
+    printing = copy + "/platform/hero_printing.c"
+    assert !write_file(path: printing, text: read_file(printing).must() + "\n#error \"planted by panel 266's reproduction\"\n").is_err()
+    planted: toolchain.Toolchain @= t
+    planted.runtime @ copy
+    foreign = t.build + "/foreign"
+    assert !process.mkdir_all(foreign).is_err()
+    assert !write_file(path: foreign + "/termios.h", text: "#error \"a termios.h foreign to this machine\"\n").is_err()
+    words = flags.level_words(level: "-O0", sanitize: false)
+    asked: [toolchain.Toolchain] @= [planted]
+    members: [str] @= [printing]
+    under: [[str]] @= [words]
+    says: [str] @= ["planted by panel 266's reproduction"]
+
+    if !link_flags.msvc(t.target)
+        asked @ asked.push(t)
+        members @ members.push(t.runtime + "/platform/hero_serial.c")
+        under @ under.push(strings.with_all(list: words, more: ["-I", foreign]))
+        says @ says.push("a termios.h foreign to this machine")
+    at: i64 @= 0
+
+    while at < members.len()
+        memo: {str: str} @= {}
+        stem = t.build + "/layer-refused-" + at.to_str()
+
+        match compiled(asked[at], members: [members[at]], swift: layer_reach.no_members(), words: under[at], stem: stem, folder: publish.private_name(stem), suffix: archiver.suffix_of(t.target), level: "-O0", sanitize: false, @memo)
+            .ok => assert false
+            .err e =>
+                assert e.code == layer_refused.CODE
+                assert strings.starts_with(
+                    text: e.msg,
+                    prefix: "clang\t" + members[at] + "\ncompiling the platform layer's "
+                )
+                assert strings.holds(text: e.msg, needle: says[at])
+
+        at @ at + 1
 
     assert !process.remove_tree(t.build).is_err()
 
