@@ -1524,6 +1524,46 @@ test "run: a program whose own path loops, holds a name too long or is longer th
     assert !run(command(deep, none)).is_err()
     assert fixture.cleared(folder)
 
+# Defect 3091: arguments and variables more bytes than the system takes fail
+# `limit`, told by what was given, how many, their bytes in all and the
+# longest; never *more than 4,096 arguments*, which the layer counts itself,
+# nor *no process or descriptor left*. This Mac refuses 4,000 arguments of
+# 300 bytes, more than its 1,048,576 in all, and the Linux image one of
+# 200,000 bytes, past its room for one; each starts the other's shape, so the
+# case asks one, then the other where the first started. POSIX's alone:
+# Windows' room is its line's.
+test "run: arguments more bytes than the system takes fail limit, told by what was given, never more than 4,096 arguments (defect 3091)"
+    if fixture.on_windows()
+        return
+    many: [str] @= []
+
+    for _ in range(from: 0, to: 4000)
+        many @ many.push(repeat("a", 300))
+
+    told: bool @= false
+
+    for words in [many, [repeat("a", 200000)]]
+        c = with_output(with_env(with_env_cleared(command("/bin/echo", words)), name: "A", value: "1"), to: .nothing)
+
+        if !told
+            match run(c)
+                .ok _ => told @ false
+                .err e =>
+                    given: i64 @= 10 + 4
+                    longest: i64 @= 9
+
+                    for word in words
+                        given @ given + word.len() + 1
+
+                        if word.len() > longest
+                            longest @ word.len()
+
+                    assert e.code == LIMIT
+                    assert e.msg == f"starting \"/bin/echo\": the program's name, its arguments ({fixture.grouped(words.len())}) and the variables handed to it (1) are {fixture.grouped(given)} bytes in all, the longest of them {fixture.grouped(longest)}: more than this system takes for a start, in all or one alone (system error {fixture.E2BIG})"
+                    told @ true
+
+    assert told
+
 test "run: a program that is not there, a zero byte, an empty program, and a variable's name that names none"
     none: [str] = []
 
