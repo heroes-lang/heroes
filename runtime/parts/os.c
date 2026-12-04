@@ -584,6 +584,23 @@ static void hero_lease_crash(int signum, siginfo_t *si, void *ctx) {
     memset(&dfl, 0, sizeof dfl);
     dfl.sa_handler = SIG_DFL;
     sigaction(signum, &dfl, NULL);
+    /* LET THROUGH BEFORE IT IS RAISED (defect 2585). The handler runs with its
+     * own signal held, so the raise was left pending, for the return from the
+     * handler to deliver once the mask it interrupted was back: natively the
+     * same death a moment later, but the Linux x86-64 image this Mac runs under
+     * emulation drops a SIGTRAP raised so, and a program whose C ran `int3`
+     * went on past the trap, exit 0, under the line just said, 3 runs of 3,
+     * where let through first it ended at 133, 3 of 3 (lane b41-rt,
+     * 2026-12-04; plain C the same, held or let through, after an `int3` and
+     * after a `raise`). Let through here, the raise is delivered before it returns
+     * (POSIX's `raise`), the default action the one just put back, so the
+     * process ends inside this handler by the signal it is dying of, on every
+     * platform alike: the status a shell sees is the same, 128 and the
+     * signal's number. */
+    sigset_t one;
+    sigemptyset(&one);
+    sigaddset(&one, signum);
+    pthread_sigmask(SIG_UNBLOCK, &one, NULL);
     raise(signum);
 }
 

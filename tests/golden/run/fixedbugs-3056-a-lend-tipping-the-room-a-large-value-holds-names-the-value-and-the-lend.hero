@@ -1,0 +1,25 @@
+# fixedbugs, defect 3056, 2026-12-03, a shape beside its reproducer: `main`
+# holds a record of 16 MiB in the room large values take off the stack, the
+# argument it hands `lend`, which then lends C a buffer of 1,060,000,000
+# bytes, which with the record passes the room's 1 GiB, shared with the
+# buffers lent to C (panel 259's R1, `runtime/parts/frame.c`); neither alone
+# fills it. The record is the one large value the program's C takes room for
+# (`--emit-c`, one `hero_frame_take`), so the count the words give is 1.
+# Symptom: `the room large values take off the stack is full`, the lend that
+# tipped it unsaid, on this Mac.
+# Cause and fix: defect 3056's; the abort says the room's whole name, that one
+# large value holds 16,777,216 bytes of it, the same on every platform, and
+# that a buffer lent to C asked for the rest, whose bytes the page's size
+# moves and the case does not pin.
+extern "fixedbugs-3056-lends.h"
+    record Big tag lends_big partial
+        first: i64
+    function lends_fill(@md: [u8] counted_by 1060000000 lent) -> i32
+
+function lend(big: Big)
+    md: [u8] @= []
+    print("never ", lends_fill(@md), " ", md.len(), " ", big.first)
+
+function main()
+    print("holding 16 MiB")
+    lend(big: Big(first: 7, rest: zero))

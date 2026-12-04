@@ -1354,17 +1354,35 @@ static _Atomic size_t hero_cb_room_bytes = 0;
 static size_t hero_cb_room_held(void) { return atomic_load_explicit(&hero_cb_room_bytes, memory_order_relaxed); }
 static int64_t hero_cb_room_stacks(void) { return atomic_load_explicit(&hero_cb_stacks_mapped, memory_order_relaxed); }
 
-static _Noreturn void hero_cb_room_full(void) {
+/* The callbacks unreturned and the stacks' part, in panel 263's R13 words,
+ * then the buffers lent to C and the large values, each where it holds
+ * bytes, and the stack that asked for `asked` (`parts/frame.c`'s
+ * `hero_frame_room_parts`, defect 3056): until then a stack refused while
+ * lends held the room named the stacks alone, and said *while 0 callbacks C
+ * called have not returned, 0 stacks this runtime gave callbacks holding 0
+ * bytes of it* where none did, which `hero_frame_exhausted` never says. */
+static _Noreturn void hero_cb_room_full(size_t asked) {
     int64_t left = hero_callbacks_unfinished();
-    char tail[400];
-    snprintf(tail, sizeof tail,
-             "panic: stack exhausted: the room large values, buffers lent to C and the stacks this runtime gives "
-             "callbacks C calls take is full, 1 GiB for the whole program, while %lld callback%s C called %s not "
-             "returned, %lld stack%s this runtime gave callbacks holding %llu bytes of it",
-             (long long)left, left == 1 ? "" : "s", left == 1 ? "has" : "have", (long long)hero_cb_room_stacks(),
-             hero_cb_room_stacks() == 1 ? "" : "s", (unsigned long long)hero_cb_room_held());
-    const char *const said[] = {tail};
-    hero_signal_stop(said, 1);
+    size_t held = hero_cb_room_held();
+    int64_t stacks = hero_cb_room_stacks();
+    char tail[128];
+    tail[0] = '\0';
+    if (left > 0) {
+        snprintf(tail, sizeof tail, ", while %lld callback%s C called %s not returned", (long long)left,
+                 left == 1 ? "" : "s", left == 1 ? "has" : "have");
+    }
+    char mapped[128];
+    mapped[0] = '\0';
+    if (held > 0) {
+        snprintf(mapped, sizeof mapped, ", %lld stack%s this runtime gave callbacks holding %llu bytes of it",
+                 (long long)stacks, stacks == 1 ? "" : "s", (unsigned long long)held);
+    }
+    char parts[256];
+    hero_frame_room_parts(parts, sizeof parts, HERO_ROOM_ASK_STACK, asked);
+    const char *const said[] = {"panic: stack exhausted: the room large values, buffers lent to C and the stacks this "
+                                "runtime gives callbacks C calls take is full, 1 GiB for the whole program",
+                                tail, mapped, parts};
+    hero_signal_stop(said, sizeof said / sizeof said[0]);
 }
 
 static bool hero_cb_room_try(size_t bytes) {
@@ -1498,7 +1516,7 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_
      * and the guard above; committed: the stack's top part, a PAGE_GUARD page
      * below it, and the record's page. */
     size_t whole = HERO_CB_WIN_LOW + size + page + guard;
-    if (!hero_cb_room_try(counted)) hero_cb_room_full();
+    if (!hero_cb_room_try(counted)) hero_cb_room_full(counted);
     char *map = VirtualAlloc(NULL, whole, MEM_RESERVE, PAGE_READWRITE);
     if (map == NULL) {
         hero_frame_room_free(counted);
@@ -1524,7 +1542,7 @@ __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_
     s->tib.dealloc = (uintptr_t)map;
 #else
     size_t whole = guard + size + page + guard; /* the page above holds the stack's own record */
-    if (!hero_cb_room_try(counted)) hero_cb_room_full();
+    if (!hero_cb_room_try(counted)) hero_cb_room_full(counted);
     char *map = mmap(NULL, whole, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (map == MAP_FAILED) {
         hero_frame_room_free(counted);

@@ -1,0 +1,24 @@
+# fixedbugs, defect 3056, 2026-12-03: `main` lends C one buffer of
+# 1,100,000,000 bytes, past the 1 GiB room the large values, the buffers lent
+# to C and the stacks this runtime gives callbacks share (panel 259's R1,
+# `runtime/parts/frame.c`), and holds no value past 4,096 bytes and calls back
+# nothing.
+# Symptom: `panic: stack exhausted in <this>.main: the room large values take
+# off the stack is full, 1 GiB for the whole program`, exit 134, on this Mac:
+# a cause the program did not have (design.md §4.17), since the room's abort
+# chose its words by the stacks' bytes alone and named the lends only beside a
+# callback's stack.
+# Cause and fix: the abort knows what asked and what holds each part of the
+# room, the buffers lent to C counted beside the stacks; wherever anything
+# but a large value holds the room or asks it, the words are the room's whole
+# name, each part holding bytes, and what asked and how much. The bytes asked
+# are the lend's pages and its guard page, which the page's size moves, so
+# the case pins the words up to them. Nothing is lent: the bound stops the
+# lend before C is called.
+extern "fixedbugs-3056-lends.h"
+    function lends_fill(@md: [u8] counted_by 1100000000 lent) -> i32
+
+function main()
+    print("lending past the room")
+    md: [u8] @= []
+    print("never ", lends_fill(@md), " ", md.len())

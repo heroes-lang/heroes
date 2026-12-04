@@ -1,0 +1,2 @@
+lending past the room
+!panic: the room large values, buffers lent to C and the stacks this runtime gives callbacks C calls take is full, 1 GiB for the whole program, and a buffer lent to C asked for

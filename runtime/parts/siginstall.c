@@ -221,6 +221,25 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
         ((hero_sig_handler_fn)h)(sig);
     }
     if (own != NULL) {
+        /* AND THE RETURN'S HOLD IS GIVEN BACK BY THE KERNEL'S RETURN FROM THE
+         * HANDLER, NEVER HERE (defect 3044): `rt_sigreturn` sets the mask the
+         * signal interrupted from the context, in one step with this frame's
+         * going, so a signal sent while this bookkeeping held it is taken
+         * where the signal interrupted the program, as C alone takes one sent
+         * after its handler's last instruction. Given back here, it was taken
+         * inside this frame, the kernel's below it still standing: a sender
+         * paced by the handler, each send as soon as the handler had counted
+         * the last, nested `SA_NODEFER` handlers one level a send until the
+         * stack ended (Darwin's twin, `hero_rebind_ended`, measured: SIGILL,
+         * exit 132, 3 runs of 3, where C alone ran right). What it costs, said:
+         * such a sender, faster than this bookkeeping and the return, finds
+         * its next signal taken at the return, before the program runs again,
+         * as C alone finds it for any handler still working when it sends, so
+         * the program goes on as C's does, more slowly (Darwin: 14 to 47 s
+         * where C alone took 6 to 10). A caller that calls this wrapper as a
+         * function from a handler of its own (a library that read it by a raw
+         * `rt_sigaction` and chains to it) keeps the hold until its own return
+         * from that handler gives it back. */
         sigset_t was;
         hero_signal_hold_all(&was);
         if (mine != 0) hero_sig_returned(own, mine);
@@ -232,7 +251,6 @@ __attribute__((no_sanitize("function"))) static void hero_sig_wrapper(int sig, s
             }
         }
         if (lost && own->lost > 0) own->lost -= 1;
-        pthread_sigmask(SIG_SETMASK, &was, NULL);
     }
 }
 

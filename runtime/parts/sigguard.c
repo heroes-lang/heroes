@@ -756,6 +756,43 @@ static void hero_signal_switch_none(HeroSigSwitch *note) {
     note->to = 0;
 }
 
+/* THE ENTRIES STANDING BEFORE THEIR NOTE (defect 3019). A delivery reads the
+ * frame records above the stack pointer it interrupted only to find an entry
+ * of assembly whose wrapper has not yet published its note
+ * (`hero_signal_in_entry`, below), and it read them, each word copied by the
+ * kernel, at every delivery once any entry had run in the process: about
+ * 2,600 ns more a delivery in Linux arm64 once a process had switched
+ * contexts (lane h2916, step 264a), 2,300 to 2,700 ns on this Mac. So each
+ * entry counts itself here as its first instructions, one atomic add on this
+ * word before its frame (`sigjump_save.c`, `rebind_jump.c`), and its wrapper
+ * takes itself off once its note is published and its two words cleared, and
+ * a delivery while the count is 0 has no entry before its note on any thread,
+ * its own included, and reads no record. The count is the process's and not
+ * the thread's, which the entry's few instructions could not reach: an entry
+ * standing on another thread makes a delivery here read the records as every
+ * delivery did, a cost and never a miss. And an entry its wrapper never
+ * reaches the note of (a handler that interrupted it jumping out) keeps the
+ * count above 0 for good: every delivery then reads the records, as before
+ * this defect. What it costs, said: two atomic adds on one shared word a
+ * switch of contexts. */
+#if (defined(__aarch64__) || defined(__x86_64__)) && !defined(HERO_SIG_ENTRY_IN_C)
+#define HERO_SIG_ENTRY_ASM 1
+#endif
+
+#if defined(HERO_SIG_ENTRY_ASM)
+__attribute__((visibility("hidden"), used)) _Atomic uint32_t hero_sig_entries_open = 0;
+#endif
+
+/* The entry whose two words `slots` are, taken off the count: only an entry of
+ * assembly hands its wrapper its words, and only it counted itself. */
+__attribute__((always_inline)) static inline void hero_signal_entry_closed(volatile uintptr_t *slots) {
+#if defined(HERO_SIG_ENTRY_ASM)
+    if (slots != NULL) atomic_fetch_sub_explicit(&hero_sig_entries_open, 1, memory_order_relaxed);
+#else
+    (void)slots;
+#endif
+}
+
 /* The switch a wrapper begins, noted as the first thing the wrapper does: its
  * frame `frame` and its two contexts, the stack that frame lies on not yet
  * known (`lo` and `hi` 0, which `hero_signal_in_switch` then reads by the
@@ -802,6 +839,7 @@ hero_signal_switch_open(HeroSignalStack *own, uintptr_t frame, uintptr_t from, u
         slots[1] = 0;
     }
     atomic_signal_fence(memory_order_seq_cst);
+    hero_signal_entry_closed(slots);
     hero_signal_switch_none(prev);
     prev->frame = was_frame;
     prev->lo = was_lo;
@@ -818,6 +856,7 @@ __attribute__((always_inline)) static inline void hero_signal_entry_done(volatil
     slots[0] = 0;
     slots[1] = 0;
     atomic_signal_fence(memory_order_seq_cst);
+    hero_signal_entry_closed(slots);
 }
 
 /* The switch `next` begins, the wrapper of `call` asking: refused where the
@@ -1012,17 +1051,10 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_loading(const He
  * where the return address is still in the link register (x86-64: on top of
  * the stack, or under the frame pointer the prologue pushed). Two records at
  * most are read above the interrupted stack pointer, within
- * HERO_SIG_ENTRY_REACH bytes, each word copied by the kernel. */
-#if (defined(__aarch64__) || defined(__x86_64__)) && !defined(HERO_SIG_ENTRY_IN_C)
-#define HERO_SIG_ENTRY_ASM 1
-#endif
-
+ * HERO_SIG_ENTRY_REACH bytes, each word copied by the kernel, and only while
+ * an entry stands before its note (`hero_sig_entries_open`, defect 3019). */
 #if defined(HERO_SIG_ENTRY_ASM)
 extern char hero_sig_entry_swap[], hero_sig_entry_swap_back[], hero_sig_entry_set[], hero_sig_entry_set_back[];
-/* 1 once any entry has run in this process, written by the entry itself
- * before its frame (a load first, so the line is written once): until then
- * no frame record can return into one, and a delivery reads no record. */
-__attribute__((visibility("hidden"), used)) volatile unsigned char hero_sig_entries_seen = 0;
 #define HERO_SIG_ENTRY_WALK 2
 #define HERO_SIG_ENTRY_REACH ((uintptr_t)64 << 10)
 #if defined(__aarch64__)
@@ -1073,7 +1105,7 @@ __attribute__((no_sanitize("address"))) static bool hero_signal_in_entry(void *c
         *to = a0;
         return a0 != 0;
     }
-    if (hero_sig_entries_seen == 0) return false;
+    if (atomic_load_explicit(&hero_sig_entries_open, memory_order_relaxed) == 0) return false;
     uintptr_t s = 0, r = fp;
     for (int i = 0; i < HERO_SIG_ENTRY_WALK; i += 1) {
         if (r < sp || r - sp > HERO_SIG_ENTRY_REACH || (r & 7) != 0) break;
