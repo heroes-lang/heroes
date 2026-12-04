@@ -390,8 +390,10 @@ function touch(path: str) -> ()?
 #
 # - `path`: the file's path; every link on it is followed.
 #
-# Fails `file_not_found` where nothing is there and `is_a_directory` where it is
-# a folder.
+# Fails `file_not_found` where nothing is there, `is_a_directory` where it is a
+# folder, and `invalid` where the system takes no such path: a name in it, or
+# the path itself, longer than the system takes, or links in it that loop
+# (defect 3098).
 function open(path: str) -> io.Stream?
     return whole.opened(
         at: path,
@@ -1909,6 +1911,53 @@ test "open: a file read through a stream"
     lines @= io.reader(s)
     assert io.read_line(@lines).must() == "one"
     io.close(@s).must()
+    assert fixture.cleared(dir)
+
+# Defect 3098: a path the system does not take fails `invalid`, the cause
+# named, never `limit` as if the system had run out of descriptors, room or
+# memory: a name in it of 300 bytes, and the path itself past the system's
+# room in short names (4,201 bytes, past Darwin's 1,024 and Linux's 4,096);
+# and a link of two that loop fails `invalid` too, never a bare `failed`.
+# The words and their number are the floor's table's, the row's own number
+# read from it (`io/hero_stream.why_kind`). POSIX's shapes: Windows' rows are
+# walked by `io`'s test of the table, unrun on the day this was written.
+test "open: a path holding a name too long, or longer than the system takes, or whose links loop, fails invalid with the cause named, never limit or failed (defect 3098)"
+    dir = fixture.folder("open-path-reasons")
+
+    if !fixture.windows()
+        call: i64 @= 0
+        too_long: i64 @= 0
+        loops: i64 @= 0
+        arises: i64 @= 0
+        _ = hero_stream.why_kind(
+            why: hero_stream.HERO_STREAM_WHY_PATH_LONG,
+            call: @call,
+            number: @too_long,
+            arises: @arises
+        )
+        _ = hero_stream.why_kind(
+            why: hero_stream.HERO_STREAM_WHY_PATH_LOOPS,
+            call: @call,
+            number: @loops,
+            arises: @arises
+        )
+        deep: str @= dir
+
+        for _ in range(from: 0, to: 2100)
+            deep @ deep + "/a"
+
+        for path in [dir + "/" + repeat("a", 300) + "/x", deep + "/x"]
+            match open(path)
+                .ok _  => assert false
+                .err e => assert e.code == INVALID && e.msg == f"opening \"{path}\" to read: the path holds a name longer than this system takes, or is longer than it takes once its links are followed (system error {too_long})"
+
+        assert fixture.linked(target: "loop2", name: dir + "/loop1")
+        assert fixture.linked(target: "loop1", name: dir + "/loop2")
+
+        match open(dir + "/loop1")
+            .ok _  => assert false
+            .err e => assert e.code == INVALID && e.msg == f"opening \"{dir}/loop1\" to read: the path runs through links that loop, or through more links than the system follows (system error {loops})"
+
     assert fixture.cleared(dir)
 
 # A file made and written through a stream.

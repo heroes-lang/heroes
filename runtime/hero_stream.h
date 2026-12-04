@@ -71,7 +71,10 @@ typedef struct hero_stream hero_stream;
 /* An argument the layer refuses: no path, an access, a permission, a
  * standard stream or a place to seek from that is none of those below, a
  * count with no bytes behind it, a read of no bytes, or a close of one of
- * the process's own three streams. */
+ * the process's own three streams. Also a path the system does not take:
+ * longer than it takes, a name in it longer, links in it that loop, or a
+ * name its volume does not store (defect 3098); and a position before a
+ * file's start or past the largest the system counts. */
 #define HERO_STREAM_INVALID 1
 /* The stream is none this layer holds open: closed already, or never one. */
 #define HERO_STREAM_NOT_OPEN 2
@@ -87,7 +90,8 @@ typedef struct hero_stream hero_stream;
 /* The path names a folder, which is no stream of bytes. */
 #define HERO_STREAM_IS_A_DIRECTORY 7
 /* The process or the machine has no descriptor, handle, room or memory
- * left, or the path is longer than the system takes. */
+ * left, a quota is spent, a file would grow past the largest it may, or this
+ * layer holds as many streams as it can (65,536). */
 #define HERO_STREAM_LIMIT 8
 /* The stream has no positions: a pipe, a terminal or a socket was asked to
  * seek, or for its size, or to be cut. */
@@ -240,6 +244,139 @@ int64_t hero_stream_close(hero_stream *s);
  * the layer itself refused). */
 int64_t hero_stream_last_error(void);
 int64_t hero_stream_last_os_error(void);
+
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-files, 2026-12-04; defect
+ * 3098). Every reason a call of this member fails for, the system's and the
+ * layer's own, is a row of one table in `platform/hero_stream.c`: its reason
+ * (`HERO_STREAM_WHY_*`, the same number on every platform), the call it is
+ * met at (`HERO_STREAM_CALL_*`, 0 for a row every call shares), the system's
+ * number, its kind, whether a call can meet it, and its words, which name the
+ * cause where the package's own words name what was asked. Until then a
+ * number's kind was a `switch` and a kind's words one sentence of `io`, so a
+ * path holding a name too long read *no descriptor, room or memory left*.
+ * The shape and its reading are `platform/hero_layer_reason.h`'s. A failure
+ * another member names with `hero_stream_set_error` has no reason here. */
+
+/* The calls a row is met at. */
+#define HERO_STREAM_CALL_LAYER 1
+#define HERO_STREAM_CALL_OPEN 2
+#define HERO_STREAM_CALL_STD 3
+#define HERO_STREAM_CALL_PIPE 4
+#define HERO_STREAM_CALL_READ 5
+#define HERO_STREAM_CALL_WRITE 6
+#define HERO_STREAM_CALL_SEEK 7
+/* Asking the system what a stream stands on, or a file's size. */
+#define HERO_STREAM_CALL_ASK 8
+#define HERO_STREAM_CALL_SYNC 9
+#define HERO_STREAM_CALL_TRUNCATE 10
+#define HERO_STREAM_CALL_CLOSE 11
+#define HERO_STREAM_CALL_ADOPT 12
+
+/* The reasons. Each says, in its row's words, the cause. */
+#define HERO_STREAM_WHY_ARGUMENT 1
+#define HERO_STREAM_WHY_UNOPENED 2
+#define HERO_STREAM_WHY_FULL 3
+#define HERO_STREAM_WHY_STANDARD 4
+#define HERO_STREAM_WHY_NOT_FOR_READING 5
+#define HERO_STREAM_WHY_NOT_FOR_WRITING 6
+#define HERO_STREAM_WHY_APPENDS 7
+#define HERO_STREAM_WHY_NO_POSITIONS 8
+#define HERO_STREAM_WHY_NO_STORAGE 9
+#define HERO_STREAM_WHY_NO_OPERATION 10
+#define HERO_STREAM_WHY_ANSWER 11
+#define HERO_STREAM_WHY_ADOPT_FOLDER 12
+#define HERO_STREAM_WHY_ADOPT_KIND 13
+#define HERO_STREAM_WHY_ADOPT_STANDARD 14
+#define HERO_STREAM_WHY_ADOPT_HELD 15
+#define HERO_STREAM_WHY_ADOPT_NONE 16
+#define HERO_STREAM_WHY_NO_PATH 17
+#define HERO_STREAM_WHY_THROUGH_FILE 18
+#define HERO_STREAM_WHY_PATH_LONG 19
+#define HERO_STREAM_WHY_PATH_LOOPS 20
+#define HERO_STREAM_WHY_OPEN_DENIED 21
+#define HERO_STREAM_WHY_FOLDER 22
+#define HERO_STREAM_WHY_EXISTS 23
+#define HERO_STREAM_WHY_BAD_NAME 24
+#define HERO_STREAM_WHY_NAME_BYTES 25
+#define HERO_STREAM_WHY_NO_DEVICE 26
+#define HERO_STREAM_WHY_SOCKET_FILE 27
+#define HERO_STREAM_WHY_LOCKED_TERMINAL 28
+#define HERO_STREAM_WHY_BUSY_DEVICE 29
+#define HERO_STREAM_WHY_NOT_TEXT 30
+#define HERO_STREAM_WHY_STD_CLOSED 31
+#define HERO_STREAM_WHY_ADOPT_CLOSED 32
+#define HERO_STREAM_WHY_UNHELD 33
+#define HERO_STREAM_WHY_WRONG_WAY_READ 34
+#define HERO_STREAM_WHY_WRONG_WAY_WRITE 35
+#define HERO_STREAM_WHY_UNWRITABLE_LENGTH 36
+#define HERO_STREAM_WHY_UNSUITABLE 37
+#define HERO_STREAM_WHY_SEEK_OUTSIDE 38
+#define HERO_STREAM_WHY_SEEK_PAST 39
+#define HERO_STREAM_WHY_NO_SYNC 40
+#define HERO_STREAM_WHY_FOLDER_READ 41
+#define HERO_STREAM_WHY_CLOSED_PEER 42
+#define HERO_STREAM_WHY_RESET 43
+#define HERO_STREAM_WHY_UNCONNECTED 44
+#define HERO_STREAM_WHY_NO_ADDRESS 45
+#define HERO_STREAM_WHY_NETWORK 46
+#define HERO_STREAM_WHY_TIMED_OUT 47
+#define HERO_STREAM_WHY_NO_BUFFER 48
+#define HERO_STREAM_WHY_STALE 49
+#define HERO_STREAM_WHY_AGAIN 50
+#define HERO_STREAM_WHY_NO_MEMORY 51
+#define HERO_STREAM_WHY_NO_DESCRIPTOR 52
+#define HERO_STREAM_WHY_NO_OPEN_FILE 53
+#define HERO_STREAM_WHY_NO_SPACE 54
+#define HERO_STREAM_WHY_QUOTA 55
+#define HERO_STREAM_WHY_TOO_LARGE 56
+#define HERO_STREAM_WHY_LARGER 57
+#define HERO_STREAM_WHY_READ_ONLY 58
+#define HERO_STREAM_WHY_MARKED 59
+#define HERO_STREAM_WHY_RUNNING 60
+#define HERO_STREAM_WHY_DEVICE 61
+#define HERO_STREAM_WHY_IO 62
+#define HERO_STREAM_WHY_DATALESS 63
+#define HERO_STREAM_WHY_INTERRUPTED 64
+#define HERO_STREAM_WHY_FAULT 65
+#define HERO_STREAM_WHY_NOT_CAPABLE 66
+#define HERO_STREAM_WHY_NO_PACKAGE 67
+#define HERO_STREAM_WHY_REFUSED_ARGUMENT 68
+#define HERO_STREAM_WHY_SHARED 69
+#define HERO_STREAM_WHY_LOCKED 70
+#define HERO_STREAM_WHY_PROTECTED 71
+#define HERO_STREAM_WHY_UNSUPPORTED 72
+#define HERO_STREAM_WHY_REFUSED 73
+#define HERO_STREAM_WHY_NEITHER_WAY 74
+
+/* The reason of the last call's failure on this thread, a `HERO_STREAM_WHY_*`;
+ * 0 after a call that did not fail, and after a failure another member named
+ * with `hero_stream_set_error`. */
+int64_t hero_stream_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_stream_whys(void);
+int64_t hero_stream_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the call
+ * `call` (`HERO_STREAM_CALL_*`, or 0 for every call), where nothing more is
+ * asked: a reason the member tells by asking again, or finds itself, is never
+ * this answer. The call's last row, or every call's, for a number no row
+ * holds; 0 for none. */
+int64_t hero_stream_why_of(int64_t call, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its call, its number
+ * (the system's, or the layer's bound or 0 for its own refusal; -1 where the
+ * row is a call's last) and 1 or 0 for whether a call of this member can meet
+ * it, each set where its pointer is not NULL; -1 and nothing set where this
+ * platform holds no row for it. */
+int64_t hero_stream_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them,
+ * into `buffer`, with no zero after them: their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_stream_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
 
 /* -- FOR THE OTHER MEMBERS OF THE LAYER, AND BOUND BY NO HEROES GROUP ------
  *

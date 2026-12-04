@@ -114,6 +114,10 @@
  * (2026-11-16): `HERO_HANDLE_TAG_STREAM`. */
 #include "hero_handle_tag.h"
 
+/* The shape of the table of why a call failed, and its reading (lane
+ * b41-errno-files). */
+#include "hero_layer_reason.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -241,6 +245,9 @@ static uint32_t hero_stream_given_back;
 
 static _Thread_local int64_t hero_stream_failed_kind;
 static _Thread_local int64_t hero_stream_failed_os;
+/* The reason of the last failure, a row of `hero_stream_reasons` below, 0
+ * for none (lane b41-errno-files). */
+static _Thread_local int64_t hero_stream_failed_why;
 
 #if defined(_WIN32)
 static SRWLOCK hero_stream_lock = SRWLOCK_INIT;
@@ -273,91 +280,361 @@ static int64_t hero_stream_os_code(void) {
 #endif
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
-static int64_t hero_stream_kind_of_code(int64_t code) {
-    switch (code) {
-#if defined(_WIN32)
-    case ERROR_FILE_NOT_FOUND:
-    case ERROR_PATH_NOT_FOUND:
-    case ERROR_INVALID_DRIVE:
-    case ERROR_BAD_NETPATH:
-    case ERROR_BAD_NET_NAME:
-        return HERO_STREAM_NOT_FOUND;
-    case ERROR_FILE_EXISTS:
-    case ERROR_ALREADY_EXISTS:
-        return HERO_STREAM_EXISTS;
-    case ERROR_ACCESS_DENIED:
-    case ERROR_SHARING_VIOLATION:
-    case ERROR_LOCK_VIOLATION:
-    case ERROR_WRITE_PROTECT:
-        return HERO_STREAM_DENIED;
-    case ERROR_DIRECTORY:
-        return HERO_STREAM_NOT_A_DIRECTORY;
-    case ERROR_TOO_MANY_OPEN_FILES:
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_DISK_FULL:
-    case ERROR_HANDLE_DISK_FULL:
-    case ERROR_FILENAME_EXCED_RANGE:
-        return HERO_STREAM_LIMIT;
-    case ERROR_BROKEN_PIPE:
-    case ERROR_NO_DATA:
-        return HERO_STREAM_CLOSED_PEER;
-    case ERROR_INVALID_PARAMETER:
-    case ERROR_NEGATIVE_SEEK:
-    case ERROR_INVALID_NAME:
-    case ERROR_NO_UNICODE_TRANSLATION:
-        return HERO_STREAM_INVALID;
-    case ERROR_NOT_SUPPORTED:
-        return HERO_STREAM_UNSUPPORTED;
-#else
-    case ENOENT:
-        return HERO_STREAM_NOT_FOUND;
-    case EEXIST:
-        return HERO_STREAM_EXISTS;
-    /* `EBADF` on a descriptor this file holds open is the wrong direction:
-     * a read of one opened to write, a write of one opened to read. */
-    case EACCES:
-    case EPERM:
-    case EROFS:
-    case EBADF:
-        return HERO_STREAM_DENIED;
-    case ENOTDIR:
-        return HERO_STREAM_NOT_A_DIRECTORY;
-    case EISDIR:
-        return HERO_STREAM_IS_A_DIRECTORY;
-    case EMFILE:
-    case ENFILE:
-    case ENOMEM:
-    case ENOSPC:
-    case EDQUOT:
-    case EFBIG:
-    case ENAMETOOLONG:
-        return HERO_STREAM_LIMIT;
-    case ESPIPE:
-        return HERO_STREAM_NOT_SEEKABLE;
-    case EPIPE:
-        return HERO_STREAM_CLOSED_PEER;
-    case EINVAL:
-        return HERO_STREAM_INVALID;
-#endif
-    default:
-        return HERO_STREAM_OTHER;
-    }
-}
+/* -- why a call failed: the one table -------------------------------------- */
 
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-files, 2026-12-04; defect 3098). Until then a
+ * platform's number found its kind in a `switch` and `io` gave a kind one
+ * sentence, so a path holding a name of 300 bytes, or longer than PATH_MAX,
+ * was `HERO_STREAM_LIMIT` and read *the system has no descriptor, room or
+ * memory left*, and a path whose links loop read *the system failed, its
+ * error 62*. Here each row is one reason, the shape and its reading
+ * `hero_layer_reason.h`'s: the call it is met at, the system's number, its
+ * kind, whether a call of this member can meet it, and words true of every
+ * way the reason arises there. A row the manual names and this member cannot
+ * meet is kept, said so (`arises` false).
+ *
+ * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's open(2),
+ * read(2), write(2), lseek(2), fstat(2), fsync(2), ftruncate(2), pipe(2),
+ * close(2) and fcntl(2); on Linux man-pages 6.9.1 of the image
+ * `heroes-linux-gtk:arm64` (`logs/b41/errno-files/man/`), the same pages and
+ * pipe2(2); on Windows the codes the `_WIN32` arm read until then and three
+ * of mingw-w64's `winerror.h` it did not (zig 0.15.2's), unrun. A page's
+ * errors of its path twin (`truncate`, `stat`) are not this member's, which
+ * hands the system a descriptor. Measured the same day on this Mac
+ * (`logs/b41/errno-files/cprobe/`): `/` refuses a file `EROFS`, a seek to -1
+ * is `EINVAL` and one past 2^63 `EOVERFLOW`, a length of 2^62 `EFBIG`, a read
+ * of a folder `EISDIR`, an open of a socket `EOPNOTSUPP`, a name of the bytes
+ * ff fe `EILSEQ`, `/dev/tty` with no terminal `ENXIO`; and the open of a
+ * running program to write, which Darwin's open(2) names `ETXTBSY`, opened.
+ *
+ * A REASON A NUMBER SHARES IS TOLD BY ASKING AGAIN: `EBADF` of a read, a
+ * write or a cut is a descriptor open the other way, or one closed beneath
+ * the layer, and `hero_stream_failed_bad` asks the descriptor which. */
+#define HERO_STREAM_ROW(why, call, number, kind, arises, words)                                                       \
+    { HERO_STREAM_WHY_##why, HERO_STREAM_CALL_##call, HERO_STREAM_##kind, arises, false, (int64_t)(number), words }
+#define HERO_STREAM_EVERY(why, number, kind, arises, words)                                                           \
+    { HERO_STREAM_WHY_##why, HERO_LAYER_REASON_EVERY, HERO_STREAM_##kind, arises, false, (int64_t)(number), words }
+#define HERO_STREAM_TOLD(why, call, number, kind, words)                                                              \
+    { HERO_STREAM_WHY_##why, HERO_STREAM_CALL_##call, HERO_STREAM_##kind, true, true, (int64_t)(number), words }
+#define HERO_STREAM_ALSO(call, number, why) { HERO_STREAM_CALL_##call, (int64_t)(number), HERO_STREAM_WHY_##why }
+#define HERO_STREAM_ALSO_EVERY(number, why) { HERO_LAYER_REASON_EVERY, (int64_t)(number), HERO_STREAM_WHY_##why }
+
+/* The words of the file would grow too large, on every platform. */
+#define HERO_STREAM_TOO_LARGE_WORDS                                                                                   \
+    "the file would grow past the largest this system, its volume or this process's own limit takes (system error "  \
+    "{number})"
+
+static const hero_layer_reason hero_stream_reasons[] = {
+    /* The layer's own refusals, before or without the system. */
+    HERO_STREAM_TOLD(ARGUMENT, LAYER, 0, INVALID, "the layer refuses the argument"),
+    HERO_STREAM_TOLD(UNOPENED, LAYER, 0, NOT_OPEN, "the stream is closed"),
+    HERO_STREAM_TOLD(FULL, LAYER, HERO_STREAM_SLOTS, LIMIT,
+                     "this layer holds {room} streams already, as many as it can: each opened and not yet closed, the "
+                     "process's own three among them"),
+    HERO_STREAM_TOLD(STANDARD, LAYER, 0, INVALID, "the process's own standard streams are never closed through this layer"),
+    HERO_STREAM_TOLD(NOT_FOR_READING, LAYER, 0, DENIED, "the stream was opened to write, and not to read"),
+    HERO_STREAM_TOLD(NOT_FOR_WRITING, LAYER, 0, DENIED, "the stream was opened to read, and not to write"),
+    HERO_STREAM_TOLD(APPENDS, LAYER, 0, DENIED,
+                     "the stream was opened to append, and its file's length changes only by what is written at its end"),
+    HERO_STREAM_TOLD(NO_POSITIONS, LAYER, 0, NOT_SEEKABLE, "the stream has no positions, being no file"),
+    HERO_STREAM_TOLD(NO_STORAGE, LAYER, 0, UNSUPPORTED, "the stream stands on no file, so nothing of it is put on the storage"),
+    HERO_STREAM_TOLD(NO_OPERATION, LAYER, 0, UNSUPPORTED, "the stream has no such operation"),
+    HERO_STREAM_TOLD(ANSWER, LAYER, 0, OTHER,
+                     "the member the stream stands on answered a count outside what was asked, or failed and named no "
+                     "reason"),
+    HERO_STREAM_TOLD(ADOPT_FOLDER, ADOPT, 0, IS_A_DIRECTORY,
+                     "the descriptor given stands on a folder, which is no stream of bytes"),
+    HERO_STREAM_TOLD(ADOPT_KIND, ADOPT, 0, INVALID,
+                     "the descriptor given stands on a socket, which `net` hands out, or is open neither to read nor "
+                     "to write"),
+    HERO_STREAM_TOLD(ADOPT_STANDARD, ADOPT, 0, EXISTS,
+                     "the descriptor given is one of the process's own three, which this layer holds already"),
+    HERO_STREAM_TOLD(ADOPT_HELD, ADOPT, 0, EXISTS, "a stream of this layer stands on the descriptor given already"),
+#if defined(_WIN32)
+    HERO_STREAM_TOLD(ADOPT_NONE, ADOPT, 0, UNSUPPORTED, "Windows has no descriptor this layer adopts"),
+
+    /* Opening a path: its conversion to UTF-16, `CreateFileW`, and the
+     * questions after it. */
+    HERO_STREAM_ROW(NOT_TEXT, OPEN, ERROR_NO_UNICODE_TRANSLATION, INVALID, true,
+                    "the path is no UTF-8 text, which Windows needs to read it (system error {number})"),
+    HERO_STREAM_ROW(NO_PATH, OPEN, ERROR_FILE_NOT_FOUND, NOT_FOUND, true, "the path names nothing"),
+    HERO_STREAM_ROW(THROUGH_FILE, OPEN, ERROR_DIRECTORY, NOT_A_DIRECTORY, true,
+                    "a name on the path's way is no folder Windows takes as one (system error {number})"),
+    HERO_STREAM_ROW(PATH_LONG, OPEN, ERROR_FILENAME_EXCED_RANGE, INVALID, true,
+                    "the path, or a name in it, is longer than Windows takes (system error {number})"),
+    HERO_STREAM_ROW(BAD_NAME, OPEN, ERROR_INVALID_NAME, INVALID, true,
+                    "the path holds a name, or a character, Windows does not take (system error {number})"),
+    HERO_STREAM_ROW(OPEN_DENIED, OPEN, ERROR_ACCESS_DENIED, DENIED, true,
+                    "this user may not open the file so, or it is marked read-only and this asks to write it (system "
+                    "error {number})"),
+    /* `CreateFileW` refuses a folder as access denied; the path is asked
+     * what it is. */
+    HERO_STREAM_TOLD(FOLDER, OPEN, ERROR_ACCESS_DENIED, IS_A_DIRECTORY, "the path names a folder"),
+    HERO_STREAM_ROW(EXISTS, OPEN, ERROR_FILE_EXISTS, EXISTS, true, "the file is there already"),
+
+    /* A handle's calls. */
+    HERO_STREAM_ROW(STD_CLOSED, STD, ERROR_INVALID_HANDLE, NOT_OPEN, true,
+                    "the process has no such stream: it was started without it, or closed it"),
+    HERO_STREAM_EVERY(UNHELD, ERROR_INVALID_HANDLE, NOT_OPEN, true,
+                      "the stream's handle is not open: it was closed beneath this layer (system error {number})"),
+    HERO_STREAM_ROW(CLOSED_PEER, WRITE, ERROR_NO_DATA, CLOSED_PEER, true, "its other end is closed"),
+    HERO_STREAM_ROW(SEEK_OUTSIDE, SEEK, ERROR_NEGATIVE_SEEK, INVALID, true,
+                    "the position asked lies before the start of the file (system error {number})"),
+    HERO_STREAM_EVERY(SHARED, ERROR_SHARING_VIOLATION, DENIED, true,
+                      "another program holds the file open in a way that keeps this access out (system error {number})"),
+    HERO_STREAM_EVERY(LOCKED, ERROR_LOCK_VIOLATION, DENIED, true,
+                      "another program holds a lock on the part of the file asked (system error {number})"),
+    HERO_STREAM_EVERY(PROTECTED, ERROR_WRITE_PROTECT, DENIED, true,
+                      "the volume the file stands on is protected from writing (system error {number})"),
+    HERO_STREAM_EVERY(NO_DESCRIPTOR, ERROR_TOO_MANY_OPEN_FILES, LIMIT, true,
+                      "this program holds as many handles as it may open, and the call needed one more (system error "
+                      "{number})"),
+    HERO_STREAM_EVERY(NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY, LIMIT, true,
+                      "the system had no memory left for it (system error {number})"),
+    HERO_STREAM_EVERY(NO_SPACE, ERROR_DISK_FULL, LIMIT, true, HERO_LAYER_REASON_NO_SPACE),
+    HERO_STREAM_EVERY(QUOTA, ERROR_DISK_QUOTA_EXCEEDED, LIMIT, true, HERO_LAYER_REASON_QUOTA),
+    HERO_STREAM_EVERY(TOO_LARGE, ERROR_FILE_TOO_LARGE, LIMIT, true, HERO_STREAM_TOO_LARGE_WORDS),
+    HERO_STREAM_EVERY(REFUSED_ARGUMENT, ERROR_INVALID_PARAMETER, INVALID, true,
+                      "the system refused an argument handed to it: a length or a position it does not take, or "
+                      "another it reads as wrong (system error {number})"),
+    HERO_STREAM_EVERY(UNSUPPORTED, ERROR_NOT_SUPPORTED, UNSUPPORTED, true,
+                      "the volume or the device the stream stands on has no such operation (system error {number})"),
+    HERO_STREAM_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+#else
+    /* Opening a path: `open`, and `fstat` of what it opened. */
+    HERO_STREAM_ROW(NO_PATH, OPEN, ENOENT, NOT_FOUND, true, "the path names nothing"),
+    HERO_STREAM_ROW(THROUGH_FILE, OPEN, ENOTDIR, NOT_A_DIRECTORY, true, "a name on the path's way is a file"),
+    HERO_STREAM_ROW(PATH_LONG, OPEN, ENAMETOOLONG, INVALID, true, HERO_LAYER_REASON_PATH_LONG),
+    HERO_STREAM_ROW(PATH_LOOPS, OPEN, ELOOP, INVALID, true, HERO_LAYER_REASON_PATH_LOOPS),
+    HERO_STREAM_ROW(OPEN_DENIED, OPEN, EACCES, DENIED, true,
+                    "this user may not open the file so: its permissions refuse it, a folder on its way may not be "
+                    "searched, or the folder it would be made in may not be written (system error {number})"),
+    /* Writing a folder, `EISDIR`; reading one opens on POSIX, and the layer
+     * refuses it after `fstat`, with no number. */
+    HERO_STREAM_ROW(FOLDER, OPEN, EISDIR, IS_A_DIRECTORY, true, "the path names a folder"),
+    HERO_STREAM_ROW(EXISTS, OPEN, EEXIST, EXISTS, true, "the file is there already"),
+#if defined(__APPLE__)
+    HERO_STREAM_ROW(NAME_BYTES, OPEN, EILSEQ, INVALID, true,
+                    "the path holds a name whose bytes this volume does not take as text (system error {number})"),
+    HERO_STREAM_ROW(SOCKET_FILE, OPEN, EOPNOTSUPP, UNSUPPORTED, true,
+                    "the path names a socket, which no stream opens (system error {number})"),
+    HERO_STREAM_ROW(LOCKED_TERMINAL, OPEN, EAGAIN, OTHER, true,
+                    "the path names the far side of a terminal that is locked (system error {number})"),
+    HERO_STREAM_ROW(NO_DEVICE, OPEN, ENXIO, OTHER, true,
+                    "the path names a device that is not there (system error {number})"),
+#else
+    /* Linux's open(2): *invalid characters in pathname* for its volume. */
+    HERO_STREAM_ROW(BAD_NAME, OPEN, EINVAL, INVALID, true,
+                    "the path holds a name its volume does not store, a character that volume refuses (system error "
+                    "{number})"),
+    HERO_STREAM_ROW(NO_DEVICE, OPEN, ENXIO, OTHER, true,
+                    "the path names a device that is not there, or a socket, which no stream opens (system error "
+                    "{number})"),
+    HERO_STREAM_ROW(BUSY_DEVICE, OPEN, EBUSY, OTHER, false,
+                    "the path names a block device the system is using, asked for alone, which this layer never asks "
+                    "(system error {number})"),
+#endif
+
+    /* A descriptor's calls. */
+    HERO_STREAM_ROW(STD_CLOSED, STD, EBADF, NOT_OPEN, true,
+                    "the process has no such stream: it was started without it, or closed it"),
+    HERO_STREAM_ROW(ADOPT_CLOSED, ADOPT, EBADF, NOT_OPEN, true,
+                    "the descriptor given is not open in this process (system error {number})"),
+    HERO_STREAM_EVERY(UNHELD, EBADF, NOT_OPEN, true,
+                      "the stream's descriptor is not open: it was closed beneath this layer (system error {number})"),
+    HERO_STREAM_TOLD(WRONG_WAY_READ, READ, EBADF, DENIED,
+                     "the stream's descriptor is open to write, and not to read (system error {number})"),
+    HERO_STREAM_TOLD(WRONG_WAY_WRITE, WRITE, EBADF, DENIED,
+                     "the stream's descriptor is open to read, and not to write (system error {number})"),
+    HERO_STREAM_TOLD(NEITHER_WAY, READ, EBADF, DENIED,
+                     "the stream's descriptor is open, and the system moves no bytes through it this way: one opened "
+                     "for neither reading nor writing, a path's alone (system error {number})"),
+    /* The size and the kind judged before it, what is left of ftruncate(2)'s
+     * `EINVAL` is a descriptor not open to write: measured on this Mac. */
+    HERO_STREAM_ROW(UNWRITABLE_LENGTH, TRUNCATE, EINVAL, DENIED, true,
+                    "the stream's descriptor is not open to write, which a change of its file's length needs (system "
+                    "error {number})"),
+    HERO_STREAM_ROW(UNSUITABLE, READ, EINVAL, INVALID, true,
+                    "the system moves no bytes through this stream so: what it stands on is not read or written this "
+                    "way, or takes counts or places of another size (system error {number})"),
+    HERO_STREAM_ROW(SEEK_OUTSIDE, SEEK, EINVAL, INVALID, true,
+                    "the position asked lies before the start of the file, or past the last its volume or device "
+                    "takes (system error {number})"),
+    HERO_STREAM_ROW(SEEK_PAST, SEEK, EOVERFLOW, INVALID, true,
+                    "the position asked lies past the largest this system counts (system error {number})"),
+    /* Only a file is synced, the kind asked first. */
+    HERO_STREAM_ROW(NO_SYNC, SYNC, EINVAL, UNSUPPORTED, false,
+                    "the system puts nothing of a socket or a special file on the storage, and this layer syncs files "
+                    "alone (system error {number})"),
+    HERO_STREAM_ROW(FOLDER_READ, READ, EISDIR, IS_A_DIRECTORY, true,
+                    "the stream stands on a folder, which is no stream of bytes (system error {number})"),
+    HERO_STREAM_ROW(CLOSED_PEER, WRITE, EPIPE, CLOSED_PEER, true, "its other end is closed"),
+
+    /* A socket a standard stream stands on, and a remote volume. */
+    HERO_STREAM_EVERY(RESET, ECONNRESET, CLOSED_PEER, true,
+                      "the other end reset the connection the stream stands on (system error {number})"),
+    HERO_STREAM_EVERY(UNCONNECTED, ENOTCONN, CLOSED_PEER, true,
+                      "the socket the stream stands on is not connected (system error {number})"),
+    HERO_STREAM_EVERY(NO_ADDRESS, EDESTADDRREQ, OTHER, true,
+                      "the socket the stream stands on has no other end to write to (system error {number})"),
+    HERO_STREAM_EVERY(NETWORK, ENETDOWN, OTHER, true,
+                      "the network of the socket the stream stands on is down, or its other end cannot be reached "
+                      "(system error {number})"),
+    HERO_STREAM_EVERY(TIMED_OUT, ETIMEDOUT, TIMED_OUT, true,
+                      "the connection the stream stands on timed out, a socket's or a remote volume's (system error "
+                      "{number})"),
+    HERO_STREAM_EVERY(NO_BUFFER, ENOBUFS, LIMIT, true,
+                      "the system has no buffer left for the socket the stream stands on (system error {number})"),
+    HERO_STREAM_EVERY(STALE, ESTALE, OTHER, true,
+                      "the file stands on a remote volume whose server no longer holds it (system error {number})"),
+    HERO_STREAM_EVERY(AGAIN, EAGAIN, OTHER, true,
+                      "the stream is set not to wait, and it had nothing to give, or no room to take, at once (system "
+                      "error {number})"),
+
+    /* What the system, the volume or the process has no more of. */
+    HERO_STREAM_EVERY(NO_MEMORY, ENOMEM, LIMIT, true,
+                      "the system had no memory left for it, in all or for this user's pipes (system error {number})"),
+    HERO_STREAM_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_LAYER_REASON_NO_DESCRIPTOR),
+    HERO_STREAM_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_LAYER_REASON_NO_OPEN_FILE),
+    HERO_STREAM_EVERY(NO_SPACE, ENOSPC, LIMIT, true, HERO_LAYER_REASON_NO_SPACE),
+    HERO_STREAM_EVERY(QUOTA, EDQUOT, LIMIT, true, HERO_LAYER_REASON_QUOTA),
+    HERO_STREAM_EVERY(TOO_LARGE, EFBIG, LIMIT, true, HERO_STREAM_TOO_LARGE_WORDS),
+    /* A file's size past `off_t`, which is 64 bits here (above). */
+    HERO_STREAM_EVERY(LARGER, EOVERFLOW, OTHER, false,
+                      "the file is larger than this system counts, which a count of 64 bits never is (system error "
+                      "{number})"),
+
+    /* What the system refuses. */
+    HERO_STREAM_EVERY(READ_ONLY, EROFS, DENIED, true, HERO_LAYER_REASON_READ_ONLY),
+    HERO_STREAM_EVERY(MARKED, EPERM, DENIED, true,
+                      "the system refuses it to this program: the file is marked immutable or append-only, or is "
+                      "sealed, or a rule of this system's keeps it from this program (system error {number})"),
+    HERO_STREAM_EVERY(RUNNING, ETXTBSY, OTHER, true,
+                      "the file is a program running now, or one the system itself is using, which nobody may write "
+                      "meanwhile (system error {number})"),
+    HERO_STREAM_EVERY(DEVICE, ENXIO, OTHER, true,
+                      "the device the stream stands on is not there, or cannot do what was asked (system error "
+                      "{number})"),
+    HERO_STREAM_EVERY(IO, EIO, OTHER, true,
+                      "an input or output error: the storage, a remote volume or a terminal could not do it, a "
+                      "terminal refusing a process whose group is orphaned (system error {number})"),
+#if defined(__APPLE__)
+    HERO_STREAM_EVERY(DATALESS, EDEADLK, OTHER, true,
+                      "the file, or a folder on its way, is kept in the cloud and not on this machine, and this "
+                      "process may not bring it down (system error {number})"),
+#endif
+#if defined(ENOTCAPABLE)
+    HERO_STREAM_EVERY(NOT_CAPABLE, ENOTCAPABLE, DENIED, false,
+                      "the system refused a path reaching outside what this process may reach, a rule this layer never "
+                      "asks (system error {number})"),
+#endif
+#if defined(__linux__) && defined(ENOPKG)
+    HERO_STREAM_ROW(NO_PACKAGE, PIPE, ENOPKG, UNSUPPORTED, false,
+                    "the system has no notification pipes, which this layer never asks (system error {number})"),
+#endif
+    HERO_STREAM_EVERY(INTERRUPTED, EINTR, OTHER, false, HERO_LAYER_REASON_INTERRUPTED),
+    HERO_STREAM_EVERY(FAULT, EFAULT, OTHER, false, HERO_LAYER_REASON_FAULT),
+    HERO_STREAM_EVERY(REFUSED_ARGUMENT, EINVAL, INVALID, false,
+                      "the system refused an argument this layer hands it valid (system error {number})"),
+    HERO_STREAM_EVERY(UNSUPPORTED, EOPNOTSUPP, UNSUPPORTED, false,
+                      "the volume or the device the stream stands on has no such operation, which this layer does not "
+                      "ask of it (system error {number})"),
+    HERO_STREAM_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+#endif
+};
+
+static const hero_layer_reason_also hero_stream_also[] = {
+#if defined(_WIN32)
+    HERO_STREAM_ALSO(OPEN, ERROR_PATH_NOT_FOUND, NO_PATH),
+    HERO_STREAM_ALSO(OPEN, ERROR_INVALID_DRIVE, NO_PATH),
+    HERO_STREAM_ALSO(OPEN, ERROR_BAD_NETPATH, NO_PATH),
+    HERO_STREAM_ALSO(OPEN, ERROR_BAD_NET_NAME, NO_PATH),
+    HERO_STREAM_ALSO(OPEN, ERROR_BAD_PATHNAME, BAD_NAME),
+    HERO_STREAM_ALSO(OPEN, ERROR_ALREADY_EXISTS, EXISTS),
+    HERO_STREAM_ALSO(WRITE, ERROR_BROKEN_PIPE, CLOSED_PEER),
+    HERO_STREAM_ALSO_EVERY(ERROR_OUTOFMEMORY, NO_MEMORY),
+    HERO_STREAM_ALSO_EVERY(ERROR_HANDLE_DISK_FULL, NO_SPACE),
+#else
+    HERO_STREAM_ALSO(WRITE, EINVAL, UNSUITABLE),
+    HERO_STREAM_ALSO(SEEK, ESPIPE, NO_POSITIONS),
+#if defined(__linux__)
+    HERO_STREAM_ALSO(OPEN, ENODEV, NO_DEVICE),
+    /* fsync(2): *fd is bound to a special file which does not support
+     * synchronization*, `EROFS` or `EINVAL`. */
+    HERO_STREAM_ALSO(SYNC, EROFS, NO_SYNC),
+#endif
+    HERO_STREAM_ALSO_EVERY(ENETUNREACH, NETWORK),
+#if EWOULDBLOCK != EAGAIN
+    HERO_STREAM_ALSO_EVERY(EWOULDBLOCK, AGAIN),
+#endif
+#if ENOTSUP != EOPNOTSUPP
+    HERO_STREAM_ALSO_EVERY(ENOTSUP, UNSUPPORTED),
+#endif
+#endif
+};
+
+static const hero_layer_reason_table hero_stream_table = {
+    hero_stream_reasons,
+    sizeof hero_stream_reasons / sizeof hero_stream_reasons[0],
+    hero_stream_also,
+    sizeof hero_stream_also / sizeof hero_stream_also[0],
+};
+
+/* A failure of `kind`, the platform's number `os`, with no reason of this
+ * member's: another member's, through `hero_stream_set_error`, and a call
+ * that did not fail. */
 static void hero_stream_fail(int64_t kind, int64_t os) {
     hero_stream_failed_kind = kind;
     hero_stream_failed_os = os;
+    hero_stream_failed_why = 0;
 }
 
-static void hero_stream_failed_with(int64_t code) {
-    hero_stream_fail(hero_stream_kind_of_code(code), code);
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind. */
+static void hero_stream_refused(int64_t why, int64_t os) {
+    const hero_layer_reason *row = hero_layer_reason_row(&hero_stream_table, why);
+
+    hero_stream_failed_kind = row != NULL ? row->kind : HERO_STREAM_OTHER;
+    hero_stream_failed_os = os;
+    hero_stream_failed_why = row != NULL ? why : 0;
+}
+
+/* The failure the platform's number `code` is at the call `call`. */
+static void hero_stream_failed_at(int64_t call, int64_t code) {
+    hero_stream_refused(hero_layer_reason_of(&hero_stream_table, call, code), code);
 }
 
 static void hero_stream_clear(void) {
     hero_stream_fail(HERO_STREAM_OK, 0);
 }
+
+#if !defined(_WIN32)
+/* The failure `code` of the call `call` on the descriptor `fd`, an `EBADF`
+ * told by asking the descriptor how it is open: the other way
+ * (`HERO_STREAM_WHY_WRONG_WAY_*`), open and refused all the same
+ * (`HERO_STREAM_WHY_NEITHER_WAY`), or not open (`HERO_STREAM_WHY_UNHELD`). */
+static void hero_stream_failed_bad(int64_t call, int fd, int64_t code) {
+    if (code == EBADF) {
+        int status = fcntl(fd, F_GETFL);
+        int access = status & O_ACCMODE;
+
+        if (status >= 0 && call == HERO_STREAM_CALL_READ && access == O_WRONLY) {
+            hero_stream_refused(HERO_STREAM_WHY_WRONG_WAY_READ, code);
+            return;
+        }
+        if (status >= 0 && call != HERO_STREAM_CALL_READ && access == O_RDONLY) {
+            hero_stream_refused(HERO_STREAM_WHY_WRONG_WAY_WRITE, code);
+            return;
+        }
+        if (status >= 0) {
+            hero_stream_refused(HERO_STREAM_WHY_NEITHER_WAY, code);
+            return;
+        }
+    }
+    hero_stream_failed_at(call, code);
+}
+#endif
 
 /* A descriptor closed, the last error left as it stands: for the paths that
  * give up one they just made. */
@@ -452,7 +729,7 @@ static hero_stream *hero_stream_keep(hero_stream_fd fd, const hero_stream_ops *o
     hero_stream_leave();
 
     if (!room) {
-        hero_stream_fail(HERO_STREAM_LIMIT, 0);
+        hero_stream_refused(HERO_STREAM_WHY_FULL, 0);
         return NULL;
     }
     hero_stream_clear();
@@ -480,7 +757,7 @@ static int64_t hero_stream_dispose(const hero_stream_use *use) {
         hero_stream_clear();
         if (use->ops->close != NULL && use->ops->close(use->payload) < 0) {
             if (hero_stream_failed_kind == HERO_STREAM_OK) {
-                hero_stream_fail(HERO_STREAM_OTHER, 0);
+                hero_stream_refused(HERO_STREAM_WHY_ANSWER, 0);
             }
             return -1;
         }
@@ -489,12 +766,12 @@ static int64_t hero_stream_dispose(const hero_stream_use *use) {
     }
 #if defined(_WIN32)
     if (!CloseHandle(use->fd)) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_CLOSE, hero_stream_os_code());
         return -1;
     }
 #else
     if (close(use->fd) != 0 && errno != EINTR) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_CLOSE, hero_stream_os_code());
         return -1;
     }
 #endif
@@ -531,9 +808,12 @@ static void hero_stream_done(const hero_stream_use *use) {
     if (last) {
         int64_t kind = hero_stream_failed_kind;
         int64_t os = hero_stream_failed_os;
+        int64_t why = hero_stream_failed_why;
 
         (void)hero_stream_dispose(use);
-        hero_stream_fail(kind, os);
+        hero_stream_failed_kind = kind;
+        hero_stream_failed_os = os;
+        hero_stream_failed_why = why;
     }
 }
 
@@ -545,7 +825,11 @@ static bool hero_stream_standard_now(uint32_t which, hero_stream_fd *fd) {
     HANDLE h = GetStdHandle(which == 0 ? STD_INPUT_HANDLE : which == 1 ? STD_OUTPUT_HANDLE : STD_ERROR_HANDLE);
 
     if (h == NULL || h == INVALID_HANDLE_VALUE) {
-        hero_stream_fail(HERO_STREAM_NOT_OPEN, h == NULL ? 0 : hero_stream_os_code());
+        if (h == NULL) {
+            hero_stream_refused(HERO_STREAM_WHY_STD_CLOSED, 0);
+        } else {
+            hero_stream_failed_at(HERO_STREAM_CALL_STD, hero_stream_os_code());
+        }
         return false;
     }
     *fd = h;
@@ -581,7 +865,7 @@ static bool hero_stream_take_for(hero_stream *s, hero_stream_use *use, bool writ
     hero_stream_leave();
 
     if (slot == NULL) {
-        hero_stream_fail(HERO_STREAM_NOT_OPEN, 0);
+        hero_stream_refused(HERO_STREAM_WHY_UNOPENED, 0);
         return false;
     }
     if (use->standard && !hero_stream_standard_now((uint32_t)(slot - hero_stream_slots), &use->fd)) {
@@ -613,7 +897,7 @@ static int64_t hero_stream_kind_of_fd(hero_stream_fd fd) {
         return GetConsoleMode(fd, &mode) ? HERO_STREAM_KIND_TERMINAL : HERO_STREAM_KIND_OTHER;
     default:
         if (GetLastError() != NO_ERROR) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_ASK, hero_stream_os_code());
             return -1;
         }
         return HERO_STREAM_KIND_OTHER;
@@ -640,7 +924,7 @@ static int64_t hero_stream_kind_of_fd(hero_stream_fd fd) {
     struct stat st;
 
     if (fstat(fd, &st) != 0) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_ASK, hero_stream_os_code());
         return -1;
     }
     return hero_stream_kind_of_stat(fd, &st);
@@ -657,8 +941,8 @@ static int64_t hero_stream_kind_now(const hero_stream_use *use) {
 }
 
 /* Whether the stream a call holds is a file, with positions and a size;
- * where it is not, false with `otherwise`, or with the system's failure
- * where it could not be asked. */
+ * where it is not, false with the reason `otherwise`, or with the system's
+ * failure where it could not be asked. */
 static bool hero_stream_is_file(const hero_stream_use *use, int64_t otherwise) {
     int64_t kind = hero_stream_kind_now(use);
 
@@ -666,7 +950,7 @@ static bool hero_stream_is_file(const hero_stream_use *use, int64_t otherwise) {
         return false;
     }
     if (kind != HERO_STREAM_KIND_FILE) {
-        hero_stream_fail(otherwise, 0);
+        hero_stream_refused(otherwise, 0);
         return false;
     }
     return true;
@@ -705,15 +989,15 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
     int units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, NULL, 0);
 
     if (units <= 0) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, hero_stream_os_code());
         return false;
     }
     if (units > HERO_STREAM_PATH_MOST) {
-        hero_stream_fail(HERO_STREAM_LIMIT, ERROR_FILENAME_EXCED_RANGE);
+        hero_stream_refused(HERO_STREAM_WHY_PATH_LONG, ERROR_FILENAME_EXCED_RANGE);
         return false;
     }
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, units) != units) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, hero_stream_os_code());
         return false;
     }
     switch (access) {
@@ -758,9 +1042,9 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
         DWORD attributes = code == ERROR_ACCESS_DENIED ? GetFileAttributesW(wide) : INVALID_FILE_ATTRIBUTES;
 
         if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
-            hero_stream_fail(creation == CREATE_NEW ? HERO_STREAM_EXISTS : HERO_STREAM_IS_A_DIRECTORY, (int64_t)code);
+            hero_stream_refused(creation == CREATE_NEW ? HERO_STREAM_WHY_EXISTS : HERO_STREAM_WHY_FOLDER, (int64_t)code);
         } else {
-            hero_stream_failed_with((int64_t)code);
+            hero_stream_failed_at(HERO_STREAM_CALL_OPEN, (int64_t)code);
         }
         return false;
     }
@@ -774,7 +1058,7 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
     if (access == HERO_STREAM_ACCESS_WRITE && code == ERROR_ALREADY_EXISTS && *kind == HERO_STREAM_KIND_FILE && !SetEndOfFile(h)) {
         code = GetLastError();
         (void)CloseHandle(h);
-        hero_stream_failed_with((int64_t)code);
+        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, (int64_t)code);
         return false;
     }
     *out = h;
@@ -809,20 +1093,20 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
         fd = open(path, flags, (mode_t)perm);
     } while (fd < 0 && errno == EINTR);
     if (fd < 0) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, hero_stream_os_code());
         return false;
     }
     if (fstat(fd, &st) != 0) {
         int64_t code = hero_stream_os_code();
 
         (void)close(fd);
-        hero_stream_failed_with(code);
+        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, code);
         return false;
     }
     /* A folder opens to read on POSIX and fails only at the read. */
     if (S_ISDIR(st.st_mode)) {
         (void)close(fd);
-        hero_stream_fail(HERO_STREAM_IS_A_DIRECTORY, 0);
+        hero_stream_refused(HERO_STREAM_WHY_FOLDER, 0);
         return false;
     }
     *kind = hero_stream_kind_of_stat(fd, &st);
@@ -834,7 +1118,7 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
         int64_t code = hero_stream_os_code();
 
         (void)close(fd);
-        hero_stream_failed_with(code);
+        hero_stream_failed_at(HERO_STREAM_CALL_OPEN, code);
         return false;
     }
 #endif
@@ -846,13 +1130,13 @@ static bool hero_stream_open_fd(const char *path, int64_t access, int64_t perm, 
 hero_stream *hero_stream_adopt(int64_t descriptor) {
 #if defined(_WIN32)
     (void)descriptor;
-    hero_stream_fail(HERO_STREAM_UNSUPPORTED, 0);
+    hero_stream_refused(HERO_STREAM_WHY_ADOPT_NONE, 0);
     return NULL;
 #else
     struct stat st;
 
     if (descriptor < 0 || descriptor > (int64_t)INT_MAX) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return NULL;
     }
     int fd = (int)descriptor;
@@ -861,11 +1145,11 @@ hero_stream *hero_stream_adopt(int64_t descriptor) {
     if (status < 0 || fstat(fd, &st) != 0) {
         int64_t code = hero_stream_os_code();
 
-        hero_stream_fail(errno == EBADF ? HERO_STREAM_NOT_OPEN : HERO_STREAM_OTHER, code);
+        hero_stream_failed_at(HERO_STREAM_CALL_ADOPT, code);
         return NULL;
     }
     if (S_ISDIR(st.st_mode)) {
-        hero_stream_fail(HERO_STREAM_IS_A_DIRECTORY, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ADOPT_FOLDER, 0);
         return NULL;
     }
     int access = status & O_ACCMODE;
@@ -873,11 +1157,11 @@ hero_stream *hero_stream_adopt(int64_t descriptor) {
     bool writes = access == O_WRONLY || access == O_RDWR;
 
     if (S_ISSOCK(st.st_mode) || (!reads && !writes)) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ADOPT_KIND, 0);
         return NULL;
     }
     if (fd <= 2) {
-        hero_stream_fail(HERO_STREAM_EXISTS, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ADOPT_STANDARD, 0);
         return NULL;
     }
     bool held = false;
@@ -890,21 +1174,21 @@ hero_stream *hero_stream_adopt(int64_t descriptor) {
     }
     hero_stream_leave();
     if (held) {
-        hero_stream_fail(HERO_STREAM_EXISTS, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ADOPT_HELD, 0);
         return NULL;
     }
     int64_t kind = hero_stream_kind_of_stat(fd, &st);
     int flags = fcntl(fd, F_GETFD);
 
     if (flags < 0 || fcntl(fd, F_SETFD, flags | FD_CLOEXEC) != 0 || ((status & O_NONBLOCK) != 0 && fcntl(fd, F_SETFL, status & ~O_NONBLOCK) != 0)) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_ADOPT, hero_stream_os_code());
         return NULL;
     }
 #if defined(HERO_STREAM_MARKS)
     /* As `hero_stream_open_fd` marks a pipe it opens: one that will not take
      * the mark could end the program at a write, and is refused. */
     if (kind == HERO_STREAM_KIND_PIPE && fcntl(fd, F_SETNOSIGPIPE, 1) != 0) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_ADOPT, hero_stream_os_code());
         return NULL;
     }
 #endif
@@ -922,7 +1206,7 @@ hero_stream *hero_stream_open(const char *path, int64_t access, int64_t perm) {
     int64_t kind = 0;
 
     if (path == NULL || access < HERO_STREAM_ACCESS_READ || access > HERO_STREAM_ACCESS_READ_WRITE || perm < 0 || perm > 0777) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return NULL;
     }
     if (!hero_stream_open_fd(path, access, perm, &fd, &kind)) {
@@ -941,7 +1225,7 @@ hero_stream *hero_stream_std(int64_t which) {
     hero_stream_fd fd = HERO_STREAM_NO_FD;
 
     if (which < HERO_STREAM_STD_IN || which > HERO_STREAM_STD_ERR) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return NULL;
     }
     if (!hero_stream_standard_now((uint32_t)which, &fd)) {
@@ -950,7 +1234,7 @@ hero_stream *hero_stream_std(int64_t which) {
 #if !defined(_WIN32)
     /* A process started with the descriptor closed has no such stream. */
     if (fcntl(fd, F_GETFD) < 0) {
-        hero_stream_fail(HERO_STREAM_NOT_OPEN, hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_STD, hero_stream_os_code());
         return NULL;
     }
 #endif
@@ -999,17 +1283,17 @@ hero_stream *hero_stream_std(int64_t which) {
 static bool hero_stream_pipe_fds(hero_stream_fd ends[2]) {
 #if defined(_WIN32)
     if (!CreatePipe(&ends[0], &ends[1], NULL, HERO_STREAM_PIPE_ROOM)) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_PIPE, hero_stream_os_code());
         return false;
     }
 #elif defined(__linux__)
     if (pipe2(ends, O_CLOEXEC) != 0) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_PIPE, hero_stream_os_code());
         return false;
     }
 #else
     if (pipe(ends) != 0) {
-        hero_stream_failed_with(hero_stream_os_code());
+        hero_stream_failed_at(HERO_STREAM_CALL_PIPE, hero_stream_os_code());
         return false;
     }
     if (fcntl(ends[0], F_SETFD, FD_CLOEXEC) != 0 || fcntl(ends[1], F_SETFD, FD_CLOEXEC) != 0 || fcntl(ends[1], F_SETNOSIGPIPE, 1) != 0) {
@@ -1017,7 +1301,7 @@ static bool hero_stream_pipe_fds(hero_stream_fd ends[2]) {
 
         (void)close(ends[0]);
         (void)close(ends[1]);
-        hero_stream_failed_with(code);
+        hero_stream_failed_at(HERO_STREAM_CALL_PIPE, code);
         return false;
     }
 #endif
@@ -1028,7 +1312,7 @@ int64_t hero_stream_pipe(hero_stream **reader, hero_stream **writer) {
     hero_stream_fd ends[2] = { HERO_STREAM_NO_FD, HERO_STREAM_NO_FD };
 
     if (reader == NULL || writer == NULL) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return -1;
     }
     *reader = NULL;
@@ -1046,7 +1330,7 @@ int64_t hero_stream_pipe(hero_stream **reader, hero_stream **writer) {
             hero_stream_shut(ends[0]);
         }
         hero_stream_shut(ends[1]);
-        hero_stream_fail(HERO_STREAM_LIMIT, 0);
+        hero_stream_refused(HERO_STREAM_WHY_FULL, 0);
         return -1;
     }
     *reader = r;
@@ -1065,7 +1349,7 @@ static int64_t hero_stream_answered(int64_t result, uint64_t count) {
         return result;
     }
     if (result >= 0 || hero_stream_failed_kind == HERO_STREAM_OK) {
-        hero_stream_fail(HERO_STREAM_OTHER, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ANSWER, 0);
     }
     return -1;
 }
@@ -1075,7 +1359,7 @@ int64_t hero_stream_read(hero_stream *s, void *buffer, uint64_t count) {
     int64_t got = -1;
 
     if (buffer == NULL || count == 0) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return -1;
     }
     if (!hero_stream_take(s, &use)) {
@@ -1086,13 +1370,13 @@ int64_t hero_stream_read(hero_stream *s, void *buffer, uint64_t count) {
     }
     if (use.ops != NULL) {
         if (use.ops->read == NULL) {
-            hero_stream_fail(HERO_STREAM_UNSUPPORTED, 0);
+            hero_stream_refused(HERO_STREAM_WHY_NO_OPERATION, 0);
         } else {
             hero_stream_clear();
             got = hero_stream_answered(use.ops->read(use.payload, buffer, count), count);
         }
     } else if (!use.reads) {
-        hero_stream_fail(HERO_STREAM_DENIED, 0);
+        hero_stream_refused(HERO_STREAM_WHY_NOT_FOR_READING, 0);
     } else {
 #if defined(_WIN32)
         DWORD moved = 0;
@@ -1108,7 +1392,7 @@ int64_t hero_stream_read(hero_stream *s, void *buffer, uint64_t count) {
                 hero_stream_clear();
                 got = 0;
             } else {
-                hero_stream_failed_with(code);
+                hero_stream_failed_at(HERO_STREAM_CALL_READ, code);
             }
         }
 #else
@@ -1118,7 +1402,7 @@ int64_t hero_stream_read(hero_stream *s, void *buffer, uint64_t count) {
             moved = read(use.fd, buffer, (size_t)count);
         } while (moved < 0 && errno == EINTR);
         if (moved < 0) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_bad(HERO_STREAM_CALL_READ, use.fd, hero_stream_os_code());
         } else {
             hero_stream_clear();
             got = (int64_t)moved;
@@ -1224,7 +1508,7 @@ int64_t hero_stream_write(hero_stream *s, const void *data, uint64_t count) {
     int64_t put = -1;
 
     if (data == NULL && count != 0) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return -1;
     }
     if (!hero_stream_take_for(s, &use, true)) {
@@ -1235,7 +1519,7 @@ int64_t hero_stream_write(hero_stream *s, const void *data, uint64_t count) {
     }
     if (use.ops != NULL) {
         if (use.ops->write == NULL) {
-            hero_stream_fail(HERO_STREAM_UNSUPPORTED, 0);
+            hero_stream_refused(HERO_STREAM_WHY_NO_OPERATION, 0);
         } else if (count == 0) {
             hero_stream_clear();
             put = 0;
@@ -1244,7 +1528,7 @@ int64_t hero_stream_write(hero_stream *s, const void *data, uint64_t count) {
             put = hero_stream_answered(use.ops->write(use.payload, data, count), count);
         }
     } else if (!use.writes) {
-        hero_stream_fail(HERO_STREAM_DENIED, 0);
+        hero_stream_refused(HERO_STREAM_WHY_NOT_FOR_WRITING, 0);
     } else if (count == 0) {
         hero_stream_clear();
         put = 0;
@@ -1256,7 +1540,7 @@ int64_t hero_stream_write(hero_stream *s, const void *data, uint64_t count) {
             hero_stream_clear();
             put = (int64_t)moved;
         } else {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_WRITE, hero_stream_os_code());
         }
 #else
         hero_stream_quiet quiet;
@@ -1270,7 +1554,7 @@ int64_t hero_stream_write(hero_stream *s, const void *data, uint64_t count) {
 
         hero_stream_quiet_end(&quiet, moved < 0 && code == EPIPE);
         if (moved < 0) {
-            hero_stream_failed_with(code);
+            hero_stream_failed_bad(HERO_STREAM_CALL_WRITE, use.fd, code);
         } else {
             hero_stream_clear();
             put = (int64_t)moved;
@@ -1288,7 +1572,7 @@ int64_t hero_stream_seek(hero_stream *s, int64_t offset, int64_t from) {
     int64_t at = -1;
 
     if (from < HERO_STREAM_FROM_START || from > HERO_STREAM_FROM_END) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return -1;
     }
     if (!hero_stream_take(s, &use)) {
@@ -1299,7 +1583,7 @@ int64_t hero_stream_seek(hero_stream *s, int64_t offset, int64_t from) {
     if (kind < 0) {
         /* The failure is named already. */
     } else if (use.ops != NULL || kind == HERO_STREAM_KIND_PIPE || kind == HERO_STREAM_KIND_TERMINAL || kind == HERO_STREAM_KIND_SOCKET) {
-        hero_stream_fail(HERO_STREAM_NOT_SEEKABLE, 0);
+        hero_stream_refused(HERO_STREAM_WHY_NO_POSITIONS, 0);
     } else {
 #if defined(_WIN32)
         LARGE_INTEGER move;
@@ -1310,10 +1594,10 @@ int64_t hero_stream_seek(hero_stream *s, int64_t offset, int64_t from) {
         /* Microsoft's page: no pointer is set on a device that does not
          * seek, and `GetFileType` is how to know one. */
         if (kind != HERO_STREAM_KIND_FILE) {
-            hero_stream_fail(HERO_STREAM_NOT_SEEKABLE, 0);
+            hero_stream_refused(HERO_STREAM_WHY_NO_POSITIONS, 0);
         } else if (!SetFilePointerEx(use.fd, move, &reached,
                                      from == HERO_STREAM_FROM_START ? FILE_BEGIN : from == HERO_STREAM_FROM_CURRENT ? FILE_CURRENT : FILE_END)) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_SEEK, hero_stream_os_code());
         } else {
             hero_stream_clear();
             at = (int64_t)reached.QuadPart;
@@ -1322,7 +1606,7 @@ int64_t hero_stream_seek(hero_stream *s, int64_t offset, int64_t from) {
         off_t reached = lseek(use.fd, (off_t)offset, from == HERO_STREAM_FROM_START ? SEEK_SET : from == HERO_STREAM_FROM_CURRENT ? SEEK_CUR : SEEK_END);
 
         if (reached < 0) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_SEEK, hero_stream_os_code());
         } else {
             hero_stream_clear();
             at = (int64_t)reached;
@@ -1341,14 +1625,14 @@ int64_t hero_stream_size(hero_stream *s) {
         return -1;
     }
     if (use.ops != NULL) {
-        hero_stream_fail(HERO_STREAM_NOT_SEEKABLE, 0);
-    } else if (hero_stream_is_file(&use, HERO_STREAM_NOT_SEEKABLE)) {
+        hero_stream_refused(HERO_STREAM_WHY_NO_POSITIONS, 0);
+    } else if (hero_stream_is_file(&use, HERO_STREAM_WHY_NO_POSITIONS)) {
 #if defined(_WIN32)
         LARGE_INTEGER bytes;
 
         bytes.QuadPart = 0;
         if (!GetFileSizeEx(use.fd, &bytes)) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_ASK, hero_stream_os_code());
         } else {
             hero_stream_clear();
             size = (int64_t)bytes.QuadPart;
@@ -1357,7 +1641,7 @@ int64_t hero_stream_size(hero_stream *s) {
         struct stat st;
 
         if (fstat(use.fd, &st) != 0) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_ASK, hero_stream_os_code());
         } else {
             hero_stream_clear();
             size = (int64_t)st.st_size;
@@ -1376,15 +1660,15 @@ int64_t hero_stream_sync(hero_stream *s) {
         return -1;
     }
     if (use.ops != NULL) {
-        hero_stream_fail(HERO_STREAM_UNSUPPORTED, 0);
-    } else if (!hero_stream_is_file(&use, HERO_STREAM_UNSUPPORTED)) {
+        hero_stream_refused(HERO_STREAM_WHY_NO_STORAGE, 0);
+    } else if (!hero_stream_is_file(&use, HERO_STREAM_WHY_NO_STORAGE)) {
         /* The failure is named already. */
     } else if (!use.writes) {
-        hero_stream_fail(HERO_STREAM_DENIED, 0);
+        hero_stream_refused(HERO_STREAM_WHY_NOT_FOR_WRITING, 0);
     } else {
 #if defined(_WIN32)
         if (!FlushFileBuffers(use.fd)) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_SYNC, hero_stream_os_code());
         } else {
             hero_stream_clear();
             answer = 0;
@@ -1403,7 +1687,7 @@ int64_t hero_stream_sync(hero_stream *s) {
             } while (done < 0 && errno == EINTR);
         }
         if (done < 0) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_SYNC, hero_stream_os_code());
         } else {
             hero_stream_clear();
             answer = 0;
@@ -1419,18 +1703,20 @@ int64_t hero_stream_truncate(hero_stream *s, int64_t size) {
     int64_t answer = -1;
 
     if (size < 0) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return -1;
     }
     if (!hero_stream_take(s, &use)) {
         return -1;
     }
     if (use.ops != NULL) {
-        hero_stream_fail(HERO_STREAM_NOT_SEEKABLE, 0);
-    } else if (!hero_stream_is_file(&use, HERO_STREAM_NOT_SEEKABLE)) {
+        hero_stream_refused(HERO_STREAM_WHY_NO_POSITIONS, 0);
+    } else if (!hero_stream_is_file(&use, HERO_STREAM_WHY_NO_POSITIONS)) {
         /* The failure is named already. */
-    } else if (!use.writes || use.appends) {
-        hero_stream_fail(HERO_STREAM_DENIED, 0);
+    } else if (!use.writes) {
+        hero_stream_refused(HERO_STREAM_WHY_NOT_FOR_WRITING, 0);
+    } else if (use.appends) {
+        hero_stream_refused(HERO_STREAM_WHY_APPENDS, 0);
     } else {
 #if defined(_WIN32)
         FILE_END_OF_FILE_INFO end;
@@ -1440,7 +1726,7 @@ int64_t hero_stream_truncate(hero_stream *s, int64_t size) {
          * another thread's read could fall between. */
         end.EndOfFile.QuadPart = size;
         if (!SetFileInformationByHandle(use.fd, FileEndOfFileInfo, &end, (DWORD)sizeof end)) {
-            hero_stream_failed_with(hero_stream_os_code());
+            hero_stream_failed_at(HERO_STREAM_CALL_TRUNCATE, hero_stream_os_code());
         } else {
             hero_stream_clear();
             answer = 0;
@@ -1452,15 +1738,10 @@ int64_t hero_stream_truncate(hero_stream *s, int64_t size) {
             done = ftruncate(use.fd, (off_t)size);
         } while (done < 0 && errno == EINTR);
         if (done < 0) {
-            int64_t code = hero_stream_os_code();
-
-            /* What is left of these two, the size and the kind judged
-             * above, is a standard stream not open to write. */
-            if (code == EINVAL || code == EBADF) {
-                hero_stream_fail(HERO_STREAM_DENIED, code);
-            } else {
-                hero_stream_failed_with(code);
-            }
+            /* What is left of `EINVAL` and `EBADF`, the size and the kind
+             * judged above, is a standard stream not open to write, or one
+             * closed beneath the layer: the table's rows. */
+            hero_stream_failed_bad(HERO_STREAM_CALL_TRUNCATE, use.fd, hero_stream_os_code());
         } else {
             hero_stream_clear();
             answer = 0;
@@ -1536,11 +1817,11 @@ int64_t hero_stream_close(hero_stream *s) {
     hero_stream_leave();
 
     if (found == 0) {
-        hero_stream_fail(HERO_STREAM_NOT_OPEN, 0);
+        hero_stream_refused(HERO_STREAM_WHY_UNOPENED, 0);
         return -1;
     }
     if (found == 1) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_STANDARD, 0);
         return -1;
     }
     if (found == 2) {
@@ -1558,11 +1839,37 @@ int64_t hero_stream_last_os_error(void) {
     return hero_stream_failed_os;
 }
 
+/* -- the table's doors (lane b41-errno-files) ------------------------------ */
+
+int64_t hero_stream_last_why(void) {
+    return hero_stream_failed_why;
+}
+
+int64_t hero_stream_whys(void) {
+    return (int64_t)hero_stream_table.count;
+}
+
+int64_t hero_stream_why_at(int64_t row) {
+    return hero_layer_reason_at(&hero_stream_table, row);
+}
+
+int64_t hero_stream_why_of(int64_t call, int64_t number) {
+    return hero_layer_reason_of(&hero_stream_table, call, number);
+}
+
+int64_t hero_stream_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises) {
+    return hero_layer_reason_kind(&hero_stream_table, why, call, number, arises);
+}
+
+int64_t hero_stream_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_layer_reason_words(&hero_stream_table, why, number, buffer, count);
+}
+
 /* -- for the other members of the layer ---------------------------------- */
 
 hero_stream *hero_stream_make(void *payload, const hero_stream_ops *ops, int64_t kind) {
     if (ops == NULL || kind < HERO_STREAM_KIND_FILE || kind > HERO_STREAM_KIND_OTHER) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return NULL;
     }
     return hero_stream_keep(HERO_STREAM_NO_FD, ops, payload, kind, true, true, false);
@@ -1576,7 +1883,7 @@ void hero_stream_set_error(int64_t kind, int64_t os_error) {
  * `HERO_STREAM_UNSUPPORTED` for a stream that stands on none. */
 static int64_t hero_stream_number_of(const hero_stream_use *use) {
     if (use->ops != NULL) {
-        hero_stream_fail(HERO_STREAM_UNSUPPORTED, 0);
+        hero_stream_refused(HERO_STREAM_WHY_NO_OPERATION, 0);
         return -1;
     }
     hero_stream_clear();
@@ -1629,13 +1936,13 @@ int64_t hero_stream_hold_waitable(hero_stream *s) {
     if (use.ops == NULL) {
         number = hero_stream_number_of(&use);
     } else if (use.ops->waitable == NULL) {
-        hero_stream_fail(HERO_STREAM_UNSUPPORTED, 0);
+        hero_stream_refused(HERO_STREAM_WHY_NO_OPERATION, 0);
     } else {
         /* The slot is busy, so the table's `close` cannot run meanwhile. */
         hero_stream_clear();
         number = use.ops->waitable(use.payload);
         if (number < 0 && hero_stream_failed_kind == HERO_STREAM_OK) {
-            hero_stream_fail(HERO_STREAM_UNSUPPORTED, 0);
+            hero_stream_refused(HERO_STREAM_WHY_NO_OPERATION, 0);
         }
     }
     if (number < 0) {
@@ -1680,7 +1987,7 @@ int64_t hero_stream_hold_payload(hero_stream *s, const hero_stream_ops *ops, voi
     hero_stream_use use;
 
     if (ops == NULL || payload == NULL) {
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return -1;
     }
     if (!hero_stream_take(s, &use)) {
@@ -1688,7 +1995,7 @@ int64_t hero_stream_hold_payload(hero_stream *s, const hero_stream_ops *ops, voi
     }
     if (use.ops != ops) {
         hero_stream_done(&use);
-        hero_stream_fail(HERO_STREAM_INVALID, 0);
+        hero_stream_refused(HERO_STREAM_WHY_ARGUMENT, 0);
         return -1;
     }
     /* The call's own use of the slot stays, as the hold, until the
@@ -1716,7 +2023,7 @@ int64_t hero_stream_release(hero_stream *s) {
     hero_stream_leave();
 
     if (!held) {
-        hero_stream_fail(HERO_STREAM_NOT_OPEN, 0);
+        hero_stream_refused(HERO_STREAM_WHY_UNOPENED, 0);
         return -1;
     }
     hero_stream_done(&use);
