@@ -1564,6 +1564,38 @@ test "run: arguments more bytes than the system takes fail limit, told by what w
 
     assert told
 
+# Defect 3092: a script the system will not run because of the interpreter
+# its `#!` line names fails `permission` naming that interpreter, a file of
+# mode 644 or a folder, by its path and with a working folder, which the start
+# makes whole; it named the script alone, *the system will not run* it, the
+# script itself runnable. POSIX's alone: Windows starts no script by its
+# first line.
+test "run: a script whose interpreter may not be run fails permission naming the interpreter, never the script alone (defect 3092)"
+    if fixture.on_windows()
+        return
+    none: [str] = []
+    folder = fixture.scratch("run-interpreter-denied")
+    assert fixture.text_file(path: folder + "/sh644", text: "#!/bin/sh\necho x\n", mode: 420)
+    interpreters = [fixture.absolute(folder + "/sh644"), fixture.absolute(folder)]
+    refusals = ["is not this user's to run", "is a folder, which no script runs through"]
+
+    for k in range(from: 0, to: 2)
+        tool = fixture.interpreted(folder: folder, name: f"interpreted{k}", interpreter: interpreters[k])
+
+        for dir in ["", fixture.a_folder()]
+            at: str @= ""
+
+            if dir != ""
+                at @ f", at \"{fixture.absolute(tool)}\","
+
+            match run(with_dir(command(tool, none), dir: dir))
+                .ok _ => assert false
+                .err e =>
+                    assert e.code == PERMISSION
+                    assert e.msg == f"starting \"{tool}\": \"{tool}\"{at} may be run, and the interpreter its `#!` line names, \"{interpreters[k]}\", {refusals[k]} (system error {fixture.EACCES})"
+
+    assert fixture.cleared(folder)
+
 test "run: a program that is not there, a zero byte, an empty program, and a variable's name that names none"
     none: [str] = []
 
