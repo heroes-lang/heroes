@@ -38,20 +38,26 @@ use serial/hero_serial
 use serial/internal/calls
 use serial/internal/failure
 use serial/internal/listing
+use serial/internal/whys
 
 ## Codes
 
-# A path that names nothing: `open` of a port that is not there.
+# A path that names nothing: `open` of a port that is not there, a path that
+# runs through a file, a device file whose device is not there; the list of
+# ports where this system has no `/dev`.
 constant NOT_FOUND: str
     failure.NOT_FOUND
 
-# The system refuses the port to this program: its permissions, or another
-# program has it open.
+# The system refuses the port to this program: its permissions, a file
+# protected so that none may write it, a file system mounted read-only, or
+# another program has it open (alone, as this package opens every port).
 constant PERMISSION: str
     failure.PERMISSION
 
-# An argument outside what the function reads, or a path that is no serial
-# port (a file, a folder, the null device).
+# An argument outside what the function reads, a path the system does not
+# take (its links loop, or it or a name in it is longer than the system
+# takes), or a path that is no serial port (a file, a folder, a socket's file,
+# the null device).
 constant INVALID: str
     failure.INVALID
 
@@ -67,7 +73,9 @@ constant TIMEOUT: str
 constant STOPPED: str
     failure.STOPPED
 
-# The process or the machine has no descriptor, handle or memory left.
+# This program has no descriptor or handle left, the machine no open file,
+# memory or pseudo-terminal, or the layer no room for another stream; the
+# message says which.
 constant LIMIT: str
     failure.LIMIT
 
@@ -528,6 +536,12 @@ function open_pseudo() -> Pseudo?
 ## Examples
 
 # The usual settings at 115200 bits a second.
+# The floor's one table of the reasons a call fails for (lane b41-errno-net):
+# the walk makes each row this machine can make, feeds the classifier the
+# rest, and asserts each code and each message whole (`serial/internal/whys`).
+test "the floor's one table: every reason a call fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-net)"
+    assert whys.walked_all()
+
 test "default_settings: 8 data bits, no parity, one stop bit, no flow"
     s = default_settings(baud: 115200)
     assert s.baud == 115200 && s.data_bits == 8

@@ -68,6 +68,62 @@ extern "hero_serial.h" layer
     #
     # - `s`: the stream ended and given back.
     function hero_stream_close(s: hero_stream.Stream consumes) -> i64
+    # Where a call met the reason it failed for (lane b41-errno-net).
+    constant HERO_SERIAL_AT_EVERY: i64
+    constant HERO_SERIAL_AT_LAYER: i64
+    constant HERO_SERIAL_AT_OPEN: i64
+    constant HERO_SERIAL_AT_SETUP: i64
+    constant HERO_SERIAL_AT_SETTINGS: i64
+    constant HERO_SERIAL_AT_CONTROL: i64
+    constant HERO_SERIAL_AT_QUEUE: i64
+    constant HERO_SERIAL_AT_LIST: i64
+    constant HERO_SERIAL_AT_PSEUDO: i64
+    # Why a call failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_SERIAL_WHY_MEMORY: i64
+    constant HERO_SERIAL_WHY_STREAMS: i64
+    constant HERO_SERIAL_WHY_SPEED: i64
+    constant HERO_SERIAL_WHY_KEPT: i64
+    constant HERO_SERIAL_WHY_NO_DESCRIPTOR: i64
+    constant HERO_SERIAL_WHY_NO_OPEN_FILE: i64
+    constant HERO_SERIAL_WHY_NO_MEMORY: i64
+    constant HERO_SERIAL_WHY_NO_RESOURCES: i64
+    constant HERO_SERIAL_WHY_GONE: i64
+    constant HERO_SERIAL_WHY_INTERRUPTED: i64
+    constant HERO_SERIAL_WHY_FAULT: i64
+    constant HERO_SERIAL_WHY_BAD_DESCRIPTOR: i64
+    constant HERO_SERIAL_WHY_NO_SUCH_THING: i64
+    constant HERO_SERIAL_WHY_NO_CALL: i64
+    constant HERO_SERIAL_WHY_NOTHING_THERE: i64
+    constant HERO_SERIAL_WHY_THROUGH_FILE: i64
+    constant HERO_SERIAL_WHY_LOOPS: i64
+    constant HERO_SERIAL_WHY_TOO_LONG: i64
+    constant HERO_SERIAL_WHY_NOT_THIS_USERS: i64
+    constant HERO_SERIAL_WHY_MARKED: i64
+    constant HERO_SERIAL_WHY_READ_ONLY: i64
+    constant HERO_SERIAL_WHY_FOLDER: i64
+    constant HERO_SERIAL_WHY_NO_DEVICE: i64
+    constant HERO_SERIAL_WHY_SOCKET_FILE: i64
+    constant HERO_SERIAL_WHY_HELD: i64
+    constant HERO_SERIAL_WHY_RUNNING: i64
+    constant HERO_SERIAL_WHY_NO_ENCODING: i64
+    constant HERO_SERIAL_WHY_BAD_NAME: i64
+    constant HERO_SERIAL_WHY_NOT_TEXT: i64
+    constant HERO_SERIAL_WHY_SHARED: i64
+    constant HERO_SERIAL_WHY_OPEN_REFUSED: i64
+    constant HERO_SERIAL_WHY_NOT_A_PORT: i64
+    constant HERO_SERIAL_WHY_SETUP_REFUSED: i64
+    constant HERO_SERIAL_WHY_SETTINGS_REFUSED: i64
+    constant HERO_SERIAL_WHY_CONTROL_REFUSED: i64
+    constant HERO_SERIAL_WHY_QUEUE_ARGUMENT: i64
+    constant HERO_SERIAL_WHY_QUEUE_REFUSED: i64
+    constant HERO_SERIAL_WHY_LIST_DENIED: i64
+    constant HERO_SERIAL_WHY_LIST_NONE: i64
+    constant HERO_SERIAL_WHY_LIST_REFUSED: i64
+    constant HERO_SERIAL_WHY_PSEUDO_NONE: i64
+    constant HERO_SERIAL_WHY_PSEUDO_REFUSED: i64
+    constant HERO_SERIAL_WHY_SETTINGS_UNTAKEN: i64
+    constant HERO_SERIAL_WHY_DEVICE_FAILED: i64
     function hero_serial_ports(@buffer: [u8] counted_by count lent, count: u64) -> i64
     function hero_serial_open(path: cstr lent) -> hero_stream.Stream acquires hero_stream_close
     function hero_serial_configure(s: hero_stream.Stream, baud: i64, data_bits: i64, parity: i64, stop_bits: i64, flow: i64) -> i64
@@ -85,6 +141,12 @@ extern "hero_serial.h" layer
     function hero_serial_pseudo_path(s: hero_stream.Stream, @buffer: [u8] counted_by count lent, count: u64) -> i64
     function hero_serial_last_error() -> i64
     function hero_serial_last_os_error() -> i64
+    function hero_serial_last_why() -> i64
+    function hero_serial_whys() -> i64
+    function hero_serial_why_at(row: i64) -> i64
+    function hero_serial_why_of(stage: i64, number: i64) -> i64
+    function hero_serial_why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    function hero_serial_why_words(why: i64, number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
 
 ## Ports
 
@@ -265,6 +327,56 @@ function last_error() -> i64
 # where the layer itself refused.
 function last_os_error() -> i64
     return hero_serial_last_os_error()
+
+# The reason of the last call's failure on this thread, a
+# `HERO_SERIAL_WHY_*`; 0 where it did not fail, or failed on an argument or a
+# stream.
+function last_why() -> i64
+    return hero_serial_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of
+# its own.
+function whys() -> i64
+    return hero_serial_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_serial_why_at(row)
+
+# The reason the floor gives the platform's number `number` at the stage
+# `stage`: the stage's row of that number, then the row every stage shares,
+# then the stage's last row; 0 for a stage this platform does not meet.
+#
+# - `stage`: a `HERO_SERIAL_AT_*`.
+# - `number`: the platform's number.
+function why_of(stage: i64, number: i64) -> i64
+    return hero_serial_why_of(stage: stage, number: number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_SERIAL_WHY_*`.
+# - `stage`: set to the row's `HERO_SERIAL_AT_*`.
+# - `number`: set to the row's number, the system's, or 0 at the layer.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    return hero_serial_why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `number` in them, into
+# `buffer`, with no zero after them: their length in bytes, an answer greater
+# than `n` saying the buffer was short, which then holds nothing; -1 where
+# this platform holds no row for `why`.
+#
+# - `why`: a `HERO_SERIAL_WHY_*`.
+# - `number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_serial_why_words(why: why, number: number, @buffer, n: n)
 
 ## Tests
 

@@ -1,0 +1,559 @@
+# The walk of the floor's one table of the reasons a call of `serial` fails
+# for (lane b41-errno-net, 2026-12-04; lane b41-proctable's shape,
+# `process/internal/whys.hero`), which `serial`'s test of that table runs
+# (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made, and the reason, the code and the whole message a program
+# reads (`failure.last`) are asserted: a path that names nothing, one that runs
+# through a file, one whose links loop, one holding a name too long, a folder,
+# a file of mode 000 (fed where this user is root, who opens it), Darwin's
+# sealed system file (`EPERM`), a pseudo-terminal's modem lines (`ENOTTY`),
+# and on Linux a pseudo-terminal's parity, which it does not keep, and a speed
+# its terminals name no number for. Where it cannot, a descriptor table full,
+# a device unplugged, a socket's file (measured by the lane's C probe,
+# `logs/b41/errno-net/probe/`), its number is fed to the classifier
+# (`hero_serial.why_of`), which must find the row back, and its code and words
+# are asserted. Every row says whether a call can meet it, and that is
+# asserted too; the rows each platform holds are listed, so a row left out of
+# the table is a failure as much as a row the walk does not know.
+#
+# Measured on 2026-12-04 on this Mac (Darwin 27.2.1) and in the Linux arm64
+# image `heroes-linux-gtk:arm64`; Windows' rows are fed, unrun on the day.
+
+use io/hero_stream
+use os
+use os/hero_sys
+use serial/hero_serial
+use serial/internal/failure
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_dir_remove_tree(path: cstr lent) -> i64
+    function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
+    function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_serial.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+# The reasons this platform's table holds, in no order.
+function owed_whys() -> [i64]
+    out: [i64] @= [
+        hero_serial.HERO_SERIAL_WHY_MEMORY
+        hero_serial.HERO_SERIAL_WHY_STREAMS
+        hero_serial.HERO_SERIAL_WHY_KEPT
+        hero_serial.HERO_SERIAL_WHY_NO_DESCRIPTOR
+        hero_serial.HERO_SERIAL_WHY_NO_MEMORY
+        hero_serial.HERO_SERIAL_WHY_GONE
+        hero_serial.HERO_SERIAL_WHY_NO_SUCH_THING
+        hero_serial.HERO_SERIAL_WHY_NO_CALL
+        hero_serial.HERO_SERIAL_WHY_NOTHING_THERE
+        hero_serial.HERO_SERIAL_WHY_TOO_LONG
+        hero_serial.HERO_SERIAL_WHY_NOT_THIS_USERS
+        hero_serial.HERO_SERIAL_WHY_OPEN_REFUSED
+        hero_serial.HERO_SERIAL_WHY_SETUP_REFUSED
+        hero_serial.HERO_SERIAL_WHY_SETTINGS_REFUSED
+        hero_serial.HERO_SERIAL_WHY_CONTROL_REFUSED
+        hero_serial.HERO_SERIAL_WHY_QUEUE_REFUSED
+        hero_serial.HERO_SERIAL_WHY_LIST_NONE
+        hero_serial.HERO_SERIAL_WHY_LIST_DENIED
+        hero_serial.HERO_SERIAL_WHY_LIST_REFUSED
+    ]
+
+    if on_windows()
+        for why in [hero_serial.HERO_SERIAL_WHY_NO_RESOURCES, hero_serial.HERO_SERIAL_WHY_DEVICE_FAILED, hero_serial.HERO_SERIAL_WHY_BAD_NAME, hero_serial.HERO_SERIAL_WHY_NOT_TEXT, hero_serial.HERO_SERIAL_WHY_SHARED, hero_serial.HERO_SERIAL_WHY_NOT_A_PORT]
+            out @ out.push(why)
+
+        return out
+
+    for why in [hero_serial.HERO_SERIAL_WHY_NO_OPEN_FILE, hero_serial.HERO_SERIAL_WHY_INTERRUPTED, hero_serial.HERO_SERIAL_WHY_FAULT, hero_serial.HERO_SERIAL_WHY_BAD_DESCRIPTOR, hero_serial.HERO_SERIAL_WHY_THROUGH_FILE, hero_serial.HERO_SERIAL_WHY_LOOPS, hero_serial.HERO_SERIAL_WHY_MARKED, hero_serial.HERO_SERIAL_WHY_READ_ONLY, hero_serial.HERO_SERIAL_WHY_FOLDER, hero_serial.HERO_SERIAL_WHY_NO_DEVICE, hero_serial.HERO_SERIAL_WHY_SOCKET_FILE, hero_serial.HERO_SERIAL_WHY_HELD, hero_serial.HERO_SERIAL_WHY_RUNNING, hero_serial.HERO_SERIAL_WHY_SETTINGS_UNTAKEN, hero_serial.HERO_SERIAL_WHY_QUEUE_ARGUMENT, hero_serial.HERO_SERIAL_WHY_PSEUDO_NONE, hero_serial.HERO_SERIAL_WHY_PSEUDO_REFUSED]
+        out @ out.push(why)
+
+    if on_linux()
+        out @ out.push(hero_serial.HERO_SERIAL_WHY_SPEED)
+    else
+        out @ out.push(hero_serial.HERO_SERIAL_WHY_NO_ENCODING)
+    return out
+
+# The reasons no call of the floor can meet, each kept as a row and said so;
+# Darwin's ETXTBSY among them, measured: it opens a running program to write.
+function never() -> [i64]
+    out: [i64] @= [
+        hero_serial.HERO_SERIAL_WHY_INTERRUPTED
+        hero_serial.HERO_SERIAL_WHY_FAULT
+        hero_serial.HERO_SERIAL_WHY_BAD_DESCRIPTOR
+        hero_serial.HERO_SERIAL_WHY_QUEUE_ARGUMENT
+    ]
+
+    if on_windows()
+        out @ out.push(hero_serial.HERO_SERIAL_WHY_LIST_NONE)
+
+    if !on_windows() && !on_linux()
+        out @ out.push(hero_serial.HERO_SERIAL_WHY_RUNNING)
+    return out
+
+# The code the reason `why` owes: README § A4's one meaning of each.
+function owed_code(why: i64) -> str
+    limits = [
+        hero_serial.HERO_SERIAL_WHY_MEMORY
+        hero_serial.HERO_SERIAL_WHY_STREAMS
+        hero_serial.HERO_SERIAL_WHY_NO_DESCRIPTOR
+        hero_serial.HERO_SERIAL_WHY_NO_OPEN_FILE
+        hero_serial.HERO_SERIAL_WHY_NO_MEMORY
+        hero_serial.HERO_SERIAL_WHY_NO_RESOURCES
+        hero_serial.HERO_SERIAL_WHY_PSEUDO_NONE
+    ]
+    unsupported = [
+        hero_serial.HERO_SERIAL_WHY_SPEED
+        hero_serial.HERO_SERIAL_WHY_KEPT
+        hero_serial.HERO_SERIAL_WHY_NO_SUCH_THING
+        hero_serial.HERO_SERIAL_WHY_NO_CALL
+        hero_serial.HERO_SERIAL_WHY_SETTINGS_UNTAKEN
+    ]
+    invalid = [
+        hero_serial.HERO_SERIAL_WHY_LOOPS
+        hero_serial.HERO_SERIAL_WHY_TOO_LONG
+        hero_serial.HERO_SERIAL_WHY_NO_ENCODING
+        hero_serial.HERO_SERIAL_WHY_NOT_TEXT
+        hero_serial.HERO_SERIAL_WHY_FOLDER
+        hero_serial.HERO_SERIAL_WHY_SOCKET_FILE
+        hero_serial.HERO_SERIAL_WHY_NOT_A_PORT
+    ]
+    permission = [
+        hero_serial.HERO_SERIAL_WHY_NOT_THIS_USERS
+        hero_serial.HERO_SERIAL_WHY_MARKED
+        hero_serial.HERO_SERIAL_WHY_READ_ONLY
+        hero_serial.HERO_SERIAL_WHY_HELD
+        hero_serial.HERO_SERIAL_WHY_SHARED
+        hero_serial.HERO_SERIAL_WHY_LIST_DENIED
+    ]
+    not_found = [
+        hero_serial.HERO_SERIAL_WHY_NOTHING_THERE
+        hero_serial.HERO_SERIAL_WHY_THROUGH_FILE
+        hero_serial.HERO_SERIAL_WHY_NO_DEVICE
+        hero_serial.HERO_SERIAL_WHY_BAD_NAME
+    ]
+
+    if holds(limits, n: why)
+        return failure.LIMIT
+
+    if holds(unsupported, n: why)
+        return failure.UNSUPPORTED
+
+    if holds(invalid, n: why)
+        return failure.INVALID
+
+    if holds(permission, n: why)
+        return failure.PERMISSION
+
+    if holds(not_found, n: why) || why == hero_serial.HERO_SERIAL_WHY_LIST_NONE && !on_windows()
+        return failure.NOT_FOUND
+
+    if why == hero_serial.HERO_SERIAL_WHY_GONE || why == hero_serial.HERO_SERIAL_WHY_DEVICE_FAILED
+        return failure.CLOSED
+    return failure.FAILED
+
+# The words the reason `why` owes with the system's number `n`, on this
+# platform.
+function owed_words(why: i64, n: i64) -> str
+    number = f"(system error {n})"
+
+    if why == hero_serial.HERO_SERIAL_WHY_MEMORY
+        return "this layer had no memory left for the port's record"
+
+    if why == hero_serial.HERO_SERIAL_WHY_STREAMS
+        return "this program holds as many streams as the layer keeps for one process, 65,536 open and not closed"
+
+    if why == hero_serial.HERO_SERIAL_WHY_SPEED
+        return "this system's terminals name no such speed"
+
+    if why == hero_serial.HERO_SERIAL_WHY_KEPT
+        return "the port's driver kept other settings than those asked, and the port was put back as it was"
+
+    if on_windows()
+        return owed_windows(why: why, number: number)
+    return owed_posix(why: why, number: number)
+
+function owed_windows(why: i64, number: str) -> str
+    if why == hero_serial.HERO_SERIAL_WHY_NO_DESCRIPTOR
+        return f"this program holds as many handles as it may open, and the port needed one more {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_MEMORY
+        return f"the system had no memory left for the port {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_RESOURCES
+        return f"the system had no resources left for the port {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_GONE
+        return f"the port's device is gone: unplugged, or its driver no longer answers {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_DEVICE_FAILED
+        return f"the port's device is not working: unplugged, or failed {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_SUCH_THING
+        return f"the port's driver has no such thing: a setting, a line or a request it does not take {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_CALL
+        return f"the port's driver does not take the request asked of it {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NOTHING_THERE
+        return f"no port or file is at the name {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_BAD_NAME
+        return f"no port is at the name: it is none Windows takes for a file or a device {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_TOO_LONG
+        return f"the name, or a part of it, is longer than Windows takes {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NOT_TEXT
+        return f"the name is no UTF-8 text, which Windows needs to open it {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NOT_THIS_USERS
+        return f"Windows refuses the port to this program: another program has it open, which Windows tells this way, or it is not this user's {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_SHARED
+        return f"another program has the port open and shares it with none {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_OPEN_REFUSED
+        return f"Windows refused to open the name {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NOT_A_PORT
+        return f"what the name opens is no serial port: no device of characters, or one that keeps no port's state {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_SETUP_REFUSED
+        return f"Windows refused to set the port up as this layer opens every port, its bytes passed as they are {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_SETTINGS_REFUSED
+        return f"Windows refused the port's settings or its timeouts {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_CONTROL_REFUSED
+        return f"Windows refused the port's lines, its break or its queues' count {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_QUEUE_REFUSED
+        return f"Windows refused to empty or drain the port's queues {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_LIST_NONE
+        return f"the registry holds no list of serial ports, which this layer reads as no port at all {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_LIST_DENIED
+        return f"the registry's list of serial ports is not this user's to read {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_LIST_REFUSED
+        return f"Windows refused to read the registry's list of serial ports {number}"
+    return ""
+
+function owed_posix(why: i64, number: str) -> str
+    if why == hero_serial.HERO_SERIAL_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the call needed one more {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the call needed one more {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_MEMORY
+        return f"the system had no memory left for the call {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_GONE
+        return f"the port's device answered with an input or output error: unplugged, or its line hung up {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it: a port's stays open while a call holds it {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_SUCH_THING
+        return f"the port's driver has no such thing: a request it does not take, as a pseudo-terminal takes none of a modem's lines {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NOTHING_THERE
+        return f"nothing is at the path {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_THROUGH_FILE
+        return f"nothing is at the path: it runs through a file as if it were a folder {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_LOOPS
+        return f"the path cannot be followed: it runs through links that loop, or through more links than the system follows {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_TOO_LONG
+        return f"the path, or a name in it, is longer than this system takes {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NOT_THIS_USERS
+        return f"the port is not this user's to read and write, or a folder on its path is not this user's to search {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_MARKED
+        return f"the file at the path is protected so that none may write it, by a mark of its own or a rule of this system's {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_READ_ONLY
+        return f"the path stands on a file system mounted read-only, and a port is opened to read and write {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_FOLDER
+        return f"the path names a folder, which is no port {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_DEVICE
+        return f"the path names a device file whose device is not there {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_SOCKET_FILE
+        return f"the path names a socket's file, which is no port {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_ENCODING
+        return f"the path is no name the encoding of its file system takes {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_HELD
+        return f"another program holds the port open alone, as this layer holds every port it opens {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_RUNNING
+        return f"the path names a program running now, which the system lets nobody open to write {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_OPEN_REFUSED
+        return f"the system refused to open the path {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_SETUP_REFUSED
+        return f"the system refused to set the port up as this layer opens every port, held alone and its bytes passed as they are {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_SETTINGS_UNTAKEN
+        return f"the port's driver does not take the settings asked: a speed, a size of character, a parity, a stop or a flow it has no such thing for {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_SETTINGS_REFUSED
+        return f"the system refused to read or change the port's settings {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_CALL
+        return f"the port's driver does not take the request asked of it {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_CONTROL_REFUSED
+        return f"the system refused the port's lines, its break or its queues' count {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_QUEUE_ARGUMENT
+        return f"the system refused the queue the call named, which this layer names valid {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_QUEUE_REFUSED
+        return f"the system refused to empty or drain the port's queues {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_LIST_DENIED
+        return f"the folder `/dev` is not this user's to read {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_LIST_NONE
+        return f"this system has no folder `/dev` {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_LIST_REFUSED
+        return f"the system refused to list the folder `/dev` {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_PSEUDO_NONE
+        return f"the system gave no pseudo-terminal: it has none left, or no device that makes one {number}"
+
+    if why == hero_serial.HERO_SERIAL_WHY_PSEUDO_REFUSED
+        return f"the system refused the pseudo-terminal or its port side {number}"
+    return ""
+
+# The number a row is fed with: its own, or 0 for a stage's last row and for
+# a row only a question of the path reaches, which no other row of the stage
+# holds.
+function fed_number(r: Row) -> i64
+    if r.number == ANY || r.number == -9223372036854775807
+        return 0
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the layer's own rows and those
+# only a question of the path reaches, the row the classifier finds for its
+# number at its stage. What differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = failure.code_of(r.kind)
+    words = failure.said(why: why, number: n)
+    back = hero_serial.why_of(stage: r.stage, number: n)
+    agrees = r.stage == hero_serial.HERO_SERIAL_AT_LAYER || r.number == -9223372036854775807 || back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, n: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, arises {r.arises}): {words}")
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, n: n)}")
+    return false
+
+# Whether the call just made failed for `why`, of its row's kind, its
+# message `t: ` and the words owed with the number it gave.
+function made(why: i64) -> bool
+    got_why = hero_serial.last_why()
+    got_kind = hero_serial.last_error()
+    n = hero_serial.last_os_error()
+    answer: ()? = failure.last(asked: "t")
+    want = "t: " + owed_words(why: why, n: n)
+
+    match answer
+        .ok _ =>
+            print(f"reason {why}: made nothing")
+            return false
+        .err e =>
+            if got_why == why && got_kind == row(why).kind && e.code == owed_code(why) && e.msg == want
+                return true
+            print(f"reason {why}: made {got_why}, kind {got_kind} ({e.code}): {e.msg}")
+            print(f"reason {why}: owed ({owed_code(why)}): {want}")
+            return false
+
+# Whether opening `path` as a port failed for `why`; where it opened, this
+# user can open it (root, for a file of mode 000), and `fed_too` says the row
+# is then fed alone.
+function opened_as(path: str, why: i64, fed_too: bool) -> bool
+    s @= hero_serial.open(path)
+
+    if s != nullptr
+        _ = hero_stream.close(@s)
+
+        if fed_too
+            return true
+        print(f"reason {why}: \"{path}\" opened")
+        return false
+    return made(why)
+
+# The scratch folder of the walk, made.
+function place() -> str
+    folder = f"build/rebel-hero_serial-{os.pid()}-whys"
+    _ = hero_fs_mkdir_all(folder.cstr())
+    return folder
+
+# A pseudo-terminal's port side opened, its controlling side `c` kept open
+# by the caller.
+function port_of(c: hero_stream.Stream) -> hero_stream.Stream
+    return hero_serial.open(hero_serial.test_path_of(c))
+
+# A pseudo-terminal's modem lines asked: it has none.
+function no_lines() -> bool
+    c @= hero_serial.pseudo()
+    p @= port_of(c)
+    got = hero_serial.lines(p)
+    every = c != nullptr && p != nullptr && got == -1 && made(hero_serial.HERO_SERIAL_WHY_NO_SUCH_THING)
+    _ = hero_stream.close(@p)
+    _ = hero_stream.close(@c)
+    return every
+
+# A setting asked of a pseudo-terminal on Linux, which keeps 8 bits and no
+# parity: `kept`, an odd parity; else a speed its terminals name no number
+# for.
+function linux_setting(why: i64) -> bool
+    c @= hero_serial.pseudo()
+    p @= port_of(c)
+    baud: i64 @= 9600
+    parity: i64 @= hero_serial.HERO_SERIAL_PARITY_ODD
+
+    if why == hero_serial.HERO_SERIAL_WHY_SPEED
+        baud @ 12345
+        parity @ hero_serial.HERO_SERIAL_PARITY_NONE
+    got = hero_serial.configure(
+        p,
+        baud: baud,
+        data_bits: 8,
+        parity: parity,
+        stop_bits: hero_serial.HERO_SERIAL_STOP_ONE,
+        flow: 0
+    )
+    every = c != nullptr && p != nullptr && got == -1 && made(why)
+    _ = hero_stream.close(@p)
+    _ = hero_stream.close(@c)
+    return every
+
+# Whether `why` is walked: made where this machine makes it, and fed to the
+# classifier always.
+function walked(why: i64, at: str) -> bool
+    if !fed(why)
+        return false
+
+    if on_windows()
+        return true
+
+    if why == hero_serial.HERO_SERIAL_WHY_NOTHING_THERE
+        return opened_as(path: at + "/none", why: why, fed_too: false)
+
+    if why == hero_serial.HERO_SERIAL_WHY_THROUGH_FILE
+        if write_file(path: at + "/file", text: "x").is_err()
+            print(f"reason {why}: the file \"{at}/file\" could not be written")
+            return false
+        return opened_as(path: at + "/file/x", why: why, fed_too: false)
+
+    if why == hero_serial.HERO_SERIAL_WHY_LOOPS
+        _ = hero_fs_symlink(target: "loop2".cstr(), name: (at + "/loop1").cstr())
+        _ = hero_fs_symlink(target: "loop1".cstr(), name: (at + "/loop2").cstr())
+        return opened_as(path: at + "/loop1", why: why, fed_too: false)
+
+    if why == hero_serial.HERO_SERIAL_WHY_TOO_LONG
+        return opened_as(path: at + "/" + repeat("a", 300), why: why, fed_too: false)
+
+    if why == hero_serial.HERO_SERIAL_WHY_NOT_THIS_USERS
+        if write_file(path: at + "/closed", text: "x").is_err()
+            print(f"reason {why}: the file \"{at}/closed\" could not be written")
+            return false
+        _ = hero_fs_set_mode((at + "/closed").cstr(), mode: 0)
+        return opened_as(path: at + "/closed", why: why, fed_too: true)
+
+    if why == hero_serial.HERO_SERIAL_WHY_FOLDER
+        return opened_as(path: at, why: why, fed_too: false)
+
+    if why == hero_serial.HERO_SERIAL_WHY_MARKED && !on_linux()
+        return opened_as(path: "/System/Library/CoreServices/SystemVersion.plist", why: why, fed_too: false)
+
+    if why == hero_serial.HERO_SERIAL_WHY_NO_SUCH_THING
+        return no_lines()
+
+    if on_linux() && (why == hero_serial.HERO_SERIAL_WHY_KEPT || why == hero_serial.HERO_SERIAL_WHY_SPEED)
+        return linux_setting(why)
+    return true
+
+# Whether every row of the table this platform holds is walked, each reason
+# once, and the table holds every reason owed here and no other.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+    at = place()
+
+    for row_at in range(from: 0, to: hero_serial.whys())
+        why = hero_serial.why_at(row_at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {row_at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !walked(why, at: at)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    _ = hero_fs_set_mode((at + "/closed").cstr(), mode: 420)
+    return every && hero_serial.why_at(hero_serial.whys()) == 0 && hero_dir_remove_tree(at.cstr()) == HERO_OS_OK

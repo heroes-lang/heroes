@@ -390,8 +390,13 @@ test "lines and set_line: a pseudo-terminal has none, told as unsupported with w
             match set_line(p.port, line: hero_serial.HERO_SERIAL_LINE_DTR, name: "DTR", on: false)
                 .ok _ => assert false
                 .err e =>
+                    # The system's number follows the words, as every row of the
+                    # floor's table ends (lane b41-errno-net): Darwin's
+                    # ENOTTY, Linux's own.
+                    number = hero_serial.last_os_error()
                     assert e.code == failure.UNSUPPORTED
-                    assert e.msg == "dropping DTR of the port \"" + pseudo_path(p.controller).must() + "\": " + NO_LINES
+                    assert number != 0
+                    assert e.msg == "dropping DTR of the port \"" + pseudo_path(p.controller).must() + "\": " + NO_LINES + f" (system error {number})"
 
             test_close(@p)
 
