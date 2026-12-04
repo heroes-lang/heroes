@@ -59,6 +59,7 @@ use tls/hero_tls
 use tls/internal/connections
 use tls/internal/fixture
 use tls/internal/loopback
+use tls/internal/whys
 
 ## Codes
 
@@ -523,6 +524,11 @@ constant TEST_SELF_KEY: str
 
 # Where this machine has no TLS library, every call fails `unsupported`,
 # which `is_available` tells before any is made.
+# The reasons a call fails for (lane b41-errno-net): a socket's told by
+# `net`'s rows, made; this member's own table walked (`tls/internal/whys`).
+test "the reasons a call fails for: a socket's told by net's rows, made, and this member's own table walked, its code and words asserted (lane b41-errno-net)"
+    assert whys.walked_all()
+
 test "is_available: asked before a connection is made"
     if !is_available()
         made = connect(
@@ -711,7 +717,7 @@ test "close_listener: the port listens no more once it returns"
                     loopback.closed_or_given(@stream)
                     assert false
                 .err e =>
-                    said = "connecting over TLS to 127.0.0.1 port " + to_str(port) + ": nothing listens there"
+                    said = "connecting over TLS to 127.0.0.1 port " + to_str(port) + ": nothing listens at that address and port"
                     assert e.code == CLOSED
                     assert e.msg.len() >= said.len() && e.msg.slice(from: 0, to: said.len()) == said
 

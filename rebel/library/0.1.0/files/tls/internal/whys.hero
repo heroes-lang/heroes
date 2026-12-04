@@ -1,0 +1,229 @@
+# The walk of the reasons a call of `tls` fails for (lane b41-errno-net,
+# 2026-12-04; lane b41-proctable's shape, `process/internal/whys.hero`), which
+# `tls`'s test of them runs (`walked_all`). No program calls it.
+#
+# **A SOCKET'S REASON IS `net`'S ROW, TOLD BY ITS WORDS**: a connection to a
+# port nothing listens on and a listener on a port another holds are made,
+# and the row of `net`'s table they were told by, the kind, the code and the
+# whole message a program reads (`failure.last`) are asserted, the words
+# written out here as `net`'s table holds them. **THIS MEMBER'S OWN TABLE**
+# holds the resolver's answers of Network.framework on Apple systems, each
+# row fed by its number to the classifier, which must find it back, its code
+# and words asserted; on the other systems it holds none, a name being
+# resolved by `net`.
+#
+# Measured on 2026-12-04 on this Mac (Darwin 27.2.1) and in the Linux arm64
+# image `heroes-linux-gtk:arm64`; Windows' answers unrun on the day.
+
+use bytes
+use io/hero_stream
+use net/hero_net
+use os/hero_sys
+use tls/hero_tls
+use tls/internal/failure
+use tls/internal/fixture
+
+function on_apple() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_DARWIN
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`.
+constant ANY: i64
+    -9223372036854775808
+
+# The resolver's rows of this member's own table on Apple systems, with the
+# numbers of `dns_sd.h` (macOS 27.2.1 SDK), each with its code and words.
+record Owed
+    why: i64
+    number: i64
+    code: str
+    words: str
+
+function owed_apple() -> [Owed]
+    return [
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NO_SUCH_NAME,
+            number: -65538,
+            code: failure.NOT_FOUND,
+            words: "the resolver knows no such name (DNS error -65538)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NO_SUCH_RECORD,
+            number: -65554,
+            code: failure.NOT_FOUND,
+            words: "the resolver knows the name, and it holds no address of the kind asked (DNS error -65554)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NAME_TIMED_OUT,
+            number: -65568,
+            code: failure.FAILED,
+            words: "the resolver could not answer in its time: the name's servers did not reply, or the network is down; asking again later may answer (DNS error -65568)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NO_ROUTER,
+            number: -65566,
+            code: failure.FAILED,
+            words: "the resolver finds no router set up: this machine reaches no network now (DNS error -65566)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NAME_MEMORY,
+            number: -65539,
+            code: failure.LIMIT,
+            words: "the resolver had no memory left (DNS error -65539)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NOT_RUNNING,
+            number: -65563,
+            code: failure.FAILED,
+            words: "this system's resolver, its mDNSResponder, is not running (DNS error -65563)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NAME_DENIED,
+            number: -65570,
+            code: failure.PERMISSION,
+            words: "a policy of this system's, its local network privacy among them, keeps this program from the name (DNS error -65570)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NAME_NOT_PERMITTED,
+            number: -65571,
+            code: failure.PERMISSION,
+            words: "the system does not permit this program to resolve the name (DNS error -65571)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NAME_REFUSED_BY_SERVERS,
+            number: -65553,
+            code: failure.FAILED,
+            words: "the name's servers refused to answer (DNS error -65553)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NAME_DEFUNCT,
+            number: -65569,
+            code: failure.FAILED,
+            words: "the resolver's connection to its daemon ended (DNS error -65569)"
+        )
+        Owed(
+            why: hero_tls.HERO_TLS_WHY_NAME_FAILED,
+            number: -65537,
+            code: failure.FAILED,
+            words: "the resolver failed (DNS error -65537)"
+        )
+    ]
+
+# The words of the reason `why` of this member's own table, with `number`.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_tls.why_words(why: why, os_number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_tls.why_words(why: why, os_number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
+
+# Whether the row `o` is this member's as owed: found again by its number at
+# the resolver's stage (the last row by a number no other row holds), its
+# kind's code, its words, and met by a call.
+function fed(o: Owed) -> bool
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_tls.why_kind(why: o.why, stage: @stage, os_number: @number, arises: @arises)
+    back = hero_tls.why_of(stage: hero_tls.HERO_TLS_AT_NAME, os_number: o.number)
+    code = failure.told(kind).code
+    words = said(why: o.why, number: o.number)
+    found_again = back == o.why && (number == o.number || number == ANY)
+
+    if kind >= 0 && stage == hero_tls.HERO_TLS_AT_NAME && found_again && arises == 1 && code == o.code && words == o.words
+        return true
+    print(f"reason {o.why}: fed ({code}, found again as {back}, arises {arises}): {words}")
+    print(f"reason {o.why}: owed ({o.code}): {o.words}")
+    return false
+
+# Whether the call just made failed told by `net`'s row `net_why`, of the
+# kind `kind`, its code `code` and its message `t: ` and `words`, the
+# system's number after them.
+function made(net_why: i64, kind: i64, code: str, words: str) -> bool
+    got = hero_tls.last_net_why()
+    got_kind = hero_tls.last_error()
+    n = hero_tls.last_os_error()
+    answer: ()? = failure.last(asked: "t")
+    want = f"t: {words} (system error {n})"
+
+    match answer
+        .ok _ =>
+            print(f"net reason {net_why}: made nothing")
+            return false
+        .err e =>
+            if got == net_why && got_kind == kind && e.code == code && e.msg == want
+                return true
+            print(f"net reason {net_why}: made {got}, kind {got_kind} ({e.code}): {e.msg}")
+            print(f"net reason {net_why}: owed {kind} ({code}): {want}")
+            return false
+
+# A TLS connection to a port of the loopback nothing listens on.
+function refused() -> bool
+    roots: [u8] @= []
+    s @= hero_tls.connect(
+        host: "127.0.0.1",
+        port: hero_tls.test_silent_port(),
+        ms: 15000,
+        roots: @roots,
+        roots_count: 0,
+        protocols: "",
+        checks: hero_tls.HERO_TLS_CHECK_ALL
+    )
+
+    if s != nullptr
+        _ = hero_stream.close(@s)
+        print("the TLS connection to a silent port was made")
+        return false
+    return made(
+        net_why: hero_net.HERO_NET_WHY_CONNECT_REFUSED,
+        kind: hero_tls.HERO_TLS_REFUSED,
+        code: failure.CLOSED,
+        words: "nothing listens at that address and port: the connection was refused"
+    )
+
+# A TLS listener on a port another TLS listener holds.
+function taken() -> bool
+    first @= hero_tls.test_listener()
+    chain: [u8] @= bytes.from_text(fixture.LOCALHOST_CHAIN)
+    key: [u8] @= bytes.from_text(fixture.LOCALHOST_KEY)
+    second @= hero_tls.listen(
+        address: "127.0.0.1",
+        port: hero_tls.port_of(first),
+        chain: @chain,
+        chain_count: hero_tls.test_count(chain),
+        key: @key,
+        key_count: hero_tls.test_count(key),
+        protocols: ""
+    )
+    every = first != nullptr && second == nullptr && made(net_why: hero_net.HERO_NET_WHY_BIND_IN_USE, kind: hero_tls.HERO_TLS_IN_USE, code: failure.EXISTS, words: "another socket holds that address and port already")
+    _ = hero_tls.close_listener(@second)
+    _ = hero_tls.close_listener(@first)
+    return every
+
+# Whether every reason is walked: the two a socket gives made on every
+# platform, and this member's own rows fed where they are held, its table
+# holding those and no other.
+function walked_all() -> bool
+    every: bool @= refused() && taken()
+    owed: [Owed] @= []
+
+    if on_apple()
+        owed @ owed_apple()
+
+    if hero_tls.whys() != owed.len()
+        print(f"this member's table holds {hero_tls.whys()} rows here, and {owed.len()} are owed")
+        every @ false
+
+    for o in owed
+        if !fed(o)
+            every @ false
+
+    return every && hero_tls.why_at(hero_tls.whys()) == 0
