@@ -9,6 +9,7 @@ use unicode/encodings/internal/chinese
 use unicode/encodings/internal/japanese
 use unicode/encodings/internal/korean
 use unicode/encodings/internal/registry
+use unicode/normalize
 
 # A script, for the words of a reading: Latin, ASCII's letters among them.
 constant LATIN: i64
@@ -140,6 +141,17 @@ function plausibility(text: str, n: i64) -> f64
 # rounded to nothing, as e raised to it is below -60, so readings that are
 # all far from text are still told apart. `own` is `own_letters()`, which a
 # caller judging many readings sums once.
+#
+# A combining mark is part of the letter before it, as `alphabets_table`
+# counted letters, in text composed (NFC) and never a mark: where the letter
+# and its marks compose into one letter, as Vietnamese's tones written apart
+# in windows-1258 do, that letter is the one counted; a mark of the letter's
+# own script that composes into none, as Thai's, Hebrew's points and
+# Arabic's vowel signs, costs nothing; a mark no letter carries, or one of
+# another script than its letter's that composes into none, costs 1, as a
+# letter no language uses does, and so does a mark past the `MOST_MARKS` one
+# letter carries (defect 3067). Counted as letters of their own, the marks
+# charged Thai in windows-874 so much that GBK read it first.
 function exponent(text: str, n: i64, own: Own lent) -> f64
     mess: f64 @= 0.0
     above: i64 @= 0
@@ -159,6 +171,14 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
     half_kana: i64 @= 0
     previous_digit: bool @= false
     previous_point: i64 @= 0
+
+    # Where the letter the marks after it belong to begins, -1 where no
+    # letter stands before them; its script; the entry of `letters` it is
+    # counted under, -1 where it is not counted; how many marks it carries.
+    cluster_at: i64 @= -1
+    cluster_script: i64 @= 0
+    counted: i64 @= -1
+    carried: i64 @= 0
     at: i64 @= 0
 
     while at < text.len()
@@ -167,6 +187,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
         width = unicode.len_at(text, at)
         point = unicode.code_point_at(text, at)
         letter: bool @= false
+        mark: bool @= false
         lower: bool @= false
         script: i64 @= 0
 
@@ -175,8 +196,6 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
                 letter @ true
                 lower @ b >= 'a'
                 script @ LATIN
-                small = point | 0x20
-                letters[small] @ letters[small].default(0) + 1
             else if b < 0x20 && b != 9 && b != 10 && b != 12 && b != 13 || b == 0x7f
                 mess @ mess + 3.0
         else
@@ -192,6 +211,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
                 lower @ kind == "Ll"
 
                 if major == "M"
+                    mark @ true
                     lower @ previous_lower
 
                     if script == OTHER
@@ -218,9 +238,33 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
             if previous_letter && previous_lower && !lower && point >= 0x80 && unicode.simple_lower(point) != point
                 mess @ mess + 1.0
 
-            if point >= 0x80 && script != CJK && script != HANGUL && script != OTHER
-                low = unicode.simple_lower(point)
-                letters[low] @ letters[low].default(0) + 1
+            if !mark
+                cluster_at @ at
+                cluster_script @ script
+                counted @ counted_as(point)
+                carried @ 0
+
+                if counted >= 0
+                    letters[counted] @ letters[counted].default(0) + 1
+            else if !previous_letter || cluster_at < 0 || carried >= MOST_MARKS
+                # A mark no letter carries, or one past the most a letter does.
+                cluster_at @ -1
+                mess @ mess + 1.0
+            else
+                # The letter and its marks so far, composed: one letter where
+                # they compose into one, counted in place of the letter.
+                carried @ carried + 1
+                whole = normalize.to_nfc(text.slice(from: cluster_at, to: at + width))
+
+                if unicode.char_count(whole) == 1
+                    if counted >= 0
+                        letters[counted] @ letters[counted].must() - 1
+                    counted @ counted_as(unicode.code_point_at(whole, 0))
+
+                    if counted >= 0
+                        letters[counted] @ letters[counted].default(0) + 1
+                else if script_of(point) == OTHER || script_of(point) != cluster_script
+                    mess @ mess + 1.0
 
             if is_han(point)
                 han @ han + 1
@@ -281,6 +325,25 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
     if weight < 1.0
         return -6.0 * mess
     return -6.0 * mess / weight
+
+# The most combining marks one letter carries: UAX #15's Stream-Safe Text
+# Format allows no longer run of them. A mark past them is charged as one no
+# letter carries, and composed no more, so a run of thousands costs time in
+# proportion to its length and not to its square.
+constant MOST_MARKS: i64
+    30
+
+# The entry of a reading's letters that the letter `n` is counted under: its
+# small form, or -1 for a letter of a script whose letters are not counted,
+# Chinese, Japanese, Korean or any other.
+function counted_as(n: i64) -> i64
+    if n < 0x80
+        return n | 0x20
+    script = script_of(n)
+
+    if script == CJK || script == HANGUL || script == OTHER
+        return -1
+    return unicode.simple_lower(n)
 
 # Each language's own text, as `alphabets_table` counts its letters: how many
 # in 100,000 of them are ASCII's and how many are above ASCII, one entry for
@@ -580,6 +643,39 @@ test "uncovered: Cyrillic letters weigh the same beside ten times the ASCII lett
     }
     own = own_letters()
     assert uncovered(letters: some, own: own) == uncovered(letters: more, own: own)
+
+# Defect 3067: a combining mark was counted as a letter of its own, which no
+# language's row of `alphabets_table` holds, the table having counted the
+# letters of NFC text with `unicode.is_letter`; so each mark charged its
+# reading one letter no language uses: Thai's on its consonants, Vietnamese's
+# tones as windows-1258 writes them, Hebrew's points, Arabic's vowel signs,
+# and a text decomposed (NFD). A mark no letter carries, one of another script
+# than its letter's that composes with it into nothing, and one past the
+# thirty a letter carries at most are still charged one.
+test "plausibility: a mark is part of the letter before it, composed as NFC composes them, and one no letter of its script carries is charged (defect 3067)"
+    thai = registry.number_of("windows-874").must()
+    vietnamese = registry.number_of("windows-1258").must()
+    assert plausibility(text: written([0xe01, 0xe31]), n: thai) == 1.0
+    assert plausibility(text: written(['V', 'i', 0xea, 0x323, 't']), n: vietnamese) == 1.0
+    assert plausibility(text: written(['V', 'i', 'e', 0x323, 0x302, 't']), n: registry.UTF_8) == 1.0
+    assert plausibility(text: written(['c', 'a', 'f', 'e', 0x301]), n: registry.UTF_8) == 1.0
+    assert plausibility(text: "שָׁלוֹם", n: registry.number_of("windows-1255").must()) == 1.0
+    assert plausibility(text: "سَلَامٌ", n: registry.number_of("windows-1256").must()) == 1.0
+    assert plausibility(text: written(['a', ' ', 0x301]), n: vietnamese) < 1.0
+    assert plausibility(text: written(['q', 0x301]), n: vietnamese) < 1.0
+    assert plausibility(text: written(['a', 0xe31]), n: thai) < 1.0
+    most: [i64] @= [0xe01]
+
+    for _ in range(from: 0, to: MOST_MARKS)
+        most @ most.push(0xe48)
+
+    assert plausibility(text: written(most), n: thai) == 1.0
+    assert plausibility(text: written(most.push(0xe48)), n: thai) < 1.0
+
+# The text whose code points are `points`, so that a test shows each mark it
+# writes apart.
+function written(points: [i64]) -> str
+    return unicode.from_code_points(points).must()
 
 test "plausibility: a clean reading is 1, controls, private use and mixed scripts weigh it down"
     assert plausibility(text: "plain words", n: registry.UTF_8) == 1.0

@@ -25,7 +25,10 @@
 # take the ASCII letters up to the share the language's own text holds beside
 # its letters above ASCII, and no more (`judge.uncovered`), so lines of
 # English or code around Russian do not thin those letters out either
-# (defect 3055).
+# (defect 3055). A combining mark is read as part of the letter before it,
+# composed with it as NFC composes them, the form the alphabets were counted
+# in, and charged only where no letter carries it or it is of another script
+# than its letter's and composes into none (defect 3067).
 # A reading of UTF-8 with no error and a character above ASCII is worth as
 # much as the best, and comes first, being first in the order.
 
@@ -312,6 +315,25 @@ test "ranked: ASCII lines after Russian or Arabic leave the guess, and the share
     assert after_eighty[0].confidence > alone[0].confidence * 0.8
     arabic = registry.number_of("windows-1256").must()
     assert ranked(encoded(text: "تم تأكيد الطلب؛ توصيل الكتب والأثاث" + line + line + line + line + line, n: arabic))[0].number == arabic
+
+# Defect 3067: Thai in windows-874 was guessed GBK, each of its combining
+# marks charged as a letter no language uses; Vietnamese in windows-1258,
+# pointed Hebrew in windows-1255 and vowelled Arabic in windows-1256 paid the
+# same. The Vietnamese sentence writes each tone windows-1258 has no letter
+# for apart, its letter then the mark (ê and U+0301 for ế), as that code page
+# writes them: a tone written in its letter would leave `encoded` empty.
+test "ranked: Thai, Vietnamese with combining tones, pointed Hebrew and vowelled Arabic are read in the encodings that wrote them (defect 3067)"
+    thai = registry.number_of("windows-874").must()
+
+    for text in ["ยืนยันคำสั่งซื้อแล้ว จัดส่งหนังสือและเฟอร์นิเจอร์", "สวัสดีครับ ยินดีต้อนรับสู่ประเทศไทย", "ภาษาไทยเป็นภาษาราชการของประเทศไทย และเป็นภาษาแม่ของชาวไทย"]
+        assert ranked(encoded(text: text, n: thai))[0].number == thai
+
+    vietnamese = registry.number_of("windows-1258").must()
+    assert ranked(encoded(text: "Tiếng Việt là ngôn ngữ chính thức của Việt Nam", n: vietnamese))[0].number == vietnamese
+    hebrew = registry.number_of("windows-1255").must()
+    assert ranked(encoded(text: "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ", n: hebrew))[0].number == hebrew
+    arabic = registry.number_of("windows-1256").must()
+    assert ranked(encoded(text: "ذَهَبَ الْوَلَدُ إِلَى الْمَدْرَسَةِ", n: arabic))[0].number == arabic
 
 # `text` written in the encoding numbered `n`; nothing where a character of
 # it has no bytes there, which `ranked` reads as UTF-8 and no case expects.

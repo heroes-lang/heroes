@@ -77,7 +77,7 @@ package moves its row in the same change. There is no cycle.
 | 2 | `semver` | versions (SemVer 2.0.0) compared, and ranges as Cargo reads them | `strings` |  |
 | 2 | `diff` | the differences of two lists or texts, as values and as unified output, and their similarity | `lists`, `strings`, `unicode` |  |
 | 2 | `pem` | PEM blocks read and written, their labels and headers | `bytes`, `strings` |  |
-| 2 | `unicode/encodings` | the WHATWG Encoding standard's legacy encodings read and written: Windows-1252, ISO-8859, Shift_JIS, EUC-JP, GB18030, Big5, EUC-KR; its tables apart | `bytes`, `unicode` |  |
+| 2 | `unicode/encodings` | the WHATWG Encoding standard's legacy encodings read and written: Windows-1252, ISO-8859, Shift_JIS, EUC-JP, GB18030, Big5, EUC-KR; its tables apart | `bytes`, `unicode`, `unicode/normalize` |  |
 | 2 | `keyring` | secrets kept in the system's own keyring | `bytes`, `os` | `hero_keyring.h` |
 | 2 | `printing` | the system's printers listed with their state, papers and what each can do; a PDF submitted as a job with a print dialog's settings, its state and pages told, waited for and cancelled; CUPS on macOS and Linux, the spooler and the system's PDF renderer on Windows | `bytes`, `numbers`, `os`, `strings` | `hero_printing.h` |
 | 2 | `scanner` | a configurable lexer: identifiers, numbers, strings, comments, each token with its place | `numbers`, `regex`, `strings`, `unicode` |  |
