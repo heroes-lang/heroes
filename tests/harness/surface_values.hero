@@ -22,6 +22,7 @@ use strings
 function run_all(scratch: str, compiler: str, @r: report.Report)
     letters_whole(scratch: scratch, compiler: compiler, r: @r)
     dash_hints_typed(scratch: scratch, compiler: compiler, r: @r)
+    hints_typed(scratch: scratch, compiler: compiler, r: @r)
 
 # **A word holding letters above ASCII is read whole, never cut inside one**
 # (defect 3099). `-o café` aborted at exit 134, `panic: string slice splits a
@@ -452,3 +453,172 @@ function words_or_failure(said: [str]?) -> str
     match said
         .ok words => return "[" + words.join("] [") + "]"
         .err e    => return "a failure, " + e.msg
+
+# **A command a message hands back, typed as printed, is the command meant**
+# (defect 3100, and the class of defect 3096 beside it): `heroes new "a b"`
+# printed *next: `heroes run a b/main.hero`*, which a POSIX shell hands `run`
+# as two words, refused as two files; `heroes add` given a git address with
+# no tag printed `heroes add https://h/a&b --tag v1.0.0`, which a shell runs
+# as a job in the background and a second command; and `heroes add
+# json/csv --index <address>` named the index bare in the form that writes
+# the entry. Each is provoked here with values a shell reads, its command
+# read from the message, and handed to `/bin/sh -c` as a reader types it:
+# the words the shell makes of it are the ones meant, and `new`'s, typed
+# with this compiler in `heroes`'s place, run the program it made and its
+# tests at exit 0. Skipped on Windows, where no POSIX shell reads the line.
+function hints_typed(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/a command a message names, typed as printed through /bin/sh, is the command meant (defect 3100)"
+
+    if shell.exe_suffix() == ".exe"
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  no POSIX shell reads a command line on Windows, whose shells quote otherwise"
+        )
+        return
+    dir = scratch + "/typed3100"
+    _ = shell.remove_tree(dir).is_err()
+
+    if shell.mkdir_all(dir).is_err()
+        report.keep_failure(@r, label: label, detail: "  the folder " + dir + " could not be made")
+        return
+    typing = sh_word(shell.whole_path(compiler))
+    wrong: [str] @= []
+
+    # `new`'s next line names two commands, each holding the folder made,
+    # the one `-C` names among them.
+    if shell.mkdir_all(dir + "/my dir").is_err()
+        wrong @ wrong.push("  the folder " + dir + "/my dir could not be made")
+
+    for pair in NAMES3100
+        name = pair[1]
+        words: [str] @= [compiler, "new", pair[0]]
+
+        if pair[0] != pair[1]
+            words @ words.push("-C").push("my dir")
+        ran = shell.attempted_in(scratch: scratch, program: compiler, words: words, given: [], folder: dir)
+        hints = commands_in(ran)
+
+        if ran.is_err() || ran.must().code != 0 || hints.len() != 2
+            wrong @ wrong.push(
+                "  `" + words.slice(from: 1, to: words.len()).join(" ") + "` names no two commands: " + shell.ending(ran)
+            )
+            continue
+
+        for at in range(from: 0, to: 2)
+            verb = ["run", "test"][at]
+            meant = ["heroes", verb, name + "/main.hero"]
+            said = shell_words(scratch: scratch, folder: dir, typed: hints[at])
+
+            if said.is_err() || said.must() != meant
+                wrong @ wrong.push(
+                    "  `new " + name + "`'s `" + hints[at] + "` is read by sh as " + words_or_failure(said) + ", where " + listed(meant) + " was meant"
+                )
+                continue
+            typed = typed_in(
+                scratch: scratch,
+                folder: dir,
+                typed: typing + hints[at].slice(from: "heroes".len(), to: hints[at].len())
+            )
+
+            if typed.is_err() || typed.must().code != 0
+                wrong @ wrong.push(
+                    "  `new " + name + "`'s `" + hints[at] + "`, typed, did not " + verb + " the program made: " + shell.ending(typed)
+                )
+
+    # A git address with no tag: the form that adds it at one.
+    for address in ADDRESSES3100
+        hint = first_command(
+            scratch: scratch,
+            compiler: compiler,
+            folder: dir,
+            words: [compiler, "add", address, "--index", OFFLINE3100]
+        )
+        meant = ["heroes", "add", address, "--tag", "v1.0.0"]
+        said = shell_words(scratch: scratch, folder: dir, typed: hint)
+
+        if said.is_err() || said.must() != meant
+            wrong @ wrong.push(
+                "  `add " + address + "`'s `" + hint + "` is read by sh as " + words_or_failure(said) + ", where " + listed(meant) + " was meant"
+            )
+
+    # An entry's package with no catalogue: the form that writes the entry
+    # from the index the line named.
+    for index in ADDRESSES3100
+        hint = first_command(
+            scratch: scratch,
+            compiler: compiler,
+            folder: dir,
+            words: [compiler, "add", "json/csv", "--index", index]
+        )
+        meant = ["heroes", "add", "json", "--index", index]
+        said = shell_words(scratch: scratch, folder: dir, typed: hint)
+
+        if said.is_err() || said.must() != meant
+            wrong @ wrong.push(
+                "  `add json/csv --index " + index + "`'s `" + hint + "` is read by sh as " + words_or_failure(said) + ", where " + listed(meant) + " was meant"
+            )
+
+    _ = shell.remove_tree(dir).is_err()
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# The names `new` is given, each holding a character a POSIX shell reads,
+# and the folder its next line names, one made in `-C`'s.
+constant NAMES3100: [[str]]
+    [
+        ["a b", "a b"]
+        ["it's", "it's"]
+        ["$HOME x", "$HOME x"]
+        ["a;b", "a;b"]
+        ["é é", "é é"]
+        ["a*b", "a*b"]
+        ["x", "my dir/x"]
+    ]
+
+# Addresses holding a character a POSIX shell reads, on a host that answers
+# nothing, so the line stays offline.
+constant ADDRESSES3100: [str]
+    [
+        "https://127.0.0.1:1/a&b"
+        "https://127.0.0.1:1/a?b=1"
+        "https://127.0.0.1:1/it's"
+        "https://127.0.0.1:1/a$b"
+        "https://127.0.0.1:1/a b"
+    ]
+
+# The index every line names that reads one: a host that answers nothing.
+constant OFFLINE3100: str
+    "https://127.0.0.1:1/idx"
+
+# Every command a run's two streams name in backticks, opening with `heroes `.
+function commands_in(ran: shell.Run?) -> [str]
+    match ran
+        .err _ => return []
+        .ok got =>
+            out: [str] @= []
+
+            for text in [got.out, got.err]
+                parts = strings.split_on(text, byte: '`')
+
+                for at in range(from: 0, to: parts.len())
+                    if at % 2 == 1 && strings.has_prefix(s: parts[at], prefix: "heroes ")
+                        out @ out.push(parts[at])
+
+            return out
+
+# The first command `words`' run names, "" where it names none.
+function first_command(scratch: str, compiler: str, folder: str, words: [str]) -> str
+    named = commands_in(
+        shell.attempted_in(scratch: scratch, program: compiler, words: words, given: [], folder: folder)
+    )
+
+    if named.len() == 0
+        return ""
+    return named[0]
+
+function listed(words: [str]) -> str
+    return "[" + words.join("] [") + "]"

@@ -12,6 +12,7 @@
 # `transport.tag_commit` already said so.
 
 use cli/read_back
+use cli/shell_quote
 use cli/strings
 use fetch/address
 use fetch/transport
@@ -72,7 +73,7 @@ function said(was: str, tags: [str], entry: str) -> str
 
     if entry.len() == 0
         return out
-    return out + "; `heroes add " + entry + " --tag <one of them>` writes the entry at that tag and places its tree"
+    return out + "; `" + shell_quote.line(["heroes", "add", entry, "--tag"]) + " <one of them>` writes the entry at that tag and places its tree"
 
 # The tags `git ls-remote --tags` lists, each once: a line is `<oid>\t<ref>`,
 # an annotated tag listed twice, its peeled line ending `^{}`.

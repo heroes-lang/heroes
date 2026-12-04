@@ -35,6 +35,18 @@ function word(text: str) -> str
 
     return parts.push("'").join("")
 
+# `words` as one command line a POSIX shell hands over word for word: each
+# through `word`, joined by a space (defect 3100). A hint writes its command
+# so, the program's name and its fixed words standing as they are, every
+# value the reader gave quoted where a shell would read a character of it.
+function line(words: [str]) -> str
+    out: [str] @= []
+
+    for one in words
+        out @ out.push(word(one))
+
+    return out.join(" ")
+
 function plain(text: str) -> bool
     if text.len() == 0 || text[0] == '='
         return false
@@ -76,3 +88,12 @@ test "a word is quoted where a POSIX shell would read a character of it, and sta
 
     for shaped in ["-$HOME", "-a\\b", "-a\tb", "-*", "-a;b", "-{a,b}", "-~x", "-#x", "-!x", "-a\"b", "-é", "-a|b", "-a&b", "-(x)", "-a<b>", "-`x`", "-[x]", "-?", "-^x"]
         assert word(shaped) == "'" + shaped + "'"
+
+# Defect 3100: a command line is its words, each as `word` writes it, joined
+# by one space; a hint's fixed words stand as they are.
+test "a command line writes each of its words as a POSIX shell takes it whole (defect 3100)"
+    assert line(["heroes", "run", "app/main.hero"]) == "heroes run app/main.hero"
+    assert line(["heroes", "run", "a b/main.hero"]) == "heroes run 'a b/main.hero'"
+    assert line(["heroes", "add", "https://h/a&b", "--tag", "v1.0.0"]) == "heroes add 'https://h/a&b' --tag v1.0.0"
+    assert line(["heroes", "add", "https://h/it's"]) == "heroes add 'https://h/it'\\''s'"
+    assert line([]) == ""
