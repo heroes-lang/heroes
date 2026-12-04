@@ -435,7 +435,7 @@ function steered() -> str
                 return "itself"
             return "elsewhere"
         .err e =>
-            said = "connecting over TLS to 127.0.0.1 port " + to_str(target) + ": nothing listens there"
+            said = "connecting over TLS to 127.0.0.1 port " + to_str(target) + ": nothing listens at that address and port"
 
             if e.code == tls.CLOSED && strings.has_prefix(s: e.msg, prefix: said)
                 return "closed"

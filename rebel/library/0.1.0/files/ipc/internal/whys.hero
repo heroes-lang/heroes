@@ -1,0 +1,1362 @@
+# The walk of the floor's one table of the reasons a call of `ipc` fails for
+# (lane b41-errno-net, 2026-12-04; lane b41-proctable's shape,
+# `process/internal/whys.hero`), which `ipc`'s test of that table runs
+# (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made, and the reason, the code and the whole message a program
+# reads (`failure.last`) are asserted: a socket's path past the room the
+# system keeps for one, a connection to a path nothing is at, to one through a
+# file, to links that loop, to a regular file and to a folder (asked of the
+# disk after the refusal), a listener where a file stands, shared memory of a
+# name taken, and on Linux an abstract name past 29 bytes. Where it cannot, a
+# descriptor table full, a disk full, a semaphore past its count, its number
+# is fed to the classifier (`hero_ipc.why_of`), which must find the row back,
+# and its code and words are asserted. Every row says whether a call can meet
+# it, and that is asserted too; the rows each platform holds are listed, so a
+# row left out of the table is a failure as much as a row the walk does not
+# know.
+#
+# Measured on 2026-12-04 on this Mac (Darwin 27.2.1) and in the Linux arm64
+# image `heroes-linux-gtk:arm64`; Windows' rows are fed, unrun on the day.
+
+use io/hero_stream
+use ipc/hero_ipc
+use ipc/internal/failure
+use os/hero_sys
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    function hero_fs_mkdir_all(path: cstr lent) -> i64
+    function hero_dir_remove_tree(path: cstr lent) -> i64
+    function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is; and of a row only
+# a question of the path reaches, the next.
+constant ANY: i64
+    -9223372036854775808
+
+constant BY_PATH: i64
+    -9223372036854775807
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_ipc.why_kind(why: why, stage: @stage, os_number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+function owed_whys() -> [i64]
+    if on_windows()
+        return owed_whys_windows()
+
+    if on_linux()
+        return owed_whys_linux()
+    return owed_whys_darwin()
+
+function never() -> [i64]
+    if on_windows()
+        return never_windows()
+
+    if on_linux()
+        return never_linux()
+    return never_darwin()
+
+function owed_code(why: i64) -> str
+    if on_windows()
+        return owed_code_windows(why)
+
+    if on_linux()
+        return owed_code_linux(why)
+    return owed_code_darwin(why)
+
+function owed_words(why: i64, number: i64) -> str
+    if on_windows()
+        return owed_words_windows(why: why, number: number)
+
+    if on_linux()
+        return owed_words_linux(why: why, number: number)
+    return owed_words_darwin(why: why, number: number)
+
+# The number a row is fed with: its own, or 0 for a stage's last row and for
+# a row only a question of the path reaches.
+function fed_number(r: Row) -> i64
+    if r.number == ANY || r.number == BY_PATH
+        return 0
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the layer's own rows and those
+# a question of the path reaches, the row the classifier finds for its number
+# at its stage. What differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = failure.code_of(r.kind)
+    words = failure.said(why: why, number: n)
+    back = hero_ipc.why_of(stage: r.stage, os_number: n)
+    agrees = r.stage == hero_ipc.HERO_IPC_AT_LAYER || r.number == BY_PATH || back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, number: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, arises {r.arises}): {words}")
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, number: n)}")
+    return false
+
+# Whether the call just made failed for `why`, of its row's kind, its
+# message `t: ` and the words owed with the number it gave.
+function made(why: i64) -> bool
+    got_why = hero_ipc.last_why()
+    got_kind = hero_ipc.last_error()
+    n = hero_ipc.last_os_error()
+    answer: ()? = failure.last(asked: "t")
+    want = "t: " + owed_words(why: why, number: n)
+
+    match answer
+        .ok _ =>
+            print(f"reason {why}: made nothing")
+            return false
+        .err e =>
+            if got_why == why && got_kind == row(why).kind && e.code == owed_code(why) && e.msg == want
+                return true
+            print(f"reason {why}: made {got_why}, kind {got_kind} ({e.code}): {e.msg}")
+            print(f"reason {why}: owed ({owed_code(why)}): {want}")
+            return false
+
+# A connection asked at `path`, which fails for `why`.
+function connected_as(path: str, why: i64) -> bool
+    s @= hero_ipc.connect(path, space: hero_ipc.HERO_IPC_SPACE_PATH, within_ms: 2000)
+
+    if s != nullptr
+        _ = hero_stream.close(@s)
+        print(f"reason {why}: the connection to \"{path}\" was made")
+        return false
+    return made(why)
+
+# A listener asked at `name` in `space`, which fails for `why`.
+function listened_as(name: str, space: i64, why: i64) -> bool
+    l @= hero_ipc.listen(name, space: space, perm: 384)
+
+    if l != nullptr
+        _ = hero_ipc.close_listener(@l)
+        print(f"reason {why}: the listener at \"{name}\" stands")
+        return false
+    return made(why)
+
+# Shared memory made twice under one name.
+function taken() -> bool
+    name = hero_ipc.test_name("whys")
+    first @= hero_ipc.memory_create(name, size: 64, perm: 384)
+    second @= hero_ipc.memory_create(name, size: 64, perm: 384)
+    every = first != nullptr && second == nullptr && made(hero_ipc.HERO_IPC_WHY_TAKEN)
+    _ = hero_ipc.memory_close(@second)
+    _ = hero_ipc.memory_close(@first)
+    _ = hero_ipc.memory_remove(name)
+    return every
+
+# Whether `why` is walked: made where this machine makes it, and fed to the
+# classifier always.
+function walked(why: i64, at: str) -> bool
+    if !fed(why)
+        return false
+
+    if on_windows()
+        return true
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        return listened_as(name: at + "/" + repeat("a", 200), space: hero_ipc.HERO_IPC_SPACE_PATH, why: why)
+
+    if why == hero_ipc.HERO_IPC_WHY_NAME_ROOM && on_linux()
+        return listened_as(name: repeat("a", 30), space: hero_ipc.HERO_IPC_SPACE_ABSTRACT, why: why)
+
+    if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        return connected_as(path: at + "/none.sock", why: why)
+
+    if why == hero_ipc.HERO_IPC_WHY_THROUGH_FILE
+        return connected_as(path: at + "/file/x.sock", why: why)
+
+    if why == hero_ipc.HERO_IPC_WHY_LOOPS
+        return connected_as(path: at + "/loop1", why: why)
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        return connected_as(path: at + "/file", why: why)
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        return connected_as(path: at, why: why)
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        return listened_as(name: at + "/file", space: hero_ipc.HERO_IPC_SPACE_PATH, why: why)
+
+    if why == hero_ipc.HERO_IPC_WHY_TAKEN
+        return taken()
+    return true
+
+# The walk's folder: a file, and two links that loop.
+function place() -> str
+    at = f"build/{hero_ipc.test_name("whys")}"
+    _ = hero_fs_mkdir_all(at.cstr())
+
+    if write_file(path: at + "/file", text: "x").is_err()
+        print(f"the file \"{at}/file\" could not be written")
+    _ = hero_fs_symlink(target: "loop2".cstr(), name: (at + "/loop1").cstr())
+    _ = hero_fs_symlink(target: "loop1".cstr(), name: (at + "/loop2").cstr())
+    return at
+
+# Whether every row of the table this platform holds is walked, each reason
+# once, and the table holds every reason owed here and no other.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+    at = place()
+
+    for row_at in range(from: 0, to: hero_ipc.whys())
+        why = hero_ipc.why_at(row_at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {row_at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !walked(why, at: at)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    return every && hero_ipc.why_at(hero_ipc.whys()) == 0 && hero_dir_remove_tree(at.cstr()) == HERO_OS_OK
+
+# The rows this platform's table holds, written by the lane's script
+# (`logs/b41/errno-net/gen-owed.py`) from `hero_ipc.c` preprocessed for each
+# platform: so a row's words changed in the table and not here, or here and
+# not there, is a failure of the walk. Darwin's 51 rows, Linux's
+# 53, Windows' 45.
+
+function owed_whys_darwin() -> [i64]
+    return [
+        hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        hero_ipc.HERO_IPC_WHY_NO_OPEN_FILE
+        hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        hero_ipc.HERO_IPC_WHY_NO_ROOM
+        hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        hero_ipc.HERO_IPC_WHY_FAULT
+        hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        hero_ipc.HERO_IPC_WHY_THROUGH_FILE
+        hero_ipc.HERO_IPC_WHY_LOOPS
+        hero_ipc.HERO_IPC_WHY_TOO_LONG
+        hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        hero_ipc.HERO_IPC_WHY_RULE
+        hero_ipc.HERO_IPC_WHY_READ_ONLY
+        hero_ipc.HERO_IPC_WHY_TAKEN
+        hero_ipc.HERO_IPC_WHY_UNREAD
+        hero_ipc.HERO_IPC_WHY_NO_CALL
+        hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        hero_ipc.HERO_IPC_WHY_NO_OPERATION
+        hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        hero_ipc.HERO_IPC_WHY_PEER_RESET
+        hero_ipc.HERO_IPC_WHY_PEER_GONE
+        hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        hero_ipc.HERO_IPC_WHY_LISTEN_FOREIGN
+        hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        hero_ipc.HERO_IPC_WHY_CONNECT_OTHER_KIND
+        hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        hero_ipc.HERO_IPC_WHY_MEMORY_SIZE
+        hero_ipc.HERO_IPC_WHY_MEMORY_INVALID
+        hero_ipc.HERO_IPC_WHY_MEMORY_LOCKED
+        hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        hero_ipc.HERO_IPC_WHY_WAIT_TIMED_OUT
+        hero_ipc.HERO_IPC_WHY_WAIT_DEADLOCK
+        hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        hero_ipc.HERO_IPC_WHY_LOCK_UNSUPPORTED
+        hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        hero_ipc.HERO_IPC_WHY_REMOVE_BUSY
+        hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+    ]
+
+function never_darwin() -> [i64]
+    out: [i64] @= []
+    out @ out.push(hero_ipc.HERO_IPC_WHY_INTERRUPTED)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_FAULT)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_WOULD_WAIT)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_NO_OPERATION)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_LISTEN_FOREIGN)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_WAIT_DEADLOCK)
+    return out
+
+function owed_code_darwin(why: i64) -> str
+    if why == hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_OPEN_FILE
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_ROOM
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_FAULT
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        return "not_found"
+
+    if why == hero_ipc.HERO_IPC_WHY_THROUGH_FILE
+        return "not_found"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOOPS
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_TOO_LONG
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        return "permission"
+
+    if why == hero_ipc.HERO_IPC_WHY_RULE
+        return "permission"
+
+    if why == hero_ipc.HERO_IPC_WHY_READ_ONLY
+        return "permission"
+
+    if why == hero_ipc.HERO_IPC_WHY_TAKEN
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_UNREAD
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_CALL
+        return "unsupported"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        return "unsupported"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_OPERATION
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_RESET
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_GONE
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_FOREIGN
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        return "timeout"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_OTHER_KIND
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        return "is_a_directory"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_SIZE
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_INVALID
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_LOCKED
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_TIMED_OUT
+        return "timeout"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_DEADLOCK
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_UNSUPPORTED
+        return "unsupported"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_BUSY
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+        return "failed"
+
+    return ""
+
+function owed_words_darwin(why: i64, number: i64) -> str
+    if why == hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        return "a name in Linux's abstract space is 1 to 29 bytes, none of them a zero, `/` or `\\\\`"
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        return "a socket's path is 1 to 103 bytes on Darwin and 1 to 107 on Linux and Windows, the room the system keeps for one in a socket's address"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the call needed one more (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the call needed one more (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        return f"the system had no memory left for the call (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_ROOM
+        return f"the system has no room left for the object: its file system, or the room it keeps for shared memory and semaphores, is full (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        return f"the system had no buffer space left for the socket (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it: what a call uses stays open while it holds it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        return f"the call would wait, which this layer does itself and never fails for (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        return f"nothing has the name: no object, socket or file, or a folder on the path is not there (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_THROUGH_FILE
+        return f"nothing has the name: its path runs through a file as if it were a folder (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOOPS
+        return f"the path cannot be followed: it runs through links that loop, or through more links than the system follows (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_TOO_LONG
+        return f"the name, or a name in its path, is longer than this system takes (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        return f"the system refuses it to this user: the object, the socket's file or a folder on its path is not this user's (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_RULE
+        return f"a rule of this system's refuses it to this program (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_READ_ONLY
+        return f"the path stands on a file system mounted read-only (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_TAKEN
+        return f"the name is taken already (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_UNREAD
+        return f"the system met an input or output error (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_CALL
+        return f"this system has no such call for a program: its kernel was made without POSIX's shared memory or semaphores (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        return f"this system has no local socket, AF_UNIX, for a program (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_OPERATION
+        return f"the system has no such operation for the socket in the state it stands in, which this layer asks of none (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        return f"the channel carries nothing more from this side: the other end closed it, or this program shut its writing down (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_RESET
+        return f"the other end reset the connection (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_GONE
+        return f"the channel is connected to nothing: its other end is gone (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        return f"a file stands at the socket's path already: a socket another listener holds, or one a process that ended left (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_FOREIGN
+        return f"the address is none a socket of this machine takes, which no path is (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        return f"the system refused to listen at the path (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        return f"the system refused to hand over the connection that came (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        return f"nothing listens at the socket's path: a socket file is there, which a process that ended may have left (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        return f"the listener did not take the connection in the time the system gives one (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_OTHER_KIND
+        return f"the socket at the path is of another kind than a stream's (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        return f"a folder stands at the path, where a listener's socket file would be (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        return f"what stands at the path is no socket, a file, a FIFO or a device, and nothing can listen on it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        return f"the system refused the connection (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        return f"the system refused the channel's call (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        return f"the system refused to tell what the descriptor handed is (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_SIZE
+        return f"the size asked is larger than the system takes for one object (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_INVALID
+        return f"the system refused the shared memory's name or size: a size it cannot give an object that has one already, or a name it does not take (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_LOCKED
+        return f"the system holds as much memory locked as it allows (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        return f"the system refused the shared memory (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        return f"the system refused the semaphore (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_TIMED_OUT
+        return f"the time allowed ran out before the semaphore could be taken (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_DEADLOCK
+        return f"the system found that the wait would never end, which no wait of this layer is (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        return f"the system refused the wait on the semaphore or the lock (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        return f"the system refused to release the semaphore or the lock (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_UNSUPPORTED
+        return f"the lock's file stands on a file system that keeps no locks (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        return f"the system refused the lock or its file (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_BUSY
+        return f"the system will not take the name away while it is in use (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+        return f"the system refused to take the name away (system error {number})"
+
+    return ""
+
+function owed_whys_linux() -> [i64]
+    return [
+        hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        hero_ipc.HERO_IPC_WHY_NO_OPEN_FILE
+        hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        hero_ipc.HERO_IPC_WHY_NO_ROOM
+        hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        hero_ipc.HERO_IPC_WHY_FAULT
+        hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        hero_ipc.HERO_IPC_WHY_THROUGH_FILE
+        hero_ipc.HERO_IPC_WHY_LOOPS
+        hero_ipc.HERO_IPC_WHY_TOO_LONG
+        hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        hero_ipc.HERO_IPC_WHY_RULE
+        hero_ipc.HERO_IPC_WHY_READ_ONLY
+        hero_ipc.HERO_IPC_WHY_TAKEN
+        hero_ipc.HERO_IPC_WHY_UNREAD
+        hero_ipc.HERO_IPC_WHY_NO_CALL
+        hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        hero_ipc.HERO_IPC_WHY_NO_OPERATION
+        hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        hero_ipc.HERO_IPC_WHY_PEER_RESET
+        hero_ipc.HERO_IPC_WHY_PEER_GONE
+        hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        hero_ipc.HERO_IPC_WHY_LISTEN_FOREIGN
+        hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        hero_ipc.HERO_IPC_WHY_CONNECT_QUEUE_FULL
+        hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        hero_ipc.HERO_IPC_WHY_CONNECT_OTHER_KIND
+        hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        hero_ipc.HERO_IPC_WHY_MEMORY_SIZE
+        hero_ipc.HERO_IPC_WHY_MEMORY_INVALID
+        hero_ipc.HERO_IPC_WHY_MEMORY_LOCKED
+        hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        hero_ipc.HERO_IPC_WHY_WAIT_TIMED_OUT
+        hero_ipc.HERO_IPC_WHY_WAIT_DEADLOCK
+        hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        hero_ipc.HERO_IPC_WHY_POST_TOO_MANY
+        hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        hero_ipc.HERO_IPC_WHY_LOCK_NO_RECORDS
+        hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        hero_ipc.HERO_IPC_WHY_REMOVE_BUSY
+        hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+    ]
+
+function never_linux() -> [i64]
+    out: [i64] @= []
+    out @ out.push(hero_ipc.HERO_IPC_WHY_INTERRUPTED)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_FAULT)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_WOULD_WAIT)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_NO_OPERATION)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_LISTEN_FOREIGN)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_WAIT_DEADLOCK)
+    return out
+
+function owed_code_linux(why: i64) -> str
+    if why == hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_OPEN_FILE
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_ROOM
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_FAULT
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        return "not_found"
+
+    if why == hero_ipc.HERO_IPC_WHY_THROUGH_FILE
+        return "not_found"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOOPS
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_TOO_LONG
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        return "permission"
+
+    if why == hero_ipc.HERO_IPC_WHY_RULE
+        return "permission"
+
+    if why == hero_ipc.HERO_IPC_WHY_READ_ONLY
+        return "permission"
+
+    if why == hero_ipc.HERO_IPC_WHY_TAKEN
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_UNREAD
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_CALL
+        return "unsupported"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        return "unsupported"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_OPERATION
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_RESET
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_GONE
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_FOREIGN
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_QUEUE_FULL
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        return "timeout"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_OTHER_KIND
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        return "is_a_directory"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_SIZE
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_INVALID
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_LOCKED
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_TIMED_OUT
+        return "timeout"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_DEADLOCK
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_TOO_MANY
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_NO_RECORDS
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_BUSY
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+        return "failed"
+
+    return ""
+
+function owed_words_linux(why: i64, number: i64) -> str
+    if why == hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        return "a name in Linux's abstract space is 1 to 29 bytes, none of them a zero, `/` or `\\\\`"
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        return "a socket's path is 1 to 103 bytes on Darwin and 1 to 107 on Linux and Windows, the room the system keeps for one in a socket's address"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the call needed one more (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the call needed one more (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        return f"the system had no memory left for the call (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_ROOM
+        return f"the system has no room left for the object: its file system, or the room it keeps for shared memory and semaphores, is full (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        return f"the system had no buffer space left for the socket (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it: what a call uses stays open while it holds it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        return f"the call would wait, which this layer does itself and never fails for (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        return f"nothing has the name: no object, socket or file, or a folder on the path is not there (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_THROUGH_FILE
+        return f"nothing has the name: its path runs through a file as if it were a folder (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOOPS
+        return f"the path cannot be followed: it runs through links that loop, or through more links than the system follows (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_TOO_LONG
+        return f"the name, or a name in its path, is longer than this system takes (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        return f"the system refuses it to this user: the object, the socket's file or a folder on its path is not this user's (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_RULE
+        return f"a rule of this system's refuses it to this program (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_READ_ONLY
+        return f"the path stands on a file system mounted read-only (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_TAKEN
+        return f"the name is taken already (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_UNREAD
+        return f"the system met an input or output error (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_CALL
+        return f"this system has no such call for a program: its kernel was made without POSIX's shared memory or semaphores (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        return f"this system has no local socket, AF_UNIX, for a program (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_OPERATION
+        return f"the system has no such operation for the socket in the state it stands in, which this layer asks of none (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        return f"the channel carries nothing more from this side: the other end closed it, or this program shut its writing down (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_RESET
+        return f"the other end reset the connection (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_GONE
+        return f"the channel is connected to nothing: its other end is gone (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        return f"a file stands at the socket's path already: a socket another listener holds, or one a process that ended left (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_FOREIGN
+        return f"the address is none a socket of this machine takes, which no path is (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        return f"the system refused to listen at the path (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        return f"the system refused to hand over the connection that came (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        return f"nothing listens at the socket's path: a socket file is there, which a process that ended may have left (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_QUEUE_FULL
+        return f"the listener's queue of connections not yet taken is full (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        return f"the listener did not take the connection in the time the system gives one (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_OTHER_KIND
+        return f"the socket at the path is of another kind than a stream's (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        return f"a folder stands at the path, where a listener's socket file would be (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        return f"what stands at the path is no socket, a file, a FIFO or a device, and nothing can listen on it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        return f"the system refused the connection (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        return f"the system refused the channel's call (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        return f"the system refused to tell what the descriptor handed is (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_SIZE
+        return f"the size asked is larger than the system takes for one object (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_INVALID
+        return f"the system refused the shared memory's name or size: a size it cannot give an object that has one already, or a name it does not take (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_LOCKED
+        return f"the system holds as much memory locked as it allows (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        return f"the system refused the shared memory (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        return f"the system refused the semaphore (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_TIMED_OUT
+        return f"the time allowed ran out before the semaphore could be taken (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_DEADLOCK
+        return f"the system found that the wait would never end, which no wait of this layer is (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        return f"the system refused the wait on the semaphore or the lock (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_TOO_MANY
+        return f"the semaphore holds as many as the system lets it count (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        return f"the system refused to release the semaphore or the lock (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_NO_RECORDS
+        return f"the system had no memory left for the lock's record (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        return f"the system refused the lock or its file (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_BUSY
+        return f"the system will not take the name away while it is in use (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+        return f"the system refused to take the name away (system error {number})"
+
+    return ""
+
+function owed_whys_windows() -> [i64]
+    return [
+        hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        hero_ipc.HERO_IPC_WHY_NO_RESOURCES
+        hero_ipc.HERO_IPC_WHY_COMMITMENT
+        hero_ipc.HERO_IPC_WHY_DISK_FULL
+        hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        hero_ipc.HERO_IPC_WHY_FAULT
+        hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        hero_ipc.HERO_IPC_WHY_BAD_NAME
+        hero_ipc.HERO_IPC_WHY_TOO_LONG
+        hero_ipc.HERO_IPC_WHY_NOT_TEXT
+        hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        hero_ipc.HERO_IPC_WHY_TAKEN
+        hero_ipc.HERO_IPC_WHY_NO_CALL
+        hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        hero_ipc.HERO_IPC_WHY_UNREAD
+        hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        hero_ipc.HERO_IPC_WHY_PIPE_FIRST_TAKEN
+        hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        hero_ipc.HERO_IPC_WHY_PIPE_BUSY
+        hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        hero_ipc.HERO_IPC_WHY_PEER_GONE
+        hero_ipc.HERO_IPC_WHY_PEER_RESET
+        hero_ipc.HERO_IPC_WHY_SHUT_DOWN
+        hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        hero_ipc.HERO_IPC_WHY_OTHER_KIND
+        hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        hero_ipc.HERO_IPC_WHY_POST_TOO_MANY
+        hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+    ]
+
+function never_windows() -> [i64]
+    out: [i64] @= []
+    out @ out.push(hero_ipc.HERO_IPC_WHY_INTERRUPTED)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_FAULT)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_WOULD_WAIT)
+    out @ out.push(hero_ipc.HERO_IPC_WHY_UNREAD)
+    return out
+
+function owed_code_windows(why: i64) -> str
+    if why == hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_RESOURCES
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_COMMITMENT
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_DISK_FULL
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_FAULT
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        return "not_found"
+
+    if why == hero_ipc.HERO_IPC_WHY_BAD_NAME
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_TOO_LONG
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOT_TEXT
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        return "permission"
+
+    if why == hero_ipc.HERO_IPC_WHY_TAKEN
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_CALL
+        return "unsupported"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        return "unsupported"
+
+    if why == hero_ipc.HERO_IPC_WHY_UNREAD
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_PIPE_FIRST_TAKEN
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        return "is_a_directory"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        return "invalid"
+
+    if why == hero_ipc.HERO_IPC_WHY_PIPE_BUSY
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        return "timeout"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_GONE
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_RESET
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_SHUT_DOWN
+        return "closed"
+
+    if why == hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_OTHER_KIND
+        return "exists"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_TOO_MANY
+        return "limit"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        return "failed"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+        return "failed"
+
+    return ""
+
+function owed_words_windows(why: i64, number: i64) -> str
+    if why == hero_ipc.HERO_IPC_WHY_NAME_ROOM
+        return "a name in Linux's abstract space is 1 to 29 bytes, none of them a zero, `/` or `\\\\`"
+
+    if why == hero_ipc.HERO_IPC_WHY_PATH_ROOM
+        return "a socket's path is 1 to 103 bytes on Darwin and 1 to 107 on Linux and Windows, the room the system keeps for one in a socket's address"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_DESCRIPTOR
+        return f"this program holds as many handles as it may open, and the call needed one more (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_MEMORY
+        return f"the system had no memory left for the call (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_RESOURCES
+        return f"the system had no resources left for the call (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_COMMITMENT
+        return f"the system's paging file is too small for the memory asked (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_DISK_FULL
+        return f"the disk holds no room for the object (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_BUFFERS
+        return f"Windows had no buffer space left for the socket (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_INTERRUPTED
+        return f"a blocking call was cancelled, which no call of this layer makes (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_FAULT
+        return f"Windows was handed an address outside this process, which this layer never hands it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_BAD_DESCRIPTOR
+        return f"Windows was handed a handle that is not open, which this layer never hands it: what a call uses stays open while it holds it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WOULD_WAIT
+        return f"the call would wait, which this layer does itself and never fails for (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        return f"nothing has the name: no object, pipe, socket or file (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_BAD_NAME
+        return f"the name is none Windows takes for an object, a pipe or a file (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_TOO_LONG
+        return f"the name, or a part of its path, is longer than Windows takes (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOT_TEXT
+        return f"the name is no UTF-8 text, which Windows needs to name an object (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NOT_THIS_USERS
+        return f"Windows refuses it to this user: the object, the pipe or the socket's file is not this user's (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_TAKEN
+        return f"the name is taken already (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_CALL
+        return f"this Windows has no such thing for a program (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_NO_FAMILY
+        return f"this Windows has no local socket, AF_UNIX, for a program: it comes with Windows 10 1803 (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_UNREAD
+        return f"Windows refused the call's arguments, which this layer hands it valid (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_IN_USE
+        return f"a file stands at the socket's path already: a socket another listener holds, or one a process that ended left (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PIPE_FIRST_TAKEN
+        return f"another program listens on the pipe's name already (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LISTEN_REFUSED
+        return f"Windows refused to listen on the name (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_ACCEPT_REFUSED
+        return f"Windows refused to hand over the connection that came (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
+        return f"nothing listens at the socket's path: a socket file is there, which a process that ended may have left (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
+        return f"a folder stands at the path, where a listener's socket file would be (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        return f"what stands at the path is no socket, a file, a FIFO or a device, and nothing can listen on it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PIPE_BUSY
+        return f"every instance of the pipe is taken by another client now (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
+        return f"the listener did not take the connection in the time Windows gives one (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
+        return f"Windows refused the connection (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_CLOSED
+        return f"the other end closed its side of the pipe (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_GONE
+        return f"the channel is connected to nothing: its other end is gone (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_PEER_RESET
+        return f"the other end reset the connection, or Windows ended it on this side (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_SHUT_DOWN
+        return f"this program shut that side of the channel down, and the call would use it (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_CHANNEL_REFUSED
+        return f"Windows refused the channel's call (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_ADOPT_REFUSED
+        return f"Windows refused to tell what the handle handed is (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_OTHER_KIND
+        return f"the name is taken already, by an object of another kind (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_MEMORY_REFUSED
+        return f"Windows refused the shared memory (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_SEMAPHORE_REFUSED
+        return f"Windows refused the semaphore (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_WAIT_REFUSED
+        return f"Windows refused the wait on the semaphore or the lock (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_TOO_MANY
+        return f"the semaphore holds as many as Windows lets it count (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_POST_REFUSED
+        return f"Windows refused to release the semaphore or the lock (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_LOCK_REFUSED
+        return f"Windows refused the lock (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_REMOVE_REFUSED
+        return f"Windows refused to take the name away (system error {number})"
+
+    return ""

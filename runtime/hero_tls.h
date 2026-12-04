@@ -342,6 +342,58 @@ int64_t hero_tls_remote(hero_stream *s, void *address, uint64_t address_count, i
 int64_t hero_tls_last_error(void);
 int64_t hero_tls_last_os_error(void);
 
+/* WHY A CALL FAILED (lane b41-errno-net, 2026-12-04; lane b41-proctable's
+ * shape, `hero_proc.h`). A connection's and a listener's socket fail for the
+ * reasons `hero_net.h`'s one table holds, and this member tells them by that
+ * table's rows, never a copy of them: `hero_tls_last_net_why` names the row
+ * (a `HERO_NET_WHY_*`) and the last failure's words are its words, on every
+ * platform, Network.framework's POSIX numbers among them. What this member
+ * classes itself of a system's numbers is its own table's, below: on Apple
+ * systems the resolver's answers, Network.framework's DNS domain, whose
+ * numbers are `dns_sd.h`'s; no row on the other systems, where a name is
+ * resolved by `hero_net_connect_within`. A certificate's and a handshake's
+ * reasons are told by the engine's own words (`hero_tls_last_message`). */
+/* Where a call met its reason: the resolver of Network.framework. */
+#define HERO_TLS_AT_NAME 1
+#define HERO_TLS_WHY_NO_SUCH_NAME 1
+#define HERO_TLS_WHY_NO_SUCH_RECORD 2
+#define HERO_TLS_WHY_NAME_TIMED_OUT 3
+#define HERO_TLS_WHY_NO_ROUTER 4
+#define HERO_TLS_WHY_NAME_MEMORY 5
+#define HERO_TLS_WHY_NOT_RUNNING 6
+#define HERO_TLS_WHY_NAME_DENIED 7
+#define HERO_TLS_WHY_NAME_NOT_PERMITTED 8
+#define HERO_TLS_WHY_NAME_REFUSED_BY_SERVERS 9
+#define HERO_TLS_WHY_NAME_DEFUNCT 10
+#define HERO_TLS_WHY_NAME_FAILED 11
+
+/* The reason of the last call's failure on this thread, a `HERO_TLS_WHY_*`
+ * of this member's own table, 0 for none; and the row of `hero_net.h`'s
+ * table it was told by, a `HERO_NET_WHY_*`, 0 for none. */
+int64_t hero_tls_last_why(void);
+int64_t hero_tls_last_net_why(void);
+
+/* How many rows this member's own table holds on this platform (0 where it
+ * holds none), and the reason at row `row`, from 0; 0 past them. */
+int64_t hero_tls_whys(void);
+int64_t hero_tls_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_TLS_AT_*`); 0 for a stage this platform does not meet. */
+int64_t hero_tls_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (`INT64_MIN` where the row is its stage's last) and 1 or 0 for whether a
+ * call can meet it, each set where its pointer is not NULL; -1 and nothing
+ * set where this platform holds no row for it. */
+int64_t hero_tls_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_tls_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
 /* The last failure on this thread told in words, the system's own where it
  * gave some (OpenSSL's reason, the Security framework's description, the
  * Windows message of its number), written into `buffer` with a zero byte

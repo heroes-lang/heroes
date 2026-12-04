@@ -145,6 +145,8 @@
 /* The runtime's signal door, handed SIGINT or SIGTERM where the program
  * counts them instead of the stop (feature 2669). */
 #include "hero_layer_signal.h"
+/* The one shape of a member's table of the reasons the system gives. */
+#include "hero_layer_reasons.h"
 
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -346,6 +348,11 @@ static uint32_t hero_net_given_back;
 
 static _Thread_local int64_t hero_net_kind;
 static _Thread_local int64_t hero_net_os;
+/* The reason of the last failure, a row of `hero_net_reasons` below, 0 for
+ * one no row holds; and the stage the calling thread's call stands at, which
+ * a system's number is read at (`hero_net_at`). */
+static _Thread_local int64_t hero_net_why;
+static _Thread_local int64_t hero_net_stage;
 
 #if defined(_WIN32)
 static SRWLOCK hero_net_lock = SRWLOCK_INIT;
@@ -389,78 +396,542 @@ static bool hero_net_interrupted(int64_t code) {
 #endif
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
-static int64_t hero_net_kind_of(int64_t code) {
-    switch (code) {
+/* -- why a call failed: the one table ------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-net, 2026-12-04; lane b41-proctable's shape,
+ * `platform/hero_layer_reasons.h`). Until then `hero_net_kind_of` gave a
+ * number its kind and Rebel's face one sentence per kind, so the resolver's
+ * EAI_AGAIN, its servers not answering, read *the address names nothing this
+ * machine can reach* for a connection and a listener, this program's own
+ * descriptors *the system has no socket, descriptor or memory left*, a socket
+ * never connected *the peer closed or reset the connection*, Darwin's
+ * `getpeername` after a reset (EINVAL) *the system failed, its error 22*, a
+ * connection the keep-alive gave up on *the time allowed ran out*, a
+ * machine with no IPv6 an address that names nothing, and every
+ * resolver's answer for a listener an address. Each row here is one reason:
+ * the stage it is met at (`HERO_NET_AT_*`), the system's number, its kind,
+ * whether a call can meet it, and its words.
+ *
+ * THE STAGE A NUMBER IS READ AT is the calling thread's, set by each public
+ * call as it asks the system (`hero_net_at`): a connection's `socket` and its
+ * `connect` are one stage, CONNECT, so the rows every stage shares hold the
+ * numbers both can give. A kind found for a number at the stage is that
+ * row's (`hero_net_told`); a kind the layer chose itself, an address that is
+ * no number, a wait past its deadline, the stop, has no row.
+ *
+ * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's socket(2),
+ * bind(2), listen(2), accept(2), connect(2), send(2), recv(2),
+ * setsockopt(2), getsockname(2), getpeername(2), shutdown(2), close(2),
+ * getaddrinfo(3) and gai_strerror(3); on Linux man-pages 6.9.1, Debian
+ * 13.8's `manpages-dev` in the image `heroes-linux-gtk:arm64`: the same, with
+ * socket(7), tcp(7), udp(7), ip(7) and icmp(7); on Windows Microsoft's pages of
+ * Windows Sockets error codes, `IcmpSendEcho2`'s `IP_*` statuses and
+ * `GetAdaptersAddresses`, the numbers mingw-w64's headers as zig 0.15.2
+ * carries them (`logs/b41/errno-net/man/`). Measured the same day on this Mac
+ * by a C probe (`logs/b41/errno-net/probe/net_calls.c`): a connect to port 0
+ * EADDRNOTAVAIL, a bind of 127.0.0.1:80 EACCES, `getpeername` after a reset
+ * EINVAL, a refused datagram ECONNREFUSED at the next receive. */
+static const hero_reason hero_net_reasons[] = {
+    /* The layer's own measures. */
+    {HERO_NET_WHY_SLOTS, HERO_NET_AT_LAYER, HERO_NET_LIMIT, true, 0, HERO_REASON_NONE,
+     "this program holds as many sockets as this layer keeps for one process, 65,536 open and not closed"},
+    {HERO_NET_WHY_PORT_ZERO, HERO_NET_AT_LAYER, HERO_NET_ADDRESS, true, 0, HERO_REASON_NONE,
+     "no connection is made to port 0, which names no port a program listens on"},
+    /* `hero_net_shutdown` asks a listener first, where Linux would stop it
+     * listening; Darwin, which tells no listener by `SO_ACCEPTCONN`, asks the
+     * system, which answers ENOTCONN (`HERO_NET_WHY_NOT_CONNECTED`). Until
+     * then the layer's refusal read *the peer closed or reset the
+     * connection* (lane b41-errno-net, measured in the Linux image). */
+    {HERO_NET_WHY_LISTENER_SHUT, HERO_NET_AT_LAYER, HERO_NET_RESET, true, 0, HERO_REASON_NONE,
+     "the socket listens, and a listener is connected to nothing: it has no side to shut down"},
 #if defined(_WIN32)
-    case WSAEADDRINUSE:
-        return HERO_NET_IN_USE;
-    case WSAEADDRNOTAVAIL:
-    case WSAEAFNOSUPPORT:
-        return HERO_NET_ADDRESS;
-    case WSAECONNREFUSED:
-        return HERO_NET_REFUSED;
-    case WSAECONNRESET:
-    case WSAECONNABORTED:
-    case WSAESHUTDOWN:
-    case WSAENOTCONN:
-        return HERO_NET_RESET;
-    case WSAETIMEDOUT:
-        return HERO_NET_TIMED_OUT;
-    case WSAENETUNREACH:
-    case WSAEHOSTUNREACH:
-    case WSAENETDOWN:
-    case WSAEHOSTDOWN:
-        return HERO_NET_UNREACHABLE;
-    case WSAEMFILE:
-    case WSAENOBUFS:
-    case WSA_NOT_ENOUGH_MEMORY:
-        return HERO_NET_LIMIT;
-    case WSAEACCES:
-        return HERO_NET_DENIED;
+    /* Every stage. */
+    {HERO_NET_WHY_NO_DESCRIPTOR, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, WSAEMFILE, HERO_REASON_NONE,
+     "this program holds as many sockets as Windows lets it open, and the call needed one more (system error "
+     "{number})"},
+    {HERO_NET_WHY_NO_BUFFERS, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, WSAENOBUFS, HERO_REASON_NONE,
+     "Windows had no buffer space left for the socket (system error {number})"},
+    {HERO_NET_WHY_NO_MEMORY, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, WSA_NOT_ENOUGH_MEMORY, ERROR_OUTOFMEMORY,
+     "Windows had no memory left for the call (system error {number})"},
+    {HERO_NET_WHY_INTERRUPTED, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, WSAEINTR, HERO_REASON_NONE,
+     "a blocking call was cancelled, which no call of this layer makes: every socket of it is non-blocking "
+     "(system error {number})"},
+    {HERO_NET_WHY_FAULT, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, WSAEFAULT, HERO_REASON_NONE,
+     "Windows was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_NET_WHY_NOT_A_SOCKET, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, WSAENOTSOCK, HERO_REASON_NONE,
+     "Windows was handed a handle that is no socket, which this layer never hands it: a socket's handle stays "
+     "open while a call holds it (system error {number})"},
+    {HERO_NET_WHY_WOULD_WAIT, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, WSAEWOULDBLOCK, WSAEINPROGRESS,
+     "the call would wait, which this layer does on its own poller and never fails for (system error "
+     "{number})"},
+    {HERO_NET_WHY_NO_OPERATION, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, WSAEOPNOTSUPP, WSAEISCONN,
+     "Windows has no such operation for this socket in the state it stands in, which this layer asks of none "
+     "(system error {number})"},
+    {HERO_NET_WHY_NETWORK_DOWN, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, WSAENETDOWN, HERO_REASON_NONE,
+     "the network the socket would use is down (system error {number})"},
+    {HERO_NET_WHY_NETWORK_UNREACHABLE, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, WSAENETUNREACH,
+     HERO_REASON_NONE, "no route reaches that network from this machine (system error {number})"},
+    {HERO_NET_WHY_HOST_UNREACHABLE, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, WSAEHOSTUNREACH,
+     HERO_REASON_NONE, "no route reaches that host from this machine (system error {number})"},
+    {HERO_NET_WHY_HOST_DOWN, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, WSAEHOSTDOWN, HERO_REASON_NONE,
+     "the host is down (system error {number})"},
+    {HERO_NET_WHY_NO_FAMILY, HERO_NET_AT_EVERY, HERO_NET_UNSUPPORTED, true, WSAEAFNOSUPPORT, HERO_REASON_NONE,
+     "this machine takes no address of that family: IPv6, or IPv4, is not set up for programs on it (system "
+     "error {number})"},
+    {HERO_NET_WHY_NO_PROTOCOL, HERO_NET_AT_EVERY, HERO_NET_UNSUPPORTED, true, WSAEPROTONOSUPPORT,
+     WSAESOCKTNOSUPPORT, "Windows has no socket of that kind for a program (system error {number})"},
+    {HERO_NET_WHY_RESET, HERO_NET_AT_EVERY, HERO_NET_RESET, true, WSAECONNRESET, HERO_REASON_NONE,
+     "the peer reset the connection (system error {number})"},
+    {HERO_NET_WHY_ABORTED, HERO_NET_AT_EVERY, HERO_NET_RESET, true, WSAECONNABORTED, HERO_REASON_NONE,
+     "Windows ended the connection on this machine's side: the peer stopped answering, or the network under "
+     "it went away (system error {number})"},
+    {HERO_NET_WHY_NOT_CONNECTED, HERO_NET_AT_EVERY, HERO_NET_RESET, true, WSAENOTCONN, HERO_REASON_NONE,
+     "the socket is connected to nothing: its connection ended, or was never made (system error {number})"},
+    {HERO_NET_WHY_SHUT_DOWN, HERO_NET_AT_EVERY, HERO_NET_RESET, true, WSAESHUTDOWN, HERO_REASON_NONE,
+     "this program shut that side of the socket down, and the call would use it (system error {number})"},
+    {HERO_NET_WHY_NOT_READY, HERO_NET_AT_EVERY, HERO_NET_UNSUPPORTED, true, WSASYSNOTREADY, HERO_REASON_NONE,
+     "Windows' network subsystem is not ready for programs (system error {number})"},
+    {HERO_NET_WHY_OLD_WINSOCK, HERO_NET_AT_EVERY, HERO_NET_UNSUPPORTED, true, WSAVERNOTSUPPORTED,
+     HERO_REASON_NONE, "this Windows has no Winsock 2.2, which this layer needs (system error {number})"},
+    {HERO_NET_WHY_TOO_MANY_TASKS, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, WSAEPROCLIM, HERO_REASON_NONE,
+     "Windows' network subsystem serves as many programs as it can (system error {number})"},
+    /* A socket bound: a listener's or a datagram socket's. */
+    {HERO_NET_WHY_BIND_IN_USE, HERO_NET_AT_BIND, HERO_NET_IN_USE, true, WSAEADDRINUSE, HERO_REASON_NONE,
+     "another socket holds that address and port already (system error {number})"},
+    {HERO_NET_WHY_BIND_FOREIGN, HERO_NET_AT_BIND, HERO_NET_ADDRESS, true, WSAEADDRNOTAVAIL, HERO_REASON_NONE,
+     "the address is none of this machine's own (system error {number})"},
+    {HERO_NET_WHY_BIND_PROTECTED, HERO_NET_AT_BIND, HERO_NET_DENIED, true, WSAEACCES, HERO_REASON_NONE,
+     "the port is one Windows keeps from programs, in a range it reserves (system error {number})"},
+    {HERO_NET_WHY_BIND_INVALID, HERO_NET_AT_BIND, HERO_NET_OTHER, false, WSAEINVAL, HERO_REASON_NONE,
+     "the socket is bound already, which no socket of this layer is when it binds (system error {number})"},
+    {HERO_NET_WHY_BIND_REFUSED, HERO_NET_AT_BIND, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to bind or listen on that address and port (system error {number})"},
+    /* A connection asked for. */
+    {HERO_NET_WHY_CONNECT_REFUSED, HERO_NET_AT_CONNECT, HERO_NET_REFUSED, true, WSAECONNREFUSED, HERO_REASON_NONE,
+     "nothing listens at that address and port: the connection was refused (system error {number})"},
+    {HERO_NET_WHY_CONNECT_TIMED_OUT, HERO_NET_AT_CONNECT, HERO_NET_TIMED_OUT, true, WSAETIMEDOUT, HERO_REASON_NONE,
+     "no answer came from that address in the time Windows gives a connection (system error {number})"},
+    {HERO_NET_WHY_CONNECT_NO_PORT, HERO_NET_AT_CONNECT, HERO_NET_LIMIT, true, WSAEADDRNOTAVAIL, WSAEADDRINUSE,
+     "this machine had no local port free for the connection (system error {number})"},
+    {HERO_NET_WHY_CONNECT_DENIED, HERO_NET_AT_CONNECT, HERO_NET_DENIED, true, WSAEACCES, HERO_REASON_NONE,
+     "Windows refused the connection to this program: a broadcast address, or a rule of the system's (system "
+     "error {number})"},
+    {HERO_NET_WHY_CONNECT_INVALID, HERO_NET_AT_CONNECT, HERO_NET_OTHER, false, WSAEINVAL, HERO_REASON_NONE,
+     "Windows refused the connection's arguments, which this layer hands it valid (system error {number})"},
+    {HERO_NET_WHY_CONNECT_REFUSED_OTHER, HERO_NET_AT_CONNECT, HERO_NET_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused the connection (system error {number})"},
+    /* A connection taken. */
+    {HERO_NET_WHY_ACCEPT_REFUSED, HERO_NET_AT_ACCEPT, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to hand over the connection that came (system error {number})"},
+    /* Bytes and datagrams sent and received. */
+    {HERO_NET_WHY_DATAGRAM_REFUSED, HERO_NET_AT_EVERY, HERO_NET_REFUSED, true, WSAECONNREFUSED,
+     HERO_REASON_NONE,
+     "nothing listened at the address a datagram went to: a refusal came back (system error {number})"},
+    {HERO_NET_WHY_DATAGRAM_TOO_LONG, HERO_NET_AT_SEND, HERO_NET_TOO_LONG, true, WSAEMSGSIZE, HERO_REASON_NONE,
+     "the datagram is longer than Windows sends as one (system error {number})"},
+    {HERO_NET_WHY_RECEIVE_CUT, HERO_NET_AT_RECEIVE, HERO_NET_TOO_LONG, true, WSAEMSGSIZE, HERO_REASON_NONE,
+     "the datagram that came is longer than the room given for it (system error {number})"},
+    {HERO_NET_WHY_DATAGRAM_DENIED, HERO_NET_AT_SEND, HERO_NET_DENIED, true, WSAEACCES, HERO_REASON_NONE,
+     "the address is a broadcast one, which a socket sends to only with its broadcast option set (system error "
+     "{number})"},
+    {HERO_NET_WHY_SEND_DROPPED, HERO_NET_AT_SEND, HERO_NET_RESET, true, WSAETIMEDOUT, HERO_REASON_NONE,
+     "the connection was dropped: the peer stopped answering, and Windows gave up on it (system error "
+     "{number})"},
+    {HERO_NET_WHY_RECEIVE_DROPPED, HERO_NET_AT_RECEIVE, HERO_NET_RESET, true, WSAETIMEDOUT, HERO_REASON_NONE,
+     "the connection was dropped: the peer stopped answering, and Windows gave up on it (system error "
+     "{number})"},
+    {HERO_NET_WHY_SEND_REFUSED, HERO_NET_AT_SEND, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to send on the socket (system error {number})"},
+    {HERO_NET_WHY_RECEIVE_REFUSED, HERO_NET_AT_RECEIVE, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to receive on the socket (system error {number})"},
+    /* The resolver: `GetAddrInfoW` and `GetNameInfoW`, Winsock's numbers. */
+    {HERO_NET_WHY_NAME_UNKNOWN, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, WSAHOST_NOT_FOUND, HERO_REASON_NONE,
+     "the resolver knows no such name (system error {number})"},
+    {HERO_NET_WHY_NAME_NO_ADDRESS, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, WSANO_DATA, HERO_REASON_NONE,
+     "the resolver knows the name, and it holds no address of the kind asked (system error {number})"},
+    {HERO_NET_WHY_NAME_AGAIN, HERO_NET_AT_NAME, HERO_NET_OTHER, true, WSATRY_AGAIN, HERO_REASON_NONE,
+     "the resolver could not answer now: the name's servers did not reply, or the network is down; asking "
+     "again later may answer (system error {number})"},
+    {HERO_NET_WHY_NAME_FAILED, HERO_NET_AT_NAME, HERO_NET_OTHER, true, WSANO_RECOVERY, HERO_REASON_NONE,
+     "the resolver met a failure it cannot recover from: the name's servers refused it, or answered in no form "
+     "it reads (system error {number})"},
+    {HERO_NET_WHY_NAME_ARGUMENT, HERO_NET_AT_NAME, HERO_NET_OTHER, false, WSAEINVAL, WSATYPE_NOT_FOUND,
+     "the resolver refused what it was asked, which this layer asks it valid (system error {number})"},
+    {HERO_NET_WHY_NAME_REFUSED, HERO_NET_AT_NAME, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the resolver failed (system error {number})"},
+    /* A socket's two addresses, its shutdown, its options. */
+    {HERO_NET_WHY_ADDRESS_REFUSED, HERO_NET_AT_ADDRESS, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to tell the socket's address (system error {number})"},
+    {HERO_NET_WHY_SHUTDOWN_REFUSED, HERO_NET_AT_SHUTDOWN, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to shut the socket down (system error {number})"},
+    {HERO_NET_WHY_OPTION_NONE, HERO_NET_AT_OPTION, HERO_NET_UNSUPPORTED, true, WSAENOPROTOOPT, HERO_REASON_NONE,
+     "Windows has no such option for this socket (system error {number})"},
+    {HERO_NET_WHY_OPTION_INVALID, HERO_NET_AT_OPTION, HERO_NET_INVALID, true, WSAEINVAL, HERO_REASON_NONE,
+     "Windows refused the option's value: a group's address, an interface or a number it does not take "
+     "(system error {number})"},
+    {HERO_NET_WHY_OPTION_NO_ADDRESS, HERO_NET_AT_OPTION, HERO_NET_ADDRESS, true, WSAEADDRNOTAVAIL,
+     HERO_REASON_NONE,
+     "the interface named holds no address of the group's family, or the group's address is none a group can "
+     "have (system error {number})"},
+    {HERO_NET_WHY_OPTION_IN_USE, HERO_NET_AT_OPTION, HERO_NET_IN_USE, true, WSAEADDRINUSE, HERO_REASON_NONE,
+     "the socket is in that group already (system error {number})"},
+    {HERO_NET_WHY_OPTION_REFUSED, HERO_NET_AT_OPTION, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused the socket's option (system error {number})"},
+    {HERO_NET_WHY_INTERFACES_ROOM, HERO_NET_AT_INTERFACES, HERO_NET_LIMIT, true, ERROR_BUFFER_OVERFLOW,
+     ERROR_INSUFFICIENT_BUFFER,
+     "the machine's list of network interfaces, or an interface's name, is longer than this layer's room for it "
+     "(system error {number})"},
+    {HERO_NET_WHY_INTERFACES_REFUSED, HERO_NET_AT_INTERFACES, HERO_NET_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused to list the machine's network interfaces (system error {number})"},
+    /* An echo, `IcmpSendEcho2`: its status, `ipexport.h`'s numbers. */
+    {HERO_NET_WHY_ECHO_TIMED_OUT, HERO_NET_AT_ECHO, HERO_NET_TIMED_OUT, true, IP_REQ_TIMED_OUT, HERO_REASON_NONE,
+     "no echo came back in the time given (system error {number})"},
+    {HERO_NET_WHY_ECHO_TOO_BIG, HERO_NET_AT_ECHO, HERO_NET_TOO_LONG, true, IP_PACKET_TOO_BIG, HERO_REASON_NONE,
+     "the echo is longer than a network on its way carries (system error {number})"},
+    {HERO_NET_WHY_ECHO_DENIED, HERO_NET_AT_ECHO, HERO_NET_DENIED, true, ERROR_ACCESS_DENIED, HERO_REASON_NONE,
+     "Windows refuses this program an echo (system error {number})"},
+    {HERO_NET_WHY_ECHO_NO_RESOURCES, HERO_NET_AT_ECHO, HERO_NET_LIMIT, true, IP_NO_RESOURCES, HERO_REASON_NONE,
+     "Windows had no resources left for the echo (system error {number})"},
+    {HERO_NET_WHY_ECHO_INVALID, HERO_NET_AT_ECHO, HERO_NET_INVALID, false, ERROR_INVALID_PARAMETER,
+     HERO_REASON_NONE,
+     "Windows refused the echo's arguments, which this layer hands it valid (system error {number})"},
+    /* A status `hero_net_echo_kind` reads as unreachable, every one of them:
+     * reached by that kind, never by its number alone. */
+    {HERO_NET_WHY_ECHO_UNREACHABLE, HERO_NET_AT_ECHO, HERO_NET_UNREACHABLE, true, HERO_REASON_NONE,
+     HERO_REASON_NONE,
+     "the echo came back unreachable: no route reached the host, its network or its port, or its time to live "
+     "ran out on the way (system error {number})"},
+    {HERO_NET_WHY_ECHO_UNSUPPORTED, HERO_NET_AT_ECHO, HERO_NET_UNSUPPORTED, true, ERROR_NOT_SUPPORTED,
+     HERO_REASON_NONE, "this Windows sends no echo of that family (system error {number})"},
+    {HERO_NET_WHY_ECHO_REFUSED, HERO_NET_AT_ECHO, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused the echo (system error {number})"},
+    {HERO_NET_WHY_STOP_REFUSED, HERO_NET_AT_STOP, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused what the program's stop is heard by: the console's handler, or the loopback socket that "
+     "wakes a waiting call (system error {number})"},
+    {HERO_NET_WHY_CLOSE_REFUSED, HERO_NET_AT_CLOSE, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows reported a failure while it closed the socket, which is closed all the same (system error "
+     "{number})"},
+    {HERO_NET_WHY_ADOPT_REFUSED, HERO_NET_AT_ADOPT, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to tell what the handle handed is (system error {number})"},
 #else
-    case EADDRINUSE:
-        return HERO_NET_IN_USE;
-    case EADDRNOTAVAIL:
-    case EAFNOSUPPORT:
-        return HERO_NET_ADDRESS;
-    case ECONNREFUSED:
-        return HERO_NET_REFUSED;
-    case ECONNRESET:
-    case ECONNABORTED:
-    case ESHUTDOWN:
-    case ENOTCONN:
-    case EPIPE:
-        return HERO_NET_RESET;
-    case ETIMEDOUT:
-        return HERO_NET_TIMED_OUT;
-    case ENETUNREACH:
-    case EHOSTUNREACH:
-    case ENETDOWN:
-    case EHOSTDOWN:
-        return HERO_NET_UNREACHABLE;
-    case EMFILE:
-    case ENFILE:
-    case ENOBUFS:
-    case ENOMEM:
-        return HERO_NET_LIMIT;
-    case EACCES:
-    case EPERM:
-        return HERO_NET_DENIED;
+    /* Every stage. */
+    {HERO_NET_WHY_NO_DESCRIPTOR, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, EMFILE, HERO_REASON_NONE,
+     "this program holds as many descriptors as it may open, and the call needed one more (system error "
+     "{number})"},
+    {HERO_NET_WHY_NO_OPEN_FILE, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, ENFILE, HERO_REASON_NONE,
+     "the system holds as many open files as it allows, and the call needed one more (system error {number})"},
+    {HERO_NET_WHY_NO_BUFFERS, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, ENOBUFS, HERO_REASON_NONE,
+     "the system had no buffer space left for the socket: its buffers, or a network interface's queue, are "
+     "full (system error {number})"},
+    {HERO_NET_WHY_NO_MEMORY, HERO_NET_AT_EVERY, HERO_NET_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the call (system error {number})"},
+    {HERO_NET_WHY_INTERRUPTED, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, EINTR, HERO_REASON_NONE,
+     "a signal came while the system was asked, and the layer asks again: never a failure (system error "
+     "{number})"},
+    {HERO_NET_WHY_FAULT, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, EFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_NET_WHY_BAD_DESCRIPTOR, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, EBADF, HERO_REASON_NONE,
+     "the system was handed a descriptor that is not open, which this layer never hands it: a socket's "
+     "descriptor stays open while a call holds it (system error {number})"},
+    {HERO_NET_WHY_NOT_A_SOCKET, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, ENOTSOCK, HERO_REASON_NONE,
+     "the system was handed a descriptor that is no socket, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_NET_WHY_WOULD_WAIT, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, EAGAIN, EWOULDBLOCK,
+     "the call would wait, which this layer does on its own poller and never fails for (system error "
+     "{number})"},
+    {HERO_NET_WHY_IN_PROGRESS, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, EINPROGRESS, EALREADY,
+     "the connection is still being made, which this layer waits for and never fails for (system error "
+     "{number})"},
+    {HERO_NET_WHY_NO_OPERATION, HERO_NET_AT_EVERY, HERO_NET_OTHER, false, EOPNOTSUPP, EISCONN,
+     "the system has no such operation for this socket in the state it stands in, which this layer asks of "
+     "none (system error {number})"},
+    {HERO_NET_WHY_NETWORK_DOWN, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, ENETDOWN, HERO_REASON_NONE,
+     "the network interface the socket would use is down (system error {number})"},
+    {HERO_NET_WHY_NETWORK_UNREACHABLE, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, ENETUNREACH,
+     HERO_REASON_NONE, "no route reaches that network from this machine (system error {number})"},
+#if defined(__APPLE__)
+    /* Darwin also answers it to a program its local network privacy keeps
+     * from an address of the network this machine is on. */
+    {HERO_NET_WHY_HOST_UNREACHABLE, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, EHOSTUNREACH,
+     HERO_REASON_NONE,
+     "no route reaches that host from this machine, or this system's local network privacy keeps this program "
+     "from it (system error {number})"},
+#else
+    {HERO_NET_WHY_HOST_UNREACHABLE, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, EHOSTUNREACH,
+     HERO_REASON_NONE, "no route reaches that host from this machine (system error {number})"},
 #endif
-    default:
-        return HERO_NET_OTHER;
-    }
+    {HERO_NET_WHY_HOST_DOWN, HERO_NET_AT_EVERY, HERO_NET_UNREACHABLE, true, EHOSTDOWN, HERO_REASON_NONE,
+     "the host is down (system error {number})"},
+    {HERO_NET_WHY_NO_FAMILY, HERO_NET_AT_EVERY, HERO_NET_UNSUPPORTED, true, EAFNOSUPPORT, HERO_REASON_NONE,
+     "this machine takes no address of that family: IPv6, or IPv4, is not set up for programs on it (system "
+     "error {number})"},
+    {HERO_NET_WHY_NO_PROTOCOL, HERO_NET_AT_EVERY, HERO_NET_UNSUPPORTED, true, EPROTONOSUPPORT, EPROTOTYPE,
+     "this system has no socket of that kind for a program (system error {number})"},
+    {HERO_NET_WHY_RESET, HERO_NET_AT_EVERY, HERO_NET_RESET, true, ECONNRESET, HERO_REASON_NONE,
+     "the peer reset the connection (system error {number})"},
+    {HERO_NET_WHY_ABORTED, HERO_NET_AT_EVERY, HERO_NET_RESET, true, ECONNABORTED, HERO_REASON_NONE,
+     "the system ended the connection on this machine's side: the peer stopped answering, or the network "
+     "under it went away (system error {number})"},
+    {HERO_NET_WHY_BROKEN, HERO_NET_AT_EVERY, HERO_NET_RESET, true, EPIPE, HERO_REASON_NONE,
+     "the connection carries nothing more from this side: the peer closed it, or this program shut its "
+     "sending down (system error {number})"},
+    {HERO_NET_WHY_NOT_CONNECTED, HERO_NET_AT_EVERY, HERO_NET_RESET, true, ENOTCONN, HERO_REASON_NONE,
+     "the socket is connected to nothing: its connection ended, or was never made (system error {number})"},
+    {HERO_NET_WHY_FIREWALL, HERO_NET_AT_EVERY, HERO_NET_DENIED, true, EPERM, HERO_REASON_NONE,
+     "a rule of this system's, a firewall's among them, refused it (system error {number})"},
+    /* A socket bound: a listener's or a datagram socket's. */
+    {HERO_NET_WHY_BIND_IN_USE, HERO_NET_AT_BIND, HERO_NET_IN_USE, true, EADDRINUSE, HERO_REASON_NONE,
+     "another socket holds that address and port already (system error {number})"},
+    {HERO_NET_WHY_BIND_FOREIGN, HERO_NET_AT_BIND, HERO_NET_ADDRESS, true, EADDRNOTAVAIL, HERO_REASON_NONE,
+     "the address is none of this machine's own (system error {number})"},
+    {HERO_NET_WHY_BIND_PROTECTED, HERO_NET_AT_BIND, HERO_NET_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the port is one this system keeps from this program: below 1024, which it lets only a privileged "
+     "program take, or reserved (system error {number})"},
+    {HERO_NET_WHY_BIND_INVALID, HERO_NET_AT_BIND, HERO_NET_OTHER, false, EINVAL, HERO_REASON_NONE,
+     "the socket is bound already, which no socket of this layer is when it binds (system error {number})"},
+    {HERO_NET_WHY_BIND_REFUSED, HERO_NET_AT_BIND, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to bind or listen on that address and port (system error {number})"},
+    /* A connection asked for. */
+    {HERO_NET_WHY_CONNECT_REFUSED, HERO_NET_AT_CONNECT, HERO_NET_REFUSED, true, ECONNREFUSED, HERO_REASON_NONE,
+     "nothing listens at that address and port: the connection was refused (system error {number})"},
+    {HERO_NET_WHY_CONNECT_TIMED_OUT, HERO_NET_AT_CONNECT, HERO_NET_TIMED_OUT, true, ETIMEDOUT, HERO_REASON_NONE,
+     "no answer came from that address in the time the system gives a connection (system error {number})"},
+    /* connect(2): Linux's *all port numbers in the ephemeral port range are
+     * currently in use*; Darwin's *the specified address is not available on
+     * this machine*, measured for port 0 too, which the layer tells apart by
+     * the port asked (`HERO_NET_WHY_PORT_ZERO`). */
+    {HERO_NET_WHY_CONNECT_NO_PORT, HERO_NET_AT_CONNECT, HERO_NET_LIMIT, true, EADDRNOTAVAIL, EADDRINUSE,
+     "this machine had no local port free for the connection (system error {number})"},
+    {HERO_NET_WHY_CONNECT_DENIED, HERO_NET_AT_CONNECT, HERO_NET_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the system refused the connection to this program: a firewall's rule, or another rule of its own "
+     "(system error {number})"},
+#if defined(__linux__)
+    /* connect(2): *for other socket families, there are insufficient
+     * entries in the routing cache*. */
+    {HERO_NET_WHY_CONNECT_ROUTES, HERO_NET_AT_CONNECT, HERO_NET_LIMIT, true, EAGAIN, HERO_REASON_NONE,
+     "the system had no room left to route a new connection (system error {number})"},
+#endif
+    {HERO_NET_WHY_CONNECT_INVALID, HERO_NET_AT_CONNECT, HERO_NET_OTHER, false, EINVAL, HERO_REASON_NONE,
+     "the system refused the connection's arguments, which this layer hands it valid (system error {number})"},
+    {HERO_NET_WHY_CONNECT_REFUSED_OTHER, HERO_NET_AT_CONNECT, HERO_NET_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused the connection (system error {number})"},
+    /* A connection taken: accept(2). ECONNABORTED passes, the next asked. */
+    {HERO_NET_WHY_ACCEPT_ABORTED, HERO_NET_AT_ACCEPT, HERO_NET_RESET, false, ECONNABORTED, HERO_REASON_NONE,
+     "a connection came and was ended before it was taken, and the layer takes the next: never a failure "
+     "(system error {number})"},
+#if defined(__linux__)
+    {HERO_NET_WHY_ACCEPT_PROTOCOL, HERO_NET_AT_ACCEPT, HERO_NET_OTHER, true, EPROTO, HERO_REASON_NONE,
+     "the connection that came broke the protocol before it was taken (system error {number})"},
+#endif
+    {HERO_NET_WHY_ACCEPT_INVALID, HERO_NET_AT_ACCEPT, HERO_NET_OTHER, false, EINVAL, HERO_REASON_NONE,
+     "the socket is not listening, which every listener of this layer is (system error {number})"},
+    {HERO_NET_WHY_ACCEPT_REFUSED, HERO_NET_AT_ACCEPT, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to hand over the connection that came (system error {number})"},
+    /* Bytes and datagrams sent and received. */
+    {HERO_NET_WHY_DATAGRAM_REFUSED, HERO_NET_AT_EVERY, HERO_NET_REFUSED, true, ECONNREFUSED, HERO_REASON_NONE,
+     "nothing listened at the address a datagram went to: a refusal came back (system error {number})"},
+    {HERO_NET_WHY_DATAGRAM_TOO_LONG, HERO_NET_AT_SEND, HERO_NET_TOO_LONG, true, EMSGSIZE, HERO_REASON_NONE,
+     "the datagram is longer than the system sends as one (system error {number})"},
+    {HERO_NET_WHY_DATAGRAM_DENIED, HERO_NET_AT_SEND, HERO_NET_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the address is a broadcast one, which a socket sends to only with its broadcast option set, or a "
+     "firewall's rule refused it (system error {number})"},
+    /* recv(2): Darwin's *the msg_iovlen member ... is less than or equal to
+     * 0, or is greater than IOV_MAX*; a datagram past its room is told by a
+     * flag on POSIX (`MSG_TRUNC`), never by this number. */
+    {HERO_NET_WHY_RECEIVE_CUT, HERO_NET_AT_RECEIVE, HERO_NET_OTHER, false, EMSGSIZE, HERO_REASON_NONE,
+     "the system refused the buffers a receive handed it, which this layer hands it valid (system error "
+     "{number})"},
+    {HERO_NET_WHY_SEND_DROPPED, HERO_NET_AT_SEND, HERO_NET_RESET, true, ETIMEDOUT, HERO_REASON_NONE,
+     "the connection was dropped: the peer stopped answering, and the system gave up on it (system error "
+     "{number})"},
+    {HERO_NET_WHY_RECEIVE_DROPPED, HERO_NET_AT_RECEIVE, HERO_NET_RESET, true, ETIMEDOUT, HERO_REASON_NONE,
+     "the connection was dropped: the peer stopped answering, and the system gave up on it (system error "
+     "{number})"},
+    {HERO_NET_WHY_SEND_REFUSED, HERO_NET_AT_SEND, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to send on the socket (system error {number})"},
+    {HERO_NET_WHY_RECEIVE_REFUSED, HERO_NET_AT_RECEIVE, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to receive on the socket (system error {number})"},
+    /* The resolver: getaddrinfo(3) and getnameinfo(3), their own numbers. */
+    {HERO_NET_WHY_NAME_UNKNOWN, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_NONAME, HERO_REASON_NONE,
+     "the resolver knows no such name (system error {number})"},
+#if defined(EAI_NODATA) && (!defined(EAI_ADDRFAMILY) || EAI_NODATA != EAI_ADDRFAMILY)
+    {HERO_NET_WHY_NAME_NO_ADDRESS, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_NODATA, HERO_REASON_NONE,
+     "the resolver knows the name, and it holds no address (system error {number})"},
+#endif
+#if defined(EAI_ADDRFAMILY)
+    {HERO_NET_WHY_NAME_NO_FAMILY, HERO_NET_AT_NAME, HERO_NET_NOT_FOUND, true, EAI_ADDRFAMILY, HERO_REASON_NONE,
+     "the resolver knows the name, and it holds no address of the family asked (system error {number})"},
+#endif
+    {HERO_NET_WHY_NAME_AGAIN, HERO_NET_AT_NAME, HERO_NET_OTHER, true, EAI_AGAIN, HERO_REASON_NONE,
+     "the resolver could not answer now: the name's servers did not reply, or the network is down; asking "
+     "again later may answer (system error {number})"},
+    {HERO_NET_WHY_NAME_FAILED, HERO_NET_AT_NAME, HERO_NET_OTHER, true, EAI_FAIL, HERO_REASON_NONE,
+     "the resolver met a failure it cannot recover from: the name's servers refused it, or answered in no form "
+     "it reads (system error {number})"},
+    {HERO_NET_WHY_NAME_MEMORY, HERO_NET_AT_NAME, HERO_NET_LIMIT, true, EAI_MEMORY, HERO_REASON_NONE,
+     "the resolver had no memory left (system error {number})"},
+    {HERO_NET_WHY_NAME_ARGUMENT, HERO_NET_AT_NAME, HERO_NET_OTHER, false, EAI_BADFLAGS, EAI_SOCKTYPE,
+     "the resolver refused what it was asked, which this layer asks it valid (system error {number})"},
+    {HERO_NET_WHY_NAME_ROOM, HERO_NET_AT_NAME, HERO_NET_OTHER, false, EAI_OVERFLOW, EAI_SERVICE,
+     "the resolver had no room for its answer, or no service of the number asked, which this layer gives it "
+     "and asks it valid (system error {number})"},
+    {HERO_NET_WHY_NAME_REFUSED, HERO_NET_AT_NAME, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the resolver failed (system error {number})"},
+    /* EAI_SYSTEM: the system's own number, told by the rows every stage
+     * shares, then this. */
+    {HERO_NET_WHY_RESOLVER_REFUSED, HERO_NET_AT_RESOLVER, HERO_NET_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the resolver failed on a call of the system's (system error {number})"},
+    /* A socket's two addresses, its shutdown, its options. Darwin's
+     * getpeername(2): *the socket has been shut down*, measured after a
+     * reset. */
+    {HERO_NET_WHY_ADDRESS_SHUT, HERO_NET_AT_ADDRESS, HERO_NET_RESET, true, EINVAL, HERO_REASON_NONE,
+     "the socket's connection was shut down, and the system keeps no address of it (system error {number})"},
+    {HERO_NET_WHY_ADDRESS_REFUSED, HERO_NET_AT_ADDRESS, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell the socket's address (system error {number})"},
+    {HERO_NET_WHY_SHUTDOWN_INVALID, HERO_NET_AT_SHUTDOWN, HERO_NET_OTHER, false, EINVAL, HERO_REASON_NONE,
+     "the system refused the side named, which this layer names valid (system error {number})"},
+    {HERO_NET_WHY_SHUTDOWN_REFUSED, HERO_NET_AT_SHUTDOWN, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to shut the socket down (system error {number})"},
+    {HERO_NET_WHY_OPTION_NONE, HERO_NET_AT_OPTION, HERO_NET_UNSUPPORTED, true, ENOPROTOOPT, HERO_REASON_NONE,
+     "this system has no such option for this socket (system error {number})"},
+    {HERO_NET_WHY_OPTION_INVALID, HERO_NET_AT_OPTION, HERO_NET_INVALID, true, EINVAL, EDOM,
+     "the system refused the option's value: a group's address, an interface or a number it does not take "
+     "(system error {number})"},
+    {HERO_NET_WHY_OPTION_NO_ADDRESS, HERO_NET_AT_OPTION, HERO_NET_ADDRESS, true, EADDRNOTAVAIL, HERO_REASON_NONE,
+     "the interface named holds no address of the group's family, or the group's address is none a group can "
+     "have (system error {number})"},
+    {HERO_NET_WHY_OPTION_NO_INTERFACE, HERO_NET_AT_OPTION, HERO_NET_NOT_FOUND, true, ENXIO, ENODEV,
+     "no network interface has the name or the number given (system error {number})"},
+    {HERO_NET_WHY_OPTION_IN_USE, HERO_NET_AT_OPTION, HERO_NET_IN_USE, true, EADDRINUSE, HERO_REASON_NONE,
+     "the socket is in that group already (system error {number})"},
+    {HERO_NET_WHY_OPTION_REFUSED, HERO_NET_AT_OPTION, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the socket's option (system error {number})"},
+    {HERO_NET_WHY_INTERFACES_REFUSED, HERO_NET_AT_INTERFACES, HERO_NET_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused to list the machine's network interfaces (system error {number})"},
+    /* An echo: a datagram socket of ICMP's. Linux's EACCES is a group
+     * outside `net.ipv4.ping_group_range`. */
+#if defined(__linux__)
+    {HERO_NET_WHY_ECHO_DENIED, HERO_NET_AT_ECHO, HERO_NET_DENIED, true, EACCES, HERO_REASON_NONE,
+     "this user may not send echoes: the system keeps its echo sockets to the groups of "
+     "`net.ipv4.ping_group_range` (system error {number})"},
+#else
+    {HERO_NET_WHY_ECHO_DENIED, HERO_NET_AT_ECHO, HERO_NET_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the system refuses this program an echo socket (system error {number})"},
+#endif
+    {HERO_NET_WHY_ECHO_UNSUPPORTED, HERO_NET_AT_ECHO, HERO_NET_UNSUPPORTED, true, EPROTONOSUPPORT, EPROTOTYPE,
+     "this system gives a program no echo socket of that family (system error {number})"},
+    {HERO_NET_WHY_ECHO_TOO_BIG, HERO_NET_AT_ECHO, HERO_NET_TOO_LONG, true, EMSGSIZE, HERO_REASON_NONE,
+     "the echo is longer than the system sends as one (system error {number})"},
+    /* An ICMP error read in place of the echo's reply. */
+    {HERO_NET_WHY_ECHO_UNREACHABLE, HERO_NET_AT_ECHO, HERO_NET_UNREACHABLE, true, HERO_REASON_NONE,
+     HERO_REASON_NONE,
+     "an error came back in place of the echo: the host, its network or its port is unreachable, or the echo's "
+     "time to live ran out on the way"},
+    {HERO_NET_WHY_ECHO_REFUSED, HERO_NET_AT_ECHO, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the echo (system error {number})"},
+    {HERO_NET_WHY_STOP_REFUSED, HERO_NET_AT_STOP, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused what the program's stop is heard by: a signal's handler, the pipe it writes to, or "
+     "the thread that hears it (system error {number})"},
+    {HERO_NET_WHY_CLOSE_FAILED, HERO_NET_AT_CLOSE, HERO_NET_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system reported an input or output error while it closed the socket, which is closed all the same "
+     "(system error {number})"},
+    {HERO_NET_WHY_CLOSE_REFUSED, HERO_NET_AT_CLOSE, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system reported a failure while it closed the socket, which is closed all the same (system error "
+     "{number})"},
+    {HERO_NET_WHY_ADOPT_REFUSED, HERO_NET_AT_ADOPT, HERO_NET_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell what the descriptor handed is (system error {number})"},
+#endif
+};
+
+#define HERO_NET_REASONS (sizeof hero_net_reasons / sizeof hero_net_reasons[0])
+
+/* The calling thread's call stands at `stage` from now. */
+static void hero_net_at(int64_t stage) {
+    hero_net_stage = stage;
 }
 
+/* The reason the platform's number `code` is at `stage`. */
+static int64_t hero_net_reason(int64_t stage, int64_t code) {
+    return hero_reason_of(hero_net_reasons, HERO_NET_REASONS, stage, code);
+}
+
+/* The kind a platform's number is at the calling thread's stage: its row's,
+ * `HERO_NET_OTHER` where none holds it. */
+static int64_t hero_net_kind_of(int64_t code) {
+    const hero_reason *row = hero_reason_row(hero_net_reasons, HERO_NET_REASONS, hero_net_reason(hero_net_stage, code));
+
+    return row != NULL ? row->kind : HERO_NET_OTHER;
+}
+
+/* A failure no row holds: an argument, a handle, a deadline, the stop. */
 static void hero_net_fail(int64_t kind, int64_t os) {
     hero_net_kind = kind;
     hero_net_os = os;
+    hero_net_why = 0;
 }
 
-static void hero_net_failed_with(int64_t code) {
-    hero_net_fail(hero_net_kind_of(code), code);
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_NET_OTHER` where this platform holds no row for it. */
+static void hero_net_fail_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_row(hero_net_reasons, HERO_NET_REASONS, why);
+
+    hero_net_kind = row != NULL ? row->kind : HERO_NET_OTHER;
+    hero_net_os = os;
+    hero_net_why = row != NULL ? why : 0;
 }
+
+/* The failure the platform's number `code` is at the calling thread's stage. */
+static void hero_net_failed_with(int64_t code) {
+    hero_net_fail_why(hero_net_reason(hero_net_stage, code), code);
+}
+
+/* The failure `kind` with the platform's number `code`: the row's where the
+ * kind is the one its row gives the number at the calling thread's stage, the
+ * layer's own kind else. */
+static void hero_net_told(int64_t kind, int64_t code) {
+    if (code != 0 && hero_net_kind_of(code) == kind) {
+        hero_net_failed_with(code);
+        return;
+    }
+    hero_net_fail(kind, code);
+}
+
+/* An echo's failure: an answer that no route reached, which carries no number
+ * the rows hold (an ICMP error read in the echo's place on POSIX, every
+ * `IP_DEST_*` status on Windows), by its own row; the rest as `hero_net_told`. */
+static void hero_net_echo_failed(int64_t kind, int64_t code) {
+    if (kind == HERO_NET_UNREACHABLE && hero_net_kind_of(code) != kind) {
+        hero_net_fail_why(HERO_NET_WHY_ECHO_UNREACHABLE, code);
+        return;
+    }
+    hero_net_told(kind, code);
+}
+
+#if !defined(_WIN32)
+/* The last failure as it stands, kept across a call that must not change it,
+ * and given back: the POSIX echo's, which closes its socket after a
+ * failure. */
+typedef struct {
+    int64_t kind;
+    int64_t os;
+    int64_t why;
+} hero_net_failure;
+
+static hero_net_failure hero_net_failure_now(void) {
+    hero_net_failure now = {hero_net_kind, hero_net_os, hero_net_why};
+
+    return now;
+}
+
+static void hero_net_failure_again(hero_net_failure was) {
+    hero_net_kind = was.kind;
+    hero_net_os = was.os;
+    hero_net_why = was.why;
+}
+#endif
 
 static void hero_net_clear(void) {
     hero_net_fail(HERO_NET_OK, 0);
@@ -491,7 +962,7 @@ static void hero_net_shut(hero_net_fd fd) {
 static bool hero_net_ready(hero_net_fd fd) {
 #if defined(_WIN32)
     if (!SetHandleInformation((HANDLE)fd, HANDLE_FLAG_INHERIT, 0)) {
-        hero_net_fail(HERO_NET_OTHER, (int64_t)GetLastError());
+        hero_net_failed_with((int64_t)GetLastError());
         return false;
     }
 #else
@@ -598,7 +1069,7 @@ static hero_net_socket *hero_net_keep(hero_net_fd fd) {
 
     if (!room) {
         (void)hero_net_close_fd(fd);
-        hero_net_fail(HERO_NET_LIMIT, 0);
+        hero_net_fail_why(HERO_NET_WHY_SLOTS, 0);
         return NULL;
     }
     hero_net_clear();
@@ -1425,7 +1896,7 @@ static BOOL WINAPI hero_net_on_console(DWORD event) {
  * made for it) is not sent the event, which this leaves as it found. */
 static int64_t hero_net_stop_arm(void) {
     if (!SetConsoleCtrlHandler(hero_net_on_console, TRUE)) {
-        hero_net_fail(HERO_NET_OTHER, (int64_t)GetLastError());
+        hero_net_failed_with((int64_t)GetLastError());
         return -1;
     }
     atomic_store(&hero_net_stop_armed, 1);
@@ -1453,7 +1924,7 @@ static int64_t hero_net_count_arm(int sig) {
         return -1;
     }
     if (!SetConsoleCtrlHandler(hero_net_on_console_counted, TRUE)) {
-        hero_net_fail(HERO_NET_OTHER, (int64_t)GetLastError());
+        hero_net_failed_with((int64_t)GetLastError());
         return -1;
     }
     return 0;
@@ -1593,6 +2064,7 @@ static int64_t hero_net_count_arm(int sig) {
 #endif
 
 int64_t hero_net_catch_stop(void) {
+    hero_net_at(HERO_NET_AT_STOP);
     int64_t answer = 0;
 
     hero_net_enter();
@@ -1615,6 +2087,7 @@ int64_t hero_net_catch_stop(void) {
 /* The stop's arming and the count's are one lock's, so the first of the two
  * wins for good (`hero_net.h`, feature 2669). */
 int64_t hero_net_count_signal(int32_t sig) {
+    hero_net_at(HERO_NET_AT_STOP);
     int bit = sig == SIGINT ? 1 : (sig == SIGTERM ? 2 : 0);
     int64_t answer = 0;
 
@@ -1653,6 +2126,7 @@ int64_t hero_net_stop_asked(void) {
  * so it is no function for a signal handler: the handler's own stop is the
  * signal's. */
 void hero_net_ask_stop(void) {
+    hero_net_at(HERO_NET_AT_STOP);
     if (atomic_exchange(&hero_net_stop_own, 1) == 0) {
         hero_net_enter();
         hero_net_nudge_all();
@@ -1918,7 +2392,7 @@ static bool hero_net_started(void) {
     hero_net_leave();
 
     if (!up) {
-        hero_net_fail(HERO_NET_OTHER, (int64_t)said);
+        hero_net_failed_with((int64_t)said);
     }
     return up;
 #else
@@ -2488,18 +2962,22 @@ static hero_net_socket *hero_net_open(const char *address, int64_t port, bool li
     hints.ai_socktype = SOCK_STREAM;
     hints.ai_flags = AI_NUMERICSERV | (listening ? AI_PASSIVE : 0);
 
+    hero_net_at(HERO_NET_AT_NAME);
     int said = getaddrinfo(address[0] == '\0' ? NULL : address, service, &hints, &found);
 
     if (said != 0) {
-        /* A name the resolver does not know, or knows with no address, is
-         * `HERO_NET_NOT_FOUND` to a connection, as to `hero_net_lookup`
-         * (round 3); every other answer is what it was. */
-        int64_t unused = 0;
-        int64_t named = listening ? HERO_NET_ADDRESS : hero_net_name_kind(said, &unused);
+        /* The resolver's answer told by its row, a listener's as a
+         * connection's (lane b41-errno-net): until then a listener's was
+         * `HERO_NET_ADDRESS` whatever it said, and a connection's every
+         * answer but a name not known and no memory, the resolver's
+         * servers not answering (EAI_AGAIN) among them. */
+        int64_t code = 0;
+        int64_t named = hero_net_name_kind(said, &code);
 
-        hero_net_fail(named == HERO_NET_NOT_FOUND ? HERO_NET_NOT_FOUND : said == EAI_MEMORY ? HERO_NET_LIMIT : HERO_NET_ADDRESS, (int64_t)said);
+        hero_net_told(named, code);
         return NULL;
     }
+    hero_net_at(listening ? HERO_NET_AT_BIND : HERO_NET_AT_CONNECT);
     hero_net_socket *handle = NULL;
     int64_t kind = HERO_NET_OTHER;
     int64_t code = 0;
@@ -2524,8 +3002,22 @@ static hero_net_socket *hero_net_open(const char *address, int64_t port, bool li
     }
     freeaddrinfo(found);
 
+    if (handle == NULL && kind == HERO_NET_LIMIT && code == 0 && hero_net_why == HERO_NET_WHY_SLOTS) {
+        /* The table full, told so by `hero_net_keep`. */
+        return NULL;
+    }
+#if defined(_WIN32)
+    if (handle == NULL && !listening && port == 0 && code == WSAEADDRNOTAVAIL) {
+#else
+    if (handle == NULL && !listening && port == 0 && code == EADDRNOTAVAIL) {
+#endif
+        /* Port 0, told by Darwin as an address not available (measured),
+         * which is no port a program listens on. */
+        hero_net_fail_why(HERO_NET_WHY_PORT_ZERO, code);
+        return NULL;
+    }
     if (handle == NULL) {
-        hero_net_fail(kind, code);
+        hero_net_told(kind, code);
         return NULL;
     }
     hero_net_clear();
@@ -2541,6 +3033,7 @@ hero_net_socket *hero_net_connect(const char *address, int64_t port) {
 }
 
 hero_net_socket *hero_net_accept(hero_net_socket *listener) {
+    hero_net_at(HERO_NET_AT_ACCEPT);
     hero_net_fd fd = HERO_NET_NO_FD;
     /* A datagram socket holds no connection to take: `HERO_NET_INVALID`. */
     hero_net_slot *slot = hero_net_take_kind(listener, &fd, false, NULL);
@@ -2622,6 +3115,7 @@ hero_net_socket *hero_net_accept(hero_net_socket *listener) {
 }
 
 int64_t hero_net_port(hero_net_socket *s) {
+    hero_net_at(HERO_NET_AT_ADDRESS);
     hero_net_fd fd = HERO_NET_NO_FD;
     hero_net_slot *slot = hero_net_take(s, &fd);
 
@@ -2730,6 +3224,8 @@ static int64_t hero_net_carry(hero_net_socket *s, void *bytes, uint64_t count, b
     }
     int64_t kind = HERO_NET_OK;
     int64_t code = 0;
+
+    hero_net_at(sending ? HERO_NET_AT_SEND : HERO_NET_AT_RECEIVE);
     int64_t moved = count == 0 ? 0 : hero_net_move(slot, fd, bytes, count, sending, &kind, &code);
 
     /* Ended by a close meanwhile, a shutdown's 0 or its failure, the call
@@ -2739,7 +3235,7 @@ static int64_t hero_net_carry(hero_net_socket *s, void *bytes, uint64_t count, b
         return -1;
     }
     if (moved < 0) {
-        hero_net_fail(kind, code);
+        hero_net_told(kind, code);
         return -1;
     }
     hero_net_clear();
@@ -2757,6 +3253,7 @@ int64_t hero_net_recv(hero_net_socket *s, void *buffer, uint64_t count) {
 }
 
 int64_t hero_net_close(hero_net_socket *s) {
+    hero_net_at(HERO_NET_AT_CLOSE);
     hero_net_fd fd = HERO_NET_NO_FD;
     bool found = false;
     bool now = false;
@@ -2936,6 +3433,30 @@ int64_t hero_net_last_os_error(void) {
     return hero_net_os;
 }
 
+int64_t hero_net_last_why(void) {
+    return hero_net_why;
+}
+
+int64_t hero_net_whys(void) {
+    return (int64_t)HERO_NET_REASONS;
+}
+
+int64_t hero_net_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_NET_REASONS ? hero_net_reasons[row].why : 0;
+}
+
+int64_t hero_net_why_of(int64_t stage, int64_t number) {
+    return hero_net_reason(stage, number);
+}
+
+int64_t hero_net_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_net_reasons, HERO_NET_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_net_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_net_reasons, HERO_NET_REASONS, why), number, buffer, count);
+}
+
 /* -- datagrams, names and a socket's two addresses (M-rebel-library) ---- */
 
 /* The longest name the resolver is asked, and the longest it answers, in
@@ -3008,35 +3529,16 @@ static void hero_net_infos_free(hero_net_info *found) {
  * POSIX's names one number. */
 static int64_t hero_net_name_kind(int said, int64_t *code) {
     *code = (int64_t)said;
-#if defined(_WIN32)
-    if (said == WSAHOST_NOT_FOUND || said == WSANO_DATA) {
-        return HERO_NET_NOT_FOUND;
-    }
-    if (said == WSATRY_AGAIN) {
-        return HERO_NET_UNREACHABLE;
-    }
-    return hero_net_kind_of((int64_t)said);
-#else
-    if (said == EAI_NONAME) {
-        return HERO_NET_NOT_FOUND;
-    }
-#if defined(EAI_NODATA)
-    if (said == EAI_NODATA) {
-        return HERO_NET_NOT_FOUND;
-    }
-#endif
-    if (said == EAI_AGAIN) {
-        return HERO_NET_UNREACHABLE;
-    }
-    if (said == EAI_MEMORY) {
-        return HERO_NET_LIMIT;
-    }
+#if !defined(_WIN32)
     if (said == EAI_SYSTEM) {
+        /* The system's own number, at the resolver's stage of it. */
         *code = hero_net_os_code();
+        hero_net_at(HERO_NET_AT_RESOLVER);
         return hero_net_kind_of(*code);
     }
-    return HERO_NET_OTHER;
 #endif
+    hero_net_at(HERO_NET_AT_NAME);
+    return hero_net_kind_of(*code);
 }
 
 /* The address `where` holds as text in `text`, `HERO_NET_ADDRESS_MOST`
@@ -3213,12 +3715,19 @@ static hero_net_socket *hero_net_udp_made(const char *address, int64_t port, boo
     if (!hero_net_started()) {
         return NULL;
     }
+    hero_net_at(HERO_NET_AT_NAME);
     int said = hero_net_infos(address[0] == '\0' ? NULL : address, AF_UNSPEC, SOCK_DGRAM, AI_NUMERICHOST | AI_PASSIVE, &found);
 
     if (said != 0) {
-        hero_net_fail(said == EAI_MEMORY ? HERO_NET_LIMIT : HERO_NET_ADDRESS, (int64_t)said);
+        /* A number the resolver had no memory for is its row; any other
+         * answer to a numeric address is an address that is no number. */
+        int64_t code = 0;
+        int64_t named = hero_net_name_kind(said, &code);
+
+        hero_net_told(named == HERO_NET_LIMIT ? HERO_NET_LIMIT : HERO_NET_ADDRESS, code);
         return NULL;
     }
+    hero_net_at(HERO_NET_AT_BIND);
     hero_net_socket *handle = NULL;
     int64_t kind = HERO_NET_ADDRESS;
     int64_t code = 0;
@@ -3242,8 +3751,12 @@ static hero_net_socket *hero_net_udp_made(const char *address, int64_t port, boo
     }
     hero_net_infos_free(found);
 
+    if (handle == NULL && kind == HERO_NET_LIMIT && code == 0 && hero_net_why == HERO_NET_WHY_SLOTS) {
+        /* The table full, told so by `hero_net_keep`. */
+        return NULL;
+    }
     if (handle == NULL) {
-        hero_net_fail(kind, code);
+        hero_net_told(kind, code);
         return NULL;
     }
     hero_net_clear();
@@ -3256,22 +3769,6 @@ hero_net_socket *hero_net_udp(const char *address, int64_t port) {
 
 hero_net_socket *hero_net_udp_shared(const char *address, int64_t port) {
     return hero_net_udp_made(address, port, true);
-}
-
-/* The kind a datagram call's failure is: the system's word for one too long
- * to send, or to receive whole, and every other as `hero_net_kind_of`
- * names it. */
-static int64_t hero_net_datagram_kind(int64_t code) {
-#if defined(_WIN32)
-    if (code == WSAEMSGSIZE) {
-        return HERO_NET_TOO_LONG;
-    }
-#else
-    if (code == EMSGSIZE) {
-        return HERO_NET_TOO_LONG;
-    }
-#endif
-    return hero_net_kind_of(code);
 }
 
 /* What a datagram call does once the system said it would wait: the wait
@@ -3325,7 +3822,7 @@ static int64_t hero_net_datagram_out(hero_net_slot *slot, hero_net_fd fd, const 
             continue;
         }
         if (!hero_net_would_wait(*code)) {
-            *kind = hero_net_datagram_kind(*code);
+            *kind = hero_net_kind_of(*code);
             return -1;
         }
         if (!hero_net_datagram_waited(slot, fd, true, kind, code)) {
@@ -3392,7 +3889,7 @@ static int64_t hero_net_datagram_in(hero_net_slot *slot, hero_net_fd fd, void *b
             continue;
         }
         if (!hero_net_would_wait(*code)) {
-            *kind = hero_net_datagram_kind(*code);
+            *kind = hero_net_kind_of(*code);
             return -1;
         }
         if (!hero_net_datagram_waited(slot, fd, false, kind, code)) {
@@ -3402,6 +3899,7 @@ static int64_t hero_net_datagram_in(hero_net_slot *slot, hero_net_fd fd, void *b
 }
 
 int64_t hero_net_send_to(hero_net_socket *s, const void *data, uint64_t count, const char *address, int64_t port) {
+    hero_net_at(HERO_NET_AT_SEND);
     hero_net_fd fd = HERO_NET_NO_FD;
     int family = 0;
     hero_net_slot *slot = hero_net_take_kind(s, &fd, true, &family);
@@ -3432,7 +3930,7 @@ int64_t hero_net_send_to(hero_net_socket *s, const void *data, uint64_t count, c
         return -1;
     }
     if (sent < 0) {
-        hero_net_fail(kind, code);
+        hero_net_told(kind, code);
         return -1;
     }
     hero_net_clear();
@@ -3440,6 +3938,7 @@ int64_t hero_net_send_to(hero_net_socket *s, const void *data, uint64_t count, c
 }
 
 int64_t hero_net_recv_from(hero_net_socket *s, void *buffer, uint64_t count, void *address, uint64_t address_count, int64_t *port) {
+    hero_net_at(HERO_NET_AT_RECEIVE);
     hero_net_fd fd = HERO_NET_NO_FD;
     hero_net_slot *slot = hero_net_take_kind(s, &fd, true, NULL);
 
@@ -3465,7 +3964,7 @@ int64_t hero_net_recv_from(hero_net_socket *s, void *buffer, uint64_t count, voi
         return -1;
     }
     if (got < 0) {
-        hero_net_fail(kind, code);
+        hero_net_told(kind, code);
         return -1;
     }
     char text[HERO_NET_ADDRESS_MOST];
@@ -3489,6 +3988,7 @@ int64_t hero_net_recv_from(hero_net_socket *s, void *buffer, uint64_t count, voi
 }
 
 int64_t hero_net_lookup(const char *name, void *buffer, uint64_t count) {
+    hero_net_at(HERO_NET_AT_NAME);
     hero_net_info *found = NULL;
 
     if (!hero_net_nameable(name) || (buffer == NULL && count > 0)) {
@@ -3511,7 +4011,7 @@ int64_t hero_net_lookup(const char *name, void *buffer, uint64_t count) {
         int64_t code = 0;
         int64_t kind = hero_net_name_kind(said, &code);
 
-        hero_net_fail(kind, code);
+        hero_net_told(kind, code);
         return -1;
     }
     char *out = (char *)buffer;
@@ -3552,6 +4052,7 @@ int64_t hero_net_lookup(const char *name, void *buffer, uint64_t count) {
 }
 
 int64_t hero_net_name_of(const char *address, void *buffer, uint64_t count) {
+    hero_net_at(HERO_NET_AT_NAME);
     struct sockaddr_storage where;
     hero_net_len size = 0;
     int64_t code = 0;
@@ -3584,7 +4085,7 @@ int64_t hero_net_name_of(const char *address, void *buffer, uint64_t count) {
     if (said != 0) {
         int64_t kind = hero_net_name_kind(said, &code);
 
-        hero_net_fail(kind, code);
+        hero_net_told(kind, code);
         return -1;
     }
     /* `needed` counts the name and its zero byte: none is a name the system
@@ -3596,7 +4097,7 @@ int64_t hero_net_name_of(const char *address, void *buffer, uint64_t count) {
     if (count >= (uint64_t)needed) {
 #if defined(_WIN32)
         if (WideCharToMultiByte(CP_UTF8, 0, wide, -1, (char *)buffer, needed, NULL, NULL) != needed) {
-            hero_net_fail(HERO_NET_OTHER, (int64_t)GetLastError());
+            hero_net_failed_with((int64_t)GetLastError());
             return -1;
         }
 #else
@@ -3649,10 +4150,12 @@ static int64_t hero_net_end(hero_net_socket *s, void *address, uint64_t address_
 }
 
 int64_t hero_net_local(hero_net_socket *s, void *address, uint64_t address_count, int64_t *port) {
+    hero_net_at(HERO_NET_AT_ADDRESS);
     return hero_net_end(s, address, address_count, port, false);
 }
 
 int64_t hero_net_remote(hero_net_socket *s, void *address, uint64_t address_count, int64_t *port) {
+    hero_net_at(HERO_NET_AT_ADDRESS);
     return hero_net_end(s, address, address_count, port, true);
 }
 
@@ -3689,6 +4192,7 @@ static bool hero_net_not_connected(int64_t code) {
 }
 
 int64_t hero_net_shutdown(hero_net_socket *s, int64_t how) {
+    hero_net_at(HERO_NET_AT_SHUTDOWN);
     hero_net_fd fd = HERO_NET_NO_FD;
 
     if (how != HERO_NET_SHUT_READ && how != HERO_NET_SHUT_WRITE && how != HERO_NET_SHUT_BOTH) {
@@ -3704,7 +4208,7 @@ int64_t hero_net_shutdown(hero_net_socket *s, int64_t how) {
      * Darwin and Windows refuse it as no connection. */
     if (hero_net_listens(fd)) {
         (void)hero_net_done(slot);
-        hero_net_fail(HERO_NET_RESET, 0);
+        hero_net_fail_why(HERO_NET_WHY_LISTENER_SHUT, 0);
         return -1;
     }
 #if defined(_WIN32)
@@ -3896,6 +4400,7 @@ static int64_t hero_net_opt(hero_net_socket *s, int64_t option, int64_t value) {
 }
 
 int64_t hero_net_set_option(hero_net_socket *s, int64_t option, int64_t value) {
+    hero_net_at(HERO_NET_AT_OPTION);
     int64_t most = 1;
 
     if (option == HERO_NET_OPTION_MULTICAST_INTERFACE) {
@@ -3911,6 +4416,7 @@ int64_t hero_net_set_option(hero_net_socket *s, int64_t option, int64_t value) {
 }
 
 int64_t hero_net_option(hero_net_socket *s, int64_t option) {
+    hero_net_at(HERO_NET_AT_OPTION);
     return hero_net_opt(s, option, -1);
 }
 
@@ -4013,10 +4519,12 @@ static int64_t hero_net_group(hero_net_socket *s, const char *group, int64_t int
 }
 
 int64_t hero_net_join_group(hero_net_socket *s, const char *group, int64_t interface_index) {
+    hero_net_at(HERO_NET_AT_OPTION);
     return hero_net_group(s, group, interface_index, true);
 }
 
 int64_t hero_net_leave_group(hero_net_socket *s, const char *group, int64_t interface_index) {
+    hero_net_at(HERO_NET_AT_OPTION);
     return hero_net_group(s, group, interface_index, false);
 }
 
@@ -4063,6 +4571,7 @@ static uint64_t hero_net_entry(void *buffer, uint64_t count, uint64_t needed, co
 #define HERO_NET_ADAPTERS_BYTES 65536u
 
 int64_t hero_net_interfaces(void *buffer, uint64_t count) {
+    hero_net_at(HERO_NET_AT_INTERFACES);
     union {
         IP_ADAPTER_ADDRESSES first;
         unsigned char bytes[HERO_NET_ADAPTERS_BYTES];
@@ -4082,7 +4591,7 @@ int64_t hero_net_interfaces(void *buffer, uint64_t count) {
     ULONG said = GetAdaptersAddresses(AF_UNSPEC, GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER, NULL, &store.first, &size);
 
     if (said == ERROR_BUFFER_OVERFLOW) {
-        hero_net_fail(HERO_NET_LIMIT, (int64_t)said);
+        hero_net_failed_with((int64_t)said);
         return -1;
     }
     if (said == ERROR_NO_DATA) {
@@ -4090,7 +4599,7 @@ int64_t hero_net_interfaces(void *buffer, uint64_t count) {
         return 0;
     }
     if (said != NO_ERROR) {
-        hero_net_fail(HERO_NET_OTHER, (int64_t)said);
+        hero_net_failed_with((int64_t)said);
         return -1;
     }
     for (const IP_ADAPTER_ADDRESSES *a = &store.first; a != NULL; a = a->Next) {
@@ -4103,7 +4612,7 @@ int64_t hero_net_interfaces(void *buffer, uint64_t count) {
             name[0] = '\0';
         }
         if (wrote <= 0) {
-            hero_net_fail(HERO_NET_LIMIT, (int64_t)GetLastError());
+            hero_net_failed_with((int64_t)GetLastError());
             return -1;
         }
         if (a->OperStatus == IfOperStatusUp) {
@@ -4212,6 +4721,7 @@ static bool hero_net_bare_before(const struct ifaddrs *all, const struct ifaddrs
 }
 
 int64_t hero_net_interfaces(void *buffer, uint64_t count) {
+    hero_net_at(HERO_NET_AT_INTERFACES);
     struct ifaddrs *all = NULL;
     uint64_t needed = 0;
 
@@ -4556,15 +5066,14 @@ static int64_t hero_net_echo(const struct sockaddr_storage *where, hero_net_len 
     if (fd == HERO_NET_NO_FD) {
         int64_t code = hero_net_os_code();
 
-        hero_net_fail(hero_net_echo_refused(code), code);
+        hero_net_told(hero_net_echo_refused(code), code);
         return -1;
     }
     if (!hero_net_ready(fd) || !hero_net_blocking(fd, false)) {
-        int64_t kind = hero_net_kind;
-        int64_t code = hero_net_os;
+        hero_net_failure failed = hero_net_failure_now();
 
         (void)hero_net_close_fd(fd);
-        hero_net_fail(kind, code);
+        hero_net_failure_again(failed);
         return -1;
     }
     /* Asked, never required: where the system refuses, Darwin's IPv4 reply
@@ -4595,18 +5104,19 @@ static int64_t hero_net_echo(const struct sockaddr_storage *where, hero_net_len 
     int64_t answer = -1;
 
     if (hero_net_set_deadline(handle, ms) != 0) {
-        kind = hero_net_kind;
-        code = hero_net_os;
+        hero_net_failure failed = hero_net_failure_now();
+
         (void)hero_net_close(handle);
-        hero_net_fail(kind, code);
+        hero_net_failure_again(failed);
         return -1;
     }
     hero_net_slot *slot = hero_net_take(handle, &fd);
 
     if (slot == NULL) {
-        kind = hero_net_kind;
+        hero_net_failure failed = hero_net_failure_now();
+
         (void)hero_net_close(handle);
-        hero_net_fail(kind, 0);
+        hero_net_failure_again(failed);
         return -1;
     }
     size_t asked = (size_t)8 + (size_t)count;
@@ -4684,7 +5194,7 @@ static int64_t hero_net_echo(const struct sockaddr_storage *where, hero_net_len 
         from[0] = '\0';
         *ttl = -1;
         *nanoseconds = 0;
-        hero_net_fail(kind, code);
+        hero_net_echo_failed(kind, code);
         return -1;
     }
     hero_net_clear();
@@ -4749,7 +5259,7 @@ static int64_t hero_net_echo(const struct sockaddr_storage *where, hero_net_len 
     if (icmp == INVALID_HANDLE_VALUE) {
         DWORD said = GetLastError();
 
-        hero_net_fail(hero_net_echo_kind(said), (int64_t)said);
+        hero_net_echo_failed(hero_net_echo_kind(said), (int64_t)said);
         return -1;
     }
     size_t reply_size = (six ? sizeof(ICMPV6_ECHO_REPLY) : sizeof(ICMP_ECHO_REPLY)) + (size_t)count + HERO_NET_ECHO_ROOM;
@@ -4852,7 +5362,7 @@ static int64_t hero_net_echo(const struct sockaddr_storage *where, hero_net_len 
         from[0] = '\0';
         *ttl = -1;
         *nanoseconds = 0;
-        hero_net_fail(kind, code);
+        hero_net_echo_failed(kind, code);
         return -1;
     }
     *nanoseconds = began < 0 || ended < began ? 0 : ended - began;
@@ -4864,6 +5374,7 @@ static int64_t hero_net_echo(const struct sockaddr_storage *where, hero_net_len 
 
 int64_t hero_net_ping(const char *address, int64_t sequence, const void *data, uint64_t count, int64_t ms, void *from, uint64_t from_count, int64_t *ttl,
                       int64_t *nanoseconds) {
+    hero_net_at(HERO_NET_AT_ECHO);
     if (from != NULL && from_count > 0) {
         ((char *)from)[0] = '\0';
     }
@@ -4956,6 +5467,7 @@ static bool hero_net_holds_fd(hero_net_fd fd) {
 }
 
 hero_net_socket *hero_net_adopt(int64_t descriptor, int64_t *kind) {
+    hero_net_at(HERO_NET_AT_ADOPT);
     if (kind == NULL || descriptor < 0) {
         hero_net_fail(HERO_NET_INVALID, 0);
         return NULL;
@@ -5071,6 +5583,7 @@ hero_net_socket *hero_net_adopt(int64_t descriptor, int64_t *kind) {
 }
 
 int64_t hero_net_when_stopped(void (*wake)(void)) {
+    hero_net_at(HERO_NET_AT_STOP);
     if (wake == NULL) {
         hero_net_fail(HERO_NET_INVALID, 0);
         return -1;

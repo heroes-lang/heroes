@@ -105,6 +105,8 @@
 #include "hero_layer_alloc.h"
 /* The runtime's own number for a thread, a lock's holder's. */
 #include "hero_layer_thread.h"
+/* The one shape of a member's table of the reasons the system gives. */
+#include "hero_layer_reasons.h"
 
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -274,6 +276,11 @@ static hero_ipc_slots hero_ipc_table;
 
 static _Thread_local int64_t hero_ipc_kind;
 static _Thread_local int64_t hero_ipc_os;
+/* The reason of the last failure, a row of `hero_ipc_reasons` below, 0 for
+ * one no row holds; and the stage the calling thread's call stands at, which
+ * a system's number is read at (`hero_ipc_at`). */
+static _Thread_local int64_t hero_ipc_why;
+static _Thread_local int64_t hero_ipc_stage;
 
 #if defined(_WIN32)
 static SRWLOCK hero_ipc_lock_of_table = SRWLOCK_INIT;
@@ -302,9 +309,324 @@ static void hero_ipc_leave(void) {
 
 /* -- the last error, per thread ------------------------------------------- */
 
+/* -- why a call failed: the one table ------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-net, 2026-12-04; lane b41-proctable's shape,
+ * `platform/hero_layer_reasons.h`). Until then `hero_ipc_kind_of` gave a
+ * number its kind and Rebel's face one sentence per kind, so a path whose
+ * links loop (ELOOP) read `permission`, *the system refuses it to this user*;
+ * a name or a path longer than the system takes, and every EINVAL of a
+ * shared memory's size, *the layer refuses the argument*; this program's own
+ * descriptors *the system has no descriptor, handle, memory or room left*; a
+ * channel connected to nothing *the other end is closed*. Each row here is
+ * one reason: the stage it is met at (`HERO_IPC_AT_*`), the system's number,
+ * its kind, whether a call can meet it, and its words.
+ *
+ * THE STAGE A NUMBER IS READ AT is the calling thread's, set by each public
+ * call and each channel's operation (`hero_ipc_at`). A failure given again
+ * with the very kind and number it had keeps its row (`hero_ipc_fail`), so a
+ * call that closes what it made before it answers tells the reason it met.
+ *
+ * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's socket(2),
+ * bind(2), listen(2), accept(2), connect(2), shm_open(2), shm_unlink(2),
+ * sem_open(2), sem_unlink(2), sem_post(2), sem_wait(2), mmap(2),
+ * ftruncate(2), flock(2), unlink(2), stat(2) and chmod(2); on Linux
+ * man-pages 6.9.1, Debian 13.8's `manpages-dev` in the image
+ * `heroes-linux-gtk:arm64`: the same, with shm_open(3), sem_open(3), sem_post(3),
+ * sem_wait(3) and unix(7); on Windows Microsoft's pages of Windows Sockets error
+ * codes, `CreateNamedPipeW`, `CreateFileMappingW` and `CreateSemaphoreW`,
+ * the numbers mingw-w64's `winerror.h` as zig 0.15.2 carries it
+ * (`logs/b41/errno-net/man/`). */
+static const hero_reason hero_ipc_reasons[] = {
+    /* The layer's own measures. */
+    {HERO_IPC_WHY_NAME_ROOM, HERO_IPC_AT_LAYER, HERO_IPC_INVALID, true, 0, HERO_REASON_NONE,
+     "a name in Linux's abstract space is 1 to 29 bytes, none of them a zero, `/` or `\\\\`"},
+    {HERO_IPC_WHY_PATH_ROOM, HERO_IPC_AT_LAYER, HERO_IPC_INVALID, true, 0, HERO_REASON_NONE,
+     "a socket's path is 1 to 103 bytes on Darwin and 1 to 107 on Linux and Windows, the room the system keeps "
+     "for one in a socket's address"},
+#if defined(_WIN32)
+    /* Every stage. */
+    {HERO_IPC_WHY_NO_DESCRIPTOR, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ERROR_TOO_MANY_OPEN_FILES, WSAEMFILE,
+     "this program holds as many handles as it may open, and the call needed one more (system error {number})"},
+    {HERO_IPC_WHY_NO_MEMORY, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ERROR_NOT_ENOUGH_MEMORY, ERROR_OUTOFMEMORY,
+     "the system had no memory left for the call (system error {number})"},
+    {HERO_IPC_WHY_NO_RESOURCES, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ERROR_NO_SYSTEM_RESOURCES,
+     HERO_REASON_NONE, "the system had no resources left for the call (system error {number})"},
+    {HERO_IPC_WHY_COMMITMENT, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ERROR_COMMITMENT_LIMIT, HERO_REASON_NONE,
+     "the system's paging file is too small for the memory asked (system error {number})"},
+    {HERO_IPC_WHY_DISK_FULL, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ERROR_DISK_FULL, HERO_REASON_NONE,
+     "the disk holds no room for the object (system error {number})"},
+    {HERO_IPC_WHY_NO_BUFFERS, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, WSAENOBUFS, HERO_REASON_NONE,
+     "Windows had no buffer space left for the socket (system error {number})"},
+    {HERO_IPC_WHY_INTERRUPTED, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, WSAEINTR, HERO_REASON_NONE,
+     "a blocking call was cancelled, which no call of this layer makes (system error {number})"},
+    {HERO_IPC_WHY_FAULT, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, WSAEFAULT, HERO_REASON_NONE,
+     "Windows was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_IPC_WHY_BAD_DESCRIPTOR, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, ERROR_INVALID_HANDLE, WSAENOTSOCK,
+     "Windows was handed a handle that is not open, which this layer never hands it: what a call uses stays "
+     "open while it holds it (system error {number})"},
+    {HERO_IPC_WHY_WOULD_WAIT, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, WSAEWOULDBLOCK, ERROR_IO_PENDING,
+     "the call would wait, which this layer does itself and never fails for (system error {number})"},
+    {HERO_IPC_WHY_NOTHING_THERE, HERO_IPC_AT_EVERY, HERO_IPC_NOT_FOUND, true, ERROR_FILE_NOT_FOUND,
+     ERROR_PATH_NOT_FOUND, "nothing has the name: no object, pipe, socket or file (system error {number})"},
+    {HERO_IPC_WHY_BAD_NAME, HERO_IPC_AT_EVERY, HERO_IPC_INVALID, true, ERROR_INVALID_NAME, ERROR_BAD_PATHNAME,
+     "the name is none Windows takes for an object, a pipe or a file (system error {number})"},
+    {HERO_IPC_WHY_TOO_LONG, HERO_IPC_AT_EVERY, HERO_IPC_INVALID, true, ERROR_FILENAME_EXCED_RANGE,
+     HERO_REASON_NONE, "the name, or a part of its path, is longer than Windows takes (system error {number})"},
+    {HERO_IPC_WHY_NOT_TEXT, HERO_IPC_AT_EVERY, HERO_IPC_INVALID, true, ERROR_NO_UNICODE_TRANSLATION,
+     HERO_REASON_NONE, "the name is no UTF-8 text, which Windows needs to name an object (system error {number})"},
+    {HERO_IPC_WHY_NOT_THIS_USERS, HERO_IPC_AT_EVERY, HERO_IPC_DENIED, true, ERROR_ACCESS_DENIED, WSAEACCES,
+     "Windows refuses it to this user: the object, the pipe or the socket's file is not this user's (system "
+     "error {number})"},
+    {HERO_IPC_WHY_TAKEN, HERO_IPC_AT_EVERY, HERO_IPC_EXISTS, true, ERROR_ALREADY_EXISTS, ERROR_FILE_EXISTS,
+     "the name is taken already (system error {number})"},
+    {HERO_IPC_WHY_NO_CALL, HERO_IPC_AT_EVERY, HERO_IPC_UNSUPPORTED, true, ERROR_NOT_SUPPORTED, WSAEOPNOTSUPP,
+     "this Windows has no such thing for a program (system error {number})"},
+    {HERO_IPC_WHY_NO_FAMILY, HERO_IPC_AT_EVERY, HERO_IPC_UNSUPPORTED, true, WSAEAFNOSUPPORT, WSAEPROTONOSUPPORT,
+     "this Windows has no local socket, AF_UNIX, for a program: it comes with Windows 10 1803 (system error "
+     "{number})"},
+    {HERO_IPC_WHY_UNREAD, HERO_IPC_AT_EVERY, HERO_IPC_INVALID, false, ERROR_INVALID_PARAMETER, WSAEINVAL,
+     "Windows refused the call's arguments, which this layer hands it valid (system error {number})"},
+    /* A listener: `CreateNamedPipeW`'s first instance, an AF_UNIX socket. */
+    {HERO_IPC_WHY_LISTEN_IN_USE, HERO_IPC_AT_LISTEN, HERO_IPC_EXISTS, true, WSAEADDRINUSE, HERO_REASON_NONE,
+     "a file stands at the socket's path already: a socket another listener holds, or one a process that "
+     "ended left (system error {number})"},
+    /* The first instance of a pipe's name another program holds, which
+     * Windows refuses ERROR_ACCESS_DENIED: told by the layer, which asks
+     * the first instance alone (`hero_ipc_pipe_instance`). */
+    {HERO_IPC_WHY_PIPE_FIRST_TAKEN, HERO_IPC_AT_LISTEN, HERO_IPC_EXISTS, true, HERO_REASON_NONE,
+     HERO_REASON_NONE, "another program listens on the pipe's name already (system error {number})"},
+    {HERO_IPC_WHY_LISTEN_REFUSED, HERO_IPC_AT_LISTEN, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to listen on the name (system error {number})"},
+    {HERO_IPC_WHY_ACCEPT_REFUSED, HERO_IPC_AT_ACCEPT, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to hand over the connection that came (system error {number})"},
+    /* A connection asked for. */
+    {HERO_IPC_WHY_CONNECT_REFUSED, HERO_IPC_AT_CONNECT, HERO_IPC_REFUSED, true, WSAECONNREFUSED, HERO_REASON_NONE,
+     "nothing listens at the socket's path: a socket file is there, which a process that ended may have left "
+     "(system error {number})"},
+    /* What stands at the path, asked of the disk after Winsock's refusal
+     * (`hero_ipc_connect_failed`), which its number does not say. */
+    {HERO_IPC_WHY_AT_PATH_FOLDER, HERO_IPC_AT_CONNECT, HERO_IPC_IS_A_DIRECTORY, true, HERO_REASON_NONE,
+     HERO_REASON_NONE, "a folder stands at the path, where a listener's socket file would be (system error {number})"},
+    {HERO_IPC_WHY_AT_PATH_NOT_SOCKET, HERO_IPC_AT_CONNECT, HERO_IPC_NOT_A_SOCKET, true, HERO_REASON_NONE,
+     HERO_REASON_NONE,
+     "what stands at the path is no socket, a file, a FIFO or a device, and nothing can listen on it (system "
+     "error {number})"},
+    {HERO_IPC_WHY_PIPE_BUSY, HERO_IPC_AT_CONNECT, HERO_IPC_EXISTS, true, ERROR_PIPE_BUSY, HERO_REASON_NONE,
+     "every instance of the pipe is taken by another client now (system error {number})"},
+    {HERO_IPC_WHY_CONNECT_TIMED_OUT, HERO_IPC_AT_CONNECT, HERO_IPC_TIMED_OUT, true, WSAETIMEDOUT, ERROR_TIMEOUT,
+     "the listener did not take the connection in the time Windows gives one (system error {number})"},
+    {HERO_IPC_WHY_CONNECT_REFUSED_OTHER, HERO_IPC_AT_CONNECT, HERO_IPC_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused the connection (system error {number})"},
+    /* A channel's other end. */
+    {HERO_IPC_WHY_PEER_CLOSED, HERO_IPC_AT_EVERY, HERO_IPC_CLOSED_PEER, true, ERROR_BROKEN_PIPE, ERROR_NO_DATA,
+     "the other end closed its side of the pipe (system error {number})"},
+    {HERO_IPC_WHY_PEER_GONE, HERO_IPC_AT_EVERY, HERO_IPC_CLOSED_PEER, true, ERROR_PIPE_NOT_CONNECTED,
+     WSAENOTCONN, "the channel is connected to nothing: its other end is gone (system error {number})"},
+    {HERO_IPC_WHY_PEER_RESET, HERO_IPC_AT_EVERY, HERO_IPC_CLOSED_PEER, true, WSAECONNRESET, WSAECONNABORTED,
+     "the other end reset the connection, or Windows ended it on this side (system error {number})"},
+    {HERO_IPC_WHY_SHUT_DOWN, HERO_IPC_AT_EVERY, HERO_IPC_CLOSED_PEER, true, WSAESHUTDOWN, HERO_REASON_NONE,
+     "this program shut that side of the channel down, and the call would use it (system error {number})"},
+    {HERO_IPC_WHY_CHANNEL_REFUSED, HERO_IPC_AT_CHANNEL, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused the channel's call (system error {number})"},
+    {HERO_IPC_WHY_ADOPT_REFUSED, HERO_IPC_AT_ADOPT, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to tell what the handle handed is (system error {number})"},
+    /* Named objects: a mapping, a semaphore, a mutex. A name an object of
+     * another kind holds, which Windows refuses ERROR_INVALID_HANDLE at a
+     * create: told by the layer. */
+    {HERO_IPC_WHY_OTHER_KIND, HERO_IPC_AT_EVERY, HERO_IPC_EXISTS, true, HERO_REASON_NONE, HERO_REASON_NONE,
+     "the name is taken already, by an object of another kind (system error {number})"},
+    {HERO_IPC_WHY_MEMORY_REFUSED, HERO_IPC_AT_MEMORY, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused the shared memory (system error {number})"},
+    {HERO_IPC_WHY_SEMAPHORE_REFUSED, HERO_IPC_AT_SEMAPHORE, HERO_IPC_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused the semaphore (system error {number})"},
+    {HERO_IPC_WHY_WAIT_REFUSED, HERO_IPC_AT_WAIT, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused the wait on the semaphore or the lock (system error {number})"},
+    {HERO_IPC_WHY_POST_TOO_MANY, HERO_IPC_AT_POST, HERO_IPC_LIMIT, true, ERROR_TOO_MANY_POSTS, HERO_REASON_NONE,
+     "the semaphore holds as many as Windows lets it count (system error {number})"},
+    {HERO_IPC_WHY_POST_REFUSED, HERO_IPC_AT_POST, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to release the semaphore or the lock (system error {number})"},
+    {HERO_IPC_WHY_LOCK_REFUSED, HERO_IPC_AT_LOCK, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused the lock (system error {number})"},
+    {HERO_IPC_WHY_REMOVE_REFUSED, HERO_IPC_AT_REMOVE, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to take the name away (system error {number})"},
+#else
+    /* Every stage. */
+    {HERO_IPC_WHY_NO_DESCRIPTOR, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, EMFILE, HERO_REASON_NONE,
+     "this program holds as many descriptors as it may open, and the call needed one more (system error "
+     "{number})"},
+    {HERO_IPC_WHY_NO_OPEN_FILE, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ENFILE, HERO_REASON_NONE,
+     "the system holds as many open files as it allows, and the call needed one more (system error {number})"},
+    {HERO_IPC_WHY_NO_MEMORY, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the call (system error {number})"},
+    {HERO_IPC_WHY_NO_ROOM, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ENOSPC, HERO_REASON_NONE,
+     "the system has no room left for the object: its file system, or the room it keeps for shared memory and "
+     "semaphores, is full (system error {number})"},
+    {HERO_IPC_WHY_NO_BUFFERS, HERO_IPC_AT_EVERY, HERO_IPC_LIMIT, true, ENOBUFS, HERO_REASON_NONE,
+     "the system had no buffer space left for the socket (system error {number})"},
+    {HERO_IPC_WHY_INTERRUPTED, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, EINTR, HERO_REASON_NONE,
+     "a signal came while the system was asked, and the layer asks again: never a failure (system error "
+     "{number})"},
+    {HERO_IPC_WHY_FAULT, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, EFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_IPC_WHY_BAD_DESCRIPTOR, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, EBADF, HERO_REASON_NONE,
+     "the system was handed a descriptor that is not open, which this layer never hands it: what a call uses "
+     "stays open while it holds it (system error {number})"},
+    {HERO_IPC_WHY_WOULD_WAIT, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, EINPROGRESS, EALREADY,
+     "the call would wait, which this layer does itself and never fails for (system error {number})"},
+    {HERO_IPC_WHY_NOTHING_THERE, HERO_IPC_AT_EVERY, HERO_IPC_NOT_FOUND, true, ENOENT, HERO_REASON_NONE,
+     "nothing has the name: no object, socket or file, or a folder on the path is not there (system error "
+     "{number})"},
+    {HERO_IPC_WHY_THROUGH_FILE, HERO_IPC_AT_EVERY, HERO_IPC_NOT_FOUND, true, ENOTDIR, HERO_REASON_NONE,
+     "nothing has the name: its path runs through a file as if it were a folder (system error {number})"},
+    {HERO_IPC_WHY_LOOPS, HERO_IPC_AT_EVERY, HERO_IPC_INVALID, true, ELOOP, HERO_REASON_NONE,
+     "the path cannot be followed: it runs through links that loop, or through more links than the system "
+     "follows (system error {number})"},
+    {HERO_IPC_WHY_TOO_LONG, HERO_IPC_AT_EVERY, HERO_IPC_INVALID, true, ENAMETOOLONG, HERO_REASON_NONE,
+     "the name, or a name in its path, is longer than this system takes (system error {number})"},
+    {HERO_IPC_WHY_NOT_THIS_USERS, HERO_IPC_AT_EVERY, HERO_IPC_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the system refuses it to this user: the object, the socket's file or a folder on its path is not this "
+     "user's (system error {number})"},
+    {HERO_IPC_WHY_RULE, HERO_IPC_AT_EVERY, HERO_IPC_DENIED, true, EPERM, HERO_REASON_NONE,
+     "a rule of this system's refuses it to this program (system error {number})"},
+    {HERO_IPC_WHY_READ_ONLY, HERO_IPC_AT_EVERY, HERO_IPC_DENIED, true, EROFS, HERO_REASON_NONE,
+     "the path stands on a file system mounted read-only (system error {number})"},
+    {HERO_IPC_WHY_TAKEN, HERO_IPC_AT_EVERY, HERO_IPC_EXISTS, true, EEXIST, HERO_REASON_NONE,
+     "the name is taken already (system error {number})"},
+    {HERO_IPC_WHY_UNREAD, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system met an input or output error (system error {number})"},
+    {HERO_IPC_WHY_NO_CALL, HERO_IPC_AT_EVERY, HERO_IPC_UNSUPPORTED, true, ENOSYS, HERO_REASON_NONE,
+     "this system has no such call for a program: its kernel was made without POSIX's shared memory or "
+     "semaphores (system error {number})"},
+    {HERO_IPC_WHY_NO_FAMILY, HERO_IPC_AT_EVERY, HERO_IPC_UNSUPPORTED, true, EAFNOSUPPORT, EPROTONOSUPPORT,
+     "this system has no local socket, AF_UNIX, for a program (system error {number})"},
+    {HERO_IPC_WHY_NO_OPERATION, HERO_IPC_AT_EVERY, HERO_IPC_OTHER, false, EOPNOTSUPP, EISCONN,
+     "the system has no such operation for the socket in the state it stands in, which this layer asks of none "
+     "(system error {number})"},
+    /* A channel's other end. */
+    {HERO_IPC_WHY_PEER_CLOSED, HERO_IPC_AT_EVERY, HERO_IPC_CLOSED_PEER, true, EPIPE, HERO_REASON_NONE,
+     "the channel carries nothing more from this side: the other end closed it, or this program shut its "
+     "writing down (system error {number})"},
+    {HERO_IPC_WHY_PEER_RESET, HERO_IPC_AT_EVERY, HERO_IPC_CLOSED_PEER, true, ECONNRESET, ECONNABORTED,
+     "the other end reset the connection (system error {number})"},
+    {HERO_IPC_WHY_PEER_GONE, HERO_IPC_AT_EVERY, HERO_IPC_CLOSED_PEER, true, ENOTCONN, HERO_REASON_NONE,
+     "the channel is connected to nothing: its other end is gone (system error {number})"},
+    /* A listener: `socket`, `bind`, `chmod`, `stat`, `listen`. */
+    {HERO_IPC_WHY_LISTEN_IN_USE, HERO_IPC_AT_LISTEN, HERO_IPC_EXISTS, true, EADDRINUSE, HERO_REASON_NONE,
+     "a file stands at the socket's path already: a socket another listener holds, or one a process that "
+     "ended left (system error {number})"},
+    {HERO_IPC_WHY_LISTEN_FOREIGN, HERO_IPC_AT_LISTEN, HERO_IPC_INVALID, false, EADDRNOTAVAIL, HERO_REASON_NONE,
+     "the address is none a socket of this machine takes, which no path is (system error {number})"},
+    {HERO_IPC_WHY_LISTEN_REFUSED, HERO_IPC_AT_LISTEN, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to listen at the path (system error {number})"},
+    {HERO_IPC_WHY_ACCEPT_REFUSED, HERO_IPC_AT_ACCEPT, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to hand over the connection that came (system error {number})"},
+    /* A connection asked for: connect(2), then what stands at the path asked
+     * where the number does not say it (`hero_ipc_connect_failed`). */
+    {HERO_IPC_WHY_CONNECT_REFUSED, HERO_IPC_AT_CONNECT, HERO_IPC_REFUSED, true, ECONNREFUSED, HERO_REASON_NONE,
+     "nothing listens at the socket's path: a socket file is there, which a process that ended may have left "
+     "(system error {number})"},
+#if defined(__linux__)
+    /* unix(7): *the backlog of the listening socket is full*, for a
+     * non-blocking connect. */
+    {HERO_IPC_WHY_CONNECT_QUEUE_FULL, HERO_IPC_AT_CONNECT, HERO_IPC_LIMIT, true, EAGAIN, HERO_REASON_NONE,
+     "the listener's queue of connections not yet taken is full (system error {number})"},
+#endif
+    {HERO_IPC_WHY_CONNECT_TIMED_OUT, HERO_IPC_AT_CONNECT, HERO_IPC_TIMED_OUT, true, ETIMEDOUT, HERO_REASON_NONE,
+     "the listener did not take the connection in the time the system gives one (system error {number})"},
+    {HERO_IPC_WHY_CONNECT_OTHER_KIND, HERO_IPC_AT_CONNECT, HERO_IPC_NOT_A_SOCKET, true, EPROTOTYPE,
+     HERO_REASON_NONE, "the socket at the path is of another kind than a stream's (system error {number})"},
+    {HERO_IPC_WHY_AT_PATH_FOLDER, HERO_IPC_AT_CONNECT, HERO_IPC_IS_A_DIRECTORY, true, HERO_REASON_NONE,
+     HERO_REASON_NONE, "a folder stands at the path, where a listener's socket file would be (system error {number})"},
+    {HERO_IPC_WHY_AT_PATH_NOT_SOCKET, HERO_IPC_AT_CONNECT, HERO_IPC_NOT_A_SOCKET, true, HERO_REASON_NONE,
+     HERO_REASON_NONE,
+     "what stands at the path is no socket, a file, a FIFO or a device, and nothing can listen on it (system "
+     "error {number})"},
+    {HERO_IPC_WHY_CONNECT_REFUSED_OTHER, HERO_IPC_AT_CONNECT, HERO_IPC_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused the connection (system error {number})"},
+    {HERO_IPC_WHY_CHANNEL_REFUSED, HERO_IPC_AT_CHANNEL, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the channel's call (system error {number})"},
+    {HERO_IPC_WHY_ADOPT_REFUSED, HERO_IPC_AT_ADOPT, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell what the descriptor handed is (system error {number})"},
+    /* Shared memory: shm_open(2), ftruncate(2), mmap(2). */
+    {HERO_IPC_WHY_MEMORY_SIZE, HERO_IPC_AT_MEMORY, HERO_IPC_LIMIT, true, EFBIG, EOVERFLOW,
+     "the size asked is larger than the system takes for one object (system error {number})"},
+    {HERO_IPC_WHY_MEMORY_INVALID, HERO_IPC_AT_MEMORY, HERO_IPC_INVALID, true, EINVAL, HERO_REASON_NONE,
+     "the system refused the shared memory's name or size: a size it cannot give an object that has one "
+     "already, or a name it does not take (system error {number})"},
+    {HERO_IPC_WHY_MEMORY_LOCKED, HERO_IPC_AT_MEMORY, HERO_IPC_LIMIT, true, EAGAIN, HERO_REASON_NONE,
+     "the system holds as much memory locked as it allows (system error {number})"},
+    {HERO_IPC_WHY_MEMORY_REFUSED, HERO_IPC_AT_MEMORY, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the shared memory (system error {number})"},
+    /* Semaphores: sem_open(3), sem_wait(3), sem_post(3). */
+    {HERO_IPC_WHY_SEMAPHORE_REFUSED, HERO_IPC_AT_SEMAPHORE, HERO_IPC_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused the semaphore (system error {number})"},
+    {HERO_IPC_WHY_WAIT_TIMED_OUT, HERO_IPC_AT_WAIT, HERO_IPC_TIMED_OUT, true, ETIMEDOUT, HERO_REASON_NONE,
+     "the time allowed ran out before the semaphore could be taken (system error {number})"},
+    {HERO_IPC_WHY_WAIT_DEADLOCK, HERO_IPC_AT_WAIT, HERO_IPC_OTHER, false, EDEADLK, HERO_REASON_NONE,
+     "the system found that the wait would never end, which no wait of this layer is (system error {number})"},
+    {HERO_IPC_WHY_WAIT_REFUSED, HERO_IPC_AT_WAIT, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the wait on the semaphore or the lock (system error {number})"},
+#if defined(__linux__)
+    {HERO_IPC_WHY_POST_TOO_MANY, HERO_IPC_AT_POST, HERO_IPC_LIMIT, true, EOVERFLOW, HERO_REASON_NONE,
+     "the semaphore holds as many as the system lets it count (system error {number})"},
+#endif
+    {HERO_IPC_WHY_POST_REFUSED, HERO_IPC_AT_POST, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to release the semaphore or the lock (system error {number})"},
+    /* A lock: its file opened, flock(2). */
+#if defined(__linux__)
+    {HERO_IPC_WHY_LOCK_NO_RECORDS, HERO_IPC_AT_LOCK, HERO_IPC_LIMIT, true, ENOLCK, HERO_REASON_NONE,
+     "the system had no memory left for the lock's record (system error {number})"},
+#else
+    {HERO_IPC_WHY_LOCK_UNSUPPORTED, HERO_IPC_AT_LOCK, HERO_IPC_UNSUPPORTED, true, ENOTSUP, HERO_REASON_NONE,
+     "the lock's file stands on a file system that keeps no locks (system error {number})"},
+#endif
+    {HERO_IPC_WHY_LOCK_REFUSED, HERO_IPC_AT_LOCK, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the lock or its file (system error {number})"},
+    /* A name taken away: shm_unlink(2), sem_unlink(2), unlink(2). */
+    {HERO_IPC_WHY_REMOVE_BUSY, HERO_IPC_AT_REMOVE, HERO_IPC_OTHER, true, EBUSY, HERO_REASON_NONE,
+     "the system will not take the name away while it is in use (system error {number})"},
+    {HERO_IPC_WHY_REMOVE_REFUSED, HERO_IPC_AT_REMOVE, HERO_IPC_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to take the name away (system error {number})"},
+#endif
+};
+
+#define HERO_IPC_REASONS (sizeof hero_ipc_reasons / sizeof hero_ipc_reasons[0])
+
+/* The calling thread's call stands at `stage` from now. */
+static void hero_ipc_at(int64_t stage) {
+    hero_ipc_stage = stage;
+}
+
+/* The reason the platform's number `code` is at `stage`. */
+static int64_t hero_ipc_reason(int64_t stage, int64_t code) {
+    return hero_reason_of(hero_ipc_reasons, HERO_IPC_REASONS, stage, code);
+}
+
+/* A failure of the kind `kind` and the platform's number `os`: no row's,
+ * but where it is the failure the thread holds, given again with the system's
+ * number it had, which keeps its row. */
 static void hero_ipc_fail(int64_t kind, int64_t os) {
+    bool again = os != 0 && kind == hero_ipc_kind && os == hero_ipc_os;
+
     hero_ipc_kind = kind;
     hero_ipc_os = os;
+    if (!again) {
+        hero_ipc_why = 0;
+    }
+}
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_IPC_OTHER` where this platform holds no row for it. */
+static void hero_ipc_fail_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_row(hero_ipc_reasons, HERO_IPC_REASONS, why);
+
+    hero_ipc_kind = row != NULL ? row->kind : HERO_IPC_OTHER;
+    hero_ipc_os = os;
+    hero_ipc_why = row != NULL ? why : 0;
 }
 
 static void hero_ipc_clear(void) {
@@ -319,106 +641,17 @@ int64_t hero_ipc_last_os_error(void) {
     return hero_ipc_os;
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
+/* The kind a platform's number is at the calling thread's stage: its row's,
+ * `HERO_IPC_OTHER` where none holds it. */
 static int64_t hero_ipc_kind_of(int64_t code) {
-    switch (code) {
-#if defined(_WIN32)
-    case ERROR_FILE_NOT_FOUND:
-    case ERROR_PATH_NOT_FOUND:
-        return HERO_IPC_NOT_FOUND;
-    case ERROR_ALREADY_EXISTS:
-    case ERROR_FILE_EXISTS:
-    case ERROR_PIPE_BUSY:
-    case WSAEADDRINUSE:
-        return HERO_IPC_EXISTS;
-    case ERROR_ACCESS_DENIED:
-    case WSAEACCES:
-        return HERO_IPC_DENIED;
-    case WSAECONNREFUSED:
-        return HERO_IPC_REFUSED;
-    case ERROR_BROKEN_PIPE:
-    case ERROR_NO_DATA:
-    case ERROR_PIPE_NOT_CONNECTED:
-    case WSAECONNRESET:
-    case WSAECONNABORTED:
-    case WSAESHUTDOWN:
-        return HERO_IPC_CLOSED_PEER;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_NO_SYSTEM_RESOURCES:
-    case ERROR_COMMITMENT_LIMIT:
-    case ERROR_TOO_MANY_OPEN_FILES:
-    case ERROR_DISK_FULL:
-    case WSAEMFILE:
-    case WSAENOBUFS:
-        return HERO_IPC_LIMIT;
-    case ERROR_INVALID_NAME:
-    case ERROR_BAD_PATHNAME:
-    case ERROR_FILENAME_EXCED_RANGE:
-    case ERROR_INVALID_PARAMETER:
-    case WSAEINVAL:
-    case WSAEFAULT:
-        return HERO_IPC_INVALID;
-    case ERROR_NOT_SUPPORTED:
-    case WSAEAFNOSUPPORT:
-    case WSAEPROTONOSUPPORT:
-    case WSAESOCKTNOSUPPORT:
-    case WSAEOPNOTSUPP:
-        return HERO_IPC_UNSUPPORTED;
-    case ERROR_TIMEOUT:
-    case WSAETIMEDOUT:
-        return HERO_IPC_TIMED_OUT;
-#else
-    case ENOENT:
-    case ENOTDIR:
-        return HERO_IPC_NOT_FOUND;
-    case EEXIST:
-    case EADDRINUSE:
-        return HERO_IPC_EXISTS;
-    case EACCES:
-    case EPERM:
-    case ELOOP:
-        return HERO_IPC_DENIED;
-    case ECONNREFUSED:
-        return HERO_IPC_REFUSED;
-    case EPIPE:
-    case ECONNRESET:
-    case ENOTCONN:
-        return HERO_IPC_CLOSED_PEER;
-    case EMFILE:
-    case ENFILE:
-    case ENOMEM:
-    case ENOSPC:
-    case ENOBUFS:
-    case EFBIG:
-#if defined(EOVERFLOW)
-    case EOVERFLOW:
-#endif
-        return HERO_IPC_LIMIT;
-    case EINVAL:
-    case ENAMETOOLONG:
-        return HERO_IPC_INVALID;
-    case ENOSYS:
-    case EAFNOSUPPORT:
-    case EPROTONOSUPPORT:
-#if defined(ENOTSUP)
-    case ENOTSUP:
-#endif
-#if defined(EOPNOTSUPP) && (!defined(ENOTSUP) || EOPNOTSUPP != ENOTSUP)
-    case EOPNOTSUPP:
-#endif
-        return HERO_IPC_UNSUPPORTED;
-    case ETIMEDOUT:
-        return HERO_IPC_TIMED_OUT;
-#endif
-    default:
-        return HERO_IPC_OTHER;
-    }
+    const hero_reason *row = hero_reason_row(hero_ipc_reasons, HERO_IPC_REASONS, hero_ipc_reason(hero_ipc_stage, code));
+
+    return row != NULL ? row->kind : HERO_IPC_OTHER;
 }
 
 /* The failure of the platform's last call, by its own number. */
 static void hero_ipc_failed_with(int64_t code) {
-    hero_ipc_fail(hero_ipc_kind_of(code), code);
+    hero_ipc_fail_why(hero_ipc_reason(hero_ipc_stage, code), code);
 }
 
 #if defined(_WIN32)
@@ -629,7 +862,7 @@ static bool hero_ipc_joined(char *out, size_t room, const char *prefix, const ch
  * with `HERO_IPC_INVALID` where it is no UTF-8 or does not fit. */
 static bool hero_ipc_wide(const char *text, wchar_t *out, int room) {
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, -1, out, room) == 0) {
-        hero_ipc_fail(HERO_IPC_INVALID, (int64_t)GetLastError());
+        hero_ipc_failed_system();
         return false;
     }
     return true;
@@ -648,7 +881,7 @@ static BOOL CALLBACK hero_ipc_winsock_start(PINIT_ONCE once, PVOID parameter, PV
 
 static bool hero_ipc_winsock(void) {
     if (!InitOnceExecuteOnce(&hero_ipc_winsock_once, hero_ipc_winsock_start, NULL, NULL) || hero_ipc_winsock_said != 0) {
-        hero_ipc_fail(HERO_IPC_OTHER, (int64_t)hero_ipc_winsock_said);
+        hero_ipc_failed_with((int64_t)hero_ipc_winsock_said);
         return false;
     }
     return true;
@@ -911,6 +1144,7 @@ static int64_t hero_ipc_overlapped(HANDLE handle, OVERLAPPED *done, hero_ipc_cha
 }
 
 static int64_t hero_ipc_channel_read(void *payload, void *buffer, uint64_t count) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     hero_ipc_channel *c = (hero_ipc_channel *)payload;
 
     if (c->pipe != NULL) {
@@ -968,6 +1202,7 @@ static int64_t hero_ipc_channel_read(void *payload, void *buffer, uint64_t count
 }
 
 static int64_t hero_ipc_channel_write(void *payload, const void *data, uint64_t count) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     hero_ipc_channel *c = (hero_ipc_channel *)payload;
 
     if (c->pipe != NULL) {
@@ -1021,6 +1256,7 @@ static int64_t hero_ipc_channel_write(void *payload, const void *data, uint64_t 
 }
 
 static int64_t hero_ipc_channel_close(void *payload) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     hero_ipc_channel *c = (hero_ipc_channel *)payload;
     bool closed = c->pipe != NULL ? CloseHandle(c->pipe) != 0 : closesocket(c->socket) == 0;
     int64_t why = c->pipe != NULL ? (int64_t)GetLastError() : (int64_t)WSAGetLastError();
@@ -1065,6 +1301,7 @@ static int64_t hero_ipc_fd_wait(int fd, short events, hero_ipc_channel *c, hero_
 }
 
 static int64_t hero_ipc_channel_read(void *payload, void *buffer, uint64_t count) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     hero_ipc_channel *c = (hero_ipc_channel *)payload;
 
     for (;;) {
@@ -1092,6 +1329,7 @@ static int64_t hero_ipc_channel_read(void *payload, void *buffer, uint64_t count
 }
 
 static int64_t hero_ipc_channel_write(void *payload, const void *data, uint64_t count) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     hero_ipc_channel *c = (hero_ipc_channel *)payload;
 
     for (;;) {
@@ -1119,6 +1357,7 @@ static int64_t hero_ipc_channel_write(void *payload, const void *data, uint64_t 
 }
 
 static int64_t hero_ipc_channel_close(void *payload) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     hero_ipc_channel *c = (hero_ipc_channel *)payload;
     int closed = close(c->fd);
     int why = errno;
@@ -1357,11 +1596,11 @@ static void hero_ipc_connect_failed(const char *name, int64_t code) {
     int64_t stands = hero_ipc_standing(name, &why);
 
     if (stands == HERO_IPC_NOT_FOUND) {
-        hero_ipc_fail(HERO_IPC_NOT_FOUND, (int64_t)why);
+        hero_ipc_failed_with((int64_t)why);
         return;
     }
     if (stands != HERO_IPC_OK) {
-        hero_ipc_fail(stands, code);
+        hero_ipc_fail_why(stands == HERO_IPC_IS_A_DIRECTORY ? HERO_IPC_WHY_AT_PATH_FOLDER : HERO_IPC_WHY_AT_PATH_NOT_SOCKET, code);
         return;
     }
     hero_ipc_failed_with(code);
@@ -1419,12 +1658,17 @@ static HANDLE hero_ipc_pipe_instance(const char *name, bool first) {
 
         /* The first instance of a name another holds is refused as access
          * denied: the name is taken. */
-        hero_ipc_fail(first && why == ERROR_ACCESS_DENIED ? HERO_IPC_EXISTS : hero_ipc_kind_of((int64_t)why), (int64_t)why);
+        if (first && why == ERROR_ACCESS_DENIED) {
+            hero_ipc_fail_why(HERO_IPC_WHY_PIPE_FIRST_TAKEN, (int64_t)why);
+        } else {
+            hero_ipc_failed_with((int64_t)why);
+        }
     }
     return pipe;
 }
 
 hero_ipc_listener *hero_ipc_listen(const char *name, int64_t space, int64_t perm) {
+    hero_ipc_at(HERO_IPC_AT_LISTEN);
     SOCKADDR_UN address;
     SOCKET s = INVALID_SOCKET;
     HANDLE pipe = NULL;
@@ -1606,6 +1850,7 @@ static hero_stream *hero_ipc_pipe_accept(hero_ipc_slot *slot, int64_t until) {
 }
 
 hero_stream *hero_ipc_accept(hero_ipc_listener *l, int64_t within_ms) {
+    hero_ipc_at(HERO_IPC_AT_ACCEPT);
     int64_t until = 0;
 
     if (!hero_ipc_deadline(within_ms, &until)) {
@@ -1663,18 +1908,21 @@ hero_stream *hero_ipc_accept(hero_ipc_listener *l, int64_t within_ms) {
 
 /* No manager hands a Windows program a descriptor (`hero_activation.h`). */
 hero_ipc_listener *hero_ipc_adopt_listener(int64_t descriptor) {
+    hero_ipc_at(HERO_IPC_AT_ADOPT);
     (void)descriptor;
     hero_ipc_fail(HERO_IPC_UNSUPPORTED, 0);
     return NULL;
 }
 
 hero_stream *hero_ipc_adopt_stream(int64_t descriptor) {
+    hero_ipc_at(HERO_IPC_AT_ADOPT);
     (void)descriptor;
     hero_ipc_fail(HERO_IPC_UNSUPPORTED, 0);
     return NULL;
 }
 
 hero_stream *hero_ipc_connect(const char *name, int64_t space, int64_t within_ms) {
+    hero_ipc_at(HERO_IPC_AT_CONNECT);
     int64_t until = 0;
 
     if (!hero_ipc_space_valid(space) || !hero_ipc_deadline(within_ms, &until)) {
@@ -1757,6 +2005,7 @@ hero_stream *hero_ipc_connect(const char *name, int64_t space, int64_t within_ms
 }
 
 int64_t hero_ipc_shutdown_write(hero_stream *s) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     hero_ipc_channel *c = hero_ipc_channel_held(s);
 
     if (c == NULL) {
@@ -1879,7 +2128,7 @@ static bool hero_ipc_address(const char *name, int64_t space, struct sockaddr_un
     if (space == HERO_IPC_SPACE_ABSTRACT) {
 #if defined(__linux__)
         if (!hero_ipc_named(name, HERO_IPC_NAME_MOST)) {
-            hero_ipc_fail(HERO_IPC_INVALID, 0);
+            hero_ipc_fail_why(HERO_IPC_WHY_NAME_ROOM, 0);
             return false;
         }
         /* A zero, then the name's bytes, its length the address's own. */
@@ -1892,7 +2141,7 @@ static bool hero_ipc_address(const char *name, int64_t space, struct sockaddr_un
 #endif
     }
     if (count == 0 || count >= sizeof address->sun_path) {
-        hero_ipc_fail(HERO_IPC_INVALID, 0);
+        hero_ipc_fail_why(HERO_IPC_WHY_PATH_ROOM, 0);
         return false;
     }
     memcpy(address->sun_path, name, count + 1);
@@ -1904,6 +2153,7 @@ static bool hero_ipc_address(const char *name, int64_t space, struct sockaddr_un
 }
 
 hero_ipc_listener *hero_ipc_listen(const char *name, int64_t space, int64_t perm) {
+    hero_ipc_at(HERO_IPC_AT_LISTEN);
     struct sockaddr_un address;
     socklen_t length = 0;
     struct stat made;
@@ -1984,6 +2234,7 @@ static hero_stream *hero_ipc_stream_of_fd(int fd) {
 }
 
 hero_stream *hero_ipc_accept(hero_ipc_listener *l, int64_t within_ms) {
+    hero_ipc_at(HERO_IPC_AT_ACCEPT);
     int64_t until = 0;
 
     if (!hero_ipc_deadline(within_ms, &until)) {
@@ -2106,6 +2357,7 @@ static int hero_ipc_adoptable(int64_t descriptor, struct sockaddr_un *address, s
 }
 
 hero_ipc_listener *hero_ipc_adopt_listener(int64_t descriptor) {
+    hero_ipc_at(HERO_IPC_AT_ADOPT);
     struct sockaddr_un address;
     socklen_t length = 0;
     int64_t space = HERO_IPC_SPACE_PATH;
@@ -2177,6 +2429,7 @@ hero_ipc_listener *hero_ipc_adopt_listener(int64_t descriptor) {
 }
 
 hero_stream *hero_ipc_adopt_stream(int64_t descriptor) {
+    hero_ipc_at(HERO_IPC_AT_ADOPT);
     struct sockaddr_un address;
     socklen_t length = 0;
     int shape = hero_ipc_adoptable(descriptor, &address, &length);
@@ -2211,13 +2464,14 @@ static void hero_ipc_connect_failed(const char *name, int64_t space, int code) {
     struct stat info;
 
     if (space == HERO_IPC_SPACE_PATH && stat(name, &info) == 0 && !S_ISSOCK(info.st_mode)) {
-        hero_ipc_fail(S_ISDIR(info.st_mode) ? HERO_IPC_IS_A_DIRECTORY : HERO_IPC_NOT_A_SOCKET, (int64_t)code);
+        hero_ipc_fail_why(S_ISDIR(info.st_mode) ? HERO_IPC_WHY_AT_PATH_FOLDER : HERO_IPC_WHY_AT_PATH_NOT_SOCKET, (int64_t)code);
         return;
     }
     hero_ipc_failed_with((int64_t)code);
 }
 
 hero_stream *hero_ipc_connect(const char *name, int64_t space, int64_t within_ms) {
+    hero_ipc_at(HERO_IPC_AT_CONNECT);
     struct sockaddr_un address;
     socklen_t length = 0;
     int64_t until = 0;
@@ -2274,6 +2528,7 @@ hero_stream *hero_ipc_connect(const char *name, int64_t space, int64_t within_ms
 }
 
 int64_t hero_ipc_shutdown_write(hero_stream *s) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     hero_ipc_channel *c = hero_ipc_channel_held(s);
 
     if (c == NULL) {
@@ -2328,6 +2583,7 @@ static void hero_ipc_learn_peer(hero_ipc_channel *c) {
 #endif
 
 int64_t hero_ipc_peer(hero_stream *s, int64_t *pid, int64_t *uid) {
+    hero_ipc_at(HERO_IPC_AT_CHANNEL);
     if (pid == NULL || uid == NULL) {
         hero_ipc_fail(HERO_IPC_INVALID, 0);
         return -1;
@@ -2373,6 +2629,7 @@ int64_t hero_ipc_listener_name(hero_ipc_listener *l, void *buffer, uint64_t n, i
 }
 
 int64_t hero_ipc_listener_close(hero_ipc_listener *l) {
+    hero_ipc_at(HERO_IPC_AT_LISTEN);
     return hero_ipc_close_slot(l, HERO_IPC_TYPE_LISTENER);
 }
 
@@ -2483,6 +2740,7 @@ static hero_ipc_memory *hero_ipc_memory_viewed(HANDLE mapping) {
 }
 
 hero_ipc_memory *hero_ipc_memory_create(const char *name, int64_t size, int64_t perm) {
+    hero_ipc_at(HERO_IPC_AT_MEMORY);
     wchar_t wide[HERO_IPC_NAME_ROOM];
 
     if (size <= 0 || perm < 0 || perm > 0777) {
@@ -2499,18 +2757,23 @@ hero_ipc_memory *hero_ipc_memory_create(const char *name, int64_t size, int64_t 
         DWORD why = GetLastError();
 
         /* A name another kind of object holds. */
-        hero_ipc_fail(why == ERROR_INVALID_HANDLE ? HERO_IPC_EXISTS : hero_ipc_kind_of((int64_t)why), (int64_t)why);
+        if (why == ERROR_INVALID_HANDLE) {
+            hero_ipc_fail_why(HERO_IPC_WHY_OTHER_KIND, (int64_t)why);
+        } else {
+            hero_ipc_failed_with((int64_t)why);
+        }
         return NULL;
     }
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         (void)CloseHandle(mapping);
-        hero_ipc_fail(HERO_IPC_EXISTS, (int64_t)ERROR_ALREADY_EXISTS);
+        hero_ipc_failed_with((int64_t)ERROR_ALREADY_EXISTS);
         return NULL;
     }
     return hero_ipc_memory_viewed(mapping);
 }
 
 hero_ipc_memory *hero_ipc_memory_open(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_MEMORY);
     wchar_t wide[HERO_IPC_NAME_ROOM];
 
     if (!hero_ipc_object(name, wide)) {
@@ -2556,6 +2819,7 @@ static int64_t hero_ipc_remove_object(const char *name, uint8_t type) {
 }
 
 int64_t hero_ipc_memory_remove(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_REMOVE);
     return hero_ipc_remove_object(name, HERO_IPC_TYPE_MEMORY);
 }
 
@@ -2609,6 +2873,7 @@ static hero_ipc_memory *hero_ipc_memory_mapped(int fd, const char *object, bool 
 }
 
 hero_ipc_memory *hero_ipc_memory_create(const char *name, int64_t size, int64_t perm) {
+    hero_ipc_at(HERO_IPC_AT_MEMORY);
     char object[HERO_IPC_NAME_MOST + 2];
 
     if (size <= 0 || perm < 0 || perm > 0777) {
@@ -2647,6 +2912,7 @@ hero_ipc_memory *hero_ipc_memory_create(const char *name, int64_t size, int64_t 
 }
 
 hero_ipc_memory *hero_ipc_memory_open(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_MEMORY);
     char object[HERO_IPC_NAME_MOST + 2];
 
     if (!hero_ipc_object(name, object, sizeof object)) {
@@ -2662,6 +2928,7 @@ hero_ipc_memory *hero_ipc_memory_open(const char *name) {
 }
 
 int64_t hero_ipc_memory_remove(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_REMOVE);
     char object[HERO_IPC_NAME_MOST + 2];
 
     if (!hero_ipc_object(name, object, sizeof object)) {
@@ -2820,6 +3087,7 @@ int64_t hero_ipc_memory_swap(hero_ipc_memory *m, int64_t offset, int64_t expecte
 }
 
 int64_t hero_ipc_memory_close(hero_ipc_memory *m) {
+    hero_ipc_at(HERO_IPC_AT_MEMORY);
     return hero_ipc_close_slot(m, HERO_IPC_TYPE_MEMORY);
 }
 
@@ -2847,6 +3115,7 @@ static hero_ipc_semaphore *hero_ipc_semaphore_issue(HANDLE semaphore) {
 }
 
 hero_ipc_semaphore *hero_ipc_semaphore_create(const char *name, int64_t count, int64_t perm) {
+    hero_ipc_at(HERO_IPC_AT_SEMAPHORE);
     wchar_t wide[HERO_IPC_NAME_ROOM];
 
     if (count < 0 || count > HERO_IPC_COUNT_MOST || perm < 0 || perm > 0777) {
@@ -2862,18 +3131,23 @@ hero_ipc_semaphore *hero_ipc_semaphore_create(const char *name, int64_t count, i
     if (semaphore == NULL) {
         DWORD why = GetLastError();
 
-        hero_ipc_fail(why == ERROR_INVALID_HANDLE ? HERO_IPC_EXISTS : hero_ipc_kind_of((int64_t)why), (int64_t)why);
+        if (why == ERROR_INVALID_HANDLE) {
+            hero_ipc_fail_why(HERO_IPC_WHY_OTHER_KIND, (int64_t)why);
+        } else {
+            hero_ipc_failed_with((int64_t)why);
+        }
         return NULL;
     }
     if (GetLastError() == ERROR_ALREADY_EXISTS) {
         (void)CloseHandle(semaphore);
-        hero_ipc_fail(HERO_IPC_EXISTS, (int64_t)ERROR_ALREADY_EXISTS);
+        hero_ipc_failed_with((int64_t)ERROR_ALREADY_EXISTS);
         return NULL;
     }
     return hero_ipc_semaphore_issue(semaphore);
 }
 
 hero_ipc_semaphore *hero_ipc_semaphore_open(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_SEMAPHORE);
     wchar_t wide[HERO_IPC_NAME_ROOM];
 
     if (!hero_ipc_object(name, wide)) {
@@ -2912,6 +3186,7 @@ static DWORD hero_ipc_object_wait(hero_ipc_slot *slot, HANDLE object, int64_t un
 }
 
 int64_t hero_ipc_semaphore_wait(hero_ipc_semaphore *s, int64_t within_ms) {
+    hero_ipc_at(HERO_IPC_AT_WAIT);
     int64_t until = 0;
 
     if (!hero_ipc_deadline(within_ms, &until)) {
@@ -2936,6 +3211,7 @@ int64_t hero_ipc_semaphore_wait(hero_ipc_semaphore *s, int64_t within_ms) {
 }
 
 int64_t hero_ipc_semaphore_post(hero_ipc_semaphore *s) {
+    hero_ipc_at(HERO_IPC_AT_POST);
     hero_ipc_slot *slot = hero_ipc_take(s, HERO_IPC_TYPE_SEMAPHORE);
 
     if (slot == NULL) {
@@ -2946,7 +3222,7 @@ int64_t hero_ipc_semaphore_post(hero_ipc_semaphore *s) {
 
     hero_ipc_drop(slot);
     if (!posted) {
-        hero_ipc_fail(why == ERROR_TOO_MANY_POSTS ? HERO_IPC_LIMIT : hero_ipc_kind_of((int64_t)why), (int64_t)why);
+        hero_ipc_failed_with((int64_t)why);
         return -1;
     }
     hero_ipc_clear();
@@ -2954,6 +3230,7 @@ int64_t hero_ipc_semaphore_post(hero_ipc_semaphore *s) {
 }
 
 int64_t hero_ipc_semaphore_remove(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_REMOVE);
     return hero_ipc_remove_object(name, HERO_IPC_TYPE_SEMAPHORE);
 }
 
@@ -2975,6 +3252,7 @@ static hero_ipc_semaphore *hero_ipc_semaphore_issue(sem_t *semaphore) {
 }
 
 hero_ipc_semaphore *hero_ipc_semaphore_create(const char *name, int64_t count, int64_t perm) {
+    hero_ipc_at(HERO_IPC_AT_SEMAPHORE);
     char object[HERO_IPC_NAME_MOST + 2];
 
     if (count < 0 || count > HERO_IPC_COUNT_MOST || perm < 0 || perm > 0777) {
@@ -2994,6 +3272,7 @@ hero_ipc_semaphore *hero_ipc_semaphore_create(const char *name, int64_t count, i
 }
 
 hero_ipc_semaphore *hero_ipc_semaphore_open(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_SEMAPHORE);
     char object[HERO_IPC_NAME_MOST + 2];
 
     if (!hero_ipc_object(name, object, sizeof object)) {
@@ -3009,6 +3288,7 @@ hero_ipc_semaphore *hero_ipc_semaphore_open(const char *name) {
 }
 
 int64_t hero_ipc_semaphore_wait(hero_ipc_semaphore *s, int64_t within_ms) {
+    hero_ipc_at(HERO_IPC_AT_WAIT);
     int64_t until = 0;
     int64_t step = HERO_IPC_STEP_FIRST_NS;
 
@@ -3069,6 +3349,7 @@ int64_t hero_ipc_semaphore_wait(hero_ipc_semaphore *s, int64_t within_ms) {
 }
 
 int64_t hero_ipc_semaphore_post(hero_ipc_semaphore *s) {
+    hero_ipc_at(HERO_IPC_AT_POST);
     hero_ipc_slot *slot = hero_ipc_take(s, HERO_IPC_TYPE_SEMAPHORE);
 
     if (slot == NULL) {
@@ -3087,6 +3368,7 @@ int64_t hero_ipc_semaphore_post(hero_ipc_semaphore *s) {
 }
 
 int64_t hero_ipc_semaphore_remove(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_REMOVE);
     char object[HERO_IPC_NAME_MOST + 2];
 
     if (!hero_ipc_object(name, object, sizeof object)) {
@@ -3103,6 +3385,7 @@ int64_t hero_ipc_semaphore_remove(const char *name) {
 #endif
 
 int64_t hero_ipc_semaphore_close(hero_ipc_semaphore *s) {
+    hero_ipc_at(HERO_IPC_AT_SEMAPHORE);
     return hero_ipc_close_slot(s, HERO_IPC_TYPE_SEMAPHORE);
 }
 
@@ -3166,6 +3449,7 @@ static int64_t hero_ipc_unhold(hero_ipc_slot *slot) {
 #if defined(_WIN32)
 
 hero_ipc_lock *hero_ipc_lock_open(const char *name, int64_t perm) {
+    hero_ipc_at(HERO_IPC_AT_LOCK);
     wchar_t wide[HERO_IPC_NAME_ROOM];
 
     if (perm < 0 || perm > 0777) {
@@ -3180,7 +3464,11 @@ hero_ipc_lock *hero_ipc_lock_open(const char *name, int64_t perm) {
     if (mutex == NULL) {
         DWORD why = GetLastError();
 
-        hero_ipc_fail(why == ERROR_INVALID_HANDLE ? HERO_IPC_EXISTS : hero_ipc_kind_of((int64_t)why), (int64_t)why);
+        if (why == ERROR_INVALID_HANDLE) {
+            hero_ipc_fail_why(HERO_IPC_WHY_OTHER_KIND, (int64_t)why);
+        } else {
+            hero_ipc_failed_with((int64_t)why);
+        }
         return NULL;
     }
     hero_ipc_slot *slot = hero_ipc_issue_locked(HERO_IPC_TYPE_LOCK);
@@ -3199,6 +3487,7 @@ hero_ipc_lock *hero_ipc_lock_open(const char *name, int64_t perm) {
 }
 
 int64_t hero_ipc_lock_acquire(hero_ipc_lock *l, int64_t within_ms) {
+    hero_ipc_at(HERO_IPC_AT_WAIT);
     int64_t until = 0;
 
     if (!hero_ipc_deadline(within_ms, &until)) {
@@ -3248,6 +3537,7 @@ int64_t hero_ipc_lock_acquire(hero_ipc_lock *l, int64_t within_ms) {
 }
 
 int64_t hero_ipc_lock_remove(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_REMOVE);
     return hero_ipc_remove_object(name, HERO_IPC_TYPE_LOCK);
 }
 
@@ -3263,6 +3553,7 @@ static bool hero_ipc_lock_path(const char *name, char *out, size_t room) {
 }
 
 hero_ipc_lock *hero_ipc_lock_open(const char *name, int64_t perm) {
+    hero_ipc_at(HERO_IPC_AT_LOCK);
     char path[HERO_IPC_NAME_ROOM];
     struct stat about;
 
@@ -3309,6 +3600,7 @@ hero_ipc_lock *hero_ipc_lock_open(const char *name, int64_t perm) {
 }
 
 int64_t hero_ipc_lock_acquire(hero_ipc_lock *l, int64_t within_ms) {
+    hero_ipc_at(HERO_IPC_AT_WAIT);
     int64_t until = 0;
     int64_t step = HERO_IPC_STEP_FIRST_NS;
 
@@ -3373,6 +3665,7 @@ int64_t hero_ipc_lock_acquire(hero_ipc_lock *l, int64_t within_ms) {
 }
 
 int64_t hero_ipc_lock_remove(const char *name) {
+    hero_ipc_at(HERO_IPC_AT_REMOVE);
     char path[HERO_IPC_NAME_ROOM];
 
     if (!hero_ipc_lock_path(name, path, sizeof path)) {
@@ -3389,6 +3682,7 @@ int64_t hero_ipc_lock_remove(const char *name) {
 #endif
 
 int64_t hero_ipc_lock_release(hero_ipc_lock *l) {
+    hero_ipc_at(HERO_IPC_AT_POST);
     hero_ipc_enter();
     hero_ipc_slot *slot = hero_ipc_find(l, HERO_IPC_TYPE_LOCK);
     int64_t kind = HERO_IPC_OK;
@@ -3415,6 +3709,7 @@ int64_t hero_ipc_lock_release(hero_ipc_lock *l) {
 }
 
 int64_t hero_ipc_lock_close(hero_ipc_lock *l) {
+    hero_ipc_at(HERO_IPC_AT_POST);
     int64_t said = 0;
 
     hero_ipc_enter();
@@ -3514,4 +3809,28 @@ static int64_t hero_ipc_dispose(hero_ipc_slot *slot) {
         break;
     }
     return said;
+}
+
+int64_t hero_ipc_last_why(void) {
+    return hero_ipc_why;
+}
+
+int64_t hero_ipc_whys(void) {
+    return (int64_t)HERO_IPC_REASONS;
+}
+
+int64_t hero_ipc_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_IPC_REASONS ? hero_ipc_reasons[row].why : 0;
+}
+
+int64_t hero_ipc_why_of(int64_t stage, int64_t number) {
+    return hero_ipc_reason(stage, number);
+}
+
+int64_t hero_ipc_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_ipc_reasons, HERO_IPC_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_ipc_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_ipc_reasons, HERO_IPC_REASONS, why), number, buffer, count);
 }

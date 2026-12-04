@@ -93,6 +93,93 @@
 /* The program asked to stop while the call waited. */
 #define HERO_SERIAL_STOPPED 17
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-net, 2026-12-04; lane
+ * b41-proctable's shape, `hero_proc.h`). Every reason a call of this member
+ * fails for once it has asked the system, and its own measures, is a row of
+ * one table in `platform/hero_serial.c`: its reason (`HERO_SERIAL_WHY_*`, the
+ * same number on every platform), the stage it is met at, the system's
+ * number, its kind, whether a call can meet it, and its words. The last
+ * failure's reason is `hero_serial_last_why`; its kind is
+ * `hero_serial_last_error`'s. A refusal of an argument or a stream has none.
+ * A read's or a write's failure is the stream's (`hero_stream.h`). */
+
+/* Where a call met its reason. */
+/* Every stage: a reason worded the same wherever it is met. */
+#define HERO_SERIAL_AT_EVERY 0
+/* The layer's own measure, before the system is asked or after it answered:
+ * a row's number is 0. */
+#define HERO_SERIAL_AT_LAYER 1
+/* The port's path opened: POSIX's `open`, Windows' `CreateFileW` and the name
+ * made wide for it. */
+#define HERO_SERIAL_AT_OPEN 2
+/* What an open asks of the port: held alone (`TIOCEXCL`) and its bytes passed
+ * as they are (`tcgetattr`, `tcsetattr`); on Windows its state and timeouts. */
+#define HERO_SERIAL_AT_SETUP 3
+/* The port's settings read or changed: `tcgetattr`, `cfsetispeed`,
+ * `tcsetattr`, Darwin's `IOSSIOSPEED`; Windows' `GetCommState`,
+ * `SetCommState`, `SetCommTimeouts`. */
+#define HERO_SERIAL_AT_SETTINGS 4
+/* The port's lines, its break and the bytes its queues hold: the `ioctl`s of
+ * `tty_ioctl`, `tcsendbreak`; Windows' `EscapeCommFunction`,
+ * `GetCommModemStatus`, `SetCommBreak`, `ClearCommError`. */
+#define HERO_SERIAL_AT_CONTROL 5
+/* The port's queues emptied or drained: `tcflush`, `tcdrain`; Windows'
+ * `PurgeComm`, `FlushFileBuffers`. */
+#define HERO_SERIAL_AT_QUEUE 6
+/* The ports listed: the folder `/dev`; on Windows the registry's
+ * `HARDWARE\DEVICEMAP\SERIALCOMM`. */
+#define HERO_SERIAL_AT_LIST 7
+/* A pseudo-terminal made: `posix_openpt`, `grantpt`, `unlockpt`, its port
+ * side's name and its first open. */
+#define HERO_SERIAL_AT_PSEUDO 8
+
+/* The reasons. Each says, in its row's words, the cause; the message Rebel's
+ * face begins with names the port and the call. */
+#define HERO_SERIAL_WHY_MEMORY 1
+#define HERO_SERIAL_WHY_STREAMS 2
+#define HERO_SERIAL_WHY_SPEED 3
+#define HERO_SERIAL_WHY_KEPT 4
+#define HERO_SERIAL_WHY_NO_DESCRIPTOR 5
+#define HERO_SERIAL_WHY_NO_OPEN_FILE 6
+#define HERO_SERIAL_WHY_NO_MEMORY 7
+#define HERO_SERIAL_WHY_NO_RESOURCES 8
+#define HERO_SERIAL_WHY_GONE 9
+#define HERO_SERIAL_WHY_INTERRUPTED 10
+#define HERO_SERIAL_WHY_FAULT 11
+#define HERO_SERIAL_WHY_BAD_DESCRIPTOR 12
+#define HERO_SERIAL_WHY_NO_SUCH_THING 13
+#define HERO_SERIAL_WHY_NO_CALL 14
+#define HERO_SERIAL_WHY_NOTHING_THERE 15
+#define HERO_SERIAL_WHY_THROUGH_FILE 16
+#define HERO_SERIAL_WHY_LOOPS 17
+#define HERO_SERIAL_WHY_TOO_LONG 18
+#define HERO_SERIAL_WHY_NOT_THIS_USERS 19
+#define HERO_SERIAL_WHY_MARKED 20
+#define HERO_SERIAL_WHY_READ_ONLY 21
+#define HERO_SERIAL_WHY_FOLDER 22
+#define HERO_SERIAL_WHY_NO_DEVICE 23
+#define HERO_SERIAL_WHY_SOCKET_FILE 24
+#define HERO_SERIAL_WHY_HELD 25
+#define HERO_SERIAL_WHY_RUNNING 26
+#define HERO_SERIAL_WHY_NO_ENCODING 27
+#define HERO_SERIAL_WHY_BAD_NAME 28
+#define HERO_SERIAL_WHY_NOT_TEXT 29
+#define HERO_SERIAL_WHY_SHARED 30
+#define HERO_SERIAL_WHY_OPEN_REFUSED 31
+#define HERO_SERIAL_WHY_NOT_A_PORT 32
+#define HERO_SERIAL_WHY_SETUP_REFUSED 33
+#define HERO_SERIAL_WHY_SETTINGS_REFUSED 34
+#define HERO_SERIAL_WHY_CONTROL_REFUSED 35
+#define HERO_SERIAL_WHY_QUEUE_ARGUMENT 36
+#define HERO_SERIAL_WHY_QUEUE_REFUSED 37
+#define HERO_SERIAL_WHY_LIST_DENIED 38
+#define HERO_SERIAL_WHY_LIST_NONE 39
+#define HERO_SERIAL_WHY_LIST_REFUSED 40
+#define HERO_SERIAL_WHY_PSEUDO_NONE 41
+#define HERO_SERIAL_WHY_PSEUDO_REFUSED 42
+#define HERO_SERIAL_WHY_SETTINGS_UNTAKEN 43
+#define HERO_SERIAL_WHY_DEVICE_FAILED 44
+
 /* What a parity is, for `hero_serial_configure` and `hero_serial_setting`. */
 #define HERO_SERIAL_PARITY_NONE 0
 #define HERO_SERIAL_PARITY_ODD 1
@@ -271,5 +358,34 @@ int64_t hero_serial_pseudo_path(hero_stream *s, void *buffer, uint64_t count);
  * layer itself refused). */
 int64_t hero_serial_last_error(void);
 int64_t hero_serial_last_os_error(void);
+
+/* The reason of the last call's failure on this thread, a `HERO_SERIAL_WHY_*`
+ * (above); 0 where the last call did not fail, or failed on an argument or a
+ * stream, which no row holds. */
+int64_t hero_serial_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_serial_whys(void);
+int64_t hero_serial_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_SERIAL_AT_*`), where nothing more is asked of the path: the
+ * stage's row of that number, then the row every stage shares, then the
+ * stage's last row. 0 for a stage this platform does not meet. */
+int64_t hero_serial_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's; 0 at `HERO_SERIAL_AT_LAYER`; `INT64_MIN` where the row is its
+ * stage's last, for every number) and 1 or 0 for whether a call of this
+ * member can meet it, each set where its pointer is not NULL; -1 and nothing
+ * set where this platform holds no row for it. */
+int64_t hero_serial_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_serial_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
 
 #endif

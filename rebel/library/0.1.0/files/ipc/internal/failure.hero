@@ -108,9 +108,47 @@ function told(kind: i64, os_error: i64) -> Told
 # The failure the floor's last call on this thread named, as a `T?`, its
 # message `asked` then what was answered. Called right after the call that
 # failed, before any other call of the floor on this thread.
+#
+# **A failure the system gave, or one of the layer's own measures, is told by
+# its reason, a row of the floor's one table** (lane b41-errno-net): the
+# row's kind gives the code (`code_of`) and its words the message (`said`);
+# the words by kind alone (`told`) are a refusal of an argument or a handle, a
+# wait past its time and the stop, which no row holds.
 function last<T>(asked: str) -> T?
-    t = told(kind: hero_ipc.last_error(), os_error: hero_ipc.last_os_error())
+    kind = hero_ipc.last_error()
+    os_error = hero_ipc.last_os_error()
+    why = hero_ipc.last_why()
+
+    if why != 0
+        words = said(why: why, number: os_error)
+
+        if words != ""
+            return fail(code: code_of(kind), msg: f"{asked}: {words}")
+    t = told(kind: kind, os_error: os_error)
     return fail(code: t.code, msg: f"{asked}: {t.why}")
+
+# The code a row's kind fails with: Rebel's closed vocabulary
+# (`rebel/examples/README.md` § A4), the one meaning each code has in every
+# package.
+function code_of(kind: i64) -> str
+    return told(kind: kind, os_error: 0).code
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_ipc.why_words(why: why, os_number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_ipc.why_words(why: why, os_number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # The failure the floor's last call on a path named, as `last` reads it, a
 # path that names nothing being `file_not_found`, the language's own code

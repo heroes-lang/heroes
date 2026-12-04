@@ -522,7 +522,7 @@ test "connect: a port nothing listens on fails closed"
                 assert e.code == failure.CLOSED
                 assert strings.has_prefix(
                     s: e.msg,
-                    prefix: "connecting over TLS to 127.0.0.1 port " + to_str(port) + ": nothing listens there"
+                    prefix: "connecting over TLS to 127.0.0.1 port " + to_str(port) + ": nothing listens at that address and port"
                 )
 
 test "listen: PEM with no certificate, PEM with no key, a key that is not the certificate's, a port past 65535"
