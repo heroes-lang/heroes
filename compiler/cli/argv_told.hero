@@ -39,13 +39,54 @@ function missing_operand(command: cli_table.Command) -> str
         .module_operand => return "`" + command.name + "` needs a module: " + module_forms(command)
         .file_operand | .optional_operand | .package_operand | .no_operand => return "`" + command.name + "` needs a file: `heroes " + command.name + " <file.hero>`"
 
-# A second operand, told as the package or the folder it is, not *one file*.
-function second_operand(command: cli_table.Command, first: str, second: str) -> str
+# More than one operand, told as the package or the folder it is, not *one
+# file*, with how many were given and which (defect 3095): `words` is every
+# operand of the line in its order, as `cli/argv.hero` reads it. The refusal
+# stopped at the second and said *two were given* whatever followed, so
+# `heroes test args.hero is the help`, four, was counted two, a count that is
+# the message's point.
+function operands_given(command: cli_table.Command, words: [str]) -> str
+    given = count_said(words.len()) + ", " + listed(words)
+
     match command.operand
-        .name_operand => return "`" + command.name + "` makes one folder, and was given two names, `" + first + "` and `" + second + "`: `heroes " + command.name + " <name>`"
-        .package_operand => return "`" + command.name + "` adds one package at a time, and was given two, `" + first + "` and `" + second + "`: run `heroes " + command.name + "` once for each"
-        .module_operand => return "`" + command.name + "` reads one module, and was given two, `" + first + "` and `" + second + "`: run `heroes " + command.name + "` once for each"
-        .file_operand | .optional_operand | .no_operand => return "`" + command.name + "` takes one file, and two were given"
+        .name_operand => return "`" + command.name + "` makes one folder, and was given " + count_said(words.len()) + " names, " + listed(words) + ": `heroes " + command.name + " <name>`"
+        .package_operand => return "`" + command.name + "` adds one package at a time, and was given " + given + ": run `heroes " + command.name + "` once for each"
+        .module_operand => return "`" + command.name + "` reads one module, and was given " + given + ": run `heroes " + command.name + "` once for each"
+        .file_operand | .optional_operand | .no_operand => return "`" + command.name + "` takes one file, and was given " + given + ": `heroes " + command.name + operand_said(command) + "`"
+
+# How many words a refusal names, in words up to twelve and in digits after.
+function count_said(count: i64) -> str
+    if count >= 0 && count < COUNTS.len()
+        return COUNTS[count]
+    return count.to_str()
+
+constant COUNTS: [str]
+    ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+
+# The words a line was given, each named, the last after `and`, an empty one
+# told as such; past `SHOWN`, the first ones and how many more, the count said
+# before them having named the whole.
+function listed(words: [str]) -> str
+    names: [str] @= []
+
+    for one in words
+        names @ names.push(word_named(one))
+
+    if names.len() > SHOWN
+        return names.slice(from: 0, to: SHOWN - 1).join(", ") + " and " + (names.len() - SHOWN + 1).to_str() + " more"
+
+    if names.len() < 2
+        return names.join("")
+    return names.slice(from: 0, to: names.len() - 1).join(", ") + " and " + names[names.len() - 1]
+
+# The most words a refusal names one by one.
+constant SHOWN: i64
+    6
+
+function word_named(word: str) -> str
+    if word.len() == 0
+        return "an empty word"
+    return "`" + word + "`"
 
 # The two forms of a module the help's `<module>` stands for.
 function module_forms(command: cli_table.Command) -> str
@@ -55,11 +96,14 @@ function module_forms(command: cli_table.Command) -> str
 # is and never as a file: `heroes fetch json` was told *`fetch` takes no
 # file*, naming the wrong kind of operand. `fetch`, whose word is most often a
 # package meant for `add`, is told what it places and the verb that adds one.
-function no_operand(command: cli_table.Command, given: str) -> str
-    word: str @= "`" + given + "`"
+# `given` is every operand of the line, each named, with their count where
+# there are more than one (defect 3095): the first alone was named, so
+# `heroes doctor a b c` was told it had been given `a`.
+function no_operand(command: cli_table.Command, given: [str]) -> str
+    word: str @= listed(given)
 
-    if given.len() == 0
-        word @ "an empty word"
+    if given.len() > 1
+        word @ count_said(given.len()) + " words, " + word
     takes: str @= "takes nothing after its name"
 
     if command.flags.len() > 0
@@ -327,12 +371,12 @@ test "a word given to a command that takes none is named as the word it is (defe
 
     for c in cli_table.commands()
         if c.name == "fetch"
-            assert no_operand(c, given: "json") == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
+            assert no_operand(c, given: ["json"]) == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
             asked @ asked + 1
 
         if c.name == "doctor"
-            assert no_operand(c, given: "x.hero") == "`doctor` takes nothing after its name, and was given `x.hero`: `heroes doctor`"
-            assert no_operand(c, given: "") == "`doctor` takes nothing after its name, and was given an empty word: `heroes doctor`"
+            assert no_operand(c, given: ["x.hero"]) == "`doctor` takes nothing after its name, and was given `x.hero`: `heroes doctor`"
+            assert no_operand(c, given: [""]) == "`doctor` takes nothing after its name, and was given an empty word: `heroes doctor`"
             asked @ asked + 1
 
     assert asked == 2

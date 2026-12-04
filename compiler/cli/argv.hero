@@ -91,6 +91,35 @@ function written(arg: str) -> Written
 
     return Written(spelling: arg, attached: fail(code: "none", msg: "no value"))
 
+# The operands of `given` from `from` on, as `parse` reads a line (defect
+# 3095): a word that opens with `-` is a flag, one of the command's that takes
+# a value with none after `=` taking the next word where it does not open with
+# `-`, and `--` ends the command's words. A premise about `parse`'s loop,
+# which defect 3095's test holds it to by placing operands among every flag of
+# the table and asking the refusal to count them.
+function operands_from(command: cli_table.Command, given: [str], from: i64) -> [str]
+    out: [str] @= []
+    at: i64 @= from
+
+    while at < given.len() && given[at] != "--"
+        if !starts_with_dash(given[at])
+            out @ out.push(given[at])
+        else if takes_next(command, arg: given[at]) && at + 1 < given.len() && !starts_with_dash(given[at + 1])
+            at @ at + 1
+        at @ at + 1
+
+    return out
+
+# Whether `arg` is a flag of the command that reads the next word as its value.
+function takes_next(command: cli_table.Command, arg: str) -> bool
+    w = written(arg)
+
+    for f in command.flags
+        if f.spelling == w.spelling
+            return f.value && w.attached.is_err()
+
+    return false
+
 # Parse argv against the table. The failure's msg is ready to print:
 # it names what was wrong AND what would have been accepted.
 function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
@@ -250,7 +279,10 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
             .file_operand | .optional_operand | .package_operand | .name_operand | .module_operand => no_operand @ no_operand
 
         if no_operand
-            return fail(code: "bad_usage", msg: argv_told.no_operand(command, given: arg))
+            return fail(
+                code: "bad_usage",
+                msg: argv_told.no_operand(command, given: operands_from(command, given: given, from: at))
+            )
 
         # An empty word names no file, and is refused as an empty value is
         # (defect 347, as defect 349 for `-o ""`): it reached the reader, which
@@ -258,8 +290,15 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
         if arg.len() == 0
             return fail(code: "bad_usage", msg: argv_told.empty_operand(command))
 
+        # A second operand is refused naming every operand of the line, the
+        # words after it read as this loop would read them (defect 3095).
         if !file.is_err()
-            return fail(code: "bad_usage", msg: argv_told.second_operand(command, first: file.must(), second: arg))
+            words: [str] @= [file.must()]
+
+            for one in operands_from(command, given: given, from: at)
+                words @ words.push(one)
+
+            return fail(code: "bad_usage", msg: argv_told.operands_given(command, words: words))
         file @ ok(arg)
         at @ at + 1
 
@@ -507,7 +546,10 @@ test "the folder new makes and the package add adds are named as what they are (
             ["add", "json", "yaml"]
             ["`add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add` once for each"]
         ]
-        [["check", "a.hero", "b.hero"], ["`check` takes one file, and two were given"]]
+        [
+            ["check", "a.hero", "b.hero"]
+            ["`check` takes one file, and was given two, `a.hero` and `b.hero`: `heroes check <file.hero>`"]
+        ]
         [
             ["fetch", "json"]
             [
@@ -525,6 +567,114 @@ test "the folder new makes and the package add adds are named as what they are (
         match parse(one[0], dir_probe: yes_dir)
             .ok _  => assert false
             .err e => assert e.code == "bad_usage" && e.msg == one[1][0]
+
+# Defect 3095: a line given more operands than its command reads is told how
+# many and which, where it was told *two were given* whatever the count, the
+# words after the second never read. The defect's own lines first: a title
+# typed unquoted after `--only=` is four files to `test`. Then every command
+# of the table, its operands placed among all of its flags, a value taken as
+# the next word or after `=`, and `--` with a word after it at the end: the
+# refusal must be the one the operands alone draw, so a flag's value is never
+# counted and no operand is missed, and that one is pinned for each kind of
+# operand at two, three and fourteen words.
+test "a line given more operands than its command reads is told how many and which, each read as the line reads it (defect 3095)"
+    for line in [["test", "args.hero", "is", "the", "help"], ["test", "args.hero", "--only=--help", "is", "the", "help"]]
+        assert told(line, probe: yes_dir) == "`test` takes one file, and was given four, `args.hero`, `is`, `the` and `help`: `heroes test <file.hero>`"
+
+    assert told(["test", "args.hero", "extra"], probe: yes_dir) == "`test` takes one file, and was given two, `args.hero` and `extra`: `heroes test <file.hero>`"
+    pinned = [
+        [
+            ["mutate", "a", "b", "c"]
+            ["`mutate` takes one file, and was given three, `a`, `b` and `c`: `heroes mutate [file]`"]
+        ]
+        [
+            ["check", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n"]
+            ["`check` takes one file, and was given 14, `a`, `b`, `c`, `d`, `e` and 9 more: `heroes check <file.hero>`"]
+        ]
+        [
+            ["check", "a.hero", "b.hero", ""]
+            [
+                "`check` takes one file, and was given three, `a.hero`, `b.hero` and an empty word: `heroes check <file.hero>`"
+            ]
+        ]
+        [
+            ["new", "my", "big", "app"]
+            ["`new` makes one folder, and was given three names, `my`, `big` and `app`: `heroes new <name>`"]
+        ]
+        [
+            ["add", "json", "yaml", "toml"]
+            [
+                "`add` adds one package at a time, and was given three, `json`, `yaml` and `toml`: run `heroes add` once for each"
+            ]
+        ]
+        [
+            ["doc", "a", "b", "c"]
+            ["`doc` reads one module, and was given three, `a`, `b` and `c`: run `heroes doc` once for each"]
+        ]
+        [
+            ["fetch", "json", "yaml"]
+            [
+                "`fetch` takes nothing but its flags, and was given two words, `json` and `yaml`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
+            ]
+        ]
+        [
+            ["doctor", "a", "", "c"]
+            [
+                "`doctor` takes nothing after its name, and was given three words, `a`, an empty word and `c`: `heroes doctor`"
+            ]
+        ]
+    ]
+
+    for one in pinned
+        assert told(one[0], probe: yes_dir) == one[1][0]
+
+    # Read as the line reads them: `-o`'s value is no operand, a word that
+    # opens with `-` after it is no value, `-o=x` holds its own, `--help` after
+    # the second operand is no help, and `--` ends the operands.
+    for line in [["build", "a.hero", "b.hero", "-o", "c.hero"], ["build", "a.hero", "b.hero", "--help"], ["run", "a.hero", "b.hero", "--", "c.hero"]]
+        assert told(line, probe: yes_dir) == told([line[0], "a.hero", "b.hero"], probe: yes_dir)
+
+    for line in [["build", "a.hero", "b.hero", "-o", "-x", "c.hero"], ["build", "a.hero", "b.hero", "-o=x", "c.hero"]]
+        assert told(line, probe: yes_dir) == told(["build", "a.hero", "b.hero", "c.hero"], probe: yes_dir)
+
+    asked: i64 @= 0
+
+    for c in cli_table.commands()
+        for size in [2, 3, 4, 7, 14]
+            operands: [str] @= []
+
+            for n in range(from: 0, to: size)
+                operands @ operands.push("w" + n.to_str())
+
+            mixed: [str] @= [c.name]
+            alone: [str] @= [c.name]
+            placed: i64 @= 0
+
+            for at in range(from: 0, to: c.flags.len())
+                f = c.flags[at]
+
+                if placed < size
+                    mixed @ mixed.push(operands[placed])
+                    alone @ alone.push(operands[placed])
+                    placed @ placed + 1
+
+                if f.value && argv_told.long(f) && at % 2 == 1
+                    mixed @ mixed.push(f.spelling + "=v")
+                else if f.value
+                    mixed @ mixed.push(f.spelling).push("v")
+                else
+                    mixed @ mixed.push(f.spelling)
+
+            while placed < size
+                mixed @ mixed.push(operands[placed])
+                alone @ alone.push(operands[placed])
+                placed @ placed + 1
+
+            said = told(alone, probe: yes_dir)
+            assert said != "" && told(mixed.push("--").push("after"), probe: yes_dir) == said
+            asked @ asked + 1
+
+    assert asked == cli_table.commands().len() * 5
 
 # The flags the table gives a command, as `argv_told.unknown_flag` lists them.
 function flag_list(name: str) -> str
