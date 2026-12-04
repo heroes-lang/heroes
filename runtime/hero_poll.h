@@ -110,6 +110,69 @@ typedef struct hero_poll_set hero_poll_set;
 /* The stop was asked (THE STOP ENDS A WAIT, above). */
 #define HERO_POLL_STOPPED 6
 #define HERO_POLL_OTHER 7
+/* The system refuses this program a watch: on Darwin a filter it will not
+ * register for it (`kevent`'s `EACCES`, a sandbox's rule; lane
+ * b41-errno-net, which found it told `HERO_POLL_OTHER`). */
+#define HERO_POLL_DENIED 8
+
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-net, 2026-12-04; lane
+ * b41-proctable's shape, `hero_proc.h`). Every reason a call of this member
+ * fails for once it has asked the system, and its own two bounds, is a row of
+ * one table in `platform/hero_poll.c`: its reason (`HERO_POLL_WHY_*`, the same
+ * number on every platform), the stage it is met at, the system's number, its
+ * kind, whether a call can meet it, and its words. The last failure's reason
+ * is `hero_poll_last_why`; its kind is `hero_poll_last_error`'s. A refusal of
+ * an argument, a handle or a key has none, and its kind says all of it. */
+
+/* Where a call met its reason. */
+/* Every stage: a reason worded the same wherever it is met. */
+#define HERO_POLL_AT_EVERY 0
+/* The layer's own bounds, before the system is asked: a row's number is 0. */
+#define HERO_POLL_AT_LAYER 1
+/* The set's own queue: Darwin's `kqueue`, Linux's `epoll_create1`, and the
+ * watches a new queue holds from the start. */
+#define HERO_POLL_AT_MAKE 2
+/* A descriptor watched, its interest changed or its watch taken away:
+ * `kevent`'s changes, `epoll_ctl`, Windows' `WSAEventSelect`. */
+#define HERO_POLL_AT_WATCH 3
+/* A set's doorbell, made for a mailbox or for its handed-out descriptor:
+ * Linux's `eventfd`, Windows' loopback socket and event. */
+#define HERO_POLL_AT_DOOR 4
+/* The descriptor signals are heard through, and the set's own copy of it. */
+#define HERO_POLL_AT_SIGNALS 5
+/* The system's wait: `kevent`, `epoll_wait`, `WSAPoll`. */
+#define HERO_POLL_AT_WAIT 6
+
+/* The reasons. Each says, in its row's words, the cause; the message Rebel's
+ * face begins with names the set and the call. */
+#define HERO_POLL_WHY_SETS_FULL 1
+#define HERO_POLL_WHY_SET_FULL 2
+#define HERO_POLL_WHY_NO_DESCRIPTOR 3
+#define HERO_POLL_WHY_NO_OPEN_FILE 4
+#define HERO_POLL_WHY_NO_MEMORY 5
+#define HERO_POLL_WHY_NO_RESOURCES 6
+#define HERO_POLL_WHY_NO_BUFFERS 7
+#define HERO_POLL_WHY_INTERRUPTED 8
+#define HERO_POLL_WHY_FAULT 9
+#define HERO_POLL_WHY_BAD_DESCRIPTOR 10
+#define HERO_POLL_WHY_BAD_ARGUMENT 11
+#define HERO_POLL_WHY_NETWORK_DOWN 12
+#define HERO_POLL_WHY_MAKE_REFUSED 13
+#define HERO_POLL_WHY_UNWATCHABLE 14
+#define HERO_POLL_WHY_WATCH_DENIED 15
+#define HERO_POLL_WHY_TWICE 16
+#define HERO_POLL_WHY_WATCHES 17
+#define HERO_POLL_WHY_LOOP 18
+#define HERO_POLL_WHY_UNWATCHED 19
+#define HERO_POLL_WHY_NO_PROCESS 20
+#define HERO_POLL_WHY_HELD 21
+#define HERO_POLL_WHY_NOT_A_SOCKET 22
+#define HERO_POLL_WHY_WATCH_REFUSED 23
+#define HERO_POLL_WHY_DOOR_DEVICE 24
+#define HERO_POLL_WHY_DOOR_REFUSED 25
+#define HERO_POLL_WHY_SIGNALS_REFUSED 26
+#define HERO_POLL_WHY_WAIT_REFUSED 27
+#define HERO_POLL_WHY_CLOCK 28
 
 /* What an entry waits for, and what a wait answers it is ready for: bits of
  * one number. READ: bytes to read, the peer's end of stream, or, for a
@@ -280,5 +343,34 @@ int64_t hero_poll_close(hero_poll_set *set);
  * layer itself refused). */
 int64_t hero_poll_last_error(void);
 int64_t hero_poll_last_os_error(void);
+
+/* The reason of the last call's failure on this thread, a `HERO_POLL_WHY_*`
+ * (above); 0 where the last call did not fail, or failed on an argument, a
+ * handle or a key, which no row holds. */
+int64_t hero_poll_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_poll_whys(void);
+int64_t hero_poll_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_POLL_AT_*`): the stage's row of that number, then the row
+ * every stage shares, then the stage's last row. 0 for a stage this platform
+ * does not meet. */
+int64_t hero_poll_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's; 0 at `HERO_POLL_AT_LAYER`; `INT64_MIN` where the row is its
+ * stage's last, for every number) and 1 or 0 for whether a call of this
+ * member can meet it, each set where its pointer is not NULL; -1 and nothing
+ * set where this platform holds no row for it. */
+int64_t hero_poll_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_poll_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
 
 #endif
