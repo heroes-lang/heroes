@@ -7221,14 +7221,14 @@ Layer 5, named `use <rebel>/fs/xattr`, [its reference](https://heroes-lang.org/r
 
 The extended attributes of a file or a folder: named values it carries beside its bytes, listed, read, written, removed and copied to another path, so a backup keeps a macOS file's tags (`com.apple.metadata:_kMDItemUserTags`) and quarantine (`com.apple.quarantine`), a Linux file's SELinux label (`security.selinux`), and what a program stored beside a file of its own.
 
-- `constant INVALID: str`, value `calls.INVALID`: A name that is empty, holds a zero byte, is longer than the system takes, or on Windows holds `:`, `\` or `/`; a path that holds a zero byte; a value of a form the name keeps for itself (Darwin's `com.apple.FinderInfo` is 32 bytes).
+- `constant INVALID: str`, value `calls.INVALID`: A name that is empty, holds a zero byte, is longer than the system takes, on Linux is a namespace alone (`user.`), or on Windows holds `:`, `\` or `/`; a path that holds a zero byte; a value of a form the name keeps for itself (Darwin's `com.apple.FinderInfo` is 32 bytes, Linux's `system.posix_acl_access` an access list).
 - `constant FILE_NOT_FOUND: str`, value `calls.FILE_NOT_FOUND`: The path names nothing.
 - `constant NOT_FOUND: str`, value `calls.NOT_FOUND`: The path has no attribute of that name.
 - `constant EXISTS: str`, value `calls.EXISTS`: The path has an attribute of that name, and `write_with` was told `.only_new`.
 - `constant PERMISSION: str`, value `calls.PERMISSION`: The system refuses the call to this program: the file's permission, a namespace this user may not write, a name the system keeps for itself, a `user.` attribute on a Linux link.
 - `constant NOT_A_DIRECTORY: str`, value `calls.NOT_A_DIRECTORY`: A part of the path on its way is not a folder.
 - `constant NOT_TEXT: str`, value `calls.NOT_TEXT`: A name the system lists is not UTF-8, or on Windows the path or the name handed is not.
-- `constant LIMIT: str`, value `calls.LIMIT`: The system has no room for the attribute, the value is larger than the volume keeps for one, or one read is past a GiB.
+- `constant LIMIT: str`, value `calls.LIMIT`: The system has no room for the attribute, the value is larger than the system or the volume keeps for one (Linux takes 65,536 bytes at most), or one read is past a GiB.
 - `constant UNSUPPORTED: str`, value `calls.UNSUPPORTED`: The volume keeps no extended attribute of that kind, or the system keeps none that is read here.
 - `constant FAILED: str`, value `calls.FAILED`: The system refused for a reason none of the codes above names; the message carries its number.
 - `variant When = .always | .only_new | .only_existing`: What `write_with` does where the attribute is there, or is not.
@@ -8648,7 +8648,7 @@ The program as a service of the system that starts it.
 - `function can_inherit() -> bool`, called `service.can_inherit()`: Whether this system has systemd's socket activation: POSIX does.
 - `function can_inherit_launchd() -> bool`, called `service.can_inherit_launchd()`: Whether this system has launchd's socket activation: macOS does.
 - `function inherit() -> [Inherited]?`, called `service.inherit()`: The sockets and files systemd handed this program, from descriptor 3 on (`$LISTEN_PID`, `$LISTEN_FDS`, `$LISTEN_FDNAMES`), in order, each set close-on-exec and made a value of `net`, of `ipc` or of `io`. Fails `exists`, `invalid`, `limit`, `unsupported`.
-- `function inherit_launchd(name: str) -> [Inherited]?`, called `service.inherit_launchd(name)`: The sockets launchd hands the job under `name` (`launch_activate_socket`), as `inherit` makes them, each named `name`. launchd hands a name's sockets over once. Fails `not_found`, `exists`, `limit`, `invalid`, `unsupported`.
+- `function inherit_launchd(name: str) -> [Inherited]?`, called `service.inherit_launchd(name)`: The sockets launchd hands the job under `name` (`launch_activate_socket`), as `inherit` makes them, each named `name`. launchd hands a name's sockets over once. Fails `invalid`, `not_found`, `exists`, `limit`, `unsupported`.
 
 
 ### http

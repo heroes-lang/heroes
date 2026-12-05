@@ -27,6 +27,7 @@
 
 use fs/hero_disk as fs_disk
 use fs/internal/codes
+use fs/internal/whys_walk
 use io/hero_stream
 use os/hero_disk
 
@@ -38,36 +39,22 @@ extern "hero_os.h"
     function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
     function hero_os_pid() -> i64
 
-# How a door this test asked ended: its reason, its kind, and the code and
-# message `fs` gave; `why` 0 and the code "done" where it did not fail.
-record Seen
-    why: i64
-    kind: i64
-    number: i64
-    code: str
-    msg: str
-
-# What a reason is owed: its code and its words.
-record Owed
-    code: str
-    words: str
-
 # What the floor's last door on this thread left, as `fs` tells it, asked as
 # "t".
-function seen() -> Seen
+function seen() -> whys_walk.Seen
     why = hero_disk.last_why()
     kind = hero_disk.last_error()
     number = hero_disk.last_os_error()
     got: ()? = codes.disk_failed(asked: "t")
 
     match got
-        .ok _  => return Seen(why: why, kind: kind, number: number, code: "", msg: "")
-        .err e => return Seen(why: why, kind: kind, number: number, code: e.code, msg: e.msg)
+        .ok _  => return whys_walk.Seen(why: why, kind: kind, number: number, code: "", msg: "")
+        .err e => return whys_walk.Seen(why: why, kind: kind, number: number, code: e.code, msg: e.msg)
 
 # How `-1` from the floor ended, or `done` where the answer was not -1.
-function answered(result: i64) -> Seen
+function answered(result: i64) -> whys_walk.Seen
     if result != -1
-        return Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
+        return whys_walk.Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
     return seen()
 
 # The kind of `why` on this platform, -1 where it holds no row.
@@ -134,28 +121,15 @@ function classified(why: i64) -> bool
     print(f"reason {why}: its number {number_of(why)} at call {call} gives {got}")
     return false
 
-# Whether `s` is the reason `why`, of its row's kind, failing as `owed` says,
-# asked as "t"; what differs printed.
-function made(s: Seen, why: i64, owed: Owed) -> bool
-    want = "t: " + owed.words
-
-    if s.why == why && s.kind == kind_of(why) && s.code == owed.code && s.msg == want
-        return true
-    print(f"reason {why}: made {s.why}, kind {s.kind} ({s.code}): {s.msg}")
-    print(f"reason {why}: owed {why} ({owed.code}): {want}")
-    return false
-
 # Whether the reason `why`, fed with the number `number`, fails as `owed`
 # says.
-function fed(why: i64, number: i64, owed: Owed) -> bool
-    got = codes.disk_said(why: why, number: number)
-    code = codes.code_of(kind_of(why))
-
-    if code == owed.code && got == owed.words
-        return true
-    print(f"reason {why}: fed ({code}): {got}")
-    print(f"reason {why}: owed ({owed.code}): {owed.words}")
-    return false
+function fed(why: i64, number: i64, owed: whys_walk.Owed) -> bool
+    return whys_walk.fed(
+        why,
+        code: codes.code_of(kind_of(why)),
+        words: codes.disk_said(why: why, number: number),
+        owed: owed
+    )
 
 function numbered(number: i64) -> str
     return f"(system error {number})"
@@ -163,462 +137,501 @@ function numbered(number: i64) -> str
 # The code and the words `why` is owed on this platform, the system's number
 # `number` in them: the row's own where the row is fed, the call's where it is
 # made, which may be a second number of the same reason.
-function owed_of(why: i64, number: i64) -> Owed
+function owed_of(why: i64, number: i64) -> whys_walk.Owed
     win = on_windows()
 
     # The floor's own refusals.
     if why == hero_disk.HERO_DISK_WHY_ARGUMENT
-        return Owed(code: codes.INVALID, words: "the layer refuses the argument: a value outside what it takes")
+        return whys_walk.Owed(
+            code: codes.INVALID,
+            words: "the layer refuses the argument: a value outside what it takes"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_EMPTY_PATH
-        return Owed(code: codes.FILE_NOT_FOUND, words: "the path is empty, and names nothing")
+        return whys_walk.Owed(code: codes.FILE_NOT_FOUND, words: "the path is empty, and names nothing")
 
     if why == hero_disk.HERO_DISK_WHY_PATH_ROOM
-        return Owed(code: codes.INVALID, words: "the path is longer than the 4,095 bytes this layer takes")
+        return whys_walk.Owed(code: codes.INVALID, words: "the path is longer than the 4,095 bytes this layer takes")
 
     if why == hero_disk.HERO_DISK_WHY_NOT_TEXT
-        return Owed(code: codes.NOT_TEXT, words: "the path's bytes are no UTF-8 text, nor a name this layer gave")
+        return whys_walk.Owed(
+            code: codes.NOT_TEXT,
+            words: "the path's bytes are no UTF-8 text, nor a name this layer gave"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_LOCK_CLOSED
-        return Owed(code: codes.CLOSED, words: "the stream is closed")
+        return whys_walk.Owed(code: codes.CLOSED, words: "the stream is closed")
 
     if why == hero_disk.HERO_DISK_WHY_LOCK_NO_FILE
-        return Owed(code: codes.UNSUPPORTED, words: "the stream stands on no descriptor, which nothing locks")
+        return whys_walk.Owed(code: codes.UNSUPPORTED, words: "the stream stands on no descriptor, which nothing locks")
 
     if why == hero_disk.HERO_DISK_WHY_MAPS_FULL
-        return Owed(code: codes.LIMIT, words: "this layer holds 4,096 maps already, as many as it can")
+        return whys_walk.Owed(code: codes.LIMIT, words: "this layer holds 4,096 maps already, as many as it can")
 
     if why == hero_disk.HERO_DISK_WHY_MAP_CLOSED
-        return Owed(code: codes.CLOSED, words: "the map is closed")
+        return whys_walk.Owed(code: codes.CLOSED, words: "the map is closed")
 
     if why == hero_disk.HERO_DISK_WHY_MAP_RANGE
-        return Owed(code: codes.INVALID, words: "the bytes asked lie outside the map")
+        return whys_walk.Owed(code: codes.INVALID, words: "the bytes asked lie outside the map")
 
     if why == hero_disk.HERO_DISK_WHY_SHRUNK
-        return Owed(code: codes.FAILED, words: "another program cut the file shorter than its map")
+        return whys_walk.Owed(code: codes.FAILED, words: "another program cut the file shorter than its map")
 
     if why == hero_disk.HERO_DISK_WHY_MAP_READ_ONLY
-        return Owed(code: codes.INVALID, words: "the map was opened to read, and not to write")
+        return whys_walk.Owed(code: codes.INVALID, words: "the map was opened to read, and not to write")
 
     if why == hero_disk.HERO_DISK_WHY_MAP_NOT_FILE
-        return Owed(code: codes.INVALID, words: "the path names no file to map: a device, a pipe or a socket")
+        return whys_walk.Owed(code: codes.INVALID, words: "the path names no file to map: a device, a pipe or a socket")
 
     if why == hero_disk.HERO_DISK_WHY_LINK_ROOM
-        return Owed(code: codes.LIMIT, words: "the link's target is longer than the 4,095 bytes this layer answers")
+        return whys_walk.Owed(
+            code: codes.LIMIT,
+            words: "the link's target is longer than the 4,095 bytes this layer answers"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_SPACE_COUNT
-        return Owed(code: codes.FAILED, words: "the volume counts more bytes than 64 bits hold")
+        return whys_walk.Owed(code: codes.FAILED, words: "the volume counts more bytes than 64 bits hold")
 
     if why == hero_disk.HERO_DISK_WHY_NO_BIRTH
-        return Owed(code: codes.UNSUPPORTED, words: "the volume, or this system, keeps no time the file was made")
+        return whys_walk.Owed(
+            code: codes.UNSUPPORTED,
+            words: "the volume, or this system, keeps no time the file was made"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_NO_OWNERS
-        return Owed(code: codes.UNSUPPORTED, words: "this layer reads and sets no owner on Windows")
+        return whys_walk.Owed(code: codes.UNSUPPORTED, words: "this layer reads and sets no owner on Windows")
 
     if why == hero_disk.HERO_DISK_WHY_NO_FOLDER_SYNC
-        return Owed(code: codes.UNSUPPORTED, words: "Windows puts no folder on the storage through this layer")
+        return whys_walk.Owed(
+            code: codes.UNSUPPORTED,
+            words: "Windows puts no folder on the storage through this layer"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_REPARSE_MALFORMED
-        return Owed(code: codes.FAILED, words: "the link's data the system answered is cut short or malformed")
+        return whys_walk.Owed(
+            code: codes.FAILED,
+            words: "the link's data the system answered is cut short or malformed"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_TEMP_ROOM
-        return Owed(code: codes.LIMIT, words: "the temporary folder's path is longer than this layer holds")
+        return whys_walk.Owed(code: codes.LIMIT, words: "the temporary folder's path is longer than this layer holds")
 
     if why == hero_disk.HERO_DISK_WHY_NAME_ROOM
-        return Owed(code: codes.LIMIT, words: "a name in the folder is longer than this layer holds")
+        return whys_walk.Owed(code: codes.LIMIT, words: "a name in the folder is longer than this layer holds")
 
     # A path.
     if why == hero_disk.HERO_DISK_WHY_NOTHING
-        return Owed(code: codes.FILE_NOT_FOUND, words: "nothing is there, or a link on the path names nothing")
+        return whys_walk.Owed(
+            code: codes.FILE_NOT_FOUND,
+            words: "nothing is there, or a link on the path names nothing"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_NO_PARENT
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FILE_NOT_FOUND,
             words: f"the folder the new path would stand in is not there {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_THROUGH_FILE
-        return Owed(code: codes.NOT_A_DIRECTORY, words: "a part of the path is not a folder")
+        return whys_walk.Owed(code: codes.NOT_A_DIRECTORY, words: "a part of the path is not a folder")
 
     if why == hero_disk.HERO_DISK_WHY_NOT_A_FOLDER && win
-        return Owed(
+        return whys_walk.Owed(
             code: codes.NOT_A_DIRECTORY,
             words: f"the path, or a part of it, is no folder Windows takes as one {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NOT_A_FOLDER
-        return Owed(
+        return whys_walk.Owed(
             code: codes.NOT_A_DIRECTORY,
             words: f"the path, or a part of it, is not a folder {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_PATH_LONG && win
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path, or a name in it, is longer than Windows takes {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_PATH_LONG
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path holds a name longer than this system takes, or is longer than it takes once its links are followed {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_TARGET_LONG
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path, or the target the link would hold, is longer than this system takes, or holds a name longer {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_PATH_LOOPS
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path runs through links that loop, or through more links than the system follows {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_DENIED && win
-        return Owed(
+        return whys_walk.Owed(
             code: codes.PERMISSION,
             words: f"this user may not do it, the file is marked read-only, or it is being removed {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_DENIED
-        return Owed(
+        return whys_walk.Owed(
             code: codes.PERMISSION,
             words: f"the permissions of the file, or of a folder on its way or holding it, refuse this to this user {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_RENAME_DENIED
-        return Owed(
+        return whys_walk.Owed(
             code: codes.PERMISSION,
             words: f"the permissions of a file or a folder on either path's way refuse this to this user, or the folder moved holds files open, which its volume does not move {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_READ_ONLY && win
-        return Owed(
+        return whys_walk.Owed(
             code: codes.PERMISSION,
             words: f"the volume the path stands on is protected from writing {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_READ_ONLY
-        return Owed(
+        return whys_walk.Owed(
             code: codes.PERMISSION,
             words: f"the path stands on a volume mounted read-only, and this asks to change it {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_REFUSED_HERE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.PERMISSION,
             words: f"the system refuses it to this program: it is not this user's to change, the folder holding it keeps others' entries from this user, it is marked immutable or append-only or is sealed, or its volume does not do this {numbered(number)}"
         )
 
     # What the system, the volume or the process has no more of.
     if why == hero_disk.HERO_DISK_WHY_NO_MEMORY && win
-        return Owed(code: codes.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
+        return whys_walk.Owed(code: codes.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
 
     if why == hero_disk.HERO_DISK_WHY_NO_MEMORY
-        return Owed(
+        return whys_walk.Owed(
             code: codes.LIMIT,
             words: f"the system had no memory left for it, in all or for this user {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_DESCRIPTOR && win
-        return Owed(
+        return whys_walk.Owed(
             code: codes.LIMIT,
             words: f"this program holds as many handles as it may open, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_DESCRIPTOR
-        return Owed(
+        return whys_walk.Owed(
             code: codes.LIMIT,
             words: f"this program holds as many descriptors as it may open, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_OPEN_FILE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.LIMIT,
             words: f"the system holds as many open files as it allows, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_SPACE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.LIMIT,
             words: f"the volume the path stands on has no room left for it {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_QUOTA
-        return Owed(
+        return whys_walk.Owed(
             code: codes.LIMIT,
             words: f"this user's quota of room or of files on the volume the path stands on is spent {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_LINKS_FULL && win
-        return Owed(code: codes.LIMIT, words: f"the file holds as many links as its volume allows {numbered(number)}")
+        return whys_walk.Owed(
+            code: codes.LIMIT,
+            words: f"the file holds as many links as its volume allows {numbered(number)}"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_LINKS_FULL
-        return Owed(
+        return whys_walk.Owed(
             code: codes.LIMIT,
             words: f"the file, or the folder it would stand in, holds as many links as its volume allows {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_LENGTH_PAST && win
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the length asked is past the largest file the volume takes {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_LENGTH_PAST
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the length asked is past the largest file the volume, or this process's own limit, takes {numbered(number)}"
         )
 
     # What is there, or is not, where the door asks.
     if why == hero_disk.HERO_DISK_WHY_EXISTS
-        return Owed(code: codes.EXISTS, words: "something is there already")
+        return whys_walk.Owed(code: codes.EXISTS, words: "something is there already")
 
     if why == hero_disk.HERO_DISK_WHY_ROOT
-        return Owed(
+        return whys_walk.Owed(
             code: codes.EXISTS,
             words: f"the path is the root folder, which is there already {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_IS_FOLDER
-        return Owed(code: codes.IS_A_DIRECTORY, words: "it is a folder")
+        return whys_walk.Owed(code: codes.IS_A_DIRECTORY, words: "it is a folder")
 
     if why == hero_disk.HERO_DISK_WHY_NOT_EMPTY && on_linux()
-        return Owed(code: codes.NOT_EMPTY, words: "the folder holds something, or the path ends with `..`")
+        return whys_walk.Owed(code: codes.NOT_EMPTY, words: "the folder holds something, or the path ends with `..`")
 
     if why == hero_disk.HERO_DISK_WHY_NOT_EMPTY
-        return Owed(code: codes.NOT_EMPTY, words: "the folder holds something")
+        return whys_walk.Owed(code: codes.NOT_EMPTY, words: "the folder holds something")
 
     if why == hero_disk.HERO_DISK_WHY_CROSS_DEVICE
-        return Owed(code: codes.FAILED, words: "the two paths stand on different volumes, or on two mounts of one")
+        return whys_walk.Owed(
+            code: codes.FAILED,
+            words: "the two paths stand on different volumes, or on two mounts of one"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_BUSY && win
-        return Owed(code: codes.FAILED, words: f"the system or another program is using it {numbered(number)}")
+        return whys_walk.Owed(
+            code: codes.FAILED,
+            words: f"the system or another program is using it {numbered(number)}"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_BUSY
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"the path is a mount point, or the system or another program is using it {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_RUNNING
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"the file is a program running now, or one the system itself is using, which nobody may change meanwhile {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_HELD
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"another program holds a lock on the file that keeps this one out {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_LOCKS
-        return Owed(code: codes.LIMIT, words: f"the system has no room left for another lock {numbered(number)}")
+        return whys_walk.Owed(
+            code: codes.LIMIT,
+            words: f"the system has no room left for another lock {numbered(number)}"
+        )
 
     # What a call's own number means there.
     if why == hero_disk.HERO_DISK_WHY_IO
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"an input or output error: the volume could not be read or written {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_INTERRUPTED
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"a signal interrupted the call, which the program may ask again {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_DATALESS
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"the file, or a folder on its way, is kept in the cloud and not on this machine, and this process may not bring it down {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NAME_BYTES
-        return Owed(
+        return whys_walk.Owed(
             code: codes.NOT_TEXT,
             words: f"the path holds a name whose bytes this volume does not take as text {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_BAD_NAME && win
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path holds a name, or a character, Windows does not take {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_BAD_NAME
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path holds a name its volume does not store, a character that volume refuses {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_INTO_ITSELF
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"a folder is not moved into itself, and `.` and `..` are not renamed {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NOT_A_LINK
-        return Owed(code: codes.INVALID, words: f"it is no link {numbered(number)}")
+        return whys_walk.Owed(code: codes.INVALID, words: f"it is no link {numbered(number)}")
 
     if why == hero_disk.HERO_DISK_WHY_DOT_NAME
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path ends with `.` or `..`, which names no folder to remove {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_BAD_TIME
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the system refused a time asked, one this volume does not keep {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NOT_LOCKABLE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.UNSUPPORTED,
             words: f"the stream stands on nothing this system locks, a pipe, a socket or a terminal {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_MAP_TOO_LARGE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the system will not map the file so: it is too large to map into this process {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_SYNC_HERE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.UNSUPPORTED,
             words: f"the volume puts nothing of a folder on the storage {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_REFUSED_VALUE && win
-        return Owed(code: codes.INVALID, words: f"the system refused a value handed to it {numbered(number)}")
+        return whys_walk.Owed(code: codes.INVALID, words: f"the system refused a value handed to it {numbered(number)}")
 
     if why == hero_disk.HERO_DISK_WHY_REFUSED_VALUE
-        return Owed(code: codes.INVALID, words: f"the system takes no such path or value {numbered(number)}")
+        return whys_walk.Owed(code: codes.INVALID, words: f"the system takes no such path or value {numbered(number)}")
 
     if why == hero_disk.HERO_DISK_WHY_NO_LINK_MODE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.UNSUPPORTED,
             words: f"this system sets no permission on a link itself {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_HARD_LINKS
-        return Owed(
+        return whys_walk.Owed(
             code: codes.UNSUPPORTED,
             words: f"this volume makes no link to a file by another name {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_MAP_SOCKET
-        return Owed(code: codes.INVALID, words: f"the path names a socket, which is no file to map {numbered(number)}")
+        return whys_walk.Owed(
+            code: codes.INVALID,
+            words: f"the path names a socket, which is no file to map {numbered(number)}"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_MAP_DEVICE && on_linux()
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path names a device that is not there, or a socket, which is no file to map {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_MAP_DEVICE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path names a device that is not there, which is no file to map {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_MAP_TERMINAL
-        return Owed(
+        return whys_walk.Owed(
             code: codes.INVALID,
             words: f"the path names the far side of a terminal, which is no file to map {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_LEASED
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"another program holds a lease on the file, and the system does not wait for it {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_MAPPING
-        return Owed(code: codes.UNSUPPORTED, words: f"the volume, or the device, maps no file {numbered(number)}")
+        return whys_walk.Owed(
+            code: codes.UNSUPPORTED,
+            words: f"the volume, or the device, maps no file {numbered(number)}"
+        )
 
     if why == hero_disk.HERO_DISK_WHY_MAP_LOCKED
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"the file is locked, or this process has locked as much memory as it may {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_MAP_OUTSIDE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"the file's bytes lie outside what the system maps of it {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NO_CALL
-        return Owed(
+        return whys_walk.Owed(
             code: codes.UNSUPPORTED,
             words: f"this system has no such call, or the volume does not answer it {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_UNSUPPORTED
-        return Owed(code: codes.UNSUPPORTED, words: f"the volume has no such operation {numbered(number)}")
+        return whys_walk.Owed(code: codes.UNSUPPORTED, words: f"the volume has no such operation {numbered(number)}")
 
     if why == hero_disk.HERO_DISK_WHY_LARGER
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"a size or a count of the file is larger than this system counts, which a count of 64 bits never is {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_FAULT
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"the system was handed an address outside this process, which this layer never hands it {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_NOT_CAPABLE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.PERMISSION,
             words: f"the system refused a path reaching outside what this process may reach, a rule this layer never asks {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_BAD_DESCRIPTOR
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"the system refused a descriptor this layer holds open {numbered(number)}"
         )
 
     # Windows' own.
     if why == hero_disk.HERO_DISK_WHY_NETWORK_PATH
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FILE_NOT_FOUND,
             words: f"the network path names no share this machine reaches, or a share's root, which Windows does not answer for {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_PRIVILEGE
-        return Owed(
+        return whys_walk.Owed(
             code: codes.PERMISSION,
             words: f"this user holds no right to do it, as a symbolic link needs without Developer Mode {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_SHARED
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"another program holds it open in a way that keeps this out {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_MAPPED
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: f"the file is mapped into memory by a program, and its length does not change meanwhile {numbered(number)}"
         )
 
     if why == hero_disk.HERO_DISK_WHY_REFUSED
-        return Owed(
+        return whys_walk.Owed(
             code: codes.FAILED,
             words: "the system refused it, for a reason this layer does not name (system error 999999)"
         )
-    return Owed(code: "", words: f"no words owed for reason {why}")
+    return whys_walk.Owed(code: "", words: f"no words owed for reason {why}")
 
 function at(place: str, name: str) -> str
     return place + "/" + name
@@ -653,7 +666,7 @@ function shapes(place: str) -> bool
 
 # The reason `why` made on this machine through the floor, or `unsupported`
 # where it cannot be made here: the walk feeds that row instead.
-function made_here(why: i64, place: str) -> Seen?
+function made_here(why: i64, place: str) -> whys_walk.Seen?
     file = at(place: place, name: "file")
     numbers: [i64] @= [0, 0, 0, 0, 0, 0]
     room: [u8] @= []
@@ -679,7 +692,7 @@ function made_here(why: i64, place: str) -> Seen?
 
         if m == nullptr
             return ok(seen())
-        got: Seen @= Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
+        got: whys_walk.Seen @= whys_walk.Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
         bytes: [u8] @= [0, 0]
 
         if why == hero_disk.HERO_DISK_WHY_MAP_RANGE
@@ -711,7 +724,7 @@ function made_here(why: i64, place: str) -> Seen?
 
         if m != nullptr
             _ = hero_disk.map_close(@m)
-            return ok(Seen(why: 0, kind: 0, number: 0, code: "done", msg: ""))
+            return ok(whys_walk.Seen(why: 0, kind: 0, number: 0, code: "done", msg: ""))
         return ok(seen())
 
     if why == hero_disk.HERO_DISK_WHY_NOTHING
@@ -821,17 +834,14 @@ function made_here(why: i64, place: str) -> Seen?
         return fail(code: codes.UNSUPPORTED, msg: "not made here")
     return fail(code: codes.UNSUPPORTED, msg: "not made here")
 
-# Whether the row of `why` is walked: made where this machine can, fed else.
+# This walk's floor, as `whys_walk`'s steps ask it.
+function floor() -> whys_walk.Floor
+    return whys_walk.Floor(kind_of: kind_of, fed_number: fed_number, owed_of: owed_of, fed: fed)
+
+# Whether the row of `why` is walked: made where this machine can, fed
+# else (`whys_walk.walked`).
 function walked(why: i64, place: str) -> bool
-    o = owed_of(why: why, number: fed_number(why))
-
-    if o.code == ""
-        print(f"reason {why}: {o.words}")
-        return false
-
-    match made_here(why, place: place)
-        .ok s  => return made(s, why: why, owed: owed_of(why: why, number: s.number))
-        .err _ => return fed(why: why, number: fed_number(why), owed: o)
+    return whys_walk.known(why, floor: floor()) && whys_walk.walked(why, got: made_here(why, place: place), floor: floor())
 
 function among(list: [i64], n: i64) -> bool
     for x in list

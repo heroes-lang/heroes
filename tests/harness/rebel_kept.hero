@@ -25,7 +25,14 @@
 # rate's arithmetic, in `jobs/internal/takers` and `jobs/internal/gcra`, and
 # kept the steps of `changed`, each store's own calls. Lane serial
 # (2026-11-28, defect 2926) kept the clock and the sleep of `hero_time.h`
-# that `serial`'s floor binds for its tests beside `time`'s.
+# that `serial`'s floor binds for its tests beside `time`'s. Lane
+# b41-rebelsuite (2026-12-05, defect 3133) made one copy, in
+# `fs/internal/whys_walk`, of the steps and the shapes the walks of the
+# floors' tables of reasons under `fs/` each wrote, their tree calls through
+# `fs/internal/fixture`, and one, in `llm/internal/clients`, of the client
+# `llm/anthropic` and `llm/openai` each made; took out the row of `headed`,
+# which defect 2712 (2026-12-03) took out of both transports; and kept the
+# four steps `ipc`'s walk and `net`'s write alike over their own tables.
 
 # A finding the review keeps: the instrument's check, the key it is kept
 # under (what the readout prints after `under`), and the reason.
@@ -149,6 +156,10 @@ constant MAKER_SINCE_THE_SPLIT: str
 # One test's steps, each store making them with its own calls.
 constant EACH_STORE_ITS_CALLS: str
     "the same steps over each store's own functions of one name, `set` and `reserve_at` of `jobs/postgres_store`'s buckets and of `jobs/redis_store`'s, which the two stores keep alike so that their tests read alike: what the steps reserve, when the rate changes and what they answer is one copy in `jobs/internal/gcra`, which both use; the calls stay in each store, since a function with an `@` parameter is no value (spec § 9), so no module both may use can make them"
+
+# A walk's step over the tables of its own platform.
+constant EACH_WALK_ITS_TABLES: str
+    "the step of a walk of a floor's one table of reasons (batch 41) that answers the reasons, the codes or the words owed on the system the test runs on from three tables of the walk's own, `ipc`'s walk naming its tables as `net`'s does, whose shape it took: one text over each package's own functions; made one, the tables would be handed as values to a step in a module both may use, and there is none, since `ipc` and `net` share no folder whose private module both may use, and `net`'s face declares only what a program writes (README § A2)"
 
 # Every finding kept, in the order the readout prints them.
 function kept() -> [Kept]
@@ -402,6 +413,22 @@ function kept() -> [Kept]
         )
         Kept(
             check: "bodies",
+            key: "ipc/internal/whys.owed_whys, net/internal/whys.owed_whys",
+            why: EACH_WALK_ITS_TABLES
+        )
+        Kept(check: "bodies", key: "ipc/internal/whys.never, net/internal/whys.never", why: EACH_WALK_ITS_TABLES)
+        Kept(
+            check: "bodies",
+            key: "ipc/internal/whys.owed_code, net/internal/whys.owed_code",
+            why: EACH_WALK_ITS_TABLES
+        )
+        Kept(
+            check: "bodies",
+            key: "ipc/internal/whys.owed_words, net/internal/whys.owed_words",
+            why: EACH_WALK_ITS_TABLES
+        )
+        Kept(
+            check: "bodies",
             key: "jobs/postgres_store/internal/buckets.changed, jobs/redis_store/internal/buckets.changed",
             why: EACH_STORE_ITS_CALLS
         )
@@ -486,11 +513,6 @@ function kept() -> [Kept]
         Kept(
             check: "bodies",
             key: "llm/anthropic/internal/transport.attempt_open, llm/openai/internal/transport.attempt_open",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/transport.headed, llm/openai/internal/transport.headed",
             why: NO_PUBLIC_HOME
         )
         Kept(

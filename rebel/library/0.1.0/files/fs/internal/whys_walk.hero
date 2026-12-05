@@ -1,0 +1,152 @@
+# The steps every walk of a floor's one table of reasons under `fs/` takes
+# alike, written once (defect 3133): `fs/internal/whys` for `hero_disk.h`,
+# `fs/acl/internal/whys`, `fs/watch/internal/whys` and
+# `fs/xattr/internal/whys`, each walk handing them its own floor's answers as
+# the functions of a `Floor`; and the shapes the walks of `fs/acl` and
+# `fs/xattr` stand on, made and taken away. No program calls it. Each walk
+# held its own copy of these steps until the `rebel` suite's `bodies` and
+# `one-layer` checks told them; a private module of `fs` is the one home the
+# four may share (README § A2), and it reaches the system's tree calls
+# through `fixture`, as `fs`'s own tests do. `io`'s walk takes the same steps
+# over `hero_stream.h` and keeps its own, `io` standing below `fs`, which it
+# may not use (README § A1).
+
+use fs/internal/fixture
+
+# How a call a walk made ended: its reason, its kind, the system's number,
+# and the code and the message the package gave; `why` 0 and the code "done"
+# where it did not fail.
+record Seen
+    # The reason the floor's last door named, 0 where the call did not fail.
+    why: i64
+    # That reason's kind, as the floor's table holds it.
+    kind: i64
+    # The system's own number the floor read, or the floor's own below 0.
+    number: i64
+    # The code the package failed with, "done" where the call did not fail.
+    code: str
+    # The message the package failed with, "" where the call did not fail.
+    msg: str
+
+# What a reason is owed: its code and its words.
+record Owed
+    # One of README § A4's codes; "" where the walk owes the reason no words,
+    # which tells a row the walk does not know.
+    code: str
+    # The whole words, the system's number in them where the row names one.
+    words: str
+
+# One walk's floor, as the steps below ask it: each field a function of the
+# walk's own, over its floor's table, built by the walk's `floor`.
+record Floor
+    # The kind of a reason on this platform, -1 where the platform holds no
+    # row for it.
+    kind_of: (function(i64) -> i64)
+    # The number a reason is fed and asked with: its row's, or one no row
+    # holds where the row stands for every number.
+    fed_number: (function(i64) -> i64)
+    # The code and the words a reason is owed on this platform, the system's
+    # number in them.
+    owed_of: (function(why: i64, number: i64) -> Owed)
+    # Whether a reason, fed with a number, fails with the code and the words
+    # it is owed, which the walk reads from its package's own table.
+    fed: (function(why: i64, number: i64, owed: Owed) -> bool)
+
+# Whether the walk owes `why` words on this platform; a reason it owes none
+# is a row it does not know, which is printed.
+#
+# - `why`: a reason of the floor's table.
+# - `floor`: the walk's floor.
+function known(why: i64, floor: Floor) -> bool
+    o = floor.owed_of(why: why, number: floor.fed_number(why))
+
+    if o.code != ""
+        return true
+    print(f"reason {why}: {o.words}")
+    return false
+
+# Whether the row of `why` is walked as owed: the call the walk made for it
+# held to the reason, the kind, the code and the words owed with the number
+# it gave, or, where the walk could not make it here, the row fed with its
+# number.
+#
+# - `why`: a reason the walk knows (`known`).
+# - `got`: the call the walk made for `why`, or a failure where this machine
+#   cannot make it.
+# - `floor`: the walk's floor.
+function walked(why: i64, got: Seen?, floor: Floor) -> bool
+    match got
+        .ok s => return made(s, why: why, kind: floor.kind_of(why), owed: floor.owed_of(why: why, number: s.number))
+        .err _ => return floor.fed(
+            why: why,
+            number: floor.fed_number(why),
+            owed: floor.owed_of(why: why, number: floor.fed_number(why))
+        )
+
+# Whether `s` failed for `why`, of the kind `kind`, with the code and the
+# message `owed` says, asked as "t"; what differs is printed.
+#
+# - `s`: how the call ended.
+# - `why`: the reason owed.
+# - `kind`: that reason's kind on this platform.
+# - `owed`: its code and its words.
+function made(s: Seen, why: i64, kind: i64, owed: Owed) -> bool
+    want = "t: " + owed.words
+
+    if s.why == why && s.kind == kind && s.code == owed.code && s.msg == want
+        return true
+    print(f"reason {why}: made {s.why}, kind {s.kind} ({s.code}): {s.msg}")
+    print(f"reason {why}: owed {why} ({owed.code}): {want}")
+    return false
+
+# Whether the reason `why`, fed, gave the code and the words `owed` says;
+# what differs is printed.
+#
+# - `why`: the reason fed.
+# - `code`: the code the package's table gives it.
+# - `words`: the words the package's table gives it.
+# - `owed`: its code and its words owed.
+function fed(why: i64, code: str, words: str, owed: Owed) -> bool
+    if code == owed.code && words == owed.words
+        return true
+    print(f"reason {why}: fed ({code}): {words}")
+    print(f"reason {why}: owed ({owed.code}): {owed.words}")
+    return false
+
+# The path of `name` in the folder `place`.
+#
+# - `place`: a folder.
+# - `name`: one name in it.
+function at(place: str, name: str) -> str
+    return place + "/" + name
+
+# Whether the shapes the walks of `fs/acl` and `fs/xattr` stand on were made
+# in `place`: a file, a folder of mode 000 holding a file, a link to the file,
+# a link loop. `undone` opens the folder again and removes them.
+#
+# - `place`: the walk's own folder, made empty.
+function shapes(place: str) -> bool
+    file = at(place: place, name: "file")
+    closed = at(place: place, name: "closed")
+    made_all = !write_file(path: file, text: "abc").is_err() && fixture.dir_made(closed)
+    inner = !write_file(path: closed + "/x", text: "x").is_err()
+    link = fixture.linked(target: "file", name: at(place: place, name: "link"))
+
+    # A link's target is read from the link's own folder.
+    first = fixture.linked(target: "loop2", name: at(place: place, name: "loop1"))
+    loop = first && fixture.linked(target: "loop1", name: at(place: place, name: "loop2"))
+    return made_all && inner && link && loop && fixture.bits_set(closed, bits: 0)
+
+# Whether the walk's folder `place` is gone, its folder `closed` of mode 000
+# opened first so that what it holds can be removed; printed where it is not.
+# A walk removes its folder whatever its rows found, then reads its answer
+# (defect 3127, as defect 3120 in `process`'s walk).
+#
+# - `place`: the walk's own folder.
+function undone(place: str) -> bool
+    _ = fixture.bits_set(at(place: place, name: "closed"), bits: 0o755)
+    gone = fixture.cleared(place)
+
+    if !gone
+        print(f"the walk's folder {place} was not removed")
+    return gone

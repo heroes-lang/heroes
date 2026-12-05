@@ -23,40 +23,25 @@
 # folder.
 
 use fs
+use fs/internal/fixture
+use fs/internal/whys_walk
 use fs/watch/hero_watch
 use fs/watch/internal/failure
 
-extern "hero_os.h"
-    constant HERO_OS_OK: i64
-    function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
-    function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
-    function hero_dir_remove_tree(path: cstr lent) -> i64
-
-record Seen
-    why: i64
-    kind: i64
-    number: i64
-    code: str
-    msg: str
-
-record Owed
-    code: str
-    words: str
-
-function seen() -> Seen
+function seen() -> whys_walk.Seen
     why = hero_watch.last_why()
     kind = hero_watch.last_error()
     number = hero_watch.last_os_error()
     got: ()? = failure.last(asked: "t")
 
     match got
-        .ok _  => return Seen(why: why, kind: kind, number: number, code: "", msg: "")
-        .err e => return Seen(why: why, kind: kind, number: number, code: e.code, msg: e.msg)
+        .ok _  => return whys_walk.Seen(why: why, kind: kind, number: number, code: "", msg: "")
+        .err e => return whys_walk.Seen(why: why, kind: kind, number: number, code: e.code, msg: e.msg)
 
-function done() -> Seen
-    return Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
+function done() -> whys_walk.Seen
+    return whys_walk.Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
 
-function answered(result: i64) -> Seen
+function answered(result: i64) -> whys_walk.Seen
     if result != -1
         return done()
     return seen()
@@ -116,294 +101,286 @@ function classified(why: i64) -> bool
     print(f"reason {why}: its number {number_of(why)} at call {call} gives {got}")
     return false
 
-function made(s: Seen, why: i64, owed: Owed) -> bool
-    want = "t: " + owed.words
-
-    if s.why == why && s.kind == kind_of(why) && s.code == owed.code && s.msg == want
-        return true
-    print(f"reason {why}: made {s.why}, kind {s.kind} ({s.code}): {s.msg}")
-    print(f"reason {why}: owed {why} ({owed.code}): {want}")
-    return false
-
-function fed(why: i64, number: i64, owed: Owed) -> bool
-    got = failure.said(why: why, number: number)
-    code = failure.told(kind: kind_of(why), os_error: number).code
-
-    if code == owed.code && got == owed.words
-        return true
-    print(f"reason {why}: fed ({code}): {got}")
-    print(f"reason {why}: owed ({owed.code}): {owed.words}")
-    return false
+function fed(why: i64, number: i64, owed: whys_walk.Owed) -> bool
+    return whys_walk.fed(
+        why,
+        code: failure.told(kind: kind_of(why), os_error: number).code,
+        words: failure.said(why: why, number: number),
+        owed: owed
+    )
 
 function numbered(number: i64) -> str
     return f"(system error {number})"
 
 # The code and the words `why` is owed on this platform, the system's number
 # `number` in them.
-function owed_of(why: i64, number: i64) -> Owed
+function owed_of(why: i64, number: i64) -> whys_walk.Owed
     win = on_windows()
 
     # The floor's own refusals.
     if why == hero_watch.HERO_WATCH_WHY_ARGUMENT
-        return Owed(
+        return whys_walk.Owed(
             code: failure.INVALID,
             words: "the layer refuses the argument: an empty path, a flag it does not know, or a room outside 1 to 1,048,576 events"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NEXT_ARGUMENT
-        return Owed(
+        return whys_walk.Owed(
             code: failure.INVALID,
             words: "the layer refuses the argument: a limit below -1, or a buffer too short for an event's numbers"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_LAYER_MEMORY
-        return Owed(code: failure.LIMIT, words: "this layer had no memory left for the watch")
+        return whys_walk.Owed(code: failure.LIMIT, words: "this layer had no memory left for the watch")
 
     if why == hero_watch.HERO_WATCH_WHY_CONDITION
-        return Owed(code: failure.LIMIT, words: "the system made none of the conditions this layer waits on")
+        return whys_walk.Owed(code: failure.LIMIT, words: "the system made none of the conditions this layer waits on")
 
     if why == hero_watch.HERO_WATCH_WHY_NOT_TREE
-        return Owed(
+        return whys_walk.Owed(
             code: failure.NOT_A_DIRECTORY,
             words: "a tree is watched below a folder alone, and the path names a file"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_SLOTS_FULL
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: "this program holds 1,024 watches already, as many as this layer holds: each opened and not yet closed"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_STOPPED
-        return Owed(code: failure.STOPPED, words: "the program was asked to stop")
+        return whys_walk.Owed(code: failure.STOPPED, words: "the program was asked to stop")
 
     if why == hero_watch.HERO_WATCH_WHY_UNOPENED
-        return Owed(code: failure.CLOSED, words: "the watch is closed")
+        return whys_walk.Owed(code: failure.CLOSED, words: "the watch is closed")
 
     if why == hero_watch.HERO_WATCH_WHY_SHORT
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FAILED,
             words: "the buffer is too short for the event's paths, which stays first, for the next call"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_ENDED
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FILE_NOT_FOUND,
             words: "the watched folder is gone, as the watch told, and nothing more will be told"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_RACE_NOT_FOLDER
-        return Owed(
+        return whys_walk.Owed(
             code: failure.NOT_A_DIRECTORY,
             words: "what the path names stopped being a folder while the watch was made"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NO_BELL && win
-        return Owed(code: failure.UNSUPPORTED, words: "a watch rings a socket on Windows, never a stream")
+        return whys_walk.Owed(code: failure.UNSUPPORTED, words: "a watch rings a socket on Windows, never a stream")
 
     if why == hero_watch.HERO_WATCH_WHY_NO_BELL
-        return Owed(code: failure.UNSUPPORTED, words: "a watch rings a stream on this system, never a socket")
+        return whys_walk.Owed(code: failure.UNSUPPORTED, words: "a watch rings a stream on this system, never a socket")
 
     if why == hero_watch.HERO_WATCH_WHY_BELL_HOLD && win
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: "the bell's socket could not be held, or joined to its own port, which this layer made a moment before"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_BELL_HOLD
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: "the bell's stream could not be held, or stands on a descriptor past 31 bits"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_BELL_PIPE
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: f"the bell's pipe could not be made: this program holds as many descriptors or streams as it may, or the system no more open files or memory {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_BELL_SOCKET
-        return Owed(code: failure.LIMIT, words: f"the bell's socket could not be made {numbered(number)}")
+        return whys_walk.Owed(code: failure.LIMIT, words: f"the bell's socket could not be made {numbered(number)}")
 
     if why == hero_watch.HERO_WATCH_WHY_NO_SOURCE
-        return Owed(
+        return whys_walk.Owed(
             code: failure.UNSUPPORTED,
             words: "this system has no way to watch a folder that this layer reads: Darwin, Linux and Windows do"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_STREAM_MADE
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FAILED,
             words: "the system made none of what the watch needs: a string of the path, a list, a stream of events or a queue, and said not why"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_STREAM_STOPPED
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FAILED,
             words: "the system would not start the stream of events for the folder, and said not why"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NOT_TEXT
-        return Owed(
+        return whys_walk.Owed(
             code: failure.INVALID,
             words: "the path is no UTF-8 text, which Windows needs to read it, or is longer than the 2,147,483,647 bytes it reads as text"
         )
 
     # What the system answers.
     if why == hero_watch.HERO_WATCH_WHY_NOTHING
-        return Owed(code: failure.FILE_NOT_FOUND, words: "the path names nothing, or a folder on its way is not there")
+        return whys_walk.Owed(
+            code: failure.FILE_NOT_FOUND,
+            words: "the path names nothing, or a folder on its way is not there"
+        )
 
     if why == hero_watch.HERO_WATCH_WHY_THROUGH_FILE
-        return Owed(code: failure.NOT_A_DIRECTORY, words: "a part of the path is not a folder")
+        return whys_walk.Owed(code: failure.NOT_A_DIRECTORY, words: "a part of the path is not a folder")
 
     if why == hero_watch.HERO_WATCH_WHY_PATH_LONG && win
-        return Owed(
+        return whys_walk.Owed(
             code: failure.INVALID,
             words: f"the path, or a name in it, is longer than Windows takes {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_PATH_LONG
-        return Owed(
+        return whys_walk.Owed(
             code: failure.INVALID,
             words: f"the path holds a name longer than this system takes, or is longer than it takes once its links are followed {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_LOOPS
-        return Owed(
+        return whys_walk.Owed(
             code: failure.INVALID,
             words: f"the path runs through links that loop, or through more links than the system follows {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_SEARCH_DENIED
-        return Owed(
+        return whys_walk.Owed(
             code: failure.PERMISSION,
             words: f"a folder on the path's way may not be searched, or read, by this user {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_READ_DENIED
-        return Owed(
+        return whys_walk.Owed(
             code: failure.PERMISSION,
             words: f"this user may not read the folder watched, or one on its way {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_INSTANCES
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: f"this user holds as many watching instances as Linux allows (`/proc/sys/fs/inotify/max_user_instances`), or this program as many descriptors as it may open {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_WATCHES
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: f"this user watches as many folders as Linux allows (`/proc/sys/fs/inotify/max_user_watches`), a tree counting one a folder {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NO_THREADS
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: f"the system starts no more threads now: it holds as many as it allows, for this user or in all, or had no memory for one {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_KEPT_AWAY
-        return Owed(
+        return whys_walk.Owed(
             code: failure.PERMISSION,
             words: f"the system refuses this program the folder: a rule of this system's, a sandbox's or its privacy settings', keeps it away {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NO_MEMORY
-        return Owed(code: failure.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
+        return whys_walk.Owed(code: failure.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
 
     if why == hero_watch.HERO_WATCH_WHY_NO_DESCRIPTOR && win
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: f"this program holds as many handles as it may open, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NO_DESCRIPTOR
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: f"this program holds as many descriptors as it may open, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NO_OPEN_FILE
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: f"the system holds as many open files as it allows, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_IO
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FAILED,
             words: f"an input or output error: the volume could not be read {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_UNSUPPORTED
-        return Owed(
+        return whys_walk.Owed(
             code: failure.UNSUPPORTED,
             words: f"the volume does not tell of changes in its folders {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_FAULT
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FAILED,
             words: f"the system was handed an address outside this process, which this layer never hands it {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_BAD_DESCRIPTOR
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FAILED,
             words: f"the system refused a descriptor this layer holds open {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_REFUSED_ARGUMENT
-        return Owed(
+        return whys_walk.Owed(
             code: failure.INVALID,
             words: f"the system refused an argument this layer hands it valid {numbered(number)}"
         )
 
     # Windows' own.
     if why == hero_watch.HERO_WATCH_WHY_NETWORK_PATH
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FILE_NOT_FOUND,
             words: f"the network path names no share this machine reaches, or a share's root, which Windows does not answer for {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_DENIED
-        return Owed(
+        return whys_walk.Owed(
             code: failure.PERMISSION,
             words: f"this user may not reach the folder, or it is being removed {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_SHARED
-        return Owed(
+        return whys_walk.Owed(
             code: failure.PERMISSION,
             words: f"another program holds the folder open in a way that keeps this out {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NOT_A_FOLDER
-        return Owed(
+        return whys_walk.Owed(
             code: failure.NOT_A_DIRECTORY,
             words: f"the path, or a part of it, is no folder Windows takes as one {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_BAD_NAME
-        return Owed(
+        return whys_walk.Owed(
             code: failure.INVALID,
             words: f"the path holds a name, or a character, Windows does not take {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_NO_RESOURCES
-        return Owed(
+        return whys_walk.Owed(
             code: failure.LIMIT,
             words: f"the system had no resources left to watch the folder {numbered(number)}"
         )
 
     if why == hero_watch.HERO_WATCH_WHY_REFUSED
-        return Owed(
+        return whys_walk.Owed(
             code: failure.FAILED,
             words: "the system refused it, for a reason this layer does not name (system error 999999)"
         )
-    return Owed(code: "", words: f"no words owed for reason {why}")
+    return whys_walk.Owed(code: "", words: f"no words owed for reason {why}")
 
 function at(place: str, name: str) -> str
     return place + "/" + name
@@ -417,13 +394,13 @@ function shapes(place: str) -> bool
     inner = !write_file(path: closed + "/x", text: "x").is_err()
 
     # A link's target is read from the link's own folder.
-    first = hero_fs_symlink(target: "loop2".cstr(), name: at(place: place, name: "loop1").cstr()) == HERO_OS_OK
-    loop = first && hero_fs_symlink(target: "loop1".cstr(), name: at(place: place, name: "loop2").cstr()) == HERO_OS_OK
-    return made_all && inner && loop && hero_fs_set_mode(closed.cstr(), mode: 0) == HERO_OS_OK
+    first = fixture.linked(target: "loop2", name: at(place: place, name: "loop1"))
+    loop = first && fixture.linked(target: "loop1", name: at(place: place, name: "loop2"))
+    return made_all && inner && loop && fixture.bits_set(closed, bits: 0)
 
 # The open of `path` with `flags`: how it ended, the watch closed where it
 # opened.
-function opened(path: str, flags: i64) -> Seen
+function opened(path: str, flags: i64) -> whys_walk.Seen
     w @= hero_watch.open(path, flags: flags, most: 16)
 
     if w != nullptr
@@ -433,7 +410,7 @@ function opened(path: str, flags: i64) -> Seen
 
 # The reason `why` made on this machine through the floor, or `unsupported`
 # where it cannot be made here: the walk feeds that row instead.
-function made_here(why: i64, place: str) -> Seen?
+function made_here(why: i64, place: str) -> whys_walk.Seen?
     file = at(place: place, name: "file")
 
     if why == hero_watch.HERO_WATCH_WHY_ARGUMENT
@@ -448,7 +425,7 @@ function made_here(why: i64, place: str) -> Seen?
 
         if w == nullptr
             return ok(seen())
-        got: Seen @= done()
+        got: whys_walk.Seen @= done()
 
         if why == hero_watch.HERO_WATCH_WHY_NEXT_ARGUMENT
             numbers: [i64] @= [0, 0, 0, 0]
@@ -487,16 +464,14 @@ function made_here(why: i64, place: str) -> Seen?
         return ok(opened(file, flags: hero_watch.HERO_WATCH_TREE))
     return fail(code: failure.UNSUPPORTED, msg: "not made here")
 
+# This walk's floor, as `whys_walk`'s steps ask it.
+function floor() -> whys_walk.Floor
+    return whys_walk.Floor(kind_of: kind_of, fed_number: fed_number, owed_of: owed_of, fed: fed)
+
+# Whether the row of `why` is walked: made where this machine can, fed
+# else (`whys_walk.walked`).
 function walked(why: i64, place: str) -> bool
-    o = owed_of(why: why, number: fed_number(why))
-
-    if o.code == ""
-        print(f"reason {why}: {o.words}")
-        return false
-
-    match made_here(why, place: place)
-        .ok s  => return made(s, why: why, owed: owed_of(why: why, number: s.number))
-        .err _ => return fed(why: why, number: fed_number(why), owed: o)
+    return whys_walk.known(why, floor: floor()) && whys_walk.walked(why, got: made_here(why, place: place), floor: floor())
 
 function among(list: [i64], n: i64) -> bool
     for x in list
@@ -528,14 +503,7 @@ function walked_all() -> bool
         if !classified(why) || !walked(why, place: place)
             every @ false
 
-    _ = hero_fs_set_mode(at(place: place, name: "closed").cstr(), mode: 0o755)
-
     # The walk's folder is removed whatever the walk found, then its answer
-    # read (defect 3127, as defect 3120 in `process`'s walk): the removal
-    # stood last in the answer, after `every`, and a walk whose rows failed
-    # left its folder under `build/`.
-    gone = hero_dir_remove_tree(place.cstr()) == HERO_OS_OK
-
-    if !gone
-        print(f"the walk's folder {place} was not removed")
+    # read (`whys_walk.undone`, defect 3127).
+    gone = whys_walk.undone(place)
     return every && hero_watch.why_at(hero_watch.whys()) == 0 && gone
