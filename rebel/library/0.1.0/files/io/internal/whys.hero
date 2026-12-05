@@ -16,10 +16,12 @@
 # **WHICH PLATFORM IS ASKED OF THE TABLE ITSELF**: a row only Darwin holds,
 # only Linux, only Windows. **WHAT THIS MAC AND THE LINUX ARM64 IMAGE MAKE
 # DIFFER**, each measured on 2026-12-04 (`logs/b41/errno-files/cprobe/`): a
-# file is refused `EROFS` at `/` on Darwin, whose system volume is sealed,
-# and at `/sys` in the image; a seek past 2^63 is `EOVERFLOW` on Darwin and
-# `EINVAL` on Linux, which takes no position past its volume's largest; the
-# image runs as root, who opens a file of mode 000, so that row is fed there.
+# seek past 2^63 is `EOVERFLOW` on Darwin and `EINVAL` on Linux, which takes
+# no position past its volume's largest; the image runs as root, who opens a
+# file of mode 000, so that row is fed there. **A VOLUME MOUNTED READ-ONLY IS
+# ASKED OF THE MACHINE** (defect 3135): the walk opens a file on each folder
+# the machine's own list of volumes calls read-only, never at a folder it
+# assumes is one.
 # Of Windows' rows the floor's own are made and the rest fed, unrun on the day
 # this was written.
 
@@ -28,8 +30,16 @@ use io/internal/failure
 
 extern "hero_os.h"
     constant HERO_OS_OK: i64
+    function hero_fs_remove(path: cstr lent) -> i64
     function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
     function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
+
+# The machine's list of the volumes it mounts, asked for the folders of those
+# read-only (defect 3135); `fs`'s own reading of it is a package above this
+# one.
+extern "hero_volumes.h" layer
+    constant HERO_VOLUMES_FIELDS: i64
+    function hero_volumes_list(@buffer: [u8] counted_by n lent, n: u64) -> i64
 
 # How a call this test made ended: its reason, its kind, the system's number,
 # and the code and message `io` gave; `why` 0 and the code "done" where it did
@@ -666,7 +676,7 @@ function owed_of(why: i64, number: i64) -> Owed
     if why == hero_stream.HERO_STREAM_WHY_REFUSED
         return Owed(
             code: failure.FAILED,
-            words: "the system refused it, for a reason this layer does not name (system error 999999)"
+            words: f"the system refused it, for a reason this layer does not name {numbered(number)}"
         )
     return Owed(code: "", words: f"no words owed for reason {why}")
 
@@ -810,11 +820,87 @@ function made_here(why: i64, place: str) -> Seen?
         _ = hero_stream.close(@s)
         return ok(got)
 
-    if why == hero_stream.HERO_STREAM_WHY_READ_ONLY && on_darwin()
-        return ok(opened("/heroes-errno-walk", access: hero_stream.HERO_STREAM_ACCESS_WRITE))
+    if why == hero_stream.HERO_STREAM_WHY_READ_ONLY && !on_windows()
+        return read_only(why)
+    return fail(code: failure.UNSUPPORTED, msg: "not made here")
 
-    if why == hero_stream.HERO_STREAM_WHY_READ_ONLY && on_linux()
-        return ok(opened("/sys/heroes-errno-walk", access: hero_stream.HERO_STREAM_ACCESS_WRITE))
+# The folders this machine mounts a read-only volume on, in the order its list
+# of volumes gives (`hero_volumes.h`: an entry's field 0 is its folder, its
+# field 7 `1` where it is read only); none where the list cannot be read, and
+# never a folder that is not UTF-8. The list is asked again with more room
+# where it grew between two readings, sixteen times at most, as `fs` reads it.
+function read_only_folders() -> [str]
+    room: i64 @= 65536
+
+    for _ in range(from: 0, to: 16)
+        buffer: [u8] @= []
+        got = hero_volumes_list(@buffer, n: room.to_u64().must())
+
+        if got < 0
+            return []
+
+        if got <= room
+            return marked_read_only(buffer.slice(from: 0, to: got))
+        room @ got + got / 8 + 4096
+
+    return []
+
+# The folders of the entries `bytes` holds whose field 7 is `1`.
+function marked_read_only(bytes: [u8] lent) -> [str]
+    folders: [str] @= []
+    folder: [u8] @= []
+    field: i64 @= 0
+    start: i64 @= 0
+
+    for end in range(from: 0, to: bytes.len())
+        if bytes[end] != 0
+            continue
+        part = bytes.slice(from: start, to: end)
+
+        if field % HERO_VOLUMES_FIELDS == 0
+            folder @ part
+        else if field % HERO_VOLUMES_FIELDS == 7 && part.len() == 1 && part[0] == '1'
+            name = folder.validated_bytes().default("")
+
+            if name != ""
+                folders @ folders.push(name)
+        field @ field + 1
+        start @ end + 1
+
+    return folders
+
+# The reason `why`, a volume mounted read-only, made where this machine mounts
+# one (defect 3135): a file is opened to write on each folder its list of
+# volumes calls read-only, in the list's order, until one answers `why`. A
+# folder that answers another reason first, a name `/proc` refuses to make,
+# a file a volume is mounted on, is asserted as that reason's own row, so the
+# machine's answer is held to its words and the next folder asked; a file the
+# open made there is removed and told. Where no folder answers `why`, the row
+# is fed. Until then the walk opened a file at `/` on Darwin and at `/sys` on
+# Linux, which is read-only in a container and not on a machine of its own:
+# the CI's Linux runners answered `EACCES`, as the Linux arm64 image does
+# with its `/sys` mounted read-write (`--privileged`), as root and as nobody
+# (measured 2026-12-05, `logs/b41/linuxci/linux/`).
+function read_only(why: i64) -> Seen?
+    for folder in read_only_folders()
+        path: str @= at(place: folder, name: "heroes-errno-walk")
+
+        # The root, `/`, ends in its own separator.
+        if folder[folder.len() - 1] == '/'
+            path @ folder + "heroes-errno-walk"
+        s = opened(path, access: hero_stream.HERO_STREAM_ACCESS_WRITE)
+
+        if s.why == why
+            return ok(s)
+
+        if s.code == "done"
+            _ = hero_fs_remove(path.cstr())
+            print(f"reason {why}: a file was made at {path}, on a volume the list calls read-only")
+            return ok(s)
+
+        if !made(s, why: s.why, owed: owed_of(why: s.why, number: s.number))
+            return ok(s)
+
     return fail(code: failure.UNSUPPORTED, msg: "not made here")
 
 # Whether the row of `why` is walked: made where this machine can, fed else.

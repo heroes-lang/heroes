@@ -14,8 +14,7 @@
 #
 # **WHICH PLATFORM IS ASKED OF THE TABLE ITSELF**: a row only Darwin holds,
 # only Linux, only Windows. **WHAT THIS MAC AND THE LINUX ARM64 IMAGE MAKE
-# DIFFER**, measured on 2026-12-04 (`logs/b41/errno-files/cprobe/`): a folder
-# made at `/` is `EROFS` on Darwin, whose system volume is sealed; a link's
+# DIFFER**, measured on 2026-12-04 (`logs/b41/errno-files/cprobe/`): a link's
 # target of 1,100 bytes is `ENAMETOOLONG` on Darwin; a pipe locked is
 # `ENOTSUP` on Darwin; `mkdir("/")` is `EEXIST` on Darwin, which its manual
 # says is `EISDIR`, so that row is fed; the image runs as root, for whom a
@@ -23,10 +22,14 @@
 # there. Of Windows' rows the floor's own are made where they are
 # platform-free and the rest fed, unrun on the day this was written; first
 # run on the Windows box on 2026-12-05 (defect 3131), where a mapped file is
-# not cut and a folder is the floor's own row.
+# not cut and a folder is the floor's own row. **A VOLUME MOUNTED READ-ONLY IS
+# ASKED OF THE MACHINE** (defect 3135): the walk makes a folder on each folder
+# the machine's own list of volumes calls read-only, never at one it assumes
+# is.
 
 use fs/hero_disk as fs_disk
 use fs/internal/codes
+use fs/internal/volumes
 use fs/internal/whys_walk
 use io/hero_stream
 use os/hero_disk
@@ -629,7 +632,7 @@ function owed_of(why: i64, number: i64) -> whys_walk.Owed
     if why == hero_disk.HERO_DISK_WHY_REFUSED
         return whys_walk.Owed(
             code: codes.FAILED,
-            words: "the system refused it, for a reason this layer does not name (system error 999999)"
+            words: f"the system refused it, for a reason this layer does not name {numbered(number)}"
         )
     return whys_walk.Owed(code: "", words: f"no words owed for reason {why}")
 
@@ -758,8 +761,8 @@ function made_here(why: i64, place: str) -> whys_walk.Seen?
             return fail(code: codes.UNSUPPORTED, msg: "not made here")
         return ok(got)
 
-    if why == hero_disk.HERO_DISK_WHY_READ_ONLY && on_darwin()
-        return ok(answered(hero_disk.make_folder("/heroes-errno-walk", permission: 0o755)))
+    if why == hero_disk.HERO_DISK_WHY_READ_ONLY && !on_windows()
+        return read_only(why)
 
     if why == hero_disk.HERO_DISK_WHY_REFUSED_HERE && !on_windows()
         got = answered(hero_disk.set_owner(file, user: 0, group: -1))
@@ -832,6 +835,41 @@ function made_here(why: i64, place: str) -> whys_walk.Seen?
             print(f"reason {why}: the link's own bits answered set to 0o444 and read {bits}")
             return ok(got)
         return fail(code: codes.UNSUPPORTED, msg: "not made here")
+    return fail(code: codes.UNSUPPORTED, msg: "not made here")
+
+# The reason `why`, a volume mounted read-only, made where this machine mounts
+# one (defect 3135): a folder is made on each folder `fs`'s list of volumes
+# calls read-only, in the list's order, until one answers `why`. A folder
+# that answers another reason first, a name `/proc` refuses to make, a file a
+# volume is mounted on, is asserted as that reason's own row, so the
+# machine's answer is held to its words and the next folder asked; a folder
+# made there is removed and told. Where no folder answers `why`, or the list
+# cannot be read, the row is fed. Until then the walk made a folder at `/` on
+# Darwin, read-only there on the day it was written, and fed the row on
+# Linux, where `io`'s walk opened a file at `/sys`, read-only in a container
+# and not on the CI's runners, which answered `EACCES`.
+function read_only(why: i64) -> whys_walk.Seen?
+    for v in volumes.read().default([])
+        if !v.read_only
+            continue
+        path: str @= at(place: v.mount, name: "heroes-errno-walk")
+
+        # The root, `/`, ends in its own separator.
+        if v.mount[v.mount.len() - 1] == '/'
+            path @ v.mount + "heroes-errno-walk"
+        s = answered(hero_disk.make_folder(path, permission: 0o755))
+
+        if s.why == why
+            return ok(s)
+
+        if s.code == "done"
+            _ = hero_disk.remove(path)
+            print(f"reason {why}: a folder was made at {path}, on a volume the list calls read-only")
+            return ok(s)
+
+        if !whys_walk.made(s, why: s.why, kind: kind_of(s.why), owed: owed_of(why: s.why, number: s.number))
+            return ok(s)
+
     return fail(code: codes.UNSUPPORTED, msg: "not made here")
 
 # This walk's floor, as `whys_walk`'s steps ask it.
