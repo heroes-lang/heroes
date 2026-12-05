@@ -78,6 +78,10 @@
 /* The layer's one list of handle tags, and its memory, after the member's
  * own header. */
 #include "hero_handle_tag.h"
+
+/* The shape of the table of why a call failed, and its reading (lane
+ * b41-errno-files). */
+#include "hero_layer_reasons.h"
 #include "hero_layer_alloc.h"
 
 #include <stdatomic.h>
@@ -390,9 +394,246 @@ static void hero_watch_sleep(int64_t ns) {
 #endif
 }
 
+/* The reason of the last failure, a row of `hero_watch_reasons` below, 0
+ * for none (lane b41-errno-files). */
+static _Thread_local int64_t hero_watch_why;
+
 static void hero_watch_fail(int64_t kind, int64_t os) {
     hero_watch_kind = kind;
     hero_watch_os = os;
+    hero_watch_why = 0;
+}
+
+/* -- why a call failed: the one table -------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-files, 2026-12-04). Until then a number found
+ * its kind in a `switch` and `fs/watch` gave a kind one sentence, so a path
+ * holding a name too long, Windows' `ERROR_FILENAME_EXCED_RANGE` with it,
+ * read *the system or the process has no watch, descriptor, thread or memory
+ * left*, a loop and an input or output error *the system refused, its error
+ * number*, a file on the way of a watch that is no tree *a tree is watched
+ * below a folder alone*, Linux's spent `max_user_instances` named
+ * `max_user_watches`, and the layer's own refusals carried numbers it made up
+ * (ENOMEM for its own memory, ENOTSUP for a stream FSEvents would not start)
+ * where the header promises 0. Here each row is one reason, the shape and
+ * its reading `hero_layer_reasons.h`'s; a start records the call it met a
+ * number at, or the layer's own reason (`hero_watch_met`).
+ *
+ * THE SOURCES, READ 2026-12-04 (`logs/b41/errno-files/research-watch.md`):
+ * realpath(3), stat(2), open(2) and fcntl(2) of the macOS 27.2.1 SDK, and
+ * the FSEvents and CoreFoundation headers, which name no failure's reason;
+ * realpath(3), stat(2), inotify_init1(2), inotify_add_watch(2), inotify(7),
+ * pipe(2) and pthread_create(3) of Linux man-pages 6.9.1 in the image; on
+ * Windows the codes the arm classed until then and those Microsoft's pages of
+ * its calls name, unrun. */
+#define HERO_WATCH_ROW(why, call, number, kind, arises, words)                                                        \
+    { HERO_WATCH_WHY_##why, HERO_WATCH_CALL_##call, HERO_WATCH_##kind, arises,                                         \
+      (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_WATCH_EVERY(why, number, kind, arises, words)                                                            \
+    { HERO_WATCH_WHY_##why, HERO_REASON_EVERY, HERO_WATCH_##kind, arises, (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_WATCH_TOLD(why, kind, words)                                                                             \
+    { HERO_WATCH_WHY_##why, HERO_WATCH_CALL_LAYER, HERO_WATCH_##kind, true, HERO_REASON_NONE, HERO_REASON_NONE, words }
+#define HERO_WATCH_ALSO(call, number, why) { HERO_WATCH_CALL_##call, (int64_t)(number), HERO_WATCH_WHY_##why }
+#define HERO_WATCH_ALSO_EVERY(number, why) { HERO_REASON_EVERY, (int64_t)(number), HERO_WATCH_WHY_##why }
+
+/* The bounds the layer's own rows name in their words, held there to the
+ * constants the code reads: the watches one process holds, and the most
+ * events a watch is given room for. */
+_Static_assert(HERO_WATCH_SLOTS == 1024u, "the row of a full table of watches names 1,024 watches");
+_Static_assert(HERO_WATCH_MOST == 1048576, "the row of a refused argument names 1,048,576 events");
+
+static const hero_reason hero_watch_reasons[] = {
+    /* The layer's own refusals, before or without the system. */
+    HERO_WATCH_TOLD(ARGUMENT, INVALID,
+                    "the layer refuses the argument: an empty path, a flag it does not know, or a room outside 1 to "
+                    "1,048,576 events"),
+    HERO_WATCH_TOLD(NEXT_ARGUMENT, INVALID,
+                    "the layer refuses the argument: a limit below -1, or a buffer too short for an event's numbers"),
+    HERO_WATCH_TOLD(LAYER_MEMORY, LIMIT, "this layer had no memory left for the watch"),
+    HERO_WATCH_TOLD(NOT_TREE, NOT_A_DIRECTORY, "a tree is watched below a folder alone, and the path names a file"),
+    HERO_WATCH_TOLD(SLOTS_FULL, LIMIT,
+                    "this program holds 1,024 watches already, as many as this layer holds: each opened and not yet "
+                    "closed"),
+    HERO_WATCH_TOLD(STOPPED, STOPPED, "the program was asked to stop"),
+    HERO_WATCH_TOLD(UNOPENED, NOT_OPEN, "the watch is closed"),
+    HERO_WATCH_TOLD(SHORT, SHORT, "the buffer is too short for the event's paths, which stays first, for the next call"),
+    HERO_WATCH_TOLD(ENDED, ENDED, "the watched folder is gone, as the watch told, and nothing more will be told"),
+    HERO_WATCH_TOLD(RACE_NOT_FOLDER, NOT_A_DIRECTORY,
+                    "what the path names stopped being a folder while the watch was made"),
+#if defined(_WIN32)
+    HERO_WATCH_TOLD(NO_BELL, UNSUPPORTED, "a watch rings a socket on Windows, never a stream"),
+    HERO_WATCH_TOLD(BELL_HOLD, LIMIT,
+                    "the bell's socket could not be held, or joined to its own port, which this layer made a moment "
+                    "before"),
+    HERO_WATCH_TOLD(BELL_SOCKET, LIMIT, "the bell's socket could not be made (system error {number})"),
+    HERO_WATCH_TOLD(NOT_TEXT, INVALID,
+                    "the path is no UTF-8 text, which Windows needs to read it, or is longer than the 2,147,483,647 "
+                    "bytes it reads as text"),
+
+    /* What Windows answers, unrun. */
+    HERO_WATCH_EVERY(NOTHING, ERROR_FILE_NOT_FOUND, NOT_FOUND, true, "the path names nothing, or a folder on its way is not there"),
+    HERO_WATCH_EVERY(NETWORK_PATH, ERROR_BAD_NETPATH, NOT_FOUND, true,
+                     "the network path names no share this machine reaches, or a share's root, which Windows does not "
+                     "answer for (system error {number})"),
+    HERO_WATCH_EVERY(DENIED, ERROR_ACCESS_DENIED, DENIED, true,
+                     "this user may not reach the folder, or it is being removed (system error {number})"),
+    HERO_WATCH_EVERY(SHARED, ERROR_SHARING_VIOLATION, DENIED, true,
+                     "another program holds the folder open in a way that keeps this out (system error {number})"),
+    HERO_WATCH_EVERY(NOT_A_FOLDER, ERROR_DIRECTORY, NOT_A_DIRECTORY, true,
+                     "the path, or a part of it, is no folder Windows takes as one (system error {number})"),
+    HERO_WATCH_EVERY(PATH_LONG, ERROR_FILENAME_EXCED_RANGE, INVALID, true,
+                     "the path, or a name in it, is longer than Windows takes (system error {number})"),
+    HERO_WATCH_EVERY(BAD_NAME, ERROR_INVALID_NAME, INVALID, true,
+                     "the path holds a name, or a character, Windows does not take (system error {number})"),
+    HERO_WATCH_EVERY(NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY, LIMIT, true, "the system had no memory left for it (system error {number})"),
+    HERO_WATCH_EVERY(NO_DESCRIPTOR, ERROR_TOO_MANY_OPEN_FILES, LIMIT, true,
+                     "this program holds as many handles as it may open, and the call needed one more (system error "
+                     "{number})"),
+    HERO_WATCH_EVERY(NO_RESOURCES, ERROR_NO_SYSTEM_RESOURCES, LIMIT, true,
+                     "the system had no resources left to watch the folder (system error {number})"),
+    HERO_WATCH_EVERY(UNSUPPORTED, ERROR_NOT_SUPPORTED, UNSUPPORTED, true,
+                     "the volume does not tell of changes in its folders (system error {number})"),
+    HERO_WATCH_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
+#else
+    HERO_WATCH_TOLD(NO_BELL, UNSUPPORTED, "a watch rings a stream on this system, never a socket"),
+    HERO_WATCH_TOLD(BELL_HOLD, LIMIT, "the bell's stream could not be held, or stands on a descriptor past 31 bits"),
+    HERO_WATCH_TOLD(BELL_PIPE, LIMIT,
+                    "the bell's pipe could not be made: this program holds as many descriptors or streams as it may, or "
+                    "the system no more open files or memory (system error {number})"),
+#if !defined(HERO_WATCH_INOTIFY) && !defined(HERO_WATCH_FSEVENTS)
+    HERO_WATCH_TOLD(NO_SOURCE, UNSUPPORTED, "this system has no way to watch a folder that this layer reads: Darwin, Linux and Windows do"),
+#endif
+    /* `pthread_condattr_setclock` and the rest, `hero_watch_up`. */
+    HERO_WATCH_TOLD(CONDITION, LIMIT, "the system made none of the conditions this layer waits on"),
+#if defined(__APPLE__)
+    /* CoreFoundation's and FSEvents' calls answer NULL or false and say not
+     * why. */
+    HERO_WATCH_TOLD(STREAM_MADE, OTHER,
+                    "the system made none of what the watch needs: a string of the path, a list, a stream of events or "
+                    "a queue, and said not why"),
+    HERO_WATCH_TOLD(STREAM_STOPPED, OTHER, "the system would not start the stream of events for the folder, and said not why"),
+#endif
+
+    /* realpath(3), and the calls after it on the path it resolved. */
+    HERO_WATCH_EVERY(NOTHING, ENOENT, NOT_FOUND, true, "the path names nothing, or a folder on its way is not there"),
+    HERO_WATCH_EVERY(THROUGH_FILE, ENOTDIR, NOT_A_DIRECTORY, true, "a part of the path is not a folder"),
+    HERO_WATCH_EVERY(PATH_LONG, ENAMETOOLONG, INVALID, true, HERO_REASON_WORDS_PATH_LONG),
+    HERO_WATCH_EVERY(LOOPS, ELOOP, INVALID, true, HERO_REASON_WORDS_PATH_LOOPS),
+    HERO_WATCH_ROW(SEARCH_DENIED, RESOLVE, EACCES, DENIED, true,
+                   "a folder on the path's way may not be searched, or read, by this user (system error {number})"),
+    /* inotify_add_watch(2): *read access to the given file is not
+     * permitted*; Darwin's open(2) of the folder alike. */
+    HERO_WATCH_EVERY(READ_DENIED, EACCES, DENIED, true,
+                     "this user may not read the folder watched, or one on its way (system error {number})"),
+#if defined(__linux__)
+    /* inotify_init1(2): *the user limit on the total number of inotify
+     * instances has been reached*, or the process's descriptors. */
+    HERO_WATCH_ROW(INSTANCES, INSTANCE, EMFILE, LIMIT, true,
+                   "this user holds as many watching instances as Linux allows (`/proc/sys/fs/inotify/"
+                   "max_user_instances`), or this program as many descriptors as it may open (system error {number})"),
+    /* inotify_add_watch(2): *the user limit on the total number of inotify
+     * watches was reached*. */
+    HERO_WATCH_ROW(WATCHES, ADD, ENOSPC, LIMIT, true,
+                   "this user watches as many folders as Linux allows (`/proc/sys/fs/inotify/max_user_watches`), a "
+                   "tree counting one a folder (system error {number})"),
+    HERO_WATCH_ROW(NO_THREADS, THREAD, EAGAIN, LIMIT, true,
+                   "the system starts no more threads now: it holds as many as it allows, for this user or in all, or "
+                   "had no memory for one (system error {number})"),
+#endif
+    /* Darwin's privacy rules refuse a folder they keep (`Desktop`,
+     * `Documents`) to a program not let in, `EPERM`. */
+    HERO_WATCH_EVERY(KEPT_AWAY, EPERM, DENIED, true,
+                     "the system refuses this program the folder: a rule of this system's, a sandbox's or its privacy "
+                     "settings', keeps it away (system error {number})"),
+    HERO_WATCH_EVERY(NO_MEMORY, ENOMEM, LIMIT, true, "the system had no memory left for it (system error {number})"),
+    HERO_WATCH_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_REASON_WORDS_NO_DESCRIPTOR),
+    HERO_WATCH_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_REASON_WORDS_NO_OPEN_FILE),
+    HERO_WATCH_EVERY(IO, EIO, OTHER, true,
+                     "an input or output error: the volume could not be read (system error {number})"),
+    HERO_WATCH_EVERY(UNSUPPORTED, ENOTSUP, UNSUPPORTED, true,
+                     "the volume does not tell of changes in its folders (system error {number})"),
+    HERO_WATCH_EVERY(FAULT, EFAULT, OTHER, false, HERO_REASON_WORDS_FAULT),
+    HERO_WATCH_EVERY(BAD_DESCRIPTOR, EBADF, OTHER, false,
+                     "the system refused a descriptor this layer holds open (system error {number})"),
+    HERO_WATCH_EVERY(REFUSED_ARGUMENT, EINVAL, INVALID, false,
+                     "the system refused an argument this layer hands it valid (system error {number})"),
+    HERO_WATCH_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
+#endif
+};
+
+static const hero_reason_also hero_watch_also[] = {
+#if defined(_WIN32)
+    HERO_WATCH_ALSO_EVERY(ERROR_PATH_NOT_FOUND, NOTHING),
+    HERO_WATCH_ALSO_EVERY(ERROR_BAD_NET_NAME, NOTHING),
+    HERO_WATCH_ALSO_EVERY(ERROR_INVALID_DRIVE, NOTHING),
+    HERO_WATCH_ALSO_EVERY(ERROR_OUTOFMEMORY, NO_MEMORY),
+    HERO_WATCH_ALSO_EVERY(ERROR_INVALID_FUNCTION, UNSUPPORTED),
+#elif ENOTSUP != EOPNOTSUPP
+    HERO_WATCH_ALSO_EVERY(EOPNOTSUPP, UNSUPPORTED),
+#else
+    /* No second number; 0, which no system's failure is, stands for none. */
+    {0, 0, 0},
+#endif
+};
+
+static const hero_reason_table hero_watch_table = {
+    hero_watch_reasons,
+    sizeof hero_watch_reasons / sizeof hero_watch_reasons[0],
+    hero_watch_also,
+    sizeof hero_watch_also / sizeof hero_watch_also[0],
+};
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind. */
+static void hero_watch_failed_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_table_row(&hero_watch_table, why);
+
+    hero_watch_kind = row != NULL ? row->kind : HERO_WATCH_OTHER;
+    hero_watch_os = os;
+    hero_watch_why = row != NULL ? why : 0;
+}
+
+/* The failure the layer itself finds, the reason `why`, with no number of
+ * the system's. */
+static void hero_watch_refused(int64_t why) {
+    hero_watch_failed_why(why, 0);
+}
+
+/* The failure a platform's number is at the call `call`. */
+static void hero_watch_failed_at(int64_t call, int64_t code) {
+    hero_watch_failed_why(hero_reason_table_of(&hero_watch_table, call, code), code);
+}
+
+/* WHAT A START MET, kept for `hero_watch_open` (lane b41-errno-files): a
+ * start answers one number for every way it fails, so where it fails it
+ * records the call that met the system's number, or the layer's own reason,
+ * and `open` names the row. Each thread's own. */
+static _Thread_local int64_t hero_watch_met_call;
+static _Thread_local int64_t hero_watch_met_why;
+
+/* The system's number `code`, met at the call `call`. */
+static inline int hero_watch_met(int64_t call, int code) {
+    hero_watch_met_call = call;
+    hero_watch_met_why = 0;
+    return code;
+}
+
+/* The layer's own reason `why`, `code` the number the start then answers so
+ * it ends. */
+static inline int hero_watch_met_own(int64_t why, int code) {
+    hero_watch_met_call = 0;
+    hero_watch_met_why = why;
+    return code;
+}
+
+/* The failure of a start that answered `code`, as it recorded it. */
+static void hero_watch_failed_met(int64_t code) {
+    if (hero_watch_met_why != 0) {
+        hero_watch_refused(hero_watch_met_why);
+    } else {
+        hero_watch_failed_at(hero_watch_met_call, code);
+    }
 }
 
 static void hero_watch_clear(void) {
@@ -437,57 +678,6 @@ static int64_t hero_watch_now(void) {
     return total;
 }
 
-/* The kind a system's number is, for a path asked of it. */
-static int64_t hero_watch_kind_of(int64_t code) {
-    switch (code) {
-#if defined(_WIN32)
-    case ERROR_FILE_NOT_FOUND:
-    case ERROR_PATH_NOT_FOUND:
-    case ERROR_BAD_NETPATH:
-    case ERROR_BAD_NET_NAME:
-    case ERROR_INVALID_DRIVE:
-        return HERO_WATCH_NOT_FOUND;
-    case ERROR_ACCESS_DENIED:
-    case ERROR_SHARING_VIOLATION:
-        return HERO_WATCH_DENIED;
-    case ERROR_DIRECTORY:
-        return HERO_WATCH_NOT_A_DIRECTORY;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_TOO_MANY_OPEN_FILES:
-    case ERROR_FILENAME_EXCED_RANGE:
-    case ERROR_NO_SYSTEM_RESOURCES:
-        return HERO_WATCH_LIMIT;
-    case ERROR_INVALID_FUNCTION:
-    case ERROR_NOT_SUPPORTED:
-        return HERO_WATCH_UNSUPPORTED;
-    case ERROR_INVALID_NAME:
-        return HERO_WATCH_INVALID;
-#else
-    case ENOENT:
-        return HERO_WATCH_NOT_FOUND;
-    case EACCES:
-    case EPERM:
-        return HERO_WATCH_DENIED;
-    case ENOTDIR:
-        return HERO_WATCH_NOT_A_DIRECTORY;
-    case EMFILE:
-    case ENFILE:
-    case ENOMEM:
-    case ENOSPC:
-    case EAGAIN:
-    case ENAMETOOLONG:
-        return HERO_WATCH_LIMIT;
-    case ENOTSUP:
-#if defined(EOPNOTSUPP) && EOPNOTSUPP != ENOTSUP
-    case EOPNOTSUPP:
-#endif
-        return HERO_WATCH_UNSUPPORTED;
-#endif
-    default:
-        return HERO_WATCH_OTHER;
-    }
-}
 
 /* -- text ------------------------------------------------------------------- */
 
@@ -887,7 +1077,7 @@ static int hero_watch_wd_add(hero_watch_state *st, const char *rel, size_t rel_l
     char *full = hero_watch_join(st->abs, st->abs_len, '/', rel, rel_len);
 
     if (full == NULL) {
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
     }
     uint32_t mask = HERO_WATCH_MASK | (rel_len > 0 ? IN_DONT_FOLLOW : 0u);
     int wd = inotify_add_watch(st->inotify, full, mask);
@@ -895,13 +1085,13 @@ static int hero_watch_wd_add(hero_watch_state *st, const char *rel, size_t rel_l
 
     hero_layer_free(full);
     if (wd < 0) {
-        return code;
+        return hero_watch_met(HERO_WATCH_CALL_ADD, code);
     }
     char *kept = hero_watch_copy(rel, rel_len);
 
     if (kept == NULL) {
         (void)inotify_rm_watch(st->inotify, wd);
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
     }
     size_t at = hero_watch_wd_at(st, wd);
 
@@ -917,7 +1107,7 @@ static int hero_watch_wd_add(hero_watch_state *st, const char *rel, size_t rel_l
         if (keys == NULL) {
             hero_layer_free(kept);
             (void)inotify_rm_watch(st->inotify, wd);
-            return ENOMEM;
+            return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
         }
         st->wd_keys = keys;
         char **rels = hero_layer_grow(st->wd_rels, cap * sizeof *rels);
@@ -925,7 +1115,7 @@ static int hero_watch_wd_add(hero_watch_state *st, const char *rel, size_t rel_l
         if (rels == NULL) {
             hero_layer_free(kept);
             (void)inotify_rm_watch(st->inotify, wd);
-            return ENOMEM;
+            return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
         }
         st->wd_rels = rels;
         st->wd_cap = cap;
@@ -1176,7 +1366,7 @@ static int hero_watch_wd_tree(hero_watch_state *st) {
 
     if (left == NULL || (left[0] = hero_watch_copy("", 0)) == NULL) {
         hero_layer_free(left);
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
     }
     used = 1;
     while (used > 0 && code == 0) {
@@ -1210,7 +1400,7 @@ static int hero_watch_wd_tree(hero_watch_state *st) {
             char *child = hero_watch_join(here, here_len, '/', n, n_len);
 
             if (child == NULL) {
-                code = ENOMEM;
+                code = hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
                 break;
             }
             int added = hero_watch_wd_add(st, child, strlen(child));
@@ -1229,7 +1419,7 @@ static int hero_watch_wd_tree(hero_watch_state *st) {
 
                 if (grown == NULL) {
                     hero_layer_free(child);
-                    code = ENOMEM;
+                    code = hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
                     break;
                 }
                 left = grown;
@@ -1259,14 +1449,14 @@ static int hero_watch_start(hero_watch_state *st) {
     st->root_wd = -1;
     st->buffer = hero_layer_alloc(HERO_WATCH_BUFFER);
     if (st->buffer == NULL) {
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
     }
     st->inotify = inotify_init1(IN_CLOEXEC | IN_NONBLOCK);
     if (st->inotify < 0) {
-        return errno;
+        return hero_watch_met(HERO_WATCH_CALL_INSTANCE, errno);
     }
     if (pipe(st->wake) != 0) {
-        return errno;
+        return hero_watch_met(HERO_WATCH_CALL_WAKE, errno);
     }
     (void)fcntl(st->wake[0], F_SETFD, FD_CLOEXEC);
     (void)fcntl(st->wake[1], F_SETFD, FD_CLOEXEC);
@@ -1289,7 +1479,7 @@ static int hero_watch_start(hero_watch_state *st) {
     code = pthread_create(&st->thread, NULL, hero_watch_inotify_loop, st);
     (void)pthread_sigmask(SIG_SETMASK, &was, NULL);
     if (code != 0) {
-        return code;
+        return hero_watch_met(HERO_WATCH_CALL_THREAD, code);
     }
     st->thread_made = true;
     return 0;
@@ -1330,7 +1520,7 @@ static void hero_watch_stop_source(hero_watch_state *st) {
 
 #if defined(HERO_WATCH_FSEVENTS)
 /* The flags that say an entry's facts changed and not its content. */
-#define HERO_WATCH_FACTS                                                                                                                              \
+#define HERO_WATCH_FACTS                                                                                              \
     ((uint32_t)(kFSEventStreamEventFlagItemInodeMetaMod | kFSEventStreamEventFlagItemFinderInfoMod | kFSEventStreamEventFlagItemChangeOwner |      \
                 kFSEventStreamEventFlagItemXattrMod))
 #define HERO_WATCH_SEEN_MOST ((size_t)1 << 20)
@@ -1720,7 +1910,7 @@ static int hero_watch_start(hero_watch_state *st) {
     int fd = open(st->abs, O_EVTONLY | O_CLOEXEC);
 
     if (fd < 0) {
-        return errno;
+        return hero_watch_met(HERO_WATCH_CALL_OPEN_FOLDER, errno);
     }
     char real[PATH_MAX];
     struct stat facts;
@@ -1729,11 +1919,11 @@ static int hero_watch_start(hero_watch_state *st) {
         int code = errno;
 
         (void)close(fd);
-        return code;
+        return hero_watch_met(HERO_WATCH_CALL_OPEN_FOLDER, code);
     }
     (void)close(fd);
     if (!S_ISDIR(facts.st_mode)) {
-        return ENOTDIR;
+        return hero_watch_met_own(HERO_WATCH_WHY_RACE_NOT_FOLDER, ENOTDIR);
     }
     st->root_dev = facts.st_dev;
     st->root_ino = facts.st_ino;
@@ -1742,7 +1932,7 @@ static int hero_watch_start(hero_watch_state *st) {
 
     st->real = hero_layer_alloc(real_len + 2);
     if (st->real == NULL) {
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
     }
     memcpy(st->real, real, real_len);
     st->real_len = slash ? real_len : real_len + 1;
@@ -1751,13 +1941,13 @@ static int hero_watch_start(hero_watch_state *st) {
     CFStringRef path = CFStringCreateWithBytes(NULL, (const UInt8 *)real, (CFIndex)real_len, kCFStringEncodingUTF8, false);
 
     if (path == NULL) {
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_STREAM_MADE, ENOMEM);
     }
     CFArrayRef paths = CFArrayCreate(NULL, (const void **)&path, 1, &kCFTypeArrayCallBacks);
 
     CFRelease(path);
     if (paths == NULL) {
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_STREAM_MADE, ENOMEM);
     }
     FSEventStreamContext context;
 
@@ -1768,13 +1958,13 @@ static int hero_watch_start(hero_watch_state *st) {
                                          kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagUseExtendedData);
     CFRelease(paths);
     if (st->stream == NULL) {
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_STREAM_MADE, ENOMEM);
     }
     st->queue = dispatch_queue_create("hero_watch", DISPATCH_QUEUE_SERIAL);
     if (st->queue == NULL) {
         FSEventStreamRelease(st->stream);
         st->stream = NULL;
-        return ENOMEM;
+        return hero_watch_met_own(HERO_WATCH_WHY_STREAM_MADE, ENOMEM);
     }
     FSEventStreamSetDispatchQueue(st->stream, st->queue);
     if (!FSEventStreamStart(st->stream)) {
@@ -1783,7 +1973,7 @@ static int hero_watch_start(hero_watch_state *st) {
         st->stream = NULL;
         dispatch_release(st->queue);
         st->queue = NULL;
-        return ENOTSUP;
+        return hero_watch_met_own(HERO_WATCH_WHY_STREAM_STOPPED, ENOTSUP);
     }
     return 0;
 }
@@ -1811,7 +2001,7 @@ static void hero_watch_stop_source(hero_watch_state *st) {
  * ========================================================================= */
 
 #if defined(_WIN32)
-#define HERO_WATCH_FILTER                                                                                                                             \
+#define HERO_WATCH_FILTER                                                                                             \
     (FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_DIR_NAME | FILE_NOTIFY_CHANGE_ATTRIBUTES | FILE_NOTIFY_CHANGE_SIZE |                         \
      FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_SECURITY | FILE_NOTIFY_CHANGE_CREATION)
 
@@ -1839,6 +2029,17 @@ static wchar_t *hero_watch_wide(const char *s, size_t len) {
     }
     out[n] = 0;
     return out;
+}
+
+/* Why `hero_watch_wide` gave no block for the path `s`, as a start records
+ * it: text Windows does not read, past `INT32_MAX` bytes or no UTF-8, or no
+ * memory for the block. */
+static int hero_watch_wide_met(const char *s, size_t len) {
+    bool text = len <= (size_t)INT32_MAX &&
+                (len == 0 || MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, (int)len, NULL, 0) > 0);
+
+    return text ? hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ERROR_NOT_ENOUGH_MEMORY)
+                : hero_watch_met_own(HERO_WATCH_WHY_NOT_TEXT, ERROR_INVALID_NAME);
 }
 
 /* UTF-16 of `units` as UTF-8 into a new block, or NULL where it holds what
@@ -2170,20 +2371,20 @@ static int hero_watch_start(hero_watch_state *st) {
     st->buffer = hero_layer_alloc(HERO_WATCH_BUFFER);
     st->abs_w = hero_watch_wide(st->abs, st->abs_len);
     if (st->buffer == NULL || st->abs_w == NULL) {
-        return ERROR_NOT_ENOUGH_MEMORY;
+        return hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ERROR_NOT_ENOUGH_MEMORY);
     }
     st->dir = CreateFileW(st->abs_w, FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING,
                           FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OVERLAPPED, NULL);
     if (st->dir == INVALID_HANDLE_VALUE) {
-        return (int)GetLastError();
+        return hero_watch_met(HERO_WATCH_CALL_OPEN_FOLDER, (int)GetLastError());
     }
     BY_HANDLE_FILE_INFORMATION facts;
 
     if (!GetFileInformationByHandle(st->dir, &facts)) {
-        return (int)GetLastError();
+        return hero_watch_met(HERO_WATCH_CALL_LOOK, (int)GetLastError());
     }
     if ((facts.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-        return ERROR_DIRECTORY;
+        return hero_watch_met_own(HERO_WATCH_WHY_RACE_NOT_FOLDER, ERROR_DIRECTORY);
     }
     st->volume = facts.dwVolumeSerialNumber;
     st->index_high = facts.nFileIndexHigh;
@@ -2193,18 +2394,18 @@ static int hero_watch_start(hero_watch_state *st) {
     st->stop = CreateEventW(NULL, TRUE, FALSE, NULL);
     st->ready = CreateEventW(NULL, TRUE, FALSE, NULL);
     if (st->overlapped.hEvent == NULL || st->stop == NULL || st->ready == NULL) {
-        return (int)GetLastError();
+        return hero_watch_met(HERO_WATCH_CALL_WAKE, (int)GetLastError());
     }
     st->thread = CreateThread(NULL, 0, hero_watch_windows_loop, st, 0, NULL);
     if (st->thread == NULL) {
-        return (int)GetLastError();
+        return hero_watch_met(HERO_WATCH_CALL_THREAD, (int)GetLastError());
     }
     (void)WaitForSingleObject(st->ready, INFINITE);
     if (st->start_error != 0) {
         (void)WaitForSingleObject(st->thread, INFINITE);
         (void)CloseHandle(st->thread);
         st->thread = NULL;
-        return (int)st->start_error;
+        return hero_watch_met(HERO_WATCH_CALL_EVENTS, (int)st->start_error);
     }
     return 0;
 }
@@ -2238,7 +2439,7 @@ static void hero_watch_stop_source(hero_watch_state *st) {
 /* A POSIX system with neither: no watch, said as a value. */
 static int hero_watch_start(hero_watch_state *st) {
     (void)st;
-    return ENOTSUP;
+    return hero_watch_met_own(HERO_WATCH_WHY_NO_SOURCE, ENOTSUP);
 }
 
 static void hero_watch_stop_source(hero_watch_state *st) {
@@ -2363,7 +2564,7 @@ static char *hero_watch_absolute(const char *path, int *code) {
     wchar_t *wide = hero_watch_wide(path, strlen(path));
 
     if (wide == NULL) {
-        *code = ERROR_INVALID_NAME;
+        *code = hero_watch_wide_met(path, strlen(path));
         return NULL;
     }
     DWORD need = GetFullPathNameW(wide, 0, NULL, NULL);
@@ -2372,7 +2573,8 @@ static char *hero_watch_absolute(const char *path, int *code) {
 
     hero_layer_free(wide);
     if (got == 0 || got >= need) {
-        *code = full == NULL && need != 0 ? ERROR_NOT_ENOUGH_MEMORY : (int)GetLastError();
+        *code = full == NULL && need != 0 ? hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ERROR_NOT_ENOUGH_MEMORY)
+                                          : hero_watch_met(HERO_WATCH_CALL_RESOLVE, (int)GetLastError());
         hero_layer_free(full);
         return NULL;
     }
@@ -2381,20 +2583,20 @@ static char *hero_watch_absolute(const char *path, int *code) {
 
     hero_layer_free(full);
     if (out == NULL) {
-        *code = ERROR_INVALID_NAME;
+        *code = hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ERROR_INVALID_NAME);
     }
     return out;
 #else
     char real[PATH_MAX];
 
     if (realpath(path, real) == NULL) {
-        *code = errno;
+        *code = hero_watch_met(HERO_WATCH_CALL_RESOLVE, errno);
         return NULL;
     }
     char *out = hero_watch_copy(real, strlen(real));
 
     if (out == NULL) {
-        *code = ENOMEM;
+        *code = hero_watch_met_own(HERO_WATCH_WHY_LAYER_MEMORY, ENOMEM);
     }
     return out;
 #endif
@@ -2402,17 +2604,17 @@ static char *hero_watch_absolute(const char *path, int *code) {
 
 hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
     if (path == NULL || path[0] == 0 || (flags & ~(int64_t)HERO_WATCH_TREE) != 0 || most < 1 || most > HERO_WATCH_MOST) {
-        hero_watch_fail(HERO_WATCH_INVALID, 0);
+        hero_watch_refused(HERO_WATCH_WHY_ARGUMENT);
         return NULL;
     }
     if (!hero_watch_up()) {
-        hero_watch_fail(HERO_WATCH_LIMIT, 0);
+        hero_watch_refused(HERO_WATCH_WHY_CONDITION);
         return NULL;
     }
     hero_watch_state *st = hero_layer_alloc_zero(1, sizeof *st);
 
     if (st == NULL) {
-        hero_watch_fail(HERO_WATCH_LIMIT, 0);
+        hero_watch_refused(HERO_WATCH_WHY_LAYER_MEMORY);
         return NULL;
     }
 #if defined(HERO_WATCH_INOTIFY)
@@ -2431,6 +2633,8 @@ hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
     st->most = (uint64_t)most;
     size_t given_len = strlen(path);
     int code = 0;
+
+    (void)hero_watch_met(HERO_WATCH_CALL_RESOLVE, 0);
     char *abs = hero_watch_absolute(path, &code);
 
     st->given = hero_watch_copy(path, given_len);
@@ -2438,7 +2642,11 @@ hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
     if (abs == NULL || st->given == NULL) {
         hero_layer_free(abs);
         hero_watch_end(st);
-        hero_watch_fail(abs == NULL ? hero_watch_kind_of(code) : HERO_WATCH_LIMIT, abs == NULL ? code : 0);
+        if (abs == NULL) {
+            hero_watch_failed_met(code);
+        } else {
+            hero_watch_refused(HERO_WATCH_WHY_LAYER_MEMORY);
+        }
         return NULL;
     }
     /* A folder or a file: a file is watched as its folder's entry. */
@@ -2452,7 +2660,12 @@ hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
         hero_layer_free(wide);
         hero_layer_free(abs);
         hero_watch_end(st);
-        hero_watch_fail(hero_watch_kind_of(code), code);
+        /* `abs` was made of UTF-8 here, so a wide form not made is memory. */
+        if (wide == NULL) {
+            hero_watch_refused(HERO_WATCH_WHY_LAYER_MEMORY);
+        } else {
+            hero_watch_failed_at(HERO_WATCH_CALL_LOOK, code);
+        }
         return NULL;
     }
     is_dir = (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
@@ -2477,7 +2690,7 @@ hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
         code = errno;
         hero_layer_free(abs);
         hero_watch_end(st);
-        hero_watch_fail(hero_watch_kind_of(code), code);
+        hero_watch_failed_at(HERO_WATCH_CALL_LOOK, code);
         return NULL;
     }
     is_dir = S_ISDIR(facts.st_mode);
@@ -2485,7 +2698,7 @@ hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
     if (st->tree && !is_dir) {
         hero_layer_free(abs);
         hero_watch_end(st);
-        hero_watch_fail(HERO_WATCH_NOT_A_DIRECTORY, 0);
+        hero_watch_refused(HERO_WATCH_WHY_NOT_TREE);
         return NULL;
     }
     size_t abs_len = strlen(abs);
@@ -2560,13 +2773,14 @@ hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
     }
     if (st->abs == NULL || st->base == NULL || (!is_dir && st->name == NULL)) {
         hero_watch_end(st);
-        hero_watch_fail(HERO_WATCH_LIMIT, 0);
+        hero_watch_refused(HERO_WATCH_WHY_LAYER_MEMORY);
         return NULL;
     }
+    (void)hero_watch_met(HERO_WATCH_CALL_LAYER, 0);
     code = hero_watch_start(st);
     if (code != 0) {
         hero_watch_end(st);
-        hero_watch_fail(hero_watch_kind_of(code), code);
+        hero_watch_failed_met(code);
         return NULL;
     }
     hero_watch_enter();
@@ -2585,7 +2799,7 @@ hero_watch *hero_watch_open(const char *path, int64_t flags, int64_t most) {
     if (!found) {
         hero_watch_leave();
         hero_watch_end(st);
-        hero_watch_fail(HERO_WATCH_LIMIT, 0);
+        hero_watch_refused(HERO_WATCH_WHY_SLOTS_FULL);
         return NULL;
     }
     hero_watch_slot *slot = &hero_watch_slots[index];
@@ -2636,11 +2850,11 @@ static void hero_watch_told(const hero_watch_state *st, const hero_watch_event *
 
 int64_t hero_watch_next(hero_watch *w, int64_t limit_ns, int64_t *numbers, uint64_t numbers_count, void *text, uint64_t text_count) {
     if (limit_ns < -1 || numbers == NULL || numbers_count < HERO_WATCH_EVENT_NUMBERS || (text == NULL && text_count > 0)) {
-        hero_watch_fail(HERO_WATCH_INVALID, 0);
+        hero_watch_refused(HERO_WATCH_WHY_NEXT_ARGUMENT);
         return -1;
     }
     if (hero_net_stop_asked() != 0) {
-        hero_watch_fail(HERO_WATCH_STOPPED, 0);
+        hero_watch_refused(HERO_WATCH_WHY_STOPPED);
         return -1;
     }
     /* When the wait ends on the clock that never goes back, INT64_MAX for
@@ -2668,7 +2882,7 @@ int64_t hero_watch_next(hero_watch *w, int64_t limit_ns, int64_t *numbers, uint6
 
     if (slot == NULL) {
         hero_watch_leave();
-        hero_watch_fail(HERO_WATCH_NOT_OPEN, 0);
+        hero_watch_refused(HERO_WATCH_WHY_UNOPENED);
         return -1;
     }
     slot->busy += 1;
@@ -2753,7 +2967,7 @@ int64_t hero_watch_next(hero_watch *w, int64_t limit_ns, int64_t *numbers, uint6
     hero_watch_leave();
     hero_watch_end(ended);
     if (answer < 0) {
-        hero_watch_fail(kind, 0);
+        hero_watch_refused(kind == HERO_WATCH_NOT_OPEN ? HERO_WATCH_WHY_UNOPENED : kind == HERO_WATCH_STOPPED ? HERO_WATCH_WHY_STOPPED : kind == HERO_WATCH_SHORT ? HERO_WATCH_WHY_SHORT : HERO_WATCH_WHY_ENDED);
         return -1;
     }
     hero_watch_clear();
@@ -2767,7 +2981,7 @@ int64_t hero_watch_count(hero_watch *w) {
 
     hero_watch_leave();
     if (count < 0) {
-        hero_watch_fail(HERO_WATCH_NOT_OPEN, 0);
+        hero_watch_refused(HERO_WATCH_WHY_UNOPENED);
         return -1;
     }
     hero_watch_clear();
@@ -2780,7 +2994,7 @@ hero_stream *hero_watch_bell_stream(hero_watch *w) {
     bool open = hero_watch_find(w) != NULL;
 
     hero_watch_leave();
-    hero_watch_fail(open ? HERO_WATCH_UNSUPPORTED : HERO_WATCH_NOT_OPEN, 0);
+    hero_watch_refused(open ? HERO_WATCH_WHY_NO_BELL : HERO_WATCH_WHY_UNOPENED);
     return NULL;
 #else
     hero_watch_enter();
@@ -2789,7 +3003,7 @@ hero_stream *hero_watch_bell_stream(hero_watch *w) {
 
     hero_watch_leave();
     if (slot == NULL) {
-        hero_watch_fail(HERO_WATCH_NOT_OPEN, 0);
+        hero_watch_refused(HERO_WATCH_WHY_UNOPENED);
         return NULL;
     }
     if (made != NULL) {
@@ -2801,7 +3015,7 @@ hero_stream *hero_watch_bell_stream(hero_watch *w) {
     hero_stream *out = NULL;
 
     if (hero_stream_pipe(&in, &out) != 0) {
-        hero_watch_fail(HERO_WATCH_LIMIT, hero_stream_last_os_error());
+        hero_watch_failed_why(HERO_WATCH_WHY_BELL_PIPE, hero_stream_last_os_error());
         return NULL;
     }
     int64_t in_fd = hero_stream_hold(in);
@@ -2816,7 +3030,7 @@ hero_stream *hero_watch_bell_stream(hero_watch *w) {
         }
         (void)hero_stream_close(in);
         (void)hero_stream_close(out);
-        hero_watch_fail(HERO_WATCH_LIMIT, 0);
+        hero_watch_refused(HERO_WATCH_WHY_BELL_HOLD);
         return NULL;
     }
     /* The pipe is the watch's alone: neither end ever waits. */
@@ -2853,7 +3067,7 @@ hero_stream *hero_watch_bell_stream(hero_watch *w) {
         (void)hero_stream_close(out);
     }
     if (made == NULL) {
-        hero_watch_fail(HERO_WATCH_NOT_OPEN, 0);
+        hero_watch_refused(HERO_WATCH_WHY_UNOPENED);
         return NULL;
     }
     hero_watch_clear();
@@ -2867,7 +3081,7 @@ hero_net_socket *hero_watch_bell_socket(hero_watch *w) {
     bool open = hero_watch_find(w) != NULL;
 
     hero_watch_leave();
-    hero_watch_fail(open ? HERO_WATCH_UNSUPPORTED : HERO_WATCH_NOT_OPEN, 0);
+    hero_watch_refused(open ? HERO_WATCH_WHY_NO_BELL : HERO_WATCH_WHY_UNOPENED);
     return NULL;
 #else
     hero_watch_enter();
@@ -2876,7 +3090,7 @@ hero_net_socket *hero_watch_bell_socket(hero_watch *w) {
 
     hero_watch_leave();
     if (slot == NULL) {
-        hero_watch_fail(HERO_WATCH_NOT_OPEN, 0);
+        hero_watch_refused(HERO_WATCH_WHY_UNOPENED);
         return NULL;
     }
     if (made != NULL) {
@@ -2886,7 +3100,7 @@ hero_net_socket *hero_watch_bell_socket(hero_watch *w) {
     hero_net_socket *s = hero_net_udp("127.0.0.1", 0);
 
     if (s == NULL) {
-        hero_watch_fail(HERO_WATCH_LIMIT, hero_net_last_os_error());
+        hero_watch_failed_why(HERO_WATCH_WHY_BELL_SOCKET, hero_net_last_os_error());
         return NULL;
     }
     int64_t port = hero_net_port(s);
@@ -2906,7 +3120,7 @@ hero_net_socket *hero_watch_bell_socket(hero_watch *w) {
             hero_net_unhold(hold);
         }
         (void)hero_net_close(s);
-        hero_watch_fail(HERO_WATCH_LIMIT, 0);
+        hero_watch_refused(HERO_WATCH_WHY_BELL_HOLD);
         return NULL;
     }
     hero_watch_enter();
@@ -2931,7 +3145,7 @@ hero_net_socket *hero_watch_bell_socket(hero_watch *w) {
         (void)hero_net_close(s);
     }
     if (made == NULL) {
-        hero_watch_fail(HERO_WATCH_NOT_OPEN, 0);
+        hero_watch_refused(HERO_WATCH_WHY_UNOPENED);
         return NULL;
     }
     hero_watch_clear();
@@ -2954,7 +3168,7 @@ int64_t hero_watch_close(hero_watch *w) {
     }
     hero_watch_leave();
     if (slot == NULL) {
-        hero_watch_fail(HERO_WATCH_NOT_OPEN, 0);
+        hero_watch_refused(HERO_WATCH_WHY_UNOPENED);
         return -1;
     }
     hero_watch_end(ended);
@@ -2968,4 +3182,30 @@ int64_t hero_watch_last_error(void) {
 
 int64_t hero_watch_last_os_error(void) {
     return hero_watch_os;
+}
+
+/* -- the table's doors (lane b41-errno-files) ------------------------------ */
+
+int64_t hero_watch_last_why(void) {
+    return hero_watch_why;
+}
+
+int64_t hero_watch_whys(void) {
+    return (int64_t)hero_watch_table.count;
+}
+
+int64_t hero_watch_why_at(int64_t row) {
+    return hero_reason_table_at(&hero_watch_table, row);
+}
+
+int64_t hero_watch_why_of(int64_t call, int64_t number) {
+    return hero_reason_table_of(&hero_watch_table, call, number);
+}
+
+int64_t hero_watch_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_table_row(&hero_watch_table, why), call, number, arises);
+}
+
+int64_t hero_watch_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_table_row(&hero_watch_table, why), number, buffer, count);
 }

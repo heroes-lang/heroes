@@ -291,7 +291,7 @@ test "folder_synced: a folder, a file, nothing there, and a zero byte; or unsupp
 
         match folder_synced(dir + "/f")
             .ok _  => assert false
-            .err e => assert e.code == codes.NOT_A_DIRECTORY && e.msg == f"putting the folder \"{dir}/f\" on the storage: a part of the path is not a folder"
+            .err e => assert e.code == codes.NOT_A_DIRECTORY && e.msg == f"putting the folder \"{dir}/f\" on the storage: the path, or a part of it, is not a folder (system error 20)"
 
         match folder_synced(dir + "/none")
             .ok _  => assert false

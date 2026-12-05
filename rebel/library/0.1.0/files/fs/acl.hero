@@ -36,6 +36,7 @@
 use fs
 use fs/acl/internal/fixture
 use fs/acl/internal/lists
+use fs/acl/internal/whys
 use os
 
 ## Codes
@@ -652,3 +653,10 @@ test "group_id_of: the id of a group the system has"
     match group_id_of(group)
         .ok id => assert id.len() > 0
         .err e => assert e.code == UNSUPPORTED
+
+# Lane b41-errno-files: every reason a call of `hero_acl.h` fails for is a row
+# of the floor's one table, its kind and its words beside it, and the walk
+# makes each row this machine can make, feeds the rest by its number, and
+# asserts each code and each message whole (`fs/acl/internal/whys`).
+test "the access-list floor's one table: every reason a call fails for is walked, made where this machine makes it and fed by its number where it cannot, its code and words asserted (lane b41-errno-files)"
+    assert whys.walked_all()

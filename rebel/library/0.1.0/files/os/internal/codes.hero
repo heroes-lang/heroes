@@ -90,11 +90,37 @@ function disk_code() -> str
         return UNSUPPORTED
     return FAILED
 
-# The failure of `asked` where a door of `hero_disk` answered -1, as
-# `sys_failed` writes it.
+# The failure of `asked` where a door of `hero_disk` answered -1: its code,
+# and the words of its reason, a row of the floor's one table (lane
+# b41-errno-files), or, where the floor names no reason, as `sys_failed`
+# writes it. Until then every failure read *the system refused it*, a
+# refusal of the layer's own and an input or output error among them.
 function disk_failed<T>(asked: str) -> T?
     code = disk_code()
-    return fail(code: code, msg: f"{asked}: the system refused it ({code}, its number {hero_disk.last_os_error()})")
+    number = hero_disk.last_os_error()
+    words = disk_said(why: hero_disk.last_why(), number: number)
+
+    if words == ""
+        return fail(code: code, msg: f"{asked}: the system refused it ({code}, its number {number})")
+    return fail(code: code, msg: f"{asked}: {words}")
+
+# The words of the reason `why`, a row of `hero_disk`'s one table, the
+# platform's number `number` in them; "" for no reason, or one this platform
+# holds no row for.
+function disk_said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_disk.why_words(why: why, number: number, @none, n: 0)
+
+    if why == 0 || need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_disk.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # Whether `s` holds a zero byte, which C reads as its end, so a `str` holding
 # one names nothing C can be handed.
@@ -126,13 +152,20 @@ test "sys_failed: a refused door's code and message"
         .ok _  => assert false
         .err e => assert e.code == FAILED && e.msg == "a test: the system refused it (failed, its number 0)"
 
-test "disk_failed: a folder that is not there is file_not_found"
+test "disk_failed: a folder that is not there is file_not_found, told by its reason's words, and the empty path by the layer's own"
     assert hero_disk.enter("rebel-os-codes-never-there") == -1
     failure: ()? = disk_failed(asked: "entering")
 
     match failure
         .ok _  => assert false
-        .err e => assert e.code == FILE_NOT_FOUND
+        .err e => assert e.code == FILE_NOT_FOUND && e.msg == "entering: nothing is there, or a link on the path names nothing"
+
+    assert hero_disk.enter("") == -1
+    empty: ()? = disk_failed(asked: "entering")
+
+    match empty
+        .ok _  => assert false
+        .err e => assert e.code == FILE_NOT_FOUND && e.msg == "entering: the path is empty, and names nothing"
 
 test "has_zero: none, at the start, at the end, and a text of more than one byte"
     assert !has_zero("")

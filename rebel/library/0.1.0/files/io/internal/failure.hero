@@ -98,10 +98,36 @@ function told(kind: i64, os_error: i64) -> Told
     return Told(code: FAILED, why: f"the system failed, its error {os_error} (kind {kind})")
 
 # The failure the floor's last call on this thread left, its message `asked`
-# and what the system answered. Called right after the call that failed.
+# and what the system answered: the code its kind names, and the words of its
+# reason, a row of the floor's one table (lane b41-errno-files; defect 3098),
+# or the kind's own words where the floor names no reason, a stream another
+# floor hands out naming its own. Called right after the call that failed.
 function last<T>(asked: str) -> T?
-    t = told(kind: hero_stream.last_error(), os_error: hero_stream.last_os_error())
-    return fail(code: t.code, msg: f"{asked}: {t.why}")
+    os_error = hero_stream.last_os_error()
+    why = hero_stream.last_why()
+    t = told(kind: hero_stream.last_error(), os_error: os_error)
+
+    if why == 0
+        return fail(code: t.code, msg: f"{asked}: {t.why}")
+    return fail(code: t.code, msg: f"{asked}: {said(why: why, number: os_error)}")
+
+# The words of the reason `why`, a row of the floor's one table, the
+# platform's number `number` in them; "" where this platform holds no row for
+# it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_stream.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_stream.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # A failure of `code` whose message is `asked` and `why`.
 function of<T>(code: str, asked: str, why: str) -> T?

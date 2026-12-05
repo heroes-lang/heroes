@@ -121,7 +121,7 @@ test "listed: a link listed as a link, never followed, and a folder not there or
 
     match listed(dir: dir + "/none", asked: "reading the folder")
         .ok _  => assert false
-        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "reading the folder: nothing is there"
+        .err e => assert e.code == codes.FILE_NOT_FOUND && e.msg == "reading the folder: nothing is there, or a link on the path names nothing"
 
     assert !write_file(path: dir + "/f", text: "x").is_err()
 

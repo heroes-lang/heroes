@@ -30,8 +30,9 @@
  * under 40 KB.
  *
  * WHAT A FAILURE IS: the system's number, read at once after the call that
- * failed, and the kind it maps to in `hero_disk_kind_of`, one table with an
- * arm per platform. Where two platforms' numbers would name one event two
+ * failed, and the reason it is at the call that met it, a row of one table
+ * with an arm per platform (`hero_disk_reasons`, lane b41-errno-files), its
+ * kind and its words beside it. Where two platforms' numbers would name one event two
  * ways, the door looks instead of trusting the number, as `hero_os.h`'s
  * comment says of `mkdir`: `hero_disk_remove` asks what is there before it
  * chooses `unlink` or `rmdir`, since `unlink` on a directory is `EPERM` on
@@ -86,6 +87,10 @@
 /* Round 4's maps are the one handle this member issues, and carry its tag. */
 #include "hero_handle_tag.h"
 
+/* The shape of the table of why a call failed, and its reading (lane
+ * b41-errno-files). */
+#include "hero_layer_reasons.h"
+
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -126,121 +131,373 @@
 
 static _Thread_local int64_t hero_disk_kind;
 static _Thread_local int64_t hero_disk_os;
+/* The reason of the last failure, a row of `hero_disk_reasons` below, 0 for
+ * none (lane b41-errno-files). */
+static _Thread_local int64_t hero_disk_why;
 
 static void hero_disk_fail(int64_t kind, int64_t os) {
     hero_disk_kind = kind;
     hero_disk_os = os;
+    hero_disk_why = 0;
 }
 
 static void hero_disk_clear(void) {
     hero_disk_fail(HERO_DISK_OK, 0);
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
-static int64_t hero_disk_kind_of(int64_t code) {
-    switch (code) {
-#if defined(_WIN32)
-    case ERROR_FILE_NOT_FOUND:
-    case ERROR_PATH_NOT_FOUND:
-    case ERROR_INVALID_DRIVE:
-    case ERROR_BAD_NETPATH:
-    case ERROR_BAD_NET_NAME:
-        return HERO_DISK_NOT_FOUND;
-    case ERROR_FILE_EXISTS:
-    case ERROR_ALREADY_EXISTS:
-        return HERO_DISK_EXISTS;
-    case ERROR_ACCESS_DENIED:
-    case ERROR_WRITE_PROTECT:
-    case ERROR_PRIVILEGE_NOT_HELD:
-        return HERO_DISK_DENIED;
-    case ERROR_DIRECTORY:
-        return HERO_DISK_NOT_A_DIRECTORY;
-    case ERROR_DIR_NOT_EMPTY:
-        return HERO_DISK_NOT_EMPTY;
-    case ERROR_DISK_FULL:
-    case ERROR_HANDLE_DISK_FULL:
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_TOO_MANY_OPEN_FILES:
-    case ERROR_TOO_MANY_LINKS:
-        return HERO_DISK_LIMIT;
-    case ERROR_NOT_SAME_DEVICE:
-        return HERO_DISK_CROSS_DEVICE;
-    case ERROR_SHARING_VIOLATION:
-    case ERROR_LOCK_VIOLATION:
-    case ERROR_BUSY:
-        return HERO_DISK_BUSY;
-    case ERROR_INVALID_NAME:
-    case ERROR_BAD_PATHNAME:
-    case ERROR_FILENAME_EXCED_RANGE:
-    case ERROR_INVALID_PARAMETER:
-    case ERROR_NOT_A_REPARSE_POINT:
-        return HERO_DISK_INVALID;
-    case ERROR_NO_UNICODE_TRANSLATION:
-        return HERO_DISK_NOT_TEXT;
-    case ERROR_NOT_SUPPORTED:
-    case ERROR_CALL_NOT_IMPLEMENTED:
-    case ERROR_INVALID_FUNCTION:
-        return HERO_DISK_UNSUPPORTED;
-#else
-    case ENOENT:
-        return HERO_DISK_NOT_FOUND;
-    case EEXIST:
-        return HERO_DISK_EXISTS;
-    case EACCES:
-    case EPERM:
-    case EROFS:
-        return HERO_DISK_DENIED;
-    case ENOTDIR:
-        return HERO_DISK_NOT_A_DIRECTORY;
-    case EISDIR:
-        return HERO_DISK_IS_A_DIRECTORY;
-    case ENOTEMPTY:
-        return HERO_DISK_NOT_EMPTY;
-    case ENOSPC:
-    case EDQUOT:
-    case ENOMEM:
-    case EMFILE:
-    case ENFILE:
-    case EMLINK:
-    case EFBIG:
-        return HERO_DISK_LIMIT;
-    case EXDEV:
-        return HERO_DISK_CROSS_DEVICE;
-    case EBUSY:
-    case ETXTBSY:
-        return HERO_DISK_BUSY;
-    case EINVAL:
-    case ENAMETOOLONG:
-        return HERO_DISK_INVALID;
-    case ENOTSUP:
-    case ENOSYS:
-        return HERO_DISK_UNSUPPORTED;
-#endif
-    default:
-        return HERO_DISK_OTHER;
-    }
-}
+/* -- why a call failed: the one table -------------------------------------- */
 
-/* The failure a platform's number is, as the -1 its door answers. */
-static int64_t hero_disk_failed_with(int64_t code) {
-    hero_disk_fail(hero_disk_kind_of(code), code);
+/* **EVERY REASON A DOOR OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-files, 2026-12-04). Until then a platform's
+ * number found its kind in a `switch` and `fs` gave a kind one sentence, so
+ * `stat` of a link whose target is gone read *nothing is there*, a sync of a
+ * file and a scan of one *a part of the path is not a folder*, a loop *the
+ * system refused it, its number 62*, `EFBIG` of a length past the largest
+ * file *the system has no more of what it needs*, `EROFS` *the system
+ * refuses it to this program*, Darwin's `mkdir("/")` a folder where the
+ * header promised something there already, and every refusal of the layer's
+ * own, a table of maps full or a link's target past 4,095 bytes, a sentence
+ * of the system's. Here each row is one reason, the shape and its reading
+ * `hero_layer_reasons.h`'s: the call it is met at, the system's number, its
+ * kind, whether a door can meet it, and words true of every way the reason
+ * arises there. A row the manual names and no door can meet is kept, said so
+ * (`arises` false).
+ *
+ * THE SOURCES, READ 2026-12-04 (`logs/b41/errno-files/research-disk.md`,
+ * each call's errors with the manual's words): on Darwin the macOS 27.2.1
+ * SDK's pages of every call below; on Linux man-pages 6.9.1 of the image
+ * `heroes-linux-gtk:arm64`; on Windows the codes the `_WIN32` arm classed
+ * until then, the codes Microsoft's pages of its calls name, and mingw-w64's
+ * `winerror.h` as zig 0.15.2 carries it, unrun. A call's errors that only
+ * its `at` or descriptor twin meets (`unlinkat`, `fchown`) are not this
+ * member's. */
+#define HERO_DISK_ROW(why, call, number, kind, arises, words)                                                         \
+    { HERO_DISK_WHY_##why, HERO_DISK_CALL_##call, HERO_DISK_##kind, arises, (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_DISK_EVERY(why, number, kind, arises, words)                                                             \
+    { HERO_DISK_WHY_##why, HERO_REASON_EVERY, HERO_DISK_##kind, arises, (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_DISK_TOLD(why, kind, words)                                                                              \
+    { HERO_DISK_WHY_##why, HERO_DISK_CALL_LAYER, HERO_DISK_##kind, true, HERO_REASON_NONE, HERO_REASON_NONE, words }
+#define HERO_DISK_ALSO(call, number, why) { HERO_DISK_CALL_##call, (int64_t)(number), HERO_DISK_WHY_##why }
+#define HERO_DISK_ALSO_EVERY(number, why) { HERO_REASON_EVERY, (int64_t)(number), HERO_DISK_WHY_##why }
+
+/* The bounds the layer's own rows name in their words, each held there to
+ * the constant the code reads: the longest path, `HERO_DISK_PATH_MOST`, here,
+ * and the table of maps, `HERO_DISK_MAP_SLOTS`, where it is defined. */
+_Static_assert(HERO_DISK_PATH_MOST == 4095, "the rows of a path and of a link too long name 4,095 bytes");
+
+static const hero_reason hero_disk_reasons[] = {
+    /* The layer's own refusals, before or without the system. */
+    HERO_DISK_TOLD(ARGUMENT, INVALID, "the layer refuses the argument: a value outside what it takes"),
+    HERO_DISK_TOLD(EMPTY_PATH, NOT_FOUND, "the path is empty, and names nothing"),
+    HERO_DISK_TOLD(PATH_ROOM, INVALID, "the path is longer than the 4,095 bytes this layer takes"),
+    HERO_DISK_TOLD(LOCK_CLOSED, NOT_OPEN, "the stream is closed"),
+    HERO_DISK_TOLD(LOCK_NO_FILE, UNSUPPORTED, "the stream stands on no descriptor, which nothing locks"),
+    HERO_DISK_TOLD(MAPS_FULL, LIMIT, "this layer holds 4,096 maps already, as many as it can"),
+    HERO_DISK_TOLD(MAP_CLOSED, NOT_OPEN, "the map is closed"),
+    HERO_DISK_TOLD(MAP_RANGE, INVALID, "the bytes asked lie outside the map"),
+    HERO_DISK_TOLD(SHRUNK, SHRUNK, "another program cut the file shorter than its map"),
+    HERO_DISK_TOLD(MAP_READ_ONLY, INVALID, "the map was opened to read, and not to write"),
+    HERO_DISK_TOLD(MAP_NOT_FILE, INVALID, "the path names no file to map: a device, a pipe or a socket"),
+    HERO_DISK_TOLD(LINK_ROOM, LIMIT, "the link's target is longer than the 4,095 bytes this layer answers"),
+    HERO_DISK_TOLD(SPACE_COUNT, OTHER, "the volume counts more bytes than 64 bits hold"),
+    HERO_DISK_TOLD(NO_BIRTH, UNSUPPORTED, "the volume, or this system, keeps no time the file was made"),
+#if defined(_WIN32)
+    HERO_DISK_TOLD(NOT_TEXT, NOT_TEXT, "the path's bytes are no UTF-8 text, nor a name this layer gave"),
+    HERO_DISK_TOLD(NO_OWNERS, UNSUPPORTED, "this layer reads and sets no owner on Windows"),
+    HERO_DISK_TOLD(NO_FOLDER_SYNC, UNSUPPORTED, "Windows puts no folder on the storage through this layer"),
+    HERO_DISK_TOLD(REPARSE_MALFORMED, OTHER, "the link's data the system answered is cut short or malformed"),
+    HERO_DISK_TOLD(TEMP_ROOM, LIMIT, "the temporary folder's path is longer than this layer holds"),
+    HERO_DISK_TOLD(NAME_ROOM, LIMIT, "a name in the folder is longer than this layer holds"),
+
+    /* What Windows answers, unrun. */
+    HERO_DISK_EVERY(NOTHING, ERROR_FILE_NOT_FOUND, NOT_FOUND, true, "nothing is there, or a link on the path names nothing"),
+    HERO_DISK_ROW(NO_PARENT, MAKE_FOLDER, ERROR_PATH_NOT_FOUND, NOT_FOUND, true,
+                  "the folder the new path would stand in is not there (system error {number})"),
+    HERO_DISK_EVERY(NETWORK_PATH, ERROR_BAD_NETPATH, NOT_FOUND, true,
+                    "the network path names no share this machine reaches, or a share's root, which Windows does not "
+                    "answer for (system error {number})"),
+    HERO_DISK_EVERY(NOT_A_FOLDER, ERROR_DIRECTORY, NOT_A_DIRECTORY, true,
+                    "the path, or a part of it, is no folder Windows takes as one (system error {number})"),
+    HERO_DISK_EVERY(PATH_LONG, ERROR_FILENAME_EXCED_RANGE, INVALID, true,
+                    "the path, or a name in it, is longer than Windows takes (system error {number})"),
+    HERO_DISK_EVERY(BAD_NAME, ERROR_INVALID_NAME, INVALID, true,
+                    "the path holds a name, or a character, Windows does not take (system error {number})"),
+    HERO_DISK_EVERY(DENIED, ERROR_ACCESS_DENIED, DENIED, true,
+                    "this user may not do it, the file is marked read-only, or it is being removed (system error "
+                    "{number})"),
+    HERO_DISK_EVERY(READ_ONLY, ERROR_WRITE_PROTECT, DENIED, true,
+                    "the volume the path stands on is protected from writing (system error {number})"),
+    HERO_DISK_EVERY(PRIVILEGE, ERROR_PRIVILEGE_NOT_HELD, DENIED, true,
+                    "this user holds no right to do it, as a symbolic link needs without Developer Mode (system error "
+                    "{number})"),
+    HERO_DISK_EVERY(EXISTS, ERROR_FILE_EXISTS, EXISTS, true, "something is there already"),
+    HERO_DISK_EVERY(NOT_EMPTY, ERROR_DIR_NOT_EMPTY, NOT_EMPTY, true, "the folder holds something"),
+    HERO_DISK_EVERY(NO_SPACE, ERROR_DISK_FULL, LIMIT, true, "the volume the path stands on has no room left for it (system error {number})"),
+    HERO_DISK_EVERY(QUOTA, ERROR_DISK_QUOTA_EXCEEDED, LIMIT, true,
+                    "this user's quota of room or of files on the volume the path stands on is spent (system error "
+                    "{number})"),
+    HERO_DISK_EVERY(NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY, LIMIT, true, "the system had no memory left for it (system error {number})"),
+    HERO_DISK_EVERY(NO_DESCRIPTOR, ERROR_TOO_MANY_OPEN_FILES, LIMIT, true,
+                    "this program holds as many handles as it may open, and the call needed one more (system error "
+                    "{number})"),
+    HERO_DISK_EVERY(LINKS_FULL, ERROR_TOO_MANY_LINKS, LIMIT, true,
+                    "the file holds as many links as its volume allows (system error {number})"),
+    HERO_DISK_ROW(LENGTH_PAST, LENGTH, ERROR_FILE_TOO_LARGE, INVALID, true,
+                  "the length asked is past the largest file the volume takes (system error {number})"),
+    HERO_DISK_EVERY(CROSS_DEVICE, ERROR_NOT_SAME_DEVICE, CROSS_DEVICE, true,
+                    "the two paths stand on different volumes, or on two mounts of one"),
+    HERO_DISK_EVERY(SHARED, ERROR_SHARING_VIOLATION, BUSY, true,
+                    "another program holds it open in a way that keeps this out (system error {number})"),
+    HERO_DISK_EVERY(HELD, ERROR_LOCK_VIOLATION, BUSY, true,
+                    "another program holds a lock on the file that keeps this one out (system error {number})"),
+    HERO_DISK_EVERY(BUSY, ERROR_BUSY, BUSY, true, "the system or another program is using it (system error {number})"),
+    HERO_DISK_EVERY(MAPPED, ERROR_USER_MAPPED_FILE, BUSY, true,
+                    "the file is mapped into memory by a program, and its length does not change meanwhile (system "
+                    "error {number})"),
+    HERO_DISK_EVERY(NOT_A_LINK, ERROR_NOT_A_REPARSE_POINT, INVALID, true, "it is no link (system error {number})"),
+    HERO_DISK_EVERY(REFUSED_VALUE, ERROR_INVALID_PARAMETER, INVALID, true,
+                    "the system refused a value handed to it (system error {number})"),
+    HERO_DISK_EVERY(UNSUPPORTED, ERROR_NOT_SUPPORTED, UNSUPPORTED, true,
+                    "the volume has no such operation (system error {number})"),
+    HERO_DISK_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
+#else
+    /* A path, whichever door is handed it. */
+    HERO_DISK_EVERY(NOTHING, ENOENT, NOT_FOUND, true, "nothing is there, or a link on the path names nothing"),
+    /* Where the new path's folder is asked (`from`, `existing` looked at
+     * before the call). */
+    HERO_DISK_ROW(NO_PARENT, MAKE_FOLDER, ENOENT, NOT_FOUND, true,
+                  "the folder the new path would stand in is not there (system error {number})"),
+    HERO_DISK_EVERY(THROUGH_FILE, ENOTDIR, NOT_A_DIRECTORY, true, "a part of the path is not a folder"),
+    /* Where the path itself must be a folder. */
+    HERO_DISK_ROW(NOT_A_FOLDER, SCAN, ENOTDIR, NOT_A_DIRECTORY, true,
+                  "the path, or a part of it, is not a folder (system error {number})"),
+    HERO_DISK_EVERY(PATH_LONG, ENAMETOOLONG, INVALID, true, HERO_REASON_WORDS_PATH_LONG),
+    /* Linux's symlink(2): *target or linkpath was too long*. */
+    HERO_DISK_ROW(TARGET_LONG, SYMLINK, ENAMETOOLONG, INVALID, true,
+                  "the path, or the target the link would hold, is longer than this system takes, or holds a name "
+                  "longer (system error {number})"),
+    HERO_DISK_EVERY(PATH_LOOPS, ELOOP, INVALID, true, HERO_REASON_WORDS_PATH_LOOPS),
+    HERO_DISK_EVERY(DENIED, EACCES, DENIED, true,
+                    "the permissions of the file, or of a folder on its way or holding it, refuse this to this user "
+                    "(system error {number})"),
+    /* Darwin's rename(2) adds a folder whose contents are open. */
+    HERO_DISK_ROW(RENAME_DENIED, RENAME, EACCES, DENIED, true,
+                  "the permissions of a file or a folder on either path's way refuse this to this user, or the folder "
+                  "moved holds files open, which its volume does not move (system error {number})"),
+    HERO_DISK_EVERY(READ_ONLY, EROFS, DENIED, true,
+                    "the path stands on a volume mounted read-only, and this asks to change it (system error {number})"),
+    HERO_DISK_EVERY(REFUSED_HERE, EPERM, DENIED, true,
+                    "the system refuses it to this program: it is not this user's to change, the folder holding it "
+                    "keeps others' entries from this user, it is marked immutable or append-only or is sealed, or its "
+                    "volume does not do this (system error {number})"),
+
+    /* What the system, the volume or the process has no more of. */
+    HERO_DISK_EVERY(NO_MEMORY, ENOMEM, LIMIT, true,
+                    "the system had no memory left for it, in all or for this user (system error {number})"),
+    HERO_DISK_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_REASON_WORDS_NO_DESCRIPTOR),
+    HERO_DISK_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_REASON_WORDS_NO_OPEN_FILE),
+    HERO_DISK_EVERY(NO_SPACE, ENOSPC, LIMIT, true,
+                    "the volume the path stands on has no room left for it (system error {number})"),
+    HERO_DISK_EVERY(QUOTA, EDQUOT, LIMIT, true,
+                    "this user's quota of room or of files on the volume the path stands on is spent (system error "
+                    "{number})"),
+    HERO_DISK_EVERY(LINKS_FULL, EMLINK, LIMIT, true,
+                    "the file, or the folder it would stand in, holds as many links as its volume allows (system "
+                    "error {number})"),
+    /* truncate(2): the length past the largest file; Linux also says it
+     * `EINVAL`, the negative length refused before. */
+    HERO_DISK_ROW(LENGTH_PAST, LENGTH, EFBIG, INVALID, true,
+                  "the length asked is past the largest file the volume, or this process's own limit, takes (system "
+                  "error {number})"),
+
+    /* What is there, or is not, where the door asks. */
+    HERO_DISK_EVERY(EXISTS, EEXIST, EXISTS, true, "something is there already"),
+#if defined(__APPLE__)
+    /* Darwin's mkdir(2): *the named file is the root directory*; measured on
+     * this Mac the same day, `mkdir("/")` answered `EEXIST` instead. */
+    HERO_DISK_ROW(ROOT, MAKE_FOLDER, EISDIR, EXISTS, true,
+                  "the path is the root folder, which is there already (system error {number})"),
+#endif
+    HERO_DISK_EVERY(IS_FOLDER, EISDIR, IS_A_DIRECTORY, true, "it is a folder"),
+#if defined(__linux__)
+    /* Linux's rmdir(2): *pathname has .. as its final component*. */
+    HERO_DISK_EVERY(NOT_EMPTY, ENOTEMPTY, NOT_EMPTY, true, "the folder holds something, or the path ends with `..`"),
+#else
+    HERO_DISK_EVERY(NOT_EMPTY, ENOTEMPTY, NOT_EMPTY, true, "the folder holds something"),
+#endif
+    HERO_DISK_EVERY(CROSS_DEVICE, EXDEV, CROSS_DEVICE, true,
+                    "the two paths stand on different volumes, or on two mounts of one"),
+    HERO_DISK_EVERY(BUSY, EBUSY, BUSY, true,
+                    "the path is a mount point, or the system or another program is using it (system error {number})"),
+    HERO_DISK_EVERY(RUNNING, ETXTBSY, BUSY, true,
+                    "the file is a program running now, or one the system itself is using, which nobody may change "
+                    "meanwhile (system error {number})"),
+    HERO_DISK_ROW(HELD, LOCK, EWOULDBLOCK, BUSY, true,
+                  "another program holds a lock on the file that keeps this one out (system error {number})"),
+#if defined(__linux__)
+    HERO_DISK_ROW(NO_LOCKS, LOCK, ENOLCK, LIMIT, true, "the system has no room left for another lock (system error {number})"),
+#endif
+
+    /* What a call's own number means there. */
+#if defined(__linux__)
+    /* mkdir(2) and open(2): *the final component is invalid*, a character
+     * the volume does not store. */
+    HERO_DISK_ROW(BAD_NAME, MAKE_FOLDER, EINVAL, INVALID, true,
+                  "the path holds a name its volume does not store, a character that volume refuses (system error "
+                  "{number})"),
+    HERO_DISK_ROW(BAD_TIME, CHANGE, EINVAL, INVALID, true,
+                  "the system refused a time asked, one this volume does not keep (system error {number})"),
+    HERO_DISK_ROW(NO_LINK_MODE, CHANGE, EOPNOTSUPP, UNSUPPORTED, true,
+                  "this system sets no permission on a link itself (system error {number})"),
+    HERO_DISK_ROW(LEASED, MAP_OPEN, EWOULDBLOCK, BUSY, true,
+                  "another program holds a lease on the file, and the system does not wait for it (system error "
+                  "{number})"),
+    HERO_DISK_ROW(MAP_LOCKED, MAP_VIEW, EAGAIN, OTHER, true,
+                  "the file is locked, or this process has locked as much memory as it may (system error {number})"),
+    HERO_DISK_ROW(MAP_DEVICE, MAP_OPEN, ENXIO, INVALID, true,
+                  "the path names a device that is not there, or a socket, which is no file to map (system error "
+                  "{number})"),
+#else
+    HERO_DISK_ROW(MAP_DEVICE, MAP_OPEN, ENXIO, INVALID, true,
+                  "the path names a device that is not there, which is no file to map (system error {number})"),
+    HERO_DISK_ROW(MAP_SOCKET, MAP_OPEN, EOPNOTSUPP, INVALID, true,
+                  "the path names a socket, which is no file to map (system error {number})"),
+    HERO_DISK_ROW(MAP_TERMINAL, MAP_OPEN, EAGAIN, INVALID, true,
+                  "the path names the far side of a terminal, which is no file to map (system error {number})"),
+    HERO_DISK_ROW(MAP_OUTSIDE, MAP_VIEW, ENXIO, OTHER, true,
+                  "the file's bytes lie outside what the system maps of it (system error {number})"),
+    /* Darwin's linkat(2): *flag was not set to AT_SYMLINK_FOLLOW (some file
+     * systems only)*, and *the underlying file system does not support this
+     * call*. */
+    HERO_DISK_ROW(NO_HARD_LINKS, LINK, ENOTSUP, UNSUPPORTED, true,
+                  "this volume makes no link to a file by another name (system error {number})"),
+    /* Darwin's flock(2): *an object other than a file*, *not of the correct
+     * type*. */
+    HERO_DISK_ROW(NOT_LOCKABLE, LOCK, EINVAL, UNSUPPORTED, true,
+                  "the stream stands on nothing this system locks, a pipe, a socket or a terminal (system error "
+                  "{number})"),
+    HERO_DISK_EVERY(DATALESS, EDEADLK, OTHER, true,
+                    "the file, or a folder on its way, is kept in the cloud and not on this machine, and this process "
+                    "may not bring it down (system error {number})"),
+    HERO_DISK_EVERY(NAME_BYTES, EILSEQ, NOT_TEXT, true,
+                    "the path holds a name whose bytes this volume does not take as text (system error {number})"),
+#endif
+    /* Linux's rmdir(2): *pathname has . as last component*; measured on this
+     * Mac, `d/.` and `d/..` are both `EINVAL` (`ENOTEMPTY` for `..` on
+     * Linux, the row above). */
+    HERO_DISK_ROW(DOT_NAME, REMOVE, EINVAL, INVALID, true,
+                  "the path ends with `.` or `..`, which names no folder to remove (system error {number})"),
+    HERO_DISK_ROW(INTO_ITSELF, RENAME, EINVAL, INVALID, true,
+                  "a folder is not moved into itself, and `.` and `..` are not renamed (system error {number})"),
+    HERO_DISK_ROW(NOT_A_LINK, LINK_TARGET, EINVAL, INVALID, true, "it is no link (system error {number})"),
+    HERO_DISK_ROW(MAP_TOO_LARGE, MAP_VIEW, EINVAL, INVALID, true,
+                  "the system will not map the file so: it is too large to map into this process (system error "
+                  "{number})"),
+    HERO_DISK_ROW(NO_MAPPING, MAP_VIEW, ENODEV, UNSUPPORTED, true,
+                  "the volume, or the device, maps no file (system error {number})"),
+    /* fsync(2): *a file type that does not support this operation*; a folder
+     * is not named, so unrun. */
+    HERO_DISK_ROW(NO_SYNC_HERE, SYNC_FOLDER, EINVAL, UNSUPPORTED, true,
+                  "the volume puts nothing of a folder on the storage (system error {number})"),
+    HERO_DISK_EVERY(IO, EIO, OTHER, true,
+                    "an input or output error: the volume could not be read or written (system error {number})"),
+    /* `truncate`, `chmod`, `chown` and `statvfs` are not asked again. */
+    HERO_DISK_EVERY(INTERRUPTED, EINTR, OTHER, true,
+                    "a signal interrupted the call, which the program may ask again (system error {number})"),
+    HERO_DISK_EVERY(NO_CALL, ENOSYS, UNSUPPORTED, true,
+                    "this system has no such call, or the volume does not answer it (system error {number})"),
+    HERO_DISK_EVERY(UNSUPPORTED, EOPNOTSUPP, UNSUPPORTED, true, "the volume has no such operation (system error {number})"),
+    HERO_DISK_EVERY(REFUSED_VALUE, EINVAL, INVALID, true, "the system takes no such path or value (system error {number})"),
+    /* Sizes and counts of 64 bits, and the layer's own addresses and
+     * descriptors. */
+    HERO_DISK_EVERY(LARGER, EOVERFLOW, OTHER, false,
+                    "a size or a count of the file is larger than this system counts, which a count of 64 bits never "
+                    "is (system error {number})"),
+    HERO_DISK_EVERY(FAULT, EFAULT, OTHER, false, HERO_REASON_WORDS_FAULT),
+#if defined(ENOTCAPABLE)
+    HERO_DISK_EVERY(NOT_CAPABLE, ENOTCAPABLE, DENIED, false,
+                    "the system refused a path reaching outside what this process may reach, a rule this layer never "
+                    "asks (system error {number})"),
+#endif
+    HERO_DISK_EVERY(BAD_DESCRIPTOR, EBADF, OTHER, false,
+                    "the system refused a descriptor this layer holds open (system error {number})"),
+    HERO_DISK_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
+#endif
+};
+
+static const hero_reason_also hero_disk_also[] = {
+#if defined(_WIN32)
+    HERO_DISK_ALSO_EVERY(ERROR_PATH_NOT_FOUND, NOTHING),
+    HERO_DISK_ALSO_EVERY(ERROR_INVALID_DRIVE, NOTHING),
+    HERO_DISK_ALSO_EVERY(ERROR_BAD_NET_NAME, NOTHING),
+    HERO_DISK_ALSO(SCAN, ERROR_PATH_NOT_FOUND, NOTHING),
+    HERO_DISK_ALSO_EVERY(ERROR_BAD_PATHNAME, BAD_NAME),
+    HERO_DISK_ALSO_EVERY(ERROR_ALREADY_EXISTS, EXISTS),
+    HERO_DISK_ALSO_EVERY(ERROR_HANDLE_DISK_FULL, NO_SPACE),
+    HERO_DISK_ALSO_EVERY(ERROR_OUTOFMEMORY, NO_MEMORY),
+    HERO_DISK_ALSO_EVERY(ERROR_CALL_NOT_IMPLEMENTED, UNSUPPORTED),
+    HERO_DISK_ALSO_EVERY(ERROR_INVALID_FUNCTION, UNSUPPORTED),
+#else
+    HERO_DISK_ALSO(RENAME, ENOENT, NO_PARENT),
+    HERO_DISK_ALSO(LINK, ENOENT, NO_PARENT),
+    HERO_DISK_ALSO(SYMLINK, ENOENT, NO_PARENT),
+    HERO_DISK_ALSO(ENTER, ENOTDIR, NOT_A_FOLDER),
+    HERO_DISK_ALSO(SYNC_FOLDER, ENOTDIR, NOT_A_FOLDER),
+    /* rmdir(2): POSIX lets a folder that holds something be either number. */
+    HERO_DISK_ALSO(REMOVE, EEXIST, NOT_EMPTY),
+#if defined(__linux__)
+    HERO_DISK_ALSO(LENGTH, EINVAL, LENGTH_PAST),
+    HERO_DISK_ALSO(MAP_OPEN, EINVAL, BAD_NAME),
+    HERO_DISK_ALSO(MAP_OPEN, ENODEV, MAP_DEVICE),
+    /* utimensat(2): *search permission is denied for one of the prefix
+     * components*. */
+    HERO_DISK_ALSO(CHANGE, ESRCH, DENIED),
+    HERO_DISK_ALSO(SYNC_FOLDER, EROFS, NO_SYNC_HERE),
+#else
+    HERO_DISK_ALSO(LOCK, ENOTSUP, NOT_LOCKABLE),
+#endif
+#if ENOTSUP != EOPNOTSUPP
+    HERO_DISK_ALSO_EVERY(ENOTSUP, UNSUPPORTED),
+#endif
+#endif
+};
+
+static const hero_reason_table hero_disk_table = {
+    hero_disk_reasons,
+    sizeof hero_disk_reasons / sizeof hero_disk_reasons[0],
+    hero_disk_also,
+    sizeof hero_disk_also / sizeof hero_disk_also[0],
+};
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, as the -1 its door answers. */
+static int64_t hero_disk_failed_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_table_row(&hero_disk_table, why);
+
+    hero_disk_kind = row != NULL ? row->kind : HERO_DISK_OTHER;
+    hero_disk_os = os;
+    hero_disk_why = row != NULL ? why : 0;
     return -1;
 }
 
-/* The failure the last system call reported. */
-static int64_t hero_disk_failed(void) {
+/* The failure a platform's number is at the call `call`. */
+static int64_t hero_disk_failed_with(int64_t call, int64_t code) {
+    return hero_disk_failed_why(hero_reason_table_of(&hero_disk_table, call, code), code);
+}
+
+/* The failure the last system call reported, at the call `call`. */
+static int64_t hero_disk_failed(int64_t call) {
 #if defined(_WIN32)
-    return hero_disk_failed_with((int64_t)GetLastError());
+    return hero_disk_failed_with(call, (int64_t)GetLastError());
 #else
-    return hero_disk_failed_with((int64_t)errno);
+    return hero_disk_failed_with(call, (int64_t)errno);
 #endif
 }
 
-/* The failure the layer itself finds, with no number of the system's. */
-static int64_t hero_disk_refused(int64_t kind) {
-    hero_disk_fail(kind, 0);
-    return -1;
+/* The failure the layer itself finds, the reason `why`, with no number of
+ * the system's. */
+static int64_t hero_disk_refused(int64_t why) {
+    return hero_disk_failed_why(why, 0);
 }
 
 /* Whether `path` is one a door takes: there, not empty, and at most
@@ -249,18 +506,18 @@ static bool hero_disk_path_ok(const char *path) {
     size_t length = 0;
 
     if (path == NULL) {
-        hero_disk_fail(HERO_DISK_INVALID, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
         return false;
     }
     while (length <= HERO_DISK_PATH_MOST && path[length] != '\0') {
         length += 1;
     }
     if (length == 0) {
-        hero_disk_fail(HERO_DISK_NOT_FOUND, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_EMPTY_PATH);
         return false;
     }
     if (length > HERO_DISK_PATH_MOST) {
-        hero_disk_fail(HERO_DISK_INVALID, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_PATH_ROOM);
         return false;
     }
     return true;
@@ -269,7 +526,7 @@ static bool hero_disk_path_ok(const char *path) {
 /* Whether a count has a buffer behind it. */
 static bool hero_disk_room_ok(const void *buffer, uint64_t count) {
     if (buffer == NULL && count > 0) {
-        hero_disk_fail(HERO_DISK_INVALID, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
         return false;
     }
     return true;
@@ -383,7 +640,7 @@ static bool hero_disk_wide(const char *path, const wchar_t *suffix, wchar_t *out
         int32_t c = hero_disk_char_at(s, &at);
 
         if (c < 0 || (after_high && c >= 0xDC00 && c <= 0xDFFF)) {
-            hero_disk_fail(HERO_DISK_NOT_TEXT, 0);
+            (void)hero_disk_refused(HERO_DISK_WHY_NOT_TEXT);
             return false;
         }
         after_high = c >= 0xD800 && c <= 0xDBFF;
@@ -459,11 +716,11 @@ static HANDLE hero_disk_open(const wchar_t *wide, DWORD access, bool follow) {
 
 /* The failure the last system call reported, its handle closed after the
  * number is read. */
-static int64_t hero_disk_failed_closing(HANDLE h) {
+static int64_t hero_disk_failed_closing(int64_t call, HANDLE h) {
     DWORD code = GetLastError();
 
     (void)CloseHandle(h);
-    return hero_disk_failed_with((int64_t)code);
+    return hero_disk_failed_with(call, (int64_t)code);
 }
 
 /* A time of the system's as nanoseconds since 1970, or the nearest that 64
@@ -525,14 +782,14 @@ static int64_t hero_disk_facts_of(const char *path, bool follow, int64_t *facts,
     }
     h = hero_disk_open(wide, FILE_READ_ATTRIBUTES, follow);
     if (h == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if (!GetFileInformationByHandle(h, &info)) {
-        return hero_disk_failed_closing(h);
+        return hero_disk_failed_closing(HERO_DISK_CALL_LOOK, h);
     }
     if (!follow && (info.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
         if (!GetFileInformationByHandleEx(h, FileAttributeTagInfo, &tag, sizeof tag)) {
-            return hero_disk_failed_closing(h);
+            return hero_disk_failed_closing(HERO_DISK_CALL_LOOK, h);
         }
         link = hero_disk_link_tag(tag.ReparseTag);
     }
@@ -574,18 +831,18 @@ static int64_t hero_disk_same_wide(const wchar_t *first, const wchar_t *second, 
 
     ha = hero_disk_open(first, FILE_READ_ATTRIBUTES, follow);
     if (ha == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     hb = hero_disk_open(second, FILE_READ_ATTRIBUTES, follow);
     if (hb == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed_closing(ha);
+        return hero_disk_failed_closing(HERO_DISK_CALL_LOOK, ha);
     }
     asked = GetFileInformationByHandle(ha, &a) && GetFileInformationByHandle(hb, &b);
     code = GetLastError();
     (void)CloseHandle(ha);
     (void)CloseHandle(hb);
     if (!asked) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_LOOK, (int64_t)code);
     }
     return a.dwVolumeSerialNumber == b.dwVolumeSerialNumber && a.nFileIndexHigh == b.nFileIndexHigh &&
                    a.nFileIndexLow == b.nFileIndexLow
@@ -609,13 +866,13 @@ int64_t hero_disk_make_folder(const char *path, int64_t permission) {
 
     hero_disk_clear();
     if (permission < 0 || permission > 07777) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_wide(path, NULL, wide)) {
         return -1;
     }
     if (!CreateDirectoryW(wide, NULL)) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_MAKE_FOLDER);
     }
     return 0;
 }
@@ -633,11 +890,11 @@ int64_t hero_disk_remove(const char *path) {
      * to a directory is removed as a directory is, and its target stays. */
     attributes = GetFileAttributesW(wide);
     if (attributes == INVALID_FILE_ATTRIBUTES) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     removed = (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0 ? RemoveDirectoryW(wide) : DeleteFileW(wide);
     if (!removed) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_REMOVE);
     }
     return 0;
 }
@@ -655,7 +912,7 @@ int64_t hero_disk_rename(const char *from, const char *to) {
     }
     was = GetFileAttributesW(source);
     if (was == INVALID_FILE_ATTRIBUTES) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     /* The same spelling twice is the rename POSIX defines as done with
      * nothing moved; no page says what `MoveFileExW` answers for it, so it
@@ -670,17 +927,17 @@ int64_t hero_disk_rename(const char *from, const char *to) {
             /* Anything there but the directory itself under another case of
              * its letters. */
             if (hero_disk_same_wide(source, target, false) != 1) {
-                return hero_disk_refused(HERO_DISK_EXISTS);
+                return hero_disk_refused(HERO_DISK_WHY_EXISTS);
             }
         } else if ((there & FILE_ATTRIBUTE_DIRECTORY) != 0) {
-            return hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+            return hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
         }
     }
     /* No `MOVEFILE_COPY_ALLOWED`: a move between volumes fails and moves
      * nothing. A directory is moved without the replacing flag, which its
      * page refuses for one. */
     if (!MoveFileExW(source, target, directory ? 0 : MOVEFILE_REPLACE_EXISTING)) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_RENAME);
     }
     return 0;
 }
@@ -720,16 +977,16 @@ int64_t hero_disk_scan(const char *path, void *buffer, uint64_t count) {
         }
         attributes = GetFileAttributesW(bare);
         if (attributes == INVALID_FILE_ATTRIBUTES) {
-            return hero_disk_failed();
+            return hero_disk_failed(HERO_DISK_CALL_SCAN);
         }
         if ((attributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-            hero_disk_fail(HERO_DISK_NOT_A_DIRECTORY, (int64_t)code);
+            (void)hero_disk_failed_why(HERO_DISK_WHY_NOT_A_FOLDER, (int64_t)code);
             return -1;
         }
         if (code == ERROR_FILE_NOT_FOUND) {
             return 0;
         }
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_SCAN, (int64_t)code);
     }
     do {
         const wchar_t *w = found.cFileName;
@@ -747,14 +1004,14 @@ int64_t hero_disk_scan(const char *path, void *buffer, uint64_t count) {
         length = hero_disk_narrow(w, wcslen(w), name, sizeof name);
         if (length < 0) {
             (void)FindClose(search);
-            return hero_disk_refused(HERO_DISK_LIMIT);
+            return hero_disk_refused(HERO_DISK_WHY_NAME_ROOM);
         }
         needed = hero_disk_put(buffer, count, needed, kind, name, (size_t)length);
     } while (FindNextFileW(search, &found));
     code = GetLastError();
     (void)FindClose(search);
     if (code != ERROR_NO_MORE_FILES) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_SCAN, (int64_t)code);
     }
     return (int64_t)needed;
 }
@@ -789,14 +1046,14 @@ int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
     }
     h = hero_disk_open(wide, FILE_READ_ATTRIBUTES, false);
     if (h == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LINK_TARGET);
     }
     if (!DeviceIoControl(h, FSCTL_GET_REPARSE_POINT, NULL, 0, data, (DWORD)sizeof data, &got, NULL)) {
-        return hero_disk_failed_closing(h);
+        return hero_disk_failed_closing(HERO_DISK_CALL_LINK_TARGET, h);
     }
     (void)CloseHandle(h);
     if (got < 16) {
-        return hero_disk_refused(HERO_DISK_OTHER);
+        return hero_disk_refused(HERO_DISK_WHY_REPARSE_MALFORMED);
     }
     memcpy(&tag, raw, sizeof tag);
     if (tag == IO_REPARSE_TAG_SYMLINK) {
@@ -804,7 +1061,7 @@ int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
     } else if (tag == IO_REPARSE_TAG_MOUNT_POINT) {
         names = 16;
     } else {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_NOT_A_LINK);
     }
     memcpy(&offset, raw + 8, sizeof offset);
     memcpy(&bytes, raw + 10, sizeof bytes);
@@ -815,7 +1072,7 @@ int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
         bytes = print_bytes;
     }
     if (offset % 2 != 0 || bytes % 2 != 0 || names + (size_t)offset + (size_t)bytes > (size_t)got) {
-        return hero_disk_refused(HERO_DISK_OTHER);
+        return hero_disk_refused(HERO_DISK_WHY_REPARSE_MALFORMED);
     }
     text = data + (names + (size_t)offset) / 2;
     units = (size_t)bytes / 2;
@@ -827,7 +1084,7 @@ int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
     }
     length = hero_disk_narrow(text, units, target, sizeof target);
     if (length < 0) {
-        return hero_disk_refused(HERO_DISK_LIMIT);
+        return hero_disk_refused(HERO_DISK_WHY_LINK_ROOM);
     }
     return hero_disk_fill(buffer, count, target, (size_t)length);
 }
@@ -843,14 +1100,14 @@ int64_t hero_disk_set_times(const char *path, int64_t written, int64_t read) {
         return -1;
     }
     if (!hero_disk_filetime(written, &written_at) || !hero_disk_filetime(read, &read_at)) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     h = hero_disk_open(wide, FILE_WRITE_ATTRIBUTES, true);
     if (h == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     if (!SetFileTime(h, NULL, &read_at, &written_at)) {
-        return hero_disk_failed_closing(h);
+        return hero_disk_failed_closing(HERO_DISK_CALL_CHANGE, h);
     }
     (void)CloseHandle(h);
     return 0;
@@ -864,7 +1121,7 @@ int64_t hero_disk_set_length(const char *path, int64_t length) {
 
     hero_disk_clear();
     if (length < 0) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_wide(path, NULL, wide)) {
         return -1;
@@ -873,18 +1130,18 @@ int64_t hero_disk_set_length(const char *path, int64_t length) {
      * would read as this user refused: it is asked first. */
     attributes = GetFileAttributesW(wide);
     if (attributes == INVALID_FILE_ATTRIBUTES) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && (attributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0) {
-        return hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+        return hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
     }
     h = CreateFileW(wide, GENERIC_WRITE, HERO_DISK_SHARE, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LENGTH);
     }
     end.QuadPart = length;
     if (!SetFilePointerEx(h, end, NULL, FILE_BEGIN) || !SetEndOfFile(h)) {
-        return hero_disk_failed_closing(h);
+        return hero_disk_failed_closing(HERO_DISK_CALL_LENGTH, h);
     }
     (void)CloseHandle(h);
     return 0;
@@ -904,10 +1161,10 @@ int64_t hero_disk_enter(const char *path) {
         DWORD attributes = GetFileAttributesW(wide);
 
         if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0) {
-            hero_disk_fail(HERO_DISK_NOT_A_DIRECTORY, (int64_t)code);
+            (void)hero_disk_failed_why(HERO_DISK_WHY_NOT_A_FOLDER, (int64_t)code);
             return -1;
         }
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_ENTER, (int64_t)code);
     }
     return 0;
 }
@@ -925,10 +1182,10 @@ int64_t hero_disk_temp_folder(void *buffer, uint64_t count) {
     }
     units = GetTempPathW(room, wide);
     if (units == 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_TEMP);
     }
     if (units >= room) {
-        return hero_disk_refused(HERO_DISK_LIMIT);
+        return hero_disk_refused(HERO_DISK_WHY_TEMP_ROOM);
     }
     /* The system's answer ends in a separator: it goes, unless what is left
      * would be a drive alone (`C:`), which names another folder. */
@@ -937,7 +1194,7 @@ int64_t hero_disk_temp_folder(void *buffer, uint64_t count) {
     }
     length = hero_disk_narrow(wide, (size_t)units, folder, sizeof folder);
     if (length < 0) {
-        return hero_disk_refused(HERO_DISK_LIMIT);
+        return hero_disk_refused(HERO_DISK_WHY_TEMP_ROOM);
     }
     return hero_disk_fill(buffer, count, folder, (size_t)length);
 }
@@ -951,7 +1208,7 @@ int64_t hero_disk_space(const char *path, int64_t *available_bytes, int64_t *fre
 
     hero_disk_clear();
     if (available_bytes == NULL || free_bytes == NULL || total_bytes == NULL) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_wide(path, NULL, wide)) {
         return -1;
@@ -960,17 +1217,17 @@ int64_t hero_disk_space(const char *path, int64_t *available_bytes, int64_t *fre
      * the path is asked to be there, then its volume's own folder is the
      * one asked about. */
     if (GetFileAttributesW(wide) == INVALID_FILE_ATTRIBUTES) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SPACE);
     }
     if (!GetVolumePathNameW(wide, root, (DWORD)HERO_DISK_WIDE)) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SPACE);
     }
     if (!GetDiskFreeSpaceExW(root, &available, &whole, &unreserved)) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SPACE);
     }
     if (available.QuadPart > (ULONGLONG)INT64_MAX || whole.QuadPart > (ULONGLONG)INT64_MAX ||
         unreserved.QuadPart > (ULONGLONG)INT64_MAX) {
-        return hero_disk_refused(HERO_DISK_OTHER);
+        return hero_disk_refused(HERO_DISK_WHY_SPACE_COUNT);
     }
     *available_bytes = (int64_t)available.QuadPart;
     *free_bytes = (int64_t)unreserved.QuadPart;
@@ -984,14 +1241,14 @@ int64_t hero_disk_set_owner(const char *path, int64_t user, int64_t group) {
     (void)path;
     (void)user;
     (void)group;
-    return hero_disk_refused(HERO_DISK_UNSUPPORTED);
+    return hero_disk_refused(HERO_DISK_WHY_NO_OWNERS);
 }
 
 int64_t hero_disk_set_link_owner(const char *path, int64_t user, int64_t group) {
     (void)path;
     (void)user;
     (void)group;
-    return hero_disk_refused(HERO_DISK_UNSUPPORTED);
+    return hero_disk_refused(HERO_DISK_WHY_NO_OWNERS);
 }
 
 #else
@@ -1062,7 +1319,7 @@ static int64_t hero_disk_facts_of(const char *path, bool follow, int64_t *facts,
         return -1;
     }
     if ((follow ? stat(path, &info) : lstat(path, &info)) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     all[HERO_DISK_FACT_KIND] = hero_disk_kind_of_mode(info.st_mode);
     all[HERO_DISK_FACT_SIZE] = (int64_t)info.st_size;
@@ -1084,7 +1341,7 @@ int64_t hero_disk_same(const char *first, const char *second) {
         return -1;
     }
     if (stat(first, &a) != 0 || stat(second, &b) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     return a.st_dev == b.st_dev && a.st_ino == b.st_ino ? 1 : 0;
 }
@@ -1092,13 +1349,13 @@ int64_t hero_disk_same(const char *first, const char *second) {
 int64_t hero_disk_make_folder(const char *path, int64_t permission) {
     hero_disk_clear();
     if (permission < 0 || permission > 07777) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
     if (mkdir(path, (mode_t)permission) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_MAKE_FOLDER);
     }
     return 0;
 }
@@ -1115,19 +1372,19 @@ int64_t hero_disk_remove(const char *path) {
      * a directory (the opening comment says what it would do with one) and
      * a link is removed, never what it names. */
     if (lstat(path, &info) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if (!S_ISDIR(info.st_mode)) {
         if (unlink(path) != 0) {
-            return hero_disk_failed();
+            return hero_disk_failed(HERO_DISK_CALL_REMOVE);
         }
         return 0;
     }
     if (rmdir(path) != 0) {
-        /* POSIX lets a directory that holds something be either number. */
+        /* POSIX lets a directory that holds something be either number: the
+         * table's `also` row. */
         code = errno;
-        hero_disk_fail(code == EEXIST ? HERO_DISK_NOT_EMPTY : hero_disk_kind_of((int64_t)code), (int64_t)code);
-        return -1;
+        return hero_disk_failed_with(HERO_DISK_CALL_REMOVE, (int64_t)code);
     }
     return 0;
 }
@@ -1141,14 +1398,14 @@ int64_t hero_disk_rename(const char *from, const char *to) {
         return -1;
     }
     if (lstat(from, &source) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     /* A directory takes the place of nothing, where `rename` alone would
      * replace an empty one: anything at `to` but the directory itself,
      * under another case of its letters, refuses it. */
     if (S_ISDIR(source.st_mode) && lstat(to, &target) == 0 &&
         !(target.st_dev == source.st_dev && target.st_ino == source.st_ino)) {
-        return hero_disk_refused(HERO_DISK_EXISTS);
+        return hero_disk_refused(HERO_DISK_WHY_EXISTS);
     }
     if (rename(from, to) != 0) {
         int code = errno;
@@ -1164,10 +1421,10 @@ int64_t hero_disk_rename(const char *from, const char *to) {
          * 2608). `lstat`, because a link at `to` is replaced and never
          * what it names; a `to` that cannot be asked keeps the number. */
         if (!S_ISDIR(source.st_mode) && lstat(to, &target) == 0 && S_ISDIR(target.st_mode)) {
-            hero_disk_fail(HERO_DISK_IS_A_DIRECTORY, (int64_t)code);
+            (void)hero_disk_failed_why(HERO_DISK_WHY_IS_FOLDER, (int64_t)code);
             return -1;
         }
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_RENAME, (int64_t)code);
     }
     return 0;
 }
@@ -1213,7 +1470,7 @@ int64_t hero_disk_scan(const char *path, void *buffer, uint64_t count) {
     }
     folder = opendir(path);
     if (folder == NULL) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SCAN);
     }
     /* `readdir` on a stream of this call's own: no other thread holds it,
      * which is all the thread safety POSIX asks of the call. Its NULL is
@@ -1239,7 +1496,7 @@ int64_t hero_disk_scan(const char *path, void *buffer, uint64_t count) {
     }
     (void)closedir(folder);
     if (code != 0) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_SCAN, (int64_t)code);
     }
     return (int64_t)needed;
 }
@@ -1257,10 +1514,10 @@ int64_t hero_disk_link_target(const char *path, void *buffer, uint64_t count) {
     }
     got = readlink(path, target, sizeof target);
     if (got < 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LINK_TARGET);
     }
     if ((size_t)got >= sizeof target) {
-        return hero_disk_refused(HERO_DISK_LIMIT);
+        return hero_disk_refused(HERO_DISK_WHY_LINK_ROOM);
     }
     return hero_disk_fill(buffer, count, target, (size_t)got);
 }
@@ -1276,7 +1533,7 @@ int64_t hero_disk_set_times(const char *path, int64_t written, int64_t read) {
     times[0] = hero_disk_spec(read);
     times[1] = hero_disk_spec(written);
     if (utimensat(AT_FDCWD, path, times, 0) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     return 0;
 }
@@ -1284,13 +1541,13 @@ int64_t hero_disk_set_times(const char *path, int64_t written, int64_t read) {
 int64_t hero_disk_set_length(const char *path, int64_t length) {
     hero_disk_clear();
     if (length < 0) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
     if (truncate(path, (off_t)length) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LENGTH);
     }
     return 0;
 }
@@ -1301,7 +1558,7 @@ int64_t hero_disk_enter(const char *path) {
         return -1;
     }
     if (chdir(path) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_ENTER);
     }
     return 0;
 }
@@ -1339,23 +1596,23 @@ int64_t hero_disk_space(const char *path, int64_t *available_bytes, int64_t *fre
 
     hero_disk_clear();
     if (available_bytes == NULL || free_bytes == NULL || total_bytes == NULL) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
 #if defined(__APPLE__)
     if (statfs(path, &info) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SPACE);
     }
     if (__builtin_mul_overflow((uint64_t)info.f_bavail, (uint64_t)info.f_bsize, &available) ||
         __builtin_mul_overflow((uint64_t)info.f_bfree, (uint64_t)info.f_bsize, &unreserved) ||
         __builtin_mul_overflow((uint64_t)info.f_blocks, (uint64_t)info.f_bsize, &whole)) {
-        return hero_disk_refused(HERO_DISK_OTHER);
+        return hero_disk_refused(HERO_DISK_WHY_SPACE_COUNT);
     }
 #else
     if (statvfs(path, &info) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SPACE);
     }
     /* Blocks are counted in the fragment size, the block size where a
      * volume reports no fragment. */
@@ -1363,7 +1620,7 @@ int64_t hero_disk_space(const char *path, int64_t *available_bytes, int64_t *fre
     if (__builtin_mul_overflow((uint64_t)info.f_bavail, unit, &available) ||
         __builtin_mul_overflow((uint64_t)info.f_bfree, unit, &unreserved) ||
         __builtin_mul_overflow((uint64_t)info.f_blocks, unit, &whole)) {
-        return hero_disk_refused(HERO_DISK_OTHER);
+        return hero_disk_refused(HERO_DISK_WHY_SPACE_COUNT);
     }
 #endif
     *available_bytes = available;
@@ -1387,13 +1644,13 @@ static int64_t hero_disk_own(const char *path, int64_t user, int64_t group, bool
 
     hero_disk_clear();
     if (!hero_disk_id_ok(user, sizeof(uid_t)) || !hero_disk_id_ok(group, sizeof(gid_t))) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
     if ((follow ? chown(path, owner, owners) : lchown(path, owner, owners)) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     return 0;
 }
@@ -1424,6 +1681,32 @@ int64_t hero_disk_last_os_error(void) {
     return hero_disk_os;
 }
 
+/* -- the table's doors (lane b41-errno-files) ------------------------------ */
+
+int64_t hero_disk_last_why(void) {
+    return hero_disk_why;
+}
+
+int64_t hero_disk_whys(void) {
+    return (int64_t)hero_disk_table.count;
+}
+
+int64_t hero_disk_why_at(int64_t row) {
+    return hero_reason_table_at(&hero_disk_table, row);
+}
+
+int64_t hero_disk_why_of(int64_t call, int64_t number) {
+    return hero_reason_table_of(&hero_disk_table, call, number);
+}
+
+int64_t hero_disk_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_table_row(&hero_disk_table, why), call, number, arises);
+}
+
+int64_t hero_disk_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_table_row(&hero_disk_table, why), number, buffer, count);
+}
+
 /* -- round 3 (M-rebel-library, 2026-11-16) -------------------------------
  *
  * Links made, permission set, the facts `hero_disk_facts` does not give, and
@@ -1437,7 +1720,7 @@ int64_t hero_disk_last_os_error(void) {
  * set. */
 static bool hero_disk_through_ok(int64_t through) {
     if (through != 0 && through != 1) {
-        hero_disk_fail(HERO_DISK_INVALID, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
         return false;
     }
     return true;
@@ -1448,7 +1731,7 @@ static bool hero_disk_through_ok(int64_t through) {
  * target included, which `hero_disk_path_ok` would call not found. */
 static bool hero_disk_target_ok(const char *target) {
     if (target == NULL || target[0] == '\0') {
-        hero_disk_fail(HERO_DISK_INVALID, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
         return false;
     }
     return hero_disk_path_ok(target);
@@ -1460,12 +1743,17 @@ static int64_t hero_disk_held(hero_stream *s) {
     int64_t number = hero_stream_hold(s);
 
     if (number < 0) {
-        int64_t why = hero_stream_last_error();
+        int64_t kind = hero_stream_last_error();
 
-        hero_disk_fail(why == HERO_STREAM_NOT_OPEN    ? HERO_DISK_NOT_OPEN
-                       : why == HERO_STREAM_UNSUPPORTED ? HERO_DISK_UNSUPPORTED
-                                                        : HERO_DISK_OTHER,
-                       hero_stream_last_os_error());
+        if (kind == HERO_STREAM_NOT_OPEN) {
+            return hero_disk_refused(HERO_DISK_WHY_LOCK_CLOSED);
+        }
+        if (kind == HERO_STREAM_UNSUPPORTED) {
+            return hero_disk_refused(HERO_DISK_WHY_LOCK_NO_FILE);
+        }
+        /* A hold refuses with those two kinds alone (`hero_stream.c`); any
+         * other is the stream's, kept with its number and no reason here. */
+        hero_disk_fail(HERO_DISK_OTHER, hero_stream_last_os_error());
         return -1;
     }
     return number;
@@ -1492,7 +1780,7 @@ int64_t hero_disk_other_kind(const char *path, int64_t through) {
     }
     h = hero_disk_open(wide, FILE_READ_ATTRIBUTES, through == 1);
     if (h == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     /* `FILE_TYPE_UNKNOWN` is a failure only where the system then names
      * one: the number is cleared first, so a stale one is not read. */
@@ -1501,7 +1789,7 @@ int64_t hero_disk_other_kind(const char *path, int64_t through) {
     code = GetLastError();
     (void)CloseHandle(h);
     if (type == FILE_TYPE_UNKNOWN && code != NO_ERROR) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_LOOK, (int64_t)code);
     }
     if (type == FILE_TYPE_DISK) {
         return HERO_DISK_OTHER_NONE;
@@ -1522,23 +1810,23 @@ int64_t hero_disk_made(const char *path, int64_t through, int64_t *made) {
 
     hero_disk_clear();
     if (made == NULL) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_through_ok(through) || !hero_disk_wide(path, NULL, wide)) {
         return -1;
     }
     h = hero_disk_open(wide, FILE_READ_ATTRIBUTES, through == 1);
     if (h == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if (!GetFileInformationByHandle(h, &info)) {
-        return hero_disk_failed_closing(h);
+        return hero_disk_failed_closing(HERO_DISK_CALL_LOOK, h);
     }
     (void)CloseHandle(h);
     /* 1601-01-01 exactly is the system's "no time": a volume that keeps
      * none. */
     if (info.ftCreationTime.dwLowDateTime == 0 && info.ftCreationTime.dwHighDateTime == 0) {
-        return hero_disk_refused(HERO_DISK_UNSUPPORTED);
+        return hero_disk_refused(HERO_DISK_WHY_NO_BIRTH);
     }
     *made = hero_disk_ns_of(info.ftCreationTime);
     return 0;
@@ -1550,9 +1838,9 @@ int64_t hero_disk_owner(const char *path, int64_t through, int64_t *user, int64_
     (void)through;
     hero_disk_clear();
     if (user == NULL || group == NULL) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
-    return hero_disk_refused(HERO_DISK_UNSUPPORTED);
+    return hero_disk_refused(HERO_DISK_WHY_NO_OWNERS);
 }
 
 int64_t hero_disk_link(const char *existing, const char *name) {
@@ -1567,13 +1855,13 @@ int64_t hero_disk_link(const char *existing, const char *name) {
     /* The attributes of the name itself, a link's own where it is one. */
     attributes = GetFileAttributesW(from);
     if (attributes == INVALID_FILE_ATTRIBUTES) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0 && (attributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0) {
-        return hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+        return hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
     }
     if (!CreateHardLinkW(to, from, NULL)) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LINK);
     }
     return 0;
 }
@@ -1633,7 +1921,7 @@ int64_t hero_disk_symlink(const char *target, const char *name) {
         flags |= SYMBOLIC_LINK_FLAG_DIRECTORY;
     }
     if (!CreateSymbolicLinkW(to, text, flags)) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SYMLINK);
     }
     return 0;
 }
@@ -1650,17 +1938,17 @@ static int64_t hero_disk_mark(const char *path, int64_t permission, bool follow)
 
     hero_disk_clear();
     if (permission < 0 || permission > 07777) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_wide(path, NULL, wide)) {
         return -1;
     }
     h = hero_disk_open(wide, FILE_READ_ATTRIBUTES | FILE_WRITE_ATTRIBUTES, follow);
     if (h == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     if (!GetFileInformationByHandleEx(h, FileBasicInfo, &basic, sizeof basic)) {
-        return hero_disk_failed_closing(h);
+        return hero_disk_failed_closing(HERO_DISK_CALL_CHANGE, h);
     }
     wanted = (permission & 0222) == 0 ? (basic.FileAttributes | FILE_ATTRIBUTE_READONLY)
                                       : (basic.FileAttributes & ~(DWORD)FILE_ATTRIBUTE_READONLY);
@@ -1670,7 +1958,7 @@ static int64_t hero_disk_mark(const char *path, int64_t permission, bool follow)
     basic.LastWriteTime.QuadPart = 0;
     basic.ChangeTime.QuadPart = 0;
     if (!SetFileInformationByHandle(h, FileBasicInfo, &basic, sizeof basic)) {
-        return hero_disk_failed_closing(h);
+        return hero_disk_failed_closing(HERO_DISK_CALL_CHANGE, h);
     }
     (void)CloseHandle(h);
     return 0;
@@ -1695,14 +1983,14 @@ int64_t hero_disk_set_link_times(const char *path, int64_t written, int64_t read
         return -1;
     }
     if (!hero_disk_filetime(written, &written_at) || !hero_disk_filetime(read, &read_at)) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     h = hero_disk_open(wide, FILE_WRITE_ATTRIBUTES, false);
     if (h == INVALID_HANDLE_VALUE) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     if (!SetFileTime(h, NULL, &read_at, &written_at)) {
-        return hero_disk_failed_closing(h);
+        return hero_disk_failed_closing(HERO_DISK_CALL_CHANGE, h);
     }
     (void)CloseHandle(h);
     return 0;
@@ -1718,7 +2006,7 @@ int64_t hero_disk_lock(hero_stream *s, int64_t how, int64_t wait) {
 
     hero_disk_clear();
     if ((how != HERO_DISK_LOCK_SHARED && how != HERO_DISK_LOCK_EXCLUSIVE) || (wait != 0 && wait != 1)) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     number = hero_disk_held(s);
     if (number < 0) {
@@ -1742,7 +2030,7 @@ int64_t hero_disk_lock(hero_stream *s, int64_t how, int64_t wait) {
     code = locked ? 0 : GetLastError();
     (void)hero_stream_release(s);
     if (!locked) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_LOCK, (int64_t)code);
     }
     return 0;
 }
@@ -1763,7 +2051,7 @@ int64_t hero_disk_unlock(hero_stream *s) {
     code = unlocked ? 0 : GetLastError();
     (void)hero_stream_release(s);
     if (!unlocked && code != ERROR_NOT_LOCKED) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_LOCK, (int64_t)code);
     }
     return 0;
 }
@@ -1783,7 +2071,7 @@ int64_t hero_disk_other_kind(const char *path, int64_t through) {
         return -1;
     }
     if (hero_disk_stat_of(path, through, &info) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if (S_ISREG(info.st_mode) || S_ISDIR(info.st_mode) || S_ISLNK(info.st_mode)) {
         return HERO_DISK_OTHER_NONE;
@@ -1806,7 +2094,7 @@ int64_t hero_disk_other_kind(const char *path, int64_t through) {
 int64_t hero_disk_made(const char *path, int64_t through, int64_t *made) {
     hero_disk_clear();
     if (made == NULL) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_through_ok(through) || !hero_disk_path_ok(path)) {
         return -1;
@@ -1815,7 +2103,7 @@ int64_t hero_disk_made(const char *path, int64_t through, int64_t *made) {
     struct stat info;
 
     if (hero_disk_stat_of(path, through, &info) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     *made = hero_disk_ns((int64_t)info.st_birthtimespec.tv_sec, (int64_t)info.st_birthtimespec.tv_nsec);
     return 0;
@@ -1824,15 +2112,15 @@ int64_t hero_disk_made(const char *path, int64_t through, int64_t *made) {
 
     memset(&info, 0, sizeof info);
     if (syscall(SYS_statx, AT_FDCWD, path, through == 1 ? 0 : AT_SYMLINK_NOFOLLOW, STATX_BTIME, &info) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if ((info.stx_mask & STATX_BTIME) == 0) {
-        return hero_disk_refused(HERO_DISK_UNSUPPORTED);
+        return hero_disk_refused(HERO_DISK_WHY_NO_BIRTH);
     }
     *made = hero_disk_ns((int64_t)info.stx_btime.tv_sec, (int64_t)info.stx_btime.tv_nsec);
     return 0;
 #else
-    return hero_disk_refused(HERO_DISK_UNSUPPORTED);
+    return hero_disk_refused(HERO_DISK_WHY_NO_BIRTH);
 #endif
 }
 
@@ -1841,13 +2129,13 @@ int64_t hero_disk_owner(const char *path, int64_t through, int64_t *user, int64_
 
     hero_disk_clear();
     if (user == NULL || group == NULL) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_through_ok(through) || !hero_disk_path_ok(path)) {
         return -1;
     }
     if (hero_disk_stat_of(path, through, &info) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     *user = (int64_t)info.st_uid;
     *group = (int64_t)info.st_gid;
@@ -1862,13 +2150,13 @@ int64_t hero_disk_link(const char *existing, const char *name) {
         return -1;
     }
     if (lstat(existing, &info) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if (S_ISDIR(info.st_mode)) {
-        return hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+        return hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
     }
     if (linkat(AT_FDCWD, existing, AT_FDCWD, name, 0) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LINK);
     }
     return 0;
 }
@@ -1879,7 +2167,7 @@ int64_t hero_disk_symlink(const char *target, const char *name) {
         return -1;
     }
     if (symlink(target, name) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SYMLINK);
     }
     return 0;
 }
@@ -1887,13 +2175,13 @@ int64_t hero_disk_symlink(const char *target, const char *name) {
 int64_t hero_disk_set_permission(const char *path, int64_t permission) {
     hero_disk_clear();
     if (permission < 0 || permission > 07777) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
     if (chmod(path, (mode_t)permission) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     return 0;
 }
@@ -1901,7 +2189,7 @@ int64_t hero_disk_set_permission(const char *path, int64_t permission) {
 int64_t hero_disk_set_link_permission(const char *path, int64_t permission) {
     hero_disk_clear();
     if (permission < 0 || permission > 07777) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     if (!hero_disk_path_ok(path)) {
         return -1;
@@ -1910,12 +2198,9 @@ int64_t hero_disk_set_link_permission(const char *path, int64_t permission) {
         int code = errno;
 
         /* Linux keeps no bits of a link's own, and says so with
-         * `EOPNOTSUPP`, which Darwin numbers apart from `ENOTSUP`. */
-        if (code == EOPNOTSUPP) {
-            hero_disk_fail(HERO_DISK_UNSUPPORTED, (int64_t)code);
-            return -1;
-        }
-        return hero_disk_failed_with((int64_t)code);
+         * `EOPNOTSUPP`, which Darwin numbers apart from `ENOTSUP`: the
+         * table's rows. */
+        return hero_disk_failed_with(HERO_DISK_CALL_CHANGE, (int64_t)code);
     }
     return 0;
 }
@@ -1930,7 +2215,7 @@ int64_t hero_disk_set_link_times(const char *path, int64_t written, int64_t read
     times[0] = hero_disk_spec(read);
     times[1] = hero_disk_spec(written);
     if (utimensat(AT_FDCWD, path, times, AT_SYMLINK_NOFOLLOW) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     return 0;
 }
@@ -1955,7 +2240,7 @@ int64_t hero_disk_lock(hero_stream *s, int64_t how, int64_t wait) {
 
     hero_disk_clear();
     if ((how != HERO_DISK_LOCK_SHARED && how != HERO_DISK_LOCK_EXCLUSIVE) || (wait != 0 && wait != 1)) {
-        return hero_disk_refused(HERO_DISK_INVALID);
+        return hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
     }
     number = hero_disk_held(s);
     if (number < 0) {
@@ -1964,12 +2249,9 @@ int64_t hero_disk_lock(hero_stream *s, int64_t how, int64_t wait) {
     operation = (how == HERO_DISK_LOCK_EXCLUSIVE ? LOCK_EX : LOCK_SH) | (wait == 0 ? LOCK_NB : 0);
     code = hero_disk_flock(number, operation);
     (void)hero_stream_release(s);
-    if (code == EWOULDBLOCK) {
-        hero_disk_fail(HERO_DISK_BUSY, (int64_t)code);
-        return -1;
-    }
+    /* `EWOULDBLOCK`, a lock another program holds, is the table's `HELD`. */
     if (code != 0) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_LOCK, (int64_t)code);
     }
     return 0;
 }
@@ -1986,7 +2268,7 @@ int64_t hero_disk_unlock(hero_stream *s) {
     code = hero_disk_flock(number, LOCK_UN);
     (void)hero_stream_release(s);
     if (code != 0) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_LOCK, (int64_t)code);
     }
     return 0;
 }
@@ -2031,6 +2313,7 @@ _Static_assert(sizeof(void *) == 8 && sizeof(uintptr_t) == 8, "a map's handle ca
  * system's own bound on open files sooner on most machines (256 descriptors
  * by default on Darwin), since each map keeps its file open. */
 #define HERO_DISK_MAP_SLOTS 4096u
+_Static_assert(HERO_DISK_MAP_SLOTS == 4096u, "the row of a full table of maps names 4,096 maps");
 _Static_assert(HERO_DISK_MAP_SLOTS <= HERO_DISK_MAP_INDEX_MASK, "an index plus one fits below a handle's life");
 _Static_assert((HERO_DISK_MAP_LIFE_MOST << HERO_DISK_MAP_INDEX_BITS) < (UINT64_C(1) << HERO_HANDLE_TAG_SHIFT),
                "a life stays below the tag");
@@ -2176,7 +2459,7 @@ static hero_disk_map *hero_disk_map_keep(unsigned char *base, uint64_t size, her
 
     if (!room) {
         (void)hero_disk_map_end(base, size, file);
-        hero_disk_fail(HERO_DISK_LIMIT, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_MAPS_FULL);
         return NULL;
     }
     hero_disk_clear();
@@ -2201,7 +2484,7 @@ static bool hero_disk_map_take(hero_disk_map *m, hero_disk_map_use *use) {
     hero_disk_maps_leave();
 
     if (slot == NULL) {
-        hero_disk_fail(HERO_DISK_NOT_OPEN, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_MAP_CLOSED);
         return false;
     }
     return true;
@@ -2238,11 +2521,11 @@ static bool hero_disk_map_shrunk(hero_disk_file file, uint64_t end);
 static bool hero_disk_map_range_ok(const hero_disk_map_use *use, int64_t offset, const void *buffer, uint64_t count) {
     if (offset < 0 || (uint64_t)offset > use->size || count > use->size - (uint64_t)offset ||
         (buffer == NULL && count > 0)) {
-        hero_disk_fail(HERO_DISK_INVALID, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_MAP_RANGE);
         return false;
     }
     if (count > 0 && hero_disk_map_shrunk(use->file, (uint64_t)offset + count)) {
-        hero_disk_fail(HERO_DISK_SHRUNK, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_SHRUNK);
         return false;
     }
     return true;
@@ -2262,22 +2545,22 @@ int64_t hero_disk_replace(const char *from, const char *to) {
     }
     was = GetFileAttributesW(source);
     if (was == INVALID_FILE_ATTRIBUTES) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if ((was & FILE_ATTRIBUTE_DIRECTORY) != 0) {
-        return hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+        return hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
     }
     if (wcscmp(source, target) == 0) {
         return 0;
     }
     there = GetFileAttributesW(target);
     if (there != INVALID_FILE_ATTRIBUTES && (there & FILE_ATTRIBUTE_DIRECTORY) != 0) {
-        return hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+        return hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
     }
     /* No `MOVEFILE_COPY_ALLOWED`: a move between volumes fails and moves
      * nothing, so the step stays one step. */
     if (!MoveFileExW(source, target, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_RENAME);
     }
     return 0;
 }
@@ -2285,7 +2568,7 @@ int64_t hero_disk_replace(const char *from, const char *to) {
 int64_t hero_disk_sync_folder(const char *path) {
     (void)path;
     hero_disk_clear();
-    return hero_disk_refused(HERO_DISK_UNSUPPORTED);
+    return hero_disk_refused(HERO_DISK_WHY_NO_FOLDER_SYNC);
 }
 
 static int64_t hero_disk_map_end(unsigned char *base, uint64_t size, hero_disk_file file) {
@@ -2320,7 +2603,7 @@ hero_disk_map *hero_disk_map_open(const char *path, int64_t how) {
 
     hero_disk_clear();
     if (how < HERO_DISK_MAP_READ || how > HERO_DISK_MAP_COPY) {
-        (void)hero_disk_refused(HERO_DISK_INVALID);
+        (void)hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
         return NULL;
     }
     if (!hero_disk_wide(path, NULL, wide)) {
@@ -2330,26 +2613,26 @@ hero_disk_map *hero_disk_map_open(const char *path, int64_t how) {
      * one with a number it gives other refusals too, so it is asked first. */
     attributes = GetFileAttributesW(wide);
     if (attributes == INVALID_FILE_ATTRIBUTES) {
-        (void)hero_disk_failed();
+        (void)hero_disk_failed(HERO_DISK_CALL_MAP_OPEN);
         return NULL;
     }
     if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
-        (void)hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+        (void)hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
         return NULL;
     }
     file = CreateFileW(wide, GENERIC_READ | (how == HERO_DISK_MAP_READ_WRITE ? GENERIC_WRITE : 0), HERO_DISK_SHARE,
                        NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) {
-        (void)hero_disk_failed();
+        (void)hero_disk_failed(HERO_DISK_CALL_MAP_OPEN);
         return NULL;
     }
     if (GetFileType(file) != FILE_TYPE_DISK) {
         (void)CloseHandle(file);
-        (void)hero_disk_refused(HERO_DISK_INVALID);
+        (void)hero_disk_refused(HERO_DISK_WHY_MAP_NOT_FILE);
         return NULL;
     }
     if (!GetFileSizeEx(file, &length) || length.QuadPart < 0) {
-        (void)hero_disk_failed_closing(file);
+        (void)hero_disk_failed_closing(HERO_DISK_CALL_MAP_OPEN, file);
         return NULL;
     }
     size = (uint64_t)length.QuadPart;
@@ -2363,7 +2646,7 @@ hero_disk_map *hero_disk_map_open(const char *path, int64_t how) {
 
         mapping = CreateFileMappingW(file, NULL, protect, 0, 0, NULL);
         if (mapping == NULL) {
-            (void)hero_disk_failed_closing(file);
+            (void)hero_disk_failed_closing(HERO_DISK_CALL_MAP_VIEW, file);
             return NULL;
         }
         /* The view keeps the mapping alive, so its handle is closed at once. */
@@ -2372,7 +2655,7 @@ hero_disk_map *hero_disk_map_open(const char *path, int64_t how) {
         (void)CloseHandle(mapping);
         if (base == NULL) {
             (void)CloseHandle(file);
-            (void)hero_disk_failed_with((int64_t)code);
+            (void)hero_disk_failed_with(HERO_DISK_CALL_MAP_VIEW, (int64_t)code);
             return NULL;
         }
     }
@@ -2400,17 +2683,17 @@ int64_t hero_disk_replace(const char *from, const char *to) {
         return -1;
     }
     if (lstat(from, &source) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_LOOK);
     }
     if (S_ISDIR(source.st_mode)) {
-        return hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+        return hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
     }
     /* A link at `to` is replaced itself, whatever it names. */
     if (lstat(to, &target) == 0 && S_ISDIR(target.st_mode)) {
-        return hero_disk_refused(HERO_DISK_IS_A_DIRECTORY);
+        return hero_disk_refused(HERO_DISK_WHY_IS_FOLDER);
     }
     if (rename(from, to) != 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_RENAME);
     }
     return 0;
 }
@@ -2445,12 +2728,12 @@ int64_t hero_disk_sync_folder(const char *path) {
         fd = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
     } while (fd < 0 && errno == EINTR);
     if (fd < 0) {
-        return hero_disk_failed();
+        return hero_disk_failed(HERO_DISK_CALL_SYNC_FOLDER);
     }
     code = hero_disk_full_sync(fd);
     (void)close(fd);
     if (code != 0) {
-        return hero_disk_failed_with((int64_t)code);
+        return hero_disk_failed_with(HERO_DISK_CALL_SYNC_FOLDER, (int64_t)code);
     }
     return 0;
 }
@@ -2487,7 +2770,7 @@ hero_disk_map *hero_disk_map_open(const char *path, int64_t how) {
 
     hero_disk_clear();
     if (how < HERO_DISK_MAP_READ || how > HERO_DISK_MAP_COPY) {
-        (void)hero_disk_refused(HERO_DISK_INVALID);
+        (void)hero_disk_refused(HERO_DISK_WHY_ARGUMENT);
         return NULL;
     }
     if (!hero_disk_path_ok(path)) {
@@ -2499,18 +2782,18 @@ hero_disk_map *hero_disk_map_open(const char *path, int64_t how) {
         fd = open(path, (how == HERO_DISK_MAP_READ_WRITE ? O_RDWR : O_RDONLY) | O_CLOEXEC | O_NOCTTY | O_NONBLOCK);
     } while (fd < 0 && errno == EINTR);
     if (fd < 0) {
-        (void)hero_disk_failed();
+        (void)hero_disk_failed(HERO_DISK_CALL_MAP_OPEN);
         return NULL;
     }
     if (fstat(fd, &info) != 0) {
         code = errno;
         (void)close(fd);
-        (void)hero_disk_failed_with((int64_t)code);
+        (void)hero_disk_failed_with(HERO_DISK_CALL_MAP_OPEN, (int64_t)code);
         return NULL;
     }
     if (!S_ISREG(info.st_mode) || info.st_size < 0) {
         (void)close(fd);
-        (void)hero_disk_refused(S_ISDIR(info.st_mode) ? HERO_DISK_IS_A_DIRECTORY : HERO_DISK_INVALID);
+        (void)hero_disk_refused(S_ISDIR(info.st_mode) ? HERO_DISK_WHY_IS_FOLDER : HERO_DISK_WHY_MAP_NOT_FILE);
         return NULL;
     }
     size = (uint64_t)info.st_size;
@@ -2521,12 +2804,9 @@ hero_disk_map *hero_disk_map_open(const char *path, int64_t how) {
         if (made == MAP_FAILED) {
             code = errno;
             (void)close(fd);
-            /* A volume that maps no file says so with `ENODEV`. */
-            if (code == ENODEV) {
-                hero_disk_fail(HERO_DISK_UNSUPPORTED, (int64_t)code);
-                return NULL;
-            }
-            (void)hero_disk_failed_with((int64_t)code);
+            /* A volume that maps no file says so with `ENODEV`, the
+             * table's `NO_MAPPING`. */
+            (void)hero_disk_failed_with(HERO_DISK_CALL_MAP_VIEW, (int64_t)code);
             return NULL;
         }
         base = made;
@@ -2558,7 +2838,7 @@ int64_t hero_disk_map_size(hero_disk_map *m) {
     hero_disk_maps_leave();
 
     if (slot == NULL) {
-        hero_disk_fail(HERO_DISK_NOT_OPEN, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_MAP_CLOSED);
         return -1;
     }
     hero_disk_clear();
@@ -2592,7 +2872,7 @@ int64_t hero_disk_map_write(hero_disk_map *m, int64_t offset, const void *data, 
     }
     if (use.how == HERO_DISK_MAP_READ) {
         hero_disk_map_done(&use);
-        hero_disk_fail(HERO_DISK_INVALID, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_MAP_READ_ONLY);
         return -1;
     }
     if (!hero_disk_map_range_ok(&use, offset, data, count)) {
@@ -2619,7 +2899,7 @@ int64_t hero_disk_map_flush(hero_disk_map *m) {
     }
     hero_disk_map_done(&use);
     if (code != 0) {
-        return hero_disk_failed_with(code);
+        return hero_disk_failed_with(HERO_DISK_CALL_MAP_FLUSH, code);
     }
     return 0;
 }
@@ -2648,7 +2928,7 @@ int64_t hero_disk_map_close(hero_disk_map *m) {
     hero_disk_maps_leave();
 
     if (slot == NULL) {
-        hero_disk_fail(HERO_DISK_NOT_OPEN, 0);
+        (void)hero_disk_refused(HERO_DISK_WHY_MAP_CLOSED);
         return -1;
     }
     hero_disk_clear();
@@ -2656,7 +2936,7 @@ int64_t hero_disk_map_close(hero_disk_map *m) {
         code = hero_disk_map_end(base, size, file);
     }
     if (code != 0) {
-        return hero_disk_failed_with(code);
+        return hero_disk_failed_with(HERO_DISK_CALL_MAP_CLOSE, code);
     }
     return 0;
 }

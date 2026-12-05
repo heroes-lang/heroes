@@ -45,32 +45,49 @@ record Entry
     # Whether the system keeps it out of its file manager.
     hidden: bool
 
-# The words a refused list is told in, by the kind the layer gave.
+# The words a refused list is told in: the words of its reason, a row of the
+# floor's one table (lane b41-errno-files), its code the kind's; until then
+# one sentence a kind, so mounts added on eight readings read *the system
+# refused the list (its number 0)* and a process out of descriptors *the
+# system had no room to list the volumes, or a figure passed the largest
+# i64*.
 function failed<T>() -> T?
     kind = hero_volumes.last_error()
-    number = hero_volumes.last_os_error()
+    words = said(why: hero_volumes.last_why(), number: hero_volumes.last_os_error())
+    return fail(code: code_of(kind), msg: words)
 
+# The code of `kind`, a kind of the floor.
+function code_of(kind: i64) -> str
     if kind == hero_volumes.HERO_VOLUMES_UNSUPPORTED
-        return fail(
-            code: codes.UNSUPPORTED,
-            msg: "the mounted volumes are not listed on this system: Darwin, Linux with /proc mounted, and Windows are"
-        )
+        return codes.UNSUPPORTED
 
     if kind == hero_volumes.HERO_VOLUMES_DENIED
-        return fail(
-            code: codes.PERMISSION,
-            msg: f"the system does not let this program read its table of mounts (its number {number})"
-        )
+        return codes.PERMISSION
 
     if kind == hero_volumes.HERO_VOLUMES_LIMIT
-        return fail(
-            code: codes.LIMIT,
-            msg: f"the system had no room to list the volumes, or a figure passed the largest i64 (its number {number})"
-        )
+        return codes.LIMIT
 
     if kind == hero_volumes.HERO_VOLUMES_INVALID
-        return fail(code: codes.INVALID, msg: "the list of volumes was asked with a count and no room")
-    return fail(code: codes.FAILED, msg: f"the system refused the list of volumes (its number {number})")
+        return codes.INVALID
+    return codes.FAILED
+
+# The words of the reason `why`, a row of the floor's one table, the
+# platform's number `number` in them; the system's number alone where this
+# platform holds no row for it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_volumes.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return f"the system refused the list of volumes (system error {number})"
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_volumes.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return f"the system refused the list of volumes (system error {number})"
+    return room.validated_bytes().default("")
 
 # The whole list of volumes, read once and asked again with more room where
 # it did not fit. Fails with the layer's kind as a code, `failed` where the

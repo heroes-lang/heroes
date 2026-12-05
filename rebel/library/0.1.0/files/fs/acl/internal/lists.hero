@@ -73,11 +73,14 @@ function reason_words(reason: i64) -> str
     if reason == hero_acl.HERO_ACL_CANNOT_DENY
         return "Linux's lists only allow"
 
+    # Each system's own set named, the three of them (lane b41-errno-files:
+    # until then the words named Linux's and Darwin's alone, and Darwin's
+    # wrongly, for a right or a flag Windows or Darwin refused).
     if reason == hero_acl.HERO_ACL_CANNOT_RIGHT
-        return "it grants a right this system's lists have no place for: Linux's grant read (`READ_DATA`), write (`WRITE_DATA`) and execute (`EXECUTE`) alone, Darwin's no generic right"
+        return "it grants a right this system's lists have no place for: Linux's grant read (`READ_DATA`), write (`WRITE_DATA`) and execute (`EXECUTE`) alone, Darwin's the fourteen from `READ_DATA` to `SYNCHRONIZE` and no generic right, Windows' a mask of 32 bits"
 
     if reason == hero_acl.HERO_ACL_CANNOT_FLAG
-        return "it carries a flag this system's lists have no place for: on Linux an entry carries none, or a folder's default entries' whole set, `LINUX_DEFAULT`"
+        return "it carries a flag this system's lists have no place for: on Linux an entry carries none, or a folder's default entries' whole set, `LINUX_DEFAULT`; on Darwin and Windows the five from `FILE_INHERIT` to `INHERITED` alone"
 
     if reason == hero_acl.HERO_ACL_CANNOT_PROTECT
         return "Linux's lists cannot be protected from a parent's: they inherit only when a file is made"
@@ -90,7 +93,9 @@ function reason_words(reason: i64) -> str
     return f"the layer gave the reason {reason}"
 
 # The failure of `asked` where a call of the floor answered -1: its kind as a
-# code, and what the system found in words.
+# code, and the words of its reason, a row of the floor's one table (lane
+# b41-errno-files), or for an entry a list cannot hold its place and its own
+# reason; the kind's own words where the floor names neither.
 function failed<T>(asked: str) -> T?
     kind = hero_acl.last_error()
     number = hero_acl.last_os_error()
@@ -98,6 +103,10 @@ function failed<T>(asked: str) -> T?
     if kind == hero_acl.HERO_ACL_CANNOT
         place = if_entry(number)
         return fail(code: UNSUPPORTED, msg: f"{asked}: {place}{reason_words(hero_acl.last_reason())}")
+    words = said(why: hero_acl.last_why(), number: number)
+
+    if words != ""
+        return fail(code: code_of(kind), msg: f"{asked}: {words}")
 
     if kind == hero_acl.HERO_ACL_INVALID
         return fail(
@@ -132,6 +141,51 @@ function failed<T>(asked: str) -> T?
     if kind == hero_acl.HERO_ACL_NOT_TEXT
         return fail(code: NOT_TEXT, msg: f"{asked}: the path or the name is not UTF-8")
     return fail(code: FAILED, msg: f"{asked}: the system refused it, its number {number}")
+
+# The words of the reason `why`, a row of the floor's one table, the
+# platform's number `number` in them; "" for no reason, or one this platform
+# holds no row for.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_acl.why_words(why: why, number: number, @none, n: 0)
+
+    if why == 0 || need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_acl.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
+
+# The code of `kind`, a kind of the floor that is no entry it cannot hold.
+function code_of(kind: i64) -> str
+    if kind == hero_acl.HERO_ACL_INVALID
+        return INVALID
+
+    if kind == hero_acl.HERO_ACL_NOT_FOUND
+        return FILE_NOT_FOUND
+
+    if kind == hero_acl.HERO_ACL_UNKNOWN
+        return NOT_FOUND
+
+    if kind == hero_acl.HERO_ACL_DENIED
+        return PERMISSION
+
+    if kind == hero_acl.HERO_ACL_NOT_A_DIRECTORY
+        return NOT_A_DIRECTORY
+
+    if kind == hero_acl.HERO_ACL_LIMIT
+        return LIMIT
+
+    if kind == hero_acl.HERO_ACL_UNSUPPORTED
+        return UNSUPPORTED
+
+    if kind == hero_acl.HERO_ACL_NOT_TEXT
+        return NOT_TEXT
+    return FAILED
 
 # Which entry the layer named, in words: `the entry at 2: `, or nothing for
 # the list's own protection, place 0.

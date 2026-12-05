@@ -1,0 +1,253 @@
+# The walk of the floor's one table of the reasons the list of volumes fails
+# for, `hero_volumes.h` (lane b41-errno-files, 2026-12-04), which `fs`'s test
+# of that table runs (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED**: asked by its call and its
+# number (`hero_volumes.why_of`), so the classifier and the table agree row
+# for row, every row the floor names itself shown NOT to be what its number
+# alone gives, and its code and its words asserted, fed by its number. No
+# row is made here: a count with no room the binding never hands, since it
+# sizes the buffer to the count, and the rest need a table of mounts that
+# grows on every reading, a volume past 64 bits, no `/proc`, which a test does
+# not make. The floor's own tests list the volumes this machine has. Windows'
+# rows are fed, unrun on the day this was written.
+
+use fs/hero_volumes
+use fs/internal/codes
+use fs/internal/volumes
+
+# What a reason is owed: its code and its words.
+record Owed
+    code: str
+    words: str
+
+function kind_of(why: i64) -> i64
+    call: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    return hero_volumes.why_kind(why: why, call: @call, number: @number, arises: @arises)
+
+function call_of(why: i64) -> i64
+    call: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    _ = hero_volumes.why_kind(why: why, call: @call, number: @number, arises: @arises)
+    return call
+
+function number_of(why: i64) -> i64
+    call: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    _ = hero_volumes.why_kind(why: why, call: @call, number: @number, arises: @arises)
+    return number
+
+# The number `why` is fed and asked with: its row's, or one no row holds for
+# a call's last row, which holds every number no other row does, and for a
+# reason the floor names itself, which no number gives: the two numbers below
+# 0 a row holds, no system's number on this layer.
+function fed_number(why: i64) -> i64
+    number = number_of(why)
+
+    if number < 0
+        return 999999
+    return number
+
+function holds(why: i64) -> bool
+    return kind_of(why) >= 0
+
+function on_windows() -> bool
+    return holds(hero_volumes.HERO_VOLUMES_WHY_NO_LISTING)
+
+function classified(why: i64) -> bool
+    call = call_of(why)
+    got = hero_volumes.why_of(call: call, number: fed_number(why))
+
+    if call == hero_volumes.HERO_VOLUMES_CALL_LAYER
+        if got != why
+            return true
+        print(f"reason {why}: the floor's own, and its number {number_of(why)} alone gives it")
+        return false
+
+    if got == why
+        return true
+    print(f"reason {why}: its number {number_of(why)} at call {call} gives {got}")
+    return false
+
+function numbered(number: i64) -> str
+    return f"(system error {number})"
+
+# The code and the words `why` is owed on this platform, the system's number
+# `number` in them.
+function owed_of(why: i64, number: i64) -> Owed
+    if why == hero_volumes.HERO_VOLUMES_WHY_ARGUMENT
+        return Owed(code: codes.INVALID, words: "the list of volumes was asked with a count and no room")
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_NO_SYSTEM
+        return Owed(
+            code: codes.UNSUPPORTED,
+            words: "this system has no list of volumes this layer reads: Darwin, Linux and Windows do"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_ANSWER_ROOM
+        return Owed(code: codes.LIMIT, words: "the list of volumes is longer than 64 bits count")
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_CALL_ROOM
+        return Owed(
+            code: codes.LIMIT,
+            words: "the system holds more mounts than one call of Darwin's lists, its room counted in 31 bits"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_LAYER_MEMORY
+        return Owed(code: codes.LIMIT, words: "this layer had no memory left for the list")
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_RETRIES
+        return Owed(
+            code: codes.FAILED,
+            words: "mounts were added while the list was read, on each of 8 readings, so it was not read whole"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_FIGURE_PAST
+        return Owed(code: codes.LIMIT, words: "a volume counts more bytes than 64 bits hold")
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_TABLE_LONG
+        return Owed(
+            code: codes.LIMIT,
+            words: "the system's table of mounts is longer than the 2,147,483,647 bytes this layer reads"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_NO_TABLE
+        return Owed(
+            code: codes.UNSUPPORTED,
+            words: f"this system shows no table of mounts at `/proc/self/mountinfo`: its `/proc` is not mounted, or is another's {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_NOT_A_FOLDER
+        return Owed(
+            code: codes.FAILED,
+            words: f"a part of the path `/proc/self/mountinfo` is not a folder {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_DENIED && on_windows()
+        return Owed(code: codes.PERMISSION, words: f"this user may not list the volumes {numbered(number)}")
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_DENIED
+        return Owed(
+            code: codes.PERMISSION,
+            words: f"this user may not read the system's table of mounts {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_NO_MEMORY
+        return Owed(code: codes.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_NO_DESCRIPTOR && on_windows()
+        return Owed(
+            code: codes.LIMIT,
+            words: f"this program holds as many handles as it may open, and the call needed one more {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_NO_DESCRIPTOR
+        return Owed(
+            code: codes.LIMIT,
+            words: f"this program holds as many descriptors as it may open, and the call needed one more {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_NO_OPEN_FILE
+        return Owed(
+            code: codes.LIMIT,
+            words: f"the system holds as many open files as it allows, and the call needed one more {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_IO && holds(hero_volumes.HERO_VOLUMES_WHY_CALL_ROOM)
+        return Owed(
+            code: codes.FAILED,
+            words: f"an input or output error reading the system's mounts {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_IO
+        return Owed(
+            code: codes.FAILED,
+            words: f"an input or output error reading the system's table of mounts {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_INTERRUPTED
+        return Owed(code: codes.FAILED, words: f"a signal interrupted the call {numbered(number)}")
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_PATH_LONG
+        return Owed(
+            code: codes.INVALID,
+            words: f"the path of the table of mounts is too long, which `/proc/self/mountinfo` never is {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_LOOPS
+        return Owed(
+            code: codes.INVALID,
+            words: f"the path of the table of mounts runs through links that loop, which `/proc/self/mountinfo` never does {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_FAULT
+        return Owed(
+            code: codes.FAILED,
+            words: f"the system was handed an address outside this process, which this layer never hands it {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_BAD_DESCRIPTOR
+        return Owed(
+            code: codes.FAILED,
+            words: f"the system refused a descriptor this layer holds open {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_NO_LISTING
+        return Owed(
+            code: codes.UNSUPPORTED,
+            words: f"Windows does not list its volumes to this layer {numbered(number)}"
+        )
+
+    if why == hero_volumes.HERO_VOLUMES_WHY_REFUSED
+        return Owed(
+            code: codes.FAILED,
+            words: "the system refused it, for a reason this layer does not name (system error 999999)"
+        )
+    return Owed(code: "", words: f"no words owed for reason {why}")
+
+# Whether the row of `why` is walked, fed by its number.
+function walked(why: i64) -> bool
+    o = owed_of(why: why, number: fed_number(why))
+
+    if o.code == ""
+        print(f"reason {why}: {o.words}")
+        return false
+
+    words = volumes.said(why: why, number: fed_number(why))
+    code = volumes.code_of(kind_of(why))
+
+    if code == o.code && words == o.words
+        return true
+    print(f"reason {why}: fed ({code}): {words}")
+    print(f"reason {why}: owed ({o.code}): {o.words}")
+    return false
+
+function among(list: [i64], n: i64) -> bool
+    for x in list
+        if x == n
+            return true
+
+    return false
+
+# Whether every row this platform holds is walked, each reason once.
+function walked_all() -> bool
+    every: bool @= true
+    walked_whys: [i64] @= []
+
+    for row in range(from: 0, to: hero_volumes.whys())
+        why = hero_volumes.why_at(row)
+
+        if why <= 0 || among(walked_whys, n: why)
+            print(f"row {row}: reason {why} twice, or none")
+            every @ false
+
+        walked_whys @ walked_whys.push(why)
+
+        if !classified(why) || !walked(why)
+            every @ false
+
+    return every && hero_volumes.why_at(hero_volumes.whys()) == 0

@@ -42,6 +42,7 @@ use io/internal/buffer
 use io/internal/failure
 use io/internal/fixture
 use io/internal/move
+use io/internal/whys
 
 ## Codes
 
@@ -1413,3 +1414,10 @@ test "buffered: the bytes after the first line"
     assert read_line(@r).must() == "a"
     assert buffered(r) == [0x62, 0x63]
     close(@p.reader).must()
+
+# Lane b41-errno-files (defect 3098): every reason a stream's call fails for
+# is a row of the floor's one table, its kind and its words beside it, and the
+# walk makes each row this machine can make, feeds the rest by its number,
+# and asserts each code and each message whole (`io/internal/whys`).
+test "the floor's one table: every reason a stream's call fails for is walked, made where this machine makes it and fed by its number where it cannot, its code and words asserted (lane b41-errno-files)"
+    assert whys.walked_all()

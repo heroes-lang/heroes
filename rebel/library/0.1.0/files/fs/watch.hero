@@ -35,6 +35,7 @@ use fs/watch/hero_watch
 use fs/watch/internal/failure
 use fs/watch/internal/fixture
 use fs/watch/internal/taking
+use fs/watch/internal/whys
 use io
 use net
 use path as paths
@@ -670,3 +671,10 @@ test "format_event: every change, a folder, and the paths as they stand"
     assert format_event(Event(path: "b", change: .renamed(from: "a"), directory: false)) == "renamed \"b\" from \"a\""
     assert format_event(Event(path: "", change: .overflow, directory: false)) == "overflow \"\""
     assert format_event(Event(path: "w", change: .gone, directory: false)) == "gone \"w\""
+
+# Lane b41-errno-files: every reason a call of `hero_watch.h` fails for is a
+# row of the floor's one table, its kind and its words beside it, and the
+# walk makes each row this machine can make, feeds the rest by its number,
+# and asserts each code and each message whole (`fs/watch/internal/whys`).
+test "the watch floor's one table: every reason a call fails for is walked, made where this machine makes it and fed by its number where it cannot, its code and words asserted (lane b41-errno-files)"
+    assert whys.walked_all()

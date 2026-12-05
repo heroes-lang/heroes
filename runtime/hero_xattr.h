@@ -118,4 +118,109 @@ int64_t hero_xattr_remove(const char *path, const char *name, int64_t follow);
 int64_t hero_xattr_last_error(void);
 int64_t hero_xattr_last_os_error(void);
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-files, 2026-12-04). Every
+ * reason a call of this member fails for, the system's and the layer's own,
+ * is a row of one table in `platform/hero_xattr.c`: its reason (`HERO_XATTR_WHY_*`,
+ * the same number on every platform), the call it is met at
+ * (`HERO_XATTR_CALL_*`, 0 for a row every call shares), the system's number,
+ * its kind, whether a call can meet it, and its words, which name the cause
+ * where the package's own words name what was asked. Until then a number's
+ * kind was a `switch` and a kind's words one sentence of `fs/xattr`, so a path
+ * whose links loop read *the system refused it, its number 62*, a name or a
+ * path too long alike, and an attribute Darwin keeps off a device a refusal of
+ * *the file's permission*. The shape and
+ * its reading are `platform/hero_layer_reasons.h`'s, `hero_stream.h`'s doors'
+ * twins. */
+
+/* The calls a row is met at. */
+#define HERO_XATTR_CALL_LAYER 1
+#define HERO_XATTR_CALL_NAMES 2
+#define HERO_XATTR_CALL_READ 3
+#define HERO_XATTR_CALL_WRITE 4
+#define HERO_XATTR_CALL_REMOVE 5
+#define HERO_XATTR_CALL_OPEN 6
+#define HERO_XATTR_CALL_VOLUME 7
+#define HERO_XATTR_CALL_STREAM 8
+
+/* The reasons. Each says, in its row's words, the cause. */
+#define HERO_XATTR_WHY_ARGUMENT 1
+#define HERO_XATTR_WHY_EMPTY 2
+#define HERO_XATTR_WHY_RETRIES 3
+#define HERO_XATTR_WHY_VALUE_ROOM 4
+#define HERO_XATTR_WHY_NAME_ROOM 5
+#define HERO_XATTR_WHY_NONE_KEPT 6
+#define HERO_XATTR_WHY_BAD_STREAM_NAME 7
+#define HERO_XATTR_WHY_LAYER_MEMORY 8
+#define HERO_XATTR_WHY_NOT_TEXT 9
+#define HERO_XATTR_WHY_NO_STREAMS 10
+#define HERO_XATTR_WHY_LISTING_ROOM 11
+#define HERO_XATTR_WHY_NO_SYSTEM 12
+#define HERO_XATTR_WHY_NOTHING 13
+#define HERO_XATTR_WHY_THROUGH_FILE 14
+#define HERO_XATTR_WHY_NAME_LONG 15
+#define HERO_XATTR_WHY_LOOPS 16
+#define HERO_XATTR_WHY_DENIED 17
+#define HERO_XATTR_WHY_REFUSED_HERE 18
+#define HERO_XATTR_WHY_READ_ONLY 19
+#define HERO_XATTR_WHY_NO_SPACE 20
+#define HERO_XATTR_WHY_QUOTA 21
+#define HERO_XATTR_WHY_NO_MEMORY 22
+#define HERO_XATTR_WHY_NO_DESCRIPTOR 23
+#define HERO_XATTR_WHY_IO 24
+#define HERO_XATTR_WHY_NO_ATTRIBUTES 25
+#define HERO_XATTR_WHY_BAD_NAMESPACE 26
+#define HERO_XATTR_WHY_ABSENT 27
+#define HERO_XATTR_WHY_EXISTS 28
+#define HERO_XATTR_WHY_SIZE_REFUSED 29
+#define HERO_XATTR_WHY_TOO_LARGE 30
+#define HERO_XATTR_WHY_NAME_PAST 31
+#define HERO_XATTR_WHY_VALUE_UNREAD 32
+#define HERO_XATTR_WHY_LIST_TOO_LONG 33
+#define HERO_XATTR_WHY_FILES_ONLY 34
+#define HERO_XATTR_WHY_NOT_UTF8 35
+#define HERO_XATTR_WHY_REFUSED_ARGUMENT 36
+#define HERO_XATTR_WHY_FAULT 37
+#define HERO_XATTR_WHY_NOT_CAPABLE 38
+#define HERO_XATTR_WHY_BAD_DESCRIPTOR 39
+#define HERO_XATTR_WHY_LARGER 40
+#define HERO_XATTR_WHY_BAD_NAME 41
+#define HERO_XATTR_WHY_NOT_A_FOLDER 42
+#define HERO_XATTR_WHY_SHARED 43
+#define HERO_XATTR_WHY_LOCKED 44
+#define HERO_XATTR_WHY_PRIVILEGE 45
+#define HERO_XATTR_WHY_PAGE_QUOTA 46
+#define HERO_XATTR_WHY_ABORTED 47
+#define HERO_XATTR_WHY_REFUSED 48
+#define HERO_XATTR_WHY_ROOM_SHORT 49
+
+/* The reason of the last call's failure on this thread, a `HERO_XATTR_WHY_*`;
+ * 0 after a call that did not fail. */
+int64_t hero_xattr_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_xattr_whys(void);
+int64_t hero_xattr_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the call
+ * `call` (`HERO_XATTR_CALL_*`, or 0 for every call), where nothing more is
+ * asked: a reason the member finds itself is never this answer. The call's
+ * last row, or every call's, for a number no row holds; 0 for none. */
+int64_t hero_xattr_why_of(int64_t call, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its call, its number
+ * (the system's; `INT64_MIN` where the row is a call's last, for every
+ * number, and `INT64_MIN + 1`, which no number is, where the member names the
+ * reason itself, its own refusal or one it tells by asking again;
+ * `hero_layer_reasons.h`) and 1 or 0 for whether a call can meet it, each
+ * set where its pointer is not NULL; -1 and nothing set where this platform
+ * holds no row for it. */
+int64_t hero_xattr_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them,
+ * into `buffer`, with no zero after them: their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_xattr_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
 #endif

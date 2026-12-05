@@ -253,6 +253,153 @@ int64_t hero_disk_set_link_owner(const char *path, int64_t user, int64_t group);
 int64_t hero_disk_last_error(void);
 int64_t hero_disk_last_os_error(void);
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-files, 2026-12-04). Every
+ * reason a door of this member fails for, the system's and the layer's own,
+ * is a row of one table in `platform/hero_disk.c`: its reason
+ * (`HERO_DISK_WHY_*`, the same number on every platform), the call it is met
+ * at (`HERO_DISK_CALL_*`, 0 for a row every call shares), the system's
+ * number, its kind, whether a door can meet it, and its words, which name
+ * the cause where the package's own words name what was asked. Until then a
+ * number's kind was a `switch` and a kind's words one sentence of `fs`, so a
+ * link whose target is gone read *nothing is there*, a loop *the system
+ * refused it, its number 62*, and a sync of a file *a part of the path is not
+ * a folder*. The shape and its reading are `platform/hero_layer_reasons.h`'s,
+ * `hero_stream.h`'s doors' twins. */
+
+/* The calls a row is met at. */
+#define HERO_DISK_CALL_LAYER 1
+#define HERO_DISK_CALL_LOOK 2
+#define HERO_DISK_CALL_MAKE_FOLDER 3
+#define HERO_DISK_CALL_REMOVE 4
+#define HERO_DISK_CALL_RENAME 5
+#define HERO_DISK_CALL_SCAN 6
+#define HERO_DISK_CALL_LINK_TARGET 7
+#define HERO_DISK_CALL_CHANGE 8
+#define HERO_DISK_CALL_LENGTH 9
+#define HERO_DISK_CALL_ENTER 10
+#define HERO_DISK_CALL_SPACE 11
+#define HERO_DISK_CALL_LINK 12
+#define HERO_DISK_CALL_SYMLINK 13
+#define HERO_DISK_CALL_LOCK 14
+#define HERO_DISK_CALL_SYNC_FOLDER 15
+#define HERO_DISK_CALL_MAP_OPEN 16
+#define HERO_DISK_CALL_MAP_VIEW 17
+#define HERO_DISK_CALL_MAP_FLUSH 18
+#define HERO_DISK_CALL_MAP_CLOSE 19
+#define HERO_DISK_CALL_TEMP 20
+
+/* The reasons. Each says, in its row's words, the cause. */
+#define HERO_DISK_WHY_ARGUMENT 1
+#define HERO_DISK_WHY_EMPTY_PATH 2
+#define HERO_DISK_WHY_PATH_ROOM 3
+#define HERO_DISK_WHY_NOT_TEXT 4
+#define HERO_DISK_WHY_LOCK_CLOSED 5
+#define HERO_DISK_WHY_LOCK_NO_FILE 6
+#define HERO_DISK_WHY_MAPS_FULL 7
+#define HERO_DISK_WHY_MAP_CLOSED 8
+#define HERO_DISK_WHY_MAP_RANGE 9
+#define HERO_DISK_WHY_SHRUNK 10
+#define HERO_DISK_WHY_MAP_READ_ONLY 11
+#define HERO_DISK_WHY_MAP_NOT_FILE 12
+#define HERO_DISK_WHY_LINK_ROOM 13
+#define HERO_DISK_WHY_SPACE_COUNT 14
+#define HERO_DISK_WHY_NO_BIRTH 15
+#define HERO_DISK_WHY_NO_OWNERS 16
+#define HERO_DISK_WHY_NO_FOLDER_SYNC 17
+#define HERO_DISK_WHY_REPARSE_MALFORMED 18
+#define HERO_DISK_WHY_TEMP_ROOM 19
+#define HERO_DISK_WHY_NAME_ROOM 20
+#define HERO_DISK_WHY_NOTHING 21
+#define HERO_DISK_WHY_NO_PARENT 22
+#define HERO_DISK_WHY_THROUGH_FILE 23
+#define HERO_DISK_WHY_NOT_A_FOLDER 24
+#define HERO_DISK_WHY_PATH_LONG 25
+#define HERO_DISK_WHY_TARGET_LONG 26
+#define HERO_DISK_WHY_PATH_LOOPS 27
+#define HERO_DISK_WHY_DENIED 28
+#define HERO_DISK_WHY_RENAME_DENIED 29
+#define HERO_DISK_WHY_READ_ONLY 30
+#define HERO_DISK_WHY_REFUSED_HERE 31
+#define HERO_DISK_WHY_NO_MEMORY 32
+#define HERO_DISK_WHY_NO_DESCRIPTOR 33
+#define HERO_DISK_WHY_NO_OPEN_FILE 34
+#define HERO_DISK_WHY_NO_SPACE 35
+#define HERO_DISK_WHY_QUOTA 36
+#define HERO_DISK_WHY_LINKS_FULL 37
+#define HERO_DISK_WHY_LENGTH_PAST 38
+#define HERO_DISK_WHY_EXISTS 39
+#define HERO_DISK_WHY_ROOT 40
+#define HERO_DISK_WHY_IS_FOLDER 41
+#define HERO_DISK_WHY_NOT_EMPTY 42
+#define HERO_DISK_WHY_CROSS_DEVICE 43
+#define HERO_DISK_WHY_BUSY 44
+#define HERO_DISK_WHY_RUNNING 45
+#define HERO_DISK_WHY_HELD 46
+#define HERO_DISK_WHY_NO_LOCKS 47
+#define HERO_DISK_WHY_IO 48
+#define HERO_DISK_WHY_INTERRUPTED 49
+#define HERO_DISK_WHY_DATALESS 50
+#define HERO_DISK_WHY_NAME_BYTES 51
+#define HERO_DISK_WHY_BAD_NAME 52
+#define HERO_DISK_WHY_INTO_ITSELF 53
+#define HERO_DISK_WHY_NOT_A_LINK 54
+#define HERO_DISK_WHY_DOT_NAME 55
+#define HERO_DISK_WHY_BAD_TIME 56
+#define HERO_DISK_WHY_NOT_LOCKABLE 57
+#define HERO_DISK_WHY_MAP_TOO_LARGE 58
+#define HERO_DISK_WHY_NO_SYNC_HERE 59
+#define HERO_DISK_WHY_REFUSED_VALUE 60
+#define HERO_DISK_WHY_NO_LINK_MODE 61
+#define HERO_DISK_WHY_NO_HARD_LINKS 62
+#define HERO_DISK_WHY_MAP_SOCKET 63
+#define HERO_DISK_WHY_MAP_DEVICE 64
+#define HERO_DISK_WHY_MAP_TERMINAL 65
+#define HERO_DISK_WHY_LEASED 66
+#define HERO_DISK_WHY_NO_MAPPING 67
+#define HERO_DISK_WHY_MAP_LOCKED 68
+#define HERO_DISK_WHY_MAP_OUTSIDE 69
+#define HERO_DISK_WHY_NO_CALL 70
+#define HERO_DISK_WHY_UNSUPPORTED 71
+#define HERO_DISK_WHY_LARGER 72
+#define HERO_DISK_WHY_FAULT 73
+#define HERO_DISK_WHY_NOT_CAPABLE 74
+#define HERO_DISK_WHY_BAD_DESCRIPTOR 75
+#define HERO_DISK_WHY_NETWORK_PATH 76
+#define HERO_DISK_WHY_PRIVILEGE 77
+#define HERO_DISK_WHY_SHARED 78
+#define HERO_DISK_WHY_MAPPED 79
+#define HERO_DISK_WHY_REFUSED 80
+
+/* The reason of the last call's failure on this thread, a `HERO_DISK_WHY_*`;
+ * 0 after a call that did not fail. */
+int64_t hero_disk_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_disk_whys(void);
+int64_t hero_disk_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the call
+ * `call` (`HERO_DISK_CALL_*`, or 0 for every call), where nothing more is
+ * asked: a reason the member finds itself is never this answer. The call's
+ * last row, or every call's, for a number no row holds; 0 for none. */
+int64_t hero_disk_why_of(int64_t call, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its call, its number
+ * (the system's; `INT64_MIN` where the row is a call's last, for every
+ * number, and `INT64_MIN + 1`, which no number is, where the member names the
+ * reason itself, its own refusal or one it tells by asking again;
+ * `hero_layer_reasons.h`) and 1 or 0 for whether a door can meet it, each
+ * set where its pointer is not NULL; -1 and nothing set where this platform
+ * holds no row for it. */
+int64_t hero_disk_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them,
+ * into `buffer`, with no zero after them: their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_disk_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
 /* -- ROUND 3: LINKS MADE, PERMISSION SET, WHAT THE FACTS DO NOT GIVE, AND A
  * FILE LOCKED (M-rebel-library, 2026-11-16) ---------------------------------
  *

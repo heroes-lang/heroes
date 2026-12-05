@@ -115,4 +115,80 @@ int64_t hero_volumes_list(void *buffer, uint64_t count);
 int64_t hero_volumes_last_error(void);
 int64_t hero_volumes_last_os_error(void);
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-files, 2026-12-04). Every
+ * reason a call of this member fails for, the system's and the layer's own,
+ * is a row of one table in `platform/hero_volumes.c`: its reason (`HERO_VOLUMES_WHY_*`,
+ * the same number on every platform), the call it is met at
+ * (`HERO_VOLUMES_CALL_*`, 0 for a row every call shares), the system's number,
+ * its kind, whether a call can meet it, and its words, which name the cause
+ * where the package's own words name what was asked. Until then a number's
+ * kind was a `switch` and a kind's words one sentence of `fs`, so mounts added
+ * on eight readings running read *the system refused the list (its number 0)*,
+ * the layer's own bounds and a process out of descriptors *the system had no
+ * room to list the volumes, or a figure passed the largest i64*, and Windows'
+ * `ERROR_NOT_SUPPORTED` words that say Windows lists them. The shape and
+ * its reading are `platform/hero_layer_reasons.h`'s, `hero_stream.h`'s doors'
+ * twins. */
+
+/* The calls a row is met at. */
+#define HERO_VOLUMES_CALL_LAYER 1
+#define HERO_VOLUMES_CALL_MOUNTS 2
+#define HERO_VOLUMES_CALL_MOUNT_TABLE 3
+#define HERO_VOLUMES_CALL_DRIVES 4
+#define HERO_VOLUMES_CALL_VOLUMES 5
+
+/* The reasons. Each says, in its row's words, the cause. */
+#define HERO_VOLUMES_WHY_ARGUMENT 1
+#define HERO_VOLUMES_WHY_NO_SYSTEM 2
+#define HERO_VOLUMES_WHY_ANSWER_ROOM 3
+#define HERO_VOLUMES_WHY_CALL_ROOM 4
+#define HERO_VOLUMES_WHY_LAYER_MEMORY 5
+#define HERO_VOLUMES_WHY_RETRIES 6
+#define HERO_VOLUMES_WHY_FIGURE_PAST 7
+#define HERO_VOLUMES_WHY_TABLE_LONG 8
+#define HERO_VOLUMES_WHY_NO_TABLE 9
+#define HERO_VOLUMES_WHY_NOT_A_FOLDER 10
+#define HERO_VOLUMES_WHY_DENIED 11
+#define HERO_VOLUMES_WHY_NO_MEMORY 12
+#define HERO_VOLUMES_WHY_NO_DESCRIPTOR 13
+#define HERO_VOLUMES_WHY_NO_OPEN_FILE 14
+#define HERO_VOLUMES_WHY_IO 15
+#define HERO_VOLUMES_WHY_INTERRUPTED 16
+#define HERO_VOLUMES_WHY_PATH_LONG 17
+#define HERO_VOLUMES_WHY_LOOPS 18
+#define HERO_VOLUMES_WHY_FAULT 19
+#define HERO_VOLUMES_WHY_BAD_DESCRIPTOR 20
+#define HERO_VOLUMES_WHY_NO_LISTING 21
+#define HERO_VOLUMES_WHY_REFUSED 22
+
+/* The reason of the last call's failure on this thread, a `HERO_VOLUMES_WHY_*`;
+ * 0 after a call that did not fail. */
+int64_t hero_volumes_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_volumes_whys(void);
+int64_t hero_volumes_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the call
+ * `call` (`HERO_VOLUMES_CALL_*`, or 0 for every call), where nothing more is
+ * asked: a reason the member finds itself is never this answer. The call's
+ * last row, or every call's, for a number no row holds; 0 for none. */
+int64_t hero_volumes_why_of(int64_t call, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its call, its number
+ * (the system's; `INT64_MIN` where the row is a call's last, for every
+ * number, and `INT64_MIN + 1`, which no number is, where the member names the
+ * reason itself, its own refusal or one it tells by asking again;
+ * `hero_layer_reasons.h`) and 1 or 0 for whether a call can meet it, each
+ * set where its pointer is not NULL; -1 and nothing set where this platform
+ * holds no row for it. */
+int64_t hero_volumes_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them,
+ * into `buffer`, with no zero after them: their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_volumes_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
 #endif
