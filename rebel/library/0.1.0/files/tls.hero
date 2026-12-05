@@ -520,15 +520,17 @@ constant TEST_SELF_CHAIN: str
 constant TEST_SELF_KEY: str
     fixture.SELF_KEY
 
-## Examples
+## Tests
 
-# Where this machine has no TLS library, every call fails `unsupported`,
-# which `is_available` tells before any is made.
 # The reasons a call fails for (lane b41-errno-net): a socket's told by
 # `net`'s rows, made; this member's own table walked (`tls/internal/whys`).
 test "the reasons a call fails for: a socket's told by net's rows, made, and this member's own table walked, its code and words asserted (lane b41-errno-net)"
     assert whys.walked_all()
 
+## Examples
+
+# Where this machine has no TLS library, every call fails `unsupported`,
+# which `is_available` tells before any is made.
 test "is_available: asked before a connection is made"
     if !is_available()
         made = connect(
