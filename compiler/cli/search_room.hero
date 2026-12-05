@@ -303,17 +303,9 @@ function said(folder: str, most: i64) -> str
 
 # `t` with `answer` as the answer to the `-###` every build asks.
 function with_answer(t: toolchain.Toolchain, answer: str) -> toolchain.Toolchain
-    return toolchain.Toolchain(
-        runtime: t.runtime,
-        build: t.build,
-        fingerprint: t.fingerprint,
-        runtime_key: t.runtime_key,
-        compiler_key: t.compiler_key,
-        compiler_banner: t.compiler_banner,
-        target: t.target,
-        asked_answer: answer,
-        layered: t.layered
-    )
+    out: toolchain.Toolchain @= t
+    out.asked_answer @ answer
+    return out
 
 # Whether clang preprocesses each of `units` under `c`'s words with
 # `SDKROOT` naming `sdk`.

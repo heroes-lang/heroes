@@ -25,6 +25,7 @@
 use ast
 use check/layer_header
 use cli/flags
+use cli/frozen
 use cli/io
 use cli/layer
 use cli/layer_refused
@@ -121,7 +122,7 @@ function reached(t: toolchain.Toolchain, named: [str]) -> [str]?
 
     if members.len() == 0
         return ok(none)
-    files = runtime_key.made_of(t.runtime)?
+    files = runtime_key.made_of(frozen.read_from(overlay: t.frozen, runtime: t.runtime))?
     reach: [str] @= []
 
     for name in named

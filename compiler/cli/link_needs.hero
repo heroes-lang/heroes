@@ -119,6 +119,7 @@ test "a link is told where every name it reports is answered by one reader, and 
         build: "build",
         fingerprint: "",
         runtime_key: "",
+        frozen: "",
         compiler_key: "",
         compiler_banner: "",
         target: "",

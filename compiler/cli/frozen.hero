@@ -1,0 +1,237 @@
+# The runtime a build compiles, frozen where its key is taken (defect 3110).
+#
+# **A KEY NAMED BYTES THE BUILD READ AGAIN LATER.** `toolchain_at` keyed the
+# runtime's files once (`runtime_key.each_file`), and every artifact named by
+# that key read them again from the runtime's folder when it compiled, minutes
+# later in a `heroes test` that compiles its Heroes first: the platform
+# layer's archive, the runtime's object, each unit and each probe reading a
+# runtime header. A file edited between the two reads was compiled under the
+# key of the bytes before the edit, and the artifact was served to every later
+# build of those bytes: lane b41-errno-sys measured on 2026-12-04 an archive
+# holding a member's mutant words after the file was restored, which two later
+# runs printed at exit 0.
+#
+# **SO THE BYTES COMPILED ARE THE BYTES KEYED, BY CONSTRUCTION.** The
+# runtime's files are copied once under `build/` and the key is taken of the
+# copy, `build/runtime-frozen-<key>/`, published whole: each file flushed, the
+# seal naming the key written last, the folder renamed into place. A folder of
+# that name holds the bytes its name keys, and a build that finds it sealed
+# copies nothing. Every compile of the runtime's own files, its object, the
+# layer's C and Swift members, their reach and a member's header held to the
+# one `swiftc` wrote, reads the copy through a virtual file system overlay
+# (clang's `-ivfsoverlay`, `swiftc`'s `-vfsoverlay`): the runtime's folder
+# under its own name mapped to the copy's, the names clang reports staying the
+# runtime's, so a diagnostic, a dependency listing and the debug information
+# say what they said, and an object compiled through it is byte for byte the
+# one compiled without it where the bytes agree. An edit made while a build
+# runs changes nothing those compile; the next build keys it.
+#
+# **NOT A UNIT'S OR A PROBE'S.** An overlay makes clang resolve every relative
+# path against the working folder before it looks, any overlay: measured
+# 2026-12-05 on this Mac, a header in a relative folder of 1,014 bytes, 1,108
+# whole, read without one and `file not found` with one. A unit and a probe
+# search the program's own folders, which the compiler measures as clang reads
+# them (`cli/search_room.hero`), so they keep their words and read the
+# runtime's headers where they stand, and the race this module closes stands
+# for them, told apart.
+#
+# Two other routes were measured and refused. Keying again after the compile
+# and publishing nothing where the key moved passes an edit undone before the
+# second key, a mutation run restoring its file, and its window is the
+# build's whole length. Compiling the copy under its own names renames every
+# runtime path a diagnostic or a debugger shows, which 248 golden files name.
+#
+# **WHERE NO COPY CAN BE MADE** (a runtime file that is not UTF-8, which panel
+# 189's R6 lets the runtime hold and which the compiler copies only as text,
+# or a `build/` it cannot write), the build reads the runtime where it
+# stands, as every build did before this module, under the key of what
+# stands there.
+
+use cli/digest
+use cli/process
+use cli/publish
+use cli/runtime_key
+use cli/strings
+use module/reading
+
+extern "hero_os.h"
+    function hero_program_sources() -> str
+
+# The file a frozen folder holds last, naming its key.
+constant SEAL: str
+    "frozen-key.txt"
+
+# What `made` froze: the key of the bytes a build compiles, and the overlay
+# mapping the runtime's names to them, "" where no copy could be made.
+record Made
+    key: str
+    overlay: str
+
+# The runtime at `runtime` frozen under `build`: the copy its key names,
+# sealed already or made now, and the overlay naming it for `runtime`.
+#
+# - `runtime`: the runtime's folder, as the toolchain names it.
+# - `build`: the folder the copy stands under.
+function made(runtime: str, build: str) -> Made?
+    first = digest.digest(runtime_key.each_file(runtime)?)
+    key: str @= first
+
+    if !sealed(folder: folder_of(build: build, key: first), key: first)
+        match copied(runtime: runtime, build: build)
+            .ok frozen_key => key @ frozen_key
+            .err _         => return ok(Made(key: first, overlay: ""))
+    folder = folder_of(build: build, key: key)
+    overlay = folder + "/overlay-" + named_for(runtime) + ".yaml"
+
+    if !process.path_exists(path: overlay)
+        publish.write_whole(path: overlay, text: overlay_text(runtime: runtime, folder: folder), keyed: true)?
+    return ok(Made(key: key, overlay: overlay))
+
+# The folder under `build` a copy keyed `key` stands in.
+function folder_of(build: str, key: str) -> str
+    return build + "/runtime-frozen-" + key
+
+# Whether the copy at `folder` is whole: its seal names `key`.
+function sealed(folder: str, key: str) -> bool
+    return reading.text_of(folder + "/" + SEAL).default("") == key
+
+# The runtime copied into a private folder under `build`, keyed, sealed and
+# renamed into place; its key. A copy another build put there first, under
+# the same key, is these bytes, and this one is removed.
+function copied(runtime: str, build: str) -> str?
+    process.mkdir_all(build)?
+    private = publish.private_name(build + "/runtime-frozen")
+    key = keyed_copy(runtime: runtime, copy: private)
+
+    if key.is_err()
+        _ = process.remove_tree(private).is_err()
+        return key
+    folder = folder_of(build: build, key: key.must())
+
+    if sealed(folder: folder, key: key.must())
+        _ = process.remove_tree(private).is_err()
+        return key
+    moved = process.rename_over(from: private, to: folder)
+
+    if moved.is_err()
+        _ = process.remove_tree(private).is_err()
+
+        if !sealed(folder: folder, key: key.must())
+            moved?
+    return key
+
+# Every file `runtime_key.made_of` names written under `copy` at its own
+# name, each flushed, then the copy's own key, sealed last.
+function keyed_copy(runtime: str, copy: str) -> str?
+    for path in runtime_key.made_of(runtime)?
+        name = path.slice(from: runtime.len() + 1, to: path.len())
+        process.mkdir_all(copy + "/" + folder_part(name))?
+        publish.write_whole(path: copy + "/" + name, text: reading.text_of(path)?, keyed: false)?
+
+    key = digest.digest(runtime_key.each_file(copy)?)
+    publish.write_whole(path: copy + "/" + SEAL, text: key, keyed: false)?
+    return ok(key)
+
+# `name` to its last `/`, that included; "" for a name with none.
+function folder_part(name: str) -> str
+    cut: i64 @= name.len()
+
+    while cut > 0 && name[cut - 1] != '/'
+        cut @ cut - 1
+
+    return name.slice(from: 0, to: cut)
+
+# The overlay clang reads: the runtime's folder as `runtime` names it mapped
+# to the copy at `folder` (`directory-remap`), the names clang reports the
+# runtime's (`use-external-names` false). A file the copy does not hold is
+# read where it stands, and every other path clang opens is its own. One
+# entry, since a list of the runtime's 198 files cost clang about a
+# millisecond a call to read (measured 2026-12-05 on this Mac, twenty
+# `-fsyntax-only` calls 0.37 s against 0.35 s), and a warm build asks it of
+# every unit's opening.
+function overlay_text(runtime: str, folder: str) -> str
+    return "{\"version\": 0, \"use-external-names\": false, \"roots\": [\n{\"type\": \"directory-remap\", \"name\": " + quoted(runtime) + ", \"external-contents\": " + quoted(folder) + "}\n]}\n"
+
+# `text` as a JSON string, which the overlay's YAML reads: a backslash and a
+# double quote escaped, a control character written by its code.
+function quoted(text: str) -> str
+    pieces: [str] @= ["\""]
+
+    for c in text.chars()
+        if c == "\\" || c == "\""
+            pieces @ pieces.push("\\" + c)
+        else if c.len() == 1 && c[0] < 0x20
+            pieces @ pieces.push(
+                "\\u00" + HEX.slice(from: (c[0] / 16).to_i64().must(), to: (c[0] / 16).to_i64().must() + 1) + HEX.slice(from: (c[0] % 16).to_i64().must(), to: (c[0] % 16).to_i64().must() + 1)
+            )
+        else
+            pieces @ pieces.push(c)
+
+    return pieces.push("\"").join("")
+
+# The hexadecimal digits, a value from 0 to 15 indexing its own.
+constant HEX: str
+    "0123456789abcdef"
+
+# What an overlay's name says it was made for: the runtime's folder as the
+# toolchain names it, and this compiler's own sources, as every key under
+# `build/` opens with them (`toolchain.fingerprint_of`), so a compiler that
+# writes another overlay reads none of this one's.
+function named_for(runtime: str) -> str
+    return digest.digest(hero_program_sources() + "|" + runtime)
+
+# Whether `overlay` was made for the runtime at `runtime`: a toolchain a
+# test points at another runtime after it was made reads that one where it
+# stands.
+function serves(overlay: str, runtime: str) -> bool
+    return overlay != "" && strings.ends_with(text: overlay, suffix: "/overlay-" + named_for(runtime) + ".yaml")
+
+# The words a compile reading the runtime at `runtime` takes to read its
+# frozen copy: none where `overlay` does not serve it.
+#
+# - `overlay`: the toolchain's `frozen`.
+# - `runtime`: the toolchain's `runtime`.
+function words(overlay: str, runtime: str) -> [str]
+    none: [str] = []
+
+    if serves(overlay: overlay, runtime: runtime)
+        return ["-ivfsoverlay", overlay]
+    return none
+
+# The words `swiftc` takes for the same, its flag `-vfsoverlay`: a member
+# written in Swift is read from the copy as a C member is.
+function swift_words(overlay: str, runtime: str) -> [str]
+    none: [str] = []
+
+    if serves(overlay: overlay, runtime: runtime)
+        return ["-vfsoverlay", overlay]
+    return none
+
+# The folder the frozen copy stands in, where `overlay` serves `runtime`;
+# `runtime` itself where it does not, which is then read where it stands.
+function read_from(overlay: str, runtime: str) -> str
+    if serves(overlay: overlay, runtime: runtime)
+        return folder_part(overlay).slice(from: 0, to: folder_part(overlay).len() - 1)
+    return runtime
+
+# `paths`, read under `from`, named under `runtime` again: what a compile
+# names, so the overlay maps it.
+function renamed(paths: [str], from: str, runtime: str) -> [str]
+    out: [str] @= []
+
+    for path in paths
+        out @ out.push(runtime + path.slice(from: from.len(), to: path.len()))
+
+    return out
+
+# The layer's members as the frozen copy names them, each under `runtime`'s
+# name (`runtime_key.layer_members`): the members a build compiles are the
+# copy's, never those a `runtime.c` edited since lists.
+function layer_members(overlay: str, runtime: str) -> [str]?
+    from = read_from(overlay: overlay, runtime: runtime)
+    return ok(renamed(runtime_key.layer_members(from)?, from: from, runtime: runtime))
+
+# The members written in Swift, as `layer_members` names the C ones.
+function swift_members(overlay: str, runtime: str) -> [str]?
+    from = read_from(overlay: overlay, runtime: runtime)
+    return ok(renamed(runtime_key.swift_members(from)?, from: from, runtime: runtime))

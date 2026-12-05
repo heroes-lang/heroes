@@ -57,13 +57,13 @@ use bytes
 use cli/deps
 use cli/files
 use cli/flags
+use cli/frozen
 use cli/layer_refused
 use cli/link_flags
 use cli/os_reason
 use cli/process
 use cli/publish
 use cli/read_back
-use cli/runtime_key
 use cli/strings
 use cli/supplied_kept
 use cli/toolchain
@@ -75,7 +75,7 @@ function members(t: toolchain.Toolchain) -> [str]?
 
     if !link_flags.apple(t.target)
         return ok(none)
-    return runtime_key.swift_members(t.runtime)
+    return frozen.swift_members(overlay: t.frozen, runtime: t.runtime)
 
 # What the Swift members `named` add to the layer's key: their names and
 # words, "" where none is compiled, so an archive of the C members alone keys
@@ -189,7 +189,13 @@ function compiled(t: toolchain.Toolchain, named: [str], stem: str, folder: str, 
 
         if sdk.len() > 0
             line @ line.push("-sdk").push(sdk)
-        line @ strings.with_all(list: line, more: ["-emit-object", "-module-name", name])
+        line @ strings.with_all(
+            list: line,
+            more: strings.with_all(
+                list: frozen.swift_words(overlay: t.frozen, runtime: t.runtime),
+                more: ["-emit-object", "-module-name", name]
+            )
+        )
         line @ strings.with_all(list: line, more: words(level: level, sanitize: sanitize))
         line @ strings.with_all(
             list: line,
@@ -276,7 +282,10 @@ function held(t: toolchain.Toolchain, member: str, level: str, sanitize: bool, f
     write_file(path: unit, text: "#include \"" + name_of(member) + "-swift.h\"\n#include \"" + own + "\"\n")?
     line = strings.with_all(
         list: strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: sanitize)),
-        more: ["-fsyntax-only", "-I", t.runtime, unit]
+        more: strings.with_all(
+            list: frozen.words(overlay: t.frozen, runtime: t.runtime),
+            more: ["-fsyntax-only", "-I", t.runtime, unit]
+        )
     )
     return toolchain.run_clang(
         line: line,
