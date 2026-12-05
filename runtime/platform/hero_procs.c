@@ -69,6 +69,8 @@
 /* The layer's one shape of a table of reasons, after the member's own
  * header. */
 #include "hero_layer_reasons.h"
+/* The page's size, the runtime's one reading of it (defect 3108). */
+#include "hero_layer_page.h"
 
 /* The most a program's name, an owner's name and an owner's id are written
  * from: a Windows name is at most 260 units, three bytes each, and a SID's
@@ -1453,7 +1455,7 @@ static int64_t hero_procs_walk(hero_procs_fill *f) {
     hero_procs_row *row = NULL;
     int64_t boot = 0;
     long ticks = sysconf(_SC_CLK_TCK);
-    long page = sysconf(_SC_PAGESIZE);
+    int64_t page = hero_memory_page();
     int64_t answer = 0;
 
     if (ticks <= 0 || page <= 0) {

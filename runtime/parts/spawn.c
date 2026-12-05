@@ -77,18 +77,15 @@
 #include <windows.h>
 #else
 #include <pthread.h>
-/* `sysconf` and `_SC_PAGESIZE`, named here rather than inherited. `parts/stack.c`
- * includes this header above us in the one translation unit and that is exactly
- * why it must be repeated: stack.c's ASan arm compiles the whole POSIX half
- * away, so under `--sanitize` the include vanishes and this file stops
- * compiling. Measured 2026-09-06 while landing panel 115's floor — the ordinary
- * build was green and `heroes build --sanitize` answered `internal error: the
- * runtime did not compile`. A file that leans on another file's includes works
- * until that file grows a configuration. */
-#include <unistd.h>
 /* `EINVAL`, for a size no page rounding can hold (panel 184 R5), and
- * `getrlimit`, for a main thread whose stack has no limit; named here for the
- * reason above: `os.c` and `run.c` include them, after this file. */
+ * `getrlimit`, for a main thread whose stack has no limit; named here rather
+ * than inherited, since `os.c` and `run.c` include them after this file and
+ * `stack.c`'s ASan arm compiles its POSIX half away: a file that leans on
+ * another file's includes works until that file grows a configuration
+ * (measured 2026-09-06 landing panel 115's floor, `heroes build --sanitize`
+ * answering `internal error: the runtime did not compile`). The page's size,
+ * for which `<unistd.h>` was named here, is `parts/page.c`'s since defect
+ * 3108. */
 #include <errno.h>
 #include <sys/resource.h>
 /* `pthread_sigmask` and `sigset_t`, for the start's held signals (defect
@@ -487,7 +484,7 @@ static void hero_spawn_enter(HeroSpawnSlot *slot) {
 #if !defined(_WIN32)
     if (slot->want > 0) {
         size_t got = hero_spawn_stack_of_self();
-        size_t slop = (size_t)sysconf(_SC_PAGESIZE);
+        size_t slop = hero_page_size();
 
         if (got > 0 && got + slop < slot->want) {
             char msg[256];
@@ -670,7 +667,7 @@ static int64_t hero_spawn_start(HeroThreadBody body, int64_t arg, size_t bytes, 
         asked = 1;
 
         if (pthread_attr_getstacksize(&attr, &theirs) == 0 && theirs < want) {
-            size_t page = (size_t)sysconf(_SC_PAGESIZE);
+            size_t page = hero_page_size();
 
             if (want > (size_t)-1 - page) {
                 refused = EINVAL;

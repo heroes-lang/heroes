@@ -134,6 +134,8 @@ extern char **environ;
 /* The layer's one shape of a table of reasons, after the member's own
  * header. */
 #include "hero_layer_reasons.h"
+/* The page's size, the runtime's one reading of it (defect 3108). */
+#include "hero_layer_page.h"
 
 /* The room a host name is read into: POSIX promises at most 255 bytes, and a
  * DNS name has at most 255. */
@@ -1119,16 +1121,17 @@ int64_t hero_sys_groups(int64_t *ids, uint64_t count) {
     return hero_sys_fail_why(HERO_SYS_WHY_NO_USER_IDS, 0);
 }
 
+/* The runtime's one reading of the page (`hero_layer_page.h`, defect 3108),
+ * `GetSystemInfo`'s `dwPageSize` there; a size that is none read as the
+ * system's reading in no form. */
 int64_t hero_sys_page_size(void) {
-    SYSTEM_INFO info;
+    int64_t page = hero_memory_page();
 
-    memset(&info, 0, sizeof info);
-    GetSystemInfo(&info);
-    if (info.dwPageSize == 0) {
+    if (page <= 0) {
         return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     hero_sys_fine();
-    return (int64_t)info.dwPageSize;
+    return page;
 }
 
 int64_t hero_sys_processor_count(void) {
@@ -1921,16 +1924,17 @@ int64_t hero_sys_groups(int64_t *ids, uint64_t count) {
     return hero_sys_failed_at(HERO_SYS_AT_GROUPS, EINVAL);
 }
 
+/* The runtime's one reading of the page (`hero_layer_page.h`, defect 3108):
+ * on Darwin the kernel's `vm_page_size`, which a sandbox refusing `sysctl`
+ * reads leaves whole where `sysconf` answered -1 with EPERM. */
 int64_t hero_sys_page_size(void) {
-    long page = 0;
+    int64_t page = hero_memory_page();
 
-    errno = 0;
-    page = sysconf(_SC_PAGESIZE);
     if (page <= 0) {
         return hero_sys_failed_at(HERO_SYS_AT_NUMBERS, (int64_t)errno);
     }
     hero_sys_fine();
-    return (int64_t)page;
+    return page;
 }
 
 int64_t hero_sys_processor_count(void) {
@@ -3072,6 +3076,19 @@ static int64_t hero_sys_proc_sysconf(int name, uint64_t *value) {
     return 0;
 }
 
+/* The page's size into `*value`, the runtime's one reading of it
+ * (`hero_layer_page.h`, defect 3108): 0, or -1 with its refusal told at the
+ * numbers' stage, as `hero_sys_proc_sysconf` tells its own. */
+static int64_t hero_sys_proc_page(uint64_t *value) {
+    int64_t page = hero_memory_page();
+
+    if (page <= 0) {
+        return hero_sys_failed_at(HERO_SYS_AT_NUMBERS, (int64_t)errno);
+    }
+    *value = (uint64_t)page;
+    return 0;
+}
+
 /* Where a file of the process `pid` in `/proc` is not there (`ENOENT`), what
  * that says: `/proc` not mounted, where `/proc/self` is not there either; a
  * process `hidepid` hides, where `kill` with no signal finds it there and
@@ -3263,7 +3280,7 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
     if (pid > (int64_t)INT32_MAX) {
         return hero_sys_fail_why(HERO_SYS_WHY_PROCESS_ID_LARGE, 0);
     }
-    if (hero_sys_proc_sysconf(_SC_CLK_TCK, &hertz) != 0 || hero_sys_proc_sysconf(_SC_PAGESIZE, &page) != 0) {
+    if (hero_sys_proc_sysconf(_SC_CLK_TCK, &hertz) != 0 || hero_sys_proc_page(&page) != 0) {
         return -1;
     }
     id = (uint64_t)pid;
