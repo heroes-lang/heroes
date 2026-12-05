@@ -112,9 +112,15 @@
 #undef connect_failed_between_two_looks_after_a_wake_for_nothing
 #pragma push_macro("connect_failed_while_it_waits")
 #undef connect_failed_while_it_waits
+#pragma push_macro("connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing")
+#undef connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing
+#pragma push_macro("connect_raced_over_two_addresses_failed_while_it_waits")
+#undef connect_raced_over_two_addresses_failed_while_it_waits
 #include "heroes_standard.h"
 #pragma pop_macro("connect_failed_between_two_looks_after_a_wake_for_nothing")
 #pragma pop_macro("connect_failed_while_it_waits")
+#pragma pop_macro("connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing")
+#pragma pop_macro("connect_raced_over_two_addresses_failed_while_it_waits")
 
 _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compiler");
 #define HERO_TU_LOCAL
@@ -145,6 +151,8 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
 _Static_assert(HERO_RET_INT(connect_failed_while_it_waits()), "heroes-ffi-return connect_failed_while_it_waits i64");
 _Static_assert(HERO_RET_INT(connect_failed_between_two_looks_after_a_wake_for_nothing()), "heroes-ffi-return connect_failed_between_two_looks_after_a_wake_for_nothing i64");
+_Static_assert(HERO_RET_INT(connect_raced_over_two_addresses_failed_while_it_waits()), "heroes-ffi-return connect_raced_over_two_addresses_failed_while_it_waits i64");
+_Static_assert(HERO_RET_INT(connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing()), "heroes-ffi-return connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing i64");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -165,8 +173,10 @@ _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return he
 
 HERO_STR_STATIC(hero_str_2e7e2568, "a connect whose far end fails while it waits is told failed: ");
 HERO_STR_STATIC(hero_str_39c97ec8, "a connect woken for nothing, failing between its two looks, is told failed: ");
+HERO_STR_STATIC(hero_str_24e603fa, "a connect raced over two addresses whose far ends fail while it waits is told failed: ");
+HERO_STR_STATIC(hero_str_64a89de2, "a connect raced over two addresses, woken for nothing, each failing between its two looks, is told failed: ");
 
-#line 170 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
+#line 180 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -216,7 +226,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 220 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
+#line 230 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -234,18 +244,30 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade_main(void);
 
-#line 21 "tests/golden/run/the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero"
-void h_theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, t2, t3, t4, t6, t7, t8, t9, t10, t11, t12; HERO_NODEBUG int64_t t1, t5; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 22, 75}; t1 = connect_failed_while_it_waits(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_failed_while_it_waits"); } t2 = HERO_STR_LIT(hero_str_2e7e2568); t3 = hero_int_to_str(t1); t9 = h0_own0; h0_own0 = t3; hero_str_decref(t9); t4 = hero_str_concat(t2, t3); t10 = h1_own1; h1_own1 = t4; hero_str_decref(t10); hero_print_str(t4); hero_print_end();
-#line 24
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 24, 88}; t5 = connect_failed_between_two_looks_after_a_wake_for_nothing(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_failed_between_two_looks_after_a_wake_for_nothing"); } t6 = HERO_STR_LIT(hero_str_39c97ec8); t7 = hero_int_to_str(t5); t11 = h2_own2; h2_own2 = t7; hero_str_decref(t11); t8 = hero_str_concat(t6, t7); t12 = h3_own3; h3_own3 = t8; hero_str_decref(t12);
-#line 23
+#line 26 "tests/golden/run/the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero"
+void h_theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade_main(void) { HERO_NODEBUG HeroStr h0_own0 = {0}, h1_own1 = {0}, h2_own2 = {0}, h3_own3 = {0}, h4_own4 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t2, t3, t4, t6, t7, t8, t10, t11, t12, t14, t15, t16, t17, t18, t19, t20, t21, t22, t23, t24; HERO_NODEBUG int64_t t1, t5, t9, t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 27, 75}; t1 = connect_failed_while_it_waits(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_failed_while_it_waits"); } t2 = HERO_STR_LIT(hero_str_2e7e2568); t3 = hero_int_to_str(t1); t17 = h0_own0; h0_own0 = t3; hero_str_decref(t17); t4 = hero_str_concat(t2, t3); t18 = h1_own1; h1_own1 = t4; hero_str_decref(t18); hero_print_str(t4); hero_print_end();
+#line 29
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 29, 88}; t5 = connect_failed_between_two_looks_after_a_wake_for_nothing(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_failed_between_two_looks_after_a_wake_for_nothing"); } t6 = HERO_STR_LIT(hero_str_39c97ec8); t7 = hero_int_to_str(t5); t19 = h2_own2; h2_own2 = t7; hero_str_decref(t19); t8 = hero_str_concat(t6, t7); t20 = h3_own3; h3_own3 = t8; hero_str_decref(t20);
+#line 28
     hero_print_str(t8); hero_print_end();
-#line 245 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
+#line 32
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 32, 98}; t9 = connect_raced_over_two_addresses_failed_while_it_waits(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_raced_over_two_addresses_failed_while_it_waits"); } t10 = HERO_STR_LIT(hero_str_24e603fa); t11 = hero_int_to_str(t9); t21 = h4_own4; h4_own4 = t11; hero_str_decref(t21); t12 = hero_str_concat(t10, t11); t22 = h5_own5; h5_own5 = t12; hero_str_decref(t22);
+#line 31
+    hero_print_str(t12); hero_print_end();
+#line 35
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.hero", "the-platform-layer-never-takes-a-connect-that-failed-between-its-two-looks-for-one-made.main", 35, 119}; t13 = connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "connect_raced_over_two_addresses_each_failed_between_its_looks_after_a_wake_for_nothing"); } t14 = HERO_STR_LIT(hero_str_64a89de2); t15 = hero_int_to_str(t13); t23 = h6_own6; h6_own6 = t15; hero_str_decref(t23); t16 = hero_str_concat(t14, t15); t24 = h7_own7; h7_own7 = t16; hero_str_decref(t24);
+#line 34
+    hero_print_str(t16); hero_print_end();
+#line 263 "theplatformlayernevertakesaconnectthatfailedbetweenitstwolooksforonemade.c"
     hero_str_release_at(&h0_own0);
     hero_str_release_at(&h1_own1);
     hero_str_release_at(&h2_own2);
     hero_str_release_at(&h3_own3);
+    hero_str_release_at(&h4_own4);
+    hero_str_release_at(&h5_own5);
+    hero_str_release_at(&h6_own6);
+    hero_str_release_at(&h7_own7);
     return;
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {

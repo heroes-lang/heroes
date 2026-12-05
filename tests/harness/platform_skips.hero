@@ -102,7 +102,7 @@ constant SECOND_INTERRUPT_ON_WINDOWS: str
     "a second console event after the stop a program asked itself is answered by Windows' own handler after the layer's, which ends the process with `STATUS_CONTROL_C_EXIT` (HandlerRoutine's page, read; the status unrun on the box), where POSIX's second SIGINT ends it by the signal, 128 + 2 = 130, the status this case pins; the first interrupt surviving the asked stop is judged on Windows by `the-platform-layer-stops-every-waiting-call-when-the-program-asks` (panel 248's R4; lane b36-net)"
 
 constant CONNECT_WAKE_ON_WINDOWS: str
-    "the case sends a connect the poller's wake with nothing behind it, and on Windows a connect joins no waiter list: it waits in slices, `hero_net_wait_slice`, one `WSAPoll` over its own socket, so no wake but the system's reaches it and the case's header answers 0 there (read in `runtime/platform/hero_net.c`, unrun on the box); the loop's order it pins is the same lines on every platform, the wait's one line apart (M-rebel-library step 87b)"
+    "the case's header is the platform layer with five of POSIX's calls wrapped and its far ends held by POSIX's means: the wake for nothing it sends a connect's racing wait is a signal, `SIGUSR2` by `pthread_kill`, which no Windows program is sent, and the far end that holds the SYN unanswered is a loopback listener whose full queue drops it on Linux and an address no interface holds, timed out by `TCP_CONNECTIONTIMEOUT`, on Darwin, neither measured on Windows; so the header answers 0 there (read, unrun on the box). The order it pins, writability first and the pending error after, is `hero_net_settle`'s on every platform, and the racing wait it reaches, `hero_net_wait_flight`, is one `WSAPoll` there for one `poll` (M-rebel-library step 87b; defect 2603; batch 41, 2026-12-05)"
 
 constant WHOLE_PATH_ON_WINDOWS: str
     "Windows judges a path whole, so a source whose name takes 256 bytes is told by its whole path, which names the checkout's own folder and its length, `C:\\w\\...\\<name>.hero is 300 characters, past the 259 Windows takes in a path` from a folder of 18 characters (the Windows box, 2026-11-27, step 212g; 399 for the package's case), where this Mac and Linux tell the name past NAME_MAX's 255 in words of the case alone; the words are judged off Windows, and the case's mark, the same code there, on all three (defect d-lane-win-longname-1)"
@@ -1826,9 +1826,9 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # Windows' own handler answers in a status of its own (panel 248's R4).
     assert shell.exists("tests/golden/run/" + windows()[20].name + ".hero")
 
-    # A connect woken for nothing, a wake no Windows connect can be sent, its
-    # connect waiting in slices and joining no waiter list (M-rebel-library
-    # step 87b).
+    # A connect woken for nothing, failing between its two looks, its wake a
+    # POSIX signal no Windows program is sent and its far ends POSIX's
+    # (M-rebel-library step 87b; defect 2603).
     assert shell.exists("tests/golden/run/" + windows()[21].name + ".hero")
 
     # A source whose name takes 256 bytes, its words POSIX's, and Windows'
