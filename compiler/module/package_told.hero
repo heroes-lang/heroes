@@ -28,7 +28,6 @@
 
 use ast
 use cli/files
-use cli/shell_quote
 use cli/strings
 use diag
 use module/bare_entry
@@ -110,9 +109,9 @@ function owner_lacks(s: source.Source, owner: str, entry: str) -> str
 
     for p in s.reached.packages
         if p.alias == owner && p.unverified
-            return opening + ", and the package is the folder its `path` names, read where it stands and never fetched, so that catalogue is yours to write — `heroes add` with `-C " + shell_quote.word(p.root) + "` writes the entry there, and the program's catalogue, which holds every package of the build, must hold it too"
+            return opening + ", and the package is the folder its `path` names, read where it stands and never fetched, so that catalogue is yours to write — " + program_verbs.add_one(p.root) + " writes the entry there, and the program's catalogue, which holds every package of the build, must hold it too"
 
-    return opening + ", and its tree is the one its `sum` names, as it was published, so " + program_verbs.fetch(folder: base) + " would place it as it is — the package's catalogue is its author's to repair, and `" + program_verbs.line(["heroes", "add"], folder: base) + "` with another version or tag of `" + owner + "`, one whose catalogue holds the entry, is the program's way round"
+    return opening + ", and its tree is the one its `sum` names, as it was published, so " + program_verbs.fetch(folder: base) + " would place it as it is — the package's catalogue is its author's to repair, and " + program_verbs.add_one(base) + ", the package `" + owner + "` at another version or tag, one whose catalogue holds the entry, is the program's way round"
 
 # `<json>` is no entry: of no catalogue, there being none, or of the program's.
 # A `guess` takes the brackets off where the program's own module of that

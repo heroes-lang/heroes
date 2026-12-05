@@ -169,7 +169,7 @@ function raised(held: catalogue.Entry, by: catalogue.Entry, of: catalogue.Entry,
     if newer.is_err()
         return fail(
             code: "requirement_refused",
-            msg: "the build names `" + held.git + "` at the tag `" + held.tag + "` and, for `" + of.name + "`, at `" + by.tag + "`, two tags that are not both versions, so no order chooses one: add the one meant with " + program_verbs.add([], folder: program)
+            msg: "the build names `" + held.git + "` at the tag `" + held.tag + "` and, for `" + of.name + "`, at `" + by.tag + "`, two tags that are not both versions, so no order chooses one: add the one meant with " + program_verbs.add_git(git: held.git, tag: "", name: held.name, folder: program)
         )
     return newer
 
@@ -239,3 +239,42 @@ test "a requirement read from the program's index written another way is the pro
     match required_id(r: text, own: none, of: json, program: "app/", c: program)
         .ok _  => assert false
         .err e => assert e.msg == "the catalogue of `json` reads `text` from the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads, and the program's catalogue from the index `file://../idx`: a program reads one index, which its catalogue's `index` line names"
+
+# Lane b41-mainreds, 2026-12-05: two tags of one git source that no order
+# reads hand back the command that writes the one meant, its address, its
+# tag as the hole and its name where the address alone would give another;
+# `heroes add -C app`, which the message named, typed as printed was refused
+# for the package it lacks.
+test "two tags no order reads hand back the add that writes the one meant"
+    sum = "sha256-" + "a".repeat(64.to_u64().must())
+    of = catalogue.Entry(name: "lib", version: "1.0.0", git: "", tag: "", commit: "", path: "", sum: sum)
+    held = catalogue.Entry(
+        name: "yaml",
+        version: "",
+        git: "file://../git/yaml",
+        tag: "stable",
+        commit: "1".repeat(40.to_u64().must()),
+        path: "",
+        sum: sum
+    )
+    by = catalogue.Entry(
+        name: "yaml",
+        version: "",
+        git: "file://../git/yaml",
+        tag: "edge",
+        commit: "2".repeat(40.to_u64().must()),
+        path: "",
+        sum: sum
+    )
+
+    match raised(held: held, by: by, of: of, program: "app/")
+        .ok _ => assert false
+        .err e =>
+            assert e.code == "requirement_refused"
+            assert e.msg == "the build names `file://../git/yaml` at the tag `stable` and, for `lib`, at `edge`, two tags that are not both versions, so no order chooses one: add the one meant with `heroes add file://../git/yaml --tag <the one meant> -C app`"
+
+    renamed_held = renamed(held, name: "parse")
+
+    match raised(held: renamed_held, by: by, of: of, program: "")
+        .ok _  => assert false
+        .err e => assert e.msg == "the build names `file://../git/yaml` at the tag `stable` and, for `lib`, at `edge`, two tags that are not both versions, so no order chooses one: add the one meant with `heroes add file://../git/yaml --tag <the one meant> --as parse`"

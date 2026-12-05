@@ -262,7 +262,7 @@ sum = "sha256-09cac94c6a5803de196d94dc80c9da89329c20ce2ee673a876de3a4d5ac381d3"<
     The commit is there because a tag can be moved to another commit. A moved tag is refused, never followed:
   </p>
   <pre class="diag"><code>$ heroes fetch
-<span class="msg">heroes.toml:3: error[tag_moved]: the tag `v0.1.0` of `file://../greet` names the commit 07290184ea57bf707fa8c8e2b30e3a278ebc80fa, and the entry `greet` was written when it named e191abf1ce560fd3020d201ed56e76d43dcb1eb6: a tag that moved is refused, never followed, and `heroes add` writes the entry again once the new commit is the one meant</span></code></pre>
+<span class="msg">heroes.toml:3: error[tag_moved]: the tag `v0.1.0` of `file://../greet` names the commit 07290184ea57bf707fa8c8e2b30e3a278ebc80fa, and the entry `greet` was written when it named e191abf1ce560fd3020d201ed56e76d43dcb1eb6: a tag that moved is refused, never followed, and `heroes add file://../greet --tag v0.1.0` writes the entry again once the new commit is the one meant</span></code></pre>
   <p>
     On the network an address is <code>https://</code>: a plain <code>http://</code> is refused, being &ldquo;read in clear, so anything between could change what is fetched&rdquo;. And <code>file://</code> is accepted only for a folder inside the program&rsquo;s own repository, which is how the transcripts on this page read their small indexes.
   </p>
