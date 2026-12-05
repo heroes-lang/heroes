@@ -25,6 +25,7 @@ use probe
 use report
 use shell
 use strings
+use surface_hints
 use surface_values
 
 # The chain that builds a row. It lives here rather than beside the record
@@ -138,6 +139,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     recursion_named(scratch: scratch, compiler: compiler, r: @r)
     value_forgotten_writes_nothing(scratch: scratch, compiler: compiler, r: @r)
     surface_values.run_all(scratch: scratch, compiler: compiler, r: @r)
+    surface_hints.run_all(scratch: scratch, compiler: compiler, r: @r)
     apply_tree.run_all(scratch: scratch, compiler: compiler, r: @r)
     return ok(r)
 

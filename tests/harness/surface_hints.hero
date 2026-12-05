@@ -1,0 +1,683 @@
+# **Every command a message hands back, typed where it was printed, does what
+# it says** (defects 3121 and 3122, and the class found one member at a time
+# before them: 3096, 3099 to 3103, 3105, 3106, 3118 and 3119). Each of those
+# repairs held one hint to one shape; lane quoting (3100) held how a hint is
+# spelled, and nothing held what it does, so the next member was found by hand
+# beside the last. This check holds the class: a corpus of command lines
+# (`corpus`), each run through `/bin/sh -c` as a reader types it, in a reader's
+# folder beside the programs it names; from every message, out and err, every
+# span between backticks that opens with `heroes ` is taken, and each is typed
+# through `/bin/sh -c` in that same folder, this compiler in `heroes`'s place,
+# after the line ran again. Each must be
+#
+# - **accepted**: exit 0, or refused only for a reason the corpus makes on
+#   purpose and its row says, a code and the words that show the reason (an
+#   index host answering nothing, a version the index does not list);
+#   refused by the command line's reader, by `/bin/sh`, or by the verb for any
+#   other reason, it fails;
+# - **acting on the program's folder** where the line named one, with `-C` or
+#   a program's path: the reader's folder holds a catalogue of its own, a
+#   decoy reading an index that answers nothing, and a typed command that
+#   reads it, writes it, or leaves anything new in that folder but `build/`,
+#   the compiler's cache, fails.
+#
+# **A hint holding a hole**, the help's `<package>` or `[package]`, is typed
+# with each hole filled by the value its row names, which is what the reader
+# writes there; a hole the row fills with nothing is typed as printed, and
+# `/bin/sh` refuses it. **A message's hints are judged in order**: each is
+# typed after the line alone, and where refused, again after the hints before
+# it that were accepted, since a message hands back steps (*writes the entry,
+# and then ...*) as well as alternatives. **A span that is the line itself**,
+# a note quoting the command it is about, is no command handed back, and is
+# skipped. Every run is given proxies that answer nothing, so no typed command
+# reaches the network: a program with no catalogue reads the Heroes index
+# through them, and is refused `unreachable`. Skipped on Windows, where no
+# POSIX shell reads a line.
+
+use report
+use shell
+use strings
+use surface_values
+
+# A command line of the corpus: the state its program's folder is put in
+# (`reset`), that folder, "" where the reader's own folder is the program's,
+# the line as a reader types it, the exit it ends at, the value each hole of
+# its hints is filled with, and the refusals a typed hint may end in, each a
+# code, words its message holds, and the reason the corpus made it on purpose.
+record Row
+    state: str
+    folder: str
+    line: str
+    ends: i64
+    fills: [[str]]
+    allowed: [[str]]
+
+# One run's fixed places: the compiler as `/bin/sh` reads its path, the
+# fixture's folder, the reader's folder in it, and the two sources it serves,
+# the index and the git repository, as `file://` addresses.
+record Place
+    scratch: str
+    compiler: str
+    typing: str
+    dir: str
+    user: str
+    index: str
+    git: str
+
+# What a typed hint did: its run, and the reader's folder before and after it.
+record Typed
+    ran: shell.Run?
+    names_before: [str]
+    names_after: [str]
+    decoy_before: str
+    decoy_after: str
+
+function run_all(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/every command a message hands back, typed where it was printed, is accepted and acts on the program's folder (defects 3121 and 3122)"
+
+    if shell.exe_suffix() == ".exe"
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  no POSIX shell reads a command line on Windows, whose shells quote otherwise"
+        )
+        return
+    dir = shell.whole_path(scratch) + "/hints3121"
+    _ = shell.remove_tree(dir).is_err()
+    made = fixture(scratch: scratch, compiler: compiler, dir: dir)
+
+    if made.is_err()
+        report.keep_failure(
+            @r,
+            label: label,
+            detail: "  the fixture under " + dir + " could not be made: " + made_failure(made)
+        )
+        return
+    p = made.must()
+    wrong: [str] @= []
+
+    for one in corpus()
+        judged(p, one: one, wrong: @wrong)
+
+    _ = shell.remove_tree(dir).is_err()
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+function made_failure(made: Place?) -> str
+    match made
+        .ok _  => return ""
+        .err e => return e.msg
+
+# The row's line run, its exit asked, and every hint its messages hand back
+# typed and judged, a failure pushed onto `wrong` for each.
+function judged(p: Place, one: Row, @wrong: [str])
+    line = expanded(p, text: one.line)
+    first = fresh(p, one: one, line: line)
+
+    if first.is_err() || first.must().code != one.ends
+        wrong @ wrong.push("  `" + line + "` does not exit " + one.ends.to_str() + ": " + shell.ending(first))
+        return
+    chain: [str] @= []
+
+    for hint in surface_values.commands_in(first)
+        if echoed(p, line: line, hint: hint)
+            continue
+        typed = filled(p, hint: hint, fills: one.fills)
+        why: str @= verdict(one, t: typed_after(p, one: one, line: line, before: [], typed: typed))
+
+        if why.len() > 0 && chain.len() > 0
+            again = verdict(one, t: typed_after(p, one: one, line: line, before: chain, typed: typed))
+
+            if again.len() == 0
+                why @ ""
+
+        if why.len() > 0
+            shown: str @= ""
+
+            if typed != hint
+                shown @ ", typed as `" + typed + "`"
+            wrong @ wrong.push("  `" + line + "` hands back `" + hint + "`" + shown + ", which " + why)
+        else
+            chain @ chain.push(typed)
+
+# "" where the typed hint was accepted and acted on the program's folder,
+# else what it did instead.
+function verdict(one: Row, t: Typed) -> str
+    if t.ran.is_err()
+        return "could not be typed: " + shell.ending(t.ran)
+    ran = t.ran.must()
+    told = ran.err + ran.out
+
+    if one.folder.len() > 0
+        if t.decoy_after != t.decoy_before || strings.contains(s: told, substr: DECOY)
+            return "acts on the catalogue of the folder it was typed in, not on `" + one.folder + "`'s: " + shell.ending(t.ran)
+
+        if t.names_after != t.names_before
+            return "leaves the folder it was typed in holding " + listed(t.names_after) + " where it held " + listed(t.names_before) + ": " + shell.ending(t.ran)
+
+    if ran.code == 0
+        return ""
+    code = code_of(told)
+
+    if code.len() == 0
+        return "is refused by the command line's reader or by the shell: " + shell.ending(t.ran)
+
+    for reason in one.allowed
+        if reason[0] == code && strings.contains(s: told, substr: reason[1])
+            return ""
+
+    return "is refused, `" + code + "`, for no reason the corpus makes: " + shell.ending(t.ran)
+
+# The code of the first `error[<code>]` a run's words hold, "" where none.
+function code_of(told: str) -> str
+    at = strings.index_of(text: told, needle: "error[")
+
+    if at.is_err()
+        return ""
+    rest = told.slice(from: at.must() + 6, to: told.len())
+    end = strings.index_of(text: rest, needle: "]")
+
+    if end.is_err()
+        return ""
+    return rest.slice(from: 0, to: end.must())
+
+function listed(names: [str]) -> str
+    return "`" + names.join("`, `") + "`"
+
+# Whether `hint` is the line itself as `/bin/sh` reads both: a note quoting the
+# command it is about, no command handed back.
+function echoed(p: Place, line: str, hint: str) -> bool
+    said = surface_values.shell_words(scratch: p.scratch, folder: p.user, typed: hint)
+    meant = surface_values.shell_words(scratch: p.scratch, folder: p.user, typed: line)
+    return !said.is_err() && !meant.is_err() && said.must() == meant.must()
+
+# `hint` with each hole the row names filled with its value.
+function filled(p: Place, hint: str, fills: [[str]]) -> str
+    out: str @= hint
+
+    for pair in fills
+        out @ strings.split_text(text: out, separator: pair[0]).join(expanded(p, text: pair[1]))
+
+    return out
+
+# A row's text with the fixture's two sources written where it names them.
+function expanded(p: Place, text: str) -> str
+    with_index = strings.split_text(text: text, separator: "{idx}").join(p.index)
+    return strings.split_text(text: with_index, separator: "{git}").join(p.git)
+
+# The row's folders made anew and its line typed: what a reader saw.
+function fresh(p: Place, one: Row, line: str) -> shell.Run?
+    reset(p, one: one)?
+    return typed_in(p, text: line)
+
+# `typed` typed after the row's line, and after each of `before`, in the
+# reader's folder made anew, that folder read before and after it.
+function typed_after(p: Place, one: Row, line: str, before: [str], typed: str) -> Typed
+    ran: shell.Run? @= fresh(p, one: one, line: line)
+
+    for step in before
+        _ = typed_in(p, text: step).is_err()
+
+    names = names_in(p)
+    decoy = read_file(p.user + "/heroes.toml").default("")
+
+    if !ran.is_err()
+        ran @ typed_in(p, text: typed)
+    return Typed(
+        ran: ran,
+        names_before: names,
+        names_after: names_in(p),
+        decoy_before: decoy,
+        decoy_after: read_file(p.user + "/heroes.toml").default("")
+    )
+
+# Every name in the reader's folder but `build`, the compiler's cache, which
+# `build`, `run` and `test` write where they run.
+function names_in(p: Place) -> [str]
+    out: [str] @= []
+
+    for listing in [shell.list_entries(scratch: p.scratch, dir: p.user), shell.list_directories(scratch: p.scratch, dir: p.user)]
+        for one in listing.default([])
+            name = strings.base_name(one)
+
+            if name != "build"
+                out @ out.push(name)
+
+    return out.sort()
+
+# `text`, a line as a reader types it, `heroes` this compiler, run by
+# `/bin/sh -c` in the reader's folder with proxies that answer nothing.
+function typed_in(p: Place, text: str) -> shell.Run?
+    line: str @= text
+
+    if strings.has_prefix(s: text, prefix: "heroes ")
+        line @ p.typing + text.slice(from: "heroes".len(), to: text.len())
+    given: [shell.Variable] @= []
+
+    for name in PROXIES
+        given @ given.push(shell.Variable(name: name, value: NOWHERE))
+
+    for name in ["no_proxy", "NO_PROXY"]
+        given @ given.push(shell.Variable(name: name, value: ""))
+
+    return shell.attempted_in(
+        scratch: p.scratch,
+        program: "/bin/sh",
+        words: ["/bin/sh", "-c", line],
+        given: given,
+        folder: p.user
+    )
+
+# The variables curl and git read a proxy from, each given `NOWHERE`.
+constant PROXIES: [str]
+    ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "all_proxy"]
+
+constant NOWHERE: str
+    "http://127.0.0.1:1"
+
+# The index the reader's own catalogue reads, a host that answers nothing.
+constant DECOY: str
+    "127.0.0.1:1/decoy"
+
+## The fixture
+
+# The index serving `json` 1.4.2 and 2.0.0, each holding `csv` and `parse`, and
+# the git source `yaml` tagged `v1.0.0`, made once under `dir`; the reader's
+# folder is made anew by `reset` before each line.
+function fixture(scratch: str, compiler: str, dir: str) -> Place?
+    for version in ["1.4.2", "2.0.0"]
+        at = dir + "/idx/json/" + version
+        shell.mkdir_all(at + "/files")?
+        write_file(path: at + "/files/csv.hero", text: csv_text(version))?
+        write_file(path: at + "/files/parse.hero", text: PARSE_TEXT)?
+        write_file(path: at + "/list", text: listing_of(version))?
+
+    write_file(path: dir + "/idx/json/versions", text: "1.4.2 " + SUM_142 + "\n2.0.0 " + SUM_200 + "\n")?
+    git = dir + "/git/yaml"
+    shell.mkdir_all(git)?
+    write_file(path: git + "/yaml.hero", text: PARSE_TEXT)?
+    identity: [shell.Variable] @= []
+
+    for pair in IDENTITY
+        identity @ identity.push(shell.Variable(name: pair[0], value: pair[1]))
+
+    for words in [["git", "init", "-q"], ["git", "add", "yaml.hero"], ["git", "commit", "-q", "-m", "one"], ["git", "tag", "v1.0.0"]]
+        made = shell.attempted_in(scratch: scratch, program: "git", words: words, given: identity, folder: git)?
+
+        if made.code != 0
+            return fail(code: "git", msg: "`" + words.join(" ") + "`: " + shell.ending(ok(made)))
+
+    return ok(
+        Place(
+            scratch: scratch,
+            compiler: compiler,
+            typing: surface_values.sh_word(shell.whole_path(compiler)),
+            dir: dir,
+            user: dir + "/user",
+            index: "file://" + dir + "/idx",
+            git: "file://" + git
+        )
+    )
+
+# The reader's folder made anew: the decoy catalogue, a package's folder
+# `json/` for `--path ../json`, and each program folder of `PROGRAMS` holding
+# a program and a catalogue reading the index; then the row's folder put in
+# the row's state.
+function reset(p: Place, one: Row) -> ()?
+    _ = shell.remove_tree(p.user).is_err()
+    shell.mkdir_all(p.user + "/json")?
+    write_file(path: p.user + "/heroes.toml", text: "index = \"https://" + DECOY + "\"\n" + HELD)?
+    write_file(path: p.user + "/json/csv.hero", text: PARSE_TEXT)?
+
+    for folder in PROGRAMS
+        shell.mkdir_all(p.user + "/" + folder)?
+        write_file(path: p.user + "/" + folder + "/main.hero", text: PLAIN_MAIN)?
+        write_file(path: p.user + "/" + folder + "/heroes.toml", text: "index = \"" + p.index + "\"\n")?
+
+    if one.folder.len() == 0
+        return ok()
+    at = p.user + "/" + one.folder
+    using = one.state == "needs" || one.state == "uses" || one.state == "nocat-uses" || one.state == "edited"
+    held = one.state == "held" || one.state == "uses" || one.state == "edited"
+
+    if using
+        write_file(path: at + "/main.hero", text: USING_MAIN)?
+
+    if one.state == "none" || one.state == "nocat-uses"
+        shell.remove_tree(at + "/heroes.toml")?
+
+    if held
+        write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + HELD)?
+
+    if one.state == "edited"
+        placed = typed_in(p, text: "heroes fetch -C " + surface_values.sh_word(one.folder))?
+
+        if placed.code != 0
+            return fail(
+                code: "fetch",
+                msg: "the tree of `" + one.folder + "` was not placed: " + shell.ending(ok(placed))
+            )
+
+        for tree in shell.list_directories(scratch: p.scratch, dir: at + "/heroes.packages")?
+            write_file(path: tree + "/csv.hero", text: csv_text("2.0.0") + "\n")?
+
+    return ok()
+
+# The program folders beside the reader, each a value a shell reads or one
+# opening with `-`.
+constant PROGRAMS: [str]
+    ["app", "my app", "it's", "$HOME x", "-x"]
+
+function csv_text(version: str) -> str
+    return "function value() -> str\n    return \"" + version + "\"\n"
+
+# The listing of a version's two files, each file's SHA-256 then its name, the
+# text whose SHA-256 the version's `sum` is (`compiler/module/fingerprint`).
+function listing_of(version: str) -> str
+    csv: str @= CSV_142
+
+    if version == "2.0.0"
+        csv @ CSV_200
+    return csv + "  csv.hero\n" + PARSE_SHA + "  parse.hero\n"
+
+constant PARSE_TEXT: str
+    "function value() -> i64\n    return 2\n"
+
+# The SHA-256 of `csv_text("1.4.2")`, of `csv_text("2.0.0")` and of
+# `PARSE_TEXT`, and each version's `sum`, the SHA-256 of its listing; measured
+# with `shasum -a 256` on 2026-12-05, and held by the `held` rows, whose
+# catalogue names 2.0.0's `sum` and whose fetch checks it.
+constant CSV_142: str
+    "1200362004885bfcea35ff73b10040300d9d398729ab7dcd39659b3effb3b537"
+
+constant CSV_200: str
+    "9a09744f1f2ba012be4f985cf983736a0778a56f2e6aa0834102b9bfeff9d659"
+
+constant PARSE_SHA: str
+    "bf7f4533d8357306b089cfed31d7b358655a2b01546d0e8371aca6ae84a2681e"
+
+constant SUM_142: str
+    "sha256-1dde5d6b2ce9d5dd981c064623c1ec1687aa17d70ca21b8f994cc61288a3a2db"
+
+constant SUM_200: str
+    "sha256-870d8d2193589b9224e7aa52d32b909be9d6fe04c632900d7da553880efda109"
+
+# The entry `json` at 2.0.0, as `heroes add json` writes it.
+constant HELD: str
+    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha256-870d8d2193589b9224e7aa52d32b909be9d6fe04c632900d7da553880efda109\"\n"
+
+constant PLAIN_MAIN: str
+    "function main()\n    print(\"hi\")\n\ntest \"one\"\n    assert true\n"
+
+constant USING_MAIN: str
+    "use <json>/csv\n\nfunction main()\n    print(csv.value())\n\ntest \"one\"\n    assert true\n"
+
+constant IDENTITY: [[str]]
+    [
+        ["GIT_AUTHOR_NAME", "heroes"]
+        ["GIT_AUTHOR_EMAIL", "heroes@example.invalid"]
+        ["GIT_AUTHOR_DATE", "2026-12-05T00:00:00Z"]
+        ["GIT_COMMITTER_NAME", "heroes"]
+        ["GIT_COMMITTER_EMAIL", "heroes@example.invalid"]
+        ["GIT_COMMITTER_DATE", "2026-12-05T00:00:00Z"]
+    ]
+
+## The corpus
+
+# Every row, grouped by the member of the class whose shapes it holds. The
+# verbs whose messages hand back commands, found by reading `compiler/cli/`,
+# `compiler/fetch/` and `compiler/module/` for a text holding `heroes `: `add`,
+# `fetch`, `new`, `doc`, and `build`, `check`, `run` and `test` of a program in
+# another folder; each given the shapes beside the members: a version of every
+# shape, an index of every shape, `-C` before and after the operand, a program
+# folder holding a space, a quote, a `$` or a leading `-`.
+function corpus() -> [Row]
+    return [
+        # Defect 3121: a version inside a package's name, of every shape, `-C` before
+        # and after the operand.
+        corpus_row(state: "index", folder: "app", line: "heroes add json@1.4/csv -C app", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add -C app json@1.4/csv", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add json@/csv -C app", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add json@v1/csv -C app", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add json@01.2.3/csv -C app", ends: 2)
+        corpus_row(state: "held", folder: "app", line: "heroes add json@1.4/csv -C app", ends: 2)
+        corpus_row(state: "index", folder: "my app", line: "heroes add json@1.4/csv -C 'my app'", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add json@1.4.2/csv -C app", ends: 2)
+        corpus_row(state: "held", folder: "app", line: "heroes add json@1.4.2/csv -C app", ends: 2)
+        corpus_row(state: "index", folder: "it's", line: "heroes add json@1.4.2/csv -C \"it's\"", ends: 2)
+        corpus_row(state: "index", folder: "$HOME x", line: "heroes add json@1.4.2/csv -C '$HOME x'", ends: 2)
+        corpus_row(state: "index", folder: "-x", line: "heroes add json@1.4.2/csv -C ./-x", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add json@9.9.9/csv -C app", ends: 2).allow(code: "absent", words: "lists no json@9.9.9", reason: "the line's version, which the corpus's index does not list").allow(
+            code: "unknown_entry",
+            words: "holds no entry `json`",
+            reason: "the entry the first step writes, which the index cannot serve at the line's version"
+        )
+
+        # Defects 3100 and 3119: an entry the catalogue lacks, the index of every
+        # shape.
+        corpus_row(state: "index", folder: "app", line: "heroes add json/csv -C app", ends: 1).fill(
+            hole: "--path <folder>",
+            value: "--path ../json"
+        )
+        corpus_row(state: "index", folder: "my app", line: "heroes add json/csv -C 'my app'", ends: 1).fill(
+            hole: "--path <folder>",
+            value: "--path ../json"
+        )
+        corpus_row(state: "none", folder: "app", line: "heroes add json/csv -C app", ends: 1).fill(
+            hole: "--path <folder>",
+            value: "--path ../json"
+        ).offline()
+        corpus_row(state: "none", folder: "app", line: "heroes add json/csv --index {idx} -C app", ends: 1).fill(
+            hole: "--path <folder>",
+            value: "--path ../json"
+        )
+        corpus_row(state: "none", folder: "app", line: "heroes add json/csv --index https://127.0.0.1:1/idx -C app", ends: 1).fill(hole: "--path <folder>", value: "--path ../json").allow(
+            code: "unreachable",
+            words: "127.0.0.1:1/idx",
+            reason: "the index the line gives, a host that answers nothing"
+        )
+        corpus_row(
+            state: "none",
+            folder: "app",
+            line: "heroes add json/csv --index 'https://127.0.0.1:1/a b' -C app",
+            ends: 1
+        )
+        corpus_row(
+            state: "none",
+            folder: "app",
+            line: "heroes add json/csv --index 'https://127.0.0.1:1/idx?x=1' -C app",
+            ends: 1
+        )
+        corpus_row(
+            state: "none",
+            folder: "app",
+            line: "heroes add json/csv --index file:///nowhere/heroes-index-3121 -C app",
+            ends: 1
+        )
+        corpus_row(state: "held", folder: "app", line: "heroes add json/ -C app", ends: 2)
+        corpus_row(state: "held", folder: "app", line: "heroes add 'json/a b' -C app", ends: 2)
+        corpus_row(state: "held", folder: "app", line: "heroes add json/csv/internal/x -C app", ends: 1)
+
+        # Defects 3100, 3106 and 3118: `add`'s other refusals naming forms, and the
+        # command line's.
+        corpus_row(state: "index", folder: "app", line: "heroes add -C app", ends: 2).allow(
+            code: "unreachable",
+            words: "git.example.org",
+            reason: "the example's git host, reached through a proxy that answers nothing"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes add json --tag v1 -C app", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add {git} -C app", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add {git} --tag v9 -C app", ends: 1)
+        corpus_row(state: "index", folder: "app", line: "heroes add json extra -C app", ends: 2).fill(
+            hole: "<package>",
+            value: "json"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes add '' -C app", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes add json --index -C app", ends: 2).fill(hole: "[package]", value: "json").fill(
+            hole: "<address>",
+            value: "{idx}"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes add json -C app --index", ends: 2).fill(hole: "[package]", value: "json").fill(
+            hole: "<address>",
+            value: "{idx}"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes add {git} -C app --tag", ends: 2).fill(hole: "[package]", value: "{git}").fill(
+            hole: "<tag>",
+            value: "v1.0.0"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes add json -C app -C app", ends: 2).fill(hole: "[package]", value: "json").fill(
+            hole: "<folder>",
+            value: "app"
+        )
+        corpus_row(state: "index", folder: "-x", line: "heroes add json -C -x", ends: 2).fill(hole: "[package]", value: "json").fill(
+            hole: "<folder>",
+            value: "./-x"
+        )
+
+        # Defect 3122 and its shapes: `fetch` given a word, `-C` anywhere.
+        corpus_row(state: "index", folder: "app", line: "heroes fetch json -C app", ends: 2).fill(
+            hole: "<package>",
+            value: "json"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes fetch -C app json", ends: 2).fill(
+            hole: "<package>",
+            value: "json"
+        )
+        corpus_row(state: "index", folder: "", line: "heroes fetch json", ends: 2).fill(
+            hole: "<package>",
+            value: "json"
+        ).decoy_offline()
+        corpus_row(state: "index", folder: "my app", line: "heroes fetch json -C 'my app'", ends: 2).fill(
+            hole: "<package>",
+            value: "json"
+        )
+        corpus_row(state: "index", folder: "$HOME x", line: "heroes fetch json -C '$HOME x'", ends: 2).fill(
+            hole: "<package>",
+            value: "json"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes fetch json 'a b' -C app", ends: 2).fill(
+            hole: "<package>",
+            value: "json"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes fetch '' -C app", ends: 2).fill(
+            hole: "<package>",
+            value: "json"
+        )
+        corpus_row(state: "none", folder: "app", line: "heroes fetch -C app", ends: 1).fill(
+            hole: "<package>",
+            value: "json"
+        ).offline()
+        corpus_row(state: "index", folder: "app", line: "heroes fetch -C app -C app", ends: 2).fill(
+            hole: "<folder>",
+            value: "app"
+        )
+        corpus_row(state: "index", folder: "-x", line: "heroes fetch -C -x", ends: 2).fill(
+            hole: "<folder>",
+            value: "./-x"
+        )
+        corpus_row(state: "held", folder: "app", line: "heroes fetch -C app --nope", ends: 2)
+
+        # Defects 3105 and 3118: a program in another folder, built, checked, run and
+        # tested.
+        corpus_row(state: "needs", folder: "app", line: "heroes build app/main.hero", ends: 1)
+        corpus_row(state: "needs", folder: "app", line: "heroes check app/main.hero", ends: 1)
+        corpus_row(state: "needs", folder: "app", line: "heroes run app/main.hero", ends: 1)
+        corpus_row(state: "needs", folder: "app", line: "heroes test app/main.hero", ends: 1)
+        corpus_row(state: "needs", folder: "it's", line: "heroes build \"it's/main.hero\"", ends: 1)
+        corpus_row(state: "uses", folder: "app", line: "heroes build app/main.hero", ends: 1)
+        corpus_row(state: "uses", folder: "my app", line: "heroes check 'my app/main.hero'", ends: 1)
+        corpus_row(state: "edited", folder: "app", line: "heroes build app/main.hero", ends: 1).allow(
+            code: "sum_mismatch",
+            words: "changed since it was placed",
+            reason: "the tree the row edits, which the message asks to be moved or removed first"
+        )
+        corpus_row(state: "nocat-uses", folder: "app", line: "heroes build app/main.hero", ends: 1).offline()
+        corpus_row(state: "index", folder: "app", line: "heroes build app/main.hero -o", ends: 2).fill(hole: "<file.hero>", value: "app/main.hero").fill(
+            hole: "<path>",
+            value: "app/out"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes test app/main.hero --only -x", ends: 2).fill(hole: "<file.hero>", value: "app/main.hero").fill(
+            hole: "<text>",
+            value: "one"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes build app", ends: 2).fill(
+            hole: "<file.hero>",
+            value: "app/main.hero"
+        )
+
+        # Defects 3096 and 3100: `new`, its next lines and its refusals.
+        corpus_row(state: "index", folder: "", line: "heroes new 'a b'", ends: 0)
+        corpus_row(state: "index", folder: "my app", line: "heroes new y -C 'my app'", ends: 0)
+        corpus_row(state: "index", folder: "my app", line: "heroes new -C 'my app'", ends: 2).fill(
+            hole: "<name>",
+            value: "y"
+        )
+        corpus_row(state: "index", folder: "my app", line: "heroes new my app -C 'my app'", ends: 2).fill(
+            hole: "<name>",
+            value: "y"
+        )
+        corpus_row(state: "index", folder: "my app", line: "heroes new '' -C 'my app'", ends: 2).fill(
+            hole: "<name>",
+            value: "y"
+        )
+        corpus_row(state: "index", folder: "my app", line: "heroes new a/b -C 'my app'", ends: 2)
+        corpus_row(state: "index", folder: "", line: "heroes new app", ends: 2)
+        corpus_row(state: "index", folder: "my app", line: "heroes new y -C 'my app' -C 'my app'", ends: 2).fill(hole: "<name>", value: "y").fill(
+            hole: "<folder>",
+            value: "'my app'"
+        )
+
+        # Defect 3101: `doc` of a package's module, read through the reader's own
+        # catalogue, and its refusals.
+        corpus_row(state: "index", folder: "", line: "heroes doc '<json>/csv'", ends: 1).decoy_offline()
+        corpus_row(state: "index", folder: "", line: "heroes doc '<nope>/x'", ends: 1).decoy_offline()
+        corpus_row(state: "index", folder: "", line: "heroes doc \"<it's>/x\"", ends: 2)
+        corpus_row(state: "index", folder: "", line: "heroes doc a b", ends: 2).fill(
+            hole: "<module>",
+            value: "app/main.hero"
+        )
+        corpus_row(state: "index", folder: "", line: "heroes doc", ends: 2).fill(hole: "<file.hero>", value: "app/main.hero").fill(hole: "'<name>/<module>'", value: "'<json>/csv'").allow(
+            code: "package_unread",
+            words: "not placed",
+            reason: "the reader's own catalogue holds `json` unplaced, from an index that answers nothing"
+        )
+    ]
+
+function corpus_row(state: str, folder: str, line: str, ends: i64) -> Row
+    return Row(state: state, folder: folder, line: line, ends: ends, fills: [], allowed: [])
+
+# `one` with `hole` filled by `value` in every hint it hands back.
+function fill(one: Row, hole: str, value: str) -> Row
+    out: Row @= one
+    fills = one.fills.push([hole, value])
+    out.fills @ fills
+    return out
+
+# `one` with a refusal its hints may end in: `code`, its message holding
+# `words`, for `reason`.
+function allow(one: Row, code: str, words: str, reason: str) -> Row
+    out: Row @= one
+    allowed = one.allowed.push([code, words, reason])
+    out.allowed @ allowed
+    return out
+
+# A program with no catalogue reads the Heroes index, which every typed command
+# reaches through a proxy that answers nothing.
+function offline(one: Row) -> Row
+    return one.allow(
+        code: "unreachable",
+        words: "index.heroes-lang.org",
+        reason: "a program with no catalogue reads the Heroes index, reached through a proxy that answers nothing"
+    )
+
+# The reader's own catalogue, the program's where the line names no other
+# folder, reads an index that answers nothing.
+function decoy_offline(one: Row) -> Row
+    return one.allow(
+        code: "unreachable",
+        words: DECOY,
+        reason: "the reader's own catalogue, the program's here, reads an index that answers nothing"
+    )
