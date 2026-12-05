@@ -51,6 +51,9 @@
 #include <sys/types.h>
 #include <sys/xattr.h>
 #endif
+#if defined(__linux__)
+#include <linux/limits.h>
+#endif
 #endif
 
 static _Thread_local int64_t hero_xattr_kind;
@@ -86,7 +89,28 @@ static _Thread_local int64_t hero_xattr_why;
  * nothing; ENAMETOOLONG for a name of 128 bytes and for a path too long;
  * EPERM for a resource fork, for `/dev/null` and for `/`, the sealed system
  * volume, where its page names EROFS; ERANGE for `com.apple.FinderInfo` of 3
- * bytes; a value of 300,000 bytes kept. */
+ * bytes; a value of 300,000 bytes kept.
+ *
+ * **WHAT A LINUX WRITE MEETS, MEASURED 2026-12-05** (defect 3126, lane
+ * b41-xattr, `logs/b41/xattr/linux/probe-run.txt` and `probe-run-2.txt`: the
+ * Linux arm64 image, kernel 7.0.14, overlayfs, tmpfs, and ext2, ext4, ext4
+ * with `ea_inode`, xfs, btrfs and f2fs on a loop, as root and as nobody;
+ * xattr(7) and the kernel's `fs/xattr.c` read beside setxattr(2)). Until
+ * then the table held what setxattr(2) names, which is not all a write meets:
+ * a value past 65,536 bytes is `E2BIG` on every volume, the kernel's own
+ * bound, which no page of the call names, and f2fs answers `E2BIG` too where
+ * the room it keeps for a file's attributes is short; ext4, btrfs and the
+ * Docker image's overlay answer `ENOSPC` for a value past that room while the
+ * volume has gigabytes free; a name that is a namespace alone (`user.`) is
+ * `EINVAL` at every call, and so is a value its name does not take
+ * (`system.posix_acl_access`, `security.capability`); `EACCES` is also the
+ * file's own permission, at a reading, a write and a removal; `EPERM` also a
+ * sticky folder this user does not own. ERANGE of a write, the row below,
+ * was met on none of those volumes for a value: the kernel's own `ERANGE` is
+ * a name empty or past 255 bytes, which this layer refuses first, and this
+ * kernel serves an ext2 volume through ext4, whose answer is `ENOSPC`; it
+ * stays the row setxattr(2) names, a volume's own limit, which ext2's own
+ * driver gives a value past one block (`fs/ext2/xattr.c`, read). */
 #define HERO_XATTR_ROW(why, call, number, kind, arises, words)                                                        \
     { HERO_XATTR_WHY_##why, HERO_XATTR_CALL_##call, HERO_XATTR_##kind, arises,                                         \
       (int64_t)(number), HERO_REASON_NONE, words }
@@ -100,7 +124,11 @@ static _Thread_local int64_t hero_xattr_why;
 /* The bounds the layer's own rows name in their words, the readings of a
  * list or a value that changes under them, `HERO_XATTR_TRIES`, and Windows'
  * longest listing, `HERO_XATTR_LISTING_MOST`, are held there to the constant
- * where it is defined; the 255 bytes of a Linux name, where it is checked. */
+ * where it is defined; the 255 bytes of a Linux name, where it is checked;
+ * the 65,536 bytes of a Linux value, which the system's row names, here. */
+#if defined(__linux__)
+_Static_assert(XATTR_SIZE_MAX == 65536, "the row of a value past Linux's bound names 65,536 bytes");
+#endif
 
 static const hero_reason hero_xattr_reasons[] = {
     /* The layer's own refusals, before or without the system. */
@@ -156,15 +184,44 @@ static const hero_reason hero_xattr_reasons[] = {
                      "the room for the answer was short, which this layer measures first and asks again (system error "
                      "{number})"),
 #else
+    /* A `user.` attribute is read, written and removed as the file's own
+     * permission lets this user read or write the file (xattr(7); measured as
+     * nobody, a reading of a file of mode 0600 and a write and a removal of
+     * one of 0644 that root owns, and a write of one's own of 0444). */
     HERO_XATTR_EVERY(DENIED, EACCES, DENIED, true,
-                     "a folder on the path's way may not be searched by this user (system error {number})"),
+                     "a folder on the path's way may not be searched by this user, or the file's permission keeps its "
+                     "`user.` attributes from this user (system error {number})"),
+    /* The kernel's own refusals of a change (`fs/xattr.c`, read): a file
+     * marked immutable or append-only, an owner the mount does not map, a
+     * namespace this user may not change (`trusted.`, `security.`), a
+     * `user.` name on what is no file and no folder, and a sticky folder
+     * this user does not own; measured but the owner the mount does not
+     * map. */
     HERO_XATTR_EVERY(REFUSED_HERE, EPERM, DENIED, true,
-                     "the file is marked immutable or append-only, the attribute's namespace is one this user may not "
-                     "change, or the object holds no `user.` attribute, a link, a pipe or a device (system error "
+                     "the file is marked immutable or append-only, its owner is one this mount does not map, the "
+                     "attribute's namespace is one this user may not change, the object holds no `user.` attribute, a "
+                     "link, a pipe or a device, or it is a sticky folder this user does not own (system error "
                      "{number})"),
     HERO_XATTR_EVERY(ABSENT, ENODATA, ABSENT, true, "it has no attribute of that name, or this process may not see that one"),
+    /* setxattr(2)'s *a filesystem-specific limit*: met on none of the
+     * volumes measured (the member's comment above). */
     HERO_XATTR_ROW(TOO_LARGE, WRITE, ERANGE, TOO_LARGE, true,
                    "the attribute's name or value is larger than this volume keeps for one (system error {number})"),
+    /* Linux's `XATTR_SIZE_MAX`, held to the 65,536 bytes below, which the
+     * kernel asks of a value before any volume is; and f2fs's own room for a
+     * file's attributes (defect 3126). */
+    HERO_XATTR_ROW(VALUE_PAST, WRITE, E2BIG, TOO_LARGE, true,
+                   "the value is larger than the 65,536 bytes Linux takes for one attribute, or than the room the "
+                   "volume has left for the file's attributes (system error {number})"),
+    /* A volume keeps a file's attributes in a room of their own and answers
+     * `ENOSPC` where a value does not fit there, whatever room it has left
+     * besides: one block on ext4 without `ea_inode`, one item of its tree on
+     * btrfs, measured with the image's overlay; the room tmpfs keeps for
+     * every file's together, read in the kernel's `mm/shmem.c` (defect
+     * 3126). */
+    HERO_XATTR_ROW(ATTRIBUTES_FULL, WRITE, ENOSPC, LIMIT, true,
+                   "the volume has no room left for this value among the file's attributes, or no room left at all "
+                   "(system error {number})"),
     /* The member's own comment: Linux tells a name past `XATTR_NAME_MAX`
      * `ERANGE`, which a reading or a removal hands the system unchecked. */
     HERO_XATTR_EVERY(NAME_PAST, ERANGE, INVALID, true,
@@ -176,11 +233,23 @@ static const hero_reason hero_xattr_reasons[] = {
     HERO_XATTR_ROW(LIST_TOO_LONG, NAMES, E2BIG, TOO_LARGE, true,
                    "the list of the attributes' names is longer than this system hands back in one call (system error "
                    "{number})"),
+    /* f2fs keeps no `security.` attribute where Linux knows the namespace
+     * (measured, defect 3126). */
     HERO_XATTR_ROW(BAD_NAMESPACE, WRITE, EOPNOTSUPP, UNSUPPORTED, true,
-                   "the attribute's name opens with no namespace this system knows, `user.` among those it does, or the "
-                   "volume keeps no extended attributes, or has them turned off (system error {number})"),
-    HERO_XATTR_EVERY(REFUSED_ARGUMENT, EINVAL, INVALID, false,
-                     "the system refused an argument this layer hands it valid (system error {number})"),
+                   "the attribute's name opens with no namespace this system knows, `user.` among those it does, or "
+                   "with one the volume does not keep, or the volume keeps no extended attributes, or has them turned "
+                   "off (system error {number})"),
+    /* The kernel resolves a name to its namespace's handler at every call,
+     * and refuses one that is the namespace alone; a write's value is then
+     * read as its namespace reads it (`fs/xattr.c`, read; measured, defect
+     * 3126: `user.` and `trusted.` alone written, read and removed, and
+     * `system.posix_acl_access` and `security.capability` of 3 bytes
+     * written, on every volume, as root and as nobody). Until then this row
+     * said no call meets it. */
+    HERO_XATTR_EVERY(REFUSED_ARGUMENT, EINVAL, INVALID, true,
+                     "the attribute's name is a namespace alone, as `user.` with nothing after it, or the value written "
+                     "is none the name takes, as `system.posix_acl_access` takes an access list alone (system error "
+                     "{number})"),
     HERO_XATTR_EVERY(BAD_DESCRIPTOR, EBADF, OTHER, false,
                      "the system refused a descriptor this layer never hands it (system error {number})"),
     HERO_XATTR_EVERY(LARGER, EOVERFLOW, OTHER, false,
@@ -480,10 +549,12 @@ int64_t hero_xattr_write(const char *path, const char *name, const void *value, 
                        : lsetxattr(path, name, value, (size_t)size, flags);
 #endif
     if (done != 0) {
-        /* A write's `ERANGE` is the value's size: on Darwin one a name keeps
-         * for itself refuses (`com.apple.FinderInfo` is 32 bytes), on Linux
-         * one past what the volume keeps for an attribute: the table's two
-         * rows. */
+        /* A write's own rows of the table. On Darwin `ERANGE` is a size a name
+         * keeps for itself refusing the value (`com.apple.FinderInfo` is 32
+         * bytes). On Linux a value past 65,536 bytes is `E2BIG` on every
+         * volume, and past the room a volume keeps for the file's attributes
+         * `ENOSPC`, or `E2BIG` on f2fs; `ERANGE` is a volume's own limit,
+         * which none measured gives (defect 3126, the table's comment). */
         return hero_xattr_failed(HERO_XATTR_CALL_WRITE);
     }
     hero_xattr_fine();

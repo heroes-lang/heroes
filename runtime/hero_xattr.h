@@ -67,7 +67,8 @@
 #define HERO_XATTR_NOT_TEXT 13
 /* The path is there and holds no attribute of that name. */
 #define HERO_XATTR_ABSENT 16
-/* The value is larger than the volume keeps for one attribute. */
+/* The value is larger than the system or the volume keeps for one
+ * attribute (Linux takes 65,536 bytes at most, on every volume). */
 #define HERO_XATTR_TOO_LARGE 17
 
 /* What `hero_xattr_write` does where the attribute is there, or not. */
@@ -192,6 +193,10 @@ int64_t hero_xattr_last_os_error(void);
 #define HERO_XATTR_WHY_ABORTED 47
 #define HERO_XATTR_WHY_REFUSED 48
 #define HERO_XATTR_WHY_ROOM_SHORT 49
+/* Linux's alone (defect 3126): a write's value past the kernel's 65,536
+ * bytes, or past the room a volume has left for a file's attributes. */
+#define HERO_XATTR_WHY_VALUE_PAST 50
+#define HERO_XATTR_WHY_ATTRIBUTES_FULL 51
 
 /* The reason of the last call's failure on this thread, a `HERO_XATTR_WHY_*`;
  * 0 after a call that did not fail. */

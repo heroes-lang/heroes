@@ -20,7 +20,10 @@
 # tells as no attribute there (the member's own measure, 2026-11-27). A
 # volume that keeps no `user.` attribute, which the fixture asks first, has
 # its writes fed. The image runs as root, who searches a folder of mode 000,
-# so that row is fed there. Windows' rows are fed but the floor's own, unrun.
+# so that row is fed there. A Linux write past the kernel's 65,536 bytes or
+# past a volume's room for a file's attributes (defect 3126) is fed by its
+# number: `fs/xattr`'s own tests make it. Windows' rows are fed but the
+# floor's own, unrun.
 
 use fs/xattr/hero_xattr
 use fs/xattr/internal/calls
@@ -265,7 +268,7 @@ function owed_of(why: i64, number: i64) -> Owed
     if why == hero_xattr.HERO_XATTR_WHY_DENIED
         return Owed(
             code: calls.PERMISSION,
-            words: f"a folder on the path's way may not be searched by this user {numbered(number)}"
+            words: f"a folder on the path's way may not be searched by this user, or the file's permission keeps its `user.` attributes from this user {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_REFUSED_HERE && darwin
@@ -277,7 +280,7 @@ function owed_of(why: i64, number: i64) -> Owed
     if why == hero_xattr.HERO_XATTR_WHY_REFUSED_HERE
         return Owed(
             code: calls.PERMISSION,
-            words: f"the file is marked immutable or append-only, the attribute's namespace is one this user may not change, or the object holds no `user.` attribute, a link, a pipe or a device {numbered(number)}"
+            words: f"the file is marked immutable or append-only, its owner is one this mount does not map, the attribute's namespace is one this user may not change, the object holds no `user.` attribute, a link, a pipe or a device, or it is a sticky folder this user does not own {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_ABSENT && linux
@@ -346,13 +349,26 @@ function owed_of(why: i64, number: i64) -> Owed
     if why == hero_xattr.HERO_XATTR_WHY_BAD_NAMESPACE
         return Owed(
             code: calls.UNSUPPORTED,
-            words: f"the attribute's name opens with no namespace this system knows, `user.` among those it does, or the volume keeps no extended attributes, or has them turned off {numbered(number)}"
+            words: f"the attribute's name opens with no namespace this system knows, `user.` among those it does, or with one the volume does not keep, or the volume keeps no extended attributes, or has them turned off {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_REFUSED_ARGUMENT
         return Owed(
             code: calls.INVALID,
-            words: f"the system refused an argument this layer hands it valid {numbered(number)}"
+            words: f"the attribute's name is a namespace alone, as `user.` with nothing after it, or the value written is none the name takes, as `system.posix_acl_access` takes an access list alone {numbered(number)}"
+        )
+
+    # Linux's write past its bound and past a volume's room (defect 3126).
+    if why == hero_xattr.HERO_XATTR_WHY_VALUE_PAST
+        return Owed(
+            code: calls.LIMIT,
+            words: f"the value is larger than the 65,536 bytes Linux takes for one attribute, or than the room the volume has left for the file's attributes {numbered(number)}"
+        )
+
+    if why == hero_xattr.HERO_XATTR_WHY_ATTRIBUTES_FULL
+        return Owed(
+            code: calls.LIMIT,
+            words: f"the volume has no room left for this value among the file's attributes, or no room left at all {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_BAD_DESCRIPTOR
@@ -649,4 +665,13 @@ function walked_all() -> bool
             every @ false
 
     _ = hero_fs_set_mode(at(place: place, name: "closed").cstr(), mode: 0o755)
-    return every && hero_xattr.why_at(hero_xattr.whys()) == 0 && hero_dir_remove_tree(place.cstr()) == HERO_OS_OK
+
+    # The walk's folder is removed whatever the walk found, then its answer
+    # read (defect 3127, as defect 3120 in `process`'s walk): the removal
+    # stood last in the answer, after `every`, and a walk whose rows failed
+    # left its folder under `build/`.
+    gone = hero_dir_remove_tree(place.cstr()) == HERO_OS_OK
+
+    if !gone
+        print(f"the walk's folder {place} was not removed")
+    return every && hero_xattr.why_at(hero_xattr.whys()) == 0 && gone

@@ -44,9 +44,10 @@ use fs/xattr/internal/whys
 ## Codes
 
 # A name that is empty, holds a zero byte, is longer than the system takes,
-# or on Windows holds `:`, `\` or `/`; a path that holds a zero byte; a value
-# of a form the name keeps for itself (Darwin's `com.apple.FinderInfo` is 32
-# bytes).
+# on Linux is a namespace alone (`user.`), or on Windows holds `:`, `\` or
+# `/`; a path that holds a zero byte; a value of a form the name keeps for
+# itself (Darwin's `com.apple.FinderInfo` is 32 bytes, Linux's
+# `system.posix_acl_access` an access list).
 constant INVALID: str
     calls.INVALID
 
@@ -78,7 +79,8 @@ constant NOT_TEXT: str
     calls.NOT_TEXT
 
 # The system has no room for the attribute, the value is larger than the
-# volume keeps for one, or one read is past a GiB.
+# system or the volume keeps for one (Linux takes 65,536 bytes at most), or
+# one read is past a GiB.
 constant LIMIT: str
     calls.LIMIT
 
@@ -332,6 +334,108 @@ test "a value of two hundred thousand bytes, where the volume keeps one that lar
             skip_test(reason: "this volume keeps no attribute of 200000 bytes: write answers limit")
 
     fs.remove_all(dir).must()
+
+# Defect 3126: Linux refuses a value past 65,536 bytes `E2BIG` on every
+# volume, the kernel's own bound, and the floor's table held `E2BIG` for a
+# reading and a listing alone, so a write was told *a reason this layer does
+# not name* where `limit` and its cause are owed. Darwin and Windows keep it.
+test "a value one byte past the 65,536 Linux takes is limit there, with words naming the bound, and kept whole where the system keeps it (defect 3126)"
+    dir = fixture.folder("past")
+    file = dir + "/f"
+    fs.write_bytes(file, data: []).must()
+
+    if !fixture.kept(file)
+        fs.remove_all(dir).must()
+        skip_test(reason: "this volume keeps no user. extended attribute: write answers unsupported")
+    past: [u8] @= []
+
+    for i in range(from: 0, to: 65537)
+        past @ past.push((i % 251).to_u8().must())
+
+    got = write(path: file, name: "user.rebel.past", value: past)
+    back = read(path: file, name: "user.rebel.past")
+    fs.remove_all(dir).must()
+
+    match got
+        .ok _ => assert back.must() == past
+        .err e =>
+            assert whys.on_linux()
+            assert e.code == LIMIT
+            assert e.msg == f"writing the extended attribute \"user.rebel.past\" of \"{file}\": the value is larger than the 65,536 bytes Linux takes for one attribute, or than the room the volume has left for the file's attributes (system error 7)"
+
+# Defect 3126: ext4, btrfs and the Linux image's overlay answer `ENOSPC` for a
+# value past the room they keep for a file's attributes, with gigabytes free,
+# and f2fs `E2BIG`; the table told `ENOSPC` as a volume with no room left.
+test "a value of ten thousand bytes, past the room some Linux volumes keep for a file's attributes, is limit with words saying so, and kept whole where the volume keeps it (defect 3126)"
+    dir = fixture.folder("room")
+    file = dir + "/f"
+    fs.write_bytes(file, data: []).must()
+
+    if !fixture.kept(file)
+        fs.remove_all(dir).must()
+        skip_test(reason: "this volume keeps no user. extended attribute: write answers unsupported")
+    value: [u8] @= []
+
+    for i in range(from: 0, to: 10000)
+        value @ value.push((i % 241).to_u8().must())
+
+    got = write(path: file, name: "user.rebel.room", value: value)
+    back = read(path: file, name: "user.rebel.room")
+    fs.remove_all(dir).must()
+    asked = f"writing the extended attribute \"user.rebel.room\" of \"{file}\": "
+    full = asked + "the volume has no room left for this value among the file's attributes, or no room left at all (system error 28)"
+    short = asked + "the value is larger than the 65,536 bytes Linux takes for one attribute, or than the room the volume has left for the file's attributes (system error 7)"
+
+    match got
+        .ok _ => assert back.must() == value
+        .err e =>
+            assert e.code == LIMIT
+            assert !whys.on_linux() || e.msg == full || e.msg == short
+
+# Defect 3126: Linux resolves a name to its namespace at every call and
+# refuses one that is the namespace alone `EINVAL`, and a written value its
+# name does not take; the table said no call meets `EINVAL`, and its words
+# blamed this layer.
+test "on Linux a name that is a namespace alone, and a value its name does not take, are invalid with the system's words, at a write, a reading and a removal (defect 3126)"
+    dir = fixture.folder("alone")
+    file = dir + "/f"
+    fs.write_bytes(file, data: []).must()
+
+    if !whys.on_linux() || !fixture.kept(file)
+        fs.remove_all(dir).must()
+        skip_test(
+            reason: "a namespace in an attribute's name is Linux's alone, or this volume keeps no user. attribute"
+        )
+    alone = write(path: file, name: "user.", value: [1])
+    alone_read = read(path: file, name: "user.")
+    alone_removed = remove(path: file, name: "user.")
+    access_list = write(path: file, name: "system.posix_acl_access", value: [97, 98, 99])
+    fs.remove_all(dir).must()
+    words = "the attribute's name is a namespace alone, as `user.` with nothing after it, or the value written is none the name takes, as `system.posix_acl_access` takes an access list alone (system error 22)"
+
+    match alone
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"writing the extended attribute \"user.\" of \"{file}\": {words}"
+
+    match alone_read
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"reading the extended attribute \"user.\" of \"{file}\": {words}"
+
+    match alone_removed
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"removing the extended attribute \"user.\" of \"{file}\": {words}"
+
+    match access_list
+        .ok _ => assert false
+        .err e =>
+            assert e.code == INVALID
+            assert e.msg == f"writing the extended attribute \"system.posix_acl_access\" of \"{file}\": {words}"
 
 test "names: what was written is listed once, a name of more than one byte a character too, and what was removed is not"
     dir = fixture.folder("names")
