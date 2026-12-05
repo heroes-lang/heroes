@@ -208,4 +208,108 @@ int64_t hero_watch_close(hero_watch *w);
 int64_t hero_watch_last_error(void);
 int64_t hero_watch_last_os_error(void);
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-files, 2026-12-04). Every
+ * reason a call of this member fails for, the system's and the layer's own,
+ * is a row of one table in `platform/hero_watch.c`: its reason (`HERO_WATCH_WHY_*`,
+ * the same number on every platform), the call it is met at
+ * (`HERO_WATCH_CALL_*`, 0 for a row every call shares), the system's number,
+ * its kind, whether a call can meet it, and its words, which name the cause
+ * where the package's own words name what was asked. Until then a number's
+ * kind was a `switch` and a kind's words one sentence of `fs/watch`, so a path
+ * holding a name too long read *the system or the process has no watch,
+ * descriptor, thread or memory left*, a loop *the system refused, its error
+ * number 62*, a file on the way of a watch that is no tree *a tree is watched
+ * below a folder alone*, and the layer's own refusals carried numbers it made
+ * up (ENOMEM, ENOTSUP) where the header promises 0. The shape and
+ * its reading are `platform/hero_layer_reasons.h`'s, `hero_stream.h`'s doors'
+ * twins. */
+
+/* The calls a row is met at. */
+#define HERO_WATCH_CALL_LAYER 1
+#define HERO_WATCH_CALL_RESOLVE 2
+#define HERO_WATCH_CALL_LOOK 3
+#define HERO_WATCH_CALL_INSTANCE 4
+#define HERO_WATCH_CALL_WAKE 5
+#define HERO_WATCH_CALL_ADD 6
+#define HERO_WATCH_CALL_THREAD 7
+#define HERO_WATCH_CALL_OPEN_FOLDER 8
+#define HERO_WATCH_CALL_EVENTS 9
+#define HERO_WATCH_CALL_BELL 10
+
+/* The reasons. Each says, in its row's words, the cause. */
+#define HERO_WATCH_WHY_ARGUMENT 1
+#define HERO_WATCH_WHY_NEXT_ARGUMENT 2
+#define HERO_WATCH_WHY_LAYER_MEMORY 3
+#define HERO_WATCH_WHY_CONDITION 4
+#define HERO_WATCH_WHY_NOT_TREE 5
+#define HERO_WATCH_WHY_SLOTS_FULL 6
+#define HERO_WATCH_WHY_STOPPED 7
+#define HERO_WATCH_WHY_UNOPENED 8
+#define HERO_WATCH_WHY_SHORT 9
+#define HERO_WATCH_WHY_ENDED 10
+#define HERO_WATCH_WHY_NO_BELL 11
+#define HERO_WATCH_WHY_BELL_HOLD 12
+#define HERO_WATCH_WHY_BELL_PIPE 13
+#define HERO_WATCH_WHY_BELL_SOCKET 14
+#define HERO_WATCH_WHY_NO_SOURCE 15
+#define HERO_WATCH_WHY_STREAM_MADE 16
+#define HERO_WATCH_WHY_STREAM_STOPPED 17
+#define HERO_WATCH_WHY_RACE_NOT_FOLDER 18
+#define HERO_WATCH_WHY_NOT_TEXT 19
+#define HERO_WATCH_WHY_NOTHING 20
+#define HERO_WATCH_WHY_THROUGH_FILE 21
+#define HERO_WATCH_WHY_PATH_LONG 22
+#define HERO_WATCH_WHY_LOOPS 23
+#define HERO_WATCH_WHY_SEARCH_DENIED 24
+#define HERO_WATCH_WHY_READ_DENIED 25
+#define HERO_WATCH_WHY_INSTANCES 26
+#define HERO_WATCH_WHY_WATCHES 27
+#define HERO_WATCH_WHY_NO_THREADS 28
+#define HERO_WATCH_WHY_NO_MEMORY 29
+#define HERO_WATCH_WHY_NO_DESCRIPTOR 30
+#define HERO_WATCH_WHY_NO_OPEN_FILE 31
+#define HERO_WATCH_WHY_IO 32
+#define HERO_WATCH_WHY_FAULT 33
+#define HERO_WATCH_WHY_BAD_DESCRIPTOR 34
+#define HERO_WATCH_WHY_REFUSED_ARGUMENT 35
+#define HERO_WATCH_WHY_UNSUPPORTED 36
+#define HERO_WATCH_WHY_NETWORK_PATH 37
+#define HERO_WATCH_WHY_SHARED 38
+#define HERO_WATCH_WHY_DENIED 39
+#define HERO_WATCH_WHY_NOT_A_FOLDER 40
+#define HERO_WATCH_WHY_BAD_NAME 41
+#define HERO_WATCH_WHY_NO_RESOURCES 42
+#define HERO_WATCH_WHY_REFUSED 43
+#define HERO_WATCH_WHY_KEPT_AWAY 44
+
+/* The reason of the last call's failure on this thread, a `HERO_WATCH_WHY_*`;
+ * 0 after a call that did not fail. */
+int64_t hero_watch_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_watch_whys(void);
+int64_t hero_watch_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the call
+ * `call` (`HERO_WATCH_CALL_*`, or 0 for every call), where nothing more is
+ * asked: a reason the member finds itself is never this answer. The call's
+ * last row, or every call's, for a number no row holds; 0 for none. */
+int64_t hero_watch_why_of(int64_t call, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its call, its number
+ * (the system's; `INT64_MIN` where the row is a call's last, for every
+ * number, and `INT64_MIN + 1`, which no number is, where the member names the
+ * reason itself, its own refusal or one it tells by asking again;
+ * `hero_layer_reasons.h`) and 1 or 0 for whether a call can meet it, each
+ * set where its pointer is not NULL; -1 and nothing set where this platform
+ * holds no row for it. */
+int64_t hero_watch_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them,
+ * into `buffer`, with no zero after them: their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_watch_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
 #endif

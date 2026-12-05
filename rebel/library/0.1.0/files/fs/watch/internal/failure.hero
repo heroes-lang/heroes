@@ -80,11 +80,37 @@ function told(kind: i64, os_error: i64) -> Told
     return Told(code: FAILED, why: f"the system refused, its error number {os_error}")
 
 # The failure the floor's last call on this thread named, as a `T?`, its
-# message `asked` then what was answered. Called right after the floor's call,
-# before any other call of the floor on this thread, which would replace it.
+# message `asked` then what was answered: the code its kind names, and the
+# words of its reason, a row of the floor's one table (lane b41-errno-files),
+# or the kind's own words where the floor names no reason. Called right after
+# the floor's call, before any other call of the floor on this thread, which
+# would replace it.
 function last<T>(asked: str) -> T?
-    t = told(kind: hero_watch.last_error(), os_error: hero_watch.last_os_error())
-    return fail(code: t.code, msg: f"{asked}: {t.why}")
+    os_error = hero_watch.last_os_error()
+    t = told(kind: hero_watch.last_error(), os_error: os_error)
+    words = said(why: hero_watch.last_why(), number: os_error)
+
+    if words == ""
+        return fail(code: t.code, msg: f"{asked}: {t.why}")
+    return fail(code: t.code, msg: f"{asked}: {words}")
+
+# The words of the reason `why`, a row of the floor's one table, the
+# platform's number `number` in them; "" for no reason, or one this platform
+# holds no row for.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_watch.why_words(why: why, number: number, @none, n: 0)
+
+    if why == 0 || need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_watch.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # A failure of `code` the face itself finds before the floor is asked, its
 # message `asked` then `why`.
