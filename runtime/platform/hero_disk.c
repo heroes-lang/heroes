@@ -208,6 +208,13 @@ static const hero_reason hero_disk_reasons[] = {
     HERO_DISK_TOLD(REPARSE_MALFORMED, OTHER, "the link's data the system answered is cut short or malformed"),
     HERO_DISK_TOLD(TEMP_ROOM, LIMIT, "the temporary folder's path is longer than this layer holds"),
     HERO_DISK_TOLD(NAME_ROOM, LIMIT, "a name in the folder is longer than this layer holds"),
+    /* Windows refuses a folder handed to a file's call as access denied,
+     * or not at all where the call would replace it, so this arm asks the
+     * path what it is and names the reason itself, with no number of the
+     * system's (defect 3131: until then the arm named it and the table held
+     * no row of it here, so the refusal read no row and was told `failed`,
+     * eleven of Rebel's tests on the Windows box, 2026-12-05). */
+    HERO_DISK_TOLD(IS_FOLDER, IS_A_DIRECTORY, "it is a folder"),
 
     /* What Windows answers, unrun. */
     HERO_DISK_EVERY(NOTHING, ERROR_FILE_NOT_FOUND, NOT_FOUND, true, "nothing is there, or a link on the path names nothing"),

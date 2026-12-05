@@ -99,9 +99,20 @@ function on_darwin() -> bool
 function on_linux() -> bool
     return holds(hero_stream.HERO_STREAM_WHY_BUSY_DEVICE)
 
+# The number a row the floor names itself holds, no system's:
+# `HERO_REASON_NONE` of `runtime/platform/hero_layer_reasons.h`, the smallest
+# `i64` and one. A row holding it is the floor's own on the platform that
+# holds the row, whatever `told` lists (defect 3131).
+constant NO_NUMBER: i64
+    -9223372036854775807
+
 # The reasons the floor names itself where it meets them, never what a number
 # alone gives: its own refusals, and those it tells by asking a descriptor
-# again (`EBADF`), or a path (Windows' folder).
+# again (`EBADF`). A path asked what it is, Windows' folder, is a row of no
+# number there and `EISDIR`'s on POSIX, so it is told by its number
+# (`NO_NUMBER`), never by this list: listed, it was asked as the floor's own on
+# POSIX too, and unlisted, until defect 3131, Windows' was asked as a number's
+# (on the Windows box, 2026-12-05).
 function told() -> [i64]
     return [
         hero_stream.HERO_STREAM_WHY_ARGUMENT
@@ -140,7 +151,7 @@ function classified(why: i64) -> bool
     number = number_of(why)
     got = hero_stream.why_of(call: call, number: fed_number(why))
 
-    if among(told(), n: why)
+    if among(told(), n: why) || number == NO_NUMBER
         if got != why
             return true
         print(f"reason {why}: the floor's own, and its number {number} at call {call} alone gives it")
@@ -851,3 +862,11 @@ function walked_all() -> bool
     if !gone
         print(f"the walk's folder {place} was not removed")
     return every && hero_stream.why_at(hero_stream.whys()) == 0 && gone
+
+## Tests
+
+# Defect 3131: a row the floor names itself holds `NO_NUMBER`, the number the
+# walk asks it by; the floor's refusal of an argument is such a row on every
+# platform, so this fails where `HERO_REASON_NONE` moves.
+test "a row the floor names itself holds NO_NUMBER, its refusal of an argument on every platform (defect 3131)"
+    assert number_of(hero_stream.HERO_STREAM_WHY_ARGUMENT) == NO_NUMBER
