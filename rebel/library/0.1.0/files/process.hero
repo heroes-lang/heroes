@@ -1523,17 +1523,23 @@ test "run: a program whose own path loops, holds a name too long or is longer th
                 assert e.code == INVALID
                 assert e.msg == f"starting \"{past}\": the path \"{past}\" is {fixture.grouped(past.len())} bytes, and this system takes a path of fewer than {fixture.grouped(room)} (system error {codes.ENAMETOOLONG})"
 
+    # The folder nested past the room is removed before any assert can end
+    # the test (defect 3120): made whole, its path is longer than `git`
+    # removes, and a test stopped here left it in `build/`.
     deep = fixture.deep(folder: folder, room: room)
     whole = fixture.absolute(deep)
+    far = run(with_dir(command(deep, none), dir: fixture.a_folder()))
+    near = run(command(deep, none))
+    gone = fixture.cleared(folder)
 
-    match run(with_dir(command(deep, none), dir: fixture.a_folder()))
+    match far
         .ok _ => assert false
         .err e =>
             assert e.code == INVALID
             assert e.msg == f"starting \"{deep}\": \"{deep}\" is there, and a child that works in \"{fixture.a_folder()}\" must be handed it as a whole path, {fixture.grouped(whole.len())} bytes made from this program's own folder, where this system takes a path of fewer than {fixture.grouped(room)} (system error {codes.ENAMETOOLONG})"
 
-    assert !run(command(deep, none)).is_err()
-    assert fixture.cleared(folder)
+    assert !near.is_err()
+    assert gone
 
 # Defect 3091: arguments and variables more bytes than the system takes fail
 # `limit`, told by what was given, how many, their bytes in all and the

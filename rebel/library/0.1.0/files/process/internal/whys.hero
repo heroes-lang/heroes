@@ -425,15 +425,20 @@ function walked(why: i64, place: str) -> bool
             words: f"the path \"{p}\" is {fixture.grouped(n + 1)} bytes, and this system takes a path of fewer than {fixture.grouped(n)} (system error {long_name})"
         )
 
+    # The folder nested past the room is removed as soon as the row is
+    # tried, before anything can end the walk (defect 3120): made whole, its
+    # path is longer than `git` removes, and a walk that failed or stopped
+    # left it in `build/`, which stopped `git worktree remove`.
     if why == hero_proc.HERO_PROC_WHY_WHOLE_ROOM
         p = fixture.deep(folder: place, room: n)
         length = os.working_dir().must().len() + 1 + p.len()
-        return made(
-            tried(program: p, dir: "/"),
-            why: why,
-            code: codes.INVALID,
-            words: f"\"{p}\" is there, and a child that works in \"/\" must be handed it as a whole path, {fixture.grouped(length)} bytes made from this program's own folder, where this system takes a path of fewer than {fixture.grouped(n)} (system error {long_name})"
-        )
+        seen = tried(program: p, dir: "/")
+        nested = at(place: place, name: "whole")
+        gone = fixture.cleared(nested)
+
+        if !gone
+            print(f"reason {why}: {nested} was not removed")
+        return gone && made(seen, why: why, code: codes.INVALID, words: f"\"{p}\" is there, and a child that works in \"/\" must be handed it as a whole path, {fixture.grouped(length)} bytes made from this program's own folder, where this system takes a path of fewer than {fixture.grouped(n)} (system error {long_name})")
 
     if why == hero_proc.HERO_PROC_WHY_HERE_UNREAD
         return fed(
@@ -1424,5 +1429,28 @@ function walked_all() -> bool
             print(f"reason {why}: owed by a call that is no start, and no row of the table")
             every @ false
 
+    # Everything the walk made is removed whatever it found (defect 3120):
+    # the removal stood last in the answer, after `every`, and a walk that
+    # failed left its folder.
     unmade(place)
-    return every && hero_proc.why_at(hero_proc.whys()) == 0 && fixture.cleared(place)
+    gone = fixture.cleared(place)
+
+    if !gone
+        print(f"the walk's folder {place} was not removed")
+    return every && hero_proc.why_at(hero_proc.whys()) == 0 && gone
+
+# Defect 3120: the row of a path past the room nests a folder whose whole path
+# is longer than `git` removes; it is gone once the row is tried, whatever the
+# row found, so a walk that fails or stops after it leaves nothing that stops
+# `git worktree remove`.
+test "walked: the row of a path past the room leaves no folder nested past the room behind it (defect 3120)"
+    if fixture.on_windows()
+        return
+    place = fixture.scratch("whys-3120")
+    _ = walked(hero_proc.HERO_PROC_WHY_WHOLE_ROOM, place: place)
+
+    match read_file(at(place: place, name: "whole"))
+        .ok _  => assert false
+        .err e => assert e.code == "file_not_found"
+
+    assert fixture.cleared(place)
