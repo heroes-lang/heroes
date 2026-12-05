@@ -621,8 +621,8 @@ function owed_of(why: i64, number: i64) -> Owed
 function at(place: str, name: str) -> str
     return place + "/" + name
 
-# Whether the shapes were made: a file, a folder holding a file, a folder of
-# mode 555 holding a file, a link loop.
+# Whether the shapes were made: a file, a link to it, a folder holding a file,
+# a folder of mode 555 holding a file, a link loop.
 function shapes(place: str) -> bool
     file = at(place: place, name: "file")
     s @= hero_stream.open(file, access: hero_stream.HERO_STREAM_ACCESS_WRITE, perm: 0o644)
@@ -644,9 +644,10 @@ function shapes(place: str) -> bool
     _ = hero_stream.close(@other)
 
     # A link's target is read from the link's own folder.
+    linked = hero_fs_symlink(target: "file".cstr(), name: at(place: place, name: "link").cstr()) == HERO_OS_OK
     first = hero_fs_symlink(target: "loop2".cstr(), name: at(place: place, name: "loop1").cstr()) == HERO_OS_OK
     loop = first && hero_fs_symlink(target: "loop1".cstr(), name: at(place: place, name: "loop2").cstr()) == HERO_OS_OK
-    return wrote == 8 && made_all && loop && hero_fs_set_mode(kept.cstr(), mode: 0o555) == HERO_OS_OK
+    return wrote == 8 && made_all && linked && loop && hero_fs_set_mode(kept.cstr(), mode: 0o555) == HERO_OS_OK
 
 # The reason `why` made on this machine through the floor, or `unsupported`
 # where it cannot be made here: the walk feeds that row instead.
@@ -787,8 +788,25 @@ function made_here(why: i64, place: str) -> Seen?
     if why == hero_disk.HERO_DISK_WHY_DOT_NAME && !on_windows()
         return ok(answered(hero_disk.remove(at(place: place, name: "full/."))))
 
+    # Asked of a link, never of the file (defect 3123): a file that is no link
+    # has its bits set by this call, on Darwin and under glibc 2.41 alike. A
+    # system that refuses a link's own bits makes the row, `EOPNOTSUPP` in the
+    # Linux arm64 image (kernel 7.0.14, overlayfs and tmpfs, as root and as
+    # nobody; both measured 2026-12-05, `logs/b41/fs61/`); one that answers
+    # done has set them, or the floor's answer is false, and the row is fed.
     if why == hero_disk.HERO_DISK_WHY_NO_LINK_MODE
-        return ok(answered(hero_disk.set_link_permission(file, permission: 0o600)))
+        link = at(place: place, name: "link")
+        got = answered(hero_disk.set_link_permission(link, permission: 0o444))
+
+        if got.code != "done"
+            return ok(got)
+
+        bits = own_bits(link)
+
+        if bits != 0o444
+            print(f"reason {why}: the link's own bits answered set to 0o444 and read {bits}")
+            return ok(got)
+        return fail(code: codes.UNSUPPORTED, msg: "not made here")
     return fail(code: codes.UNSUPPORTED, msg: "not made here")
 
 # Whether the row of `why` is walked: made where this machine can, fed else.
@@ -834,4 +852,45 @@ function walked_all() -> bool
             every @ false
 
     _ = hero_fs_set_mode(at(place: place, name: "kept").cstr(), mode: 0o755)
+    _ = hero_disk.set_link_permission(at(place: place, name: "link"), permission: 0o644)
     return every && hero_disk.why_at(hero_disk.whys()) == 0 && hero_dir_remove_tree(place.cstr()) == HERO_OS_OK
+
+# The permission bits `path` holds itself, a link's own where it names one, or
+# -1 where it cannot be asked.
+function own_bits(path: str) -> i64
+    numbers: [i64] @= []
+
+    if hero_disk.facts(path, @numbers, n: 6) != hero_disk.HERO_DISK_FACTS
+        return -1
+    return numbers[hero_disk.HERO_DISK_FACT_PERMISSION]
+
+## Tests
+
+# Defect 3123: the row of a permission set on a link itself was asked of the
+# walk's file, which is no link, and glibc 2.41 in the Linux arm64 image sets
+# a file's bits through that call (measured 2026-12-05) and answered done, so
+# the walk read the row red. It is asked of a link: a system
+# that refuses makes the row and leaves the link's bits, one that answers done
+# has set them, and the file is never what it changes.
+test "made_here: a permission on a link itself is asked of a link, never of the walk's file, and a done answer has set the link's own bits (defect 3123)"
+    place = f"build/rebel-fs-whys-3123-{hero_os_pid()}"
+    _ = hero_dir_remove_tree(place.cstr())
+    made_all = hero_fs_mkdir_all(place.cstr()) == HERO_OS_OK && shapes(place)
+    file = at(place: place, name: "file")
+    link = at(place: place, name: "link")
+    file_bits = own_bits(file)
+    link_bits = own_bits(link)
+    held: bool @= false
+
+    match made_here(hero_disk.HERO_DISK_WHY_NO_LINK_MODE, place: place)
+        .ok s  => held @ s.why == hero_disk.HERO_DISK_WHY_NO_LINK_MODE && own_bits(link) == link_bits
+        .err _ => held @ own_bits(link) == 0o444
+
+    untouched = own_bits(file) == file_bits
+    _ = hero_disk.set_link_permission(link, permission: 0o644)
+    _ = hero_fs_set_mode(at(place: place, name: "kept").cstr(), mode: 0o755)
+    gone = hero_dir_remove_tree(place.cstr()) == HERO_OS_OK
+    assert made_all
+    assert held
+    assert untouched
+    assert gone
