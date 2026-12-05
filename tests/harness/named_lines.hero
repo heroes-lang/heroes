@@ -1,0 +1,543 @@
+# A line of a file no case owns, named in an expectation by what stands on it,
+# never by its number (batch 41, lane pins, 2026-12-05).
+#
+# **THE CLASS.** The compiler tells where clang's note points into the runtime,
+# *the Heroes runtime's `heroes_runtime.h` line 834*, and two `unsupported`
+# cases pinned those lines by number:
+# `ffi-a-header-misusing-a-runtime-macro-is-told` at `HERO_STR_LIT`'s body and
+# `ffi-a-header-s-call-of-the-runtime-over-two-lines-is-told` at
+# `hero_str_len`'s declaration. Every edit of `runtime/heroes_runtime.h` above
+# them moved the numbers and turned both red with the compiler right: written
+# at 256 and 278 by ae3d112b8 (2026-10-14), they were pinned again by hand ten
+# times, from 801603b2a (2026-10-30) to ce1f19ea9 (2026-12-01), and batch 41's
+# pre-gate on 089476783 read 809 and 831 where the compiler said 834 and 856,
+# batch 40 having grown the header by 25 lines (`git log` of the two files). A
+# number of a line of a file the case does not own is a premise about the world
+# (`.claude/rules/module-shape.md`): it expires at that file's next edit, while
+# what the case asks, that the note points at the line holding the macro's
+# body, never moved.
+#
+# **THE PLACEHOLDER**, ``{\line `<file>` `<text>`}``, stands where the number
+# stood and is rendered before the case is judged: the number, counted from 1
+# as a diagnostic counts, of the one line of `<file>` holding `<text>`.
+# `<file>` is a path of the tree the suite judges, read from its working
+# folder, and one under `runtime/` is read in the runtime a compiler run here
+# reads first, `$HEROES_RUNTIME` else `./runtime` (`shell.runtime_folder`),
+# whose lines the compiler's note counts. So the case still witnesses which
+# line the note points at, by what stands on it, and an edit that leaves that
+# line holding its text moves no expectation.
+#
+# **RED, NEVER A PASS**, each told with the placeholder as written: one not in
+# its form; a file it names outside the tree (from `/`, holding a `\` or a `:`,
+# or a part `..`, `.` or empty) or that cannot be read here; a text no line
+# holds, or that two or more lines hold, their numbers told, so the text is
+# lengthened until it stands on one line alone.
+#
+# **ITS SPELLING** opens `{\line`, as `emission_template.hero`'s two open `{\`:
+# no file under `tests/`, `compiler/` or `runtime/` held it the day it was
+# chosen (`grep -rlF '{\line' tests compiler runtime` printed nothing), and an
+# expectation is compared with its rendering, so a case whose own words hold
+# it is red, never passed.
+#
+# **AND THE CLASS STAYS CLOSED** (`by_number`): an expectation naming a line of
+# a file of the runtime by its number, `` `<file>` line <n> `` or `<file>:<n>`,
+# is red before it is compared, told with the placeholder's form and the text
+# that line holds today, so a twelfth pin by hand cannot pass. The runtime's
+# files are listed from its
+# folder, never written here; a file of the case's own folder of that name is
+# the case's; and a line 0 is no line (the layer's `hero_net.h:0:0`, a place
+# `runtime/platform/hero_net.c` writes, names none of the header's). What it
+# does not watch, measured by lane pins' enumeration the day it was written:
+# the compiler's files and Rebel's, which no expectation named by line, and C's
+# system headers, whose lines differ from machine to machine, so a pin of one
+# is red on the next machine at once.
+
+use shell
+use strings
+
+# What opens a placeholder, and its form whole.
+constant MARK: str
+    "{\\line"
+
+constant FORM: str
+    "{\\line `<file>` `<text>`}"
+
+# What a path of the runtime's opens with in a placeholder.
+constant RUNTIME_ROOT: str
+    "runtime/"
+
+# What stands between a file's name and its line's number in a message.
+constant LINE_WORD: str
+    " line "
+
+# How many of the lines holding a text a refusal names.
+constant SHOWN: i64
+    5
+
+# A placeholder as written, and the file and the text it names.
+record Named
+    written: str
+    file: str
+    text: str
+
+# The runtime a compiler run here reads: its folder, and each spelling an
+# expectation may name one of its files by, its path inside the folder, the
+# same opened with `runtime/` and opened with the folder, each mapped to the
+# path inside.
+record Runtime
+    folder: str
+    named: {str: str}
+
+# A line named by its number: the file as written, the number, and the
+# mention whole.
+record Mention
+    file: str
+    line: i64
+    written: str
+
+# The runtime a compiler run here reads first, its files listed.
+function runtime_here() -> Runtime?
+    return runtime_at(shell.runtime_folder()?)
+
+# The runtime at `folder`, every file under it listed.
+function runtime_at(folder: str) -> Runtime?
+    found = shell.walk_into(dir: folder, skip: [])?
+    named: {str: str} @= {}
+
+    for path in found
+        inside = path.slice(from: folder.len() + 1, to: path.len())
+        named[inside] @ inside
+        named[RUNTIME_ROOT + inside] @ inside
+        named[folder + "/" + inside] @ inside
+
+    return ok(Runtime(folder: folder, named: named))
+
+# The expectation at `path` as its case is judged against it: refused where it
+# names a line of the runtime by its number, its placeholders rendered.
+function expectation(path: str, runtime: Runtime) -> str?
+    read = read_file(path)
+
+    match read
+        .err e => return fail(code: e.code, msg: "cannot read " + path + ": " + e.msg)
+        .ok text =>
+            pinned = by_number(expected: text, runtime: runtime, own: folder_of(path))
+
+            if pinned.len() > 0
+                return fail(code: "pinned", msg: path + " pins a line by its number: " + pinned.join("\n  "))
+            rendered = render(expected: text, runtime: runtime.folder)
+
+            if rendered.is_err()
+                return fail(code: "placeholder", msg: path + ": " + reason(rendered))
+            return rendered
+
+# `expected` with each placeholder in place of the number of the line it
+# names, a `runtime/` path read in `runtime`; refused, naming the placeholder,
+# where one is not in its form or names no one line.
+function render(expected: str, runtime: str) -> str?
+    pieces: [str] @= []
+    done: i64 @= 0
+    at: i64 @= find_from(text: expected, needle: MARK, start: 0)
+
+    while at >= 0
+        named = placeholder_at(text: expected, at: at)?
+        line = line_holding(named: named, runtime: runtime)?
+        pieces @ pieces.push(expected.slice(from: done, to: at))
+        pieces @ pieces.push(line.to_str())
+        done @ at + named.written.len()
+        at @ find_from(text: expected, needle: MARK, start: done)
+
+    pieces @ pieces.push(expected.slice(from: done, to: expected.len()))
+    return ok(pieces.join(""))
+
+# The placeholder opening at byte `at` of `text`, read to its close on its
+# own line.
+function placeholder_at(text: str, at: i64) -> Named?
+    file_start = at + MARK.len() + 2
+
+    if file_start > text.len() || !strings.holds_at(s: text, part: " `", at: at + MARK.len())
+        return refused(text: text, at: at, why: "a space and a backtick follow its `{\\line`")
+    file_end = next_on_line(text: text, start: file_start, byte: '`')
+
+    if file_end < 0
+        return refused(text: text, at: at, why: "its file's backtick is not closed on its line")
+
+    if file_end + 3 > text.len() || !strings.holds_at(s: text, part: "` `", at: file_end)
+        return refused(text: text, at: at, why: "a space and a backtick follow its file's closing backtick")
+    text_start = file_end + 3
+    text_end = next_on_line(text: text, start: text_start, byte: '`')
+
+    if text_end < 0
+        return refused(text: text, at: at, why: "its text's backtick is not closed on its line")
+
+    if text_end + 1 >= text.len() || text[text_end + 1] != '}'
+        return refused(
+            text: text,
+            at: at,
+            why: "a `}` follows its text's closing backtick, and a text holding a backtick names no line"
+        )
+    file = text.slice(from: file_start, to: file_end)
+    standing = text.slice(from: text_start, to: text_end)
+
+    if file.len() == 0
+        return refused(text: text, at: at, why: "it names no file")
+
+    if standing.len() == 0
+        return refused(text: text, at: at, why: "it names no text, and every line holds the empty one")
+    return ok(Named(written: text.slice(from: at, to: text_end + 2), file: file, text: standing))
+
+# A placeholder refused for `why`, shown to the end of its line.
+function refused(text: str, at: i64, why: str) -> Named?
+    end: i64 @= at
+
+    while end < text.len() && text[end] != 10
+        end @ end + 1
+
+    return fail(
+        code: "placeholder",
+        msg: "the placeholder " + text.slice(from: at, to: end) + " is not in its form, " + FORM + ": " + why
+    )
+
+# The number of the one line of the file `named` names holding its text.
+function line_holding(named: Named, runtime: str) -> i64?
+    path = place_of(file: named.file, runtime: runtime)
+
+    if path.is_err()
+        return fail(
+            code: "placeholder",
+            msg: "the placeholder " + named.written + " names a place outside the tree: " + reason(path)
+        )
+    read = read_file(path.must())
+
+    if read.is_err()
+        return fail(
+            code: "placeholder",
+            msg: "the placeholder " + named.written + " names `" + path.must() + "`, which cannot be read here: " + reason(read)
+        )
+    rows = strings.split_on(text: read.must(), byte: 10)
+    found: [str] @= []
+    i: i64 @= 0
+
+    while i < rows.len()
+        if strings.contains(s: rows[i], substr: named.text)
+            found @ found.push((i + 1).to_str())
+        i @ i + 1
+
+    if found.len() == 1
+        return ok(strings.to_number(found[0]).must())
+
+    if found.len() == 0
+        return fail(
+            code: "placeholder",
+            msg: "the placeholder " + named.written + " names no line: no line of `" + path.must() + "` holds `" + named.text + "`"
+        )
+    shown: str @= found.slice(from: 0, to: least(a: found.len(), b: SHOWN)).join(", ")
+
+    if found.len() > SHOWN
+        shown @ shown + " and " + (found.len() - SHOWN).to_str() + " more"
+    return fail(
+        code: "placeholder",
+        msg: "the placeholder " + named.written + " names no one line: " + found.len().to_str() + " lines of `" + path.must() + "` hold `" + named.text + "`, lines " + shown + "; name the line by a text that stands on it alone"
+    )
+
+# Where a placeholder's file is read: a path of the tree, from the working
+# folder, one under `runtime/` in `runtime`.
+function place_of(file: str, runtime: str) -> str?
+    if file[0] == '/' || strings.contains(s: file, substr: "\\") || strings.contains(s: file, substr: ":")
+        return fail(
+            code: "outside",
+            msg: "`" + file + "` is a place of this machine, where a path of the tree is written from its root with `/`"
+        )
+
+    for part in strings.split_on(text: file, byte: '/')
+        if part == "" || part == "." || part == ".."
+            return fail(
+                code: "outside",
+                msg: "`" + file + "` has a part `" + part + "`, where a path of the tree names each of its folders once"
+            )
+
+    if strings.has_prefix(s: file, prefix: RUNTIME_ROOT)
+        return ok(runtime + "/" + file.slice(from: RUNTIME_ROOT.len(), to: file.len()))
+    return ok(file)
+
+# Each mention in `expected` of a line of a file of the runtime by its number,
+# told with the placeholder that names that line; `own` is the case's folder,
+# whose file of the same name is the case's own.
+function by_number(expected: str, runtime: Runtime, own: str) -> [str]
+    told: [str] @= []
+    at: i64 @= 0
+
+    while at < expected.len()
+        width = opener_width(text: expected, at: at)
+
+        if width > 0
+            said = mention(text: expected, at: at, width: width)
+            inside = runtime.named[said.file]
+
+            if !inside.is_err() && said.line > 0 && !shell.exists(own + "/" + said.file)
+                told @ told.push(pin_told(said: said, inside: inside.must(), runtime: runtime))
+        at @ at + 1
+
+    return told
+
+# How many bytes from `at` introduce a line's number, `:` or ` line `, a
+# digit following them; 0 where none do.
+function opener_width(text: str, at: i64) -> i64
+    width: i64 @= 0
+
+    if text[at] == ':'
+        width @ 1
+    else if text[at] == ' ' && at + LINE_WORD.len() <= text.len() && strings.holds_at(s: text, part: LINE_WORD, at: at)
+        width @ LINE_WORD.len()
+
+    if width > 0 && at + width < text.len() && is_digit(text[at + width])
+        return width
+    return 0
+
+# The file written before byte `at`, in backticks or bare, and the number
+# after the `width` bytes from `at`.
+function mention(text: str, at: i64, width: i64) -> Mention
+    start: i64 @= at
+    file: str @= ""
+
+    if at > 0 && text[at - 1] == '`'
+        opened = previous_on_line(text: text, before: at - 1, byte: '`')
+
+        if opened >= 0
+            file @ text.slice(from: opened + 1, to: at - 1)
+            start @ opened
+    else
+        while start > 0 && is_path_byte(text[start - 1])
+            start @ start - 1
+
+        file @ text.slice(from: start, to: at)
+    end: i64 @= at + width
+
+    while end < text.len() && is_digit(text[end])
+        end @ end + 1
+
+    line = strings.to_number(text.slice(from: at + width, to: end)).default(0)
+    return Mention(file: file, line: line, written: text.slice(from: start, to: end))
+
+# A mention of the runtime's file `inside` by its number, told with the
+# placeholder that names a line by what stands on it, and with the text that
+# line holds today where a placeholder can hold it: a number pinned before the
+# file's last edit names another line today, so the text is offered as that
+# line's, never as the one meant.
+function pin_told(said: Mention, inside: str, runtime: Runtime) -> str
+    head = said.written + " names line " + said.line.to_str() + " of the runtime's `" + inside + "` by its number, which an edit of that file above it moves: name the line by a text that stands on it alone, " + MARK + " `" + RUNTIME_ROOT + inside + "` `<text>`}"
+    stands = text_of_line(path: runtime.folder + "/" + inside, line: said.line)
+
+    if stands == ""
+        return head
+    return head + "; line " + said.line.to_str() + " reads `" + stands + "` today"
+
+# The text of line `line` of the file at `path`, trimmed; "" where there is
+# none a placeholder can hold: no such line, an empty one, or one holding a
+# backtick.
+function text_of_line(path: str, line: i64) -> str
+    read = read_file(path)
+
+    if read.is_err()
+        return ""
+    rows = strings.split_on(text: read.must(), byte: 10)
+
+    if line < 1 || line > rows.len()
+        return ""
+    stands = strings.trimmed(rows[line - 1])
+
+    if strings.contains(s: stands, substr: "`")
+        return ""
+    return stands
+
+# The folder a file's path names it in, `.` where it names none.
+function folder_of(path: str) -> str
+    name = strings.base_name(path)
+
+    if name.len() == path.len()
+        return "."
+    return path.slice(from: 0, to: path.len() - name.len() - 1)
+
+# Where `needle` first stands in `text` from byte `start` on; -1 where it does
+# not.
+function find_from(text: str, needle: str, start: i64) -> i64
+    at: i64 @= start
+
+    while at + needle.len() <= text.len()
+        if strings.holds_at(s: text, part: needle, at: at)
+            return at
+        at @ at + 1
+
+    return -1
+
+# Where the next `byte` stands in `text` from `start` on, before its line ends;
+# -1 where none does.
+function next_on_line(text: str, start: i64, byte: u8) -> i64
+    at: i64 @= start
+
+    while at < text.len() && text[at] != 10
+        if text[at] == byte
+            return at
+        at @ at + 1
+
+    return -1
+
+# Where the last `byte` stands in `text` before byte `before`, on its line;
+# -1 where none does.
+function previous_on_line(text: str, before: i64, byte: u8) -> i64
+    at: i64 @= before - 1
+
+    while at >= 0 && text[at] != 10
+        if text[at] == byte
+            return at
+        at @ at - 1
+
+    return -1
+
+function is_digit(byte: u8) -> bool
+    return byte >= '0' && byte <= '9'
+
+# A byte of a path as a message writes one bare: a letter, a digit, `_`, `-`,
+# `.`, `/`, `+` or `@`.
+function is_path_byte(byte: u8) -> bool
+    return byte >= 'a' && byte <= 'z' || byte >= 'A' && byte <= 'Z' || is_digit(byte) || byte == '_' || byte == '-' || byte == '.' || byte == '/' || byte == '+' || byte == '@'
+
+function least(a: i64, b: i64) -> i64
+    if a < b
+        return a
+    return b
+
+# A failure's words, "" where there is none.
+function reason<T>(answer: T?) -> str
+    match answer
+        .ok _  => return ""
+        .err e => return e.msg
+
+## Tests
+
+# A file of the tree to name lines of, under the test's own scratch: a macro
+# whose body stands on the line after its `#define`, as `HERO_STR_LIT`'s does.
+constant HEADER: str
+    "/* a header */\n#define LIT(name) \\\n    ((Str){(name).body, sizeof((name).body) - 1})\nint64_t str_len(Str s);\nint64_t str_len_at(Str s, int64_t at);\n"
+
+function fixture(scratch: str) -> str
+    path = scratch + "/lines.h"
+    assert !write_file(path: path, text: HEADER).is_err()
+    return path
+
+test "render: a placeholder becomes the number of the one line holding its text, and the rest stays as written"
+    scratch = shell.own_scratch()
+    path = fixture(scratch)
+    body = MARK + " `" + path + "` `(name).body`}"
+    said = render(expected: "at `lines.h` line " + body + ", which reads\n", runtime: "runtime")
+    assert said.must() == "at `lines.h` line 3, which reads\n"
+
+    # Two on one line, and a text two lines open with but one holds whole.
+    both = render(expected: body + ":" + MARK + " `" + path + "` `int64_t str_len(Str s)`}\n", runtime: "runtime")
+    assert both.must() == "3:4\n"
+
+    # No placeholder, no change, byte for byte.
+    assert render(expected: "nothing to name\n", runtime: "runtime").must() == "nothing to name\n"
+    assert !shell.remove_tree(scratch).is_err()
+
+test "render: a runtime/ path is read in the runtime given, as the compiler reads it"
+    scratch = shell.own_scratch()
+    assert !shell.mkdir_all(scratch + "/rt/parts").is_err()
+    assert !write_file(path: scratch + "/rt/parts/h.h", text: "a\nb\nmarked\n").is_err()
+    said = render(expected: MARK + " `runtime/parts/h.h` `marked`}", runtime: scratch + "/rt")
+    assert said.must() == "3"
+
+    # The same placeholder over a runtime with one more line at its top: the
+    # number moves, the expectation does not.
+    assert !write_file(path: scratch + "/rt/parts/h.h", text: "/* one more */\na\nb\nmarked\n").is_err()
+    assert render(expected: MARK + " `runtime/parts/h.h` `marked`}", runtime: scratch + "/rt").must() == "4"
+    assert !shell.remove_tree(scratch).is_err()
+
+test "render: a text no line holds, or two lines hold, is red naming the placeholder and the lines"
+    scratch = shell.own_scratch()
+    path = fixture(scratch)
+    absent = MARK + " `" + path + "` `str_cap(`}"
+    none = render(expected: "line " + absent + "\n", runtime: "runtime")
+    assert none.is_err()
+    assert strings.contains(s: reason(none), substr: "the placeholder " + absent + " names no line")
+    twice = MARK + " `" + path + "` `int64_t str_len`}"
+    many = render(expected: twice, runtime: "runtime")
+    assert strings.contains(s: reason(many), substr: "the placeholder " + twice + " names no one line: 2 lines")
+    assert strings.contains(s: reason(many), substr: "lines 4, 5;")
+
+    # Seven lines hold the text: five named, the rest counted.
+    assert !write_file(path: scratch + "/seven.h", text: "a;\na;\na;\na;\na;\na;\na;\n").is_err()
+    spaced = render(expected: MARK + " `" + scratch + "/seven.h` `a;`}", runtime: "runtime")
+    assert strings.contains(
+        s: reason(spaced),
+        substr: ": 7 lines of `" + scratch + "/seven.h` hold `a;`, lines 1, 2, 3, 4, 5 and 2 more;"
+    )
+    assert !shell.remove_tree(scratch).is_err()
+
+test "render: a placeholder out of its form, or naming a place outside the tree or no file, is red naming it"
+    for written in [MARK + "`a.h` `x`}", MARK + " `a.h`", MARK + " `a.h``x`}", MARK + " `a.h` `x`", MARK + " `a.h` `x` }", MARK + " `` `x`}", MARK + " `a.h` ``}"]
+        said = render(expected: "at " + written + "\nmore\n", runtime: "runtime")
+        assert said.is_err()
+        assert strings.contains(s: reason(said), substr: "the placeholder " + written + " is not in its form, " + FORM)
+
+    for place in ["/etc/hosts", "runtime/../x.h", "a//b.h", "./a.h", "c:\\a.h", "C:a.h"]
+        said = render(expected: MARK + " `" + place + "` `x`}", runtime: "runtime")
+        assert strings.contains(s: reason(said), substr: "names a place outside the tree")
+
+    unread = render(expected: MARK + " `build/no-such-file-here.h` `x`}", runtime: "runtime")
+    assert strings.contains(s: reason(unread), substr: "names `build/no-such-file-here.h`, which cannot be read here")
+
+test "by_number: a line of a runtime file named by its number is told with the placeholder naming it"
+    scratch = shell.own_scratch()
+    assert !shell.mkdir_all(scratch + "/rt/parts").is_err()
+    assert !write_file(path: scratch + "/rt/heroes_runtime.h", text: "/* one */\n#define LIT(name) \\\n    ((Str){(name).body})\nhas `ticks`\n").is_err()
+    assert !write_file(path: scratch + "/rt/parts/calls.c", text: "x\n").is_err()
+    assert !write_file(path: scratch + "/rt/hero_net.h", text: "y\n").is_err()
+    runtime = runtime_at(scratch + "/rt").must()
+    assert !shell.mkdir_all(scratch + "/case").is_err()
+    expected = "  note: at the Heroes runtime's `heroes_runtime.h` line 3, which every unit reads\n  at runtime/parts/calls.c:12:4\n  at " + scratch + "/rt/heroes_runtime.h:4\n  at `own.h` line 2\n  at x.hero:1:1\n!panic: at hero_net.h:0:0\n"
+    told = by_number(expected: expected, runtime: runtime, own: scratch + "/case")
+    assert told.len() == 3
+    assert strings.has_prefix(
+        s: told[0],
+        prefix: "`heroes_runtime.h` line 3 names line 3 of the runtime's `heroes_runtime.h` by its number"
+    )
+    assert strings.has_suffix(
+        s: told[0],
+        suffix: "a text that stands on it alone, " + MARK + " `runtime/heroes_runtime.h` `<text>`}; line 3 reads `((Str){(name).body})` today"
+    )
+
+    # No line 12 to read, and a line 4 holding a backtick: the form alone.
+    assert strings.has_prefix(
+        s: told[1],
+        prefix: "runtime/parts/calls.c:12 names line 12 of the runtime's `parts/calls.c`"
+    )
+    assert strings.has_suffix(
+        s: told[1],
+        suffix: "a text that stands on it alone, " + MARK + " `runtime/parts/calls.c` `<text>`}"
+    )
+    assert strings.has_suffix(s: told[2], suffix: MARK + " `runtime/heroes_runtime.h` `<text>`}")
+
+    # A file of the case's own folder of the runtime's name is the case's.
+    assert !write_file(path: scratch + "/case/heroes_runtime.h", text: "z\n").is_err()
+    assert by_number(expected: expected, runtime: runtime, own: scratch + "/case").len() == 2
+
+    # The placeholder itself pins nothing.
+    assert by_number(expected: "line " + MARK + " `runtime/heroes_runtime.h` `body`}\n", runtime: runtime, own: scratch + "/case").len() == 0
+    assert !shell.remove_tree(scratch).is_err()
+
+test "expectation: a pinned line is refused before any placeholder is read, and a rendered one is the text judged"
+    scratch = shell.own_scratch()
+    assert !shell.mkdir_all(scratch + "/rt").is_err()
+    assert !write_file(path: scratch + "/rt/heroes_runtime.h", text: "a\nb\n").is_err()
+    runtime = runtime_at(scratch + "/rt").must()
+    assert !write_file(path: scratch + "/pinned.expected", text: "`heroes_runtime.h` line 2\n").is_err()
+    pinned = expectation(path: scratch + "/pinned.expected", runtime: runtime)
+    assert strings.has_prefix(
+        s: reason(pinned),
+        prefix: scratch + "/pinned.expected pins a line by its number: `heroes_runtime.h` line 2 names line 2"
+    )
+    assert !write_file(path: scratch + "/named.expected", text: "`heroes_runtime.h` line " + MARK + " `runtime/heroes_runtime.h` `b`}\n").is_err()
+    assert expectation(path: scratch + "/named.expected", runtime: runtime).must() == "`heroes_runtime.h` line 2\n"
+    gone = expectation(path: scratch + "/absent.expected", runtime: runtime)
+    assert strings.has_prefix(s: reason(gone), prefix: "cannot read " + scratch + "/absent.expected: ")
+    assert !shell.remove_tree(scratch).is_err()

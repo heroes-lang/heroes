@@ -1297,13 +1297,20 @@ function chosen_of(found: [Found], want: str?) -> str?
     )
 
 # The key of this tree's sources, the runtime read where its compiler looks
-# first: `$HEROES_RUNTIME`, else `./runtime`.
+# first.
 function tree_sources() -> str?
+    return sources_key.of_tree(runtime: runtime_folder()?)
+
+# The runtime a compiler run here reads first: `$HEROES_RUNTIME`, else
+# `./runtime` (`compiler/cli/runtime_places.hero`). Read by `tree_sources`,
+# and by `named_lines.hero`, whose placeholders name a line of it as the
+# compiler's notes count it.
+function runtime_folder() -> str?
     hint = env(name: "HEROES_RUNTIME")?
 
     if hint.len() > 0
-        return sources_key.of_tree(runtime: hint)
-    return sources_key.of_tree(runtime: "runtime")
+        return ok(hint)
+    return ok("runtime")
 
 # A failure's words, "" where there is none.
 function failure_said(answer: str?) -> str
