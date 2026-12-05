@@ -121,6 +121,22 @@ function last<T>(asked: str) -> T?
 function of<T>(code: str, asked: str, why: str) -> T?
     return fail(code: code, msg: f"{asked}: {why}")
 
+# Nothing where `text` holds no zero byte, else `invalid`, the message naming
+# what it is and where the first zero stands, never quoting `text`. Asked
+# before a value the caller gave is lent to C, which no C string with a zero
+# byte reaches whole and whose `.cstr()` would end the program on one (README
+# § A4, defect 3109).
+#
+# - `text`: the value the caller gave.
+# - `what`: what it is, in words that begin the cause: "the name".
+# - `asked`: what was being done, in words that begin the message.
+function without_zero(text: str, what: str, asked: str) -> ()?
+    for i in range(from: 0, to: text.len())
+        if text[i] == 0
+            return of(code: INVALID, asked: asked, why: f"{what} holds a zero byte at {i}")
+
+    return ok()
+
 test "told: every kind of the floor is a code of README § A4, and an unknown one is failed with its number"
     assert told(kind: hero_service.HERO_SERVICE_INVALID, os_error: 0, words: "").code == INVALID
     assert told(kind: hero_service.HERO_SERVICE_UNSUPPORTED, os_error: 0, words: "").code == UNSUPPORTED
@@ -135,6 +151,20 @@ test "told: every kind of the floor is a code of README § A4, and an unknown on
     assert told(kind: hero_service.HERO_SERVICE_OTHER, os_error: 5, words: "").why == "the system refused: error number 5"
     assert told(kind: hero_service.HERO_SERVICE_OTHER, os_error: 5, words: "Access is denied.").why == "the system refused: Access is denied. (error 5)"
     assert told(kind: 99, os_error: -1, words: "").code == FAILED
+
+test "without_zero: a text passes, a zero byte first or last is invalid at its place, named by what it is and never quoted"
+    assert !without_zero(text: "", what: "the name", asked: "x").is_err()
+    assert !without_zero(text: "org.example.web", what: "the name", asked: "x").is_err()
+    zero_first: [u8] = [0, 'a']
+    zero_last: [u8] = ['a', 0]
+
+    match without_zero(text: zero_first.validated_bytes().must(), what: "the name", asked: "starting a service")
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && e.msg == "starting a service: the name holds a zero byte at 0"
+
+    match without_zero(text: zero_last.validated_bytes().must(), what: "the name", asked: "starting a service")
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && e.msg == "starting a service: the name holds a zero byte at 1"
 
 test "last: the floor's own failure, read right after its call, with what was asked first"
     assert hero_service.count() == -1

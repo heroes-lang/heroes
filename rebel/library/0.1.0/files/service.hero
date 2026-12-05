@@ -247,11 +247,13 @@ function is_service() -> bool
 # The program reports `report_running` within the wait hint the system holds
 # for its start. A program run from a console fails `failed` at once, and is
 # told the same again where it asks again; one the system never called fails
-# `timeout`, and either way the start is spent. Fails `invalid` where `name` is out of range or `limit` is below zero,
-# `exists` where this program started a service already, `limit` and `failed`
-# as the codes say, `unsupported` on a system with no services. See also
-# `is_service`, `end`.
+# `timeout`, and either way the start is spent. Fails `invalid` where `name`
+# holds a zero byte or `limit` is below zero, on every system, and where
+# `name` is out of range, `exists` where this program started a service
+# already, `limit` and `failed` as the codes say, `unsupported` on a system
+# with no services. See also `is_service`, `end`.
 function start(name: str, limit: time.Duration) -> Service?
+    failure.without_zero(text: name, what: "the name", asked: "starting a service")?
     asked = f"starting the service \"{name}\""
 
     if limit.nanoseconds < 0
@@ -760,10 +762,11 @@ function inherit() -> [Inherited]?
 #
 # - `name`: the key under `Sockets` in the job's property list.
 #
-# Fails `not_found` where the program is no launchd job or the job has no
-# socket of that name, each told apart, `exists` where they were handed over
-# already, `limit` for more than 64 sockets under one name, `invalid` for an
-# empty name, and `unsupported` off macOS.
+# Fails `invalid` for a name holding a zero byte, on every system, and for an
+# empty one; `not_found` where the program is no launchd job or the job has
+# no socket of that name, each told apart, `exists` where they were handed
+# over already, `limit` for more than 64 sockets under one name, and
+# `unsupported` off macOS.
 function inherit_launchd(name: str) -> [Inherited]?
     return handing.inherit_launchd(name)
 
@@ -935,6 +938,21 @@ test "inherit_launchd: a name that is empty is invalid and a program no launchd 
     else
         assert reading.code_of(inherit_launchd("")) == INVALID
         assert reading.code_of(inherit_launchd("heroes-nothing-has-this-name")) == NOT_FOUND
+
+# A name holding a zero byte is refused at its place before anything reaches
+# C, on every system; before the repair `start` and, on macOS,
+# `inherit_launchd` ended the program at `.cstr()`, exit 134 (defect 3109).
+test "start and inherit_launchd: a name holding a zero byte is invalid at its place on every system, never an abort (defect 3109)"
+    path_bytes: [u8] = ['/', 't', 'm', 'p', '/', 'a', 0, 'b']
+    name_bytes: [u8] = ['d', 'e', 0, 'm', 'o']
+
+    match start(name_bytes.validated_bytes().must(), limit: time.nanoseconds(0))
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && e.msg == "starting a service: the name holds a zero byte at 2"
+
+    match inherit_launchd(path_bytes.validated_bytes().must())
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && e.msg == "taking launchd's sockets: the name holds a zero byte at 6"
 
 ## Examples
 

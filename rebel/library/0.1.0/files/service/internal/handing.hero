@@ -203,6 +203,8 @@ function inherit() -> [service.Inherited]?
 #
 # - `name`: the key under `Sockets` in the job's property list.
 function inherit_launchd(name: str) -> [service.Inherited]?
+    failure.without_zero(text: name, what: "the name", asked: "taking launchd's sockets")?
+
     if hero_activation.has(hero_activation.HERO_ACTIVATION_HAS_LAUNCHD) == 0
         return failure.of(
             code: failure.UNSUPPORTED,

@@ -1,7 +1,8 @@
 # What `syslog` refuses before the system is asked: a name that is not a
-# name on every one of the four logs, and a line holding a zero byte, which
-# no C string carries. Private to the package (README § A2); the face's
-# `is_name` is this module's.
+# name on every one of the four logs, and a line, a log's name or a socket's
+# path holding a zero byte, which no C string carries and which would end the
+# program where the floor lends it to C (README § A4). Private to the package
+# (README § A2); the face's `is_name` is this module's.
 
 use syslog
 use syslog/internal/failure
@@ -36,17 +37,19 @@ function checked(name: str, asked: str) -> str?
         )
     return ok(name)
 
-# `line` where it holds no zero byte, else `invalid`, the message naming
-# where the first stands.
+# `text` where it holds no zero byte, else `invalid`, the message naming
+# what it is and where the first zero stands, never quoting `text`, so that
+# no message carries the byte on (defect 3109).
 #
-# - `line`: the line asked about.
+# - `text`: the line, the name or the path asked about.
+# - `what`: what `text` is, in words that begin the cause: "the line".
 # - `asked`: what was being done, in words that begin a failure's message.
-function without_zero(line: str, asked: str) -> str?
-    for i in range(from: 0, to: line.len())
-        if line[i] == 0
-            return failure.of(code: failure.INVALID, asked: asked, why: f"the line holds a zero byte at {i}")
+function without_zero(text: str, what: str, asked: str) -> str?
+    for i in range(from: 0, to: text.len())
+        if text[i] == 0
+            return failure.of(code: failure.INVALID, asked: asked, why: f"{what} holds a zero byte at {i}")
 
-    return ok(line)
+    return ok(text)
 
 ## Tests
 
@@ -57,16 +60,16 @@ test "checked: a name passes whole, one that is none is invalid with the rule in
         .ok _  => assert false
         .err e => assert e.code == failure.INVALID && e.msg == "opening: \"a b\" is no name: 1 to 64 bytes of ASCII letters, digits, ., _ and -"
 
-test "without_zero: a line passes whole, a zero byte first or last is invalid at its place"
-    assert without_zero(line: "", asked: "x").must() == ""
-    assert without_zero(line: "caffè\n", asked: "x").must() == "caffè\n"
+test "without_zero: a text passes whole, a zero byte first or last is invalid at its place, named by what it is"
+    assert without_zero(text: "", what: "the line", asked: "x").must() == ""
+    assert without_zero(text: "caffè\n", what: "the line", asked: "x").must() == "caffè\n"
     first: [u8] = [0, 'a']
     last: [u8] = ['a', 0]
 
-    match without_zero(line: first.validated_bytes().must(), asked: "writing")
+    match without_zero(text: first.validated_bytes().must(), what: "the line", asked: "writing")
         .ok _  => assert false
         .err e => assert e.code == failure.INVALID && e.msg == "writing: the line holds a zero byte at 0"
 
-    match without_zero(line: last.validated_bytes().must(), asked: "writing")
+    match without_zero(text: last.validated_bytes().must(), what: "the socket's path", asked: "writing")
         .ok _  => assert false
-        .err e => assert e.code == failure.INVALID && e.msg == "writing: the line holds a zero byte at 1"
+        .err e => assert e.code == failure.INVALID && e.msg == "writing: the socket's path holds a zero byte at 1"
