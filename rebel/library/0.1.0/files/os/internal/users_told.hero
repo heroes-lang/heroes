@@ -1,0 +1,57 @@
+# What a refused lookup of a user or a group, and a refused change of the
+# process's user, is told with: the code a kind of the floor's fails with, the
+# words of a reason, a row of the floor's one table, and the message each
+# begins with, what was asked (lane b41-errno-sys, 2026-12-05). `accounts`
+# tells its failures with them, and the walk of the table
+# (`os/internal/users_whys`) asserts them, which `accounts`' test runs: one
+# module both read, so neither reads the other.
+
+use os/hero_users
+use os/internal/codes
+
+# The code the floor's kind `kind` fails with: Rebel's closed vocabulary
+# (`rebel/examples/README.md`), the one meaning each code has in every
+# package.
+function code_of(kind: i64) -> str
+    if kind == hero_users.HERO_USERS_NOT_FOUND
+        return codes.NOT_FOUND
+
+    if kind == hero_users.HERO_USERS_INVALID
+        return codes.INVALID
+
+    if kind == hero_users.HERO_USERS_DENIED
+        return codes.PERMISSION
+
+    if kind == hero_users.HERO_USERS_LIMIT
+        return codes.LIMIT
+
+    if kind == hero_users.HERO_USERS_UNSUPPORTED
+        return codes.UNSUPPORTED
+    return codes.FAILED
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_users.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_users.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
+
+# The message of a lookup of `asked` ("the user", "the group", "the groups of
+# the user") for `key`, refused for the reason whose words are `words`.
+function looked_up(asked: str, key: str, words: str) -> str
+    return f"looking up {asked} \"{key}\": {words}"
+
+# The message of a change of this process to the user `name`, refused for the
+# reason whose words are `words`.
+function changing(name: str, words: str) -> str
+    return f"changing this process to the user \"{name}\": {words}"

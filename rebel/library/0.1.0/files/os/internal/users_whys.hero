@@ -1,0 +1,538 @@
+# The walk of the floor's one table of the reasons a lookup of a user or a
+# group, or a change of the process's user, fails for (lane b41-errno-sys,
+# 2026-12-05; lane b41-errno-net's shape, `poll/internal/whys.hero`), which
+# `accounts`' test of that table runs (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made through the floor, and the reason, the code and the whole
+# message `accounts` tells (`users_told`) are asserted: a user and a group no
+# record holds, the groups and the change of a user that is none, and an id
+# that is no id here. A change is asked only of a user that is none, which
+# fails before the process is touched. Every row is also fed by its own
+# number to the classifier (`hero_users.why_of`), which must find the row
+# back, and by a second number where the row holds one, its code and words
+# asserted against this test's own; but for the rows of the layer's own
+# checks and of what the system answered of a record, which the layer names
+# itself. Every row says whether a call can meet it, and that is asserted
+# too. The rows each platform holds are listed below, so a row left out of
+# the table is a failure as much as a row the walk does not know.
+#
+# Measured on 2026-12-05 on this Mac (Darwin 27.2.1); Linux's rows and
+# Windows' are read, their runs unrun on the day.
+
+use os/hero_sys
+use os/hero_users
+use os/internal/users_told
+
+# The number Darwin's row of a refusal of the records holds beside its own,
+# from this system's `errno.h`.
+extern "errno.h"
+    constant EPERM: i64
+
+# The number a row that stands for every number its stage holds no other row
+# for answers: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# The number a stage's last row is fed with: one no row of any platform's
+# table holds.
+constant UNHELD: i64
+    99999
+
+# Windows' ERROR_OUTOFMEMORY and ERROR_INVALID_PARAMETER, the second numbers
+# of its rows.
+constant OUT_OF_MEMORY: i64
+    14
+
+constant INVALID_PARAMETER: i64
+    87
+
+# A name no user and no group has, on any system this layer runs on.
+constant NO_SUCH_USER: str
+    "no-such-user-in-rebel-tests"
+
+constant NO_SUCH_GROUP: str
+    "no-such-group-in-rebel-tests"
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_users.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+# The reasons this platform's table holds, in no order.
+function owed_whys() -> [i64]
+    if on_windows()
+        return [
+            hero_users.HERO_USERS_WHY_COUNT_OVER
+            hero_users.HERO_USERS_WHY_NO_USER
+            hero_users.HERO_USERS_WHY_NO_GROUP
+            hero_users.HERO_USERS_WHY_NOT_A_USER
+            hero_users.HERO_USERS_WHY_NOT_A_GROUP
+            hero_users.HERO_USERS_WHY_NO_MEMORY
+            hero_users.HERO_USERS_WHY_SHORT_ROOM
+            hero_users.HERO_USERS_WHY_TEXT_INVALID
+            hero_users.HERO_USERS_WHY_TEXT_REFUSED
+            hero_users.HERO_USERS_WHY_ACCOUNT_DENIED
+            hero_users.HERO_USERS_WHY_ACCOUNT_UNNAMED
+            hero_users.HERO_USERS_WHY_ACCOUNT_REFUSED
+            hero_users.HERO_USERS_WHY_NOT_A_SID
+            hero_users.HERO_USERS_WHY_SID_REFUSED
+            hero_users.HERO_USERS_WHY_LOCAL_NO_USER
+            hero_users.HERO_USERS_WHY_LOCAL_DENIED
+            hero_users.HERO_USERS_WHY_LOCAL_NO_CONTROLLER
+            hero_users.HERO_USERS_WHY_LOCAL_FORM
+            hero_users.HERO_USERS_WHY_LOCAL_MORE
+            hero_users.HERO_USERS_WHY_LOCAL_SERVER
+            hero_users.HERO_USERS_WHY_LOCAL_REFUSED
+        ]
+    out: [i64] @= [
+        hero_users.HERO_USERS_WHY_COUNT_OVER
+        hero_users.HERO_USERS_WHY_NO_USER
+        hero_users.HERO_USERS_WHY_NO_GROUP
+        hero_users.HERO_USERS_WHY_RECORD_LONG
+        hero_users.HERO_USERS_WHY_GROUPS_MANY
+        hero_users.HERO_USERS_WHY_NOT_AN_ID
+        hero_users.HERO_USERS_WHY_CHANGE_UNHELD
+        hero_users.HERO_USERS_WHY_CHANGE_UNDONE
+        hero_users.HERO_USERS_WHY_NO_MEMORY
+        hero_users.HERO_USERS_WHY_NO_DESCRIPTOR
+        hero_users.HERO_USERS_WHY_NO_OPEN_FILE
+        hero_users.HERO_USERS_WHY_INTERRUPTED
+        hero_users.HERO_USERS_WHY_UNREAD
+        hero_users.HERO_USERS_WHY_RECORDS_DENIED
+        hero_users.HERO_USERS_WHY_USER_REFUSED
+        hero_users.HERO_USERS_WHY_GROUP_REFUSED
+        hero_users.HERO_USERS_WHY_GROUPS_DENIED
+        hero_users.HERO_USERS_WHY_GROUPS_REFUSED
+        hero_users.HERO_USERS_WHY_GROUP_SET_DENIED
+        hero_users.HERO_USERS_WHY_GROUP_SET_INVALID
+        hero_users.HERO_USERS_WHY_GROUP_SET_REFUSED
+        hero_users.HERO_USERS_WHY_USER_SET_DENIED
+        hero_users.HERO_USERS_WHY_USER_SET_INVALID
+        hero_users.HERO_USERS_WHY_USER_SET_REFUSED
+    ]
+
+    if on_linux()
+        out @ out.push(hero_users.HERO_USERS_WHY_USER_SET_AGAIN)
+    else
+        out @ out.push(hero_users.HERO_USERS_WHY_NO_BUFFERS)
+    return out
+
+# The reasons no call of the floor can meet, each kept as a row and said so.
+function never() -> [i64]
+    if on_windows()
+        return [
+            hero_users.HERO_USERS_WHY_COUNT_OVER
+            hero_users.HERO_USERS_WHY_SHORT_ROOM
+            hero_users.HERO_USERS_WHY_TEXT_INVALID
+            hero_users.HERO_USERS_WHY_TEXT_REFUSED
+            hero_users.HERO_USERS_WHY_LOCAL_FORM
+            hero_users.HERO_USERS_WHY_LOCAL_MORE
+            hero_users.HERO_USERS_WHY_LOCAL_SERVER
+        ]
+    out: [i64] @= [
+        hero_users.HERO_USERS_WHY_COUNT_OVER
+        hero_users.HERO_USERS_WHY_GROUPS_MANY
+        hero_users.HERO_USERS_WHY_INTERRUPTED
+    ]
+
+    # Darwin's root has the privilege each of the change's calls asks.
+    if !on_linux()
+        for why in [hero_users.HERO_USERS_WHY_GROUPS_DENIED, hero_users.HERO_USERS_WHY_GROUP_SET_DENIED, hero_users.HERO_USERS_WHY_USER_SET_DENIED]
+            out @ out.push(why)
+
+    return out
+
+# The second number a row holds beside its own, where it holds one: 0 for
+# none.
+function also_of(why: i64) -> i64
+    if on_windows()
+        if why == hero_users.HERO_USERS_WHY_NO_MEMORY
+            return OUT_OF_MEMORY
+
+        if why == hero_users.HERO_USERS_WHY_NOT_A_SID || why == hero_users.HERO_USERS_WHY_LOCAL_FORM
+            return INVALID_PARAMETER
+        return 0
+
+    if why == hero_users.HERO_USERS_WHY_RECORDS_DENIED && !on_linux()
+        return EPERM
+    return 0
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+# The code the reason `why` owes: README § A4's one meaning of each.
+function owed_code(why: i64) -> str
+    not_found = [
+        hero_users.HERO_USERS_WHY_NO_USER
+        hero_users.HERO_USERS_WHY_NO_GROUP
+        hero_users.HERO_USERS_WHY_NOT_A_USER
+        hero_users.HERO_USERS_WHY_NOT_A_GROUP
+        hero_users.HERO_USERS_WHY_ACCOUNT_UNNAMED
+        hero_users.HERO_USERS_WHY_LOCAL_NO_USER
+    ]
+    invalid = [
+        hero_users.HERO_USERS_WHY_NOT_AN_ID
+        hero_users.HERO_USERS_WHY_TEXT_INVALID
+        hero_users.HERO_USERS_WHY_NOT_A_SID
+    ]
+    denied = [
+        hero_users.HERO_USERS_WHY_RECORDS_DENIED
+        hero_users.HERO_USERS_WHY_GROUPS_DENIED
+        hero_users.HERO_USERS_WHY_GROUP_SET_DENIED
+        hero_users.HERO_USERS_WHY_USER_SET_DENIED
+        hero_users.HERO_USERS_WHY_ACCOUNT_DENIED
+        hero_users.HERO_USERS_WHY_LOCAL_DENIED
+    ]
+    limits = [
+        hero_users.HERO_USERS_WHY_COUNT_OVER
+        hero_users.HERO_USERS_WHY_RECORD_LONG
+        hero_users.HERO_USERS_WHY_GROUPS_MANY
+        hero_users.HERO_USERS_WHY_NO_MEMORY
+        hero_users.HERO_USERS_WHY_NO_DESCRIPTOR
+        hero_users.HERO_USERS_WHY_NO_OPEN_FILE
+        hero_users.HERO_USERS_WHY_NO_BUFFERS
+        hero_users.HERO_USERS_WHY_USER_SET_AGAIN
+    ]
+
+    if holds(not_found, n: why)
+        return "not_found"
+
+    if holds(invalid, n: why)
+        return "invalid"
+
+    if holds(denied, n: why)
+        return "permission"
+
+    if holds(limits, n: why)
+        return "limit"
+    return "failed"
+
+# The words the reason `why` owes with the system's number `n`, on this
+# platform.
+function owed_words(why: i64, n: i64) -> str
+    number = f"(system error {n})"
+
+    if why == hero_users.HERO_USERS_WHY_COUNT_OVER
+        return "the answer is larger than this layer can count, past 64 bits, which no account's record is"
+
+    if why == hero_users.HERO_USERS_WHY_NO_USER
+        return "the system holds no user of that name or id"
+
+    if why == hero_users.HERO_USERS_WHY_NO_GROUP
+        return "the system holds no group of that name or id"
+
+    if on_windows()
+        return owed_windows(why: why, number: number)
+    lookup = owed_lookup(why: why, number: number)
+
+    if lookup != ""
+        return lookup
+    return owed_change(why: why, number: number)
+
+function owed_windows(why: i64, number: str) -> str
+    if why == hero_users.HERO_USERS_WHY_NOT_A_USER
+        return "Windows holds an account of that name or id, and it is no user: a group, an alias, a domain or a computer"
+
+    if why == hero_users.HERO_USERS_WHY_NOT_A_GROUP
+        return "Windows holds an account of that name or id, and it is no group: a user, a domain or a computer"
+
+    if why == hero_users.HERO_USERS_WHY_NO_MEMORY
+        return f"Windows had no memory left for the call {number}"
+
+    if why == hero_users.HERO_USERS_WHY_SHORT_ROOM
+        return f"the room this layer gave Windows for an answer was short, which it sizes as Windows asks {number}"
+
+    if why == hero_users.HERO_USERS_WHY_TEXT_INVALID
+        return f"Windows read no UTF-8 in the name or the id, which every text here is {number}"
+
+    if why == hero_users.HERO_USERS_WHY_TEXT_REFUSED
+        return f"Windows refused to turn the name or the id into its own text, which it does of any UTF-8 {number}"
+
+    if why == hero_users.HERO_USERS_WHY_ACCOUNT_DENIED
+        return f"Windows does not let this program look up the account {number}"
+
+    if why == hero_users.HERO_USERS_WHY_ACCOUNT_UNNAMED
+        return f"Windows found the account and holds no name for its security identifier {number}"
+
+    if why == hero_users.HERO_USERS_WHY_ACCOUNT_REFUSED
+        return f"Windows refused the lookup of the account {number}"
+
+    if why == hero_users.HERO_USERS_WHY_NOT_A_SID
+        return f"Windows reads no security identifier in it: an id here is `S-1-` and the numbers after it {number}"
+
+    if why == hero_users.HERO_USERS_WHY_SID_REFUSED
+        return f"Windows refused the security identifier written {number}"
+
+    if why == hero_users.HERO_USERS_WHY_LOCAL_NO_USER
+        return f"Windows' list of the machine's groups holds no user of that name, though its account lookup found one {number}"
+
+    if why == hero_users.HERO_USERS_WHY_LOCAL_DENIED
+        return f"Windows does not let this program read the user's groups {number}"
+
+    if why == hero_users.HERO_USERS_WHY_LOCAL_NO_CONTROLLER
+        return f"the domain controller that holds the user's groups could not be found {number}"
+
+    if why == hero_users.HERO_USERS_WHY_LOCAL_FORM
+        return f"Windows refused the form of the request, which this layer writes as its page asks {number}"
+
+    if why == hero_users.HERO_USERS_WHY_LOCAL_MORE
+        return f"Windows held more groups than it handed, which it never does when every group is asked for {number}"
+
+    if why == hero_users.HERO_USERS_WHY_LOCAL_SERVER
+        return f"Windows found no server to ask, where this layer asks the machine it runs on {number}"
+
+    if why == hero_users.HERO_USERS_WHY_LOCAL_REFUSED
+        return f"Windows refused the user's groups {number}"
+    return ""
+
+# The words of POSIX's lookups and the layer's own bounds.
+function owed_lookup(why: i64, number: str) -> str
+    if why == hero_users.HERO_USERS_WHY_RECORD_LONG
+        return f"the system's record is longer than the 16 MiB this layer reads one into {number}"
+
+    if why == hero_users.HERO_USERS_WHY_GROUPS_MANY
+        return "the user is in more groups than the 1,048,576 this layer reads, more than any system lets a user be in"
+
+    if why == hero_users.HERO_USERS_WHY_NOT_AN_ID
+        return "an id here is a number from 0 to 4,294,967,295, written in digits alone"
+
+    if why == hero_users.HERO_USERS_WHY_NO_MEMORY
+        return f"the system had no memory left for the call {number}"
+
+    if why == hero_users.HERO_USERS_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the system's record needed one more to be read {number}"
+
+    if why == hero_users.HERO_USERS_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and its record needed one more to be read {number}"
+
+    if why == hero_users.HERO_USERS_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure {number}"
+
+    if why == hero_users.HERO_USERS_WHY_UNREAD
+        return f"the system could not read its record of users or groups: an input or output error {number}"
+
+    if why == hero_users.HERO_USERS_WHY_RECORDS_DENIED
+        return f"the system does not let this program read its record of users or groups {number}"
+
+    if why == hero_users.HERO_USERS_WHY_NO_BUFFERS
+        return f"the system had no buffer space left to reach the directory its records are kept in {number}"
+
+    if why == hero_users.HERO_USERS_WHY_USER_REFUSED
+        return f"the system's record of users refused the lookup {number}"
+
+    if why == hero_users.HERO_USERS_WHY_GROUP_REFUSED
+        return f"the system's record of groups refused the lookup {number}"
+    return ""
+
+# The words of POSIX's change of the process's user, each saying what of the
+# process is changed already.
+function owed_change(why: i64, number: str) -> str
+    root = "it runs as root without the right to, as in a container that withholds it, or a rule of this system's keeps it"
+    groups = "its groups are the user's already, so the process is changed in part and must end"
+    group = "its groups and its group are the user's already, so the process is changed in part and must end"
+    namespace = "as in a user namespace that maps no such id"
+
+    if why == hero_users.HERO_USERS_WHY_CHANGE_UNHELD
+        return "the system answered every change, and a real or effective id of this process is still not the user's: the process may be changed in part, and must end"
+
+    if why == hero_users.HERO_USERS_WHY_CHANGE_UNDONE
+        return "this process could take root back after the change, its saved id still root's: the change did not hold, and the process must end"
+
+    if why == hero_users.HERO_USERS_WHY_GROUPS_DENIED
+        return f"the system does not let this process set its groups: {root}; nothing of the process was changed {number}"
+
+    if why == hero_users.HERO_USERS_WHY_GROUPS_REFUSED
+        return f"the system refused to set this process's groups to the user's; nothing of the process was changed {number}"
+
+    if why == hero_users.HERO_USERS_WHY_GROUP_SET_DENIED
+        return f"the system does not let this process take the user's group: {root}; {groups} {number}"
+
+    if why == hero_users.HERO_USERS_WHY_GROUP_SET_INVALID
+        return f"the user's group id is none this system takes for a process, {namespace}; {groups} {number}"
+
+    if why == hero_users.HERO_USERS_WHY_GROUP_SET_REFUSED
+        return f"the system refused this process the user's group; {groups} {number}"
+
+    if why == hero_users.HERO_USERS_WHY_USER_SET_DENIED
+        return f"the system does not let this process take the user's id: {root}; {group} {number}"
+
+    if why == hero_users.HERO_USERS_WHY_USER_SET_INVALID
+        return f"the user's id is none this system takes for a process, {namespace}; {group} {number}"
+
+    if why == hero_users.HERO_USERS_WHY_USER_SET_AGAIN
+        return f"the system had no room just then for this process to become the user; {group} {number}"
+
+    if why == hero_users.HERO_USERS_WHY_USER_SET_REFUSED
+        return f"the system refused this process the user's id; {group} {number}"
+    return ""
+
+# The number a row is fed with: its own, or one no row holds for a stage's
+# last row.
+function fed_number(r: Row) -> i64
+    if r.number == ANY
+        return UNHELD
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the rows of the layer's own
+# checks and of what the system answered of a record, which the layer names
+# itself, the row the classifier finds for its number at its stage, and for
+# its second number where it holds one. What differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = users_told.code_of(r.kind)
+    words = users_told.said(why: why, number: n)
+    back = hero_users.why_of(stage: r.stage, number: n)
+    named = r.stage == hero_users.HERO_USERS_AT_LAYER || r.stage == hero_users.HERO_USERS_AT_ANSWER
+    also = also_of(why)
+    also_back: i64 @= why
+
+    if also != 0
+        also_back @ hero_users.why_of(stage: r.stage, number: also)
+    agrees = (named || back == why) && also_back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, n: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(
+        f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, its second number as {also_back}, arises {r.arises}): {words}"
+    )
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, n: n)}")
+    return false
+
+# Whether the call just made, which answered `answer`, failed for `why`, of
+# its row's kind, its message `told` as `accounts` tells it and `want` the
+# message owed.
+function made_as(why: i64, answer: i64, told: str, want: str) -> bool
+    got_why = hero_users.last_why()
+    got_kind = hero_users.last_error()
+    code = users_told.code_of(got_kind)
+
+    if answer == -1 && got_why == why && got_kind == row(why).kind && code == owed_code(why) && told == want
+        return true
+    print(f"reason {why}: made {got_why}, kind {got_kind} ({code}), answered {answer}: {told}")
+    print(f"reason {why}: owed ({owed_code(why)}): {want}")
+    return false
+
+# Whether a lookup of `asked` for `key`, which answered `answer`, failed for
+# `why`, its whole message `looking up {asked} "{key}": {words}`.
+function looked_up(why: i64, answer: i64, asked: str, key: str) -> bool
+    n = hero_users.last_os_error()
+    told = users_told.looked_up(asked: asked, key: key, words: users_told.said(why: hero_users.last_why(), number: n))
+    return made_as(
+        why: why,
+        answer: answer,
+        told: told,
+        want: f"looking up {asked} \"{key}\": {owed_words(why: why, n: n)}"
+    )
+
+# The reasons this machine makes, made: a user and a group no record holds,
+# the groups and the change of a user that is none, and an id that is none
+# here. The change fails on the lookup, before the process is touched.
+function made(why: i64) -> bool
+    none: [u8] @= []
+
+    if why == hero_users.HERO_USERS_WHY_NO_USER
+        every: bool @= looked_up(
+            why: why,
+            answer: hero_users.user_named(NO_SUCH_USER, @none, n: 0),
+            asked: "the user",
+            key: NO_SUCH_USER
+        )
+        every @ looked_up(why: why, answer: hero_users.groups_of(NO_SUCH_USER, @none, n: 0), asked: "the groups of the user", key: NO_SUCH_USER) && every
+        answer = hero_users.change(NO_SUCH_USER)
+        n = hero_users.last_os_error()
+        told = users_told.changing(name: NO_SUCH_USER, words: users_told.said(why: hero_users.last_why(), number: n))
+        every @ made_as(why: why, answer: answer, told: told, want: f"changing this process to the user \"{NO_SUCH_USER}\": {owed_words(why: why, n: n)}") && every
+
+        # Darwin's record holds no user of the largest id (measured).
+        if !on_windows()
+            every @ looked_up(why: why, answer: hero_users.user_identified("4294967295", @none, n: 0), asked: "the user", key: "4294967295") && every
+        return every
+
+    if why == hero_users.HERO_USERS_WHY_NO_GROUP
+        return looked_up(
+            why: why,
+            answer: hero_users.group_named(NO_SUCH_GROUP, @none, n: 0),
+            asked: "the group",
+            key: NO_SUCH_GROUP
+        )
+
+    if why == hero_users.HERO_USERS_WHY_NOT_AN_ID
+        every: bool @= true
+
+        for key in ["4294967296", "S-1-5-18", "12x"]
+            every @ looked_up(why: why, answer: hero_users.user_identified(key, @none, n: 0), asked: "the user", key: key) && every
+
+        every @ looked_up(why: why, answer: hero_users.group_identified("4294967296", @none, n: 0), asked: "the group", key: "4294967296") && every
+        return every
+
+    if why == hero_users.HERO_USERS_WHY_NOT_A_SID
+        return looked_up(
+            why: why,
+            answer: hero_users.user_identified("not an id", @none, n: 0),
+            asked: "the user",
+            key: "not an id"
+        )
+    return true
+
+# The reasons this machine makes.
+function makes() -> [i64]
+    if on_windows()
+        return [
+            hero_users.HERO_USERS_WHY_NO_USER
+            hero_users.HERO_USERS_WHY_NO_GROUP
+            hero_users.HERO_USERS_WHY_NOT_A_SID
+        ]
+    return [hero_users.HERO_USERS_WHY_NO_USER, hero_users.HERO_USERS_WHY_NO_GROUP, hero_users.HERO_USERS_WHY_NOT_AN_ID]
+
+# Whether every row of the table this platform holds is the one owed, each
+# reason once and none left out, fed, and made where this machine makes it.
+# What differs is printed.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+
+    for at in range(from: 0, to: hero_users.whys())
+        why = hero_users.why_at(at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !fed(why)
+            every @ false
+
+        if holds(makes(), n: why) && !made(why)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    return every && hero_users.why_at(hero_users.whys()) == 0

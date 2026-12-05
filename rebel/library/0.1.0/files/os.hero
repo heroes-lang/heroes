@@ -949,8 +949,10 @@ function processes() -> [Process]?
 #   `LOCAL SERVICE` and `NETWORK SERVICE`.
 #
 # Fails `invalid` for a name that is empty, holds a zero byte, or is not UTF-8
-# where the system reads only that, and `not_found` where no user has the name
-# or it names a group. On POSIX it is `getpwnam_r`; on Windows
+# where the system reads only that, `not_found` where no user has the name or
+# it names a group, and `permission`, `limit` or `failed` where the system
+# refuses the lookup, the message saying why. On POSIX it is `getpwnam_r`; on
+# Windows
 # `LookupAccountNameW`, the primary group `NetUserGetInfo`'s and the home the
 # machine's list of profiles. See also `user_identified`, `groups_of`.
 function user_named(name: str) -> User?
@@ -983,8 +985,9 @@ function user_named(name: str) -> User?
 #   Windows.
 #
 # Fails `invalid` for a number below 0, one past what a user's number holds, an
-# id of the other kind of system, or a SID that is none; and `not_found` where no
-# user has the id. See also `user_named`.
+# id of the other kind of system, or a SID that is none; `not_found` where no
+# user has the id; and `permission`, `limit` or `failed` where the system
+# refuses the lookup, the message saying why. See also `user_named`.
 function user_identified(id: AccountId) -> User?
     key: str @= ""
 
@@ -1103,9 +1106,11 @@ function groups_of(user: str) -> [Group]?
 # and the caller ends it.
 #
 # Fails `invalid` for a name that is empty or holds a zero byte, `not_found`
-# where no user has it, `permission` where this process may not, `failed` where
-# the change did not hold, and `unsupported` on Windows, where a process keeps
-# the user it started as. See also `user_named`, `effective_user_id`.
+# where no user has it, `permission` where this process may not, `limit` where
+# the system had no room just then, `failed` where the change did not hold, the
+# message saying how much of the process is changed already, and `unsupported`
+# on Windows, where a process keeps the user it started as. See also
+# `user_named`, `effective_user_id`.
 function change_user(name: str) -> ()?
     return accounts.changed(name)
 

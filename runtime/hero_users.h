@@ -68,6 +68,94 @@
 #define HERO_USERS_UNSUPPORTED 11
 #define HERO_USERS_OTHER 12
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-sys, 2026-12-05; lane
+ * b41-errno-net's shape, `platform/hero_layer_reasons.h`). Every reason a call
+ * of this member fails for once it has asked the system, what the system
+ * answered of a record it holds not, and the layer's own bounds, is a row of
+ * one table in `platform/hero_users.c`: its reason (`HERO_USERS_WHY_*`, the
+ * same number on every platform), the stage it is met at, the system's
+ * number, its kind, whether a call can meet it, and its words. The last
+ * failure's reason is `hero_users_last_why`; its kind is
+ * `hero_users_last_error`'s. An empty name, a count with no buffer, a process
+ * not run by root asking for another user, and Windows' change of user have
+ * none: the kind says all of it. */
+
+/* Where a call met its reason. */
+/* Every stage: a reason worded the same wherever it is met. */
+#define HERO_USERS_AT_EVERY 0
+/* The layer's own bounds and checks: a row's number is 0. */
+#define HERO_USERS_AT_LAYER 1
+/* What the system answered of the record asked: none, or an account of the
+ * other kind (Windows); a row's number is 0. */
+#define HERO_USERS_AT_ANSWER 2
+/* POSIX's record of users: `getpwnam_r` and `getpwuid_r`, whose number is
+ * their answer. */
+#define HERO_USERS_AT_USER 3
+/* POSIX's record of groups: `getgrnam_r` and `getgrgid_r`. */
+#define HERO_USERS_AT_GROUP 4
+/* POSIX's change of the process's groups: `initgroups`. */
+#define HERO_USERS_AT_SET_GROUPS 5
+/* POSIX's change of the process's group: `setgid`, its groups changed. */
+#define HERO_USERS_AT_SET_GROUP 6
+/* POSIX's change of the process's user: `setuid`, its groups and group
+ * changed. */
+#define HERO_USERS_AT_SET_USER 7
+/* Windows' text of a name or an id in UTF-16: `MultiByteToWideChar`. */
+#define HERO_USERS_AT_TEXT 8
+/* Windows' account lookups: `LookupAccountNameW` and `LookupAccountSidW`. */
+#define HERO_USERS_AT_ACCOUNT 9
+/* Windows' security identifier read from its text: `ConvertStringSidToSidW`,
+ * and `CopySid`. */
+#define HERO_USERS_AT_SID 10
+/* Windows' groups of a user: `NetUserGetLocalGroups`. */
+#define HERO_USERS_AT_LOCAL_GROUPS 11
+
+/* The reasons. Each says, in its row's words, the cause; the message Rebel's
+ * face begins with names the user, the group or the name asked. */
+#define HERO_USERS_WHY_COUNT_OVER 1
+#define HERO_USERS_WHY_RECORD_LONG 2
+#define HERO_USERS_WHY_GROUPS_MANY 3
+#define HERO_USERS_WHY_NOT_AN_ID 4
+#define HERO_USERS_WHY_CHANGE_UNHELD 5
+#define HERO_USERS_WHY_CHANGE_UNDONE 6
+#define HERO_USERS_WHY_NO_USER 7
+#define HERO_USERS_WHY_NO_GROUP 8
+#define HERO_USERS_WHY_NOT_A_USER 9
+#define HERO_USERS_WHY_NOT_A_GROUP 10
+#define HERO_USERS_WHY_NO_MEMORY 11
+#define HERO_USERS_WHY_NO_DESCRIPTOR 12
+#define HERO_USERS_WHY_NO_OPEN_FILE 13
+#define HERO_USERS_WHY_INTERRUPTED 14
+#define HERO_USERS_WHY_UNREAD 15
+#define HERO_USERS_WHY_RECORDS_DENIED 16
+#define HERO_USERS_WHY_NO_BUFFERS 17
+#define HERO_USERS_WHY_SHORT_ROOM 18
+#define HERO_USERS_WHY_USER_REFUSED 19
+#define HERO_USERS_WHY_GROUP_REFUSED 20
+#define HERO_USERS_WHY_GROUPS_DENIED 21
+#define HERO_USERS_WHY_GROUPS_REFUSED 22
+#define HERO_USERS_WHY_GROUP_SET_DENIED 23
+#define HERO_USERS_WHY_GROUP_SET_INVALID 24
+#define HERO_USERS_WHY_GROUP_SET_REFUSED 25
+#define HERO_USERS_WHY_USER_SET_DENIED 26
+#define HERO_USERS_WHY_USER_SET_INVALID 27
+#define HERO_USERS_WHY_USER_SET_AGAIN 28
+#define HERO_USERS_WHY_USER_SET_REFUSED 29
+#define HERO_USERS_WHY_TEXT_INVALID 30
+#define HERO_USERS_WHY_TEXT_REFUSED 31
+#define HERO_USERS_WHY_ACCOUNT_DENIED 32
+#define HERO_USERS_WHY_ACCOUNT_UNNAMED 33
+#define HERO_USERS_WHY_ACCOUNT_REFUSED 34
+#define HERO_USERS_WHY_NOT_A_SID 35
+#define HERO_USERS_WHY_SID_REFUSED 36
+#define HERO_USERS_WHY_LOCAL_NO_USER 37
+#define HERO_USERS_WHY_LOCAL_DENIED 38
+#define HERO_USERS_WHY_LOCAL_NO_CONTROLLER 39
+#define HERO_USERS_WHY_LOCAL_FORM 40
+#define HERO_USERS_WHY_LOCAL_MORE 41
+#define HERO_USERS_WHY_LOCAL_SERVER 42
+#define HERO_USERS_WHY_LOCAL_REFUSED 43
+
 /* The user named `name`, by the fill form: four fields. 0 the user's id; 1
  * the user's name as the system holds it (on Windows without a domain, in the
  * case the account was made with); 2 the id of the user's primary group, empty
@@ -131,4 +219,33 @@ int64_t hero_users_change(const char *name);
  * on Windows. */
 int64_t hero_users_last_error(void);
 int64_t hero_users_last_os_error(void);
+
+/* The reason of the last call's failure on this thread, a `HERO_USERS_WHY_*`
+ * (above); 0 where the last call did not fail, or failed for a reason no row
+ * holds. */
+int64_t hero_users_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_users_whys(void);
+int64_t hero_users_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_USERS_AT_*`): the stage's row of that number, then the row
+ * every stage shares, then the stage's last row. */
+int64_t hero_users_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's; 0 at `HERO_USERS_AT_LAYER` and `HERO_USERS_AT_ANSWER`;
+ * `INT64_MIN` where the row is its stage's last, for every number) and 1 or
+ * 0 for whether a call of this member can meet it, each set where its
+ * pointer is not NULL; -1 and nothing set where this platform holds no row
+ * for it. */
+int64_t hero_users_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_users_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
 #endif

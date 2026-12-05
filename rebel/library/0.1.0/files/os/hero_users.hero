@@ -2,7 +2,9 @@
 # function per C function, in C's order, each answering what C answers. The
 # floor of `os`'s lookups of users and groups and of the user changed: where a
 # call fails its answer is -1 and `last_error` then the kind, which `os` turns
-# into a code.
+# into a code, `last_os_error` the system's number, and `last_why` the reason,
+# a row of the layer's one table whose words `why_words` gives (lane
+# b41-errno-sys, 2026-12-05).
 #
 # The layer is C of the language's own beside the runtime, so this group names
 # its header and no `link`, and the same lines bind it on every platform. A
@@ -26,6 +28,67 @@ extern "hero_users.h" layer
     constant HERO_USERS_LIMIT: i64
     constant HERO_USERS_UNSUPPORTED: i64
     constant HERO_USERS_OTHER: i64
+    # Where a call met the reason it failed for: every stage, the layer's
+    # own bounds, what the system answered of the record, POSIX's records of
+    # users and groups and the change's three calls, Windows' text, account
+    # lookups, security identifiers and local groups.
+    constant HERO_USERS_AT_EVERY: i64
+    constant HERO_USERS_AT_LAYER: i64
+    constant HERO_USERS_AT_ANSWER: i64
+    constant HERO_USERS_AT_USER: i64
+    constant HERO_USERS_AT_GROUP: i64
+    constant HERO_USERS_AT_SET_GROUPS: i64
+    constant HERO_USERS_AT_SET_GROUP: i64
+    constant HERO_USERS_AT_SET_USER: i64
+    constant HERO_USERS_AT_TEXT: i64
+    constant HERO_USERS_AT_ACCOUNT: i64
+    constant HERO_USERS_AT_SID: i64
+    constant HERO_USERS_AT_LOCAL_GROUPS: i64
+    # Why a call failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_USERS_WHY_COUNT_OVER: i64
+    constant HERO_USERS_WHY_RECORD_LONG: i64
+    constant HERO_USERS_WHY_GROUPS_MANY: i64
+    constant HERO_USERS_WHY_NOT_AN_ID: i64
+    constant HERO_USERS_WHY_CHANGE_UNHELD: i64
+    constant HERO_USERS_WHY_CHANGE_UNDONE: i64
+    constant HERO_USERS_WHY_NO_USER: i64
+    constant HERO_USERS_WHY_NO_GROUP: i64
+    constant HERO_USERS_WHY_NOT_A_USER: i64
+    constant HERO_USERS_WHY_NOT_A_GROUP: i64
+    constant HERO_USERS_WHY_NO_MEMORY: i64
+    constant HERO_USERS_WHY_NO_DESCRIPTOR: i64
+    constant HERO_USERS_WHY_NO_OPEN_FILE: i64
+    constant HERO_USERS_WHY_INTERRUPTED: i64
+    constant HERO_USERS_WHY_UNREAD: i64
+    constant HERO_USERS_WHY_RECORDS_DENIED: i64
+    constant HERO_USERS_WHY_NO_BUFFERS: i64
+    constant HERO_USERS_WHY_SHORT_ROOM: i64
+    constant HERO_USERS_WHY_USER_REFUSED: i64
+    constant HERO_USERS_WHY_GROUP_REFUSED: i64
+    constant HERO_USERS_WHY_GROUPS_DENIED: i64
+    constant HERO_USERS_WHY_GROUPS_REFUSED: i64
+    constant HERO_USERS_WHY_GROUP_SET_DENIED: i64
+    constant HERO_USERS_WHY_GROUP_SET_INVALID: i64
+    constant HERO_USERS_WHY_GROUP_SET_REFUSED: i64
+    constant HERO_USERS_WHY_USER_SET_DENIED: i64
+    constant HERO_USERS_WHY_USER_SET_INVALID: i64
+    constant HERO_USERS_WHY_USER_SET_AGAIN: i64
+    constant HERO_USERS_WHY_USER_SET_REFUSED: i64
+    constant HERO_USERS_WHY_TEXT_INVALID: i64
+    constant HERO_USERS_WHY_TEXT_REFUSED: i64
+    constant HERO_USERS_WHY_ACCOUNT_DENIED: i64
+    constant HERO_USERS_WHY_ACCOUNT_UNNAMED: i64
+    constant HERO_USERS_WHY_ACCOUNT_REFUSED: i64
+    constant HERO_USERS_WHY_NOT_A_SID: i64
+    constant HERO_USERS_WHY_SID_REFUSED: i64
+    constant HERO_USERS_WHY_LOCAL_NO_USER: i64
+    constant HERO_USERS_WHY_LOCAL_DENIED: i64
+    constant HERO_USERS_WHY_LOCAL_NO_CONTROLLER: i64
+    constant HERO_USERS_WHY_LOCAL_FORM: i64
+    constant HERO_USERS_WHY_LOCAL_MORE: i64
+    constant HERO_USERS_WHY_LOCAL_SERVER: i64
+    constant HERO_USERS_WHY_LOCAL_REFUSED: i64
     function hero_users_user_named(name: cstr lent, @buffer: [u8] counted_by n lent, n: u64) -> i64
     function hero_users_user_identified(id: cstr lent, @buffer: [u8] counted_by n lent, n: u64) -> i64
     function hero_users_group_named(name: cstr lent, @buffer: [u8] counted_by n lent, n: u64) -> i64
@@ -34,6 +97,12 @@ extern "hero_users.h" layer
     function hero_users_change(name: cstr lent) -> i64
     function hero_users_last_error() -> i64
     function hero_users_last_os_error() -> i64
+    function hero_users_last_why() -> i64
+    function hero_users_whys() -> i64
+    function hero_users_why_at(row: i64) -> i64
+    function hero_users_why_of(stage: i64, number: i64) -> i64
+    function hero_users_why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    function hero_users_why_words(why: i64, number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
 
 # How many bytes the record of the user `name` has, or -1: four fields, the
 # user's id, name, primary group's id and home, the last two empty where the
@@ -115,6 +184,58 @@ function last_error() -> i64
 # layer itself refused.
 function last_os_error() -> i64
     return hero_users_last_os_error()
+
+# The reason of the last call's failure on this thread, a `HERO_USERS_WHY_*`;
+# 0 where it did not fail, or failed for a reason no row holds: an empty name,
+# a count with no room, a process not run by root asking for another user,
+# Windows' change of user.
+function last_why() -> i64
+    return hero_users_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of
+# its own.
+function whys() -> i64
+    return hero_users_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_users_why_at(row)
+
+# The reason the floor gives the platform's number `number` at the stage
+# `stage`: the stage's row of that number, then the row every stage shares,
+# then the stage's last row.
+#
+# - `stage`: a `HERO_USERS_AT_*`.
+# - `number`: the platform's number.
+function why_of(stage: i64, number: i64) -> i64
+    return hero_users_why_of(stage: stage, number: number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_USERS_WHY_*`.
+# - `stage`: set to the row's `HERO_USERS_AT_*`.
+# - `number`: set to the row's number, the system's, or 0 at the layer and at
+#   what the system answered of the record.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    return hero_users_why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `number` in them, into
+# `buffer`, with no zero after them: their length in bytes, an answer greater
+# than `n` saying the buffer was short, which then holds nothing; -1 where
+# this platform holds no row for `why`.
+#
+# - `why`: a `HERO_USERS_WHY_*`.
+# - `number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_users_why_words(why: why, number: number, @buffer, n: n)
 
 ## Tests
 
