@@ -122,6 +122,31 @@ function hexadecimal(text: str) -> bool
 
     return true
 
+# How a refused unit's message names the C clang refused, on its last line.
+constant GENERATED: str
+    "the generated C is at "
+
+# The C file a refused unit's message names, as `units.tu_object` wrote it; ""
+# where it names none, so no reader compiles it again
+# (`cli/caret_bytes.hero`, defect 2117).
+function generated_at(message: str) -> str
+    found: str @= ""
+    start: i64 @= 0
+
+    while start <= message.len()
+        stop: i64 @= start
+
+        while stop < message.len() && message[stop] != '\n'
+            stop @ stop + 1
+
+        row = message.slice(from: start, to: stop)
+
+        if strings.starts_with(text: row, prefix: GENERATED)
+            found @ row.slice(from: GENERATED.len(), to: row.len())
+        start @ stop + 1
+
+    return found
+
 ## Tests
 
 # A stem takes 21 characters whatever the module's, and two modules sharing

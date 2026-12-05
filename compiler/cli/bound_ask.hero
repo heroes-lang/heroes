@@ -16,6 +16,7 @@ use cli/publish
 use cli/read_back
 use cli/response_file
 use cli/runtime_key
+use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/c_text
@@ -78,6 +79,7 @@ function kept_answers(t: toolchain.Toolchain, probe: compiling.Probe, text: str)
 
     if !known.is_err()
         return ok(unkept(known.must()))
+    by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
     said = preprocessed(t, probe: probe, text: text, mode: ["-E"])?
     answered = bound_said.answers(said)
     rows: [str] @= []
@@ -87,7 +89,9 @@ function kept_answers(t: toolchain.Toolchain, probe: compiling.Probe, text: str)
     for key_of in sort(keys(answered))
         rows @ rows.push(key_of + "\t" + answered[key_of].must())
 
-    _ = kept.write(path: path, text: rows.join("\n")).is_err()
+    # Kept only where every file the key names stood still while clang read
+    # it (`cli/stood.hero`, defect 3129).
+    _ = stood.kept_if_held(path: path, text: rows.join("\n"), by: by).is_err()
     return ok(answered)
 
 function unkept(text: str) -> {str: str}
@@ -164,4 +168,40 @@ test "a probe kept under the runtime's key reads the runtime its key names: hero
     probe = compiling.probe(build: t.build, under: under, headers: emit_externs.SEEDS)
     assert !probe.read.is_err()
     assert !kept_answers(t, probe: probe, text: opening(["#include <stdint.h>"])).is_err()
+    assert !process.remove_tree(dir).is_err()
+
+# **Defect 3129, a probe's shape**: the answers are kept under the key of
+# what the probe's headers reach (`compiling.reads`), taken when the probe
+# was made, and the header was edited before the probe asked; the answer of
+# the edit was kept under the key of the bytes before it, and a probe made
+# after the header was restored was handed it. Kept now only where every
+# file the key names stood still while the probe asked (`stood.held`).
+test "a probe's answers are kept only where the headers its key names stood still while it asked (defect 3129)"
+    dir = "build/selftest-bound-3129"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/inc").is_err()
+    header = dir + "/inc/b3129.h"
+    assert !write_file(path: header, text: "#define B_3129 1\n").is_err()
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ dir + "/out"
+    under = compiling.of_toolchain(
+        t,
+        level: "-O0",
+        sanitize: false,
+        search_include: [dir + "/inc"],
+        pkgconfig_flags: [],
+        source_dir: ""
+    )
+    text = opening(
+        strings.with_all(list: ["#include <b3129.h>"], more: bound_said.question(place: 0, name: "B_3129", arity: -1))
+    )
+    probe = compiling.probe(build: t.build, under: under, headers: ["b3129.h"])
+    assert !probe.read.is_err()
+    assert !write_file(path: header, text: "#define B_3129 2\n").is_err()
+    edited = kept_answers(t, probe: probe, text: text).must()
+    assert edited.len() > 0
+    assert !write_file(path: header, text: "#define B_3129 1\n").is_err()
+    again = compiling.probe(build: t.build, under: under, headers: ["b3129.h"])
+    restored = kept_answers(t, probe: again, text: text).must()
+    assert restored != edited
     assert !process.remove_tree(dir).is_err()

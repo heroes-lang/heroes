@@ -21,6 +21,7 @@ use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/c_text
@@ -75,12 +76,15 @@ function listed(t: toolchain.Toolchain, probe: compiling.Probe) -> {str: bool}
     if !known.is_err()
         said @ known.must()
     else
+        by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
         ran = listing(dir: dir, text: text, words: probe.words)
 
         if ran.is_err()
             return out
         said @ ran.must()
-        _ = kept.write(path: kept_path, text: said).is_err()
+
+        # Kept only where the files the key names stood still (defect 3129).
+        _ = stood.kept_if_held(path: kept_path, text: said, by: by).is_err()
 
     for name in rows_of(said)
         if name.len() > 0 && found(text: name, needle: ":").is_err() && found(text: name, needle: " ").is_err() && found(text: name, needle: "(").is_err()
@@ -123,11 +127,14 @@ function answers(t: toolchain.Toolchain, probe: compiling.Probe, names: [str]) -
 
     if !known.is_err()
         return read(known.must())
+    by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
     said = asked_of(dir: dir, text: text, words: probe.words)
 
     if said.is_err()
         return out
-    _ = kept.write(path: said_path, text: said.must()).is_err()
+
+    # Kept only where the files the key names stood still (defect 3129).
+    _ = stood.kept_if_held(path: said_path, text: said.must(), by: by).is_err()
     return read(said.must())
 
 # The question unit: the headers, then two questions per name.

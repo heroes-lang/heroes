@@ -41,6 +41,7 @@ use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/stood
 use cli/strings
 use cli/toolchain
 use diag
@@ -200,12 +201,16 @@ function answers(t: toolchain.Toolchain, probe: compiling.Probe, asked: [Asked])
 
     if !known.is_err()
         return read(known.must())
+    by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
     said = preprocessed(dir: dir, text: text, words: probe.words)
 
     if said.is_err()
         none: {str: str} = {}
         return none
-    _ = kept.write(path: said_path, text: said.must()).is_err()
+
+    # Kept only where every file the key names stood still while clang read
+    # it (`cli/stood.hero`, defect 3129).
+    _ = stood.kept_if_held(path: said_path, text: said.must(), by: by).is_err()
     return read(said.must())
 
 # What clang's preprocessor wrote of the unit, or absent where it did not

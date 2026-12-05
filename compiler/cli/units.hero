@@ -58,36 +58,13 @@ use cli/publish
 use cli/region_level
 use cli/response_file
 use cli/served
+use cli/stood
 use cli/strings
 use cli/toolchain
 use cli/unit_names
 use cli/unit_verdict
+use module/reading as file_reading
 use source
-
-# How a refused unit's message names the C clang refused, on its last line.
-constant GENERATED: str
-    "the generated C is at "
-
-# The C file a refused unit's message names, as `tu_object` wrote it; ""
-# where it names none, so no reader compiles it again
-# (`cli/caret_bytes.hero`, defect 2117).
-function generated_at(message: str) -> str
-    found: str @= ""
-    start: i64 @= 0
-
-    while start <= message.len()
-        stop: i64 @= start
-
-        while stop < message.len() && message[stop] != '\n'
-            stop @ stop + 1
-
-        row = message.slice(from: start, to: stop)
-
-        if strings.starts_with(text: row, prefix: GENERATED)
-            found @ row.slice(from: GENERATED.len(), to: row.len())
-        start @ stop + 1
-
-    return found
 
 # The distinct components of a compilation, in file-table order: the
 # root first, then each `use`d module, then the library. The order is
@@ -237,7 +214,10 @@ function tu_object(t: toolchain.Toolchain, module: str, tu_text: str, level: str
     # **What clang said is read once, and the words printed are the words
     # replayed** (defect 337): the replay below read the stream a second time
     # with `read_file`, so a warning holding a byte that is not UTF-8 replayed
-    # as nothing on every warm build after the first.
+    # as nothing on every warm build after the first. **The clock is read
+    # first** (`stood.now`): a file the record names changed after it vouches
+    # for nothing.
+    since = stood.now()
     compiled = toolchain.asked_of_clang(line: line, what: "compiling the generated C", err_path: err_path)
     publish.discard(err_path)
 
@@ -265,7 +245,7 @@ function tu_object(t: toolchain.Toolchain, module: str, tu_text: str, level: str
         # path on screen — printing the path here unconditionally sent
         # `build/tu-…` into diagnostics the surface rows pin as
         # `err_lacks("build/")`, measured on the fixedbugs corpus.
-        return fail(code: failure_code(verdict), msg: failure_note(verdict) + "\n" + GENERATED + c_file)
+        return fail(code: failure_code(verdict), msg: failure_note(verdict) + "\n" + unit_names.GENERATED + c_file)
     said: str @= ""
 
     if strings.trimmed(compiled.must()).len() > 0
@@ -283,6 +263,16 @@ function tu_object(t: toolchain.Toolchain, module: str, tu_text: str, level: str
             code: "failed",
             msg: "cannot record what " + module + "'s translation unit read: " + failure_text(rows)
         )
+
+    # **Nothing is published where a file its key or its record names moved
+    # between this build's keying of it and now** (`cli/stood.hero`, defect
+    # 3129): the object was compiled from other bytes than they vouch for, so
+    # it serves the build in hand alone, by its private name, and the next
+    # build compiles the unit again.
+    if !stood.held(rows.must(), since: since, memo: memo) || !stood.held(reach.default(""), since: since, memo: memo)
+        moved = publish.private_name(dir + "/" + unit_names.stem_of(module)) + ".o"
+        publish.publish(staged: staged, path: moved, keyed: false)?
+        return ok(moved)
     listing = deps.pointer_text(rows.must())
     sum = listing.slice(from: 0, to: 16)
 
@@ -762,3 +752,76 @@ test "a unit's files are named in at most 48 characters whatever its module's le
 
     assert longest == 48
     assert !process.remove_tree(t.build).is_err()
+
+# **Defect 3129**, lane b41-units' draft made the case: a unit of the same
+# opening compiled first fills the build's memo and the opening's reach with
+# the header's key, as an earlier unit of a build does; the header is edited,
+# a unit of that opening compiled from the edit, and the header restored. A
+# second build, a fresh memo, asks the same unit: before the repair it was
+# served the object compiled from the edit, under the key of the bytes before
+# it; now the first build published nothing for it, and the second compiles
+# the restored header.
+test "a unit's record vouches only for the header bytes its compile read, never the memo's (defect 3129)"
+    dir = "build/selftest-units-memo-3129"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/inc").is_err()
+    header = dir + "/inc/conf3129.h"
+    assert !write_file(path: header, text: "#define CONF_3129 1\n").is_err()
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ dir + "/out"
+    none: [str] = []
+    memo: {str: str} @= {}
+    opened: {str: str} @= {}
+    told: {str: bool} @= {}
+    earlier = tu_object(
+        t,
+        module: "conf3129a",
+        tu_text: "#include \"conf3129.h\"\nint heroes_conf_3129a(void);\nint heroes_conf_3129a(void) { return CONF_3129; }\n",
+        level: "-O0",
+        sanitize: false,
+        search: "",
+        pkgconfig_flags: none,
+        source_dir: "",
+        search_include: [dir + "/inc"],
+        memo: @memo,
+        opened: @opened,
+        @told
+    )
+    assert failure_text(earlier) == ""
+    assert !write_file(path: header, text: "#define CONF_3129 2\n").is_err()
+    text = "#include \"conf3129.h\"\nint heroes_conf_3129(void);\nint heroes_conf_3129(void) { return CONF_3129; }\n"
+    first = tu_object(
+        t,
+        module: "conf3129",
+        tu_text: text,
+        level: "-O0",
+        sanitize: false,
+        search: "",
+        pkgconfig_flags: none,
+        source_dir: "",
+        search_include: [dir + "/inc"],
+        memo: @memo,
+        opened: @opened,
+        @told
+    ).must()
+    edited = file_reading.key_of(first).must()
+    assert !write_file(path: header, text: "#define CONF_3129 1\n").is_err()
+    memo_again: {str: str} @= {}
+    opened_again: {str: str} @= {}
+    told_again: {str: bool} @= {}
+    second = tu_object(
+        t,
+        module: "conf3129",
+        tu_text: text,
+        level: "-O0",
+        sanitize: false,
+        search: "",
+        pkgconfig_flags: none,
+        source_dir: "",
+        search_include: [dir + "/inc"],
+        memo: @memo_again,
+        opened: @opened_again,
+        @told_again
+    ).must()
+    assert file_reading.key_of(second).must() != edited
+    assert !process.remove_tree(dir).is_err()

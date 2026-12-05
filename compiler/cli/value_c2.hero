@@ -26,6 +26,7 @@ use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/stood
 use cli/strings
 use cli/toolchain
 use cli/value_init
@@ -49,7 +50,7 @@ constant CANARY: str
 # probe's `death` or `unlinked` as `cli/value_run.hero` reads it; empty where
 # nothing is refused. `plain` is the unit preprocessed, shared with panel 216's
 # probe and read here only where neither kept a verdict.
-function asked(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_probe.Accessor], level: str, @plain: str?) -> str?
+function asked(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_probe.Accessor], level: str, by: stood.Vouched, @plain: str?) -> str?
     sample = value_init.Question(member: "m", leaf: false, text: "t", cast: "", begin: 0, readers: [])
     key = digest.digest(
         t.fingerprint + "|init|" + t.compiler_key + "|" + one.module + "|" + one.text + "|words:" + libraries.key_text(one.words) + "|" + level + "|" + t.runtime_key + "|" + t.target + "|" + CANARY + "|" + value_init.function_of(sample, index: 0) + "|" + value_run.checks().join(" ") + "|reads:" + one.reads
@@ -65,7 +66,10 @@ function asked(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_pr
     if plain.is_err()
         plain @ ok(value_run.preprocessed(dir: dir, one: one, defines: false)?)
     said = questioned(t, dir: dir, one: one, accessors: accessors, base: plain.must() + CANARY)?
-    kept_answers.write(path: dir + "/verdict.txt", text: said)?
+
+    # Kept only where no file `one.reads` names changed since `by` was made,
+    # before `plain` was (`cli/stood.hero`, defect 3129).
+    stood.kept_if_held(path: dir + "/verdict.txt", text: said, by: by)?
     return ok(said)
 
 # The dump of `base`, its questions, and their probe at `-O0`, read into the

@@ -44,7 +44,7 @@
 # sources (defect 2472), never clang's, so a new clang alone never moved it. Its
 # builtin headers live under a versioned path
 # (`.../clang/21/include/stdbool.h`), which every listing records, so a
-# major-version bump makes that path vanish, `digest_of` answers
+# major-version bump makes that path vanish, `stood.digest_of` answers
 # `absent`, and everything rebuilds. That is a side effect of asking
 # the right question, not a design — a clang whose headers keep their
 # path and change their contents is caught by the digest instead, and
@@ -83,36 +83,13 @@ use cli/digest
 use cli/files
 use cli/kept
 use cli/process
+use cli/stood
 use module/reading as file_reading
 
-# One file's content digest, computed at most once per build.
-#
-# The memo is what makes this affordable: the 39 headers a trivial
-# program reaches are 797 KB, and 157 translation units sharing them
-# would be 125 MB of hashing per warm build (measured at ~1.2 MB/s,
-# which is 104 s). Read once, hashed once, answered 157 times.
-#
-# A file that cannot be read answers `absent` rather than a digest, and
-# that is a valid answer rather than an error: a header that vanished
-# must invalidate the object. It cannot collide with a real digest,
-# which is always sixteen characters.
-function digest_of(path: str, @memo: {str: str}) -> str
-    known = memo[path]
-
-    if !known.is_err()
-        return known.must()
-
-    # A header that is not UTF-8 is C all the same, and is keyed by its bytes
-    # rather than taken for absent, which rebuilt its unit at every build;
-    # its key is one no header of text can have (panel 189's R6,
-    # `module/reading.key_of`).
-    read = file_reading.key_of(path)
-    answer: str @= ABSENT
-
-    if !read.is_err()
-        answer @ read.must()
-    memo[path] @ answer
-    return answer
+# One file's content digest, computed at most once per build, is
+# `cli/stood.hero`'s since defect 3129, which keeps beside it what the file
+# stood as when it was read, so a record is published only over files that
+# stood still (`stood.held`).
 
 # Every path in one of clang's Make-style dependency files.
 #
@@ -234,9 +211,9 @@ function rows_keyed(depfile: str, skip: str, keyed: [str], @memo: {str: str}) ->
             continue
 
         if unheld && !bytes.rfind(text: path, needle: "�").is_err()
-            rows @ rows.push(ABSENT + " " + path)
+            rows @ rows.push(stood.ABSENT + " " + path)
         else
-            rows @ rows.push(digest_of(path, @memo) + " " + path)
+            rows @ rows.push(stood.digest_of(path, @memo) + " " + path)
 
     return ok(rows.join("\n"))
 
@@ -247,10 +224,6 @@ function named(path: str, keyed: [str]) -> bool
             return true
 
     return false
-
-# A row's first field where a file could not be read.
-constant ABSENT: str
-    "absent"
 
 # The whole record for those rows: the digest its artifacts are named by,
 # then the rows. The caller publishes it after every artifact it names.
@@ -322,7 +295,7 @@ function fresh_rows(rows: str, @memo: {str: str}) -> bool
         if row.len() < 18 || row[16] != 32
             return false
 
-        if digest_of(row.slice(from: 17, to: row.len()), @memo) != row.slice(from: 0, to: 16)
+        if stood.digest_of(row.slice(from: 17, to: row.len()), @memo) != row.slice(from: 0, to: 16)
             return false
 
     return true
@@ -374,18 +347,6 @@ test "an escaped space stays inside its path"
 test "an empty listing has no paths"
     assert paths_of("").len() == 0
     assert paths_of("dep:\n").len() == 0
-
-test "a file that is not there answers absent, not a digest"
-    memo: {str: str} @= {}
-    assert digest_of("compiler/no-such-file-exists.h", @memo) == "absent"
-    assert memo.len() == 1
-
-test "a digest is asked of the file once"
-    memo: {str: str} @= {}
-    first = digest_of("runtime/heroes_runtime.h", @memo)
-    assert first.len() == 16
-    assert digest_of("runtime/heroes_runtime.h", @memo) == first
-    assert memo.len() == 1
 
 test "no record vouches for nothing"
     memo: {str: str} @= {}
@@ -533,9 +494,9 @@ test "a listing naming a path that is not UTF-8 reads whole, and that path vouch
     rows = rows_of(depfile: "tests/golden/surface-fixtures/notext337/listing-latin1.d", skip: "build/", @memo).must()
     got = lines(rows)
     assert got.len() == 3
-    assert got[0] == digest_of("runtime/heroes_runtime.h", @memo) + " runtime/heroes_runtime.h"
+    assert got[0] == stood.digest_of("runtime/heroes_runtime.h", @memo) + " runtime/heroes_runtime.h"
     assert got[1] == "absent caf�.h"
-    assert got[2] == digest_of("runtime/runtime.c", @memo) + " runtime/runtime.c"
+    assert got[2] == stood.digest_of("runtime/runtime.c", @memo) + " runtime/runtime.c"
     assert !fresh_rows(rows, @memo)
     assert fresh_rows(got[0] + "\n" + got[2], @memo)
 

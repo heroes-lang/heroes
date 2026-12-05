@@ -12,6 +12,7 @@
 
 use cli/link_flags
 use cli/publish
+use cli/stood
 use cli/strings
 use cli/supplied
 use cli/supplied_judged
@@ -47,6 +48,10 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
     at = supplied_kept.path_of(t, line: j.line, names: names)
     probes: supplied_probe.Probes @= supplied_probe.none()
     fresh: bool @= false
+
+    # Read before any probe runs: an answer is kept only over library files
+    # that have not changed since (`supplied_kept.keep`, defect 3129).
+    since = stood.now()
 
     # The probes, where there are two libraries to ask them of, kept by the
     # files the link opened; with one, an answer is kept only of the platform.
@@ -119,7 +124,7 @@ function after_link(t: toolchain.Toolchain, j: supplied.Judging, said: str) -> (
     )
 
     if fresh
-        supplied_kept.keep(path: at, p: probes, opened: opened)
+        supplied_kept.keep(path: at, p: probes, opened: opened, since: since)
 
     if found.len() == 0 && paired.len() == 0
         return ok()

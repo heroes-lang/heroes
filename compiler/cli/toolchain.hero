@@ -44,6 +44,7 @@ use cli/publish
 use cli/runtime_key
 use cli/runtime_places
 use cli/served
+use cli/stood
 use cli/strings
 use emit/runtime_abi
 
@@ -289,6 +290,7 @@ function runtime_object(t: Toolchain, level: str, sanitize: bool) -> str?
         more: ["-c", "-MD", "-MT", "dep", "-MF", depfile, t.runtime + "/runtime.c", "-I", t.runtime, "-o", staged]
     )
     line @ strings.with_all(list: line, more: object_words(t, named: stem + ".o"))
+    since = stood.now()
     ran = run_clang(line: line, what: "compiling the runtime", err_path: err_path)
     publish.discard(err_path)
 
@@ -302,6 +304,14 @@ function runtime_object(t: Toolchain, level: str, sanitize: bool) -> str?
     if rows.is_err()
         publish.discard(staged)
         return fail(code: "failed", msg: "cannot record what the runtime's translation unit read")
+
+    # Nothing published where a file its key or its record names moved since
+    # this build keyed it (`cli/stood.hero`, defect 3129): the object serves
+    # the build in hand alone, by its private name.
+    if !stood.held(rows.must(), since: since, memo: memo) || !stood.held(reach.default(""), since: since, memo: memo)
+        moved = publish.private_name(stem) + ".o"
+        publish.publish(staged: staged, path: moved, keyed: false)?
+        return ok(moved)
     listing = deps.pointer_text(rows.must())
     object = stem + "-" + listing.slice(from: 0, to: 16) + ".o"
     served.seal(staged: staged, object: object)?

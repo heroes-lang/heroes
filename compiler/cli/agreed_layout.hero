@@ -38,6 +38,7 @@ use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/externs as emit_externs
@@ -246,13 +247,14 @@ function listed_reading(a: Asking, headers: [str], words: [str], wanted: [i64], 
         dir: dir
     )
     line @ line.push(unit)
+    by = stood.Vouched(rows: read, since: stood.now(), memo: memo)
     ran = process.run(program: "clang", words: line, out: out_path, err: process.discard())
     said = read_back.words(out_path)
     publish.discard(out_path)
 
     if !ran.started || ran.code != 0 || said.is_err()
         return fail(code: "unread", msg: "the dump did not compile")
-    kept.write(path: dir + "/dump.txt", text: said.must())?
+    stood.kept_if_held(path: dir + "/dump.txt", text: said.must(), by: by)?
     dumps[name] @ said.must()
     return said
 

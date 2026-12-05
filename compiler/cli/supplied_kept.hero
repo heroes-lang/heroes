@@ -31,6 +31,7 @@ use cli/link_flags
 use cli/link_folds
 use cli/process
 use cli/publish
+use cli/stood
 use cli/strings
 use cli/supplied_judged
 use cli/supplied_names
@@ -106,8 +107,12 @@ function files_of(field: str) -> [str]
 
 # `p` kept at `path`, with `opened`'s files beside its own, each with its key;
 # nothing kept where a file cannot be keyed or a path holds a tab, a line end
-# or a `|`, which would split its field, so the next build asks again.
-function keep(path: str, p: supplied_probe.Probes, opened: [str])
+# or a `|`, which would split its field, so the next build asks again. **Each
+# key is taken where the file has not changed since `since`, read before the
+# probes ran** (`stood.key_since`, defect 3129): a key taken after them said
+# the bytes it read then, and a library rebuilt while they ran and put back
+# before was kept as the answer of the bytes put back.
+function keep(path: str, p: supplied_probe.Probes, opened: [str], since: i64)
     lines: [str] @= [HEAD]
     files: [str] @= p.files
 
@@ -116,9 +121,9 @@ function keep(path: str, p: supplied_probe.Probes, opened: [str])
             files @ files.push(file)
 
     for file in files
-        key = file_reading.key_of(file)
+        key = stood.key_since(file, since: since)
 
-        if key.is_err() || !plain(file)
+        if key.is_err() || key.must() == stood.ABSENT || !plain(file)
             return
         lines @ lines.push("file\t" + file + "\t" + key.must())
 
@@ -359,7 +364,13 @@ test "a kept answer is taken while its files keep their keys, and asked again on
     p.files @ [dir + "/libb.a"]
     p.dups @ [supplied_read.Duplicate(name: "pick", files: [dir + "/liba.a(pick_a.o)", dir + "/libb.a(pick_b.o)"])]
     at = dir + "/kept.txt"
-    keep(path: at, p: p, opened: [dir + "/liba.a"])
+
+    # Each file's facts asked first, which returns once the clock has left
+    # the step its change stands in (`stood.facts_of`): only then is a clock
+    # read after the two writes one they changed before (defect 3129).
+    _ = stood.facts_of(dir + "/liba.a").len() + stood.facts_of(dir + "/libb.a").len()
+    since = stood.now()
+    keep(path: at, p: p, opened: [dir + "/liba.a"], since: since)
     again = kept(path: at, opened: [dir + "/liba.a"]).must()
     assert again.taken["pick"].must() == dir + "/libb.a(pick_b.o)"
     assert again.dups == p.dups

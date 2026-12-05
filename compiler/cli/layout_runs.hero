@@ -24,6 +24,7 @@ use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/extern_union
@@ -47,6 +48,11 @@ record Asking
     # Every word the three runs compile under but each run's own
     # (`compiling.probe_words`), the list the key names.
     words: [str]
+    # What every answer kept here vouches for (defect 3129): the rows the key
+    # and the screen's record name, the clock read before the check's first
+    # run, and the memo that keyed them; an answer is kept only where each
+    # file stood still since (`stood.kept_if_held`).
+    vouched: stood.Vouched
 
 # clang's record-layout dump for the unit, or absent when it did not compile.
 function dump(a: Asking, dump_text: str) -> str?
@@ -85,7 +91,7 @@ function kept_dump(a: Asking, sum: str, dump_text: str) -> str?
     made = dump(a, dump_text: dump_text)
 
     if !made.is_err() && made.must().len() <= KEPT_DUMP
-        kept.write(path: kept_path, text: made.must())?
+        stood.kept_if_held(path: kept_path, text: made.must(), by: a.vouched)?
     return made
 
 # The check unit's verdict, kept under the digest of its own text: a compiler
@@ -124,7 +130,7 @@ function judged(a: Asking, sum: str, text: str) -> ()?
                 return fail(code: e.code, msg: e.msg)
             said @ e.msg
 
-    kept.write(path: verdict, text: said)?
+    stood.kept_if_held(path: verdict, text: said, by: a.vouched)?
 
     if checked.is_err()
         return fail(code: "clang", msg: said)

@@ -60,6 +60,7 @@ use cli/pointee
 use cli/process
 use cli/publish
 use cli/read_back
+use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/extern_union
@@ -106,7 +107,17 @@ function check_records(t: toolchain.Toolchain, p: containers.Program, c: state.C
     listed = dir + "/screen.deps.txt"
     memo: {str: str} @= probe.digests
     known = deps.vouched(listed, @memo)
-    a = layout_runs.Asking(t: t, dir: dir, headers: headers, s: s, decls: decls, c: c, u: u, words: probe.words)
+    a: layout_runs.Asking @= layout_runs.Asking(
+        t: t,
+        dir: dir,
+        headers: headers,
+        s: s,
+        decls: decls,
+        c: c,
+        u: u,
+        words: probe.words,
+        vouched: stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: memo)
+    )
 
     if !known.is_err()
         screen = kept.read(dir + "/screen-" + known.must() + ".txt")
@@ -140,9 +151,19 @@ function check_records(t: toolchain.Toolchain, p: containers.Program, c: state.C
         return fail(code: "failed", msg: "cannot record what the layout check read: " + pointee.failure_note(rows))
     listing = deps.pointer_text(rows.must())
     sum = listing.slice(from: 0, to: 16)
-    kept.write(path: dir + "/screen-" + sum + ".txt", text: said.must())?
+
+    # **The screen, the runs after it and the record are kept only where every
+    # file the key and the screen name stood still** (`cli/stood.hero`, defect
+    # 3129); otherwise the verdict serves this build alone.
+    a.vouched @ stood.Vouched(rows: probe.read.must() + "\n" + rows.must(), since: a.vouched.since, memo: memo)
+    held = stood.held(a.vouched.rows, since: a.vouched.since, memo: memo)
+
+    if held
+        kept.write(path: dir + "/screen-" + sum + ".txt", text: said.must())?
     verdict = answered(a, p, wanted: wanted, sum: sum, said: said.must(), @laid)
-    publish.write_whole(path: listed, text: listing, keyed: true)?
+
+    if held
+        publish.write_whole(path: listed, text: listing, keyed: true)?
     return verdict
 
 # From what the screen said: the records it could not vouch for, their
@@ -650,3 +671,47 @@ test "a left-out empty struct is missing for MSVC's target and complete for a GN
     )
     assert gnu.started
     assert gnu.code == 0
+
+# **Defect 3129, the layout check's shape**, as the pointee check's: the
+# screen's record took its rows from the probe's memo, the header was edited
+# before the screen ran, and the screen of the edit was kept under the record
+# of the bytes before it. The header's record hides a member `y` the binding
+# leaves out, which the check refuses; edited, the record is whole and the
+# check passed; restored, a fresh probe of the refuting bytes was handed that
+# pass. Kept now only where every file the key and the screen name stood still
+# (`stood.held`).
+test "the layout check keeps a screen only where the headers it names stood still while it ran (defect 3129)"
+    text = "extern \"extra3129.h\"\n    record EXTRA\n        x: i32\n\nfunction main()\n    print(1)\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
+    c = checker.check(parsed.tree, out, s, parsed.decls)
+    assert c.diagnostics.len() == 0
+    low = lower.lower(parsed.tree, out, c, s, parsed.decls)
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ "build/selftest-layout-3129"
+    headers_at = "build/selftest-layout-3129-include"
+    assert !process.remove_tree(t.build).is_err()
+    assert !process.remove_tree(headers_at).is_err()
+    assert !process.mkdir_all(headers_at).is_err()
+    refuting = "#include <stdint.h>\ntypedef struct {\n    int32_t x;\n    int32_t y;\n} EXTRA;\n"
+    assert !write_file(path: headers_at + "/extra3129.h", text: refuting).is_err()
+    under = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: [headers_at],
+        pkgconfig_flags: [],
+        runtime: t.runtime,
+        frozen: [],
+        source_dir: ""
+    )
+    probe = probing(t, low.program, s, parsed.decls, under: under)
+    assert !probe.read.is_err()
+    assert !write_file(path: headers_at + "/extra3129.h", text: "#include <stdint.h>\ntypedef struct {\n    int32_t x;\n} EXTRA;\n").is_err()
+    assert !check(t, low.program, c, s, parsed.decls, probe: probe).is_err()
+    assert !write_file(path: headers_at + "/extra3129.h", text: refuting).is_err()
+    again = check(t, low.program, c, s, parsed.decls, probe: probing(t, low.program, s, parsed.decls, under: under))
+    assert again.is_err()
+    assert layout_rows.byte_index(text: pointee.failure_text(again), needle: "heroes-ffi-missing EXTRA y") > 0
+    assert !process.remove_tree(t.build).is_err()
+    assert !process.remove_tree(headers_at).is_err()

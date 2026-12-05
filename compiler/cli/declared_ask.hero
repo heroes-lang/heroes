@@ -28,6 +28,7 @@ use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/clang_place
@@ -60,8 +61,13 @@ function answered(t: toolchain.Toolchain, words: [str], read: str, q: ladder.Que
 
         if !states.is_err() && states.must().len() == width
             return states
+
+    # Kept only where every file `read` names gives its digest still and has
+    # not changed since the run began (`cli/stood.hero`, defect 3129).
+    none: {str: str} = {}
+    by = stood.Vouched(rows: read, since: stood.now(), memo: none)
     states = asked_now(t, words: words, q: q, asked: asked)?
-    _ = kept.write(path: path, text: kept_text(states)).is_err()
+    _ = stood.kept_if_held(path: path, text: kept_text(states), by: by).is_err()
     return ok(states)
 
 # One compile of `q`, read.

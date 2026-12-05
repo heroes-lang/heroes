@@ -19,7 +19,7 @@ use cli/macro_twice
 use cli/promoted
 use cli/system_paths
 use cli/toolchain
-use cli/units
+use cli/unit_names
 use diag
 use source
 
@@ -55,7 +55,7 @@ function told_under(message: str, words: [str], art: compile.Artifact, s: source
     # under one of clang's carets (`cli/caret_bytes.hero`, defect 2117).
     again: caret_bytes.Again @= caret_bytes.of(
         words: words,
-        unit: units.generated_at(message),
+        unit: unit_names.generated_at(message),
         dir: t.build + "/order"
     )
 

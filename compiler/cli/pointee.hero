@@ -72,6 +72,7 @@ use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/externs as emit_externs
@@ -193,6 +194,7 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
     ]
     line @ response_file.carried(line: strings.with_all(list: line, more: words), dir: dir)
     line @ strings.with_all(list: line, more: ["-MD", "-MT", "dep", "-MF", depfile, dump_c])
+    since = stood.now()
     ran = process.run(program: "clang", words: line, out: dump_json, err: err_path)
 
     # Read back as every word clang writes is (`cli/read_back.hero`, defect
@@ -257,10 +259,13 @@ function check(t: toolchain.Toolchain, p: containers.Program, c: state.Checked, 
 
     # The record last, after the two files it names by its digest: a
     # reader that finds it finds the answer and the verdict of the headers
-    # it lists, whichever build published them.
-    kept.write(path: dump_of(dir: dir, sum: sum), text: json.must())?
-    kept.write(path: verdict_path(dir: dir, sum: sum, check_text: check_text), text: said)?
-    publish.write_whole(path: listed, text: listing, keyed: true)?
+    # it lists, whichever build published them. **And none of the three where
+    # a file the record or the key names moved while the check ran**
+    # (`cli/stood.hero`, defect 3129): the verdict serves this build alone.
+    if stood.held(rows.must(), since: since, memo: memo) && stood.held(probe.read.must(), since: since, memo: memo)
+        kept.write(path: dump_of(dir: dir, sum: sum), text: json.must())?
+        kept.write(path: verdict_path(dir: dir, sum: sum, check_text: check_text), text: said)?
+        publish.write_whole(path: listed, text: listing, keyed: true)?
 
     if checked.is_err()
         return fail(code: "clang", msg: said)
@@ -705,3 +710,53 @@ test "the pointee check refuses a cstr to bytes C may write and takes one to con
         # reader turns into `ffi_writable_parameter`.
         for name in names
             assert ffi_lookup.has(text: failure_text(asked), needle: ffi_read_only.WRITABLE_MARKER + name + " p ") == (names[0] == "w_uchar")
+
+# **Defect 3129, the pointee check's shape**: the check's record took its rows
+# from the probe's memo, the digests taken when the probe was made, and the
+# header was edited before the dump ran. The header refutes the binding
+# (`int32_t *` under `@out: i64`); edited, it agrees, and the check passed and
+# was kept under the record of the refuting bytes; restored, a fresh probe of
+# the same bytes was handed that pass, and a pointer to four bytes was written
+# eight. Kept now only where every file the record and the key name stood
+# still while the check ran (`stood.held`).
+test "the pointee check keeps a verdict only where the headers it names stood still while it ran (defect 3129)"
+    dir = "build/selftest-pointee-3129"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/inc").is_err()
+    header = dir + "/inc/p3129.h"
+    narrow = "#include <stdint.h>\nvoid hero_get3129(int32_t *out);\n"
+    assert !write_file(path: header, text: narrow).is_err()
+    text = "extern \"p3129.h\"\n    function hero_get3129(@out: i64)\n\nfunction main()\n    n: i64 @= 0\n    hero_get3129(out: @n)\n    print(n)\n"
+    parsed = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    out = resolve.resolve(parsed.tree, s, parsed.decls, parsed.uses)
+    c = checker.check(parsed.tree, out, s, parsed.decls)
+    low = lower.lower(parsed.tree, out, c, s, parsed.decls)
+    t: toolchain.Toolchain @= toolchain.locate_toolchain(hint: "", fingerprint: "port-test").must()
+    t.build @ dir + "/out"
+    under = compiling.Compiling(
+        level: "-O0",
+        sanitize: false,
+        search_include: [dir + "/inc"],
+        pkgconfig_flags: [],
+        runtime: t.runtime,
+        frozen: [],
+        source_dir: ""
+    )
+    probe = probing(t, low.program, s, parsed.decls, under: under)
+    assert !probe.read.is_err()
+    assert !write_file(path: header, text: "#include <stdint.h>\nvoid hero_get3129(int64_t *out);\n").is_err()
+    passed: [pointee_ask.Answered] @= []
+    assert !check(t, low.program, c, s, parsed.decls, answered: @passed, probe: probe).is_err()
+    assert !write_file(path: header, text: narrow).is_err()
+    again: [pointee_ask.Answered] @= []
+    assert check(
+        t,
+        low.program,
+        c,
+        s,
+        parsed.decls,
+        answered: @again,
+        probe: probing(t, low.program, s, parsed.decls, under: under)
+    ).is_err()
+    assert !process.remove_tree(dir).is_err()
