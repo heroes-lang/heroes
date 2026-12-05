@@ -47,6 +47,13 @@ function add(operands: [str], folder: str) -> str
 
     return "`" + line(words, folder: folder) + "`"
 
+# `heroes add <package>` for the program in `folder`, between backticks: the
+# form that writes a catalogue where there is none (defect 3122's class),
+# since `heroes add` with no package, which `fetch` named there, typed as
+# printed was refused for the package it lacks.
+function add_one(folder: str) -> str
+    return "`" + shell_quote.line(["heroes", "add"]) + " <package>" + flag(folder) + "`"
+
 # `heroes fetch` for the program in `folder`, between backticks.
 function fetch(folder: str) -> str
     return "`" + line(["heroes", "fetch"], folder: folder) + "`"
@@ -85,3 +92,11 @@ test "a form holding a placeholder ends with the program's folder wherever that 
     assert flag("app/") == " -C app"
     assert flag("my app/") == " -C 'my app'"
     assert shell_quote.line(["heroes", "add", "file://../g", "--tag"]) + " <one of them>" + flag("app/") == "heroes add file://../g --tag <one of them> -C app"
+
+# Defect 3122's class: the form that writes a catalogue names the package it
+# takes as a hole, and the program's folder wherever that is not the current
+# one; `heroes add -C app`, typed, was refused for the package it lacks.
+test "the form that writes a catalogue names its package's hole and the program's folder (defect 3122)"
+    assert add_one("") == "`heroes add <package>`"
+    assert add_one("app/") == "`heroes add <package> -C app`"
+    assert add_one("my app/") == "`heroes add <package> -C 'my app'`"

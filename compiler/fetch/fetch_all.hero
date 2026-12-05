@@ -59,7 +59,7 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
             told.Said(
                 code: "no_catalogue",
                 at: "",
-                said: "there is no catalogue `" + folder + catalogue.FILE + "`, so there is nothing to fetch: " + program_verbs.add([], folder: folder) + " writes one"
+                said: "there is no catalogue `" + folder + catalogue.FILE + "`, so there is nothing to fetch: " + program_verbs.add_one(folder) + " writes one"
             )
         ]
 

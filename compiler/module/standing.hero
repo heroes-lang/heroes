@@ -133,9 +133,11 @@ function unread_said(path: str, named: str, code: str) -> str
     # every reader took it for no catalogue, and `heroes add` wrote the
     # catalogue at the place the link names, at exit 0. The verb named
     # names the program's folder, the catalogue's, where it is not the
-    # current one (defect 3105).
+    # current one (defect 3105), and the package it takes, a hole: `heroes
+    # add -C app`, typed once the link was removed, was refused for the
+    # package it lacks (defect 3122's class).
     if stood == .dangling
-        return "`" + named + "` is " + said(stood, path: path) + ", where a catalogue is a file: make it name one, or remove it and `" + program_verbs.line(["heroes", "add"], folder: folders.directory_text(named)) + "` writes one"
+        return "`" + named + "` is " + said(stood, path: path) + ", where a catalogue is a file: make it name one, or remove it and " + program_verbs.add_one(folders.directory_text(named)) + " writes one"
 
     # A link to a FIFO, a device or a socket (defect 2572): what it names is
     # asked, since the link itself reads as one to a file.
@@ -314,13 +316,13 @@ test "a link to nothing at the catalogue's name is told so, and a link to a file
     if !files.symbolic_link(target: "nowhere", name: dir + "/heroes.toml").is_err()
         match catalogue_text(path: dir + "/heroes.toml", named: "app/heroes.toml")
             .ok _  => assert false
-            .err e => assert e.code != "file_not_found" && e.msg == "`app/heroes.toml` is a link to nothing, where a catalogue is a file: make it name one, or remove it and `heroes add -C app` writes one"
+            .err e => assert e.code != "file_not_found" && e.msg == "`app/heroes.toml` is a link to nothing, where a catalogue is a file: make it name one, or remove it and `heroes add <package> -C app` writes one"
 
         # The verb named names the catalogue's folder where it is not the
         # current one, and none where it is (defect 3105).
         match catalogue_text(path: dir + "/heroes.toml", named: "heroes.toml")
             .ok _  => assert false
-            .err e => assert e.msg == "`heroes.toml` is a link to nothing, where a catalogue is a file: make it name one, or remove it and `heroes add` writes one"
+            .err e => assert e.msg == "`heroes.toml` is a link to nothing, where a catalogue is a file: make it name one, or remove it and `heroes add <package>` writes one"
 
         assert !process.path_exists(dir + "/nowhere")
         assert !write_file(path: dir + "/real.toml", text: "index = \"file://../idx\"\n").is_err()
@@ -365,7 +367,7 @@ test "a link that loops is told as one, never as a link to nothing"
 
         match catalogue_text(path: dir + "/heroes.toml", named: "app/heroes.toml")
             .ok _  => assert false
-            .err e => assert e.msg == "`app/heroes.toml` is " + loop + ", where a catalogue is a file: make it name one, or remove it and `heroes add -C app` writes one"
+            .err e => assert e.msg == "`app/heroes.toml` is " + loop + ", where a catalogue is a file: make it name one, or remove it and `heroes add <package> -C app` writes one"
 
         assert !files.symbolic_link(target: "nowhere", name: dir + "/gone").is_err()
         assert said(at(dir + "/gone"), path: dir + "/gone") == "a link to nothing"

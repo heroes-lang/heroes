@@ -4,6 +4,16 @@
 # enough. Out of `cli/argv.hero` since defect 2536, whose repair took that
 # module past its ceiling: this file is what the parser says, `argv.hero` how
 # it reads a line against the table.
+#
+# **Every form a refusal names acts on the folder the line's `-C` names**
+# (defect 3122, the class of defects 3105 and 3118 on the command line): `heroes
+# fetch json -C app` was told `heroes fetch` and `heroes add <package>`, which
+# typed where it ran read the catalogue of that folder and not of `app`, since
+# the operand is refused while the words are read, before a `-C` after it is
+# reached. So the line is read for its `-C` before any word is judged
+# (`folder_given`), and each form of a command that takes `-C` ends with it,
+# `folder`, quoted as a shell takes it whole, "" where the line gives none; a
+# form of `-C` itself names its own `<folder>`.
 
 use cli/shell_quote
 use cli/strings
@@ -24,37 +34,42 @@ function operand_said(command: cli_table.Command) -> str
         .no_operand       => return ""
 
 # What an empty operand is told, in the form the help gives the operand:
-# `<file.hero>` where one is needed, `[file]` where it may be left out.
-function empty_operand(command: cli_table.Command) -> str
-    match command.operand
-        .file_operand => return "`" + command.name + "` needs a file, and was given an empty one: `heroes " + command.name + " <file.hero>`"
+# `<file.hero>` where one is needed, `[file]` where it may be left out; the
+# forms of a command that takes `-C` end with the line's `folder`.
+function empty_operand(told: Told) -> str
+    match told.command.operand
+        .file_operand => return "`" + told.command.name + "` needs a file, and was given an empty one: `heroes " + told.command.name + " <file.hero>`"
         .optional_operand | .no_operand =>
-            return "`" + command.name + "` was given an empty file, which names none: `heroes " + command.name + " [file]`, or no file for its default"
-        .package_operand => return "`" + command.name + "` was given an empty package, which names none: `heroes " + command.name + " json`, or `--path` and a folder"
-        .name_operand => return "`" + command.name + "` was given an empty name, which names no folder: `heroes " + command.name + " <name>`"
-        .module_operand => return "`" + command.name + "` was given an empty module, which names none: " + module_forms(command)
+            return "`" + told.command.name + "` was given an empty file, which names none: `heroes " + told.command.name + " [file]`, or no file for its default"
+        .package_operand => return "`" + told.command.name + "` was given an empty package, which names none: `heroes " + told.command.name + " json" + ending(told.folder) + "`, or `--path` and a folder"
+        .name_operand => return "`" + told.command.name + "` was given an empty name, which names no folder: `heroes " + told.command.name + " <name>" + ending(told.folder) + "`"
+        .module_operand => return "`" + told.command.name + "` was given an empty module, which names none: " + module_forms(told.command)
 
-# What a missing operand is told, in the help's form of it.
-function missing_operand(command: cli_table.Command) -> str
-    match command.operand
-        .name_operand => return "`" + command.name + "` needs the name of the folder it makes: `heroes " + command.name + " <name>`, or `heroes " + command.name + " <name> --package` for a package"
-        .module_operand => return "`" + command.name + "` needs a module: " + module_forms(command)
-        .file_operand | .optional_operand | .package_operand | .no_operand => return "`" + command.name + "` needs a file: `heroes " + command.name + " <file.hero>`"
+# What a missing operand is told, in the help's form of it, ending with the
+# line's `folder` where the command takes `-C`.
+function missing_operand(told: Told) -> str
+    match told.command.operand
+        .name_operand => return "`" + told.command.name + "` needs the name of the folder it makes: `heroes " + told.command.name + " <name>" + ending(told.folder) + "`, or `heroes " + told.command.name + " <name> --package" + ending(told.folder) + "` for a package"
+        .module_operand => return "`" + told.command.name + "` needs a module: " + module_forms(told.command)
+        .file_operand | .optional_operand | .package_operand | .no_operand => return "`" + told.command.name + "` needs a file: `heroes " + told.command.name + " <file.hero>`"
 
 # More than one operand, told as the package or the folder it is, not *one
 # file*, with how many were given and which (defect 3095): `words` is every
 # operand of the line in its order, as `cli/argv.hero` reads it. The refusal
 # stopped at the second and said *two were given* whatever followed, so
 # `heroes test args.hero is the help`, four, was counted two, a count that is
-# the message's point.
-function operands_given(command: cli_table.Command, words: [str]) -> str
+# the message's point. The command to run once for each names the operand it
+# takes, `<package>` or `<module>`: `heroes add`, named bare, typed as printed
+# was refused for the package it lacks; and the line's `folder` where the
+# command takes `-C`.
+function operands_given(told: Told, words: [str]) -> str
     given = count_said(words.len()) + ", " + listed(words)
 
-    match command.operand
-        .name_operand => return "`" + command.name + "` makes one folder, and was given " + count_said(words.len()) + " names, " + listed(words) + ": `heroes " + command.name + " <name>`"
-        .package_operand => return "`" + command.name + "` adds one package at a time, and was given " + given + ": run `heroes " + command.name + "` once for each"
-        .module_operand => return "`" + command.name + "` reads one module, and was given " + given + ": run `heroes " + command.name + "` once for each"
-        .file_operand | .optional_operand | .no_operand => return "`" + command.name + "` takes one file, and was given " + given + ": `heroes " + command.name + operand_said(command) + "`"
+    match told.command.operand
+        .name_operand => return "`" + told.command.name + "` makes one folder, and was given " + count_said(words.len()) + " names, " + listed(words) + ": `heroes " + told.command.name + " <name>" + ending(told.folder) + "`"
+        .package_operand => return "`" + told.command.name + "` adds one package at a time, and was given " + given + ": run `heroes " + told.command.name + " <package>" + ending(told.folder) + "` once for each"
+        .module_operand => return "`" + told.command.name + "` reads one module, and was given " + given + ": run `heroes " + told.command.name + " <module>` once for each"
+        .file_operand | .optional_operand | .no_operand => return "`" + told.command.name + "` takes one file, and was given " + given + ": `heroes " + told.command.name + operand_said(told.command) + "`"
 
 # How many words a refusal names, in words up to twelve and in digits after.
 function count_said(count: i64) -> str
@@ -100,40 +115,41 @@ function module_forms(command: cli_table.Command) -> str
 # package meant for `add`, is told what it places and the verb that adds one.
 # `given` is every operand of the line, each named, with their count where
 # there are more than one (defect 3095): the first alone was named, so
-# `heroes doctor a b c` was told it had been given `a`.
-function no_operand(command: cli_table.Command, given: [str]) -> str
+# `heroes doctor a b c` was told it had been given `a`. Both of `fetch`'s
+# forms end with the line's `folder` (defect 3122).
+function no_operand(told: Told, given: [str]) -> str
     word: str @= listed(given)
 
     if given.len() > 1
         word @ count_said(given.len()) + " words, " + word
     takes: str @= "takes nothing after its name"
 
-    if command.flags.len() > 0
+    if told.command.flags.len() > 0
         takes @ "takes nothing but its flags"
-    opening = "`" + command.name + "` " + takes + ", and was given " + word
+    opening = "`" + told.command.name + "` " + takes + ", and was given " + word
 
-    if command.tag == .fetch_cmd
-        return opening + ": `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
-    return opening + ": `heroes " + command.name + "`"
+    if told.command.tag == .fetch_cmd
+        return opening + ": `heroes fetch" + ending(told.folder) + "` places every package the program's `heroes.toml` names, and `heroes add <package>" + ending(told.folder) + "` adds one"
+    return opening + ": `heroes " + told.command.name + "`"
 
 # The enumerating error the llm-ergonomist asked for: every wrong flag
 # is one round trip, because the message carries the list.
-function unknown_flag(command: cli_table.Command, arg: str) -> str
-    if command.flags.len() == 0
-        return "`" + command.name + "` takes no flags, and `" + arg + "` was given"
+function unknown_flag(told: Told, arg: str) -> str
+    if told.command.flags.len() == 0
+        return "`" + told.command.name + "` takes no flags, and `" + arg + "` was given"
     accepted: [str] @= []
 
-    for f in command.flags
+    for f in told.command.flags
         accepted @ accepted.push(f.spelling)
 
-    said = "`" + command.name + "` does not accept `" + arg + "` — it accepts " + accepted.join(", ")
+    said = "`" + told.command.name + "` does not accept `" + arg + "` — it accepts " + accepted.join(", ")
 
     # A short flag's value written against it, `-ox`, is no flag (panel 267's
     # R1): `-o2` is a typo of `-O2` as often as a path, so the list stays, and
     # the two-word form follows it.
-    for f in command.flags
+    for f in told.command.flags
         if f.value && !long(f) && arg.len() > f.spelling.len() && opens(text: arg, prefix: f.spelling)
-            return said + "; `" + f.spelling + "` takes its " + f.placeholder + " as the next word: " + usage_of(command, flag: f)
+            return said + "; `" + f.spelling + "` takes its " + f.placeholder + " as the next word: " + usage_of(told, flag: f)
 
     return said
 
@@ -142,15 +158,15 @@ function unknown_flag(command: cli_table.Command, arg: str) -> str
 # --path a --path b` added `a`, a file written from half of what was asked.
 # Both values are named, `first` and `second`, for a flag that takes one; a
 # flag that takes none is told it was given twice.
-function repeated(command: cli_table.Command, flag: cli_table.Flag, first: str?, second: str?) -> str
+function repeated(told: Told, flag: cli_table.Flag, first: str?, second: str?) -> str
     if !flag.value
-        return "`" + flag.spelling + "` was given twice: give it once, " + usage_of(command, flag: flag)
-    return "`" + flag.spelling + "` takes one " + flag.placeholder + ", and was given two, `" + first.default("") + "` and `" + second.default("") + "`: give it once, " + usage_of(command, flag: flag)
+        return "`" + flag.spelling + "` was given twice: give it once, " + usage_of(told, flag: flag)
+    return "`" + flag.spelling + "` takes one " + flag.placeholder + ", and was given two, `" + first.default("") + "` and `" + second.default("") + "`: give it once, " + usage_of(told, flag: flag)
 
 # A flag that takes a value, given none: the next word is missing or is
 # another flag (defect 349's shape for an empty one, below).
-function value_missing(command: cli_table.Command, flag: cli_table.Flag) -> str
-    return "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ": " + usage_of(command, flag: flag)
+function value_missing(told: Told, flag: cli_table.Flag) -> str
+    return "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ": " + usage_of(told, flag: flag)
 
 # A flag that takes a value, whose next word opens with `-` and is refused as
 # that value (defect 2575; panel 267's R1 and R2). The guard reads the word's
@@ -165,10 +181,10 @@ function value_missing(command: cli_table.Command, flag: cli_table.Flag) -> str
 # shown, so the value it gives is written as a POSIX shell hands it over whole
 # (defect 3096): `--only=--help is the help`, printed bare, reached `heroes` as
 # four words.
-function value_dashed(command: cli_table.Command, flag: cli_table.Flag, next: str) -> str
-    if own_word(command, word: next)
-        return value_missing(command, flag: flag)
-    said = "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ", and the word after it, `" + next + "`, opens with `-` and is read as a flag: " + usage_of(command, flag: flag)
+function value_dashed(told: Told, flag: cli_table.Flag, next: str) -> str
+    if own_word(told.command, word: next)
+        return value_missing(told, flag: flag)
+    said = "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ", and the word after it, `" + next + "`, opens with `-` and is read as a flag: " + usage_of(told, flag: flag)
     one = " for " + with_article(flag.placeholder) + " that opens with `-`"
 
     if !held(DASH_TAKEN, one: flag.placeholder)
@@ -225,10 +241,10 @@ function opens(text: str, prefix: str) -> bool
 # A value after `=` where none is read (defect 2575; panel 267's R1): a flag
 # that takes none, or a short flag, whose `-o=x` is the path `=x` to getopt and
 # clang and `x` to Rebel's `flags`, so neither reading is taken.
-function attached_refused(command: cli_table.Command, flag: cli_table.Flag, given: str) -> str
+function attached_refused(told: Told, flag: cli_table.Flag, given: str) -> str
     if !flag.value
-        return "`" + flag.spelling + "` takes no value, and `" + given + "` gives one: " + usage_of(command, flag: flag)
-    return "`" + flag.spelling + "` takes its " + flag.placeholder + " as the next word, never after `=`, which getopt reads as part of it: " + usage_of(command, flag: flag)
+        return "`" + flag.spelling + "` takes no value, and `" + given + "` gives one: " + usage_of(told, flag: flag)
+    return "`" + flag.spelling + "` takes its " + flag.placeholder + " as the next word, never after `=`, which getopt reads as part of it: " + usage_of(told, flag: flag)
 
 # Whether a flag is long, `--only`, the spelling a value may follow after `=`.
 function long(flag: cli_table.Flag) -> bool
@@ -237,16 +253,63 @@ function long(flag: cli_table.Flag) -> bool
 # A flag that takes a value, given an empty one, which names nothing (defect
 # 349): `-o ""` reached the writer, which told it as a link that cannot be
 # followed.
-function value_empty(command: cli_table.Command, flag: cli_table.Flag) -> str
-    return "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ", and was given an empty one: " + usage_of(command, flag: flag)
+function value_empty(told: Told, flag: cli_table.Flag) -> str
+    return "`" + flag.spelling + "` needs " + with_article(flag.placeholder) + ", and was given an empty one: " + usage_of(told, flag: flag)
 
-# A flag as the usage line writes it, `heroes build <file.hero> -o <path>`.
-function usage_of(command: cli_table.Command, flag: cli_table.Flag) -> str
-    said = "`heroes " + command.name + operand_said(command) + " " + flag.spelling
+# A flag as the usage line writes it, `heroes build <file.hero> -o <path>`,
+# then the line's `folder` unless the flag is `-C`, whose form names its own.
+function usage_of(told: Told, flag: cli_table.Flag) -> str
+    said = "`heroes " + told.command.name + operand_said(told.command) + " " + flag.spelling
+    after: str @= ending(told.folder)
+
+    if flag.spelling == FOLDER_FLAG
+        after @ ""
 
     if flag.value
-        return said + " <" + flag.placeholder + ">`"
-    return said + "`"
+        return said + " <" + flag.placeholder + ">" + after + "`"
+    return said + after + "`"
+
+# A command of the table as one refused line names it: the command, and the
+# folder the line's `-C` gives (`folder_given`), "" where it gives none.
+record Told
+    command: cli_table.Command
+    folder: str
+
+# The flag that names the folder a command acts in: the program's for `add`
+# and `fetch`, the one `new` makes its folder in.
+constant FOLDER_FLAG: str
+    "-C"
+
+# The folder `given`, a whole command line, names with `-C`, read as `parse`
+# reads it before any word is judged: the word after the first `-C` that does
+# not open with `-`, before any `--`; "" where `command` takes no `-C`, or the
+# line gives it no such word, a value missing or opening with `-` being
+# refused in its turn. A form a refusal of the line names ends with it
+# (defect 3122), since a `-C` after the word refused is never reached.
+function folder_given(command: cli_table.Command, given: [str]) -> str
+    takes: bool @= false
+
+    for f in command.flags
+        if f.spelling == FOLDER_FLAG
+            takes @ true
+
+    if !takes
+        return ""
+    at: i64 @= 1
+
+    while at + 1 < given.len() && given[at] != "--"
+        if given[at] == FOLDER_FLAG && given[at + 1].len() > 0 && !opens(text: given[at + 1], prefix: "-")
+            return given[at + 1]
+        at @ at + 1
+
+    return ""
+
+# What a form for the folder `folder` ends with: ` -C` and the folder, quoted
+# as a shell takes it whole, or nothing where the line names none.
+function ending(folder: str) -> str
+    if folder.len() == 0
+        return ""
+    return " " + FOLDER_FLAG + " " + shell_quote.word(folder)
 
 # A placeholder with the article it takes, `a path`, `an address` (defect
 # 2541): the article was a fixed `a`, so `--index` was told it *needs a
@@ -272,15 +335,15 @@ test "a flag given twice names both values, and the form that gives it once (def
     for c in cli_table.commands()
         for f in c.flags
             if c.name == "build" && f.spelling == "-o"
-                assert repeated(c, flag: f, first: ok("a1"), second: ok("a2")) == "`-o` takes one path, and was given two, `a1` and `a2`: give it once, `heroes build <file.hero> -o <path>`"
+                assert repeated(Told(command: c, folder: ""), flag: f, first: ok("a1"), second: ok("a2")) == "`-o` takes one path, and was given two, `a1` and `a2`: give it once, `heroes build <file.hero> -o <path>`"
                 asked @ asked + 1
 
             if c.name == "build" && f.spelling == "--emit-c"
-                assert repeated(c, flag: f, first: none, second: none) == "`--emit-c` was given twice: give it once, `heroes build <file.hero> --emit-c`"
+                assert repeated(Told(command: c, folder: ""), flag: f, first: none, second: none) == "`--emit-c` was given twice: give it once, `heroes build <file.hero> --emit-c`"
                 asked @ asked + 1
 
             if c.name == "fetch" && f.spelling == "-C"
-                assert repeated(c, flag: f, first: ok("a"), second: ok("b")) == "`-C` takes one folder, and was given two, `a` and `b`: give it once, `heroes fetch -C <folder>`"
+                assert repeated(Told(command: c, folder: ""), flag: f, first: ok("a"), second: ok("b")) == "`-C` takes one folder, and was given two, `a` and `b`: give it once, `heroes fetch -C <folder>`"
                 asked @ asked + 1
 
     assert asked == 3
@@ -309,8 +372,8 @@ test "a placeholder takes the article its sound does, and a missing address is t
                 asked @ asked + 1
 
             if c.name == "add" && f.spelling == "--index"
-                assert value_missing(c, flag: f) == "`--index` needs an address: `heroes add [package] --index <address>`"
-                assert value_empty(c, flag: f) == "`--index` needs an address, and was given an empty one: `heroes add [package] --index <address>`"
+                assert value_missing(Told(command: c, folder: ""), flag: f) == "`--index` needs an address: `heroes add [package] --index <address>`"
+                assert value_empty(Told(command: c, folder: ""), flag: f) == "`--index` needs an address, and was given an empty one: `heroes add [package] --index <address>`"
 
     assert asked > 20
 
@@ -349,27 +412,27 @@ test "a dashed word after a value flag is told by what it is to the command, the
         for f in c.flags
             if c.name == "build" && f.spelling == "-o"
                 for word in ["--emit-c", "--include=foo", "--emit-c=x", "--", "--help", "-h"]
-                    assert value_dashed(c, flag: f, next: word) == "`-o` needs a path: `heroes build <file.hero> -o <path>`"
+                    assert value_dashed(Told(command: c, folder: ""), flag: f, next: word) == "`-o` needs a path: `heroes build <file.hero> -o <path>`"
 
                 for word in ["--release", "-O3", "-x"]
-                    assert value_dashed(c, flag: f, next: word) == "`-o` needs a path, and the word after it, `" + word + "`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o ./" + word + "` for a path that opens with `-`"
+                    assert value_dashed(Told(command: c, folder: ""), flag: f, next: word) == "`-o` needs a path, and the word after it, `" + word + "`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o ./" + word + "` for a path that opens with `-`"
 
-                assert unknown_flag(command: c, arg: "-ox") == "`build` does not accept `-ox` — it accepts --permissive, --dump-ir, --emit-c, -o, --include, --library, --sanitize, -O0, -O2; `-o` takes its path as the next word: `heroes build <file.hero> -o <path>`"
-                assert attached_refused(c, flag: f, given: "-o=x") == "`-o` takes its path as the next word, never after `=`, which getopt reads as part of it: `heroes build <file.hero> -o <path>`"
+                assert unknown_flag(Told(command: c, folder: ""), arg: "-ox") == "`build` does not accept `-ox` — it accepts --permissive, --dump-ir, --emit-c, -o, --include, --library, --sanitize, -O0, -O2; `-o` takes its path as the next word: `heroes build <file.hero> -o <path>`"
+                assert attached_refused(Told(command: c, folder: ""), flag: f, given: "-o=x") == "`-o` takes its path as the next word, never after `=`, which getopt reads as part of it: `heroes build <file.hero> -o <path>`"
                 asked @ asked + 1
 
             if c.name == "add" && f.spelling == "--tag"
-                assert value_dashed(c, flag: f, next: "-C") == "`--tag` needs a tag: `heroes add [package] --tag <tag>`"
-                assert value_dashed(c, flag: f, next: "-x") == "`--tag` needs a tag, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes add [package] --tag <tag>`"
+                assert value_dashed(Told(command: c, folder: ""), flag: f, next: "-C") == "`--tag` needs a tag: `heroes add [package] --tag <tag>`"
+                assert value_dashed(Told(command: c, folder: ""), flag: f, next: "-x") == "`--tag` needs a tag, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes add [package] --tag <tag>`"
                 asked @ asked + 1
 
             if c.name == "test" && f.spelling == "--only"
-                assert value_dashed(c, flag: f, next: "--sanitize") == "`--only` needs a text: `heroes test <file.hero> --only <text>`"
-                assert value_dashed(c, flag: f, next: "--help is the help") == "`--only` needs a text, and the word after it, `--help is the help`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only='--help is the help'` for a text that opens with `-`"
+                assert value_dashed(Told(command: c, folder: ""), flag: f, next: "--sanitize") == "`--only` needs a text: `heroes test <file.hero> --only <text>`"
+                assert value_dashed(Told(command: c, folder: ""), flag: f, next: "--help is the help") == "`--only` needs a text, and the word after it, `--help is the help`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only='--help is the help'` for a text that opens with `-`"
                 asked @ asked + 1
 
             if c.name == "fetch" && f.spelling == "-C"
-                assert unknown_flag(command: c, arg: "-Capp") == "`fetch` does not accept `-Capp` — it accepts -C; `-C` takes its folder as the next word: `heroes fetch -C <folder>`"
+                assert unknown_flag(Told(command: c, folder: ""), arg: "-Capp") == "`fetch` does not accept `-Capp` — it accepts -C; `-C` takes its folder as the next word: `heroes fetch -C <folder>`"
                 asked @ asked + 1
 
     assert asked == 4
@@ -388,22 +451,22 @@ test "the form a dashed refusal names quotes its value where a POSIX shell would
     for c in cli_table.commands()
         for f in c.flags
             if f.value && held(DASH_TAKEN, one: f.placeholder)
-                head = "`" + f.spelling + "` needs " + with_article(f.placeholder) + ", and the word after it, `-a b`, opens with `-` and is read as a flag: " + usage_of(c, flag: f) + ", or `"
+                head = "`" + f.spelling + "` needs " + with_article(f.placeholder) + ", and the word after it, `-a b`, opens with `-` and is read as a flag: " + usage_of(Told(command: c, folder: ""), flag: f) + ", or `"
                 tail = "` for " + with_article(f.placeholder) + " that opens with `-`"
 
                 if long(f)
-                    assert value_dashed(c, flag: f, next: "-a b") == head + f.spelling + "='-a b'" + tail
+                    assert value_dashed(Told(command: c, folder: ""), flag: f, next: "-a b") == head + f.spelling + "='-a b'" + tail
                 else
-                    assert value_dashed(c, flag: f, next: "-a b") == head + f.spelling + " './-a b'" + tail
+                    assert value_dashed(Told(command: c, folder: ""), flag: f, next: "-a b") == head + f.spelling + " './-a b'" + tail
                 asked @ asked + 1
 
             if c.name == "test" && f.spelling == "--only"
                 for pair in [["-x", "-x"], ["--help is the help", "'--help is the help'"], ["-it's", "'-it'\\''s'"], ["-$HOME", "'-$HOME'"], ["-a\\b", "'-a\\b'"], ["-a\nb", "'-a\nb'"], ["-a;b", "'-a;b'"], ["-é", "'-é'"]]
-                    assert value_dashed(c, flag: f, next: pair[0]) == "`--only` needs a text, and the word after it, `" + pair[0] + "`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only=" + pair[1] + "` for a text that opens with `-`"
+                    assert value_dashed(Told(command: c, folder: ""), flag: f, next: pair[0]) == "`--only` needs a text, and the word after it, `" + pair[0] + "`, opens with `-` and is read as a flag: `heroes test <file.hero> --only <text>`, or `--only=" + pair[1] + "` for a text that opens with `-`"
 
             if c.name == "build" && f.spelling == "-o"
                 for pair in [["-x", "./-x"], ["--help is the help", "'./--help is the help'"], ["-it's", "'./-it'\\''s'"], ["-a\"b", "'./-a\"b'"]]
-                    assert value_dashed(c, flag: f, next: pair[0]) == "`-o` needs a path, and the word after it, `" + pair[0] + "`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o " + pair[1] + "` for a path that opens with `-`"
+                    assert value_dashed(Told(command: c, folder: ""), flag: f, next: pair[0]) == "`-o` needs a path, and the word after it, `" + pair[0] + "`, opens with `-` and is read as a flag: `heroes build <file.hero> -o <path>`, or `-o " + pair[1] + "` for a path that opens with `-`"
 
     assert asked == 17
 
@@ -440,11 +503,14 @@ test "a word holding a letter above ASCII is asked byte by byte whether it opens
         for f in c.flags
             for word in words
                 assert !opens(text: word, prefix: f.spelling + "=") || word == "--only=é"
-                said = unknown_flag(command: c, arg: word)
+                said = unknown_flag(Told(command: c, folder: ""), arg: word)
                 assert strings.starts_with(text: said, prefix: "`" + c.name + "` does not accept `" + word + "`")
 
                 if f.value && !own_word(c, word: word)
-                    assert strings.holds(text: value_dashed(c, flag: f, next: word), needle: "`" + word + "`")
+                    assert strings.holds(
+                        text: value_dashed(Told(command: c, folder: ""), flag: f, next: word),
+                        needle: "`" + word + "`"
+                    )
                 asked @ asked + 1
 
     assert asked > 0
@@ -456,12 +522,12 @@ test "a word given to a command that takes none is named as the word it is (defe
 
     for c in cli_table.commands()
         if c.name == "fetch"
-            assert no_operand(c, given: ["json"]) == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
+            assert no_operand(Told(command: c, folder: ""), given: ["json"]) == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
             asked @ asked + 1
 
         if c.name == "doctor"
-            assert no_operand(c, given: ["x.hero"]) == "`doctor` takes nothing after its name, and was given `x.hero`: `heroes doctor`"
-            assert no_operand(c, given: [""]) == "`doctor` takes nothing after its name, and was given an empty word: `heroes doctor`"
+            assert no_operand(Told(command: c, folder: ""), given: ["x.hero"]) == "`doctor` takes nothing after its name, and was given `x.hero`: `heroes doctor`"
+            assert no_operand(Told(command: c, folder: ""), given: [""]) == "`doctor` takes nothing after its name, and was given an empty word: `heroes doctor`"
             asked @ asked + 1
 
     assert asked == 2

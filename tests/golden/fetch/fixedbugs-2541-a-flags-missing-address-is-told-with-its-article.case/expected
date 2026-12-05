@@ -2,17 +2,17 @@ $ heroes add json --index -C <work>/app
 exit 2
 stdout:
 stderr:
-error: `--index` needs an address: `heroes add [package] --index <address>`
+error: `--index` needs an address: `heroes add [package] --index <address> -C <work>/app`
 $ heroes add json -C <work>/app --index
 exit 2
 stdout:
 stderr:
-error: `--index` needs an address: `heroes add [package] --index <address>`
+error: `--index` needs an address: `heroes add [package] --index <address> -C <work>/app`
 $ heroes add json --tag -C <work>/app
 exit 2
 stdout:
 stderr:
-error: `--tag` needs a tag: `heroes add [package] --tag <tag>`
+error: `--tag` needs a tag: `heroes add [package] --tag <tag> -C <work>/app`
 $ heroes fetch -C
 exit 2
 stdout:

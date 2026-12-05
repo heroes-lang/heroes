@@ -1,0 +1,38 @@
+$ cd <work> && heroes fetch json -C app
+exit 2
+stdout:
+stderr:
+error: `fetch` takes nothing but its flags, and was given `json`: `heroes fetch -C app` places every package the program's `heroes.toml` names, and `heroes add <package> -C app` adds one
+$ cd <work> && heroes fetch -C app json
+exit 2
+stdout:
+stderr:
+error: `fetch` takes nothing but its flags, and was given `json`: `heroes fetch -C app` places every package the program's `heroes.toml` names, and `heroes add <package> -C app` adds one
+$ cd <work> && heroes fetch -C app
+exit 0
+stdout:
+placed json 2.0.0 app/heroes.packages/json@2.0.0-73ded6fa8f31b9ff
+stderr:
+$ cd <work> && heroes add json extra -C app
+exit 2
+stdout:
+stderr:
+error: `add` adds one package at a time, and was given two, `json` and `extra`: run `heroes add <package> -C app` once for each
+$ cd <work> && heroes add json --index -C app
+exit 2
+stdout:
+stderr:
+error: `--index` needs an address: `heroes add [package] --index <address> -C app`
+$ cd <work> && heroes add json -C app
+exit 0
+stdout:
+wrote app/heroes.toml
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/fixedbugs-3122-fetch-given-a-word-names-the-folder-its-dash-c-gives.case/idx"
+
+[dependencies.json]
+version = "2.0.0"
+sum = "sha256-645a128b7a4cd6fcb2720ab487ed4fa86c8d090067a9f57fab890fab5dbd3e5b"
+heroes.packages:
+json@2.0.0-73ded6fa8f31b9ff

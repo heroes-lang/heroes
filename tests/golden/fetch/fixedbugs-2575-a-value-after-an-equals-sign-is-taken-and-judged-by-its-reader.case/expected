@@ -2,7 +2,7 @@ $ heroes add file://../git/yaml --tag -x -C <work>/app
 exit 2
 stdout:
 stderr:
-error: `--tag` needs a tag, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes add [package] --tag <tag>`
+error: `--tag` needs a tag, and the word after it, `-x`, opens with `-` and is read as a flag: `heroes add [package] --tag <tag> -C <work>/app`
 $ heroes add file://../git/yaml --tag=-x -C <work>/app
 exit 1
 stdout:

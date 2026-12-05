@@ -1,0 +1,5 @@
+index = "file://../../../../../tests/golden/fetch/fixedbugs-3122-fetch-given-a-word-names-the-folder-its-dash-c-gives.case/idx"
+
+[dependencies.json]
+version = "2.0.0"
+sum = "sha256-645a128b7a4cd6fcb2720ab487ed4fa86c8d090067a9f57fab890fab5dbd3e5b"
