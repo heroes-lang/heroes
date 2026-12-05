@@ -21,6 +21,7 @@
 use cli/argv
 use cli/process
 use cli/shell_quote
+use fetch/address
 use fetch/told
 use fetch/verb_place
 use module/catalogue
@@ -91,6 +92,53 @@ function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, oper
             said: "`" + operand + "` names the package `" + inside + "` of the entry `" + name + "`, and " + held + ": `" + first + "` writes the entry from the index, `heroes add --path <folder> --as " + shell_quote.word(name) + "` from a folder of yours, or a git address with `--tag` and `--as " + shell_quote.word(name) + "` from git; then " + listed
         )
     ]
+
+# What `heroes add <operand>` is told where the operand holds a `/`, a `:` or
+# a `\`, the shapes of an address, and is no address `add` reads (defect
+# 3106); none where it is one, or where `--tag` or `--path` is given, which
+# leaves the operand to that reading. Until then each such word was told *a
+# git source is added at a tag*, and the form that named, typed, was refused
+# in its turn: `./kit`, a folder, as a path and no address; `my-kit/csv` and
+# `Json/csv` the same. Each is told what it is by its form, before any
+# source is asked: written `<head>/<path>`, its head a name's place and no
+# path's opening, an entry's package whose name the names refuse; any other,
+# the refusal `fetch/address.hero` gives the word as a git source, in the
+# words and the code it gives it with `--tag`. A word `shaped` reads as an
+# entry's package is that reading's, never this one's.
+function unread(inv: argv.Invocation, operand: str) -> [told.Said]
+    if argv.has(inv, spelling: "--tag") || argv.has(inv, spelling: "--path") || !addressed(operand) || shaped(inv, operand: operand)
+        return []
+    at = slash_of(operand)
+
+    if at > 0 && !addressed(operand.slice(from: 0, to: at)) && !path_opening(operand.slice(from: 0, to: at))
+        head = operand.slice(from: 0, to: at)
+        name = head.slice(from: 0, to: verb_place.at_of(head))
+        return [
+            told.Said(
+                code: "bad_usage",
+                at: "",
+                said: "`" + operand + "` is written as a package of an entry, `<entry>/<package>`, and `" + name + "` is no entry's name: " + entry_name.refused(name) + "; a folder is added with `--path`, and a git source at its `https://` or `file://` address with `--tag`"
+            )
+        ]
+
+    match address.shaped(operand)
+        .ok _  => return []
+        .err e => return [told.Said(code: e.code, at: "", said: e.msg)]
+
+# Whether `word` holds a `:`, a `/` or a `\`, which an address's shape does
+# and no name of the index's.
+function addressed(word: str) -> bool
+    for at in range(from: 0, to: word.len())
+        if word[at] == ':' || word[at] == '/' || word[at] == '\\'
+            return true
+
+    return false
+
+# Whether `head`, what stands before a word's first `/`, opens a path: the
+# current folder or the one above, `.` and `..`, a hidden folder, or a
+# shell's `~` left unread.
+function path_opening(head: str) -> bool
+    return head.len() > 0 && (head[0] == '.' || head[0] == '~')
 
 # The entries a catalogue holds, as a refusal names them after its file.
 function entries_said(c: catalogue.Catalogue) -> str
@@ -208,6 +256,29 @@ test "a private module is never added to a packages line, whatever the catalogue
     root = private_refused(name: "kit", inside: "internal/scan")
     assert root[0].said == "`<kit>/internal/scan` is private to `<kit>`: " + rule + ", so no program's `use` writes it and no `packages` line lists it; a program names the package's modules outside `internal`"
     assert private_refused(name: "kit", inside: "internals/scan").len() == 0
+
+# Defect 3106: a word holding a `/`, a `:` or a `\` that `add` cannot read as
+# a source is told what it is, never a git source wanting a tag.
+test "a word add cannot read as a source is told what it is, and an address it reads is left to the tag's question (defect 3106)"
+    for one in ["my-kit/csv", "Json/csv", "Json@1.0.0/csv", "a b/csv"]
+        said = unread(invoked(["add", one]), operand: one)
+        head = one.slice(from: 0, to: slash_of(one))
+        name = head.slice(from: 0, to: verb_place.at_of(head))
+        assert said.len() == 1 && said[0].code == "bad_usage" && told.exit_of(said[0].code) == 2
+        assert said[0].said == "`" + one + "` is written as a package of an entry, `<entry>/<package>`, and `" + name + "` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; a folder is added with `--path`, and a git source at its `https://` or `file://` address with `--tag`"
+
+    kit = unread(invoked(["add", "./kit"]), operand: "./kit")
+    assert kit.len() == 1 && kit[0].code == address.REFUSED && told.exit_of(kit[0].code) == 1
+    assert kit[0].said == "`./kit` is a path and no address: a repository inside the program's own is `file://` and its path, `file://./kit` here, read from the program's folder, and a package's folder while it is developed is its entry's `path`"
+
+    for one in ["../kit", "/abs/kit", "http://h/kit", "git@h:kit", "https://h/kit?x=1", "https://h/a b"]
+        refused = unread(invoked(["add", one]), operand: one)
+        assert refused.len() == 1 && refused[0].code == address.REFUSED
+
+    for one in ["https://h/kit", "file://../git/kit", "json", "kit/csv", "main/csv"]
+        assert unread(invoked(["add", one]), operand: one).len() == 0
+
+    assert unread(invoked(["add", "./kit", "--tag", "v1"]), operand: "./kit").len() == 0
 
 # Defect 3100: the form that writes an absent entry from the index names the
 # index the line gave as a POSIX shell takes it whole.

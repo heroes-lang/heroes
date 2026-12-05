@@ -26,6 +26,7 @@ function run_all(scratch: str, compiler: str, @r: report.Report)
     hints_typed(scratch: scratch, compiler: compiler, r: @r)
     doc_operands_refused(scratch: scratch, compiler: compiler, r: @r)
     unheld_dashed_typed(scratch: scratch, compiler: compiler, r: @r)
+    unread_told(scratch: scratch, compiler: compiler, r: @r)
 
 # **A word holding letters above ASCII is read whole, never cut inside one**
 # (defect 3099). `-o café` aborted at exit 134, `panic: string slice splits a
@@ -612,8 +613,10 @@ function hints_typed(scratch: str, compiler: str, @r: report.Report)
                     "  `new " + name + "`'s `" + hints[at] + "`, typed, did not " + verb + " the program made: " + shell.ending(typed)
                 )
 
-    # A git address with no tag: the form that adds it at one.
-    for address in ADDRESSES3100
+    # A git address with no tag: the form that adds it at one. Only an
+    # address `add` reads is told it: one holding a space or a query is told
+    # as the address it is not since defect 3106 (`unread_told`).
+    for address in TAGGED3100
         hint = first_command(
             scratch: scratch,
             compiler: compiler,
@@ -674,6 +677,49 @@ constant ADDRESSES3100: [str]
         "https://127.0.0.1:1/it's"
         "https://127.0.0.1:1/a$b"
         "https://127.0.0.1:1/a b"
+    ]
+
+# The addresses of `ADDRESSES3100` that `add` reads as a git source, each
+# told the form that adds it at a tag where none is given.
+constant TAGGED3100: [str]
+    ["https://127.0.0.1:1/a&b", "https://127.0.0.1:1/it's", "https://127.0.0.1:1/a$b"]
+
+# **A word `add` cannot read as a source is told what it is, never a git
+# source wanting a tag** (defect 3106). `heroes add 'a b/csv'` and `heroes add
+# 'https://127.0.0.1:1/a b'` were each told *a git source is added at a tag*
+# with the form that adds it at one, and that form, typed, was refused in its
+# turn. The words holding a space, which a line of the `fetch` form cannot
+# write, are asked here; the others are that form's case
+# `fixedbugs-3106-a-word-holding-a-slash-is-told-what-it-is`. Each is refused
+# as what it is, never told it is a git source wanting a tag: the first as an
+# entry's package whose name the names refuse, at exit 2, the second as the
+# address it is not, at exit 1.
+function unread_told(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/a word `add` cannot read as a source is told what it is, never a git source wanting a tag (defect 3106)"
+    wrong: [str] @= []
+
+    for row in UNREAD3106
+        ran = shell.attempted(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "add", row[0], "--index", OFFLINE3100, "-C", scratch]
+        )
+
+        if ran.is_err() || ran.must().code.to_str() != row[1] || strings.contains(s: ran.must().err, substr: "a git source is added at a tag") || !strings.contains(s: ran.must().err, substr: row[2])
+            wrong @ wrong.push(
+                "  `add " + row[0] + "` is not refused at exit " + row[1] + " saying `" + row[2] + "`, never *a git source is added at a tag*: " + shell.ending(ran)
+            )
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# Each word, the exit it is refused at, and words its refusal holds.
+constant UNREAD3106: [[str]]
+    [
+        ["a b/csv", "2", "`a b` is no entry's name"]
+        ["https://127.0.0.1:1/a b", "1", "an address is ASCII with no space"]
     ]
 
 # The index every line names that reads one: a host that answers nothing.

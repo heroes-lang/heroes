@@ -1,0 +1,12 @@
+add ./kit -C <work>/app
+add ./kit --tag v1.0.0 -C <work>/app
+add ../kit -C <work>/app
+add /abs/kit -C <work>/app
+add my-kit/csv -C <work>/app
+add Json/csv -C <work>/app
+add Json@1.0.0/csv -C <work>/app
+add http://git.example.org/ana/kit -C <work>/app
+add git@git.example.org:ana/kit -C <work>/app
+add https://git.example.org/ana/kit?x=1 -C <work>/app
+add https://git.example.org/ana/kit -C <work>/app
+add file://../git/kit -C <work>/app

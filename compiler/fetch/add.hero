@@ -84,6 +84,13 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
 
     if package_operand.shaped(inv, operand: operand)
         return package_operand.unheld(inv, program: program.must(), c: c, operand: operand)
+
+    # A word holding a `/`, a `:` or a `\` that is no source `add` reads,
+    # told what it is before any source is asked (defect 3106).
+    unread = package_operand.unread(inv, operand: operand)
+
+    if unread.len() > 0
+        return unread
     out: [told.Said] @= []
 
     match added(inv, tools: tools, program: program.must(), c: c)

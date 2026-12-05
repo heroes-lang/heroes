@@ -1,0 +1,64 @@
+$ heroes add ./kit -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `./kit` is a path and no address: a repository inside the program's own is `file://` and its path, `file://./kit` here, read from the program's folder, and a package's folder while it is developed is its entry's `path`
+$ heroes add ./kit --tag v1.0.0 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `./kit` is a path and no address: a repository inside the program's own is `file://` and its path, `file://./kit` here, read from the program's folder, and a package's folder while it is developed is its entry's `path`
+$ heroes add ../kit -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `../kit` is a path and no address: a repository inside the program's own is `file://` and its path, `file://../kit` here, read from the program's folder, and a package's folder while it is developed is its entry's `path`
+$ heroes add /abs/kit -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `/abs/kit` is a path and no address: a repository inside the program's own is `file://` and its path, `file:///abs/kit` here, and a package's folder while it is developed is its entry's `path`
+$ heroes add my-kit/csv -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `my-kit/csv` is written as a package of an entry, `<entry>/<package>`, and `my-kit` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; a folder is added with `--path`, and a git source at its `https://` or `file://` address with `--tag`
+$ heroes add Json/csv -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `Json/csv` is written as a package of an entry, `<entry>/<package>`, and `Json` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; a folder is added with `--path`, and a git source at its `https://` or `file://` address with `--tag`
+$ heroes add Json@1.0.0/csv -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `Json@1.0.0/csv` is written as a package of an entry, `<entry>/<package>`, and `Json` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; a folder is added with `--path`, and a git source at its `https://` or `file://` address with `--tag`
+$ heroes add http://git.example.org/ana/kit -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `http://git.example.org/ana/kit` is read in clear, so anything between could change what is fetched: write `https://git.example.org/ana/kit`
+$ heroes add git@git.example.org:ana/kit -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `git@git.example.org:ana/kit` is an ssh address, which this command does not read: the same repository over https is often `https://git.example.org/ana/kit`
+$ heroes add https://git.example.org/ana/kit?x=1 -C <work>/app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `https://git.example.org/ana/kit?x=1` holds a query or a fragment, which names no source here: write the path alone
+$ heroes add https://git.example.org/ana/kit -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: a git source is added at a tag: `heroes add https://git.example.org/ana/kit --tag v1.0.0`
+$ heroes add file://../git/kit -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: a git source is added at a tag: `heroes add file://../git/kit --tag v1.0.0`
+heroes.toml:
+(none)
+heroes.packages:
+(none)
