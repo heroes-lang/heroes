@@ -444,8 +444,10 @@ function test_readable(s: hero_net.Socket) -> bool
 #
 # - `events`: the wait's answer, three numbers an event.
 # - `told`: the events the wait answered.
-# - `a`, `b`: the two keys owed.
-# - `a_bits`, `b_bits`: the bits each is owed.
+# - `a`: the first key owed.
+# - `a_bits`: the bits `a` is owed.
+# - `b`: the second key owed.
+# - `b_bits`: the bits `b` is owed.
 function test_both(events: [i64], told: i64, a: i64, a_bits: i64, b: i64, b_bits: i64) -> bool
     if told != 2
         return false

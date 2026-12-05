@@ -438,15 +438,17 @@ function wait_forever(set: Set) -> [Event]?
     # The largest limit, about 292 years: as long as it takes.
     return wait(set, limit: time.nanoseconds(9223372036854775807))
 
-## Examples
+## Tests
 
-# A set made for four entries, and closed.
 # The floor's one table of the reasons a call fails for (lane b41-errno-net):
 # the walk makes each row this machine can make, feeds the classifier the
 # rest, and asserts each code and each message whole (`poll/internal/whys`).
 test "the floor's one table: every reason a call fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-net)"
     assert whys.walked_all()
 
+## Examples
+
+# A set made for four entries, and closed.
 test "make: a set for four entries"
     s @= make(4).must()
     assert count(s).must() == 0

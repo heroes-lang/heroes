@@ -533,15 +533,17 @@ function open_pseudo() -> Pseudo?
 
             return fail(code: e.code, msg: e.msg)
 
-## Examples
+## Tests
 
-# The usual settings at 115200 bits a second.
 # The floor's one table of the reasons a call fails for (lane b41-errno-net):
 # the walk makes each row this machine can make, feeds the classifier the
 # rest, and asserts each code and each message whole (`serial/internal/whys`).
 test "the floor's one table: every reason a call fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-net)"
     assert whys.walked_all()
 
+## Examples
+
+# The usual settings at 115200 bits a second.
 test "default_settings: 8 data bits, no parity, one stop bit, no flow"
     s = default_settings(baud: 115200)
     assert s.baud == 115200 && s.data_bits == 8
