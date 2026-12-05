@@ -2252,6 +2252,40 @@ test "give_terminal, take_terminal and holds_terminal: a stream that is no termi
     io.close(@reader).must()
     io.close(@writer).must()
 
+# Defect 3113: a child of this process's own group is told so, by the floor's
+# own row, under the face's documented `invalid`, for a signal to its group and
+# for the terminal, and a start that would join that group by a row of its
+# own; each was *the system's process layer refused what it was handed*.
+test "send_group_signal, give_terminal and a start joining the group: a child of this process's own group is told so, never a refusal of what the layer was handed (defect 3113)"
+    if fixture.on_windows()
+        return
+    child @= start(command(fixture.sleeper(), fixture.sleeper_arguments(30))).must()
+    program = child.command.program
+    own = f"\"{program}\" stands in this program's own process group, so the group it names is this program's, which a signal would reach too and which holds its terminal already: a group's call names a child started in a group of its own"
+
+    match send_group_signal(child, signal: .terminate)
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && e.msg == f"sending SIGTERM to the group of \"{program}\": {own}"
+
+    pair = io.pipe().must()
+    reader @= pair.reader
+    writer @= pair.writer
+
+    match give_terminal(child, terminal: reader)
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && e.msg == f"giving the terminal to the group of \"{program}\": {own}"
+
+    joining = command(fixture.sleeper(), fixture.sleeper_arguments(1))
+
+    match start(with_group_of(joining, leader: child))
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && e.msg == f"starting \"{joining.program}\": the child whose group \"{joining.program}\" was to join stands in this program's own process group: a start joins only a group a child of this program was started in as its own"
+
+    kill(child).must()
+    _ = wait(@child).must()
+    io.close(@reader).must()
+    io.close(@writer).must()
+
 # This process counts the request to end, which the platform layer hands over
 # as it hands Ctrl-C, and a signal of the runtime's own door, and a child it
 # started sends it three of each: each is counted and none ends the test

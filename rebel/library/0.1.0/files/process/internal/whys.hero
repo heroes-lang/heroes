@@ -1115,6 +1115,24 @@ function walked_calls(why: i64) -> bool
             code: codes.UNSUPPORTED,
             words: "the stream is a terminal, and not this program's controlling terminal, the one whose group in front alone this program may set or read (system error 25)"
         )
+
+    # A group that is this process's own (defect 3113), made by the face's
+    # case and fed here.
+    if why == hero_proc.HERO_PROC_WHY_OWN_GROUP
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.INVALID,
+            words: "\"./tool\" stands in this program's own process group, so the group it names is this program's, which a signal would reach too and which holds its terminal already: a group's call names a child started in a group of its own"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_JOIN_OWN_GROUP
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.INVALID,
+            words: "the child whose group \"./tool\" was to join stands in this program's own process group: a start joins only a group a child of this program was started in as its own"
+        )
     print(f"reason {why}: no walk knows it")
     return false
 
@@ -1140,6 +1158,8 @@ function owed_calls() -> [i64]
         hero_proc.HERO_PROC_WHY_GROUP_READ_REFUSED
         hero_proc.HERO_PROC_WHY_NO_TERMINAL
         hero_proc.HERO_PROC_WHY_NOT_CONTROLLING
+        hero_proc.HERO_PROC_WHY_OWN_GROUP
+        hero_proc.HERO_PROC_WHY_JOIN_OWN_GROUP
     ]
 
 # The row of `why` walked on Windows, unrun on the day it was written: seven
