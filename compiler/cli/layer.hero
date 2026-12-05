@@ -251,17 +251,17 @@ record Defined
     member: str
     name: str
 
-# The functions `path` defines, read with the platform's `nm`, Darwin's names
-# without the `_` its symbols open with: those of type `T`, a function the
-# file defines and exports, a member's own `static` helpers being `t`. For an
-# archive `nm` opens each member's lines with its name and a `:`, as
-# `lib.a(hero_time.o):` on Darwin and `hero_time.o:` in GNU's, and each
-# function is that member's: the layer as the archiver wrote it, so no name
-# of the layer is copied into a test (the round's base, 2026-11-20, found the
-# clock's member defining five functions where this read named one).
+# The functions `path` defines, read with `archiver.symbols_listed`, Darwin's
+# names without the `_` its symbols open with: those of type `T`, a function
+# the file defines and exports, a member's own `static` helpers being `t`. For
+# an archive `nm` opens each member's lines with its name and a `:`, as
+# `lib.a(hero_time.o):` on Darwin and `hero_time.o:` in GNU's and LLVM's, and
+# each function is that member's: the layer as the archiver wrote it, so no
+# name of the layer is copied into a test (the round's base, 2026-11-20, found
+# the clock's member defining five functions where this read named one).
 function defined_by(t: toolchain.Toolchain, path: str) -> [Defined]
     out_path = path + ".nm.txt"
-    ran = process.run(program: "nm", words: ["nm", path], out: out_path, err: process.discard())
+    ran = archiver.symbols_listed(t, path: path, out: out_path)
     assert ran.started && ran.code == 0
     found: [Defined] @= []
     member: str @= ""

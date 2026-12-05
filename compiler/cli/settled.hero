@@ -11,6 +11,7 @@
 use ast
 use cli/compile
 use cli/compiling
+use cli/deps
 use cli/frozen
 use cli/libraries
 use cli/package_units
@@ -148,6 +149,21 @@ test "every probe of a build reads the runtime from the copy the build's key nam
 
     assert carried
 
+# Whether the record `rows` lists `path`, each row `<16 hex><space><path>`,
+# its path read as the record's reader reads one (`deps.rows_keyed`): byte for
+# byte, and on Windows but the separators, which clang writes `\` there
+# whatever the words said. Defect 3124's case compared the record with `/`
+# and read red on the Windows box (2026-12-05), its unit having compiled the
+# frozen copy as owed.
+function lists(rows: str, path: str) -> bool
+    either = process.exe_suffix() == ".exe"
+
+    for row in deps.lines(rows)
+        if row.len() == 17 + path.len() && row[16] == 32 && deps.under(path: row.slice(from: 17, to: row.len()), prefix: path, either: either)
+            return true
+
+    return false
+
 # Defect 3124, the race made deterministic: the key is taken, the runtime
 # frozen with it (`toolchain_at`), `heroes_runtime.h` is edited into a text
 # clang refuses, and the unit that includes it compiles. It reads the copy its
@@ -190,8 +206,19 @@ test "a unit compiles the runtime's headers its key names: heroes_runtime.h edit
         )
         assert units.failure_text(object) == ""
         listed = frozen.folder_part(object.must()) + unit_names.stem_of("frozen3124") + ".deps.txt"
-        assert strings.holds(text: read_file(listed).must() + "\n", needle: " " + header + "\n")
+        assert lists(rows: read_file(listed).must(), path: header)
         remaps = read_file(frozen.clang_file(overlay: t.frozen, runtime: t.runtime)).must()
         assert strings.holds(text: remaps, needle: "-remap-file")
         assert strings.holds(text: remaps, needle: "/runtime-named-") == strings.holds(text: dir, needle: ";")
         assert !process.remove_tree(dir).is_err()
+
+# Defect 3124's case read on the Windows box, the shape beside it: a record
+# lists a path by its row's whole path, on Windows whatever its separators and
+# elsewhere byte for byte, and a row naming a longer path is not it.
+test "lists: a record names a path by its row's whole path, its separators either way on Windows alone (defect 3124)"
+    rows = "072af1b273c1d1ea build\\x\\heroes_runtime.h\n0123456789abcdef build/y.h\n"
+    assert lists(rows: rows, path: "build/y.h")
+    assert !lists(rows: rows, path: "build/y")
+    assert !lists(rows: rows, path: "uild/y.h")
+    assert lists(rows: rows, path: "build/x/heroes_runtime.h") == (process.exe_suffix() == ".exe")
+    assert lists(rows: rows, path: "build\\x\\heroes_runtime.h")
