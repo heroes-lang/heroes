@@ -30,6 +30,7 @@ extern "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-g
 extern "hero_os.h"
     function hero_run_reset()
     function hero_run_arg(word: str)
+    function hero_run_env(name: str, value: str)
     function hero_run_limit(seconds: i64)
     function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
     function hero_exe_path_shown(@status: i64, @marks: i64) -> str
@@ -74,8 +75,17 @@ function child(sandboxed: bool)
     print(f"its list of the machine's processes is read, or refused by the rule and told by its reason: {told}")
 
 # This program again with `child`, under the rule's sandbox; its exit code.
+# The child is started with no library inserted into it, as a Mac that keeps
+# System Integrity Protection starts it, whose `dyld` drops the variable at
+# `sandbox-exec`, a program of the system's: on the CI's Darwin runners the
+# run under Guard Malloc kept it through `sandbox-exec` into the child, whose
+# Guard Malloc wrote `Sysctl (debug.toggle_address_reuse) error: Operation
+# not permitted` to stderr under the rule (main at 089476783, run
+# 47509979194, job 145642885618), as this Mac writes it where `env` sets the
+# variable inside the sandbox (lane b41-linuxci, 2026-12-05).
 function under_the_rule() -> i64
     program = "/usr/bin/sandbox-exec"
+    hero_run_env(name: "DYLD_INSERT_LIBRARIES", value: "")
     hero_run_arg(word: program)
     hero_run_arg(word: "-p")
     hero_run_arg(word: RULE)

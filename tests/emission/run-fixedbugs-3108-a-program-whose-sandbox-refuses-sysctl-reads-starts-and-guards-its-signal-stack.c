@@ -170,6 +170,7 @@ _Static_assert(HERO_RET_INT(sbx_signal_stack_sound()), "heroes-ffi-return sbx_si
 _Static_assert(HERO_RET_INT(sbx_sanitized()), "heroes-ffi-return sbx_sanitized i64");
 _Static_assert(HERO_RET_UNIT(hero_run_reset()), "heroes-ffi-return hero_run_reset ()");
 _Static_assert(HERO_RET_UNIT(hero_run_arg((HeroStr){0})), "heroes-ffi-return hero_run_arg ()");
+_Static_assert(HERO_RET_UNIT(hero_run_env((HeroStr){0}, (HeroStr){0})), "heroes-ffi-return hero_run_env ()");
 _Static_assert(HERO_RET_UNIT(hero_run_limit((int64_t)0)), "heroes-ffi-return hero_run_limit ()");
 _Static_assert(HERO_RET_INT(hero_run_go(0, 0, 0, 0, 0)), "heroes-ffi-return hero_run_go i64");
 _Static_assert(HERO_RET_STR(hero_exe_path_shown(0, 0)), "heroes-ffi-return hero_exe_path_shown str");
@@ -200,9 +201,10 @@ HERO_STR_STATIC(hero_str_300004c9, "a program whose sandbox refuses every sysctl
 HERO_STR_STATIC(hero_str_5e5747ad, "its signal stack starts at a page, mapped to be read and written, a page of no access below it: ");
 HERO_STR_STATIC(hero_str_d8e437f, "its list of the machine's processes is read, or refused by the rule and told by its reason: ");
 HERO_STR_STATIC(hero_str_773ab843, "/usr/bin/sandbox-exec");
+HERO_STR_STATIC(hero_str_5a19d51, "DYLD_INSERT_LIBRARIES");
+HERO_STR_STATIC(hero_str_0, "");
 HERO_STR_STATIC(hero_str_1777, "-p");
 HERO_STR_STATIC(hero_str_57d8beb1, "child");
-HERO_STR_STATIC(hero_str_0, "");
 HERO_STR_STATIC(hero_str_7ce20a97, "the program run under that rule ended with the exit code ");
 HERO_STR_STATIC(hero_str_67ab6bf4, "the program run under that rule ended with the exit code 0");
 HERO_STR_STATIC(hero_str_4a05a740, "null_cstr");
@@ -212,7 +214,7 @@ HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8")
 HERO_STR_STATIC(hero_str_5ffd8fa5, "`args()[");
 HERO_STR_STATIC(hero_str_14b8f7ca, "]` is not UTF-8 text: `args()` reads every argument as text, and `args_checked()` reads each one as a `str?`, its `err` where it is not");
 
-#line 216 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 218 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -255,10 +257,11 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
 #line 32 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_hero_run_arg(HeroStr hero_a0) { (void)(hero_run_arg)(hero_a0); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_hero_run_env(HeroStr hero_a0, HeroStr hero_a1) { (void)(hero_run_env)(hero_a0, hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_hero_run_limit(int64_t hero_a0) { (void)(hero_run_limit)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_hero_run_go(const char * hero_a0, const char * hero_a1, const char * hero_a2, const char * hero_a3, int64_t * hero_a4) { (void)(hero_run_go)(hero_a0, hero_a1, hero_a2, hero_a3, (void *)hero_a4); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_hero_exe_path_shown(int64_t * hero_a0, int64_t * hero_a1) { (void)(hero_exe_path_shown)((void *)hero_a0, (void *)hero_a1); }
-#line 44
+#line 45
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_hero_procs_list(uint8_t * hero_a0, uint64_t hero_a1) { (void)(hero_procs_list)((void *)hero_a0, hero_a1); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -269,7 +272,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 273 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 276 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -300,9 +303,9 @@ __attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const 
 HeroArrayHeader * h_library_args(const HeroPlace *hero_caller);
 __attribute__((__unused__)) HeroArrayHeader * hero_value_h_library_args(void);
 
-#line 38 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 39 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_SYS_SYSTEM_DARWIN(void) {
-#line 306 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 309 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     _Static_assert(HERO_RET_INT(HERO_SYS_SYSTEM_DARWIN), "heroes-ffi-return HERO_SYS_SYSTEM_DARWIN i64");
     _Static_assert(__builtin_constant_p(HERO_SYS_SYSTEM_DARWIN), "heroes-ffi-const HERO_SYS_SYSTEM_DARWIN");
 #pragma clang diagnostic push
@@ -312,9 +315,9 @@ int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitss
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 38 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 39 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
     return HERO_SYS_SYSTEM_DARWIN;
-#line 318 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 321 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -330,9 +333,9 @@ int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitss
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 42 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 43 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_PROCS_DENIED(void) {
-#line 336 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 339 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     _Static_assert(HERO_RET_INT(HERO_PROCS_DENIED), "heroes-ffi-return HERO_PROCS_DENIED i64");
     _Static_assert(__builtin_constant_p(HERO_PROCS_DENIED), "heroes-ffi-const HERO_PROCS_DENIED");
 #pragma clang diagnostic push
@@ -342,9 +345,9 @@ int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitss
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 42 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 43 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
     return HERO_PROCS_DENIED;
-#line 348 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 351 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -360,9 +363,9 @@ int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitss
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 43 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 44 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_PROCS_WHY_KERNEL_DENIED(void) {
-#line 366 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 369 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     _Static_assert(HERO_RET_INT(HERO_PROCS_WHY_KERNEL_DENIED), "heroes-ffi-return HERO_PROCS_WHY_KERNEL_DENIED i64");
     _Static_assert(__builtin_constant_p(HERO_PROCS_WHY_KERNEL_DENIED), "heroes-ffi-const HERO_PROCS_WHY_KERNEL_DENIED");
 #pragma clang diagnostic push
@@ -372,9 +375,9 @@ int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitss
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 43 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 44 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
     return HERO_PROCS_WHY_KERNEL_DENIED;
-#line 378 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 381 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -390,32 +393,32 @@ int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitss
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 49 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 50 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 HeroStr h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_RULE(void) { HERO_NODEBUG HeroStr t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_2241b0be);
-#line 397 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 400 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     hero_str_incref(t1);
     return t1;
 }
 
-#line 52 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 53 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 _Bool h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_on_darwin(void) { HERO_NODEBUG int64_t t1, t2; HERO_NODEBUG _Bool t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.on_darwin", 53, 12}; t1 = hero_sys_system(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_sys_system"); } t2 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_SYS_SYSTEM_DARWIN(); t3 = t1 == t2; return t3;
-#line 405 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.on_darwin", 54, 12}; t1 = hero_sys_system(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_sys_system"); } t2 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_SYS_SYSTEM_DARWIN(); t3 = t1 == t2; return t3;
+#line 408 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
 }
 
-#line 55 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 56 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 HeroStr h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_itself(void) {
-#line 55
+#line 56
 #define h0_status (*hero_lend_h0_status)
-#line 55
+#line 56
 #define h1_marks (*hero_lend_h1_marks)
-#line 55
+#line 56
     int64_t *const hero_lend_h0_status = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.itself", "status"); int64_t *const hero_lend_h1_marks = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.itself", "marks"); HERO_NODEBUG HeroStr h2_own2 = {0}, t3, t4; HERO_NODEBUG int64_t t1, t2; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((__INT64_TYPE__)0); h0_status = t1;
     t2 = ((__INT64_TYPE__)0); h1_marks = t2;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.itself", 58, 12}; hero_lend_local_name(hero_lend_h0_status, "hero_exe_path_shown", "status"); hero_lend_local_name(hero_lend_h1_marks, "hero_exe_path_shown", "marks"); t3 = hero_exe_path_shown((void *)&h0_status, (void *)&h1_marks); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exe_path_shown"); } t4 = h2_own2; h2_own2 = t3; hero_str_decref(t4);
-#line 419 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.itself", 59, 12}; hero_lend_local_name(hero_lend_h0_status, "hero_exe_path_shown", "status"); hero_lend_local_name(hero_lend_h1_marks, "hero_exe_path_shown", "marks"); t3 = hero_exe_path_shown((void *)&h0_status, (void *)&h1_marks); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_exe_path_shown"); } t4 = h2_own2; h2_own2 = t3; hero_str_decref(t4);
+#line 422 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     hero_str_incref(t3);
     hero_str_release_at(&h2_own2);
     hero_lend_local_give(hero_lend_h1_marks);
@@ -425,22 +428,22 @@ HeroStr h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitss
 #undef h0_status
 #undef h1_marks
 
-#line 63 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 64 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 void h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_child(_Bool h0_sandboxed) { HeroArrayHeader * h1_none = {0}; int64_t h2_listed; _Bool h3_told; HERO_NODEBUG _Bool h4_b0, h5_b1, t4, t13, t14, t17, t20, t21, t24, t25, t26; HERO_NODEBUG HeroStr h6_own6 = {0}, h7_own7 = {0}, h9_own9 = {0}, h10_own10 = {0}, t1, t5, t6, t7, t27, t28, t29, t30, t31, t34, t35; HERO_NODEBUG HeroArrayHeader *h8_own8 = {0}, *t8, *t32, *t33; HERO_NODEBUG int64_t t2, t3, t10, t11, t12, t15, t16, t18, t19, t22, t23; HERO_NODEBUG uint64_t t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_300004c9); hero_print_str(t1); hero_print_end();
+#line 67
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.child", 67, 108}; t2 = sbx_signal_stack_sound(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sbx_signal_stack_sound"); } t3 = ((__INT64_TYPE__)1); t4 = t2 == t3; t5 = HERO_STR_LIT(hero_str_5e5747ad); t6 = hero_bool_to_str(t4); t30 = h6_own6; h6_own6 = t6; hero_str_decref(t30); t7 = hero_str_concat(t5, t6); t31 = h7_own7; h7_own7 = t7; hero_str_decref(t31);
 #line 66
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.child", 66, 108}; t2 = sbx_signal_stack_sound(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sbx_signal_stack_sound"); } t3 = ((__INT64_TYPE__)1); t4 = t2 == t3; t5 = HERO_STR_LIT(hero_str_5e5747ad); t6 = hero_bool_to_str(t4); t30 = h6_own6; h6_own6 = t6; hero_str_decref(t30); t7 = hero_str_concat(t5, t6); t31 = h7_own7; h7_own7 = t7; hero_str_decref(t31);
-#line 65
     hero_print_str(t7); hero_print_end();
-#line 68
+#line 69
     t8 = hero_array_new(&hero_desc_u8, 1); t32 = h8_own8; h8_own8 = t8; hero_array_decref(t32); t33 = h1_none; hero_array_incref(t8); h1_none = t8; hero_array_decref(t33);
-    t9 = ((__UINT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.child", 69, 14}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(void *)0), void), "heroes-ffi-buffer hero_procs_list buffer 2454 2460 u8 void *"); HERO_NODEBUG int64_t hero_lend_e3_0 = hero_lend_count_u64_at((uint64_t)(t9), "hero_procs_list", "buffer", &hero_here); HERO_NODEBUG void *hero_lend_b3_0 = hero_lend_take_at(h1_none, hero_lend_e3_0, "hero_procs_list", "buffer", &hero_here); t10 = hero_procs_list((void *)hero_lend_b3_0, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_procs_list"); h1_none = hero_lend_give_at(h1_none, hero_lend_b3_0, hero_lend_e3_0, &hero_here); } } h2_listed = t10;
+    t9 = ((__UINT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.child", 70, 14}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(void *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(void *)0), void), "heroes-ffi-buffer hero_procs_list buffer 2503 2509 u8 void *"); HERO_NODEBUG int64_t hero_lend_e3_0 = hero_lend_count_u64_at((uint64_t)(t9), "hero_procs_list", "buffer", &hero_here); HERO_NODEBUG void *hero_lend_b3_0 = hero_lend_take_at(h1_none, hero_lend_e3_0, "hero_procs_list", "buffer", &hero_here); t10 = hero_procs_list((void *)hero_lend_b3_0, t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_procs_list"); h1_none = hero_lend_give_at(h1_none, hero_lend_b3_0, hero_lend_e3_0, &hero_here); } } h2_listed = t10;
     t11 = h2_listed; t12 = ((__INT64_TYPE__)0); t13 = t11 >= t12; h3_told = t13;
-#line 72
+#line 73
     t14 = h0_sandboxed; if (t14) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 74
+#line 75
     t26 = h3_told; t27 = HERO_STR_LIT(hero_str_d8e437f); t28 = hero_bool_to_str(t26); t34 = h9_own9; h9_own9 = t28; hero_str_decref(t34); t29 = hero_str_concat(t27, t28); t35 = h10_own10; h10_own10 = t29; hero_str_decref(t35); hero_print_str(t29); hero_print_end();
-#line 444 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 447 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     hero_array_release_at(&h1_none);
     hero_str_release_at(&h6_own6);
     hero_str_release_at(&h7_own7);
@@ -449,52 +452,53 @@ void h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssign
     hero_str_release_at(&h10_own10);
     return;
 hero_bb2:
-#line 73 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
-    t15 = h2_listed; t16 = ((__INT64_TYPE__)0); t17 = t15 < t16; h5_b1 = t17; if (t17) goto hero_bb4; else goto hero_bb5; hero_bb3: goto hero_bb1; hero_bb4: { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.child", 73, 30}; t18 = hero_procs_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_procs_last_error"); } t19 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_PROCS_DENIED(); t20 = t18 == t19; h5_b1 = t20; goto hero_bb5; hero_bb5: t21 = h5_b1; h4_b0 = t21; if (t21) goto hero_bb6; else goto hero_bb7; hero_bb6: { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.child", 73, 78}; t22 = hero_procs_last_why(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_procs_last_why"); } t23 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_PROCS_WHY_KERNEL_DENIED(); t24 = t22 == t23; h4_b0 = t24; goto hero_bb7; hero_bb7: t25 = h4_b0; h3_told = t25; goto hero_bb1;
-#line 455 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 74 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+    t15 = h2_listed; t16 = ((__INT64_TYPE__)0); t17 = t15 < t16; h5_b1 = t17; if (t17) goto hero_bb4; else goto hero_bb5; hero_bb3: goto hero_bb1; hero_bb4: { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.child", 74, 30}; t18 = hero_procs_last_error(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_procs_last_error"); } t19 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_PROCS_DENIED(); t20 = t18 == t19; h5_b1 = t20; goto hero_bb5; hero_bb5: t21 = h5_b1; h4_b0 = t21; if (t21) goto hero_bb6; else goto hero_bb7; hero_bb6: { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.child", 74, 78}; t22 = hero_procs_last_why(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_procs_last_why"); } t23 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_HERO_PROCS_WHY_KERNEL_DENIED(); t24 = t22 == t23; h4_b0 = t24; goto hero_bb7; hero_bb7: t25 = h4_b0; h3_told = t25; goto hero_bb1;
+#line 458 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
 }
 
-#line 77 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 86 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 int64_t h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_under_the_rule(void) {
-#line 77
+#line 86
 #define h1_status (*hero_lend_h1_status)
-#line 77
-    HeroStr h0_program = {0}; int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.under_the_rule", "status"); int64_t h2_code; HERO_NODEBUG HeroStr h3_own3 = {0}, h4_own4 = {0}, t1, t2, t3, t4, t5, t6, t9, t11, t13, t15, t19, t20, t21; HERO_NODEBUG int64_t t7, t8, t17, t18; HERO_NODEBUG const char *t10, *t12, *t14, *t16; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = HERO_STR_LIT(hero_str_773ab843); t19 = h0_program; hero_str_incref(t1); h0_program = t1; hero_str_decref(t19);
-    t2 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 79, 5}; (void)hero_run_arg(t2); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
-    t3 = HERO_STR_LIT(hero_str_1777); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 80, 5}; (void)hero_run_arg(t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
-    t4 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_RULE(); t20 = h3_own3; h3_own3 = t4; hero_str_decref(t20); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 81, 5}; (void)hero_run_arg(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
-    t5 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_itself(); t21 = h4_own4; h4_own4 = t5; hero_str_decref(t21); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 82, 5}; (void)hero_run_arg(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
-    t6 = HERO_STR_LIT(hero_str_57d8beb1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 83, 5}; (void)hero_run_arg(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
-    t7 = ((__INT64_TYPE__)60); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 84, 5}; (void)hero_run_limit(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_limit"); }
-    t8 = ((__INT64_TYPE__)0); h1_status = t8;
-    t9 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 86, 33}; t10 = hero_str_lend_at(t9, &hero_here); } t11 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 86, 58}; t12 = hero_str_lend_at(t11, &hero_here); } t13 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 86, 79}; t14 = hero_str_lend_at(t13, &hero_here); } t15 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 86, 100}; t16 = hero_str_lend_at(t15, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 86, 12}; hero_lend_local_name(hero_lend_h1_status, "hero_run_go", "status"); t17 = hero_run_go(hero_cstr_nonnull_at(t10, &hero_here), hero_cstr_nonnull_at(t12, &hero_here), hero_cstr_nonnull_at(t14, &hero_here), hero_cstr_nonnull_at(t16, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_go"); } h2_code = t17;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 87, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
-    t18 = h2_code;
-#line 475 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 86
+    HeroStr h0_program = {0}; int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.under_the_rule", "status"); int64_t h2_code; HERO_NODEBUG HeroStr h3_own3 = {0}, h4_own4 = {0}, t1, t2, t3, t4, t5, t6, t7, t8, t11, t13, t15, t17, t21, t22, t23; HERO_NODEBUG int64_t t9, t10, t19, t20; HERO_NODEBUG const char *t12, *t14, *t16, *t18; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = HERO_STR_LIT(hero_str_773ab843); t21 = h0_program; hero_str_incref(t1); h0_program = t1; hero_str_decref(t21);
+    t2 = HERO_STR_LIT(hero_str_5a19d51); t3 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 88, 5}; (void)hero_run_env(t2, t3); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_env"); }
+    t4 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 89, 5}; (void)hero_run_arg(t4); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
+    t5 = HERO_STR_LIT(hero_str_1777); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 90, 5}; (void)hero_run_arg(t5); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
+    t6 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_RULE(); t22 = h3_own3; h3_own3 = t6; hero_str_decref(t22); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 91, 5}; (void)hero_run_arg(t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
+    t7 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_itself(); t23 = h4_own4; h4_own4 = t7; hero_str_decref(t23); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 92, 5}; (void)hero_run_arg(t7); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
+    t8 = HERO_STR_LIT(hero_str_57d8beb1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 93, 5}; (void)hero_run_arg(t8); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_arg"); }
+    t9 = ((__INT64_TYPE__)60); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 94, 5}; (void)hero_run_limit(t9); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_limit"); }
+    t10 = ((__INT64_TYPE__)0); h1_status = t10;
+    t11 = h0_program; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 96, 33}; t12 = hero_str_lend_at(t11, &hero_here); } t13 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 96, 58}; t14 = hero_str_lend_at(t13, &hero_here); } t15 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 96, 79}; t16 = hero_str_lend_at(t15, &hero_here); } t17 = HERO_STR_LIT(hero_str_0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 96, 100}; t18 = hero_str_lend_at(t17, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 96, 12}; hero_lend_local_name(hero_lend_h1_status, "hero_run_go", "status"); t19 = hero_run_go(hero_cstr_nonnull_at(t12, &hero_here), hero_cstr_nonnull_at(t14, &hero_here), hero_cstr_nonnull_at(t16, &hero_here), hero_cstr_nonnull_at(t18, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_go"); } h2_code = t19;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.under_the_rule", 97, 5}; (void)hero_run_reset(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_run_reset"); }
+    t20 = h2_code;
+#line 479 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     hero_str_release_at(&h0_program);
     hero_str_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
     hero_lend_local_give(hero_lend_h1_status);
-    return t18;
+    return t20;
 }
 #undef h1_status
 
-#line 90 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
+#line 100 "tests/golden/run/fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero"
 void h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_main(void) { HERO_NODEBUG _Bool h0_b0, h1_b1, t4, t9, t10, t11, t12, t15, t16, t21; HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *h3_own3 = {0}, *t1, *t5, *t23, *t24; HERO_NODEBUG HeroStr h4_own4 = {0}, h5_own5 = {0}, t7, t8, t18, t19, t20, t22, t25, t26; HERO_NODEBUG int64_t t2, t3, t6, t13, t14, t17; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.main", 91, 8}; t1 = h_library_args(&hero_here); } t23 = h2_own2; h2_own2 = t1; hero_array_decref(t23); t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); t3 = ((__INT64_TYPE__)0); t4 = t2 > t3; h0_b0 = t4; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 95
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.main", 101, 8}; t1 = h_library_args(&hero_here); } t23 = h2_own2; h2_own2 = t1; hero_array_decref(t23); t2 = ((void)(t1 == ((void *)0) ? ((void)hero_array_len(t1), hero_unreachable()) : (void)0), t1->len); t3 = ((__INT64_TYPE__)0); t4 = t2 > t3; h0_b0 = t4; if (t4) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 105
     t12 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_on_darwin(); h1_b1 = t12; if (t12) goto hero_bb7; else goto hero_bb8; hero_bb2:
-#line 91
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.main", 91, 28}; t5 = h_library_args(&hero_here); } t24 = h3_own3; h3_own3 = t5; hero_array_decref(t24); t6 = ((__INT64_TYPE__)0); t7 = ((void)((t5 == ((void *)0) || t6 < 0 || t6 >= t5->len) ? hero_panic_index_at(t5, t6, "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.main", 91, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t5) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t5 + 1))[t6]); t8 = HERO_STR_LIT(hero_str_57d8beb1); t9 = hero_str_eq(t7, t8); h0_b0 = t9; goto hero_bb3; hero_bb3: t10 = h0_b0; if (t10) goto hero_bb4; else goto hero_bb5; hero_bb4:
+#line 101
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.main", 101, 28}; t5 = h_library_args(&hero_here); } t24 = h3_own3; h3_own3 = t5; hero_array_decref(t24); t6 = ((__INT64_TYPE__)0); t7 = ((void)((t5 == ((void *)0) || t6 < 0 || t6 >= t5->len) ? hero_panic_index_at(t5, t6, "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.main", 101, 28) : (void)0), (void)(HERO_ARRAY_ELEM_SIZE(t5) != sizeof(HeroStr) ? hero_unreachable() : (void)0), ((HeroStr const *)(const void *)(t5 + 1))[t6]); t8 = HERO_STR_LIT(hero_str_57d8beb1); t9 = hero_str_eq(t7, t8); h0_b0 = t9; goto hero_bb3; hero_bb3: t10 = h0_b0; if (t10) goto hero_bb4; else goto hero_bb5; hero_bb4:
     t11 = true; h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_child(t11); goto hero_bb11; hero_bb5: goto hero_bb1; hero_bb6:
-#line 98
+#line 108
     t21 = false; h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_child(t21);
     t22 = HERO_STR_LIT(hero_str_67ab6bf4); hero_print_str(t22); hero_print_end(); goto hero_bb11; hero_bb7:
-#line 95
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.main", 95, 23}; t13 = sbx_sanitized(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sbx_sanitized"); } t14 = ((__INT64_TYPE__)0); t15 = t13 == t14; h1_b1 = t15; goto hero_bb8; hero_bb8: t16 = h1_b1; if (t16) goto hero_bb9; else goto hero_bb10; hero_bb9:
+#line 105
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.hero", "fixedbugs-3108-a-program-whose-sandbox-refuses-sysctl-reads-starts-and-guards-its-signal-stack.main", 105, 23}; t13 = sbx_sanitized(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sbx_sanitized"); } t14 = ((__INT64_TYPE__)0); t15 = t13 == t14; h1_b1 = t15; goto hero_bb8; hero_bb8: t16 = h1_b1; if (t16) goto hero_bb9; else goto hero_bb10; hero_bb9:
     t17 = h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack_under_the_rule(); t18 = HERO_STR_LIT(hero_str_7ce20a97); t19 = hero_int_to_str(t17); t25 = h4_own4; h4_own4 = t19; hero_str_decref(t25); t20 = hero_str_concat(t18, t19); t26 = h5_own5; h5_own5 = t20; hero_str_decref(t26); hero_print_str(t20); hero_print_end(); goto hero_bb11; hero_bb10: goto hero_bb6; hero_bb11:
-#line 498 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 502 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     hero_array_release_at(&h2_own2);
     hero_array_release_at(&h3_own3);
     hero_str_release_at(&h4_own4);
@@ -504,7 +508,7 @@ void h_fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssign
 
 #line 122 "<heroes library>"
 int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
-#line 508 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 512 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
 }
 
 #line 152 "<heroes library>"
@@ -524,7 +528,7 @@ h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_call
     t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
 #line 158
     t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
-#line 528 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 532 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     t18 = h3_ret0;
     h_0opt_f87774a_retain(&t18);
     hero_str_release_at(&h2_text);
@@ -550,7 +554,7 @@ HeroArrayHeader * h_library_args(const HeroPlace *hero_caller) { HeroArrayHeader
     t9 = h2_text; t52 = h3_f0; h_0opt_f87774a_retain(&t9); h3_f0 = t9; h_0opt_f87774a_release(&t52); t10 = h3_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)1); t13 = t11 == t12; if (t13) goto hero_bb5; else goto hero_bb6; hero_bb3:
 #line 207
     t47 = h0_out;
-#line 554 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 558 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     hero_array_incref(t47);
     hero_array_release_at(&h0_out);
     h_0opt_f87774a_release(hero_slot_escape(&h2_text));
@@ -575,13 +579,13 @@ hero_bb4:
     t34 = h2_text; t59 = h6_f2; h_0opt_f87774a_retain(&t34); h6_f2 = t34; h_0opt_f87774a_release(&t59); t35 = h6_f2; t36 = t35.hero_tag; t37 = ((__INT64_TYPE__)0); t38 = t36 == t37; if (t38) goto hero_bb9; else goto hero_bb10; hero_bb7:
 #line 203
     t30 = h5_f1; t31 = t30.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t31); goto hero_bb4; hero_bb8: t28 = h5_f1; t29 = t28.hero_as.hero_err;
-#line 579 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 583 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     hero_panic_library_at(t29, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 hero_bb9:
 #line 205 "<heroes library>"
     t41 = h6_f2; t42 = t41.hero_as.hero_ok; hero_array_push_owned(&h0_out, &t42); goto hero_bb4; hero_bb10: t39 = h6_f2; t40 = t39.hero_as.hero_err;
-#line 585 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
+#line 589 "fixedbugs3108aprogramwhosesandboxrefusessysctlreadsstartsandguardsitssignalstack.c"
     hero_panic_library_at(t40, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));
     hero_unreachable();
 }
