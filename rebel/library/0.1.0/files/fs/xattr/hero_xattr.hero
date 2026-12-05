@@ -96,6 +96,8 @@ extern "hero_xattr.h" layer
     constant HERO_XATTR_WHY_ABORTED: i64
     constant HERO_XATTR_WHY_REFUSED: i64
     constant HERO_XATTR_WHY_ROOM_SHORT: i64
+    constant HERO_XATTR_WHY_VALUE_PAST: i64
+    constant HERO_XATTR_WHY_ATTRIBUTES_FULL: i64
     function hero_xattr_last_why() -> i64
     function hero_xattr_whys() -> i64
     function hero_xattr_why_at(row: i64) -> i64
