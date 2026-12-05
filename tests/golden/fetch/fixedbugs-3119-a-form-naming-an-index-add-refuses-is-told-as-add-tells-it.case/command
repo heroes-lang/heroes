@@ -1,0 +1,7 @@
+cd <work> && add kit/flags --index https://127.0.0.1:1/idx?x=1 -C app
+cd <work> && add kit --index https://127.0.0.1:1/idx?x=1 -C app
+cd <work> && add kit/flags --index file://../../../../../tests/golden/fetch/fixedbugs-3119-a-form-naming-an-index-add-refuses-is-told-as-add-tells-it.case/idx -C app
+cd <work> && add kit --index file://../../../../../tests/golden/fetch/fixedbugs-3119-a-form-naming-an-index-add-refuses-is-told-as-add-tells-it.case/idx -C app
+cd <work> && add kit/flags -C app
+cd <work> && add yaml/csv --index https://127.0.0.1:1/idx -C app
+cd <work> && add yaml --index https://127.0.0.1:1/idx -C app

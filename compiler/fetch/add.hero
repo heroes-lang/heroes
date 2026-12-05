@@ -35,10 +35,10 @@ use cli/strings
 use cli/table as cli_table
 use fetch/add_package
 use fetch/add_wanted
-use fetch/address_form
 use fetch/build_list
 use fetch/catalogue_edit
 use fetch/git_source
+use fetch/index_given
 use fetch/leftover
 use fetch/made_index
 use fetch/made_repo
@@ -83,7 +83,7 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
         return add_package.added(inv, tools: tools, program: program.must(), c: c, operand: operand)
 
     if package_operand.shaped(inv, operand: operand)
-        return package_operand.unheld(inv, program: program.must(), c: c, operand: operand)
+        return package_operand.unheld(inv, tools: tools, program: program.must(), c: c, operand: operand)
 
     # A word holding a `/`, a `:` or a `\` that is no source `add` reads,
     # told what it is before any source is asked (defect 3106).
@@ -113,7 +113,7 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
 # it had placed, which no catalogue named. What a killed run left is undone
 # first, before any placed tree is asked (defect 2453, `fetch/leftover.hero`).
 function added(inv: argv.Invocation, tools: transport.Tools, program: str, c: catalogue.Catalogue) -> [str]?
-    line = index_line(inv, c: c)?
+    line = index_given.line(inv, c: c)?
     leftover.recovered(program)
     ledger: staging.Ledger @= staging.begun(program)?
 
@@ -170,26 +170,6 @@ function placed_and_written(@ledger: staging.Ledger, inv: argv.Invocation, tools
         lines @ lines.push(gone)
 
     return ok(lines)
-
-# The index line the catalogue will hold: its own, or the one `--index`
-# gives where it has none; refused where the two name two indexes, each read
-# in its one form (defect 2455: `file://./../idx` beside a line reading
-# `file://../idx` was refused as another index), the line kept as written.
-function index_line(inv: argv.Invocation, c: catalogue.Catalogue) -> str?
-    given = argv.value_of(inv, spelling: "--index")
-
-    if given.is_err()
-        return ok(c.index)
-
-    if c.index.len() > 0 && address_form.canonical(c.index) == address_form.canonical(given.must())
-        return ok(c.index)
-
-    if c.index.len() > 0
-        return fail(
-            code: "bad_usage",
-            msg: "the catalogue reads the index `" + c.index + "`, and `--index` names `" + given.must() + "`: a program reads one index, which its catalogue's `index` line names"
-        )
-    return ok(given.must())
 
 function entries_of(picks: [build_list.Pick]) -> [catalogue.Entry]
     out: [catalogue.Entry] @= []

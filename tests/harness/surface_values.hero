@@ -24,6 +24,7 @@ function run_all(scratch: str, compiler: str, @r: report.Report)
     bare_output_run(scratch: scratch, compiler: compiler, r: @r)
     dash_hints_typed(scratch: scratch, compiler: compiler, r: @r)
     hints_typed(scratch: scratch, compiler: compiler, r: @r)
+    index_hints_read(scratch: scratch, compiler: compiler, r: @r)
     doc_operands_refused(scratch: scratch, compiler: compiler, r: @r)
     unheld_dashed_typed(scratch: scratch, compiler: compiler, r: @r)
     unread_told(scratch: scratch, compiler: compiler, r: @r)
@@ -548,7 +549,8 @@ function words_or_failure(said: [str]?) -> str
 # no tag printed `heroes add https://h/a&b --tag v1.0.0`, which a shell runs
 # as a job in the background and a second command; and `heroes add
 # json/csv --index <address>` named the index bare in the form that writes
-# the entry. Each is provoked here with values a shell reads, its command
+# the entry, a form `index_hints_read` holds since defect 3119, typed where
+# it was printed. Each is provoked here with values a shell reads, its command
 # read from the message, and handed to `/bin/sh -c` as a reader types it:
 # the words the shell makes of it are the ones meant, and `new`'s, typed
 # with this compiler in `heroes`'s place, run the program it made and its
@@ -631,23 +633,6 @@ function hints_typed(scratch: str, compiler: str, @r: report.Report)
                 "  `add " + address + "`'s `" + hint + "` is read by sh as " + words_or_failure(said) + ", where " + listed(meant) + " was meant"
             )
 
-    # An entry's package with no catalogue: the form that writes the entry
-    # from the index the line named.
-    for index in ADDRESSES3100
-        hint = first_command(
-            scratch: scratch,
-            compiler: compiler,
-            folder: dir,
-            words: [compiler, "add", "json/csv", "--index", index]
-        )
-        meant = ["heroes", "add", "json", "--index", index]
-        said = shell_words(scratch: scratch, folder: dir, typed: hint)
-
-        if said.is_err() || said.must() != meant
-            wrong @ wrong.push(
-                "  `add json/csv --index " + index + "`'s `" + hint + "` is read by sh as " + words_or_failure(said) + ", where " + listed(meant) + " was meant"
-            )
-
     _ = shell.remove_tree(dir).is_err()
 
     if wrong.len() > 0
@@ -669,7 +654,9 @@ constant NAMES3100: [[str]]
     ]
 
 # Addresses holding a character a POSIX shell reads, on a host that answers
-# nothing, so the line stays offline.
+# nothing, so the line stays offline: `add` reads the three `TAGGED3100`
+# lists, and refuses the query and the space (`fetch/address.hero`'s
+# `shaped`).
 constant ADDRESSES3100: [str]
     [
         "https://127.0.0.1:1/a&b"
@@ -680,9 +667,122 @@ constant ADDRESSES3100: [str]
     ]
 
 # The addresses of `ADDRESSES3100` that `add` reads as a git source, each
-# told the form that adds it at a tag where none is given.
+# told the form that adds it at a tag where none is given, and as an index
+# (`address.judged` judges both).
 constant TAGGED3100: [str]
     ["https://127.0.0.1:1/a&b", "https://127.0.0.1:1/it's", "https://127.0.0.1:1/a$b"]
+
+# **A form naming the index the line gave is written only where `add` reads
+# that index, and typed where it was printed, `add` reads it** (defect 3119).
+# `heroes add json/csv --index 'https://127.0.0.1:1/a b' -C app` handed back
+# `heroes add json --index 'https://127.0.0.1:1/a b'`, refused when typed for
+# the space in its address: the form held the index as given, quoted whole
+# since defect 3100, and nothing asked whether `add` reads it, while the
+# check above asked only how a shell splits it. From a folder holding `app/`,
+# each address of `ADDRESSES3100` is given to `add json/csv`: one `add` reads
+# (`TAGGED3100`) is handed the form naming it and the program's folder, which
+# typed through `/bin/sh` where it was printed, this compiler in `heroes`'s
+# place, asks that index for `json`'s versions and is refused only as the
+# offline host's, `unreachable`; one `add` refuses, and each row of
+# `REFUSED3119`, names no command and says what `heroes add json --index
+# <address> -C <folder>` says, byte for byte, at its exit. Skipped on
+# Windows, where no POSIX shell reads the line.
+function index_hints_read(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/a form naming the index a line gave is written only where add reads it, and typed where it was printed add reads it (defect 3119)"
+
+    if shell.exe_suffix() == ".exe"
+        report.keep_skip(
+            @r,
+            label: label,
+            detail: "  no POSIX shell reads a command line on Windows, whose shells quote otherwise"
+        )
+        return
+    dir = scratch + "/typed3119"
+    _ = shell.remove_tree(dir).is_err()
+
+    if shell.mkdir_all(dir + "/app").is_err() || shell.mkdir_all(dir + "/held").is_err() || write_file(path: dir + "/held/heroes.toml", text: "index = \"" + OFFLINE3100 + "\"\n").is_err()
+        report.keep_failure(@r, label: label, detail: "  the folders under " + dir + " could not be made")
+        return
+    typing = sh_word(shell.whole_path(compiler))
+    wrong: [str] @= []
+    refused: [[str]] @= REFUSED3119
+
+    for index in ADDRESSES3100
+        if !held_in(TAGGED3100, word: index)
+            refused @ refused.push(["app", index])
+            continue
+        hint = first_command(
+            scratch: scratch,
+            compiler: compiler,
+            folder: dir,
+            words: [compiler, "add", "json/csv", "--index", index, "-C", "app"]
+        )
+        meant = ["heroes", "add", "json", "--index", index, "-C", "app"]
+        said = shell_words(scratch: scratch, folder: dir, typed: hint)
+
+        if said.is_err() || said.must() != meant
+            wrong @ wrong.push(
+                "  `add json/csv --index " + index + " -C app`'s `" + hint + "` is read by sh as " + words_or_failure(said) + ", where " + listed(meant) + " was meant"
+            )
+            continue
+        typed = typed_in(
+            scratch: scratch,
+            folder: dir,
+            typed: typing + hint.slice(from: "heroes".len(), to: hint.len())
+        )
+
+        if typed.is_err() || typed.must().code != 2 || !strings.has_prefix(s: typed.must().err, prefix: "error[unreachable]: ") || !strings.contains(s: typed.must().err, substr: "`" + index + "/json/versions`")
+            wrong @ wrong.push(
+                "  `" + hint + "`, typed, did not ask that index for json's versions: " + shell.ending(typed)
+            )
+
+    for row in refused
+        told = shell.attempted_in(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "add", "json/csv", "--index", row[1], "-C", row[0]],
+            given: [],
+            folder: dir
+        )
+        own = shell.attempted_in(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "add", "json", "--index", row[1], "-C", row[0]],
+            given: [],
+            folder: dir
+        )
+
+        if told.is_err() || own.is_err() || told.must().code == 0 || told.must().code != own.must().code || told.must().err != own.must().err || commands_in(told).len() > 0
+            wrong @ wrong.push(
+                "  `add json/csv --index " + row[1] + " -C " + row[0] + "` does not say what `add json --index " + row[1] + " -C " + row[0] + "` says, naming no command: " + shell.ending(told) + "; and that: " + shell.ending(own)
+            )
+
+    _ = shell.remove_tree(dir).is_err()
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# The indexes `add` refuses beyond those of `ADDRESSES3100`, each with the
+# folder it is given for, `app/` holding no catalogue and `held/` one reading
+# `OFFLINE3100`: an address of no scheme `add` reads, a `file://` one outside
+# the program's repository, which git answers, and an index the catalogue's
+# own `index` line does not name.
+constant REFUSED3119: [[str]]
+    [
+        ["app", "ftp://127.0.0.1:1/idx"]
+        ["app", "file:///nowhere/heroes-index-3119"]
+        ["held", "https://127.0.0.1:1/other"]
+    ]
+
+# Whether `word` is one of `words`.
+function held_in(words: [str], word: str) -> bool
+    for one in words
+        if one == word
+            return true
+
+    return false
 
 # **A word `add` cannot read as a source is told what it is, never a git
 # source wanting a tag** (defect 3106). `heroes add 'a b/csv'` and `heroes add
