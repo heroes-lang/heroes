@@ -269,6 +269,23 @@ function archiver_named(name: str, program: str, target: str) -> Archiver
         by_path: program != name
     )
 
+# `path`'s symbols listed into `out`, as a test reads an archive's members
+# (`layer.defined_by`): by `nm`, and on an MSVC target, which has none, by
+# LLVM's `llvm-nm`, the one clang names beside it or by its name on `PATH`
+# (defect 3110's case on the Windows box, 2026-12-05: no `nm` on the box's
+# `PATH`, `llvm-nm` in `C:/Program Files/LLVM/bin/`, its listing of the
+# layer's archive read as GNU's is: 44 members, `hero_time.o`'s five functions
+# with no leading `_`).
+function symbols_listed(t: toolchain.Toolchain, path: str, out: str) -> process.Ran
+    lister: str @= "nm"
+
+    if link_flags.msvc(t.target)
+        lister @ clang_asked.tool_beside(name: "llvm-nm", err_path: out + ".asked.txt")
+
+        if lister.len() == 0
+            lister @ "llvm-nm"
+    return process.run(program: lister, words: [lister, path], out: out, err: process.discard())
+
 # An archive's suffix: what `link.exe` reads as a library on an MSVC target,
 # which takes a file of another suffix for an object; `.a` elsewhere.
 function suffix_of(target: str) -> str
