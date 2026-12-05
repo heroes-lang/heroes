@@ -249,7 +249,15 @@ function walked_all() -> bool
             print(f"reason {why}: owed on this platform and held by no row")
             every @ false
 
-    return every && hero_ipc.why_at(hero_ipc.whys()) == 0 && hero_dir_remove_tree(at.cstr()) == HERO_OS_OK
+    # The walk's folder is removed whatever the walk found, then its answer
+    # read (defect 3127, as defect 3120 in `process`'s walk): the removal
+    # stood last in the answer, after `every`, and a walk whose rows failed
+    # left its folder under `build/`.
+    gone = hero_dir_remove_tree(at.cstr()) == HERO_OS_OK
+
+    if !gone
+        print(f"the walk's folder {at} was not removed")
+    return every && hero_ipc.why_at(hero_ipc.whys()) == 0 && gone
 
 # The rows this platform's table holds, written by the lane's script
 # (`logs/b41/errno-net/gen-owed.py`) from `hero_ipc.c` preprocessed for each

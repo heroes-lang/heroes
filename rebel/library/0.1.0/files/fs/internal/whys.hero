@@ -853,7 +853,16 @@ function walked_all() -> bool
 
     _ = hero_fs_set_mode(at(place: place, name: "kept").cstr(), mode: 0o755)
     _ = hero_disk.set_link_permission(at(place: place, name: "link"), permission: 0o644)
-    return every && hero_disk.why_at(hero_disk.whys()) == 0 && hero_dir_remove_tree(place.cstr()) == HERO_OS_OK
+
+    # The walk's folder is removed whatever the walk found, then its answer
+    # read (defect 3127, as defect 3120 in `process`'s walk): the removal
+    # stood last in the answer, after `every`, and a walk whose rows failed
+    # left its folder under `build/`.
+    gone = hero_dir_remove_tree(place.cstr()) == HERO_OS_OK
+
+    if !gone
+        print(f"the walk's folder {place} was not removed")
+    return every && hero_disk.why_at(hero_disk.whys()) == 0 && gone
 
 # The permission bits `path` holds itself, a link's own where it names one, or
 # -1 where it cannot be asked.
