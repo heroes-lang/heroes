@@ -4,96 +4,44 @@
  * runtime sees, as `fixedbugs-2522-a-handler-installed-by-a-raw-system-call-in-a-storm.h`
  * says; so the lend tracking's guard is what stands there (panel 247's R2).
  *
- * A thread C starts sends SIGUSR1 to the thread that started it as fast as
- * `pthread_kill` returns, for at most 20 seconds or until told to stop, while
- * that thread lends a buffer to C; the thread sending holds SIGUSR1 itself,
- * so it never runs the handler. The handler calls the Heroes function it was
- * handed through DEEP_FRAMES frames of its own, more than the thunk's walk
- * reads. */
+ * Since defect 3147 (2026-12-05) its sender is paced and its outcomes counted
+ * (`fixedbugs-2522-a-sender-paced-into-a-guard.h` says why), and `main`'s
+ * thread stands in a loop of this file's C lending a local through the
+ * runtime and giving it back, as the C the compiler writes for a local lent
+ * through `@` does: the runtime's `hero_lend_local` and
+ * `hero_lend_local_give`, whose bodies are the lend tracking's bracket
+ * (`runtime/parts/lend.c`'s `hero_lend_enter`), under the case's own mark. */
 #include <unistd.h>
-#include "fixedbugs-2522-a-raw-install.h"
-#include <pthread.h>
-#include <sched.h>
 #include <signal.h>
 #include <stdatomic.h>
 #include <stdint.h>
-#include <string.h>
-#include <time.h>
 
-#define DEEP_FRAMES 24
+static void lender_touch_once(void);
+#define PACED_TOUCH lender_touch_once
+#define PACED_GUARD "the lend tracking"
+#include "fixedbugs-2522-a-sender-paced-into-a-guard.h"
 
-static pthread_t lender_target;
-static void (*lender_called)(int32_t) = NULL;
-static volatile int lender_depth_seen = 0;
-
-__attribute__((noinline, disable_tail_calls)) static int lender_down(int left, int sig) {
-    if (left == 0) {
-        lender_called((int32_t)sig);
-        return 0;
-    }
-    int below = lender_down(left - 1, sig);
-    lender_depth_seen = left;
-    return below + 1;
+/* One local of four bytes lent and given back, the mark standing from just
+ * before the first call to just after the second. */
+static void lender_touch_once(void) {
+    paced_inside = 1;
+    atomic_signal_fence(memory_order_seq_cst);
+    void *cell = hero_lend_local(sizeof(int32_t), "fixedbugs-2522.lender", "cell");
+    hero_lend_local_give(cell);
+    atomic_signal_fence(memory_order_seq_cst);
+    paced_inside = 0;
 }
-
-static void lender_handler(int sig) { (void)lender_down(DEEP_FRAMES, sig); }
 
 /* The handler, installed for SIGUSR1 by a raw system call: 0, or -1 where
  * the system refused. */
-static inline int32_t lender_install(void (*called)(int32_t)) {
-    lender_called = called;
-    return raw_install(SIGUSR1, lender_handler) == 0 ? 0 : -1;
-}
+static inline int32_t lender_install(void (*called)(int32_t)) { return paced_install(called); }
 
-/* What a lend reaches: the cell C was lent, one more. */
+/* What the handler's lend reaches: the cell C was lent, one more. */
 static inline int32_t lender_touch(int32_t *cell) {
     *cell += 1;
     return *cell;
 }
 
-/* What `main`'s lend reaches: `n` bytes C fills. */
-static inline int32_t lender_fill(uint8_t *buf, uint64_t n) {
-    for (uint64_t i = 0; i < n; i++) buf[i] = (uint8_t)i;
-    return (int32_t)n;
-}
-
-static atomic_int lender_go = 0;
-static atomic_int lender_done = 0;
-
-static void *lender_send(void *unused) {
-    (void)unused;
-    while (!atomic_load(&lender_go)) sched_yield();
-    struct timespec began;
-    struct timespec now;
-    clock_gettime(CLOCK_MONOTONIC, &began);
-    for (long sent = 1; !atomic_load(&lender_done); sent += 1) {
-        if (pthread_kill(lender_target, SIGUSR1) != 0) break;
-        if ((sent & 1023) == 0) {
-            clock_gettime(CLOCK_MONOTONIC, &now);
-            if (now.tv_sec - began.tv_sec >= 20) break;
-        }
-    }
-    return 0;
-}
-
-/* 1 once the sender is aimed at the calling thread and let go; 0 where it
- * could not be started. */
-static inline int64_t lender_start(void) {
-    lender_target = pthread_self();
-    sigset_t usr1;
-    sigset_t was;
-    sigemptyset(&usr1);
-    sigaddset(&usr1, SIGUSR1);
-    pthread_sigmask(SIG_BLOCK, &usr1, &was);
-    pthread_t sender;
-    int made = pthread_create(&sender, NULL, lender_send, NULL);
-    pthread_sigmask(SIG_SETMASK, &was, NULL);
-    if (made != 0) return 0;
-    pthread_detach(sender);
-    atomic_store(&lender_go, 1);
-    return 1;
-}
-
-static inline void lender_stop(void) {
-    atomic_store(&lender_done, 1);
-}
+/* The paced storm, `main` in the loop above until it ends: 1, or 0 where the
+ * sender could not be started. */
+static inline int64_t lender_run(void) { return paced_run(); }

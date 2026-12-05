@@ -7,40 +7,57 @@
 # refuses first (defect 2494's case of the same shape, its expectation moved
 # that day); here only the lend tracking's guard stands, as it did before the
 # routes, and it must still stop the program by name (panel 247's R2).
+#
+# Rewritten 2026-12-05, defect 3147: the CI's Linux x86-64 leg printed *no
+# signal met the lend tracking* at `--sanitize` (main at 9f9b90525 and
+# 089476783), the one line the case then had whether no send landed, sends
+# landed outside the guard, or the guard let one through. Now a thread of the
+# program's own C sends SIGUSR1 to `main` one send at a time, each after the
+# last handler returned and a gap, while `main`'s thread lends a local through
+# the runtime and gives it back under a mark of the case's own (the case's
+# headers say how and why), and every outcome but the stop prints its own
+# words with its counts. The handler formats no number; `main` prints its
+# numbers once the sender has ended. MUST STOP, by name, at the first send
+# that lands inside the lend tracking.
 
 extern "fixedbugs-2522-a-handler-installed-by-a-raw-system-call-in-a-storm-of-lends.h"
     function lender_install(called: (function(i32) -> ())) -> i32
     function lender_touch(@cell: i32) -> i32
-    function lender_fill(@buf: [u8] counted_by n lent, n: u64) -> i32
-    function lender_start() -> i64
-    function lender_stop()
+    function lender_run() -> i64
+    function paced_sent() -> i64
+    function paced_landed() -> i64
+    function paced_landed_inside() -> i64
+    function paced_held() -> i64
 
 # Lends a local to C, as a handler's `write(@b)` does, and builds nothing.
 function on_signal(sig: i32)
     cell: i32 @= sig
     _ = lender_touch(@cell)
 
-# A hundred thousand buffers lent to C and given back.
-function round() -> i64
-    buf: [u8] @= []
-    i @= 0
-
-    while i < 100_000
-        _ = lender_fill(@buf, n: 8)
-        i @ i + 1
-
-    return i
-
 function main()
-    _ = lender_install(called: on_signal)
+    installed = lender_install(called: on_signal)
+
+    if installed != 0
+        print("the handler could not be installed")
+        return
     print("starting a sender aimed at main")
-    started = lender_start()
-    total @= 0
-    r @= 0
+    ran = lender_run()
+    sent = paced_sent()
+    landed = paced_landed()
+    inside = paced_landed_inside()
 
-    while r < 50
-        total @ total + round()
-        r @ r + 1
-
-    lender_stop()
-    print("sender started ", started, ", lent ", total, " buffers, and no signal met the lend tracking")
+    if ran != 1
+        print("the sender could not be started")
+    else if paced_held() == 1
+        print("no send could land: main held SIGUSR1 from its start, and ", sent, " were sent")
+    else if landed == 0
+        print("no send landed: ", sent, " were sent, and the handler ran for none")
+    else if inside == 0
+        print(landed, " sends landed, and none while main stood inside a call into the lend tracking")
+    else
+        print(
+            landed,
+            " sends landed, ",
+            inside,
+            " of them while main stood inside a call into the lend tracking, and none was stopped"
+        )
