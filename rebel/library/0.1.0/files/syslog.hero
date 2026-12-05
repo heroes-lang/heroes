@@ -200,9 +200,12 @@ function open(name: str) -> Log?
 # - `destination`: `journal` or `syslog`.
 # - `socket`: the local datagram socket's path.
 #
-# Fails `invalid` for a name that is none, an empty socket or another
-# destination, and `unsupported` on Windows, which has no local datagram.
+# Fails `invalid` for a socket holding a zero byte, which no path holds, on
+# every system, its message naming where the byte stands; for a name that is
+# none, an empty socket or another destination; and `unsupported` on Windows,
+# which has no local datagram.
 function open_socket(name: str, destination: Destination, socket: str) -> Log?
+    _ = checks.without_zero(text: socket, what: "the socket's path", asked: "opening a log at a socket")?
     asked = f"opening the log at \"{socket}\" as \"{name}\""
     _ = checks.checked(name: name, asked: asked)?
 
@@ -229,7 +232,7 @@ function open_socket(name: str, destination: Destination, socket: str) -> Log?
 # Fails `invalid` for a name that is none and a line holding a zero byte.
 function encode_journal(name: str, level: Level, line: str) -> [u8]?
     _ = checks.checked(name: name, asked: "writing a journal entry")?
-    _ = checks.without_zero(line: line, asked: "writing a journal entry")?
+    _ = checks.without_zero(text: line, what: "the line", asked: "writing a journal entry")?
     return ok(forms.journal(identifier: name, level: level_number(level), line: line))
 
 # The classic syslog line one line is, as the C library's `syslog(3)` writes it
@@ -245,7 +248,7 @@ function encode_journal(name: str, level: Level, line: str) -> [u8]?
 # also `encode_journal`.
 function format_syslog(name: str, level: Level, line: str, pid: i64, at: time.DateTime) -> str?
     _ = checks.checked(name: name, asked: "writing a syslog line")?
-    _ = checks.without_zero(line: line, asked: "writing a syslog line")?
+    _ = checks.without_zero(text: line, what: "the line", asked: "writing a syslog line")?
     return ok(forms.classic(identifier: name, level: level_number(level), line: line, pid: pid, at: at))
 
 # Writes `line` to `log` at `level`, never waiting.
@@ -255,18 +258,22 @@ function format_syslog(name: str, level: Level, line: str, pid: i64, at: time.Da
 # - `line`: the message, any text but a zero byte; a newline stays in it. The
 #   unified log and the Event Log take at most 31,839 bytes.
 #
-# Fails `invalid` for a line holding a zero byte or too long, a socket's path
-# longer than an address holds or that loops, a file at it that is no socket
-# or a stream's socket; `not_found` where nothing stands at a socket's path,
-# `closed` where a socket file stands and nothing receives on it,
-# `is_a_directory` for a folder there, `permission` where the system refuses
-# the program, `limit` where the log's queue is full or the line longer than
-# one datagram carries, `unsupported` for a destination this system does not
-# have, `failed` for any other refusal. The message names the socket's path
-# and the cause.
+# Fails `invalid` for a line holding a zero byte or too long, a log whose name
+# or socket's path holds a zero byte (a `Log` built by hand: `open` and
+# `open_socket` refuse both), on every system and before anything is sent, a
+# socket's path longer than an address holds or that loops, a file at it that
+# is no socket or a stream's socket; `not_found` where nothing stands at a
+# socket's path, `closed` where a socket file stands and nothing receives on
+# it, `is_a_directory` for a folder there, `permission` where the system
+# refuses the program, `limit` where the log's queue is full or the line
+# longer than one datagram carries, `unsupported` for a destination this
+# system does not have, `failed` for any other refusal. The message names the
+# cause, and the socket's path where it holds no zero byte.
 function write(log: Log, level: Level, line: str) -> ()?
+    _ = checks.without_zero(text: log.name, what: "the log's name", asked: "writing to the system's log")?
+    _ = checks.without_zero(text: log.socket, what: "the log's socket path", asked: "writing to the system's log")?
     asked = failure.writing(name: log.name, socket: log.socket)
-    _ = checks.without_zero(line: line, asked: asked)?
+    _ = checks.without_zero(text: line, what: "the line", asked: asked)?
     n = level_number(level)
 
     match log.destination
@@ -393,6 +400,30 @@ test "write: a line holding a zero byte is invalid on every destination, before 
             write(Log(name: "demo", destination: d, socket: "/nowhere"), level: .info, line: zeroed),
             code: INVALID
         )
+
+# A zero byte in a socket's path, or in the name or the socket of a log built
+# by hand, is refused at its place before anything reaches C, on every system
+# and every destination; before the repair `write` ended the program at
+# `.cstr()`, exit 134 (defect 3109).
+test "open_socket and write: a zero byte in the socket's path or the log's name is invalid at its place on every destination, never an abort (defect 3109)"
+    every: [Destination] = [.journal, .syslog, .unified_log, .event_log]
+    path_bytes: [u8] = ['/', 't', 'm', 'p', '/', 'a', 0, 'b']
+    socket = path_bytes.validated_bytes().must()
+    name_bytes: [u8] = ['d', 'e', 0, 'm', 'o']
+    name = name_bytes.validated_bytes().must()
+
+    match open_socket(name: "demo", destination: .syslog, socket: socket)
+        .ok _  => assert false
+        .err e => assert e.code == INVALID && e.msg == "opening a log at a socket: the socket's path holds a zero byte at 6"
+
+    for d in every
+        match write(Log(name: "demo", destination: d, socket: socket), level: .info, line: "x")
+            .ok _  => assert false
+            .err e => assert e.code == INVALID && e.msg == "writing to the system's log: the log's socket path holds a zero byte at 6"
+
+        match write(Log(name: name, destination: d, socket: "/nowhere"), level: .info, line: "x")
+            .ok _  => assert false
+            .err e => assert e.code == INVALID && e.msg == "writing to the system's log: the log's name holds a zero byte at 2"
 
 test "write: the unified log takes a line on macOS, and is unsupported elsewhere"
     log = Log(name: "org.heroes-lang.syslog-test", destination: .unified_log, socket: "")
