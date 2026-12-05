@@ -1,0 +1,47 @@
+$ cd <work> && heroes add kit/flags --index https://127.0.0.1:1/idx?x=1 -C app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `https://127.0.0.1:1/idx?x=1` holds a query or a fragment, which names no source here: write the path alone
+$ cd <work> && heroes add kit --index https://127.0.0.1:1/idx?x=1 -C app
+exit 1
+stdout:
+stderr:
+error[source_refused]: `https://127.0.0.1:1/idx?x=1` holds a query or a fragment, which names no source here: write the path alone
+$ cd <work> && heroes add kit/flags --index file://../../../../../tests/golden/fetch/fixedbugs-3119-a-form-naming-an-index-add-refuses-is-told-as-add-tells-it.case/idx -C app
+exit 1
+stdout:
+stderr:
+error[unknown_entry]: `kit/flags` names the package `flags` of the entry `kit`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add kit --index file://../../../../../tests/golden/fetch/fixedbugs-3119-a-form-naming-an-index-add-refuses-is-told-as-add-tells-it.case/idx -C app` writes the entry from the index, `heroes add --path <folder> --as kit -C app` from a folder of yours, or a git address with `--tag` and `--as kit` from git; then `heroes add kit/flags -C app` adds `flags` to its `packages` line
+$ cd <work> && heroes add kit --index file://../../../../../tests/golden/fetch/fixedbugs-3119-a-form-naming-an-index-add-refuses-is-told-as-add-tells-it.case/idx -C app
+exit 0
+stdout:
+added kit 1.0.0
+wrote app/heroes.toml
+stderr:
+$ cd <work> && heroes add kit/flags -C app
+exit 0
+stdout:
+added kit/flags
+placed kit 1.0.0 app/heroes.packages/kit@1.0.0-a1f973c3119f0cdb, 1 of 5 files: what its `packages` line names and the modules those use
+wrote app/heroes.toml
+stderr:
+$ cd <work> && heroes add yaml/csv --index https://127.0.0.1:1/idx -C app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: the catalogue reads the index `file://../../../../../tests/golden/fetch/fixedbugs-3119-a-form-naming-an-index-add-refuses-is-told-as-add-tells-it.case/idx`, and `--index` names `https://127.0.0.1:1/idx`: a program reads one index, which its catalogue's `index` line names
+$ cd <work> && heroes add yaml --index https://127.0.0.1:1/idx -C app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: the catalogue reads the index `file://../../../../../tests/golden/fetch/fixedbugs-3119-a-form-naming-an-index-add-refuses-is-told-as-add-tells-it.case/idx`, and `--index` names `https://127.0.0.1:1/idx`: a program reads one index, which its catalogue's `index` line names
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/fixedbugs-3119-a-form-naming-an-index-add-refuses-is-told-as-add-tells-it.case/idx"
+
+[dependencies.kit]
+version = "1.0.0"
+sum = "sha256-51d5b73f1508cff9c6da0b1c060f911b41f6dceb50acedecd3095432f564f687"
+packages = ["flags"]
+heroes.packages:
+kit@1.0.0-a1f973c3119f0cdb

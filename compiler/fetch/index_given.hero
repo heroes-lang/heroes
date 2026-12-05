@@ -1,0 +1,110 @@
+# The index `heroes add` reads (panel 235's R9, its C4, ratified 2026-11-07
+# with the coordinator's ruling of that day: the command line gives the index
+# to `add` alone), and what the verb refuses of it. `fetch/add.hero` asks
+# `line` before any source is asked; `fetch/package_operand.hero` asks
+# `refusal` before it names a form reading that index (defect 3119): `heroes
+# add json/csv --index 'https://h/a b'` was handed `heroes add json --index
+# 'https://h/a b'`, refused when typed for the space in its address, the form
+# written without asking whether `add` reads the index it names.
+
+use cli/argv
+use cli/process
+use cli/strings
+use fetch/address
+use fetch/address_form
+use fetch/index_source
+use fetch/made_repo
+use fetch/staging
+use fetch/transport
+use fetch/verb_place
+use module/catalogue
+
+# The index line the catalogue will hold: its own, or the one `--index`
+# gives where it has none; refused where the two name two indexes, each read
+# in its one form (defect 2455: `file://./../idx` beside a line reading
+# `file://../idx` was refused as another index), the line kept as written.
+function line(inv: argv.Invocation, c: catalogue.Catalogue) -> str?
+    given = argv.value_of(inv, spelling: "--index")
+
+    if given.is_err()
+        return ok(c.index)
+
+    if c.index.len() > 0 && address_form.canonical(c.index) == address_form.canonical(given.must())
+        return ok(c.index)
+
+    if c.index.len() > 0
+        return fail(
+            code: "bad_usage",
+            msg: "the catalogue reads the index `" + c.index + "`, and `--index` names `" + given.must() + "`: a program reads one index, which its catalogue's `index` line names"
+        )
+    return ok(given.must())
+
+# What `heroes add` refuses of the index it reads for `inv`, for the program
+# in `program` whose catalogue is `c`; ok where it reads that index. Asked as
+# the verb asks it and in its order, so a refusal is the verb's own, its code
+# and its words: the line (`line`), then the address's text
+# (`address.shaped`), then, for a `file://` address alone, its place in the
+# program's repository, which git answers in a staging folder made and taken
+# away as `module/unplaced.hero` makes it, so a refusal leaves the program's
+# folder as it found it. What the index then serves is the index's to answer
+# when the verb asks it.
+function refusal(inv: argv.Invocation, tools: transport.Tools, program: str, c: catalogue.Catalogue) -> ()?
+    written = index_source.written_index(line(inv, c: c)?)
+    address.shaped(written)?
+
+    if !strings.starts_with(text: written, prefix: "file://")
+        return ok()
+    ledger: staging.Ledger @= staging.begun(program)?
+    root = transport.root_of(tools, folder: verb_place.dot_if_empty(program), scratch: ledger.folder)
+    staging.ended(@ledger)
+    at = root?
+    return verb_place.unit_of(address.judged(written, root: at))
+
+## Tests
+
+# A program's folder in a repository of its own.
+constant SCRATCH: str
+    "build/selftest-fetch-index-given"
+
+function invoked(words: [str]) -> argv.Invocation
+    return argv.parse(words, dir_probe: process.is_directory).must()
+
+function said(failed: ()?) -> str
+    match failed
+        .ok _  => return ""
+        .err e => return e.code + ": " + e.msg
+
+# Defect 3119: the index a form would name is asked as `add` asks it, and
+# refused in `add`'s words, the catalogue's own line first.
+test "the index add reads is refused in add's words before a form names it, the catalogue's line first (defect 3119)"
+    none = catalogue.parsed(file: "", text: "")
+    held = catalogue.parsed(file: "app/heroes.toml", text: "index = \"https://h/idx\"\n")
+    tools = transport.path_tools()
+    assert !refusal(invoked(["add", "json/csv"]), tools: tools, program: "app/", c: none).is_err()
+    assert !refusal(invoked(["add", "json/csv", "--index", "https://h/a&b"]), tools: tools, program: "app/", c: none).is_err()
+    assert !refusal(invoked(["add", "json/csv", "--index", "https://h/idx"]), tools: tools, program: "app/", c: held).is_err()
+    assert said(refusal(invoked(["add", "json/csv", "--index", "https://h/a b"]), tools: tools, program: "app/", c: none)) == "source_refused: `https://h/a b` holds a space at byte 12, and an address is ASCII with no space or control character, anything else percent-encoded (`%20` for a space)"
+    assert said(refusal(invoked(["add", "json/csv", "--index", "https://h/i?x=1"]), tools: tools, program: "app/", c: none)) == said(address.shaped("https://h/i?x=1"))
+    assert said(refusal(invoked(["add", "json/csv", "--index", "https://h/other"]), tools: tools, program: "app/", c: held)) == "bad_usage: the catalogue reads the index `https://h/idx`, and `--index` names `https://h/other`: a program reads one index, which its catalogue's `index` line names"
+
+# A `file://` index is asked of the program's repository, and the question
+# leaves no `heroes.packages/` behind where none stood.
+test "a file index outside the program's repository is refused as add refuses it, and asking leaves the program's folder as it was (defect 3119)"
+    made_repo.made(SCRATCH).must()
+    process.mkdir_all(SCRATCH + "/app").must()
+    none = catalogue.parsed(file: "", text: "")
+    tools = transport.path_tools()
+    assert !refusal(invoked(["add", "json/csv", "--index", "file://../idx"]), tools: tools, program: SCRATCH + "/app/", c: none).is_err()
+    far = refusal(
+        invoked(["add", "json/csv", "--index", "file:///nowhere/idx"]),
+        tools: tools,
+        program: SCRATCH + "/app/",
+        c: none
+    )
+    assert verb_place.code_of(far) == address.REFUSED
+    assert strings.starts_with(
+        text: verb_place.why(far),
+        prefix: "`file:///nowhere/idx` names `/nowhere/idx`, outside the program's own repository"
+    )
+    assert !process.path_exists(SCRATCH + "/app/heroes.packages")
+    assert !process.remove_tree(SCRATCH).is_err()

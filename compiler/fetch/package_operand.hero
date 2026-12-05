@@ -22,7 +22,9 @@ use cli/argv
 use cli/process
 use cli/shell_quote
 use fetch/address
+use fetch/index_given
 use fetch/told
+use fetch/transport
 use fetch/verb_place
 use module/catalogue
 use module/entry_name
@@ -55,8 +57,11 @@ function shaped(inv: argv.Invocation, operand: str) -> bool
 # is written. The entry's source is no part of the operand, so the refusal
 # names the command that writes the entry from each source, then the one
 # that lists the package, each for the program in `program`, with `-C` where
-# it is not the current folder (defect 3118).
-function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, operand: str) -> [told.Said]
+# it is not the current folder (defect 3118). The form that writes the entry
+# from the index reads the index the line gives, or the catalogue's: where
+# `add` refuses that index, its refusal is told, in its code and its words,
+# never a form that typed is refused for it (defect 3119; `fetch/index_given`).
+function unheld(inv: argv.Invocation, tools: transport.Tools, program: str, c: catalogue.Catalogue, operand: str) -> [told.Said]
     at = slash_of(operand)
     head = operand.slice(from: 0, to: at)
     name = head.slice(from: 0, to: verb_place.at_of(head))
@@ -68,6 +73,10 @@ function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, oper
 
     if private.len() > 0
         return private
+    read = index_given.refusal(inv, tools: tools, program: program, c: c)
+
+    if read.is_err()
+        return [told.refused(failure: read, at: "")]
     first: str @= program_verbs.line(["heroes", "add", head], folder: program)
     given = argv.value_of(inv, spelling: "--index")
 
@@ -223,25 +232,28 @@ test "an entry the catalogue lacks is told so with the commands that add it, and
         file: "app/heroes.toml",
         text: "[dependencies.json]\npath = \"../json\"\n\n[dependencies.yaml]\npath = \"../yaml\"\n"
     )
-    absent = unheld(invoked(["add", "rebel/strings"]), program: "app/", c: none, operand: "rebel/strings")
+    tools = transport.path_tools()
+    absent = unheld(invoked(["add", "rebel/strings"]), tools: tools, program: "app/", c: none, operand: "rebel/strings")
     assert absent.len() == 1 && absent[0].code == "unknown_entry" && told.exit_of(absent[0].code) == 1
     assert absent[0].said == "`rebel/strings` names the package `strings` of the entry `rebel`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add rebel -C app` writes the entry from the index, `heroes add --path <folder> --as rebel -C app` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings -C app` adds `strings` to its `packages` line"
     other = unheld(
-        invoked(["add", "rebel/strings", "--index", "file://../idx"]),
+        invoked(["add", "rebel/strings", "--index", "https://h/idx"]),
+        tools: tools,
         program: "app/",
         c: held,
         operand: "rebel/strings"
     )
-    assert other[0].said == "`rebel/strings` names the package `strings` of the entry `rebel`, and the catalogue `app/heroes.toml` holds no entry `rebel`, whose entries are `json` and `yaml`: `heroes add rebel --index file://../idx -C app` writes the entry from the index, `heroes add --path <folder> --as rebel -C app` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings -C app` adds `strings` to its `packages` line"
+    assert other[0].said == "`rebel/strings` names the package `strings` of the entry `rebel`, and the catalogue `app/heroes.toml` holds no entry `rebel`, whose entries are `json` and `yaml`: `heroes add rebel --index https://h/idx -C app` writes the entry from the index, `heroes add --path <folder> --as rebel -C app` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings -C app` adds `strings` to its `packages` line"
     versioned = unheld(
         invoked(["add", "rebel@0.1.1/strings"]),
+        tools: tools,
         program: "app/",
         c: held,
         operand: "rebel@0.1.1/strings"
     )
     assert versioned[0].code == "bad_usage"
     assert versioned[0].said == "`rebel@0.1.1/strings` writes a version inside a package's name, and a package of an entry is placed at the entry's own version: `heroes add rebel@0.1.1 -C app` writes the entry at that version, and then `heroes add rebel/strings -C app` adds `strings` to its `packages` line"
-    empty = unheld(invoked(["add", "rebel/"]), program: "app/", c: held, operand: "rebel/")
+    empty = unheld(invoked(["add", "rebel/"]), tools: tools, program: "app/", c: held, operand: "rebel/")
     assert empty[0].code == "bad_usage"
     assert empty[0].said == "`rebel/` names no package after its `/`: a package of `rebel` is named as a `use` writes it after `<rebel>/`, names joined by `/`, `heroes add rebel/csv -C app`"
     assert entries_said(none) == ", which holds none"
@@ -251,6 +263,7 @@ test "a private module is never added to a packages line, whatever the catalogue
     held = catalogue.parsed(file: "app/heroes.toml", text: "[dependencies.json]\npath = \"../json\"\n")
     deep = unheld(
         invoked(["add", "rebel/csv/internal/scan"]),
+        tools: transport.path_tools(),
         program: "app/",
         c: held,
         operand: "rebel/csv/internal/scan"
@@ -285,14 +298,54 @@ test "a word add cannot read as a source is told what it is, and an address it r
     assert unread(invoked(["add", "./kit", "--tag", "v1"]), operand: "./kit").len() == 0
 
 # Defect 3100: the form that writes an absent entry from the index names the
-# index the line gave as a POSIX shell takes it whole.
+# index the line gave as a POSIX shell takes it whole; an index `add` reads,
+# since defect 3119, the one this test named until then, `https://h/i?x=1&y=2`,
+# holding a query `add` refuses.
 test "the form that writes an absent entry names its index as a shell reads it whole (defect 3100)"
     none = catalogue.parsed(file: "", text: "")
     said = unheld(
-        invoked(["add", "json/csv", "--index", "https://h/i?x=1&y=2"]),
+        invoked(["add", "json/csv", "--index", "https://h/i&x=1"]),
+        tools: transport.path_tools(),
         program: "app/",
         c: none,
         operand: "json/csv"
     )
     assert said.len() == 1
-    assert said[0].said == "`json/csv` names the package `csv` of the entry `json`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add json --index 'https://h/i?x=1&y=2' -C app` writes the entry from the index, `heroes add --path <folder> --as json -C app` from a folder of yours, or a git address with `--tag` and `--as json` from git; then `heroes add json/csv -C app` adds `csv` to its `packages` line"
+    assert said[0].said == "`json/csv` names the package `csv` of the entry `json`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add json --index 'https://h/i&x=1' -C app` writes the entry from the index, `heroes add --path <folder> --as json -C app` from a folder of yours, or a git address with `--tag` and `--as json` from git; then `heroes add json/csv -C app` adds `csv` to its `packages` line"
+
+# Defect 3119: where `add` refuses the index the line gives, or the one the
+# catalogue reads, the refusal is told in `add`'s code and words, and no form
+# reading that index is written; the catalogue's own line is asked first.
+test "an index add refuses is told as add tells it, never in a form that reads it (defect 3119)"
+    none = catalogue.parsed(file: "", text: "")
+    held = catalogue.parsed(file: "app/heroes.toml", text: "index = \"https://h/idx\"\n")
+    tools = transport.path_tools()
+
+    for index in ["https://h/i?x=1&y=2", "https://h/a b", "ftp://h/idx"]
+        told_it = unheld(
+            invoked(["add", "json/csv", "--index", index]),
+            tools: tools,
+            program: "app/",
+            c: none,
+            operand: "json/csv"
+        )
+        assert told_it.len() == 1 && told_it[0].code == address.REFUSED && told.exit_of(told_it[0].code) == 1
+        assert told_it[0].said == verb_place.why(address.shaped(index))
+
+    other = unheld(
+        invoked(["add", "json/csv", "--index", "https://h/other"]),
+        tools: tools,
+        program: "app/",
+        c: held,
+        operand: "json/csv"
+    )
+    assert other.len() == 1 && other[0].code == "bad_usage"
+    assert other[0].said == "the catalogue reads the index `https://h/idx`, and `--index` names `https://h/other`: a program reads one index, which its catalogue's `index` line names"
+    same = unheld(
+        invoked(["add", "json/csv", "--index", "https://h/idx"]),
+        tools: tools,
+        program: "app/",
+        c: held,
+        operand: "json/csv"
+    )
+    assert same[0].code == "unknown_entry"
