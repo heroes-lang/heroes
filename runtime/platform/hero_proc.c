@@ -913,6 +913,21 @@ static const hero_proc_reason hero_proc_reasons[] = {
     HERO_PROC_ROW(NOT_CONTROLLING, LAYER, 0, UNSUPPORTED, true,
                   "the stream is a terminal, and not this program's controlling terminal, the one whose group in "
                   "front alone this program may set or read (system error {number})"),
+
+    /* A group that is this process's own (defect 3113, measured by lane
+     * b41-errno-sys in the Linux image and on this Mac): named by a child
+     * for a signal to its group or the terminal (`getpgid` of the child
+     * answering `getpgrp`), which would reach this process too; or joined by
+     * a start, whose program is then the one started and not the leader.
+     * Both were `HERO_PROC_INVALID` alone, which the face told as *the
+     * system's process layer refused what it was handed*. */
+    HERO_PROC_ROW(OWN_GROUP, LAYER, 0, INVALID, true,
+                  "\"{program}\" stands in this program's own process group, so the group it names is this "
+                  "program's, which a signal would reach too and which holds its terminal already: a group's "
+                  "call names a child started in a group of its own"),
+    HERO_PROC_ROW(JOIN_OWN_GROUP, LAYER, 0, INVALID, true,
+                  "the child whose group \"{program}\" was to join stands in this program's own process group: "
+                  "a start joins only a group a child of this program was started in as its own"),
 #endif
 };
 
@@ -3080,6 +3095,7 @@ static int64_t hero_proc_group_of(hero_proc_slot *slot) {
     int64_t kind = HERO_PROC_OK;
     int64_t os = 0;
     int64_t stage = 0;
+    int64_t row = 0;
 
     hero_proc_enter();
     if (slot->state == HERO_PROC_STATE_RUNNING) {
@@ -3094,14 +3110,16 @@ static int64_t hero_proc_group_of(hero_proc_slot *slot) {
             os = (int64_t)errno;
             hero_proc_refused(os, HERO_PROC_AT_GROUP_READ, &kind, &stage);
         } else if (group == getpgrp()) {
-            kind = HERO_PROC_INVALID;
+            row = HERO_PROC_WHY_JOIN_OWN_GROUP;
         } else {
             answer = (int64_t)group;
         }
     }
     hero_proc_leave();
 
-    if (answer < 0) {
+    if (answer < 0 && row != 0) {
+        hero_proc_fail_why(row, 0);
+    } else if (answer < 0) {
         (void)hero_proc_answered(kind, stage, os);
     }
     return answer;
@@ -3650,6 +3668,7 @@ int64_t hero_proc_signal(hero_proc *p, int64_t sig, int64_t group) {
     int64_t kind = HERO_PROC_OK;
     int64_t os = 0;
     int64_t stage = 0;
+    int64_t row = 0;
 
     if (sig < 1 || sig >= NSIG || (group != 0 && group != 1)) {
         kind = HERO_PROC_INVALID;
@@ -3679,7 +3698,7 @@ int64_t hero_proc_signal(hero_proc *p, int64_t sig, int64_t group) {
                 os = (int64_t)errno;
                 hero_proc_refused(os, HERO_PROC_AT_GROUP_READ, &kind, &stage);
             } else if (named == getpgrp()) {
-                kind = HERO_PROC_INVALID;
+                row = HERO_PROC_WHY_OWN_GROUP;
             } else if (kill(-named, (int)sig) != 0) {
                 os = (int64_t)errno;
                 hero_proc_refused(os, HERO_PROC_AT_GROUP_SIGNAL, &kind, &stage);
@@ -3689,6 +3708,10 @@ int64_t hero_proc_signal(hero_proc *p, int64_t sig, int64_t group) {
     }
     if (hero_proc_done(slot)) {
         hero_proc_fail(HERO_PROC_NOT_OPEN, 0);
+        return -1;
+    }
+    if (row != 0) {
+        hero_proc_fail_why(row, 0);
         return -1;
     }
     return hero_proc_answered(kind, stage, os);
@@ -3778,7 +3801,7 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
             os = (int64_t)errno;
             hero_proc_refused(os, HERO_PROC_AT_GROUP_READ, &kind, &stage);
         } else if (named == getpgrp()) {
-            kind = HERO_PROC_INVALID;
+            row = HERO_PROC_WHY_OWN_GROUP;
         } else {
             int none = 0;
 
