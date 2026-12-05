@@ -18,6 +18,7 @@ use cli/argv
 use cli/compile
 use cli/environment
 use cli/files
+use cli/given_path
 use cli/input
 use cli/io
 use cli/placed_files
@@ -98,8 +99,11 @@ function run_run(path: str, s: source.Source, inv: argv.Invocation, t: toolchain
         return .ok_exit
 
     # No line of our own before the program's output: stdout is the
-    # program's from here.
-    words: [str] @= [made.must().binary]
+    # program's from here. The binary is started as the file `-o` wrote, a
+    # name with no folder this folder's, never one a search finds (defect
+    # 3104), and its first word is the path started, as a shell's would be.
+    binary = given_path.started_here(made.must().binary)
+    words: [str] @= [binary]
 
     for arg in inv.program_args
         words @ words.push(arg)
@@ -112,7 +116,7 @@ function run_run(path: str, s: source.Source, inv: argv.Invocation, t: toolchain
     calls = abort_calls.file_in(t.build)
     abort_calls.clear(calls)
     given = abort_calls.given(file: calls, beside: symbolized.prepare(sanitize: options.sanitize))
-    ran = process.run_given(program: made.must().binary, words: words, out: "", err: "", given: given)
+    ran = process.run_given(program: binary, words: words, out: "", err: "", given: given)
     abort_calls.tell(file: calls, binary: made.must().binary, root: path)
 
     if !ran.started

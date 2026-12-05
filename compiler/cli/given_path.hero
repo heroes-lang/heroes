@@ -68,6 +68,23 @@ function last_part(path: str) -> str
 function separator(b: u8) -> bool
     return b == '/' || b == '\\' && process.exe_suffix() == ".exe"
 
+# `path`, a file this command wrote, as a program's start is handed it
+# (defect 3104): a name with no folder is searched for by every system's
+# start, never read in the current folder, POSIX's on each folder of `PATH`
+# and Windows' first in the folder `heroes` was started from, so `run -o out`
+# wrote `out` and was told it cannot execute it, and `-o ls` ran the
+# system's `ls`. Such a name is this folder's file, `./out`; a path naming a
+# folder, or rooted, is read as written.
+function started_here(path: str) -> str
+    if rooted(path)
+        return path
+
+    for at in range(from: 0, to: path.len())
+        if separator(path[at])
+            return path
+
+    return "./" + path
+
 ## Tests
 
 test "a rooted path is read as written, any other from the program's folder, and told as written (defect d-lane-blocking-small-1)"
@@ -91,3 +108,16 @@ test "a rooted path is read as written, any other from the program's folder, and
         assert last_part("C:\\x\\lib") == "lib"
     else
         assert last_part("C:\\x\\lib") == "C:\\x\\lib"
+
+# A name with no folder is started as this folder's file, never searched for
+# on `PATH`; one naming its folder, or rooted, as written (defect 3104).
+test "a file this command wrote is started from its folder, a bare name from this one (defect 3104)"
+    assert started_here("out") == "./out" && started_here("café") == "./café"
+    assert started_here("./out") == "./out" && started_here("sub/out") == "sub/out"
+    assert started_here("/abs/out") == "/abs/out" && started_here("../out") == "../out"
+    windows = process.exe_suffix() == ".exe"
+
+    if windows
+        assert started_here("sub\\out.exe") == "sub\\out.exe" && started_here("C:\\x\\out.exe") == "C:\\x\\out.exe"
+    else
+        assert started_here("sub\\out") == "./sub\\out"

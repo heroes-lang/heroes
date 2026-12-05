@@ -21,6 +21,7 @@ use strings
 
 function run_all(scratch: str, compiler: str, @r: report.Report)
     letters_whole(scratch: scratch, compiler: compiler, r: @r)
+    bare_output_run(scratch: scratch, compiler: compiler, r: @r)
     dash_hints_typed(scratch: scratch, compiler: compiler, r: @r)
     hints_typed(scratch: scratch, compiler: compiler, r: @r)
     doc_operands_refused(scratch: scratch, compiler: compiler, r: @r)
@@ -53,12 +54,11 @@ function letters_whole(scratch: str, compiler: str, @r: report.Report)
     first = shell.whole_path("examples/gallery/00-first.hero")
     wrong: [str] @= []
 
-    # `run` is given each name with its folder, `./café`: a name with none
-    # is started as the system reads such a name, on `PATH`, and `run -o out`
-    # is refused at exit 2 after writing the binary, ASCII or not, a defect
-    # of its own this check found on 2026-12-04, drafted apart.
+    # `run` is given each name as `build` is, with no folder: until defect
+    # 3104's repair such a name was started as the system reads one, on
+    # `PATH`, and this check gave `run` the names as `./café`.
     for value in WRITTEN3099
-        for line in [[compiler, "build", first, "--emit-c", "-o", value], [compiler, "build", first, "-o", value], [compiler, "run", first, "-o", "./" + value]]
+        for line in [[compiler, "build", first, "--emit-c", "-o", value], [compiler, "build", first, "-o", value], [compiler, "run", first, "-o", value]]
             ran = shell.attempted_in(scratch: scratch, program: compiler, words: line, given: [], folder: dir)
 
             if ran.is_err() || ran.must().code != 0 || !shell.exists(dir + "/" + value)
@@ -124,6 +124,87 @@ function letters_whole(scratch: str, compiler: str, @r: report.Report)
         report.keep_failure(@r, label: label, detail: wrong.join("\n"))
         return
     report.keep_pass(@r)
+
+# **`run -o` given a name with no folder starts the file it wrote** (defect
+# 3104). `run x.hero -o out` wrote `out` and exited 2, *cannot execute out*,
+# since a name with no folder is searched for on `PATH` by the system's start
+# and never read in the current folder; `-o ls` ran the system's `ls` at exit
+# 0. Asked here of a decoy, programs named as `-o` is given each name, in a
+# folder put first on the command's `PATH`, so the check holds whatever the
+# machine's `PATH` holds, `.` included: the program's own output is what each
+# run prints, at exit 0, and never the decoy's. On Windows, whose start reads
+# the current folder before `PATH`, the decoy is found by no run either way.
+function bare_output_run(scratch: str, compiler: str, @r: report.Report)
+    label = "surface/`run -o` given a name with no folder starts the file it wrote, never one a search of `PATH` finds (defect 3104)"
+    dir = scratch + "/bare3104"
+    _ = shell.remove_tree(dir).is_err()
+
+    if shell.mkdir_all(dir + "/decoy").is_err() || write_file(path: dir + "/decoy.hero", text: "function main()\n    print(\"a decoy found on PATH\")\n").is_err()
+        report.keep_failure(@r, label: label, detail: "  the folder " + dir + " could not be made")
+        return
+    first = shell.whole_path("examples/gallery/00-first.hero")
+    decoys = shell.whole_path(dir + "/decoy")
+    wrong: [str] @= []
+    meant = shell.attempted_in(
+        scratch: scratch,
+        program: compiler,
+        words: [compiler, "run", first],
+        given: [],
+        folder: dir
+    )
+
+    if meant.is_err() || meant.must().code != 0
+        report.keep_failure(@r, label: label, detail: "  `run " + first + "` did not run: " + shell.ending(meant))
+        return
+    separator: str @= ":"
+
+    if shell.exe_suffix() == ".exe"
+        separator @ ";"
+    path = shell.env("PATH").default("")
+    given = [shell.Variable(name: "PATH", value: decoys + separator + path)]
+
+    for name in BARE3104
+        built = shell.attempted_in(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "build", shell.whole_path(dir + "/decoy.hero"), "-o", decoys + "/" + name],
+            given: [],
+            folder: dir
+        )
+
+        if built.is_err() || built.must().code != 0
+            wrong @ wrong.push("  the decoy `" + name + "` was not built: " + shell.ending(built))
+            continue
+        ran = shell.attempted_in(
+            scratch: scratch,
+            program: compiler,
+            words: [compiler, "run", first, "-o", name],
+            given: given,
+            folder: dir
+        )
+
+        if ran.is_err() || ran.must().code != 0 || ran.must().out != meant.must().out || !shell.exists(dir + "/" + name + shell.exe_suffix())
+            wrong @ wrong.push(
+                "  `run " + first + " -o " + name + "`, a decoy `" + name + "` first on `PATH`, did not run the program it wrote: " + shell.ending(ran) + printed(ran)
+            )
+
+    _ = shell.remove_tree(dir).is_err()
+
+    if wrong.len() > 0
+        report.keep_failure(@r, label: label, detail: wrong.join("\n"))
+        return
+    report.keep_pass(@r)
+
+# What a run printed on stdout, told after its ending.
+function printed(ran: shell.Run?) -> str
+    return match ran
+        .ok r  => ", printing `" + strings.trimmed(r.out) + "`"
+        .err _ => ""
+
+# The names `run -o` is given with no folder, each a decoy's on `PATH`: one
+# of ASCII and one above it.
+constant BARE3104: [str]
+    ["out", "café"]
 
 # `words` refused at exit 2 with `word` named on stderr, and never an abort.
 function refused_named(scratch: str, compiler: str, words: [str], word: str, @wrong: [str])
