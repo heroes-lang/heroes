@@ -825,8 +825,9 @@ static const hero_proc_reason hero_proc_reasons[] = {
      * of `kill` and `getpgid`, a process that has ended (`HERO_PROC_ENDED`,
      * or no failure for a signal to the process alone, which is sent
      * nothing); ENOTTY of the terminal's calls, and ENXIO measured beside
-     * it, a stream that is not this process's controlling terminal
-     * (`HERO_PROC_UNSUPPORTED`, the face's documented kind). Linux's
+     * it, a stream that is not this process's controlling terminal (the
+     * layer's row `NOT_CONTROLLING`, of the face's documented kind
+     * `HERO_PROC_UNSUPPORTED`, defect 3112). Linux's
      * tcsetpgrp answers ESRCH, not on its page, for a group that no longer
      * stands, which the table's lock keeps from a group read from a child
      * (the stage's last row holds it). */
@@ -898,6 +899,20 @@ static const hero_proc_reason hero_proc_reasons[] = {
     HERO_PROC_ROW(GROUP_READ_REFUSED, GROUP_READ, HERO_PROC_ANY, OTHER, true,
                   "the system did not tell which process group the child that names the group stands in "
                   "(system error {number})"),
+
+    /* The layer's own refusals of the terminal's calls (defect 3112,
+     * measured by lane b41-errno-sys on this Mac): a stream that is no
+     * terminal at all (`hero_proc_no_terminal`, asked first, `isatty`'s
+     * number), and a terminal that is not this process's controlling one
+     * (`tcsetpgrp` or `tcgetpgrp` answering ENOTTY or ENXIO after it). Both
+     * were `HERO_PROC_UNSUPPORTED` alone, which the face told as *this
+     * platform has no such request*, false of POSIX; the kind stays the
+     * face's documented one. */
+    HERO_PROC_ROW(NO_TERMINAL, LAYER, 0, UNSUPPORTED, true,
+                  "the stream is no terminal, and only a terminal has a group in front (system error {number})"),
+    HERO_PROC_ROW(NOT_CONTROLLING, LAYER, 0, UNSUPPORTED, true,
+                  "the stream is a terminal, and not this program's controlling terminal, the one whose group in "
+                  "front alone this program may set or read (system error {number})"),
 #endif
 };
 
@@ -3700,12 +3715,12 @@ static int hero_proc_put_in_front(int fd, pid_t group) {
 
 /* A terminal's refusal `why`, asked of a stream that IS a terminal
  * (`hero_proc_no_terminal` answered first): one that is not this process's
- * controlling terminal is one this platform does not have for the stream,
- * the layer's own `HERO_PROC_UNSUPPORTED` into `*kind`; any other number is
- * met at `HERO_PROC_AT_TERMINAL`, a row of the table, into `*stage`. */
-static void hero_proc_terminal_refused(int why, int64_t *kind, int64_t *stage) {
+ * controlling terminal is the layer's own row `NOT_CONTROLLING` into `*row`
+ * (defect 3112); any other number is met at `HERO_PROC_AT_TERMINAL`, a row of
+ * the table, into `*stage`. */
+static void hero_proc_terminal_refused(int why, int64_t *row, int64_t *stage) {
     if (why == ENOTTY || why == ENXIO) {
-        *kind = HERO_PROC_UNSUPPORTED;
+        *row = HERO_PROC_WHY_NOT_CONTROLLING;
     } else {
         *stage = HERO_PROC_AT_TERMINAL;
     }
@@ -3742,6 +3757,7 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
     int64_t kind = HERO_PROC_OK;
     int64_t os = 0;
     int64_t stage = 0;
+    int64_t row = 0;
     int64_t fd = hero_stream_hold(terminal);
 
     if (fd < 0) {
@@ -3768,13 +3784,13 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
 
             if (hero_proc_no_terminal((int)fd, &none)) {
                 os = (int64_t)none;
-                kind = HERO_PROC_UNSUPPORTED;
+                row = HERO_PROC_WHY_NO_TERMINAL;
             } else {
                 int why = hero_proc_put_in_front((int)fd, named);
 
                 if (why != 0) {
                     os = (int64_t)why;
-                    hero_proc_terminal_refused(why, &kind, &stage);
+                    hero_proc_terminal_refused(why, &row, &stage);
                 }
             }
         }
@@ -3784,6 +3800,10 @@ int64_t hero_proc_give_terminal(hero_stream *terminal, hero_proc *p) {
 
     if (hero_proc_done(slot)) {
         hero_proc_fail(HERO_PROC_NOT_OPEN, 0);
+        return -1;
+    }
+    if (row != 0) {
+        hero_proc_fail_why(row, os);
         return -1;
     }
     return hero_proc_answered(kind, stage, os);
@@ -3806,18 +3826,22 @@ int64_t hero_proc_take_terminal(hero_stream *terminal) {
 
     if (hero_proc_no_terminal((int)fd, &none)) {
         (void)hero_stream_release(terminal);
-        hero_proc_fail(HERO_PROC_UNSUPPORTED, (int64_t)none);
+        hero_proc_fail_why(HERO_PROC_WHY_NO_TERMINAL, (int64_t)none);
         return -1;
     }
     int why = hero_proc_put_in_front((int)fd, getpgrp());
-    int64_t kind = HERO_PROC_OK;
+    int64_t row = 0;
     int64_t stage = 0;
 
     (void)hero_stream_release(terminal);
     if (why != 0) {
-        hero_proc_terminal_refused(why, &kind, &stage);
+        hero_proc_terminal_refused(why, &row, &stage);
     }
-    return hero_proc_answered(kind, stage, (int64_t)why);
+    if (row != 0) {
+        hero_proc_fail_why(row, (int64_t)why);
+        return -1;
+    }
+    return hero_proc_answered(HERO_PROC_OK, stage, (int64_t)why);
 #endif
 }
 
@@ -3837,18 +3861,23 @@ int64_t hero_proc_holds_terminal(hero_stream *terminal) {
 
     if (hero_proc_no_terminal((int)fd, &none)) {
         (void)hero_stream_release(terminal);
-        hero_proc_fail(HERO_PROC_UNSUPPORTED, (int64_t)none);
+        hero_proc_fail_why(HERO_PROC_WHY_NO_TERMINAL, (int64_t)none);
         return -1;
     }
     pid_t front = tcgetpgrp((int)fd);
     int why = errno;
-    int64_t kind = HERO_PROC_OK;
+    int64_t row = 0;
     int64_t stage = 0;
 
     (void)hero_stream_release(terminal);
     if (front < 0) {
-        hero_proc_terminal_refused(why, &kind, &stage);
-        return hero_proc_answered(kind, stage, (int64_t)why);
+        hero_proc_terminal_refused(why, &row, &stage);
+
+        if (row != 0) {
+            hero_proc_fail_why(row, (int64_t)why);
+            return -1;
+        }
+        return hero_proc_answered(HERO_PROC_OK, stage, (int64_t)why);
     }
     hero_proc_clear();
     return front == getpgrp() ? 1 : 0;

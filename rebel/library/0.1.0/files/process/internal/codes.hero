@@ -8,11 +8,13 @@ use process/internal/fixture
 
 # The numbers this system gives a path that cannot be followed, from its own
 # `errno.h`, for the tests: ELOOP is 62 on macOS and 40 on Linux (measured,
-# defect 3089).
+# defect 3089); and the one `isatty` gives a stream that is no terminal
+# (defect 3112).
 extern "errno.h"
     constant ENOTDIR: i64
     constant ELOOP: i64
     constant ENAMETOOLONG: i64
+    constant ENOTTY: i64
 
 constant NOT_FOUND: str
     "not_found"
@@ -61,9 +63,12 @@ function of<T>(code: str, asked: str, why: str) -> T?
 # signal-permission-words, lane proctable's, measured): a signal, the
 # terminal, a group read, `program` the child's. It was this function's
 # `HERO_PROC_DENIED` words, *the system will not run* the program, of a child
-# that runs. The words below by kind alone are the floor's own refusals, a
-# wait's, and a start's that failed before the launch on a stream or a
-# group's leader.
+# that runs. **And the layer's own refusals of a terminal's call** (defect
+# 3112): a stream that is no terminal, or not this process's controlling
+# terminal, by its row; their kind alone said *this platform has no such
+# request*, which is Windows' alone. The words below by kind alone are the
+# floor's own refusals, a wait's, and a start's that failed before the launch
+# on a stream or a group's leader.
 function last<T>(asked: str, program: str, dir: str) -> T?
     kind = hero_proc.last_error()
     os_number = hero_proc.last_os_error()

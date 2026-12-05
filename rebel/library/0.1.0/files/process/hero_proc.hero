@@ -137,6 +137,8 @@ extern "hero_proc.h" layer
     constant HERO_PROC_WHY_TERMINAL_DESCRIPTOR: i64
     constant HERO_PROC_WHY_TERMINAL_REFUSED: i64
     constant HERO_PROC_WHY_GROUP_READ_REFUSED: i64
+    constant HERO_PROC_WHY_NO_TERMINAL: i64
+    constant HERO_PROC_WHY_NOT_CONTROLLING: i64
     # What each of the child's input, output and error is: the parent's own,
     # the null device, a new pipe, or a stream the program holds.
     constant HERO_PROC_STDIO_PARENT: i64

@@ -142,9 +142,10 @@ typedef struct hero_proc hero_proc;
  * signal-permission-words, lane proctable's, measured): a signal to the
  * process or to its group, the terminal handed to a group or taken back, a
  * group read; each its stage below, and the same doors. A refusal the layer
- * makes itself, a child that has ended, a group that is this process's own, a
- * stream that is no terminal or not this process's controlling one, has
- * none: its kind says it. */
+ * makes itself, a child that has ended, a group that is this process's own,
+ * has none: its kind says it. A stream that is no terminal and one that is
+ * not this process's controlling terminal are the layer's own rows (defect
+ * 3112): each was its kind alone, told as a request this platform has not. */
 
 /* Where a call met its reason. */
 /* The layer's own measure of what it was handed, before the system is asked:
@@ -256,6 +257,11 @@ typedef struct hero_proc hero_proc;
 #define HERO_PROC_WHY_TERMINAL_DESCRIPTOR 77
 #define HERO_PROC_WHY_TERMINAL_REFUSED 78
 #define HERO_PROC_WHY_GROUP_READ_REFUSED 79
+/* The layer's own refusals of a call that is no start, each a row of its own
+ * at `HERO_PROC_AT_LAYER`: a stream that is no terminal, and one that is not
+ * this process's controlling terminal (defect 3112). */
+#define HERO_PROC_WHY_NO_TERMINAL 80
+#define HERO_PROC_WHY_NOT_CONTROLLING 81
 
 /* What each of the child's input, output and error is, for
  * `hero_proc_start`. */

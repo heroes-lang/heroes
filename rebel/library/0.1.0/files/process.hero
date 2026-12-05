@@ -2221,6 +2221,37 @@ test "give_terminal, take_terminal and holds_terminal: a stream that is no termi
     io.close(@reader).must()
     io.close(@writer).must()
 
+# Defect 3112: a stream that is no terminal is told so, by the floor's own row,
+# under the face's documented `unsupported`; it was *this platform has no such
+# request*, false of POSIX, which has it. A terminal that is not this
+# process's controlling one has its own row, which the walk feeds
+# (`process/internal/whys`) and a pty's master makes outside the tests.
+test "give_terminal, take_terminal and holds_terminal: a stream that is no terminal is told so, never a request this platform lacks (defect 3112)"
+    if fixture.on_windows()
+        return
+    pair = io.pipe().must()
+    reader @= pair.reader
+    writer @= pair.writer
+    child @= start(with_own_group(command(fixture.sleeper(), fixture.sleeper_arguments(30)))).must()
+    none = f"the stream is no terminal, and only a terminal has a group in front (system error {codes.ENOTTY})"
+
+    match give_terminal(child, terminal: reader)
+        .ok _  => assert false
+        .err e => assert e.code == UNSUPPORTED && e.msg == f"giving the terminal to the group of \"{child.command.program}\": {none}"
+
+    match take_terminal(reader)
+        .ok _  => assert false
+        .err e => assert e.code == UNSUPPORTED && e.msg == f"taking the terminal back: {none}"
+
+    match holds_terminal(reader)
+        .ok _  => assert false
+        .err e => assert e.code == UNSUPPORTED && e.msg == f"asking who holds the terminal: {none}"
+
+    kill(child).must()
+    _ = wait(@child).must()
+    io.close(@reader).must()
+    io.close(@writer).must()
+
 # This process counts the request to end, which the platform layer hands over
 # as it hands Ctrl-C, and a signal of the runtime's own door, and a child it
 # started sends it three of each: each is counted and none ends the test
