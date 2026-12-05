@@ -18,6 +18,7 @@ use issue_pace
 use issue_wire
 use item_shape
 use md_links
+use module_text
 use package_rules
 use placed_trees
 use portable
@@ -3031,6 +3032,20 @@ function marked_at(text: str, at: i64, needle: str) -> bool
 # wider than the fact: the header is legitimate because a `.hero` in the same
 # directory says `extern "13-lease.h"`, so that is what is read, and a stray
 # `probe.c` in the gallery is still reported.
+#
+# **And a C file the net compiles by its path is the net's** (2026-12-05).
+# `tests/runtime/hero_printing_cups.c` holds the printing member's copies of
+# CUPS to CUPS's own header (panel 266's R1, defect 2865): no program's build
+# reads it and no `extern` names it, since the member reads no `cups.h`, and
+# the `runtime` suite hands it to clang by its path (`CUPS_CHECK`). Listing
+# `tests/runtime/` here is the directory wider than the fact the gallery was
+# refused for; moving the file under `runtime/` would have the runtime suite,
+# which judges every `.c` and `.h` under that folder by its rules, read a
+# check as the runtime a program carries. So the claim is read where the net
+# names the file: a module of `tests/harness/` whose code, its comments and
+# its `test` blocks left out, holds the path whole as a string literal
+# (`net_named`). A stray `probe.c` beside it is still reported, and so is the
+# file itself on the day no suite names it.
 function c_files(@r: report.Report, living: [str])
     # No leading `./`: `git ls-files` spells a path from the repository root,
     # where `find .` spelled it from the current directory.
@@ -3039,6 +3054,7 @@ function c_files(@r: report.Report, living: [str])
     # Linux with SELinux enforcing, which no leg of the net is.
     owns: [str] = ["runtime/", "seed/", "docs/platforms/"]
     strays: [str] @= []
+    by_net = net_named(living)
 
     for path in living
         if !strings.has_suffix(s: path, suffix: ".c") && !strings.has_suffix(s: path, suffix: ".h")
@@ -3049,7 +3065,7 @@ function c_files(@r: report.Report, living: [str])
             if strings.has_prefix(s: path, prefix: dir)
                 owned @ true
 
-        if !owned && !claimed(path: path, living: living)
+        if !owned && !claimed(path: path, living: living) && by_net[path].is_err()
             strays @ strays.push("    " + path)
 
     if strays.len() > 0
@@ -3078,6 +3094,39 @@ function claimed(path: str, living: [str]) -> bool
             return true
 
     return false
+
+# Every path the net names whole in a string literal of its code: each module
+# of `tests/harness/`, its plain literals read by `code_literals`. The
+# literals kept are the net's own reads, a path it hands a compiler, a reader
+# or a check; one holding more than the path, a clang message quoting it, is
+# no claim, since the lookup asks the path whole.
+function net_named(living: [str]) -> {str: bool}
+    held: {str: bool} @= {}
+
+    for other in living
+        if !strings.has_prefix(s: other, prefix: "tests/harness/") || !strings.has_suffix(s: other, suffix: ".hero")
+            continue
+        text = read_file(other)
+
+        if text.is_err()
+            continue
+
+        for literal in code_literals(text.must())
+            held[literal] @ true
+
+    return held
+
+# The plain string literals of a module's code, its comments and its `test`
+# blocks left out (`module_text`): a path a test asserts or a comment cites
+# is no read of the net's.
+function code_literals(text: str) -> [str]
+    out: [str] @= []
+
+    for piece in module_text.pieces(module_text.without_tests(text))
+        if piece.kind == module_text.PLAIN
+            out @ out.push(piece.text)
+
+    return out
 
 # Whether `text` carries a line `extern "<header>"` at column zero, which is
 # where every `extern` in this tree stands. A quoted header is the one the
@@ -3111,6 +3160,22 @@ test "a C file is claimed by an `extern` at column zero in a program beside it, 
     assert !beside(other: "examples/13-lease.hero", dir: "examples/gallery/")
     assert !beside(other: "examples/gallery/deeper/13-lease.hero", dir: "examples/gallery/")
     assert !beside(other: "tests/golden/run/13-lease.hero", dir: "examples/gallery/")
+
+test "a path the net's code names whole is a claim, and a comment's, a test's or a longer literal's is none"
+    rows = [
+        "# reads `tests/runtime/cited.c` by hand"
+        "constant CHECK: str"
+        "    \"tests/runtime/named.c\""
+        ""
+        "function told() -> str"
+        "    return \"tests/runtime/quoted.c:31:10: fatal error\" # `tests/runtime/after.c`"
+        ""
+        "test \"a test's literal\""
+        "    assert told() != \"tests/runtime/tested.c\""
+        ""
+    ]
+    text = rows.join("\n")
+    assert code_literals(text) == ["tests/runtime/named.c", "tests/runtime/quoted.c:31:10: fatal error"]
 
 # Directories this repository HAS HAD, beside the ones it has. **Panel 086's
 # measured hole, closed rather than recorded**: anchoring a claim on directories
