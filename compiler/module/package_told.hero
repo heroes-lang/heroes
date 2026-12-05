@@ -36,6 +36,7 @@ use module/catalogue
 use module/paths
 use module/placed
 use module/private
+use module/program_verbs
 use module/reached
 use module/spelling
 use module/unlisted
@@ -104,23 +105,24 @@ function unknown(s: source.Source, used: ast.Use, name: str, told: [diag.Diagnos
 # catalogue the author writes; a placed tree is read only where it sums to
 # its entry's `sum` (R7), so a fetch places the very tree that names it.
 function owner_lacks(s: source.Source, owner: str, entry: str) -> str
+    base = paths.directory_text(s.name)
     opening = "`<" + entry + ">` is no entry of the catalogue of the package `" + owner + "`, `" + root_of(s, alias: owner) + catalogue.FILE + "`: the package names a package its catalogue does not hold"
 
     for p in s.reached.packages
         if p.alias == owner && p.unverified
             return opening + ", and the package is the folder its `path` names, read where it stands and never fetched, so that catalogue is yours to write — `heroes add` with `-C " + shell_quote.word(p.root) + "` writes the entry there, and the program's catalogue, which holds every package of the build, must hold it too"
 
-    return opening + ", and its tree is the one its `sum` names, as it was published, so `heroes fetch` would place it as it is — the package's catalogue is its author's to repair, and `heroes add` with another version or tag of `" + owner + "`, one whose catalogue holds the entry, is the program's way round"
+    return opening + ", and its tree is the one its `sum` names, as it was published, so " + program_verbs.fetch(folder: base) + " would place it as it is — the package's catalogue is its author's to repair, and `" + program_verbs.line(["heroes", "add"], folder: base) + "` with another version or tag of `" + owner + "`, one whose catalogue holds the entry, is the program's way round"
 
 # `<json>` is no entry: of no catalogue, there being none, or of the program's.
 # A `guess` takes the brackets off where the program's own module of that
 # path is there (R18).
 function no_entry(s: source.Source, listed: catalogue.Catalogue, entry: str, inside: str, span: token.Span) -> diag.Diagnostic
     base = paths.directory_text(s.name)
-    message: str @= "`<" + entry + ">` names no entry: there is no catalogue `" + base + catalogue.FILE + "` beside `" + s.name + "`, the file you compile, and a package's module is read only through its entry there — `" + shell_quote.line(["heroes", "add", entry]) + "` writes one"
+    message: str @= "`<" + entry + ">` names no entry: there is no catalogue `" + base + catalogue.FILE + "` beside `" + s.name + "`, the file you compile, and a package's module is read only through its entry there — " + program_verbs.add([entry], folder: base) + " writes one"
 
     if listed.file.len() > 0
-        message @ "`<" + entry + ">` is no entry of the catalogue `" + listed.file + "`" + entries_said(listed) + " — `" + shell_quote.line(["heroes", "add", entry]) + "` writes one"
+        message @ "`<" + entry + ">` is no entry of the catalogue `" + listed.file + "`" + entries_said(listed) + " — " + program_verbs.add([entry], folder: base) + " writes one"
     d: diag.Diagnostic @= diag.new_diagnostic(code: "unknown_entry", message: message, span: span)
 
     # A GUESS, never certain: where the catalogue or its entry was deleted,
@@ -187,7 +189,7 @@ function own_unknown(s: source.Source, uses: [ast.Use], used: ast.Use, name: str
 # plain message alone, R18 being asked in the program's own files only).
 # `inside` is the module's path in the package, `written` the line's text.
 function in_package(s: source.Source, used: ast.Use, package: reached.Package, inside: str, written: str) -> diag.Diagnostic
-    lacks = unlisted.part_lacks(package, inside: inside, span: used.name)
+    lacks = unlisted.part_lacks(package, inside: inside, span: used.name, folder: paths.directory_text(s.name))
 
     if lacks.len() > 0
         # The version holds the module and the part does not: one private to

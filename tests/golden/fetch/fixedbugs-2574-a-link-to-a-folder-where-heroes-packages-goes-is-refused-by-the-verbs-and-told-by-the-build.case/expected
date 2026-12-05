@@ -12,7 +12,7 @@ $ heroes check <work>/app/main.hero
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<json>` cannot be read: a link to a folder stands at `<work>/app/heroes.packages`, where the program's packages are placed, and `heroes fetch` places nothing there: the packages are placed only in a folder of the program's own, never through a link — move it out of the program's folder to keep it, or remove it, and `heroes fetch` places the packages
+error[package_unread]: `<json>` cannot be read: a link to a folder stands at `<work>/app/heroes.packages`, where the program's packages are placed, and `heroes fetch -C <work>/app` places nothing there: the packages are placed only in a folder of the program's own, never through a link — move it out of the program's folder to keep it, or remove it, and `heroes fetch -C <work>/app` places the packages
   at <work>/app/main.hero:5:5
     |
   5 | use <json>/parse

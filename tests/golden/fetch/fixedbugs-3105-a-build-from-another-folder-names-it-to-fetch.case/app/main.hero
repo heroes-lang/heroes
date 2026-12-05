@@ -1,0 +1,9 @@
+# A program in a folder of its own, built from the folder above it, its
+# catalogue naming `json` and nothing placed (defect 3105): the build hands
+# back `heroes fetch -C app`, which typed there places the tree, and the
+# build then passes. Until then it handed back `heroes fetch`, which typed
+# there found no catalogue.
+use <json>/parse  #~ package_unread
+
+function main()
+    print(parse.x())

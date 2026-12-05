@@ -1,0 +1,72 @@
+# The verbs that act on a program's catalogue, `heroes add` and `heroes
+# fetch`, as a build's message names them for the reader to type (design.md
+# §4.17; defect 3105). Both read and write the catalogue of the folder they
+# run in where no `-C` names another (`cli/table.hero`'s `-C`: *the program's
+# folder, where its heroes.toml is (default: the current folder)*), so a
+# command a message named for a program in another folder, typed where the
+# build ran, acted on another folder's catalogue: `heroes check
+# app/main.hero` was told `heroes add json` writes the catalogue it lacks,
+# which typed there wrote `./heroes.toml` and `./heroes.packages` at exit 0,
+# and the check was refused again in the same words; told `heroes fetch`
+# places a tree, which typed there found no catalogue at all. Every such
+# command names the program's folder with `-C` wherever that folder is not
+# the current one, its words quoted as a shell reads them
+# (`cli/shell_quote`).
+#
+# `folder` is the program's folder as a prefix of its files' paths: "" or
+# `./` for the current one, else the folder with a `/` after it, as
+# `module/paths`' `directory_text` and `fetch/verb_place`'s `program_of` give
+# it.
+
+use cli/shell_quote
+
+# `words`, a command acting on the program in `folder`, as a message writes
+# it between backticks: each word quoted where a shell would read it, then
+# `-C` and the folder where it is not the current one.
+function line(words: [str], folder: str) -> str
+    out: [str] @= words
+
+    if !here(folder)
+        out @ out.push("-C").push(unslashed(folder))
+    return shell_quote.line(out)
+
+# `heroes add` with `operands` for the program in `folder`, between
+# backticks.
+function add(operands: [str], folder: str) -> str
+    words: [str] @= ["heroes", "add"]
+
+    for one in operands
+        words @ words.push(one)
+
+    return "`" + line(words, folder: folder) + "`"
+
+# `heroes fetch` for the program in `folder`, between backticks.
+function fetch(folder: str) -> str
+    return "`" + line(["heroes", "fetch"], folder: folder) + "`"
+
+# Whether `folder` is the folder a command runs in, which no `-C` names.
+function here(folder: str) -> bool
+    return folder == "" || folder == "./" || folder == "."
+
+# `folder` without the `/` after it, as `-C` is given it; the root stays `/`.
+function unslashed(folder: str) -> str
+    if folder.len() > 1 && folder[folder.len() - 1] == '/'
+        return folder.slice(from: 0, to: folder.len() - 1)
+    return folder
+
+## Tests
+
+# The command a message names is the one meant where the build ran (defect
+# 3105): bare in the program's own folder, `-C` and the folder elsewhere,
+# each word quoted as a shell reads it.
+test "a command a message names for a program reads its folder with -C wherever that is not the current one (defect 3105)"
+    assert add(["json"], folder: "") == "`heroes add json`"
+    assert add(["json"], folder: "./") == "`heroes add json`"
+    assert add(["json"], folder: "app/") == "`heroes add json -C app`"
+    nothing: [str] = []
+    assert add(nothing, folder: "../app/") == "`heroes add -C ../app`"
+    assert add(["kit/flags"], folder: "/abs/app/") == "`heroes add kit/flags -C /abs/app`"
+    assert fetch(folder: "") == "`heroes fetch`"
+    assert fetch(folder: "my app/") == "`heroes fetch -C 'my app'`"
+    assert fetch(folder: "/") == "`heroes fetch -C /`"
+    assert line(["heroes", "add", "https://h/a&b"], folder: "app/") == "heroes add 'https://h/a&b' -C app"

@@ -12,7 +12,7 @@ $ cd <work> && heroes add -C app --path ../local/lib
 exit 1
 stdout:
 stderr:
-error[catalogue_refused]: `app/heroes.toml` is a link to a chain of links the system cannot follow, where a catalogue is a file: make it name one, or remove it and `heroes add` writes one
+error[catalogue_refused]: `app/heroes.toml` is a link to a chain of links the system cannot follow, where a catalogue is a file: make it name one, or remove it and `heroes add -C app` writes one
 heroes.toml:
 (none)
 heroes.packages:

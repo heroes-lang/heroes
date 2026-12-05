@@ -1,0 +1,9 @@
+# A program in a folder of its own, built from the folder above it with no
+# catalogue (defect 3105): the build hands back `heroes add json -C app`,
+# which typed there writes `app/heroes.toml`, and the build then passes.
+# Until then it handed back `heroes add json`, which typed there wrote the
+# catalogue of the folder above, and the build was refused again.
+use <json>/parse  #~ unknown_entry
+
+function main()
+    print(parse.x())

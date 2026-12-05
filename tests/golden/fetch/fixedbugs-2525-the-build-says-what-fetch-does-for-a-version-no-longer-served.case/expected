@@ -2,7 +2,7 @@ $ heroes check <work>/app/main.hero
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<json>` cannot be read: the package `json` is in the catalogue and not placed: `heroes fetch` places it at `<work>/app/heroes.packages/json@1.0.0-10e7dfa86928c76f/`, while the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-the-build-says-what-fetch-does-for-a-version-no-longer-served.case/idx` serves json 1.0.0 at the catalogue's `sum`; where it does not, `heroes fetch` says so, and `heroes add json` writes the entry at a version it serves
+error[package_unread]: `<json>` cannot be read: the package `json` is in the catalogue and not placed: `heroes fetch -C <work>/app` places it at `<work>/app/heroes.packages/json@1.0.0-10e7dfa86928c76f/`, while the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-the-build-says-what-fetch-does-for-a-version-no-longer-served.case/idx` serves json 1.0.0 at the catalogue's `sum`; where it does not, `heroes fetch -C <work>/app` says so, and `heroes add json -C <work>/app` writes the entry at a version it serves
   at <work>/app/main.hero:3:5
     |
   3 | use <json>/parse  #~ package_unread

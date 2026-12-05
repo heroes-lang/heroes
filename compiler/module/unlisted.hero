@@ -24,7 +24,6 @@
 # <entry>/<path>`, which writes the name into the line (`fetch/add_package.hero`).
 
 use ast
-use cli/shell_quote
 use diag
 use module/catalogue
 use module/fingerprint
@@ -32,6 +31,7 @@ use module/listing
 use module/paths
 use module/placed
 use module/private
+use module/program_verbs
 use module/reached
 use source
 use token
@@ -87,9 +87,10 @@ function refused(s: source.Source, entry: str, inside: str, listed: [str], span:
         message: "`<" + entry + ">/" + inside + "` is not among the packages the entry `" + entry + "` places, the ones its `packages` line names",
         span: span
     )
-    file = paths.directory_text(s.name) + catalogue.FILE
+    folder = paths.directory_text(s.name)
+    file = folder + catalogue.FILE
     d.notes @ d.notes.push(
-        "`" + file + "`'s `[dependencies." + entry + "]` places " + said(listed) + ", with the modules each one uses; `" + shell_quote.line(["heroes", "add", entry + "/" + inside]) + "` adds `" + inside + "` to its `packages` line, and a program names every package it uses there"
+        "`" + file + "`'s `[dependencies." + entry + "]` places " + said(listed) + ", with the modules each one uses; " + program_verbs.add([entry + "/" + inside], folder: folder) + " adds `" + inside + "` to its `packages` line, and a program names every package it uses there"
     )
     return d
 
@@ -100,16 +101,17 @@ function refused(s: source.Source, entry: str, inside: str, listed: [str], span:
 # named when it was placed; a line changed since, or a module another package
 # reaches, is placed by `heroes fetch` or listed by `heroes add`; a private
 # module by `heroes fetch` alone, its owner's placing placing it, and never
-# listed (defect 2613).
-function part_lacks(package: reached.Package, inside: str, span: token.Span) -> [diag.Diagnostic]
+# listed (defect 2613). Each command names the program's folder, `folder`,
+# where it is not the current one (`module/program_verbs`, defect 3105).
+function part_lacks(package: reached.Package, inside: str, span: token.Span, folder: str) -> [diag.Diagnostic]
     kept = fingerprint.kept_listing(package.opened).default("")
 
     if kept.len() == 0
         return []
-    repair: str @= "`heroes fetch` places what the line names now, and `" + shell_quote.line(["heroes", "add", package.alias + "/" + inside]) + "` adds a package it does not name"
+    repair: str @= program_verbs.fetch(folder: folder) + " places what the line names now, and " + program_verbs.add([package.alias + "/" + inside], folder: folder) + " adds a package it does not name"
 
     if private.owner_of("<" + package.alias + ">/" + inside).len() > 0
-        repair @ "`heroes fetch` places what the line names now and the modules those use"
+        repair @ program_verbs.fetch(folder: folder) + " places what the line names now and the modules those use"
 
     # ORDER: none — an existence test, so every order gives one answer.
     for line in keys(fingerprint.kept_lines(kept))

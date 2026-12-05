@@ -2,7 +2,7 @@ $ heroes check <work>/app/main.hero
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<greet>` cannot be read: the package `greet` is in the catalogue and not placed: `heroes fetch` places it at `<work>/app/heroes.packages/greet@v1-93622938385253b0/`, while `file://../git/greet` has the tag `v1` at the commit the entry holds; where it has not, `heroes fetch` says so, and `heroes add file://../git/greet --tag <a tag it has>` writes the entry anew
+error[package_unread]: `<greet>` cannot be read: the package `greet` is in the catalogue and not placed: `heroes fetch -C <work>/app` places it at `<work>/app/heroes.packages/greet@v1-93622938385253b0/`, while `file://../git/greet` has the tag `v1` at the commit the entry holds; where it has not, `heroes fetch -C <work>/app` says so, and `heroes add file://../git/greet -C <work>/app --tag <a tag it has>` writes the entry anew
   at <work>/app/main.hero:3:5
     |
   3 | use <greet>/greet  #~ package_unread

@@ -1,0 +1,3 @@
+cd <work> && check app/main.hero
+cd <work> && add json -C app --index file://../../../../../tests/golden/fetch/fixedbugs-3105-a-build-from-another-folder-names-it-to-add.case/idx
+cd <work> && check app/main.hero

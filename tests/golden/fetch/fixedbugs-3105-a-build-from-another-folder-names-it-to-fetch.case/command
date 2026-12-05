@@ -1,0 +1,3 @@
+cd <work> && check app/main.hero
+cd <work> && fetch -C app
+cd <work> && check app/main.hero

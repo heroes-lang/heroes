@@ -1,0 +1,26 @@
+$ cd <work> && heroes check app/main.hero
+exit 1
+stdout:
+stderr:
+error[package_unread]: `<json>` cannot be read: the package `json` is in the catalogue and not placed: `heroes fetch -C app` places it at `app/heroes.packages/json@1.4.2-6f277410c9845730/`, while the index `file://../../../../../tests/golden/fetch/fixedbugs-3105-a-build-from-another-folder-names-it-to-fetch.case/idx` serves json 1.4.2 at the catalogue's `sum`; where it does not, `heroes fetch -C app` says so, and `heroes add json -C app` writes the entry at a version it serves
+  at app/main.hero:6:5
+    |
+  6 | use <json>/parse  #~ package_unread
+    |     ^^^^^^^^^^^^
+$ cd <work> && heroes fetch -C app
+exit 0
+stdout:
+placed json 1.4.2 app/heroes.packages/json@1.4.2-6f277410c9845730
+stderr:
+$ cd <work> && heroes check app/main.hero
+exit 0
+stdout:
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/fixedbugs-3105-a-build-from-another-folder-names-it-to-fetch.case/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha256-c5e937500d7206bbee6d9fae216773d604f937abe1bc776b704a6fa48fceb463"
+heroes.packages:
+json@1.4.2-6f277410c9845730
