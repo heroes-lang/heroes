@@ -62,7 +62,7 @@ function told(kind: i64, os_error: i64) -> Told
         return Told(code: PERMISSION, why: "another program has the port open")
 
     if kind == hero_serial.HERO_SERIAL_LIMIT
-        return Told(code: LIMIT, why: "the system has no descriptor, handle or memory left")
+        return Told(code: LIMIT, why: "the system, or this layer, has no room left for it")
 
     if kind == hero_serial.HERO_SERIAL_GONE
         return Told(code: CLOSED, why: "the port's device is gone")
@@ -83,19 +83,61 @@ function told(kind: i64, os_error: i64) -> Told
 # The failure the floor's last call on this thread named, as a `T?`, its
 # message `asked` then what was answered. Called right after the call that
 # failed, before any other call of the floor on this thread.
+#
+# **A failure the system gave, or one of the layer's own measures, is told by
+# its reason, a row of the floor's one table** (lane b41-errno-net): the
+# row's kind gives the code (`code_of`) and its words the message (`said`);
+# the words by kind alone (`told`) are a refusal of an argument or a stream,
+# which no row holds.
 function last<T>(asked: str) -> T?
-    t = told(kind: hero_serial.last_error(), os_error: hero_serial.last_os_error())
+    kind = hero_serial.last_error()
+    os_error = hero_serial.last_os_error()
+    why = hero_serial.last_why()
+
+    if why != 0
+        words = said(why: why, number: os_error)
+
+        if words != ""
+            return fail(code: code_of(kind), msg: f"{asked}: {words}")
+    t = told(kind: kind, os_error: os_error)
     return fail(code: t.code, msg: f"{asked}: {t.why}")
+
+# The code a row's kind fails with: Rebel's closed vocabulary
+# (`rebel/examples/README.md` § A4), the one meaning each code has in every
+# package.
+function code_of(kind: i64) -> str
+    return told(kind: kind, os_error: 0).code
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_serial.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_serial.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # The failure the floor's last call named where it answered below 0, its
 # words `why` where its code is `unsupported`, which says more than the
 # layer's; read as `last` reads it.
 function last_saying<T>(asked: str, unsupported_why: str) -> T?
     t = told(kind: hero_serial.last_error(), os_error: hero_serial.last_os_error())
+    number = hero_serial.last_os_error()
+
+    if t.code == UNSUPPORTED && hero_serial.last_why() != 0 && number != 0
+        return fail(code: t.code, msg: f"{asked}: {unsupported_why} (system error {number})")
 
     if t.code == UNSUPPORTED
         return fail(code: t.code, msg: f"{asked}: {unsupported_why}")
-    return fail(code: t.code, msg: f"{asked}: {t.why}")
+    return last(asked: asked)
 
 # A failure of `code` the package finds before the floor is asked, its
 # message `asked` then `why`.

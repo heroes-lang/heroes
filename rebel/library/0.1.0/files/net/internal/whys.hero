@@ -1,0 +1,1956 @@
+# The walk of the floor's one table of the reasons a call of `net` fails for
+# (lane b41-errno-net, 2026-12-04; lane b41-proctable's shape,
+# `process/internal/whys.hero`), which `net`'s test of that table runs
+# (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made, and the reason, the code and the whole message a program
+# reads (`failure.last`) are asserted: a connection to a port nothing listens
+# on, one to port 0 (Darwin's EADDRNOTAVAIL, Linux's refusal), a listener on a
+# port another holds, one on an address of no interface here, one on a port
+# below 1024 (fed where this user may take one: root, or the image, whose
+# Docker opens the low ports to every user, measured), a datagram longer than
+# the system sends, a listener shut down (Darwin's ENOTCONN, the layer's own
+# refusal on Linux), on Linux a broadcast with the option off (EACCES), and on
+# Darwin a name the resolver knows not. Where it cannot, a descriptor table full, a network down, a
+# keep-alive given up, its number is fed to the classifier
+# (`hero_net.why_of`), which must find the row back, and its code and words
+# are asserted. Every row says whether a call can meet it, and that is
+# asserted too; the rows each platform holds are listed, so a row left out of
+# the table is a failure as much as a row the walk does not know.
+#
+# Measured on 2026-12-04 on this Mac (Darwin 27.2.1) and in the Linux arm64
+# image `heroes-linux-gtk:arm64`; Windows' rows are fed, unrun on the day.
+
+use net/hero_net
+use net/internal/failure
+use os/hero_sys
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is; and of a row only
+# a kind the layer reads reaches, the next.
+constant ANY: i64
+    -9223372036854775808
+
+constant BY_KIND: i64
+    -9223372036854775807
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_net.why_kind(why: why, stage: @stage, os_number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+function owed_whys() -> [i64]
+    if on_windows()
+        return owed_whys_windows()
+
+    if on_linux()
+        return owed_whys_linux()
+    return owed_whys_darwin()
+
+function never() -> [i64]
+    if on_windows()
+        return never_windows()
+
+    if on_linux()
+        return never_linux()
+    return never_darwin()
+
+function owed_code(why: i64) -> str
+    if on_windows()
+        return owed_code_windows(why)
+
+    if on_linux()
+        return owed_code_linux(why)
+    return owed_code_darwin(why)
+
+function owed_words(why: i64, number: i64) -> str
+    if on_windows()
+        return owed_words_windows(why: why, number: number)
+
+    if on_linux()
+        return owed_words_linux(why: why, number: number)
+    return owed_words_darwin(why: why, number: number)
+
+# The number a row is fed with: its own, or 0 for a stage's last row and for
+# a row only a kind reaches, which no other row of its stage holds.
+function fed_number(r: Row) -> i64
+    if r.number == ANY || r.number == BY_KIND
+        return 0
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the layer's own rows and those
+# only a kind reaches, the row the classifier finds for its number at its
+# stage. What differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = failure.code_of(r.kind)
+    words = failure.said(why: why, number: n)
+    back = hero_net.why_of(stage: r.stage, os_number: n)
+    agrees = r.stage == hero_net.HERO_NET_AT_LAYER || r.number == BY_KIND || back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, number: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, arises {r.arises}): {words}")
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, number: n)}")
+    return false
+
+# Whether the call just made failed for `why`, of its row's kind, its
+# message `t: ` and the words owed with the number it gave.
+function made(why: i64) -> bool
+    got_why = hero_net.last_why()
+    got_kind = hero_net.last_error()
+    n = hero_net.last_os_error()
+    answer: ()? = failure.last(asked: "t")
+    want = "t: " + owed_words(why: why, number: n)
+
+    match answer
+        .ok _ =>
+            print(f"reason {why}: made nothing")
+            return false
+        .err e =>
+            if got_why == why && got_kind == row(why).kind && e.code == owed_code(why) && e.msg == want
+                return true
+            print(f"reason {why}: made {got_why}, kind {got_kind} ({e.code}): {e.msg}")
+            print(f"reason {why}: owed ({owed_code(why)}): {want}")
+            return false
+
+# A port nothing listens on: a listener's, made and closed.
+function closed_port() -> i64
+    l @= hero_net.listen(address: "127.0.0.1", port: 0)
+    port = hero_net.port_of(l)
+    _ = hero_net.close(@l)
+    return port
+
+# A connection asked of `port` on the loopback, which fails for `why`.
+function connected_as(port: i64, why: i64) -> bool
+    s @= hero_net.connect(address: "127.0.0.1", port: port)
+
+    if s != nullptr
+        _ = hero_net.close(@s)
+        print(f"reason {why}: the connection to {port} was made")
+        return false
+    return made(why)
+
+# A listener asked of `address` at `port`, which fails for `why`; where it
+# stands, this user may listen there (root, for a port below 1024), and
+# `fed_too` says the row is then fed alone.
+function listened_as(address: str, port: i64, why: i64, fed_too: bool) -> bool
+    l @= hero_net.listen(address: address, port: port)
+
+    if l != nullptr
+        _ = hero_net.close(@l)
+
+        if fed_too
+            return true
+        print(f"reason {why}: the listener on {address}:{port} stands")
+        return false
+    return made(why)
+
+# A listener on a port another listener holds.
+function in_use() -> bool
+    first @= hero_net.listen(address: "127.0.0.1", port: 0)
+    every = listened_as(
+        address: "127.0.0.1",
+        port: hero_net.port_of(first),
+        why: hero_net.HERO_NET_WHY_BIND_IN_USE,
+        fed_too: false
+    )
+    _ = hero_net.close(@first)
+    return every
+
+# A datagram longer than the system sends as one.
+function too_long() -> bool
+    u @= hero_net.udp(address: "127.0.0.1", port: 0)
+    big: [u8] @= []
+
+    for _ in range(from: 0, to: 70000)
+        big @ big.push(0)
+
+    sent = hero_net.send_to(u, @big, n: 70000, address: "127.0.0.1", port: 9)
+    every = sent == -1 && made(hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG)
+    _ = hero_net.close(@u)
+    return every
+
+# A listener's sending side shut: it is connected to nothing.
+function shut_listener() -> bool
+    l @= hero_net.listen(address: "127.0.0.1", port: 0)
+    answer = hero_net.shutdown(l, how: hero_net.HERO_NET_SHUT_WRITE)
+    why: i64 @= hero_net.HERO_NET_WHY_NOT_CONNECTED
+
+    if on_linux() || on_windows()
+        why @ hero_net.HERO_NET_WHY_LISTENER_SHUT
+    every = answer == -1 && made(why)
+    _ = hero_net.close(@l)
+    return every
+
+# A datagram to the broadcast address from a socket whose broadcast option is
+# off: Linux refuses it EACCES (measured in the image), Darwin sends it.
+function broadcast() -> bool
+    u @= hero_net.udp(address: "0.0.0.0", port: 0)
+    one: [u8] @= [0]
+    sent = hero_net.send_to(u, @one, n: 1, address: "255.255.255.255", port: 9)
+    every = sent == -1 && made(hero_net.HERO_NET_WHY_DATAGRAM_DENIED)
+    _ = hero_net.close(@u)
+    return every
+
+# A name the resolver knows not: `.invalid` is reserved never to name a host
+# (RFC 2606), answered by this Mac's resolver with no server asked.
+function unknown_name() -> bool
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: 256)
+        room @ room.push(0)
+
+    answer = hero_net.lookup(name: "nosuch.invalid", @room, n: 256)
+    return answer == -1 && made(hero_net.HERO_NET_WHY_NAME_UNKNOWN)
+
+# Whether `why` is walked: made where this machine makes it, and fed to the
+# classifier always.
+function walked(why: i64) -> bool
+    if !fed(why)
+        return false
+
+    if on_windows()
+        return true
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        return connected_as(port: closed_port(), why: why)
+
+    if why == hero_net.HERO_NET_WHY_PORT_ZERO && !on_linux()
+        return connected_as(port: 0, why: why)
+
+    if why == hero_net.HERO_NET_WHY_BIND_IN_USE
+        return in_use()
+
+    if why == hero_net.HERO_NET_WHY_BIND_FOREIGN
+        return listened_as(address: "192.0.2.1", port: 0, why: why, fed_too: false)
+
+    if why == hero_net.HERO_NET_WHY_BIND_PROTECTED
+        return listened_as(address: "127.0.0.1", port: 80, why: why, fed_too: true)
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        return too_long()
+
+    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED && !on_linux()
+        return shut_listener()
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT && on_linux()
+        return shut_listener()
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_DENIED && on_linux()
+        return broadcast()
+
+    if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN && !on_linux()
+        return unknown_name()
+    return true
+
+# Whether every row of the table this platform holds is walked, each reason
+# once, and the table holds every reason owed here and no other. On Linux a
+# connection to port 0 is answered as a refusal, ECONNREFUSED, so the walk
+# makes that row there too (the lane's probe in the image says so).
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+
+    for at in range(from: 0, to: hero_net.whys())
+        why = hero_net.why_at(at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !walked(why)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    if on_linux() && !connected_as(port: 0, why: hero_net.HERO_NET_WHY_CONNECT_REFUSED)
+        every @ false
+    return every && hero_net.why_at(hero_net.whys()) == 0
+
+# The rows this platform's table holds, written by the lane's script
+# (`logs/b41/errno-net/gen-owed.py`) from `hero_net.c` preprocessed for each
+# platform: so a row's words changed in the table and not here, or here and
+# not there, is a failure of the walk. Darwin's 77 rows, Linux's
+# 77, Windows' 70.
+
+function owed_whys_darwin() -> [i64]
+    return [
+        hero_net.HERO_NET_WHY_SLOTS
+        hero_net.HERO_NET_WHY_PORT_ZERO
+        hero_net.HERO_NET_WHY_LISTENER_SHUT
+        hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        hero_net.HERO_NET_WHY_NO_OPEN_FILE
+        hero_net.HERO_NET_WHY_NO_BUFFERS
+        hero_net.HERO_NET_WHY_NO_MEMORY
+        hero_net.HERO_NET_WHY_INTERRUPTED
+        hero_net.HERO_NET_WHY_FAULT
+        hero_net.HERO_NET_WHY_BAD_DESCRIPTOR
+        hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        hero_net.HERO_NET_WHY_WOULD_WAIT
+        hero_net.HERO_NET_WHY_IN_PROGRESS
+        hero_net.HERO_NET_WHY_NO_OPERATION
+        hero_net.HERO_NET_WHY_NETWORK_DOWN
+        hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        hero_net.HERO_NET_WHY_HOST_DOWN
+        hero_net.HERO_NET_WHY_NO_FAMILY
+        hero_net.HERO_NET_WHY_NO_PROTOCOL
+        hero_net.HERO_NET_WHY_RESET
+        hero_net.HERO_NET_WHY_ABORTED
+        hero_net.HERO_NET_WHY_BROKEN
+        hero_net.HERO_NET_WHY_NOT_CONNECTED
+        hero_net.HERO_NET_WHY_FIREWALL
+        hero_net.HERO_NET_WHY_BIND_IN_USE
+        hero_net.HERO_NET_WHY_BIND_FOREIGN
+        hero_net.HERO_NET_WHY_BIND_PROTECTED
+        hero_net.HERO_NET_WHY_BIND_INVALID
+        hero_net.HERO_NET_WHY_BIND_REFUSED
+        hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        hero_net.HERO_NET_WHY_CONNECT_DENIED
+        hero_net.HERO_NET_WHY_CONNECT_INVALID
+        hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        hero_net.HERO_NET_WHY_ACCEPT_ABORTED
+        hero_net.HERO_NET_WHY_ACCEPT_INVALID
+        hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        hero_net.HERO_NET_WHY_RECEIVE_CUT
+        hero_net.HERO_NET_WHY_SEND_DROPPED
+        hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        hero_net.HERO_NET_WHY_SEND_REFUSED
+        hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        hero_net.HERO_NET_WHY_NAME_NO_FAMILY
+        hero_net.HERO_NET_WHY_NAME_AGAIN
+        hero_net.HERO_NET_WHY_NAME_FAILED
+        hero_net.HERO_NET_WHY_NAME_MEMORY
+        hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        hero_net.HERO_NET_WHY_NAME_ROOM
+        hero_net.HERO_NET_WHY_NAME_REFUSED
+        hero_net.HERO_NET_WHY_RESOLVER_REFUSED
+        hero_net.HERO_NET_WHY_ADDRESS_SHUT
+        hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        hero_net.HERO_NET_WHY_SHUTDOWN_INVALID
+        hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        hero_net.HERO_NET_WHY_OPTION_NONE
+        hero_net.HERO_NET_WHY_OPTION_INVALID
+        hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        hero_net.HERO_NET_WHY_OPTION_IN_USE
+        hero_net.HERO_NET_WHY_OPTION_REFUSED
+        hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        hero_net.HERO_NET_WHY_ECHO_DENIED
+        hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        hero_net.HERO_NET_WHY_ECHO_REFUSED
+        hero_net.HERO_NET_WHY_STOP_REFUSED
+        hero_net.HERO_NET_WHY_CLOSE_FAILED
+        hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        hero_net.HERO_NET_WHY_ADOPT_REFUSED
+    ]
+
+function never_darwin() -> [i64]
+    out: [i64] @= []
+    out @ out.push(hero_net.HERO_NET_WHY_INTERRUPTED)
+    out @ out.push(hero_net.HERO_NET_WHY_FAULT)
+    out @ out.push(hero_net.HERO_NET_WHY_BAD_DESCRIPTOR)
+    out @ out.push(hero_net.HERO_NET_WHY_NOT_A_SOCKET)
+    out @ out.push(hero_net.HERO_NET_WHY_WOULD_WAIT)
+    out @ out.push(hero_net.HERO_NET_WHY_IN_PROGRESS)
+    out @ out.push(hero_net.HERO_NET_WHY_NO_OPERATION)
+    out @ out.push(hero_net.HERO_NET_WHY_BIND_INVALID)
+    out @ out.push(hero_net.HERO_NET_WHY_CONNECT_INVALID)
+    out @ out.push(hero_net.HERO_NET_WHY_ACCEPT_ABORTED)
+    out @ out.push(hero_net.HERO_NET_WHY_ACCEPT_INVALID)
+    out @ out.push(hero_net.HERO_NET_WHY_RECEIVE_CUT)
+    out @ out.push(hero_net.HERO_NET_WHY_NAME_ARGUMENT)
+    out @ out.push(hero_net.HERO_NET_WHY_NAME_ROOM)
+    out @ out.push(hero_net.HERO_NET_WHY_SHUTDOWN_INVALID)
+    return out
+
+function owed_code_darwin(why: i64) -> str
+    if why == hero_net.HERO_NET_WHY_SLOTS
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_PORT_ZERO
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPEN_FILE
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NO_BUFFERS
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NO_MEMORY
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_INTERRUPTED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_FAULT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_BAD_DESCRIPTOR
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_WOULD_WAIT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_IN_PROGRESS
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPERATION
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_DOWN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_HOST_DOWN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NO_FAMILY
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_NO_PROTOCOL
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_RESET
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_ABORTED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_BROKEN
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_FIREWALL
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_BIND_IN_USE
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_BIND_FOREIGN
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_BIND_PROTECTED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_BIND_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_BIND_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        return "timeout"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_ABORTED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_CUT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_SEND_DROPPED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_SEND_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_FAMILY
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_NAME_AGAIN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_FAILED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_MEMORY
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ROOM
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_RESOLVER_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_SHUT
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NONE
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_INVALID
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_STOP_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_FAILED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ADOPT_REFUSED
+        return "failed"
+
+    return ""
+
+function owed_words_darwin(why: i64, number: i64) -> str
+    if why == hero_net.HERO_NET_WHY_SLOTS
+        return "this program holds as many sockets as this layer keeps for one process, 65,536 open and not closed"
+
+    if why == hero_net.HERO_NET_WHY_PORT_ZERO
+        return "no connection is made to port 0, which names no port a program listens on"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
+
+    if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the call needed one more (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the call needed one more (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_BUFFERS
+        return f"the system had no buffer space left for the socket: its buffers, or a network interface's queue, are full (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_MEMORY
+        return f"the system had no memory left for the call (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it: a socket's descriptor stays open while a call holds it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        return f"the system was handed a descriptor that is no socket, which this layer never hands it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_WOULD_WAIT
+        return f"the call would wait, which this layer does on its own poller and never fails for (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_IN_PROGRESS
+        return f"the connection is still being made, which this layer waits for and never fails for (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPERATION
+        return f"the system has no such operation for this socket in the state it stands in, which this layer asks of none (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_DOWN
+        return f"the network interface the socket would use is down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        return f"no route reaches that network from this machine (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        return f"no route reaches that host from this machine, or this system's local network privacy keeps this program from it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_HOST_DOWN
+        return f"the host is down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_FAMILY
+        return f"this machine takes no address of that family: IPv6, or IPv4, is not set up for programs on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_PROTOCOL
+        return f"this system has no socket of that kind for a program (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RESET
+        return f"the peer reset the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ABORTED
+        return f"the system ended the connection on this machine's side: the peer stopped answering, or the network under it went away (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BROKEN
+        return f"the connection carries nothing more from this side: the peer closed it, or this program shut its sending down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED
+        return f"the socket is connected to nothing: its connection ended, or was never made (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_FIREWALL
+        return f"a rule of this system's, a firewall's among them, refused it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_IN_USE
+        return f"another socket holds that address and port already (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_FOREIGN
+        return f"the address is none of this machine's own (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_PROTECTED
+        return f"the port is one this system keeps from this program: below 1024, which it lets only a privileged program take, or reserved (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_INVALID
+        return f"the socket is bound already, which no socket of this layer is when it binds (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_REFUSED
+        return f"the system refused to bind or listen on that address and port (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        return f"nothing listens at that address and port: the connection was refused (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        return f"no answer came from that address in the time the system gives a connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        return f"this machine had no local port free for the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_DENIED
+        return f"the system refused the connection to this program: a firewall's rule, or another rule of its own (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_INVALID
+        return f"the system refused the connection's arguments, which this layer hands it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        return f"the system refused the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_ABORTED
+        return f"a connection came and was ended before it was taken, and the layer takes the next: never a failure (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_INVALID
+        return f"the socket is not listening, which every listener of this layer is (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        return f"the system refused to hand over the connection that came (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        return f"nothing listened at the address a datagram went to: a refusal came back (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        return f"the datagram is longer than the system sends as one (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        return f"the address is a broadcast one, which a socket sends to only with its broadcast option set, or a firewall's rule refused it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_CUT
+        return f"the system refused the buffers a receive handed it, which this layer hands it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SEND_DROPPED
+        return f"the connection was dropped: the peer stopped answering, and the system gave up on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        return f"the connection was dropped: the peer stopped answering, and the system gave up on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SEND_REFUSED
+        return f"the system refused to send on the socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        return f"the system refused to receive on the socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        return f"the resolver knows no such name (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        return f"the resolver knows the name, and it holds no address (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_FAMILY
+        return f"the resolver knows the name, and it holds no address of the family asked (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_AGAIN
+        return f"the resolver could not answer now: the name's servers did not reply, or the network is down; asking again later may answer (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_FAILED
+        return f"the resolver met a failure it cannot recover from: the name's servers refused it, or answered in no form it reads (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_MEMORY
+        return f"the resolver had no memory left (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        return f"the resolver refused what it was asked, which this layer asks it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ROOM
+        return f"the resolver had no room for its answer, or no service of the number asked, which this layer gives it and asks it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_REFUSED
+        return f"the resolver failed (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RESOLVER_REFUSED
+        return f"the resolver failed on a call of the system's (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_SHUT
+        return f"the socket's connection was shut down, and the system keeps no address of it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        return f"the system refused to tell the socket's address (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_INVALID
+        return f"the system refused the side named, which this layer names valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        return f"the system refused to shut the socket down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NONE
+        return f"this system has no such option for this socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_INVALID
+        return f"the system refused the option's value: a group's address, an interface or a number it does not take (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        return f"the interface named holds no address of the group's family, or the group's address is none a group can have (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        return f"no network interface has the name or the number given (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
+        return f"the socket is in that group already (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
+        return f"the system refused the socket's option (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        return f"the system refused to list the machine's network interfaces (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_DENIED
+        return f"the system refuses this program an echo socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        return f"this system gives a program no echo socket of that family (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        return f"the echo is longer than the system sends as one (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        return "an error came back in place of the echo: the host, its network or its port is unreachable, or the echo's time to live ran out on the way"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_REFUSED
+        return f"the system refused the echo (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_STOP_REFUSED
+        return f"the system refused what the program's stop is heard by: a signal's handler, the pipe it writes to, or the thread that hears it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_FAILED
+        return f"the system reported an input or output error while it closed the socket, which is closed all the same (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        return f"the system reported a failure while it closed the socket, which is closed all the same (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ADOPT_REFUSED
+        return f"the system refused to tell what the descriptor handed is (system error {number})"
+
+    return ""
+
+function owed_whys_linux() -> [i64]
+    return [
+        hero_net.HERO_NET_WHY_SLOTS
+        hero_net.HERO_NET_WHY_PORT_ZERO
+        hero_net.HERO_NET_WHY_LISTENER_SHUT
+        hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        hero_net.HERO_NET_WHY_NO_OPEN_FILE
+        hero_net.HERO_NET_WHY_NO_BUFFERS
+        hero_net.HERO_NET_WHY_NO_MEMORY
+        hero_net.HERO_NET_WHY_INTERRUPTED
+        hero_net.HERO_NET_WHY_FAULT
+        hero_net.HERO_NET_WHY_BAD_DESCRIPTOR
+        hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        hero_net.HERO_NET_WHY_WOULD_WAIT
+        hero_net.HERO_NET_WHY_IN_PROGRESS
+        hero_net.HERO_NET_WHY_NO_OPERATION
+        hero_net.HERO_NET_WHY_NETWORK_DOWN
+        hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        hero_net.HERO_NET_WHY_HOST_DOWN
+        hero_net.HERO_NET_WHY_NO_FAMILY
+        hero_net.HERO_NET_WHY_NO_PROTOCOL
+        hero_net.HERO_NET_WHY_RESET
+        hero_net.HERO_NET_WHY_ABORTED
+        hero_net.HERO_NET_WHY_BROKEN
+        hero_net.HERO_NET_WHY_NOT_CONNECTED
+        hero_net.HERO_NET_WHY_FIREWALL
+        hero_net.HERO_NET_WHY_BIND_IN_USE
+        hero_net.HERO_NET_WHY_BIND_FOREIGN
+        hero_net.HERO_NET_WHY_BIND_PROTECTED
+        hero_net.HERO_NET_WHY_BIND_INVALID
+        hero_net.HERO_NET_WHY_BIND_REFUSED
+        hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        hero_net.HERO_NET_WHY_CONNECT_DENIED
+        hero_net.HERO_NET_WHY_CONNECT_ROUTES
+        hero_net.HERO_NET_WHY_CONNECT_INVALID
+        hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        hero_net.HERO_NET_WHY_ACCEPT_ABORTED
+        hero_net.HERO_NET_WHY_ACCEPT_PROTOCOL
+        hero_net.HERO_NET_WHY_ACCEPT_INVALID
+        hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        hero_net.HERO_NET_WHY_RECEIVE_CUT
+        hero_net.HERO_NET_WHY_SEND_DROPPED
+        hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        hero_net.HERO_NET_WHY_SEND_REFUSED
+        hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        hero_net.HERO_NET_WHY_NAME_AGAIN
+        hero_net.HERO_NET_WHY_NAME_FAILED
+        hero_net.HERO_NET_WHY_NAME_MEMORY
+        hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        hero_net.HERO_NET_WHY_NAME_ROOM
+        hero_net.HERO_NET_WHY_NAME_REFUSED
+        hero_net.HERO_NET_WHY_RESOLVER_REFUSED
+        hero_net.HERO_NET_WHY_ADDRESS_SHUT
+        hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        hero_net.HERO_NET_WHY_SHUTDOWN_INVALID
+        hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        hero_net.HERO_NET_WHY_OPTION_NONE
+        hero_net.HERO_NET_WHY_OPTION_INVALID
+        hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        hero_net.HERO_NET_WHY_OPTION_IN_USE
+        hero_net.HERO_NET_WHY_OPTION_REFUSED
+        hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        hero_net.HERO_NET_WHY_ECHO_DENIED
+        hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        hero_net.HERO_NET_WHY_ECHO_REFUSED
+        hero_net.HERO_NET_WHY_STOP_REFUSED
+        hero_net.HERO_NET_WHY_CLOSE_FAILED
+        hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        hero_net.HERO_NET_WHY_ADOPT_REFUSED
+    ]
+
+function never_linux() -> [i64]
+    out: [i64] @= []
+    out @ out.push(hero_net.HERO_NET_WHY_INTERRUPTED)
+    out @ out.push(hero_net.HERO_NET_WHY_FAULT)
+    out @ out.push(hero_net.HERO_NET_WHY_BAD_DESCRIPTOR)
+    out @ out.push(hero_net.HERO_NET_WHY_NOT_A_SOCKET)
+    out @ out.push(hero_net.HERO_NET_WHY_WOULD_WAIT)
+    out @ out.push(hero_net.HERO_NET_WHY_IN_PROGRESS)
+    out @ out.push(hero_net.HERO_NET_WHY_NO_OPERATION)
+    out @ out.push(hero_net.HERO_NET_WHY_BIND_INVALID)
+    out @ out.push(hero_net.HERO_NET_WHY_CONNECT_INVALID)
+    out @ out.push(hero_net.HERO_NET_WHY_ACCEPT_ABORTED)
+    out @ out.push(hero_net.HERO_NET_WHY_ACCEPT_INVALID)
+    out @ out.push(hero_net.HERO_NET_WHY_RECEIVE_CUT)
+    out @ out.push(hero_net.HERO_NET_WHY_NAME_ARGUMENT)
+    out @ out.push(hero_net.HERO_NET_WHY_NAME_ROOM)
+    out @ out.push(hero_net.HERO_NET_WHY_SHUTDOWN_INVALID)
+    return out
+
+function owed_code_linux(why: i64) -> str
+    if why == hero_net.HERO_NET_WHY_SLOTS
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_PORT_ZERO
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPEN_FILE
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NO_BUFFERS
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NO_MEMORY
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_INTERRUPTED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_FAULT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_BAD_DESCRIPTOR
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_WOULD_WAIT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_IN_PROGRESS
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPERATION
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_DOWN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_HOST_DOWN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NO_FAMILY
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_NO_PROTOCOL
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_RESET
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_ABORTED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_BROKEN
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_FIREWALL
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_BIND_IN_USE
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_BIND_FOREIGN
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_BIND_PROTECTED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_BIND_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_BIND_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        return "timeout"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_ROUTES
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_ABORTED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_PROTOCOL
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_CUT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_SEND_DROPPED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_SEND_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_NAME_AGAIN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_FAILED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_MEMORY
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ROOM
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_RESOLVER_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_SHUT
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NONE
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_INVALID
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_STOP_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_FAILED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ADOPT_REFUSED
+        return "failed"
+
+    return ""
+
+function owed_words_linux(why: i64, number: i64) -> str
+    if why == hero_net.HERO_NET_WHY_SLOTS
+        return "this program holds as many sockets as this layer keeps for one process, 65,536 open and not closed"
+
+    if why == hero_net.HERO_NET_WHY_PORT_ZERO
+        return "no connection is made to port 0, which names no port a program listens on"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
+
+    if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the call needed one more (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the call needed one more (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_BUFFERS
+        return f"the system had no buffer space left for the socket: its buffers, or a network interface's queue, are full (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_MEMORY
+        return f"the system had no memory left for the call (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it: a socket's descriptor stays open while a call holds it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        return f"the system was handed a descriptor that is no socket, which this layer never hands it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_WOULD_WAIT
+        return f"the call would wait, which this layer does on its own poller and never fails for (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_IN_PROGRESS
+        return f"the connection is still being made, which this layer waits for and never fails for (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPERATION
+        return f"the system has no such operation for this socket in the state it stands in, which this layer asks of none (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_DOWN
+        return f"the network interface the socket would use is down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        return f"no route reaches that network from this machine (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        return f"no route reaches that host from this machine (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_HOST_DOWN
+        return f"the host is down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_FAMILY
+        return f"this machine takes no address of that family: IPv6, or IPv4, is not set up for programs on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_PROTOCOL
+        return f"this system has no socket of that kind for a program (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RESET
+        return f"the peer reset the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ABORTED
+        return f"the system ended the connection on this machine's side: the peer stopped answering, or the network under it went away (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BROKEN
+        return f"the connection carries nothing more from this side: the peer closed it, or this program shut its sending down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED
+        return f"the socket is connected to nothing: its connection ended, or was never made (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_FIREWALL
+        return f"a rule of this system's, a firewall's among them, refused it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_IN_USE
+        return f"another socket holds that address and port already (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_FOREIGN
+        return f"the address is none of this machine's own (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_PROTECTED
+        return f"the port is one this system keeps from this program: below 1024, which it lets only a privileged program take, or reserved (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_INVALID
+        return f"the socket is bound already, which no socket of this layer is when it binds (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_REFUSED
+        return f"the system refused to bind or listen on that address and port (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        return f"nothing listens at that address and port: the connection was refused (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        return f"no answer came from that address in the time the system gives a connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        return f"this machine had no local port free for the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_DENIED
+        return f"the system refused the connection to this program: a firewall's rule, or another rule of its own (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_ROUTES
+        return f"the system had no room left to route a new connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_INVALID
+        return f"the system refused the connection's arguments, which this layer hands it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        return f"the system refused the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_ABORTED
+        return f"a connection came and was ended before it was taken, and the layer takes the next: never a failure (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_PROTOCOL
+        return f"the connection that came broke the protocol before it was taken (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_INVALID
+        return f"the socket is not listening, which every listener of this layer is (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        return f"the system refused to hand over the connection that came (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        return f"nothing listened at the address a datagram went to: a refusal came back (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        return f"the datagram is longer than the system sends as one (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        return f"the address is a broadcast one, which a socket sends to only with its broadcast option set, or a firewall's rule refused it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_CUT
+        return f"the system refused the buffers a receive handed it, which this layer hands it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SEND_DROPPED
+        return f"the connection was dropped: the peer stopped answering, and the system gave up on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        return f"the connection was dropped: the peer stopped answering, and the system gave up on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SEND_REFUSED
+        return f"the system refused to send on the socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        return f"the system refused to receive on the socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        return f"the resolver knows no such name (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_AGAIN
+        return f"the resolver could not answer now: the name's servers did not reply, or the network is down; asking again later may answer (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_FAILED
+        return f"the resolver met a failure it cannot recover from: the name's servers refused it, or answered in no form it reads (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_MEMORY
+        return f"the resolver had no memory left (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        return f"the resolver refused what it was asked, which this layer asks it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ROOM
+        return f"the resolver had no room for its answer, or no service of the number asked, which this layer gives it and asks it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_REFUSED
+        return f"the resolver failed (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RESOLVER_REFUSED
+        return f"the resolver failed on a call of the system's (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_SHUT
+        return f"the socket's connection was shut down, and the system keeps no address of it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        return f"the system refused to tell the socket's address (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_INVALID
+        return f"the system refused the side named, which this layer names valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        return f"the system refused to shut the socket down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NONE
+        return f"this system has no such option for this socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_INVALID
+        return f"the system refused the option's value: a group's address, an interface or a number it does not take (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        return f"the interface named holds no address of the group's family, or the group's address is none a group can have (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_INTERFACE
+        return f"no network interface has the name or the number given (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
+        return f"the socket is in that group already (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
+        return f"the system refused the socket's option (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        return f"the system refused to list the machine's network interfaces (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_DENIED
+        return f"this user may not send echoes: the system keeps its echo sockets to the groups of `net.ipv4.ping_group_range` (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        return f"this system gives a program no echo socket of that family (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        return f"the echo is longer than the system sends as one (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        return "an error came back in place of the echo: the host, its network or its port is unreachable, or the echo's time to live ran out on the way"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_REFUSED
+        return f"the system refused the echo (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_STOP_REFUSED
+        return f"the system refused what the program's stop is heard by: a signal's handler, the pipe it writes to, or the thread that hears it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_FAILED
+        return f"the system reported an input or output error while it closed the socket, which is closed all the same (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        return f"the system reported a failure while it closed the socket, which is closed all the same (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ADOPT_REFUSED
+        return f"the system refused to tell what the descriptor handed is (system error {number})"
+
+    return ""
+
+function owed_whys_windows() -> [i64]
+    return [
+        hero_net.HERO_NET_WHY_SLOTS
+        hero_net.HERO_NET_WHY_PORT_ZERO
+        hero_net.HERO_NET_WHY_LISTENER_SHUT
+        hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        hero_net.HERO_NET_WHY_NO_BUFFERS
+        hero_net.HERO_NET_WHY_NO_MEMORY
+        hero_net.HERO_NET_WHY_INTERRUPTED
+        hero_net.HERO_NET_WHY_FAULT
+        hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        hero_net.HERO_NET_WHY_WOULD_WAIT
+        hero_net.HERO_NET_WHY_NO_OPERATION
+        hero_net.HERO_NET_WHY_NETWORK_DOWN
+        hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        hero_net.HERO_NET_WHY_HOST_DOWN
+        hero_net.HERO_NET_WHY_NO_FAMILY
+        hero_net.HERO_NET_WHY_NO_PROTOCOL
+        hero_net.HERO_NET_WHY_RESET
+        hero_net.HERO_NET_WHY_ABORTED
+        hero_net.HERO_NET_WHY_NOT_CONNECTED
+        hero_net.HERO_NET_WHY_SHUT_DOWN
+        hero_net.HERO_NET_WHY_NOT_READY
+        hero_net.HERO_NET_WHY_OLD_WINSOCK
+        hero_net.HERO_NET_WHY_TOO_MANY_TASKS
+        hero_net.HERO_NET_WHY_BIND_IN_USE
+        hero_net.HERO_NET_WHY_BIND_FOREIGN
+        hero_net.HERO_NET_WHY_BIND_PROTECTED
+        hero_net.HERO_NET_WHY_BIND_INVALID
+        hero_net.HERO_NET_WHY_BIND_REFUSED
+        hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        hero_net.HERO_NET_WHY_CONNECT_DENIED
+        hero_net.HERO_NET_WHY_CONNECT_INVALID
+        hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        hero_net.HERO_NET_WHY_RECEIVE_CUT
+        hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        hero_net.HERO_NET_WHY_SEND_DROPPED
+        hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        hero_net.HERO_NET_WHY_SEND_REFUSED
+        hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        hero_net.HERO_NET_WHY_NAME_AGAIN
+        hero_net.HERO_NET_WHY_NAME_FAILED
+        hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        hero_net.HERO_NET_WHY_NAME_REFUSED
+        hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        hero_net.HERO_NET_WHY_OPTION_NONE
+        hero_net.HERO_NET_WHY_OPTION_INVALID
+        hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        hero_net.HERO_NET_WHY_OPTION_IN_USE
+        hero_net.HERO_NET_WHY_OPTION_REFUSED
+        hero_net.HERO_NET_WHY_INTERFACES_ROOM
+        hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        hero_net.HERO_NET_WHY_ECHO_TIMED_OUT
+        hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        hero_net.HERO_NET_WHY_ECHO_DENIED
+        hero_net.HERO_NET_WHY_ECHO_NO_RESOURCES
+        hero_net.HERO_NET_WHY_ECHO_INVALID
+        hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        hero_net.HERO_NET_WHY_ECHO_REFUSED
+        hero_net.HERO_NET_WHY_STOP_REFUSED
+        hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        hero_net.HERO_NET_WHY_ADOPT_REFUSED
+    ]
+
+function never_windows() -> [i64]
+    out: [i64] @= []
+    out @ out.push(hero_net.HERO_NET_WHY_INTERRUPTED)
+    out @ out.push(hero_net.HERO_NET_WHY_FAULT)
+    out @ out.push(hero_net.HERO_NET_WHY_NOT_A_SOCKET)
+    out @ out.push(hero_net.HERO_NET_WHY_WOULD_WAIT)
+    out @ out.push(hero_net.HERO_NET_WHY_NO_OPERATION)
+    out @ out.push(hero_net.HERO_NET_WHY_BIND_INVALID)
+    out @ out.push(hero_net.HERO_NET_WHY_CONNECT_INVALID)
+    out @ out.push(hero_net.HERO_NET_WHY_NAME_ARGUMENT)
+    out @ out.push(hero_net.HERO_NET_WHY_ECHO_INVALID)
+    return out
+
+function owed_code_windows(why: i64) -> str
+    if why == hero_net.HERO_NET_WHY_SLOTS
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_PORT_ZERO
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NO_BUFFERS
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_NO_MEMORY
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_INTERRUPTED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_FAULT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_WOULD_WAIT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPERATION
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_DOWN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_HOST_DOWN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NO_FAMILY
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_NO_PROTOCOL
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_RESET
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_ABORTED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_SHUT_DOWN
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_NOT_READY
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_OLD_WINSOCK
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_TOO_MANY_TASKS
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_BIND_IN_USE
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_BIND_FOREIGN
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_BIND_PROTECTED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_BIND_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_BIND_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        return "timeout"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_INVALID
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_CUT
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_SEND_DROPPED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        return "closed"
+
+    if why == hero_net.HERO_NET_WHY_SEND_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        return "not_found"
+
+    if why == hero_net.HERO_NET_WHY_NAME_AGAIN
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_FAILED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_NAME_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NONE
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_INVALID
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
+        return "exists"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_INTERFACES_ROOM
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_TIMED_OUT
+        return "timeout"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_DENIED
+        return "permission"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_NO_RESOURCES
+        return "limit"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_INVALID
+        return "invalid"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        return "unsupported"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_STOP_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        return "failed"
+
+    if why == hero_net.HERO_NET_WHY_ADOPT_REFUSED
+        return "failed"
+
+    return ""
+
+function owed_words_windows(why: i64, number: i64) -> str
+    if why == hero_net.HERO_NET_WHY_SLOTS
+        return "this program holds as many sockets as this layer keeps for one process, 65,536 open and not closed"
+
+    if why == hero_net.HERO_NET_WHY_PORT_ZERO
+        return "no connection is made to port 0, which names no port a program listens on"
+
+    if why == hero_net.HERO_NET_WHY_LISTENER_SHUT
+        return "the socket listens, and a listener is connected to nothing: it has no side to shut down"
+
+    if why == hero_net.HERO_NET_WHY_NO_DESCRIPTOR
+        return f"this program holds as many sockets as Windows lets it open, and the call needed one more (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_BUFFERS
+        return f"Windows had no buffer space left for the socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_MEMORY
+        return f"Windows had no memory left for the call (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_INTERRUPTED
+        return f"a blocking call was cancelled, which no call of this layer makes: every socket of it is non-blocking (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_FAULT
+        return f"Windows was handed an address outside this process, which this layer never hands it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NOT_A_SOCKET
+        return f"Windows was handed a handle that is no socket, which this layer never hands it: a socket's handle stays open while a call holds it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_WOULD_WAIT
+        return f"the call would wait, which this layer does on its own poller and never fails for (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_OPERATION
+        return f"Windows has no such operation for this socket in the state it stands in, which this layer asks of none (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_DOWN
+        return f"the network the socket would use is down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NETWORK_UNREACHABLE
+        return f"no route reaches that network from this machine (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_HOST_UNREACHABLE
+        return f"no route reaches that host from this machine (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_HOST_DOWN
+        return f"the host is down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_FAMILY
+        return f"this machine takes no address of that family: IPv6, or IPv4, is not set up for programs on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NO_PROTOCOL
+        return f"Windows has no socket of that kind for a program (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RESET
+        return f"the peer reset the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ABORTED
+        return f"Windows ended the connection on this machine's side: the peer stopped answering, or the network under it went away (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NOT_CONNECTED
+        return f"the socket is connected to nothing: its connection ended, or was never made (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SHUT_DOWN
+        return f"this program shut that side of the socket down, and the call would use it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NOT_READY
+        return f"Windows' network subsystem is not ready for programs (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OLD_WINSOCK
+        return f"this Windows has no Winsock 2.2, which this layer needs (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_TOO_MANY_TASKS
+        return f"Windows' network subsystem serves as many programs as it can (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_IN_USE
+        return f"another socket holds that address and port already (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_FOREIGN
+        return f"the address is none of this machine's own (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_PROTECTED
+        return f"the port is one Windows keeps from programs, in a range it reserves (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_INVALID
+        return f"the socket is bound already, which no socket of this layer is when it binds (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_BIND_REFUSED
+        return f"Windows refused to bind or listen on that address and port (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED
+        return f"nothing listens at that address and port: the connection was refused (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_TIMED_OUT
+        return f"no answer came from that address in the time Windows gives a connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_NO_PORT
+        return f"this machine had no local port free for the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_DENIED
+        return f"Windows refused the connection to this program: a broadcast address, or a rule of the system's (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_INVALID
+        return f"Windows refused the connection's arguments, which this layer hands it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CONNECT_REFUSED_OTHER
+        return f"Windows refused the connection (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ACCEPT_REFUSED
+        return f"Windows refused to hand over the connection that came (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_REFUSED
+        return f"nothing listened at the address a datagram went to: a refusal came back (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_TOO_LONG
+        return f"the datagram is longer than Windows sends as one (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_CUT
+        return f"the datagram that came is longer than the room given for it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_DATAGRAM_DENIED
+        return f"the address is a broadcast one, which a socket sends to only with its broadcast option set (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SEND_DROPPED
+        return f"the connection was dropped: the peer stopped answering, and Windows gave up on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_DROPPED
+        return f"the connection was dropped: the peer stopped answering, and Windows gave up on it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SEND_REFUSED
+        return f"Windows refused to send on the socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_RECEIVE_REFUSED
+        return f"Windows refused to receive on the socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_UNKNOWN
+        return f"the resolver knows no such name (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_NO_ADDRESS
+        return f"the resolver knows the name, and it holds no address of the kind asked (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_AGAIN
+        return f"the resolver could not answer now: the name's servers did not reply, or the network is down; asking again later may answer (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_FAILED
+        return f"the resolver met a failure it cannot recover from: the name's servers refused it, or answered in no form it reads (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_ARGUMENT
+        return f"the resolver refused what it was asked, which this layer asks it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_NAME_REFUSED
+        return f"the resolver failed (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ADDRESS_REFUSED
+        return f"Windows refused to tell the socket's address (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_SHUTDOWN_REFUSED
+        return f"Windows refused to shut the socket down (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NONE
+        return f"Windows has no such option for this socket (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_INVALID
+        return f"Windows refused the option's value: a group's address, an interface or a number it does not take (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_NO_ADDRESS
+        return f"the interface named holds no address of the group's family, or the group's address is none a group can have (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_IN_USE
+        return f"the socket is in that group already (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_OPTION_REFUSED
+        return f"Windows refused the socket's option (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_INTERFACES_ROOM
+        return f"the machine's list of network interfaces, or an interface's name, is longer than this layer's room for it (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_INTERFACES_REFUSED
+        return f"Windows refused to list the machine's network interfaces (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_TIMED_OUT
+        return f"no echo came back in the time given (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_TOO_BIG
+        return f"the echo is longer than a network on its way carries (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_DENIED
+        return f"Windows refuses this program an echo (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_NO_RESOURCES
+        return f"Windows had no resources left for the echo (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_INVALID
+        return f"Windows refused the echo's arguments, which this layer hands it valid (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNREACHABLE
+        return f"the echo came back unreachable: no route reached the host, its network or its port, or its time to live ran out on the way (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_UNSUPPORTED
+        return f"this Windows sends no echo of that family (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ECHO_REFUSED
+        return f"Windows refused the echo (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_STOP_REFUSED
+        return f"Windows refused what the program's stop is heard by: the console's handler, or the loopback socket that wakes a waiting call (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_CLOSE_REFUSED
+        return f"Windows reported a failure while it closed the socket, which is closed all the same (system error {number})"
+
+    if why == hero_net.HERO_NET_WHY_ADOPT_REFUSED
+        return f"Windows refused to tell what the handle handed is (system error {number})"
+
+    return ""

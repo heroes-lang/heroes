@@ -30,6 +30,7 @@ use cli/compiling
 use cli/given_path
 use cli/group_file
 use cli/stands
+use cli/strings
 use diag
 use source
 
@@ -102,7 +103,11 @@ function folders_of(words: [str], flag: str) -> [str]
             at @ at + 2
             continue
 
-        if word.len() > flag.len() && word.slice(from: 0, to: flag.len()) == flag
+        # Asked byte by byte, never by cutting `word` at the flag's length
+        # (defect 3099): a word is `-I` and a folder the reader named, and
+        # `-I日本/` cut at `-iquote`'s seven bytes splits a character, an
+        # abort at exit 134 where a header was not found.
+        if word.len() > flag.len() && strings.starts_with(text: word, prefix: flag)
             out @ out.push(word.slice(from: flag.len(), to: word.len()))
         at @ at + 1
 
@@ -130,6 +135,14 @@ test "the folders a quoted include searches are clang's, in its order (defect 25
     assert searched(words) == ["q", "rt", "inc", "src", "sys", "late"]
     assert searched(["-I"]) == []
     assert unslashed("app/") == "app" && unslashed("/") == "/" && unslashed("app") == "app"
+
+# Defect 3099: a word holding a folder above ASCII is asked byte by byte
+# whether it opens with a flag, never cut at the flag's length: `-I日本/`, cut
+# at `-iquote`'s seven bytes, split a character, and a build whose header was
+# not found aborted at exit 134.
+test "a folder above ASCII after a search flag is read whole, never cut inside a letter (defect 3099)"
+    words = ["-I日本/inc", "-Ié", "-Iéééé", "-iquote😀", "-isystemcafé", "-idirafter日本", "-I", "日本日本"]
+    assert searched(words) == ["😀", "日本/inc", "é", "éééé", "日本日本", "café", "日本"]
 
 test "a header found first as no file is the place it stands, a folder or a link to nothing passed over (defect 2572)"
     dir = "build/selftest-header-stands"

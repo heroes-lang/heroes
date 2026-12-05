@@ -273,6 +273,180 @@ int64_t hero_net_set_deadline(hero_net_socket *s, int64_t ms);
 int64_t hero_net_last_error(void);
 int64_t hero_net_last_os_error(void);
 
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-net, 2026-12-04; lane
+ * b41-proctable's shape, `hero_proc.h`). Every reason a call of this member
+ * fails for once it has asked the system, and its own measures that share a
+ * kind with one, is a row of one table in `platform/hero_net.c`: its reason
+ * (`HERO_NET_WHY_*`, the same number on every platform), the stage it is met
+ * at, the system's number, its kind, whether a call can meet it, and its
+ * words. The last failure's reason is `hero_net_last_why`; its kind is
+ * `hero_net_last_error`'s. A refusal of an argument or a handle, a wait past
+ * its deadline and the stop have none: their kind says all of it. */
+
+/* Where a call met its reason. */
+/* Every stage: a reason worded the same wherever it is met. */
+#define HERO_NET_AT_EVERY 0
+/* The layer's own measure, before the system is asked: a row's number is 0. */
+#define HERO_NET_AT_LAYER 1
+/* A socket bound to this machine's address: a listener's `socket`, `bind` and
+ * `listen`, a datagram socket's `socket` and `bind`. */
+#define HERO_NET_AT_BIND 2
+/* A connection asked for: `socket`, `connect` and the failure the socket
+ * holds once the connection ends (`SO_ERROR`). */
+#define HERO_NET_AT_CONNECT 3
+/* A connection taken: `accept`, and the new socket readied. */
+#define HERO_NET_AT_ACCEPT 4
+/* Bytes or a datagram sent: `send`, `sendto`, and the wait for room. */
+#define HERO_NET_AT_SEND 5
+/* Bytes or a datagram received: `recv`, `recvfrom`, and the wait for them. */
+#define HERO_NET_AT_RECEIVE 6
+/* The resolver: `getaddrinfo`, `getnameinfo`, their own numbers. */
+#define HERO_NET_AT_NAME 7
+/* The resolver's call of the system's, `EAI_SYSTEM`, its number the system's. */
+#define HERO_NET_AT_RESOLVER 8
+/* A socket's two addresses: `getsockname`, `getpeername`. */
+#define HERO_NET_AT_ADDRESS 9
+/* A side of a connection shut: `shutdown`. */
+#define HERO_NET_AT_SHUTDOWN 10
+/* A socket's option set or read, a multicast group joined or left:
+ * `setsockopt`, `getsockopt`, `if_nametoindex`. */
+#define HERO_NET_AT_OPTION 11
+/* The machine's network interfaces listed: `getifaddrs`,
+ * `GetAdaptersAddresses`. */
+#define HERO_NET_AT_INTERFACES 12
+/* An echo sent and its answer heard: an ICMP datagram socket, Windows'
+ * `IcmpSendEcho2`. */
+#define HERO_NET_AT_ECHO 13
+/* What the program's stop is heard by: a signal's handler, a pipe, a thread;
+ * on Windows the console's handler and a loopback socket. */
+#define HERO_NET_AT_STOP 14
+/* A socket closed: `close`, `closesocket`. */
+#define HERO_NET_AT_CLOSE 15
+/* A descriptor handed to the layer asked what it is: `getsockname`,
+ * `getsockopt`. */
+#define HERO_NET_AT_ADOPT 16
+
+/* The reasons. Each says, in its row's words, the cause; the message Rebel's
+ * face begins with names the address and the call. */
+#define HERO_NET_WHY_SLOTS 1
+#define HERO_NET_WHY_DATAGRAM_ROOM 2
+#define HERO_NET_WHY_PORT_ZERO 3
+#define HERO_NET_WHY_NO_DESCRIPTOR 4
+#define HERO_NET_WHY_NO_OPEN_FILE 5
+#define HERO_NET_WHY_NO_BUFFERS 6
+#define HERO_NET_WHY_NO_MEMORY 7
+#define HERO_NET_WHY_INTERRUPTED 8
+#define HERO_NET_WHY_FAULT 9
+#define HERO_NET_WHY_BAD_DESCRIPTOR 10
+#define HERO_NET_WHY_NOT_A_SOCKET 11
+#define HERO_NET_WHY_WOULD_WAIT 12
+#define HERO_NET_WHY_IN_PROGRESS 13
+#define HERO_NET_WHY_NO_OPERATION 14
+#define HERO_NET_WHY_NETWORK_DOWN 15
+#define HERO_NET_WHY_NETWORK_UNREACHABLE 16
+#define HERO_NET_WHY_HOST_UNREACHABLE 17
+#define HERO_NET_WHY_HOST_DOWN 18
+#define HERO_NET_WHY_NO_FAMILY 19
+#define HERO_NET_WHY_NO_PROTOCOL 20
+#define HERO_NET_WHY_RESET 21
+#define HERO_NET_WHY_ABORTED 22
+#define HERO_NET_WHY_BROKEN 23
+#define HERO_NET_WHY_NOT_CONNECTED 24
+#define HERO_NET_WHY_SHUT_DOWN 25
+#define HERO_NET_WHY_FIREWALL 26
+#define HERO_NET_WHY_NOT_READY 27
+#define HERO_NET_WHY_OLD_WINSOCK 28
+#define HERO_NET_WHY_TOO_MANY_TASKS 29
+#define HERO_NET_WHY_BIND_IN_USE 30
+#define HERO_NET_WHY_BIND_FOREIGN 31
+#define HERO_NET_WHY_BIND_PROTECTED 32
+#define HERO_NET_WHY_BIND_INVALID 33
+#define HERO_NET_WHY_BIND_REFUSED 34
+#define HERO_NET_WHY_CONNECT_REFUSED 35
+#define HERO_NET_WHY_CONNECT_TIMED_OUT 36
+#define HERO_NET_WHY_CONNECT_NO_PORT 37
+#define HERO_NET_WHY_CONNECT_DENIED 38
+#define HERO_NET_WHY_CONNECT_ROUTES 39
+#define HERO_NET_WHY_CONNECT_INVALID 40
+#define HERO_NET_WHY_CONNECT_REFUSED_OTHER 41
+#define HERO_NET_WHY_ACCEPT_ABORTED 42
+#define HERO_NET_WHY_ACCEPT_PROTOCOL 43
+#define HERO_NET_WHY_ACCEPT_INVALID 44
+#define HERO_NET_WHY_ACCEPT_REFUSED 45
+#define HERO_NET_WHY_DATAGRAM_REFUSED 46
+#define HERO_NET_WHY_DATAGRAM_TOO_LONG 47
+#define HERO_NET_WHY_DATAGRAM_DENIED 48
+#define HERO_NET_WHY_SEND_DROPPED 49
+#define HERO_NET_WHY_SEND_REFUSED 50
+#define HERO_NET_WHY_RECEIVE_DROPPED 51
+#define HERO_NET_WHY_RECEIVE_CUT 52
+#define HERO_NET_WHY_RECEIVE_REFUSED 53
+#define HERO_NET_WHY_NAME_UNKNOWN 54
+#define HERO_NET_WHY_NAME_NO_ADDRESS 55
+#define HERO_NET_WHY_NAME_NO_FAMILY 56
+#define HERO_NET_WHY_NAME_AGAIN 57
+#define HERO_NET_WHY_NAME_FAILED 58
+#define HERO_NET_WHY_NAME_MEMORY 59
+#define HERO_NET_WHY_NAME_ARGUMENT 60
+#define HERO_NET_WHY_NAME_ROOM 61
+#define HERO_NET_WHY_NAME_REFUSED 62
+#define HERO_NET_WHY_RESOLVER_REFUSED 63
+#define HERO_NET_WHY_ADDRESS_SHUT 64
+#define HERO_NET_WHY_ADDRESS_REFUSED 65
+#define HERO_NET_WHY_SHUTDOWN_INVALID 66
+#define HERO_NET_WHY_SHUTDOWN_REFUSED 67
+#define HERO_NET_WHY_OPTION_NONE 68
+#define HERO_NET_WHY_OPTION_INVALID 69
+#define HERO_NET_WHY_OPTION_NO_ADDRESS 70
+#define HERO_NET_WHY_OPTION_NO_INTERFACE 71
+#define HERO_NET_WHY_OPTION_IN_USE 72
+#define HERO_NET_WHY_OPTION_REFUSED 73
+#define HERO_NET_WHY_INTERFACES_REFUSED 74
+#define HERO_NET_WHY_ECHO_DENIED 75
+#define HERO_NET_WHY_ECHO_UNSUPPORTED 76
+#define HERO_NET_WHY_ECHO_TIMED_OUT 77
+#define HERO_NET_WHY_ECHO_UNREACHABLE 78
+#define HERO_NET_WHY_ECHO_TOO_BIG 79
+#define HERO_NET_WHY_ECHO_REFUSED 80
+#define HERO_NET_WHY_STOP_REFUSED 81
+#define HERO_NET_WHY_CLOSE_FAILED 82
+#define HERO_NET_WHY_CLOSE_REFUSED 83
+#define HERO_NET_WHY_ADOPT_REFUSED 84
+#define HERO_NET_WHY_ECHO_NO_RESOURCES 85
+#define HERO_NET_WHY_ECHO_INVALID 86
+#define HERO_NET_WHY_INTERFACES_ROOM 87
+#define HERO_NET_WHY_LISTENER_SHUT 88
+
+/* The reason of the last call's failure on this thread, a `HERO_NET_WHY_*`
+ * (above); 0 where the last call did not fail, or failed for a reason no row
+ * holds (an argument, a handle, a deadline, the stop). */
+int64_t hero_net_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_net_whys(void);
+int64_t hero_net_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_NET_AT_*`): the stage's row of that number, then the row
+ * every stage shares, then the stage's last row. 0 for a stage this platform
+ * does not meet. */
+int64_t hero_net_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's; 0 at `HERO_NET_AT_LAYER`; `INT64_MIN` where the row is its
+ * stage's last, for every number) and 1 or 0 for whether a call of this
+ * member can meet it, each set where its pointer is not NULL; -1 and nothing
+ * set where this platform holds no row for it. */
+int64_t hero_net_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. `hero_tls.c` tells a
+ * socket's failure by them too. */
+int64_t hero_net_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
+
 /* -- DATAGRAMS, NAMES, AND A SOCKET'S TWO ADDRESSES (M-rebel-library) -------
  *
  * Added 2026-11-15 for Rebel, the language's library. Everything above

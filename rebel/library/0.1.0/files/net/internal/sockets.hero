@@ -471,8 +471,12 @@ test "connect: nothing listening is closed, and an empty host, a zero byte, a po
     port = fixture.silent_port()
 
     match connect(host: "127.0.0.1", port: port, deadline_ms: 0)
-        .ok _  => assert false
-        .err e => assert e.code == failure.CLOSED && e.msg == f"connecting to 127.0.0.1:{port}: nothing listens there, the connection was refused"
+        .ok _ => assert false
+        .err e =>
+            # The connection's row, the system's number after the words
+            # (lane b41-errno-net): ECONNREFUSED, 61 on Darwin, 111 on Linux.
+            number = hero_net.last_os_error()
+            assert e.code == failure.CLOSED && e.msg == f"connecting to 127.0.0.1:{port}: nothing listens at that address and port: the connection was refused (system error {number})"
 
     nul: [u8] = [49, 0]
 

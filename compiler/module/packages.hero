@@ -30,6 +30,7 @@
 use cli/files
 use cli/given_path
 use cli/process
+use cli/shell_quote
 use cli/strings
 use fetch/leftover
 use module/catalogue
@@ -212,12 +213,12 @@ function problem_of(@b: Book, @code: str, package: reached.Package, e: catalogue
 # then failed. The verb that writes the entry anew is named for that case.
 function while_served(e: catalogue.Entry, index: str) -> str
     if e.git.len() > 0
-        return ", while `" + e.git + "` has the tag `" + e.tag + "` at the commit the entry holds; where it has not, `heroes fetch` says so, and `heroes add " + e.git + " --tag <a tag it has>` writes the entry anew"
+        return ", while `" + e.git + "` has the tag `" + e.tag + "` at the commit the entry holds; where it has not, `heroes fetch` says so, and `" + shell_quote.line(["heroes", "add", e.git, "--tag"]) + " <a tag it has>` writes the entry anew"
     source: str @= "the Heroes index"
 
     if index.len() > 0
         source @ "the index `" + index + "`"
-    return ", while " + source + " serves " + e.name + " " + e.version + " at the catalogue's `sum`; where it does not, `heroes fetch` says so, and `heroes add " + e.name + "` writes the entry at a version it serves"
+    return ", while " + source + " serves " + e.name + " " + e.version + " at the catalogue's `sum`; where it does not, `heroes fetch` says so, and `" + shell_quote.line(["heroes", "add", e.name]) + "` writes the entry at a version it serves"
 
 # What stands at a placed tree's key that is not the entry's tree, "" where
 # the tree stands at its sum: asked of the name at the key itself, as `heroes
@@ -463,3 +464,9 @@ test "a file or a link at a placed tree's key is told as what it is, in fetch's 
     if !files.symbolic_link(target: "nowhere", name: dir + "heroes.packages/json@1.4.2-k").is_err()
         assert placed_said(package, e: e, index: "") == "a link to nothing stands at `heroes.packages/json@1.4.2-k`, where the package's tree is placed, and `heroes fetch` places nothing over it — move it out of `heroes.packages/` to keep it, or remove it, and `heroes fetch` places the tree"
     assert !process.remove_tree(dir).is_err()
+
+# Defect 3100: the verb that writes a git entry anew names its address as a
+# POSIX shell takes it whole, `&` and all.
+test "the verb that writes an entry anew names its address as a shell reads it whole (defect 3100)"
+    e = catalogue.Entry(name: "kit", version: "", git: "https://h/a&b", tag: "v1", commit: "c", path: "", sum: "")
+    assert while_served(e, index: "") == ", while `https://h/a&b` has the tag `v1` at the commit the entry holds; where it has not, `heroes fetch` says so, and `heroes add 'https://h/a&b' --tag <a tag it has>` writes the entry anew"

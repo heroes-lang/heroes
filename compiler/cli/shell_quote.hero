@@ -1,0 +1,99 @@
+# How a word is written in a hint so a POSIX shell hands it to the program
+# whole (CLAUDE.md §10; defect 3096): a refusal that names a form to type is a
+# command a reader copies, and a value printed as it was given,
+# `--only=--help is the help`, reached the program as four words, `$HOME` as
+# the reader's home, `a;b` as two commands. A word whose every character is one
+# no POSIX shell reads stands as it is; any other is single-quoted, which the
+# POSIX Shell Command Language (its section 2.2.2, Single-Quotes) reads as
+# every character up to the next quote, a newline included, so a quote inside
+# is written `'\''`: the quote closed, a quote escaped, the quote opened again.
+#
+# PowerShell and cmd read a command line otherwise, and no one spelling is read
+# alike by the three: the hints keep the POSIX one, which `/bin/sh` judges in
+# the `surface` suite; what the two Windows shells make of it is measured by
+# nothing here.
+
+# The characters no POSIX shell reads in a word: letters, digits and
+# `_@%+=:,./-` (Python's `shlex.quote`, whose set this is, quotes the rest);
+# a word that opens with `=` is quoted too, since zsh expands `=name` to the
+# command of that name.
+constant PLAIN: str
+    "_@%+=:,./-"
+
+# `text` as a POSIX shell takes it whole: as it is where no character of it is
+# one the shell reads, single-quoted where one is, and `''` where it is empty.
+function word(text: str) -> str
+    if plain(text)
+        return text
+    parts: [str] @= ["'"]
+
+    for one in text.chars()
+        if one == "'"
+            parts @ parts.push("'\\''")
+        else
+            parts @ parts.push(one)
+
+    return parts.push("'").join("")
+
+# `words` as one command line a POSIX shell hands over word for word: each
+# through `word`, joined by a space (defect 3100). A hint writes its command
+# so, the program's name and its fixed words standing as they are, every
+# value the reader gave quoted where a shell would read a character of it.
+function line(words: [str]) -> str
+    out: [str] @= []
+
+    for one in words
+        out @ out.push(word(one))
+
+    return out.join(" ")
+
+function plain(text: str) -> bool
+    if text.len() == 0 || text[0] == '='
+        return false
+
+    for at in range(from: 0, to: text.len())
+        b = text[at]
+
+        if !(b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || held(b))
+            return false
+
+    return true
+
+function held(b: u8) -> bool
+    for at in range(from: 0, to: PLAIN.len())
+        if PLAIN[at] == b
+            return true
+
+    return false
+
+## Tests
+
+# Defect 3096: a word stands as it is only where no character of it is one a
+# POSIX shell reads; every other is single-quoted, a quote inside written
+# `'\''`, and the empty word is `''`. The words are the shapes the defect's
+# hint was measured on: a space, a quote, `$`, a backslash, a newline, a tab,
+# a glob, a separator, braces, a tilde, a comment, a bang, a double quote, a
+# letter above ASCII, `=` at the start. What a shell makes of each is the
+# `surface` suite's question, which runs the hints through one.
+test "a word is quoted where a POSIX shell would read a character of it, and stands as it is elsewhere (defect 3096)"
+    for kept in ["-x", "-a=b", "./-x", "--only=-x", "-a,b@c%d+e:f", "a_b.c/d", "0"]
+        assert word(kept) == kept
+
+    assert word("--help is the help") == "'--help is the help'"
+    assert word("-it's") == "'-it'\\''s'"
+    assert word("'") == "''\\'''"
+    assert word("") == "''"
+    assert word("=ls") == "'=ls'"
+    assert word("-a\nb") == "'-a\nb'"
+
+    for shaped in ["-$HOME", "-a\\b", "-a\tb", "-*", "-a;b", "-{a,b}", "-~x", "-#x", "-!x", "-a\"b", "-é", "-a|b", "-a&b", "-(x)", "-a<b>", "-`x`", "-[x]", "-?", "-^x"]
+        assert word(shaped) == "'" + shaped + "'"
+
+# Defect 3100: a command line is its words, each as `word` writes it, joined
+# by one space; a hint's fixed words stand as they are.
+test "a command line writes each of its words as a POSIX shell takes it whole (defect 3100)"
+    assert line(["heroes", "run", "app/main.hero"]) == "heroes run app/main.hero"
+    assert line(["heroes", "run", "a b/main.hero"]) == "heroes run 'a b/main.hero'"
+    assert line(["heroes", "add", "https://h/a&b", "--tag", "v1.0.0"]) == "heroes add 'https://h/a&b' --tag v1.0.0"
+    assert line(["heroes", "add", "https://h/it's"]) == "heroes add 'https://h/it'\\''s'"
+    assert line([]) == ""

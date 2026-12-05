@@ -1,0 +1,380 @@
+# The walk of the floor's one table of the reasons a call of `poll` fails for
+# (lane b41-errno-net, 2026-12-04; lane b41-proctable's shape,
+# `process/internal/whys.hero`), which `poll`'s test of that table runs
+# (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made, and the reason, the code and the whole message a program
+# reads (`failure.last`) are asserted: a process's sets past the layer's room,
+# a set past its most, `/dev/null` watched (Darwin's `kevent` refuses it
+# `EINVAL`, Linux's `epoll` `EPERM`), and on Linux one socket in a set twice
+# (`EEXIST`). Where it cannot, a descriptor table full, a kernel out of
+# memory, a clock unread, its number is fed to the classifier
+# (`hero_poll.why_of`), which must find the row back, and its code and words
+# are asserted. Every row says whether a call can meet it, and that is
+# asserted too. The rows each platform holds are listed below, so a row left
+# out of the table is a failure as much as a row the walk does not know.
+#
+# Measured on 2026-12-04 on this Mac (Darwin 27.2.1) and in the Linux arm64
+# image `heroes-linux-gtk:arm64`; Windows' rows are fed, unrun on the day.
+
+use io/hero_stream
+use net/hero_net
+use os/hero_sys
+use poll/hero_poll
+use poll/internal/failure
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_poll.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+# The reasons this platform's table holds, in no order.
+function owed_whys() -> [i64]
+    every = [
+        hero_poll.HERO_POLL_WHY_SETS_FULL
+        hero_poll.HERO_POLL_WHY_SET_FULL
+        hero_poll.HERO_POLL_WHY_CLOCK
+        hero_poll.HERO_POLL_WHY_NO_DESCRIPTOR
+        hero_poll.HERO_POLL_WHY_NO_MEMORY
+        hero_poll.HERO_POLL_WHY_INTERRUPTED
+        hero_poll.HERO_POLL_WHY_FAULT
+        hero_poll.HERO_POLL_WHY_WATCH_REFUSED
+        hero_poll.HERO_POLL_WHY_WAIT_REFUSED
+    ]
+    out: [i64] @= every
+
+    if on_windows()
+        for why in [hero_poll.HERO_POLL_WHY_NO_RESOURCES, hero_poll.HERO_POLL_WHY_NO_BUFFERS, hero_poll.HERO_POLL_WHY_NETWORK_DOWN, hero_poll.HERO_POLL_WHY_BAD_ARGUMENT, hero_poll.HERO_POLL_WHY_HELD, hero_poll.HERO_POLL_WHY_NOT_A_SOCKET, hero_poll.HERO_POLL_WHY_DOOR_REFUSED]
+            out @ out.push(why)
+
+        return out
+
+    for why in [hero_poll.HERO_POLL_WHY_NO_OPEN_FILE, hero_poll.HERO_POLL_WHY_BAD_DESCRIPTOR, hero_poll.HERO_POLL_WHY_MAKE_REFUSED, hero_poll.HERO_POLL_WHY_UNWATCHABLE, hero_poll.HERO_POLL_WHY_UNWATCHED, hero_poll.HERO_POLL_WHY_SIGNALS_REFUSED]
+        out @ out.push(why)
+
+    if on_linux()
+        for why in [hero_poll.HERO_POLL_WHY_BAD_ARGUMENT, hero_poll.HERO_POLL_WHY_TWICE, hero_poll.HERO_POLL_WHY_WATCHES, hero_poll.HERO_POLL_WHY_LOOP, hero_poll.HERO_POLL_WHY_DOOR_DEVICE, hero_poll.HERO_POLL_WHY_DOOR_REFUSED]
+            out @ out.push(why)
+
+        return out
+
+    for why in [hero_poll.HERO_POLL_WHY_WATCH_DENIED, hero_poll.HERO_POLL_WHY_NO_PROCESS]
+        out @ out.push(why)
+
+    return out
+
+# The reasons no call of the floor can meet, each kept as a row and said so.
+function never() -> [i64]
+    return [
+        hero_poll.HERO_POLL_WHY_INTERRUPTED
+        hero_poll.HERO_POLL_WHY_FAULT
+        hero_poll.HERO_POLL_WHY_BAD_DESCRIPTOR
+        hero_poll.HERO_POLL_WHY_BAD_ARGUMENT
+        hero_poll.HERO_POLL_WHY_LOOP
+        hero_poll.HERO_POLL_WHY_UNWATCHED
+        hero_poll.HERO_POLL_WHY_NO_PROCESS
+        hero_poll.HERO_POLL_WHY_NOT_A_SOCKET
+    ]
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+# The code the reason `why` owes: README § A4's one meaning of each.
+function owed_code(why: i64) -> str
+    limits = [
+        hero_poll.HERO_POLL_WHY_SETS_FULL
+        hero_poll.HERO_POLL_WHY_SET_FULL
+        hero_poll.HERO_POLL_WHY_NO_DESCRIPTOR
+        hero_poll.HERO_POLL_WHY_NO_OPEN_FILE
+        hero_poll.HERO_POLL_WHY_NO_MEMORY
+        hero_poll.HERO_POLL_WHY_NO_RESOURCES
+        hero_poll.HERO_POLL_WHY_NO_BUFFERS
+        hero_poll.HERO_POLL_WHY_WATCHES
+    ]
+
+    if holds(limits, n: why)
+        return failure.LIMIT
+
+    if why == hero_poll.HERO_POLL_WHY_UNWATCHABLE || why == hero_poll.HERO_POLL_WHY_TWICE || why == hero_poll.HERO_POLL_WHY_HELD || why == hero_poll.HERO_POLL_WHY_NOT_A_SOCKET
+        return failure.UNSUPPORTED
+
+    if why == hero_poll.HERO_POLL_WHY_WATCH_DENIED
+        return failure.PERMISSION
+    return failure.FAILED
+
+# The words the reason `why` owes with the system's number `n`, on this
+# platform.
+function owed_words(why: i64, n: i64) -> str
+    number = f"(system error {n})"
+
+    if why == hero_poll.HERO_POLL_WHY_SETS_FULL
+        return "this program's sets hold as many entries, or are as many, as this layer keeps for one process: 65,536 entries and 1,024 sets in all"
+
+    if why == hero_poll.HERO_POLL_WHY_SET_FULL
+        return "the set holds as many entries as it was made for"
+
+    if why == hero_poll.HERO_POLL_WHY_CLOCK
+        return "the system's clock that never goes back could not be read, or reads a time past what this layer counts"
+
+    if why == hero_poll.HERO_POLL_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_WATCH_REFUSED && on_windows()
+        return f"the system refused to tell the set's handle of the socket {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_WATCH_REFUSED
+        return f"the system refused to watch the descriptor {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_WAIT_REFUSED && on_windows()
+        return f"the system's wait on the set's sockets failed {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_WAIT_REFUSED
+        return f"the system's wait on the set failed {number}"
+
+    if on_windows()
+        return owed_windows(why: why, number: number)
+    return owed_posix(why: why, number: number)
+
+function owed_windows(why: i64, number: str) -> str
+    if why == hero_poll.HERO_POLL_WHY_NO_DESCRIPTOR
+        return f"this program holds as many sockets as it may open, and the set needed one more {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_NO_MEMORY
+        return f"the system had no memory left for the set {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_NO_RESOURCES
+        return f"the system had no resources left for the set's event {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_NO_BUFFERS
+        return f"the system had no buffer space left for the set's sockets {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_NETWORK_DOWN
+        return f"the system's network subsystem has failed {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_INTERRUPTED
+        return f"a call was cancelled while it waited, which no call of this layer's sets asks {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_BAD_ARGUMENT
+        return f"the system refused the arguments it was handed, which this layer hands it valid: every socket a set holds is kept open while it stands there {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_HELD
+        return f"the socket stands in another set whose handle was handed out, and Windows tells one socket's readiness to one handle alone {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_NOT_A_SOCKET
+        return f"what the entry stands on is no socket, which Windows' wait takes alone: a pipe or a console is refused before the system is asked {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_DOOR_REFUSED
+        return f"the system refused the set's doorbell, the socket or the event that tells it a mailbox's value came {number}"
+    return ""
+
+function owed_posix(why: i64, number: str) -> str
+    if why == hero_poll.HERO_POLL_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the set needed one more {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the set needed one more {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_NO_MEMORY
+        return f"the system had no memory left for the set's queue, a watch or its doorbell {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it: what a set holds is kept open while it stands there {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_BAD_ARGUMENT
+        return f"the system refused the arguments it was handed, which this layer hands it valid: a set's own queue, a descriptor that is not that queue, and known flags {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_MAKE_REFUSED
+        return f"the system refused the set's queue {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_UNWATCHABLE && on_linux()
+        return f"the system cannot wait on what the descriptor stands on: a regular file, a folder or a device such as `/dev/null`, which its `epoll` does not watch {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_UNWATCHABLE
+        return f"the system cannot wait on what the descriptor stands on: a device whose readiness it does not tell, such as `/dev/null` {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_WATCH_DENIED
+        return f"the system will not register the watch for this program, a rule of this system's keeping it from that descriptor {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_TWICE
+        return f"the set waits on the descriptor already, in another entry, and this system's `epoll` watches one descriptor once in a set {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_WATCHES
+        return f"this user watches as many descriptors as the system allows in all its sets, its `/proc/sys/fs/epoll/max_user_watches` {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_LOOP
+        return f"the descriptor is a set's own queue, and watching it would make sets watch one another in a loop or nest deeper than the system allows; no entry of this layer stands on one {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_UNWATCHED
+        return f"the system holds no watch of the descriptor to change or take away, which this layer keeps in step with it {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_NO_PROCESS
+        return f"the process a watch would name is gone, and no set of this layer watches a process {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_DOOR_DEVICE
+        return f"the system could not make the set's doorbell, an `eventfd`: it could not mount the anonymous inode device one stands on {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_DOOR_REFUSED
+        return f"the system refused the set's doorbell, which tells it a mailbox's value came {number}"
+
+    if why == hero_poll.HERO_POLL_WHY_SIGNALS_REFUSED
+        return f"the system refused the descriptor signals are heard through {number}"
+    return ""
+
+# The number a row is fed with: its own, or 0 for a stage's last row, which
+# no row of this table holds but the layer's, of another stage.
+function fed_number(r: Row) -> i64
+    if r.number == ANY
+        return 0
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the layer's own rows, the row
+# the classifier finds for its number at its stage. What differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = failure.code_of(r.kind)
+    words = failure.said(why: why, number: n)
+    back = hero_poll.why_of(stage: r.stage, number: n)
+    agrees = r.stage == hero_poll.HERO_POLL_AT_LAYER || back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, n: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, arises {r.arises}): {words}")
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, n: n)}")
+    return false
+
+# Whether the call just made failed for `why`, of its row's kind, its
+# message `t: ` and the words owed with the number it gave.
+function made(why: i64) -> bool
+    got_why = hero_poll.last_why()
+    got_kind = hero_poll.last_error()
+    n = hero_poll.last_os_error()
+    answer: ()? = failure.last(asked: "t")
+    want = "t: " + owed_words(why: why, n: n)
+
+    match answer
+        .ok _ =>
+            print(f"reason {why}: made nothing")
+            return false
+        .err e =>
+            if got_why == why && got_kind == row(why).kind && e.code == owed_code(why) && e.msg == want
+                return true
+            print(f"reason {why}: made {got_why}, kind {got_kind} ({e.code}): {e.msg}")
+            print(f"reason {why}: owed ({owed_code(why)}): {want}")
+            return false
+
+# A process's sets past the layer's room: one of the most entries takes all
+# 65,536, so a second of one finds none.
+function sets_full() -> bool
+    first @= hero_poll.make(hero_poll.HERO_POLL_MOST)
+    second @= hero_poll.make(1)
+    every = first != nullptr && second == nullptr && made(hero_poll.HERO_POLL_WHY_SETS_FULL)
+    _ = hero_poll.close(@second)
+    _ = hero_poll.close(@first)
+    return every
+
+# A set of one entry handed a second.
+function set_full() -> bool
+    set @= hero_poll.make(1)
+    first = hero_poll.add_timer(set, first_ns: 1000000000, every_ns: 0)
+    second = hero_poll.add_timer(set, first_ns: 1000000000, every_ns: 0)
+    every = first >= 0 && second == -1 && made(hero_poll.HERO_POLL_WHY_SET_FULL)
+    _ = hero_poll.close(@set)
+    return every
+
+# `/dev/null` watched: a device whose readiness Darwin's `kevent` does not
+# tell, and that Linux's `epoll` does not watch.
+function unwatchable() -> bool
+    set @= hero_poll.make(2)
+    s @= hero_stream.open(path: "/dev/null", access: hero_stream.HERO_STREAM_ACCESS_READ, perm: 0)
+    key = hero_poll.add_stream(set, s: s, interest: hero_poll.HERO_POLL_READ)
+    every = s != nullptr && key == -1 && made(hero_poll.HERO_POLL_WHY_UNWATCHABLE)
+    _ = hero_stream.close(@s)
+    _ = hero_poll.close(@set)
+    return every
+
+# One listener added to a set twice: Linux's `epoll` refuses the second.
+function twice() -> bool
+    set @= hero_poll.make(4)
+    l @= hero_net.listen(address: "127.0.0.1", port: 0)
+    first = hero_poll.add_socket(set, s: l, interest: hero_poll.HERO_POLL_READ)
+    second = hero_poll.add_socket(set, s: l, interest: hero_poll.HERO_POLL_READ)
+    every = first >= 0 && second == -1 && made(hero_poll.HERO_POLL_WHY_TWICE)
+    _ = hero_net.close(@l)
+    _ = hero_poll.close(@set)
+    return every
+
+# Whether `why` is walked: made where this machine makes it, and fed to the
+# classifier always.
+function walked(why: i64) -> bool
+    if !fed(why)
+        return false
+
+    if why == hero_poll.HERO_POLL_WHY_SETS_FULL
+        return sets_full()
+
+    if why == hero_poll.HERO_POLL_WHY_SET_FULL
+        return set_full()
+
+    if why == hero_poll.HERO_POLL_WHY_UNWATCHABLE
+        return unwatchable()
+
+    if why == hero_poll.HERO_POLL_WHY_TWICE
+        return twice()
+    return true
+
+# Whether every row of the table this platform holds is walked, each reason
+# once, and the table holds every reason owed here and no other.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+
+    for at in range(from: 0, to: hero_poll.whys())
+        why = hero_poll.why_at(at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !walked(why)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    return every && hero_poll.why_at(hero_poll.whys()) == 0

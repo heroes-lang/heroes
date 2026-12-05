@@ -24,6 +24,7 @@
 # <entry>/<path>`, which writes the name into the line (`fetch/add_package.hero`).
 
 use ast
+use cli/shell_quote
 use diag
 use module/catalogue
 use module/fingerprint
@@ -88,7 +89,7 @@ function refused(s: source.Source, entry: str, inside: str, listed: [str], span:
     )
     file = paths.directory_text(s.name) + catalogue.FILE
     d.notes @ d.notes.push(
-        "`" + file + "`'s `[dependencies." + entry + "]` places " + said(listed) + ", with the modules each one uses; `heroes add " + entry + "/" + inside + "` adds `" + inside + "` to its `packages` line, and a program names every package it uses there"
+        "`" + file + "`'s `[dependencies." + entry + "]` places " + said(listed) + ", with the modules each one uses; `" + shell_quote.line(["heroes", "add", entry + "/" + inside]) + "` adds `" + inside + "` to its `packages` line, and a program names every package it uses there"
     )
     return d
 
@@ -105,7 +106,7 @@ function part_lacks(package: reached.Package, inside: str, span: token.Span) -> 
 
     if kept.len() == 0
         return []
-    repair: str @= "`heroes fetch` places what the line names now, and `heroes add " + package.alias + "/" + inside + "` adds a package it does not name"
+    repair: str @= "`heroes fetch` places what the line names now, and `" + shell_quote.line(["heroes", "add", package.alias + "/" + inside]) + "` adds a package it does not name"
 
     if private.owner_of("<" + package.alias + ">/" + inside).len() > 0
         repair @ "`heroes fetch` places what the line names now and the modules those use"

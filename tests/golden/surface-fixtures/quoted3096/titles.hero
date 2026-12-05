@@ -1,0 +1,56 @@
+# Defect 3096, 2026-12-04: the refusal of `heroes test --only <text>` where the
+# text opens with `-` names `--only=<text>`, and printed the text as given, so
+# one holding a space or a character a POSIX shell reads, typed as shown, did
+# not reach `heroes` as the text meant. Each title here opens with `-` and holds
+# one such character; no title holds another's text, so a hint that reaches
+# `heroes` whole runs exactly one test.
+function double(n: i64) -> i64
+    return n * 2
+
+test "--help is the help"
+    assert double(1) == 2
+
+test "-it's here"
+    assert double(1) == 2
+
+test "-$HOME stays"
+    assert double(1) == 2
+
+test "-back\\slash"
+    assert double(1) == 2
+
+test "-tab\there"
+    assert double(1) == 2
+
+test "-a;b and c"
+    assert double(1) == 2
+
+test "-{x,y} braces"
+    assert double(1) == 2
+
+test "-*star"
+    assert double(1) == 2
+
+test "-q\"uote"
+    assert double(1) == 2
+
+test "-é accent"
+    assert double(1) == 2
+
+test "-a|b&c"
+    assert double(1) == 2
+
+test "-`x` ticks"
+    assert double(1) == 2
+
+test "-(paren) <angle>"
+    assert double(1) == 2
+
+test "-~tilde #hash !bang"
+    assert double(1) == 2
+
+test "-[set]? =eq"
+    assert double(1) == 2
+
+function main()
+    print(double(4))

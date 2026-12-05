@@ -19,7 +19,8 @@
 # its place there; a connection so closed is told `hangup`.
 #
 # It fails with `invalid`, `closed`, `not_found`, `limit`, `unsupported`,
-# `stopped` and `failed` (README § A4).
+# `permission`, `stopped` and `failed` (README § A4), each failure the system
+# gave told by its reason, its message naming the cause.
 #
 # A signal the program counts (`os.count_signal`) is waited on beside the rest
 # with `add_signals`, and a mailbox another thread sends to with
@@ -32,6 +33,7 @@ use poll/hero_poll
 use poll/internal/failure
 use poll/internal/ready
 use poll/internal/samples
+use poll/internal/whys
 use time
 
 ## Codes
@@ -52,24 +54,38 @@ constant CLOSED: str
 constant NOT_FOUND: str
     "not_found"
 
-# The set holds the most entries it was made for, or the process has no room
-# for another set. `make` and every `add_` function fail with it.
+# The set holds the most entries it was made for; this program's sets hold
+# as many entries, or are as many, as the layer keeps for a process; or the
+# system has no descriptor, open file or memory left for a set's queue, a
+# watch or its doorbell, or on Linux no watch left for this user (its
+# `max_user_watches`). The message says which. `make` and every `add_`
+# function fail with it.
 constant LIMIT: str
     "limit"
 
 # This system cannot wait on what the stream stands on: a pipe or a console on
-# Windows, a device such as `/dev/null`. `add_stream` fails with it, and
-# `add_signals` on Windows.
+# Windows, a device such as `/dev/null`; on Linux a descriptor the set waits on
+# already, in another entry; on Windows a socket that stands in another set
+# whose handle was handed out. `add_stream` fails with it, `add_conn`,
+# `add_listener` and `add_udp` for the last two, and `add_signals` on Windows.
 constant UNSUPPORTED: str
     "unsupported"
+
+# The system refuses this program a watch: on Darwin a filter it will not
+# register for it, a rule of the system's. `add_conn`, `add_listener`,
+# `add_udp`, `add_stream`, `add_signals` and `change` fail with it.
+constant PERMISSION: str
+    "permission"
 
 # The program was asked to stop (`os.catch_stop`, `os.ask_stop`). `wait` and
 # `wait_forever` fail with it.
 constant STOPPED: str
     "stopped"
 
-# The system's wait failed for a reason none of the above names; the message
-# carries its number. `wait` and `wait_forever` fail with it.
+# The system refused for a reason none of the above names: its wait, a set's
+# queue, a watch or a doorbell; the message says which and carries its number.
+# `make`, every `add_` function, `change`, `wait` and `wait_forever` fail with
+# it.
 constant FAILED: str
     "failed"
 
@@ -425,6 +441,12 @@ function wait_forever(set: Set) -> [Event]?
 ## Examples
 
 # A set made for four entries, and closed.
+# The floor's one table of the reasons a call fails for (lane b41-errno-net):
+# the walk makes each row this machine can make, feeds the classifier the
+# rest, and asserts each code and each message whole (`poll/internal/whys`).
+test "the floor's one table: every reason a call fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-net)"
+    assert whys.walked_all()
+
 test "make: a set for four entries"
     s @= make(4).must()
     assert count(s).must() == 0

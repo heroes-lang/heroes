@@ -26,6 +26,7 @@ use cli/author_file
 use cli/files
 use cli/given_path
 use cli/process
+use cli/shell_quote
 use cli/strings
 use fetch/catalogue_edit
 use fetch/closure
@@ -66,7 +67,7 @@ function added(inv: argv.Invocation, tools: transport.Tools, program: str, c: ca
                 told.Said(
                     code: "bad_usage",
                     at: "",
-                    said: "`heroes add " + operand + "` adds a package of the entry `" + name + "` to its `packages` line, and takes no `" + flag + "`: the entry's source is its own"
+                    said: "`" + shell_quote.line(["heroes", "add", operand]) + "` adds a package of the entry `" + name + "` to its `packages` line, and takes no `" + flag + "`: the entry's source is its own"
                 )
             ]
 

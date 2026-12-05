@@ -53,6 +53,22 @@ extern "hero_tls.h" layer
     constant HERO_TLS_CERT_INVALID: i64
     constant HERO_TLS_HANDSHAKE: i64
     constant HERO_TLS_PREAMBLE: i64
+    # Where a call met the reason it failed for, of this member's own table
+    # (lane b41-errno-net): Network.framework's resolver.
+    constant HERO_TLS_AT_NAME: i64
+    # Why a call failed: one row each of this member's own table, the same
+    # number on every platform; a socket's reasons are `hero_net`'s rows.
+    constant HERO_TLS_WHY_NO_SUCH_NAME: i64
+    constant HERO_TLS_WHY_NO_SUCH_RECORD: i64
+    constant HERO_TLS_WHY_NAME_TIMED_OUT: i64
+    constant HERO_TLS_WHY_NO_ROUTER: i64
+    constant HERO_TLS_WHY_NAME_MEMORY: i64
+    constant HERO_TLS_WHY_NOT_RUNNING: i64
+    constant HERO_TLS_WHY_NAME_DENIED: i64
+    constant HERO_TLS_WHY_NAME_NOT_PERMITTED: i64
+    constant HERO_TLS_WHY_NAME_REFUSED_BY_SERVERS: i64
+    constant HERO_TLS_WHY_NAME_DEFUNCT: i64
+    constant HERO_TLS_WHY_NAME_FAILED: i64
     # The kinds of a step of the exchange before TLS, and its bounds: the
     # steps, a step's bytes, a line's bytes with its end, a line's beginning.
     constant HERO_TLS_STEP_SEND: i64
@@ -95,6 +111,13 @@ extern "hero_tls.h" layer
     function hero_tls_remote(s: hero_stream.Stream, @address: [u8] counted_by m lent, m: u64, @port: i64) -> i64
     function hero_tls_last_error() -> i64
     function hero_tls_last_os_error() -> i64
+    function hero_tls_last_why() -> i64
+    function hero_tls_last_net_why() -> i64
+    function hero_tls_whys() -> i64
+    function hero_tls_why_at(row: i64) -> i64
+    function hero_tls_why_of(stage: i64, os_number: i64) -> i64
+    function hero_tls_why_kind(why: i64, @stage: i64, @os_number: i64, @arises: i64) -> i64
+    function hero_tls_why_words(why: i64, os_number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
     function hero_tls_last_message(@buffer: [u8] counted_by count lent, count: u64) -> i64
 
 # 1 where this machine has the platform's TLS library, 0 where it has not (a
@@ -373,6 +396,59 @@ function last_error() -> i64
 # itself refused.
 function last_os_error() -> i64
     return hero_tls_last_os_error()
+
+# The reason of the last call's failure on this thread in this member's own
+# table, a `HERO_TLS_WHY_*`, 0 for none.
+function last_why() -> i64
+    return hero_tls_last_why()
+
+# The row of `hero_net`'s table the last call's failure on this thread was
+# told by, a `hero_net.HERO_NET_WHY_*`, 0 for none: a socket's reason.
+function last_net_why() -> i64
+    return hero_tls_last_net_why()
+
+# How many rows this member's own table holds on this platform, 0 where it
+# holds none.
+function whys() -> i64
+    return hero_tls_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_tls_why_at(row)
+
+# The reason this member gives the platform's number `os_number` at the stage
+# `stage`; 0 for a stage this platform does not meet.
+#
+# - `stage`: a `HERO_TLS_AT_*`.
+# - `os_number`: the platform's number.
+function why_of(stage: i64, os_number: i64) -> i64
+    return hero_tls_why_of(stage: stage, os_number: os_number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_TLS_WHY_*`.
+# - `stage`: set to the row's `HERO_TLS_AT_*`.
+# - `os_number`: set to the row's number.
+# - `arises`: set to 1 where a call can meet the reason.
+function why_kind(why: i64, @stage: i64, @os_number: i64, @arises: i64) -> i64
+    return hero_tls_why_kind(why: why, stage: @stage, os_number: @os_number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `os_number` in them,
+# into `buffer`, with no zero after them: their length in bytes, an answer
+# greater than `n` saying the buffer was short, which then holds nothing; -1
+# where this platform holds no row for `why`.
+#
+# - `why`: a `HERO_TLS_WHY_*`.
+# - `os_number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, os_number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_tls_why_words(why: why, os_number: os_number, @buffer, n: n)
 
 # The length of the last failure's words, written into `buffer`'s first
 # bytes with a zero after them and cut where a character ends, or -1 where

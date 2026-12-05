@@ -91,6 +91,7 @@
 /* The layer's one list of handle tags, after the member's own header. */
 #include "hero_handle_tag.h"
 #include "hero_layer_mail.h"
+#include "hero_layer_reasons.h"
 #include "hero_layer_signal.h"
 #include "hero_stream_net.h"
 
@@ -281,6 +282,9 @@ static uint32_t hero_poll_array_entry[HERO_POLL_ENTRIES];
 
 static _Thread_local int64_t hero_poll_kind;
 static _Thread_local int64_t hero_poll_os;
+/* The reason of the last failure, a row of `hero_poll_reasons` below, 0 for
+ * a refusal of an argument, a handle or a key. */
+static _Thread_local int64_t hero_poll_why;
 
 #if defined(_WIN32)
 static SRWLOCK hero_poll_lock = SRWLOCK_INIT;
@@ -318,13 +322,36 @@ static void hero_poll_leave(void) {
 #endif
 }
 
+/* A refusal of the layer's own that no row holds: an argument, a handle, a
+ * key, the stop. */
 static void hero_poll_fail(int64_t kind, int64_t os) {
     hero_poll_kind = kind;
     hero_poll_os = os;
+    hero_poll_why = 0;
 }
 
 static void hero_poll_clear(void) {
     hero_poll_fail(HERO_POLL_OK, 0);
+}
+
+/* The last failure as it stands, kept across a call of another member that
+ * must not change it, and given back. */
+typedef struct {
+    int64_t kind;
+    int64_t os;
+    int64_t why;
+} hero_poll_failure;
+
+static hero_poll_failure hero_poll_kept(void) {
+    hero_poll_failure now = {hero_poll_kind, hero_poll_os, hero_poll_why};
+
+    return now;
+}
+
+static void hero_poll_given_again(hero_poll_failure was) {
+    hero_poll_kind = was.kind;
+    hero_poll_os = was.os;
+    hero_poll_why = was.why;
 }
 
 /* The platform's number for the failure the last system call reported. */
@@ -336,33 +363,174 @@ static int64_t hero_poll_os_code(void) {
 #endif
 }
 
-/* The kind a refusal to watch a descriptor is: a descriptor the system will
- * not wait on (`epoll`'s `EPERM` for a regular file, `kqueue`'s `EINVAL` for
- * `/dev/null`), a system with no room, or another. */
-static int64_t hero_poll_kind_of(int64_t code) {
-    switch (code) {
+/* -- why a call failed: the one table ------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-net, 2026-12-04; lane b41-proctable's shape,
+ * `platform/hero_layer_reasons.h`). Until then `hero_poll_kind_of` gave a
+ * number its kind and Rebel's face one sentence per kind, so a new set's
+ * `kqueue` that found no descriptor left read *the set holds the most entries
+ * it was made for*, Linux's per-user `max_user_watches` the same, a socket a
+ * set handed out holds on Windows *this system cannot wait on what the stream
+ * stands on*, the signals' pipe refused for a full descriptor table `failed`,
+ * Linux's refusal of a descriptor a set watches already *the system refused,
+ * its error number 17*, and Darwin's `kevent` refusing a filter to this
+ * program `failed`. Each row here is one reason, its stage, its number, its
+ * kind, whether a call can meet it, and its words.
+ *
+ * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's kqueue(2)
+ * (`kqueue` and `kevent` alike) and fcntl(2); on Linux man-pages 6.9.1,
+ * Debian 13.8's `manpages-dev` in the image `heroes-linux-gtk:arm64`:
+ * epoll_create(2), epoll_ctl(2), epoll_wait(2), eventfd(2) and fcntl(2); on
+ * Windows Microsoft's pages of `WSAPoll`, `WSAEventSelect`, `socket`,
+ * `CreateEventW` and Windows Sockets error codes, the numbers mingw-w64's
+ * `winerror.h` as zig 0.15.2 carries it (`logs/b41/errno-net/man/`). EINTR is
+ * a row that never arises: a wait the system breaks is asked again. */
+static const hero_reason hero_poll_reasons[] = {
+    /* The layer's own bounds. */
+    {HERO_POLL_WHY_SETS_FULL, HERO_POLL_AT_LAYER, HERO_POLL_LIMIT, true, 0, HERO_REASON_NONE,
+     "this program's sets hold as many entries, or are as many, as this layer keeps for one process: 65,536 "
+     "entries and 1,024 sets in all"},
+    {HERO_POLL_WHY_SET_FULL, HERO_POLL_AT_LAYER, HERO_POLL_LIMIT, true, 0, HERO_REASON_NONE,
+     "the set holds as many entries as it was made for"},
+    /* `hero_poll_now`: the clock a timer and a wait's limit are read on. */
+    {HERO_POLL_WHY_CLOCK, HERO_POLL_AT_LAYER, HERO_POLL_OTHER, true, 0, HERO_REASON_NONE,
+     "the system's clock that never goes back could not be read, or reads a time past what this layer counts"},
 #if defined(_WIN32)
-    case WSAENOTSOCK:
-    case WSAEALREADY:
-        return HERO_POLL_UNSUPPORTED;
-    case WSAENOBUFS:
-    case WSAEMFILE:
-        return HERO_POLL_LIMIT;
+    /* Every stage. */
+    {HERO_POLL_WHY_NO_DESCRIPTOR, HERO_POLL_AT_EVERY, HERO_POLL_LIMIT, true, WSAEMFILE, HERO_REASON_NONE,
+     "this program holds as many sockets as it may open, and the set needed one more (system error {number})"},
+    {HERO_POLL_WHY_NO_MEMORY, HERO_POLL_AT_EVERY, HERO_POLL_LIMIT, true, ERROR_NOT_ENOUGH_MEMORY, ERROR_OUTOFMEMORY,
+     "the system had no memory left for the set (system error {number})"},
+    {HERO_POLL_WHY_NO_RESOURCES, HERO_POLL_AT_EVERY, HERO_POLL_LIMIT, true, ERROR_NO_SYSTEM_RESOURCES,
+     HERO_REASON_NONE, "the system had no resources left for the set's event (system error {number})"},
+    {HERO_POLL_WHY_NO_BUFFERS, HERO_POLL_AT_EVERY, HERO_POLL_LIMIT, true, WSAENOBUFS, HERO_REASON_NONE,
+     "the system had no buffer space left for the set's sockets (system error {number})"},
+    {HERO_POLL_WHY_NETWORK_DOWN, HERO_POLL_AT_EVERY, HERO_POLL_OTHER, true, WSAENETDOWN, HERO_REASON_NONE,
+     "the system's network subsystem has failed (system error {number})"},
+    {HERO_POLL_WHY_INTERRUPTED, HERO_POLL_AT_EVERY, HERO_POLL_OTHER, false, WSAEINTR, HERO_REASON_NONE,
+     "a call was cancelled while it waited, which no call of this layer's sets asks (system error {number})"},
+    {HERO_POLL_WHY_FAULT, HERO_POLL_AT_EVERY, HERO_POLL_OTHER, false, WSAEFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_POLL_WHY_BAD_ARGUMENT, HERO_POLL_AT_EVERY, HERO_POLL_OTHER, false, WSAEINVAL, HERO_REASON_NONE,
+     "the system refused the arguments it was handed, which this layer hands it valid: every socket a set "
+     "holds is kept open while it stands there (system error {number})"},
+    /* An entry's socket told to a set handed out (`WSAEventSelect`). */
+    {HERO_POLL_WHY_HELD, HERO_POLL_AT_WATCH, HERO_POLL_UNSUPPORTED, true, WSAEALREADY, HERO_REASON_NONE,
+     "the socket stands in another set whose handle was handed out, and Windows tells one socket's readiness to "
+     "one handle alone (system error {number})"},
+    {HERO_POLL_WHY_NOT_A_SOCKET, HERO_POLL_AT_WATCH, HERO_POLL_UNSUPPORTED, false, WSAENOTSOCK, HERO_REASON_NONE,
+     "what the entry stands on is no socket, which Windows' wait takes alone: a pipe or a console is refused "
+     "before the system is asked (system error {number})"},
+    {HERO_POLL_WHY_WATCH_REFUSED, HERO_POLL_AT_WATCH, HERO_POLL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell the set's handle of the socket (system error {number})"},
+    /* The set's doorbell: a loopback socket, and the event handed out. */
+    {HERO_POLL_WHY_DOOR_REFUSED, HERO_POLL_AT_DOOR, HERO_POLL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the set's doorbell, the socket or the event that tells it a mailbox's value came "
+     "(system error {number})"},
+    /* The wait. */
+    {HERO_POLL_WHY_WAIT_REFUSED, HERO_POLL_AT_WAIT, HERO_POLL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system's wait on the set's sockets failed (system error {number})"},
 #else
-    case EPERM:
-    case EINVAL:
-    case ENODEV:
-    case ENOTSUP:
-        return HERO_POLL_UNSUPPORTED;
-    case ENOMEM:
-    case ENOSPC:
-    case EMFILE:
-    case ENFILE:
-        return HERO_POLL_LIMIT;
+    /* Every stage. */
+    {HERO_POLL_WHY_NO_DESCRIPTOR, HERO_POLL_AT_EVERY, HERO_POLL_LIMIT, true, EMFILE, HERO_REASON_NONE,
+     "this program holds as many descriptors as it may open, and the set needed one more (system error "
+     "{number})"},
+    {HERO_POLL_WHY_NO_OPEN_FILE, HERO_POLL_AT_EVERY, HERO_POLL_LIMIT, true, ENFILE, HERO_REASON_NONE,
+     "the system holds as many open files as it allows, and the set needed one more (system error {number})"},
+    {HERO_POLL_WHY_NO_MEMORY, HERO_POLL_AT_EVERY, HERO_POLL_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the set's queue, a watch or its doorbell (system error {number})"},
+    {HERO_POLL_WHY_INTERRUPTED, HERO_POLL_AT_EVERY, HERO_POLL_OTHER, false, EINTR, HERO_REASON_NONE,
+     "a signal came while the system was asked, and the layer asks again: never a failure (system error "
+     "{number})"},
+    {HERO_POLL_WHY_FAULT, HERO_POLL_AT_EVERY, HERO_POLL_OTHER, false, EFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_POLL_WHY_BAD_DESCRIPTOR, HERO_POLL_AT_EVERY, HERO_POLL_OTHER, false, EBADF, HERO_REASON_NONE,
+     "the system was handed a descriptor that is not open, which this layer never hands it: what a set holds "
+     "is kept open while it stands there (system error {number})"},
+#if defined(HERO_POLL_EPOLL)
+    {HERO_POLL_WHY_BAD_ARGUMENT, HERO_POLL_AT_EVERY, HERO_POLL_OTHER, false, EINVAL, HERO_REASON_NONE,
+     "the system refused the arguments it was handed, which this layer hands it valid: a set's own queue, a "
+     "descriptor that is not that queue, and known flags (system error {number})"},
 #endif
-    default:
-        return HERO_POLL_OTHER;
-    }
+    {HERO_POLL_WHY_MAKE_REFUSED, HERO_POLL_AT_MAKE, HERO_POLL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the set's queue (system error {number})"},
+
+    /* A watch: `kevent`'s changes, `epoll_ctl`. */
+#if defined(HERO_POLL_KQUEUE)
+    /* kqueue(2): *the specified time limit or filter is invalid*; a filter
+     * of reading or writing on a device that tells neither, `/dev/null`. */
+    {HERO_POLL_WHY_UNWATCHABLE, HERO_POLL_AT_WATCH, HERO_POLL_UNSUPPORTED, true, EINVAL, HERO_REASON_NONE,
+     "the system cannot wait on what the descriptor stands on: a device whose readiness it does not tell, such "
+     "as `/dev/null` (system error {number})"},
+    {HERO_POLL_WHY_WATCH_DENIED, HERO_POLL_AT_WATCH, HERO_POLL_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the system will not register the watch for this program, a rule of this system's keeping it from that "
+     "descriptor (system error {number})"},
+    {HERO_POLL_WHY_UNWATCHED, HERO_POLL_AT_WATCH, HERO_POLL_OTHER, false, ENOENT, HERO_REASON_NONE,
+     "the system holds no watch of the descriptor to change or take away, which this layer keeps in step with "
+     "it (system error {number})"},
+    {HERO_POLL_WHY_NO_PROCESS, HERO_POLL_AT_WATCH, HERO_POLL_OTHER, false, ESRCH, HERO_REASON_NONE,
+     "the process a watch would name is gone, and no set of this layer watches a process (system error "
+     "{number})"},
+#else
+    /* epoll_ctl(2): *the target file fd does not support epoll*. */
+    {HERO_POLL_WHY_UNWATCHABLE, HERO_POLL_AT_WATCH, HERO_POLL_UNSUPPORTED, true, EPERM, HERO_REASON_NONE,
+     "the system cannot wait on what the descriptor stands on: a regular file, a folder or a device such as "
+     "`/dev/null`, which its `epoll` does not watch (system error {number})"},
+    {HERO_POLL_WHY_TWICE, HERO_POLL_AT_WATCH, HERO_POLL_UNSUPPORTED, true, EEXIST, HERO_REASON_NONE,
+     "the set waits on the descriptor already, in another entry, and this system's `epoll` watches one "
+     "descriptor once in a set (system error {number})"},
+    {HERO_POLL_WHY_WATCHES, HERO_POLL_AT_WATCH, HERO_POLL_LIMIT, true, ENOSPC, HERO_REASON_NONE,
+     "this user watches as many descriptors as the system allows in all its sets, its "
+     "`/proc/sys/fs/epoll/max_user_watches` (system error {number})"},
+    {HERO_POLL_WHY_LOOP, HERO_POLL_AT_WATCH, HERO_POLL_OTHER, false, ELOOP, HERO_REASON_NONE,
+     "the descriptor is a set's own queue, and watching it would make sets watch one another in a loop or "
+     "nest deeper than the system allows; no entry of this layer stands on one (system error {number})"},
+    {HERO_POLL_WHY_UNWATCHED, HERO_POLL_AT_WATCH, HERO_POLL_OTHER, false, ENOENT, HERO_REASON_NONE,
+     "the system holds no watch of the descriptor to change or take away, which this layer keeps in step with "
+     "it (system error {number})"},
+#endif
+    {HERO_POLL_WHY_WATCH_REFUSED, HERO_POLL_AT_WATCH, HERO_POLL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to watch the descriptor (system error {number})"},
+
+#if defined(HERO_POLL_EPOLL)
+    /* The doorbell, an `eventfd`. */
+    {HERO_POLL_WHY_DOOR_DEVICE, HERO_POLL_AT_DOOR, HERO_POLL_OTHER, true, ENODEV, HERO_REASON_NONE,
+     "the system could not make the set's doorbell, an `eventfd`: it could not mount the anonymous inode "
+     "device one stands on (system error {number})"},
+    {HERO_POLL_WHY_DOOR_REFUSED, HERO_POLL_AT_DOOR, HERO_POLL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the set's doorbell, which tells it a mailbox's value came (system error {number})"},
+#endif
+    /* The signals' pipe, made once for the process, and the set's copy. */
+    {HERO_POLL_WHY_SIGNALS_REFUSED, HERO_POLL_AT_SIGNALS, HERO_POLL_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused the descriptor signals are heard through (system error {number})"},
+    {HERO_POLL_WHY_WAIT_REFUSED, HERO_POLL_AT_WAIT, HERO_POLL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system's wait on the set failed (system error {number})"},
+#endif
+};
+
+#define HERO_POLL_REASONS (sizeof hero_poll_reasons / sizeof hero_poll_reasons[0])
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_POLL_OTHER` where this platform holds no row for it. */
+static void hero_poll_fail_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_row(hero_poll_reasons, HERO_POLL_REASONS, why);
+
+    hero_poll_kind = row != NULL ? row->kind : HERO_POLL_OTHER;
+    hero_poll_os = os;
+    hero_poll_why = row != NULL ? why : 0;
+}
+
+/* The reason the platform's number `code` is at `stage`. */
+static int64_t hero_poll_reason(int64_t stage, int64_t code) {
+    return hero_reason_of(hero_poll_reasons, HERO_POLL_REASONS, stage, code);
+}
+
+/* The failure the platform's number `code` is at `stage`. */
+static void hero_poll_failed_at(int64_t stage, int64_t code) {
+    hero_poll_fail_why(hero_poll_reason(stage, code), code);
 }
 
 /* Nanoseconds on a clock that never goes back, the one `hero_net.c` reads:
@@ -1013,7 +1181,7 @@ hero_poll_set *hero_poll_make(int64_t most) {
 
     queue = hero_poll_queue(&code);
     if (queue < 0) {
-        hero_poll_fail(hero_poll_kind_of(code) == HERO_POLL_LIMIT ? HERO_POLL_LIMIT : HERO_POLL_OTHER, code);
+        hero_poll_failed_at(HERO_POLL_AT_MAKE, code);
         return NULL;
     }
 #endif
@@ -1065,7 +1233,7 @@ hero_poll_set *hero_poll_make(int64_t most) {
 #if !defined(HERO_POLL_ARRAY)
         (void)close(queue);
 #endif
-        hero_poll_fail(HERO_POLL_LIMIT, 0);
+        hero_poll_fail_why(HERO_POLL_WHY_SETS_FULL, 0);
         return NULL;
     }
     hero_poll_clear();
@@ -1079,6 +1247,7 @@ static int64_t hero_poll_enter_entry(hero_poll_set *set, uint8_t on, unsigned in
                                      int64_t due, int64_t every, int64_t number) {
     int64_t kind = HERO_POLL_OK;
     int64_t os = 0;
+    int64_t why = 0;
     int64_t key = -1;
 
     hero_poll_enter();
@@ -1089,7 +1258,7 @@ static int64_t hero_poll_enter_entry(hero_poll_set *set, uint8_t on, unsigned in
     } else if (slot->waiting) {
         kind = HERO_POLL_INVALID;
     } else if (slot->count >= slot->span - 1 || (slot->given_back == 0 && slot->fresh >= slot->span - 1)) {
-        kind = HERO_POLL_LIMIT;
+        why = HERO_POLL_WHY_SET_FULL;
     } else {
         uint32_t index = 0;
 
@@ -1127,7 +1296,7 @@ static int64_t hero_poll_enter_entry(hero_poll_set *set, uint8_t on, unsigned in
         }
 #endif
         if (os != 0) {
-            kind = hero_poll_kind_of(os);
+            why = hero_poll_reason(HERO_POLL_AT_WATCH, os);
             e->on = HERO_POLL_ON_NOTHING;
             if (e->life < HERO_POLL_LIFE_MOST) {
                 e->next = slot->given_back;
@@ -1155,6 +1324,10 @@ static int64_t hero_poll_enter_entry(hero_poll_set *set, uint8_t on, unsigned in
     }
     hero_poll_leave();
 
+    if (key < 0 && why != 0) {
+        hero_poll_fail_why(why, os);
+        return -1;
+    }
     if (key < 0) {
         hero_poll_fail(kind, os);
         return -1;
@@ -1182,11 +1355,10 @@ int64_t hero_poll_add_socket(hero_poll_set *set, hero_net_socket *s, int64_t int
     int64_t key = hero_poll_enter_entry(set, HERO_POLL_ON_SOCKET, (unsigned)interest, fd, hold, NULL, -1, 0, -1);
 
     if (key < 0) {
-        int64_t kind = hero_poll_kind;
-        int64_t os = hero_poll_os;
+        hero_poll_failure failed = hero_poll_kept();
 
         hero_net_unhold(hold);
-        hero_poll_fail(kind, os);
+        hero_poll_given_again(failed);
     }
     return key;
 }
@@ -1230,11 +1402,10 @@ int64_t hero_poll_add_stream(hero_poll_set *set, hero_stream *s, int64_t interes
         int64_t key = hero_poll_enter_entry(set, HERO_POLL_ON_SOCKET, (unsigned)interest, fd, hold, NULL, -1, 0, -1);
 
         if (key < 0) {
-            int64_t failed = hero_poll_kind;
-            int64_t os = hero_poll_os;
+            hero_poll_failure failed = hero_poll_kept();
 
             hero_net_unhold(hold);
-            hero_poll_fail(failed, os);
+            hero_poll_given_again(failed);
         }
         return key;
     }
@@ -1256,11 +1427,10 @@ int64_t hero_poll_add_stream(hero_poll_set *set, hero_stream *s, int64_t interes
     int64_t key = hero_poll_enter_entry(set, HERO_POLL_ON_STREAM, (unsigned)interest, fd, -1, s, -1, 0, -1);
 
     if (key < 0) {
-        int64_t failed = hero_poll_kind;
-        int64_t os = hero_poll_os;
+        hero_poll_failure failed = hero_poll_kept();
 
         (void)hero_stream_release(s);
-        hero_poll_fail(failed, os);
+        hero_poll_given_again(failed);
     }
     return key;
 #endif
@@ -1274,7 +1444,7 @@ int64_t hero_poll_add_timer(hero_poll_set *set, int64_t first_ns, int64_t every_
     int64_t now = hero_poll_now();
 
     if (now < 0) {
-        hero_poll_fail(HERO_POLL_OTHER, 0);
+        hero_poll_fail_why(HERO_POLL_WHY_CLOCK, 0);
         return -1;
     }
     return hero_poll_enter_entry(set, HERO_POLL_ON_TIMER, 0, -1, -1, NULL, hero_poll_later(now, first_ns), every_ns, -1);
@@ -1289,7 +1459,7 @@ int64_t hero_poll_add_signals(hero_poll_set *set) {
     int door = hero_signal_door();
 
     if (door < 0) {
-        hero_poll_fail(HERO_POLL_OTHER, hero_poll_os_code());
+        hero_poll_failed_at(HERO_POLL_AT_SIGNALS, hero_poll_os_code());
         return -1;
     }
     /* Its own copy, close-on-exec: two entries of one descriptor would be one
@@ -1297,9 +1467,7 @@ int64_t hero_poll_add_signals(hero_poll_set *set) {
     int copy = fcntl(door, F_DUPFD_CLOEXEC, 3);
 
     if (copy < 0) {
-        int64_t code = hero_poll_os_code();
-
-        hero_poll_fail(hero_poll_kind_of(code), code);
+        hero_poll_failed_at(HERO_POLL_AT_SIGNALS, hero_poll_os_code());
         return -1;
     }
     int64_t key = hero_poll_enter_entry(set, HERO_POLL_ON_SIGNALS, HERO_POLL_READ, copy, -1, NULL, -1, 0, -1);
@@ -1344,7 +1512,7 @@ int64_t hero_poll_add_mailbox(hero_poll_set *set, int64_t number) {
         int64_t code = 0;
 
         if (!hero_poll_door_made(&in, &out, &code)) {
-            hero_poll_fail(hero_poll_kind_of(code) == HERO_POLL_LIMIT ? HERO_POLL_LIMIT : HERO_POLL_OTHER, code);
+            hero_poll_failed_at(HERO_POLL_AT_DOOR, code);
             return -1;
         }
         bool kept = false;
@@ -1365,7 +1533,7 @@ int64_t hero_poll_add_mailbox(hero_poll_set *set, int64_t number) {
         if (!kept) {
             hero_poll_door_close(in, out);
             if (code != 0) {
-                hero_poll_fail(hero_poll_kind_of(code), code);
+                hero_poll_failed_at(HERO_POLL_AT_WATCH, code);
                 return -1;
             }
         }
@@ -1436,6 +1604,7 @@ int64_t hero_poll_set_timer(hero_poll_set *set, int64_t key, int64_t first_ns, i
 int64_t hero_poll_change(hero_poll_set *set, int64_t key, int64_t interest) {
     int64_t kind = HERO_POLL_OK;
     int64_t os = 0;
+    int64_t why = 0;
 
     hero_poll_enter();
     hero_poll_slot *slot = hero_poll_find(set);
@@ -1463,13 +1632,17 @@ int64_t hero_poll_change(hero_poll_set *set, int64_t key, int64_t interest) {
         }
 #endif
         if (os != 0) {
-            kind = hero_poll_kind_of(os);
+            why = hero_poll_reason(HERO_POLL_AT_WATCH, os);
         } else {
             e->interest = (uint8_t)interest;
         }
     }
     hero_poll_leave();
 
+    if (why != 0) {
+        hero_poll_fail_why(why, os);
+        return -1;
+    }
     if (kind != HERO_POLL_OK) {
         hero_poll_fail(kind, os);
         return -1;
@@ -1625,9 +1798,7 @@ int64_t hero_poll_descriptor(hero_poll_set *set) {
             uintptr_t none = 0;
 
             if (made == NULL) {
-                int64_t code = (int64_t)GetLastError();
-
-                hero_poll_fail(hero_poll_kind_of(code) == HERO_POLL_LIMIT ? HERO_POLL_LIMIT : HERO_POLL_OTHER, code);
+                hero_poll_failed_at(HERO_POLL_AT_DOOR, (int64_t)GetLastError());
                 return -1;
             }
             if (atomic_compare_exchange_strong(&hero_poll_events[slot - hero_poll_sets], &none, (uintptr_t)made)) {
@@ -1650,7 +1821,7 @@ int64_t hero_poll_descriptor(hero_poll_set *set) {
         hero_poll_leave();
 
         if (os != 0) {
-            hero_poll_fail(hero_poll_kind_of(os), os);
+            hero_poll_failed_at(HERO_POLL_AT_WATCH, os);
             return -1;
         }
     }
@@ -1707,7 +1878,7 @@ int64_t hero_poll_descriptor(hero_poll_set *set) {
         int64_t code = 0;
 
         if (!hero_poll_door_made(&in, &out, &code)) {
-            hero_poll_fail(hero_poll_kind_of(code) == HERO_POLL_LIMIT ? HERO_POLL_LIMIT : HERO_POLL_OTHER, code);
+            hero_poll_failed_at(HERO_POLL_AT_DOOR, code);
             return -1;
         }
         bool kept = false;
@@ -1726,7 +1897,7 @@ int64_t hero_poll_descriptor(hero_poll_set *set) {
         if (!kept) {
             hero_poll_door_close(in, out);
             if (code != 0) {
-                hero_poll_fail(hero_poll_kind_of(code), code);
+                hero_poll_failed_at(HERO_POLL_AT_WATCH, code);
                 return -1;
             }
         }
@@ -2089,7 +2260,7 @@ int64_t hero_poll_wait(hero_poll_set *set, int64_t limit_ns, int64_t *events, ui
     int64_t started = hero_poll_now();
 
     if (started < 0) {
-        hero_poll_fail(HERO_POLL_OTHER, 0);
+        hero_poll_fail_why(HERO_POLL_WHY_CLOCK, 0);
         return -1;
     }
     int64_t ends = limit_ns < 0 ? -1 : hero_poll_later(started, limit_ns);
@@ -2317,7 +2488,7 @@ int64_t hero_poll_wait(hero_poll_set *set, int64_t limit_ns, int64_t *events, ui
             return -1;
         }
         if (failed != 0) {
-            hero_poll_fail(HERO_POLL_OTHER, failed);
+            hero_poll_failed_at(HERO_POLL_AT_WAIT, failed);
             return -1;
         }
         if (written > 0) {
@@ -2428,7 +2599,7 @@ int64_t hero_poll_ready(hero_poll_set *set) {
         return -1;
     }
     if (failed != 0) {
-        hero_poll_fail(HERO_POLL_OTHER, failed);
+        hero_poll_failed_at(HERO_POLL_AT_WAIT, failed);
         return -1;
     }
     hero_poll_clear();
@@ -2451,4 +2622,28 @@ int64_t hero_poll_last_error(void) {
 
 int64_t hero_poll_last_os_error(void) {
     return hero_poll_os;
+}
+
+int64_t hero_poll_last_why(void) {
+    return hero_poll_why;
+}
+
+int64_t hero_poll_whys(void) {
+    return (int64_t)HERO_POLL_REASONS;
+}
+
+int64_t hero_poll_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_POLL_REASONS ? hero_poll_reasons[row].why : 0;
+}
+
+int64_t hero_poll_why_of(int64_t stage, int64_t number) {
+    return hero_poll_reason(stage, number);
+}
+
+int64_t hero_poll_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_poll_reasons, HERO_POLL_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_poll_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_poll_reasons, HERO_POLL_REASONS, why), number, buffer, count);
 }

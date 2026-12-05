@@ -54,6 +54,8 @@
 #include "hero_net.h"
 /* A port's block, given back by its stream's close. */
 #include "hero_layer_alloc.h"
+/* The one shape of a member's table of the reasons the system gives. */
+#include "hero_layer_reasons.h"
 
 #include <stdatomic.h>
 #include <stdbool.h>
@@ -80,6 +82,7 @@
 #include <pthread.h>
 #include <stdlib.h>
 #include <sys/ioctl.h>
+#include <sys/stat.h>
 #include <termios.h>
 #include <time.h>
 #include <unistd.h>
@@ -102,14 +105,283 @@
 
 static _Thread_local int64_t hero_serial_kind;
 static _Thread_local int64_t hero_serial_os;
+/* The reason of the last failure, a row of `hero_serial_reasons` below, 0
+ * for a refusal of an argument or a stream. */
+static _Thread_local int64_t hero_serial_why;
 
+/* A refusal of the layer's own that no row holds: an argument, a stream. */
 static void hero_serial_fail(int64_t kind, int64_t os) {
     hero_serial_kind = kind;
     hero_serial_os = os;
+    hero_serial_why = 0;
 }
 
 static void hero_serial_clear(void) {
     hero_serial_fail(HERO_SERIAL_OK, 0);
+}
+
+/* -- why a call failed: the one table ------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-net, 2026-12-04; lane b41-proctable's shape,
+ * `platform/hero_layer_reasons.h`). Until then `hero_serial_kind_of` gave a
+ * number its kind and Rebel's face one sentence per kind, so a port's path
+ * whose links loop read *no port is at the path*, a path longer than the
+ * system takes *the layer refuses the argument*, the listing of `/dev` with no
+ * descriptor left `failed` with *the system failed, its error 24 (kind 12)*,
+ * this program's own descriptors *the system has no descriptor, handle or
+ * memory left*, and a socket's file on Darwin `failed`. Each row here is one
+ * reason, its stage, its number, its kind, whether a call can meet it, and
+ * its words; a reason two causes share at the open is told by asking the
+ * path again (`hero_serial_open_failed`).
+ *
+ * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's open(2),
+ * ioctl(2), tcsetattr(3), tcflush(3), opendir(3), posix_openpt(3) and tty(4);
+ * on Linux man-pages 6.9.1, Debian 13.8's `manpages-dev` in the image
+ * `heroes-linux-gtk:arm64`: open(2), ioctl(2), ioctl_tty(2), termios(3),
+ * opendir(3) and posix_openpt(3), with the tty driver's `TIOCEXCL` refusal,
+ * EBUSY, that open(2) does not list; on Windows the codes
+ * `hero_serial_kind_of` read until then, Microsoft's pages of `CreateFileW`,
+ * `SetCommState` and the registry's calls naming none of their own, the
+ * numbers mingw-w64's `winerror.h` as zig 0.15.2 carries it
+ * (`logs/b41/errno-net/man/`). */
+static const hero_reason hero_serial_reasons[] = {
+    /* The layer's own measures. */
+    {HERO_SERIAL_WHY_MEMORY, HERO_SERIAL_AT_LAYER, HERO_SERIAL_LIMIT, true, 0, HERO_REASON_NONE,
+     "this layer had no memory left for the port's record"},
+    {HERO_SERIAL_WHY_STREAMS, HERO_SERIAL_AT_LAYER, HERO_SERIAL_LIMIT, true, 0, HERO_REASON_NONE,
+     "this program holds as many streams as the layer keeps for one process, 65,536 open and not closed"},
+#if !defined(_WIN32) && !defined(__APPLE__)
+    {HERO_SERIAL_WHY_SPEED, HERO_SERIAL_AT_LAYER, HERO_SERIAL_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "this system's terminals name no such speed"},
+#endif
+    {HERO_SERIAL_WHY_KEPT, HERO_SERIAL_AT_LAYER, HERO_SERIAL_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "the port's driver kept other settings than those asked, and the port was put back as it was"},
+#if defined(_WIN32)
+    /* Every stage. */
+    {HERO_SERIAL_WHY_NO_DESCRIPTOR, HERO_SERIAL_AT_EVERY, HERO_SERIAL_LIMIT, true, ERROR_TOO_MANY_OPEN_FILES,
+     HERO_REASON_NONE,
+     "this program holds as many handles as it may open, and the port needed one more (system error {number})"},
+    {HERO_SERIAL_WHY_NO_MEMORY, HERO_SERIAL_AT_EVERY, HERO_SERIAL_LIMIT, true, ERROR_NOT_ENOUGH_MEMORY,
+     ERROR_OUTOFMEMORY, "the system had no memory left for the port (system error {number})"},
+    {HERO_SERIAL_WHY_NO_RESOURCES, HERO_SERIAL_AT_EVERY, HERO_SERIAL_LIMIT, true, ERROR_NO_SYSTEM_RESOURCES,
+     HERO_REASON_NONE, "the system had no resources left for the port (system error {number})"},
+    /* A USB adapter pulled out answers either, as `hero_serial_gone` reads a
+     * read's failure. */
+    {HERO_SERIAL_WHY_GONE, HERO_SERIAL_AT_EVERY, HERO_SERIAL_GONE, true, ERROR_DEVICE_NOT_CONNECTED,
+     ERROR_BAD_COMMAND,
+     "the port's device is gone: unplugged, or its driver no longer answers (system error {number})"},
+    {HERO_SERIAL_WHY_DEVICE_FAILED, HERO_SERIAL_AT_EVERY, HERO_SERIAL_GONE, true, ERROR_GEN_FAILURE,
+     HERO_REASON_NONE,
+     "the port's device is not working: unplugged, or failed (system error {number})"},
+    {HERO_SERIAL_WHY_NO_SUCH_THING, HERO_SERIAL_AT_EVERY, HERO_SERIAL_UNSUPPORTED, true, ERROR_INVALID_PARAMETER,
+     ERROR_NOT_SUPPORTED,
+     "the port's driver has no such thing: a setting, a line or a request it does not take (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_NO_CALL, HERO_SERIAL_AT_EVERY, HERO_SERIAL_UNSUPPORTED, true, ERROR_INVALID_FUNCTION,
+     HERO_REASON_NONE,
+     "the port's driver does not take the request asked of it (system error {number})"},
+    /* The open, `CreateFileW` of `\\\\.\\<name>`. */
+    {HERO_SERIAL_WHY_NOTHING_THERE, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_FOUND, true, ERROR_FILE_NOT_FOUND,
+     ERROR_PATH_NOT_FOUND, "no port or file is at the name (system error {number})"},
+    {HERO_SERIAL_WHY_BAD_NAME, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_FOUND, true, ERROR_INVALID_NAME,
+     ERROR_BAD_NETPATH, "no port is at the name: it is none Windows takes for a file or a device (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_TOO_LONG, HERO_SERIAL_AT_OPEN, HERO_SERIAL_INVALID, true, ERROR_FILENAME_EXCED_RANGE,
+     HERO_REASON_NONE, "the name, or a part of it, is longer than Windows takes (system error {number})"},
+    {HERO_SERIAL_WHY_NOT_TEXT, HERO_SERIAL_AT_OPEN, HERO_SERIAL_INVALID, true, ERROR_NO_UNICODE_TRANSLATION,
+     HERO_REASON_NONE, "the name is no UTF-8 text, which Windows needs to open it (system error {number})"},
+    {HERO_SERIAL_WHY_NOT_THIS_USERS, HERO_SERIAL_AT_OPEN, HERO_SERIAL_DENIED, true, ERROR_ACCESS_DENIED,
+     HERO_REASON_NONE,
+     "Windows refuses the port to this program: another program has it open, which Windows tells this way, or "
+     "it is not this user's (system error {number})"},
+    {HERO_SERIAL_WHY_SHARED, HERO_SERIAL_AT_OPEN, HERO_SERIAL_BUSY, true, ERROR_SHARING_VIOLATION,
+     HERO_REASON_NONE, "another program has the port open and shares it with none (system error {number})"},
+    {HERO_SERIAL_WHY_OPEN_REFUSED, HERO_SERIAL_AT_OPEN, HERO_SERIAL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to open the name (system error {number})"},
+    /* An open's state, asked of what the name opened: `GetFileType` and
+     * `GetCommState`, whatever the number (`hero_serial_open`). */
+    {HERO_SERIAL_WHY_NOT_A_PORT, HERO_SERIAL_AT_SETUP, HERO_SERIAL_NOT_A_PORT, true, HERO_REASON_NONE,
+     HERO_REASON_NONE,
+     "what the name opens is no serial port: no device of characters, or one that keeps no port's state "
+     "(system error {number})"},
+    {HERO_SERIAL_WHY_SETUP_REFUSED, HERO_SERIAL_AT_SETUP, HERO_SERIAL_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "Windows refused to set the port up as this layer opens every port, its bytes passed as they are (system "
+     "error {number})"},
+    {HERO_SERIAL_WHY_SETTINGS_REFUSED, HERO_SERIAL_AT_SETTINGS, HERO_SERIAL_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused the port's settings or its timeouts (system error {number})"},
+    {HERO_SERIAL_WHY_CONTROL_REFUSED, HERO_SERIAL_AT_CONTROL, HERO_SERIAL_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused the port's lines, its break or its queues' count (system error {number})"},
+    {HERO_SERIAL_WHY_QUEUE_REFUSED, HERO_SERIAL_AT_QUEUE, HERO_SERIAL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to empty or drain the port's queues (system error {number})"},
+    {HERO_SERIAL_WHY_LIST_NONE, HERO_SERIAL_AT_LIST, HERO_SERIAL_OTHER, false, ERROR_FILE_NOT_FOUND,
+     HERO_REASON_NONE,
+     "the registry holds no list of serial ports, which this layer reads as no port at all (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_LIST_DENIED, HERO_SERIAL_AT_LIST, HERO_SERIAL_DENIED, true, ERROR_ACCESS_DENIED,
+     HERO_REASON_NONE, "the registry's list of serial ports is not this user's to read (system error {number})"},
+    {HERO_SERIAL_WHY_LIST_REFUSED, HERO_SERIAL_AT_LIST, HERO_SERIAL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to read the registry's list of serial ports (system error {number})"},
+#else
+    /* Every stage. */
+    {HERO_SERIAL_WHY_NO_DESCRIPTOR, HERO_SERIAL_AT_EVERY, HERO_SERIAL_LIMIT, true, EMFILE, HERO_REASON_NONE,
+     "this program holds as many descriptors as it may open, and the call needed one more (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_NO_OPEN_FILE, HERO_SERIAL_AT_EVERY, HERO_SERIAL_LIMIT, true, ENFILE, HERO_REASON_NONE,
+     "the system holds as many open files as it allows, and the call needed one more (system error {number})"},
+    {HERO_SERIAL_WHY_NO_MEMORY, HERO_SERIAL_AT_EVERY, HERO_SERIAL_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the call (system error {number})"},
+    {HERO_SERIAL_WHY_GONE, HERO_SERIAL_AT_EVERY, HERO_SERIAL_GONE, true, EIO, HERO_REASON_NONE,
+     "the port's device answered with an input or output error: unplugged, or its line hung up (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_INTERRUPTED, HERO_SERIAL_AT_EVERY, HERO_SERIAL_OTHER, false, EINTR, HERO_REASON_NONE,
+     "a signal came while the system was asked, and the layer asks again: never a failure (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_FAULT, HERO_SERIAL_AT_EVERY, HERO_SERIAL_OTHER, false, EFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_BAD_DESCRIPTOR, HERO_SERIAL_AT_EVERY, HERO_SERIAL_OTHER, false, EBADF, HERO_REASON_NONE,
+     "the system was handed a descriptor that is not open, which this layer never hands it: a port's stays open "
+     "while a call holds it (system error {number})"},
+    {HERO_SERIAL_WHY_NO_SUCH_THING, HERO_SERIAL_AT_EVERY, HERO_SERIAL_UNSUPPORTED, true, ENOTTY, HERO_REASON_NONE,
+     "the port's driver has no such thing: a request it does not take, as a pseudo-terminal takes none of a "
+     "modem's lines (system error {number})"},
+
+    /* The open, `open` of the path. */
+    {HERO_SERIAL_WHY_NOTHING_THERE, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_FOUND, true, ENOENT, HERO_REASON_NONE,
+     "nothing is at the path (system error {number})"},
+    {HERO_SERIAL_WHY_THROUGH_FILE, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_FOUND, true, ENOTDIR, HERO_REASON_NONE,
+     "nothing is at the path: it runs through a file as if it were a folder (system error {number})"},
+    {HERO_SERIAL_WHY_LOOPS, HERO_SERIAL_AT_OPEN, HERO_SERIAL_INVALID, true, ELOOP, HERO_REASON_NONE,
+     "the path cannot be followed: it runs through links that loop, or through more links than the system "
+     "follows (system error {number})"},
+    {HERO_SERIAL_WHY_TOO_LONG, HERO_SERIAL_AT_OPEN, HERO_SERIAL_INVALID, true, ENAMETOOLONG, HERO_REASON_NONE,
+     "the path, or a name in it, is longer than this system takes (system error {number})"},
+    {HERO_SERIAL_WHY_NOT_THIS_USERS, HERO_SERIAL_AT_OPEN, HERO_SERIAL_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the port is not this user's to read and write, or a folder on its path is not this user's to search "
+     "(system error {number})"},
+    /* Linux's open(2): a file marked immutable or sealed; Darwin's, which
+     * lists no EPERM, answered it for a file System Integrity Protection
+     * keeps (measured, `logs/b41/errno-net/probe/`). */
+    {HERO_SERIAL_WHY_MARKED, HERO_SERIAL_AT_OPEN, HERO_SERIAL_DENIED, true, EPERM, HERO_REASON_NONE,
+     "the file at the path is protected so that none may write it, by a mark of its own or a rule of this "
+     "system's (system error {number})"},
+    {HERO_SERIAL_WHY_READ_ONLY, HERO_SERIAL_AT_OPEN, HERO_SERIAL_DENIED, true, EROFS, HERO_REASON_NONE,
+     "the path stands on a file system mounted read-only, and a port is opened to read and write (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_FOLDER, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_A_PORT, true, EISDIR, HERO_REASON_NONE,
+     "the path names a folder, which is no port (system error {number})"},
+#if defined(__linux__)
+    {HERO_SERIAL_WHY_NO_DEVICE, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_FOUND, true, ENXIO, ENODEV,
+     "the path names a device file whose device is not there (system error {number})"},
+    /* open(2): *the file is a UNIX domain socket*, ENXIO, told by asking
+     * the path again. */
+    {HERO_SERIAL_WHY_SOCKET_FILE, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_A_PORT, true, HERO_REASON_NONE,
+     HERO_REASON_NONE, "the path names a socket's file, which is no port (system error {number})"},
+#else
+    {HERO_SERIAL_WHY_NO_DEVICE, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_FOUND, true, ENXIO, ENODEV,
+     "the path names a device file whose device is not there (system error {number})"},
+    /* open(2): *an attempt was made to open a socket (not currently
+     * implemented)*. */
+    {HERO_SERIAL_WHY_SOCKET_FILE, HERO_SERIAL_AT_OPEN, HERO_SERIAL_NOT_A_PORT, true, EOPNOTSUPP, HERO_REASON_NONE,
+     "the path names a socket's file, which is no port (system error {number})"},
+    {HERO_SERIAL_WHY_NO_ENCODING, HERO_SERIAL_AT_OPEN, HERO_SERIAL_INVALID, true, EILSEQ, HERO_REASON_NONE,
+     "the path is no name the encoding of its file system takes (system error {number})"},
+#endif
+    /* The tty driver's own, which open(2) does not list: a port held alone
+     * by `TIOCEXCL`, as this layer holds every port it opens. */
+    {HERO_SERIAL_WHY_HELD, HERO_SERIAL_AT_OPEN, HERO_SERIAL_BUSY, true, EBUSY, HERO_REASON_NONE,
+     "another program holds the port open alone, as this layer holds every port it opens (system error "
+     "{number})"},
+#if defined(__APPLE__)
+    /* Darwin's open(2) lists it; measured, it opens a running program to
+     * write, so no open of this layer meets it. */
+    {HERO_SERIAL_WHY_RUNNING, HERO_SERIAL_AT_OPEN, HERO_SERIAL_OTHER, false, ETXTBSY, HERO_REASON_NONE,
+     "the path names a program running now, which the system lets nobody open to write (system error "
+     "{number})"},
+#else
+    {HERO_SERIAL_WHY_RUNNING, HERO_SERIAL_AT_OPEN, HERO_SERIAL_OTHER, true, ETXTBSY, HERO_REASON_NONE,
+     "the path names a program running now, which the system lets nobody open to write (system error "
+     "{number})"},
+#endif
+    {HERO_SERIAL_WHY_OPEN_REFUSED, HERO_SERIAL_AT_OPEN, HERO_SERIAL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to open the path (system error {number})"},
+
+    /* What an open asks of the port. */
+    {HERO_SERIAL_WHY_SETUP_REFUSED, HERO_SERIAL_AT_SETUP, HERO_SERIAL_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the system refused to set the port up as this layer opens every port, held alone and its bytes passed as "
+     "they are (system error {number})"},
+    /* The settings: tcsetattr(3), *an attempt was made to change an
+     * attribute to an unsupported value*. */
+    {HERO_SERIAL_WHY_SETTINGS_UNTAKEN, HERO_SERIAL_AT_SETTINGS, HERO_SERIAL_UNSUPPORTED, true, EINVAL,
+     HERO_REASON_NONE,
+     "the port's driver does not take the settings asked: a speed, a size of character, a parity, a stop or a "
+     "flow it has no such thing for (system error {number})"},
+    {HERO_SERIAL_WHY_SETTINGS_REFUSED, HERO_SERIAL_AT_SETTINGS, HERO_SERIAL_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused to read or change the port's settings (system error {number})"},
+    /* The lines, the break and the queues' counts: `ioctl`. */
+    {HERO_SERIAL_WHY_NO_CALL, HERO_SERIAL_AT_CONTROL, HERO_SERIAL_UNSUPPORTED, true, EINVAL, ENOSYS,
+     "the port's driver does not take the request asked of it (system error {number})"},
+    {HERO_SERIAL_WHY_CONTROL_REFUSED, HERO_SERIAL_AT_CONTROL, HERO_SERIAL_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused the port's lines, its break or its queues' count (system error {number})"},
+    /* The queues emptied or drained: tcflush(3), tcdrain(3). */
+    {HERO_SERIAL_WHY_QUEUE_ARGUMENT, HERO_SERIAL_AT_QUEUE, HERO_SERIAL_OTHER, false, EINVAL, HERO_REASON_NONE,
+     "the system refused the queue the call named, which this layer names valid (system error {number})"},
+    {HERO_SERIAL_WHY_QUEUE_REFUSED, HERO_SERIAL_AT_QUEUE, HERO_SERIAL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to empty or drain the port's queues (system error {number})"},
+    /* The list: `opendir` and `readdir` of `/dev`. */
+    {HERO_SERIAL_WHY_LIST_DENIED, HERO_SERIAL_AT_LIST, HERO_SERIAL_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the folder `/dev` is not this user's to read (system error {number})"},
+    {HERO_SERIAL_WHY_LIST_NONE, HERO_SERIAL_AT_LIST, HERO_SERIAL_NOT_FOUND, true, ENOENT, ENOTDIR,
+     "this system has no folder `/dev` (system error {number})"},
+    {HERO_SERIAL_WHY_LIST_REFUSED, HERO_SERIAL_AT_LIST, HERO_SERIAL_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to list the folder `/dev` (system error {number})"},
+    /* A pseudo-terminal: posix_openpt(3), grantpt(3), unlockpt(3). */
+    {HERO_SERIAL_WHY_PSEUDO_NONE, HERO_SERIAL_AT_PSEUDO, HERO_SERIAL_LIMIT, true, EAGAIN, ENOENT,
+     "the system gave no pseudo-terminal: it has none left, or no device that makes one (system error "
+     "{number})"},
+    {HERO_SERIAL_WHY_PSEUDO_REFUSED, HERO_SERIAL_AT_PSEUDO, HERO_SERIAL_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused the pseudo-terminal or its port side (system error {number})"},
+#endif
+};
+
+#define HERO_SERIAL_REASONS (sizeof hero_serial_reasons / sizeof hero_serial_reasons[0])
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_SERIAL_OTHER` where this platform holds no row for it. */
+static void hero_serial_fail_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_row(hero_serial_reasons, HERO_SERIAL_REASONS, why);
+
+    hero_serial_kind = row != NULL ? row->kind : HERO_SERIAL_OTHER;
+    hero_serial_os = os;
+    hero_serial_why = row != NULL ? why : 0;
+}
+
+/* The failure the platform's number `code` is at `stage`. */
+static void hero_serial_failed_at(int64_t stage, int64_t code) {
+    hero_serial_fail_why(hero_reason_of(hero_serial_reasons, HERO_SERIAL_REASONS, stage, code), code);
+}
+
+/* The last failure as it stands, kept across a release that must not change
+ * it, and given back. */
+typedef struct {
+    int64_t kind;
+    int64_t os;
+    int64_t why;
+} hero_serial_failure;
+
+static hero_serial_failure hero_serial_failure_now(void) {
+    hero_serial_failure now = {hero_serial_kind, hero_serial_os, hero_serial_why};
+
+    return now;
+}
+
+static void hero_serial_failure_again(hero_serial_failure was) {
+    hero_serial_kind = was.kind;
+    hero_serial_os = was.os;
+    hero_serial_why = was.why;
 }
 
 int64_t hero_serial_last_error(void) {
@@ -323,12 +595,11 @@ static hero_serial_port *hero_serial_held(hero_stream *s, bool port_only) {
  * and cleared where it did not; the hold ended either way, after which the
  * block may be gone, so nothing of it is read here. */
 static int64_t hero_serial_answer(hero_stream *s, int64_t answer) {
-    int64_t kind = hero_serial_kind;
-    int64_t os = hero_serial_os;
+    hero_serial_failure failed = hero_serial_failure_now();
 
     (void)hero_stream_release(s);
     if (answer < 0) {
-        hero_serial_fail(kind, os);
+        hero_serial_failure_again(failed);
         return -1;
     }
     hero_serial_clear();
@@ -386,8 +657,13 @@ static int64_t hero_serial_port_free(hero_serial_port *p) {
 static hero_stream *hero_serial_stream_of(hero_serial_port *p) {
     hero_stream *s = hero_stream_make(p, &hero_serial_ops, HERO_STREAM_KIND_OTHER);
 
+    if (s == NULL && hero_stream_last_error() == HERO_STREAM_LIMIT) {
+        hero_serial_fail_why(HERO_SERIAL_WHY_STREAMS, 0);
+        (void)hero_serial_port_free(p);
+        return NULL;
+    }
     if (s == NULL) {
-        hero_serial_fail(hero_stream_last_error() == HERO_STREAM_LIMIT ? HERO_SERIAL_LIMIT : HERO_SERIAL_OTHER, hero_stream_last_os_error());
+        hero_serial_fail(HERO_SERIAL_OTHER, hero_stream_last_os_error());
         (void)hero_serial_port_free(p);
         return NULL;
     }
@@ -457,39 +733,10 @@ int64_t hero_serial_timeouts(hero_stream *s, int64_t *read_ms, int64_t *write_ms
 #define HERO_SERIAL_XON_LIMIT 2048
 #define HERO_SERIAL_XOFF_LIMIT 512
 
-static int64_t hero_serial_kind_of(DWORD code) {
-    switch (code) {
-    case ERROR_FILE_NOT_FOUND:
-    case ERROR_PATH_NOT_FOUND:
-    case ERROR_INVALID_NAME:
-    case ERROR_BAD_NETPATH:
-        return HERO_SERIAL_NOT_FOUND;
-    case ERROR_ACCESS_DENIED:
-        return HERO_SERIAL_DENIED;
-    case ERROR_SHARING_VIOLATION:
-        return HERO_SERIAL_BUSY;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_TOO_MANY_OPEN_FILES:
-    case ERROR_NO_SYSTEM_RESOURCES:
-        return HERO_SERIAL_LIMIT;
-    case ERROR_DEVICE_NOT_CONNECTED:
-    case ERROR_BAD_COMMAND:
-    case ERROR_GEN_FAILURE:
-        return HERO_SERIAL_GONE;
-    case ERROR_INVALID_PARAMETER:
-    case ERROR_NOT_SUPPORTED:
-    case ERROR_INVALID_FUNCTION:
-        return HERO_SERIAL_UNSUPPORTED;
-    default:
-        return HERO_SERIAL_OTHER;
-    }
-}
-
-static void hero_serial_failed_system(void) {
-    DWORD code = GetLastError();
-
-    hero_serial_fail(hero_serial_kind_of(code), (int64_t)code);
+/* The failure the system's last number is at `stage`, its row's kind
+ * (`hero_serial_reasons`). */
+static void hero_serial_failed_system(int64_t stage) {
+    hero_serial_failed_at(stage, (int64_t)GetLastError());
 }
 
 /* Whether the failure `code` of a read or a write says the device is gone. */
@@ -673,19 +920,19 @@ static wchar_t *hero_serial_wide_path(const char *path) {
     size_t at = whole ? 0 : prefix_count;
 
     if (count <= 0) {
-        hero_serial_fail(HERO_SERIAL_INVALID, (int64_t)GetLastError());
+        hero_serial_failed_system(HERO_SERIAL_AT_OPEN);
         return NULL;
     }
     wide = (wchar_t *)hero_layer_alloc_zero((size_t)count + prefix_count, sizeof(wchar_t));
     if (wide == NULL) {
-        hero_serial_fail(HERO_SERIAL_LIMIT, 0);
+        hero_serial_fail_why(HERO_SERIAL_WHY_MEMORY, 0);
         return NULL;
     }
     if (!whole) {
         memcpy(wide, prefix, prefix_count * sizeof(wchar_t));
     }
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide + at, count) != count) {
-        hero_serial_fail(HERO_SERIAL_INVALID, (int64_t)GetLastError());
+        hero_serial_failed_system(HERO_SERIAL_AT_OPEN);
         hero_layer_free(wide);
         return NULL;
     }
@@ -709,13 +956,13 @@ hero_stream *hero_serial_open(const char *path) {
     handle = CreateFileW(wide, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, NULL);
     hero_layer_free(wide);
     if (handle == INVALID_HANDLE_VALUE) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_OPEN);
         return NULL;
     }
     memset(&dcb, 0, sizeof dcb);
     dcb.DCBlength = sizeof dcb;
     if (GetFileType(handle) != FILE_TYPE_CHAR || !GetCommState(handle, &dcb)) {
-        hero_serial_fail(HERO_SERIAL_NOT_A_PORT, (int64_t)GetLastError());
+        hero_serial_fail_why(HERO_SERIAL_WHY_NOT_A_PORT, (int64_t)GetLastError());
         (void)CloseHandle(handle);
         return NULL;
     }
@@ -739,13 +986,13 @@ hero_stream *hero_serial_open(const char *path) {
         dcb.fRtsControl = RTS_CONTROL_ENABLE;
     }
     if (!SetCommState(handle, &dcb) || !hero_serial_apply_timeouts(handle, 0)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_SETUP);
         (void)CloseHandle(handle);
         return NULL;
     }
     p = hero_serial_port_new(false);
     if (p == NULL) {
-        hero_serial_fail(HERO_SERIAL_LIMIT, 0);
+        hero_serial_fail_why(HERO_SERIAL_WHY_MEMORY, 0);
         (void)CloseHandle(handle);
         return NULL;
     }
@@ -771,7 +1018,7 @@ int64_t hero_serial_configure(hero_stream *s, int64_t baud, int64_t data_bits, i
     memset(&was, 0, sizeof was);
     was.DCBlength = sizeof was;
     if (!GetCommState(p->handle, &was)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_SETTINGS);
         answer = -1;
     } else {
         dcb = was;
@@ -793,7 +1040,7 @@ int64_t hero_serial_configure(hero_stream *s, int64_t baud, int64_t data_bits, i
         memset(&now, 0, sizeof now);
         now.DCBlength = sizeof now;
         if (!SetCommState(p->handle, &dcb)) {
-            hero_serial_failed_system();
+            hero_serial_failed_system(HERO_SERIAL_AT_SETTINGS);
             answer = -1;
         } else if (!GetCommState(p->handle, &now) || now.BaudRate != dcb.BaudRate || now.ByteSize != dcb.ByteSize || now.Parity != dcb.Parity ||
                    now.StopBits != dcb.StopBits) {
@@ -821,7 +1068,7 @@ int64_t hero_serial_setting(hero_stream *s, int64_t which) {
     memset(&dcb, 0, sizeof dcb);
     dcb.DCBlength = sizeof dcb;
     if (!GetCommState(p->handle, &dcb)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_SETTINGS);
         return hero_serial_answer(s, -1);
     }
     switch (which) {
@@ -874,7 +1121,7 @@ int64_t hero_serial_set_timeouts(hero_stream *s, int64_t read_ms, int64_t write_
     }
     hero_serial_lock(p);
     if (!hero_serial_apply_timeouts(p->handle, gap_ms)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_SETTINGS);
         answer = -1;
     } else {
         atomic_store_explicit(&p->read_ms, read_ms, memory_order_relaxed);
@@ -894,7 +1141,7 @@ int64_t hero_serial_lines(hero_stream *s) {
         return -1;
     }
     if (!GetCommModemStatus(p->handle, &status)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return hero_serial_answer(s, -1);
     }
     answer = atomic_load_explicit(&p->raised, memory_order_relaxed);
@@ -928,7 +1175,7 @@ int64_t hero_serial_set_line(hero_stream *s, int64_t line, int64_t on) {
     function = line == HERO_SERIAL_LINE_DTR ? (on != 0 ? SETDTR : CLRDTR) : (on != 0 ? SETRTS : CLRRTS);
     hero_serial_lock(p);
     if (!EscapeCommFunction(p->handle, function)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         answer = -1;
     } else {
         int64_t raised = atomic_load_explicit(&p->raised, memory_order_relaxed);
@@ -952,7 +1199,7 @@ int64_t hero_serial_set_break(hero_stream *s, int64_t on) {
     }
     done = on != 0 ? SetCommBreak(p->handle) : ClearCommBreak(p->handle);
     if (!done) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return hero_serial_answer(s, -1);
     }
     return hero_serial_answer(s, 0);
@@ -975,14 +1222,14 @@ int64_t hero_serial_send_break(hero_stream *s, int64_t ms) {
         return hero_serial_answer(s, -1);
     }
     if (!SetCommBreak(p->handle)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return hero_serial_answer(s, -1);
     }
     while ((why = hero_serial_why_end(until)) == HERO_STREAM_OK) {
         hero_serial_sleep(hero_serial_slice(until));
     }
     if (!ClearCommBreak(p->handle)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return hero_serial_answer(s, -1);
     }
     if (why == HERO_STREAM_STOPPED) {
@@ -1010,7 +1257,7 @@ int64_t hero_serial_discard(hero_stream *s, int64_t which) {
         flags |= PURGE_TXCLEAR;
     }
     if (!PurgeComm(p->handle, flags)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_QUEUE);
         return hero_serial_answer(s, -1);
     }
     return hero_serial_answer(s, 0);
@@ -1024,7 +1271,7 @@ static int64_t hero_serial_queued(hero_serial_port *p, int64_t which) {
 
     memset(&status, 0, sizeof status);
     if (!ClearCommError(p->handle, &errors, &status)) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return -1;
     }
     return which == HERO_SERIAL_INPUT ? (int64_t)status.cbInQue : (int64_t)status.cbOutQue;
@@ -1065,7 +1312,7 @@ int64_t hero_serial_drain(hero_stream *s) {
             /* The driver's queue is empty; what the hardware still shifts out
              * is waited for by the system's own flush. */
             if (!FlushFileBuffers(p->handle)) {
-                hero_serial_failed_system();
+                hero_serial_failed_system(HERO_SERIAL_AT_QUEUE);
                 return hero_serial_answer(s, -1);
             }
             return hero_serial_answer(s, 0);
@@ -1088,7 +1335,7 @@ static bool hero_serial_listed(const wchar_t *name, unsigned char *buffer, uint6
     int64_t at = *total;
 
     if (bytes <= 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_LIST);
         return false;
     }
     text = (char *)hero_layer_alloc((size_t)bytes);
@@ -1097,7 +1344,7 @@ static bool hero_serial_listed(const wchar_t *name, unsigned char *buffer, uint6
         return false;
     }
     if (WideCharToMultiByte(CP_UTF8, 0, name, -1, text, bytes, NULL, NULL) != bytes) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_LIST);
         hero_layer_free(text);
         return false;
     }
@@ -1138,12 +1385,12 @@ int64_t hero_serial_ports(void *buffer, uint64_t count) {
         return 0;
     }
     if (opened != ERROR_SUCCESS) {
-        hero_serial_fail(HERO_SERIAL_OTHER, (int64_t)opened);
+        hero_serial_failed_at(HERO_SERIAL_AT_LIST, (int64_t)opened);
         return -1;
     }
     opened = RegQueryInfoKeyW(key, NULL, NULL, NULL, NULL, NULL, NULL, &values, &name_most, &data_most, NULL, NULL);
     if (opened != ERROR_SUCCESS) {
-        hero_serial_fail(HERO_SERIAL_OTHER, (int64_t)opened);
+        hero_serial_failed_at(HERO_SERIAL_AT_LIST, (int64_t)opened);
         (void)RegCloseKey(key);
         return -1;
     }
@@ -1207,50 +1454,25 @@ int64_t hero_serial_pseudo_path(hero_stream *s, void *buffer, uint64_t count) {
  * `termios`, its lines and its break `ioctl`s of `tty_ioctl(4)`.
  * ======================================================================== */
 
-static int64_t hero_serial_kind_of(int code) {
-    switch (code) {
-    case ENOENT:
-    case ENOTDIR:
-    case ENXIO:
-    case ENODEV:
-    case ELOOP:
-        return HERO_SERIAL_NOT_FOUND;
-    case EACCES:
-    case EPERM:
-    case EROFS:
-        return HERO_SERIAL_DENIED;
-    case EBUSY:
-        return HERO_SERIAL_BUSY;
-    case EISDIR:
-    case ENOTTY:
-        return HERO_SERIAL_NOT_A_PORT;
-    case EMFILE:
-    case ENFILE:
-    case ENOMEM:
-    case ENOSPC:
-        return HERO_SERIAL_LIMIT;
-    case ENAMETOOLONG:
-        return HERO_SERIAL_INVALID;
-    case EIO:
-        return HERO_SERIAL_GONE;
-    default:
-        return HERO_SERIAL_OTHER;
+/* The failure the system's last number is at `stage`, its row's kind
+ * (`hero_serial_reasons`): an `ioctl` a port with no such thing refuses (a
+ * pseudo-terminal's lines), `ENOTTY` or, at `HERO_SERIAL_AT_CONTROL`,
+ * `EINVAL` and `ENOSYS`, is `HERO_SERIAL_UNSUPPORTED` by its row. */
+static void hero_serial_failed_system(int64_t stage) {
+    hero_serial_failed_at(stage, (int64_t)errno);
+}
+
+/* The failure of the open of `path`, the system's number `code`: a reason
+ * two causes share told by asking the path again (open(2): Linux's ENXIO is a
+ * device file whose device is not there, or a socket's file). */
+static void hero_serial_open_failed(const char *path, int code) {
+    struct stat st;
+
+    if (code == ENXIO && stat(path, &st) == 0 && S_ISSOCK(st.st_mode)) {
+        hero_serial_fail_why(HERO_SERIAL_WHY_SOCKET_FILE, code);
+        return;
     }
-}
-
-static void hero_serial_failed_system(void) {
-    int code = errno;
-
-    hero_serial_fail(hero_serial_kind_of(code), (int64_t)code);
-}
-
-/* The failure of an `ioctl` a port with no such thing refuses (a
- * pseudo-terminal's lines): `HERO_SERIAL_UNSUPPORTED` for `ENOTTY` and
- * `EINVAL`, the system's kind for the rest. */
-static void hero_serial_failed_ioctl(void) {
-    int code = errno;
-
-    hero_serial_fail(code == ENOTTY || code == EINVAL || code == ENOSYS ? HERO_SERIAL_UNSUPPORTED : hero_serial_kind_of(code), (int64_t)code);
+    hero_serial_failed_at(HERO_SERIAL_AT_OPEN, code);
 }
 
 /* Whether the failure `code` of a read or a write says the device is gone,
@@ -1442,16 +1664,16 @@ static void hero_serial_raw(struct termios *t) {
 
 /* Makes the terminal at `fd` pass bytes as they are; false with the failure
  * named. */
-static bool hero_serial_make_raw(int fd) {
+static bool hero_serial_make_raw(int fd, int64_t stage) {
     struct termios t;
 
     if (tcgetattr(fd, &t) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(stage);
         return false;
     }
     hero_serial_raw(&t);
     if (tcsetattr(fd, TCSANOW, &t) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(stage);
         return false;
     }
     return true;
@@ -1470,7 +1692,7 @@ hero_stream *hero_serial_open(const char *path) {
         fd = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
     } while (fd < 0 && errno == EINTR);
     if (fd < 0) {
-        hero_serial_failed_system();
+        hero_serial_open_failed(path, errno);
         return NULL;
     }
     if (!isatty(fd)) {
@@ -1479,11 +1701,11 @@ hero_stream *hero_serial_open(const char *path) {
         return NULL;
     }
     if (ioctl(fd, TIOCEXCL) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_SETUP);
         (void)close(fd);
         return NULL;
     }
-    if (!hero_serial_make_raw(fd)) {
+    if (!hero_serial_make_raw(fd, HERO_SERIAL_AT_SETUP)) {
         (void)close(fd);
         return NULL;
     }
@@ -1492,7 +1714,7 @@ hero_stream *hero_serial_open(const char *path) {
     (void)ioctl(fd, TIOCMBIS, &lines);
     p = hero_serial_port_new(false);
     if (p == NULL) {
-        hero_serial_fail(HERO_SERIAL_LIMIT, 0);
+        hero_serial_fail_why(HERO_SERIAL_WHY_MEMORY, 0);
         (void)close(fd);
         return NULL;
     }
@@ -1669,7 +1891,7 @@ static int64_t hero_serial_configure_locked(hero_serial_port *p, int64_t baud, i
     bool through_ioctl = false;
 
     if (tcgetattr(p->fd, &was) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_SETTINGS);
         return -1;
     }
     want = was;
@@ -1681,12 +1903,12 @@ static int64_t hero_serial_configure_locked(hero_serial_port *p, int64_t baud, i
     speed = (speed_t)baud;
 #else
     if (!hero_serial_speed_of(baud, &speed)) {
-        hero_serial_fail(HERO_SERIAL_UNSUPPORTED, 0);
+        hero_serial_fail_why(HERO_SERIAL_WHY_SPEED, 0);
         return -1;
     }
 #endif
     if (cfsetispeed(&want, speed) != 0 || cfsetospeed(&want, speed) != 0) {
-        hero_serial_fail(HERO_SERIAL_UNSUPPORTED, (int64_t)errno);
+        hero_serial_failed_system(HERO_SERIAL_AT_SETTINGS);
         return -1;
     }
     if (tcsetattr(p->fd, TCSANOW, &want) != 0) {
@@ -1705,13 +1927,13 @@ static int64_t hero_serial_configure_locked(hero_serial_port *p, int64_t baud, i
             } else {
                 code = errno;
                 (void)tcsetattr(p->fd, TCSANOW, &was);
-                hero_serial_fail(code == ENOTTY || code == EINVAL ? HERO_SERIAL_UNSUPPORTED : hero_serial_kind_of(code), (int64_t)code);
+                hero_serial_failed_at(HERO_SERIAL_AT_SETTINGS, code);
                 return -1;
             }
         }
 #endif
         if (!through_ioctl) {
-            hero_serial_fail(code == EINVAL ? HERO_SERIAL_UNSUPPORTED : hero_serial_kind_of(code), (int64_t)code);
+            hero_serial_failed_at(HERO_SERIAL_AT_SETTINGS, code);
             return -1;
         }
     }
@@ -1719,7 +1941,7 @@ static int64_t hero_serial_configure_locked(hero_serial_port *p, int64_t baud, i
      * kept is read back, and a port that kept another value is put back. */
     if (tcgetattr(p->fd, &now) != 0 || !hero_serial_kept(&want, &now, !through_ioctl)) {
         (void)tcsetattr(p->fd, TCSANOW, &was);
-        hero_serial_fail(HERO_SERIAL_UNSUPPORTED, 0);
+        hero_serial_fail_why(HERO_SERIAL_WHY_KEPT, 0);
         return -1;
     }
     p->custom_baud = through_ioctl ? baud : 0;
@@ -1753,7 +1975,7 @@ int64_t hero_serial_setting(hero_stream *s, int64_t which) {
         return -1;
     }
     if (tcgetattr(p->fd, &t) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_SETTINGS);
         return hero_serial_answer(s, -1);
     }
     switch (which) {
@@ -1832,7 +2054,7 @@ int64_t hero_serial_lines(hero_stream *s) {
         return -1;
     }
     if (ioctl(p->fd, TIOCMGET, &bits) != 0) {
-        hero_serial_failed_ioctl();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return hero_serial_answer(s, -1);
     }
     if ((bits & TIOCM_DTR) != 0) {
@@ -1871,7 +2093,7 @@ int64_t hero_serial_set_line(hero_stream *s, int64_t line, int64_t on) {
     bits = line == HERO_SERIAL_LINE_DTR ? TIOCM_DTR : TIOCM_RTS;
     hero_serial_lock(p);
     if (ioctl(p->fd, on != 0 ? TIOCMBIS : TIOCMBIC, &bits) != 0) {
-        hero_serial_failed_ioctl();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         answer = -1;
     }
     hero_serial_unlock(p);
@@ -1889,7 +2111,7 @@ int64_t hero_serial_set_break(hero_stream *s, int64_t on) {
         return hero_serial_answer(s, -1);
     }
     if (ioctl(p->fd, on != 0 ? TIOCSBRK : TIOCCBRK) != 0) {
-        hero_serial_failed_ioctl();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return hero_serial_answer(s, -1);
     }
     return hero_serial_answer(s, 0);
@@ -1912,14 +2134,14 @@ int64_t hero_serial_send_break(hero_stream *s, int64_t ms) {
         return hero_serial_answer(s, -1);
     }
     if (ioctl(p->fd, TIOCSBRK) != 0) {
-        hero_serial_failed_ioctl();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return hero_serial_answer(s, -1);
     }
     while ((why = hero_serial_why_end(until)) == HERO_STREAM_OK) {
         hero_serial_sleep(hero_serial_slice(until));
     }
     if (ioctl(p->fd, TIOCCBRK) != 0) {
-        hero_serial_failed_ioctl();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return hero_serial_answer(s, -1);
     }
     if (why == HERO_STREAM_STOPPED) {
@@ -1942,7 +2164,7 @@ int64_t hero_serial_discard(hero_stream *s, int64_t which) {
     }
     queue = which == HERO_SERIAL_INPUT ? TCIFLUSH : which == HERO_SERIAL_OUTPUT ? TCOFLUSH : TCIOFLUSH;
     if (tcflush(p->fd, queue) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_QUEUE);
         return hero_serial_answer(s, -1);
     }
     return hero_serial_answer(s, 0);
@@ -1953,7 +2175,7 @@ static int64_t hero_serial_queued(hero_serial_port *p, int64_t which) {
     int bytes = 0;
 
     if (ioctl(p->fd, which == HERO_SERIAL_INPUT ? FIONREAD : TIOCOUTQ, &bytes) != 0) {
-        hero_serial_failed_ioctl();
+        hero_serial_failed_system(HERO_SERIAL_AT_CONTROL);
         return -1;
     }
     return bytes < 0 ? 0 : (int64_t)bytes;
@@ -1997,7 +2219,7 @@ int64_t hero_serial_drain(hero_stream *s) {
         }
         if (left == 0) {
             if (tcdrain(p->fd) != 0 && errno != ENOTTY && errno != EINVAL) {
-                hero_serial_failed_system();
+                hero_serial_failed_system(HERO_SERIAL_AT_QUEUE);
                 return hero_serial_answer(s, -1);
             }
             return hero_serial_answer(s, 0);
@@ -2071,7 +2293,7 @@ int64_t hero_serial_ports(void *buffer, uint64_t count) {
     }
     dir = opendir("/dev");
     if (dir == NULL) {
-        hero_serial_fail(HERO_SERIAL_OTHER, (int64_t)errno);
+        hero_serial_failed_at(HERO_SERIAL_AT_LIST, (int64_t)errno);
         return -1;
     }
     for (;;) {
@@ -2106,7 +2328,7 @@ int64_t hero_serial_ports(void *buffer, uint64_t count) {
         int code = errno;
 
         (void)closedir(dir);
-        hero_serial_fail(HERO_SERIAL_OTHER, (int64_t)code);
+        hero_serial_failed_at(HERO_SERIAL_AT_LIST, (int64_t)code);
         return -1;
     }
     (void)closedir(dir);
@@ -2133,21 +2355,18 @@ hero_stream *hero_serial_pseudo(void) {
     memset(path, 0, sizeof path);
     controller = posix_openpt(O_RDWR | O_NOCTTY);
     if (controller < 0) {
-        hero_serial_failed_system();
-        if (hero_serial_kind == HERO_SERIAL_NOT_FOUND) {
-            hero_serial_kind = HERO_SERIAL_LIMIT;
-        }
+        hero_serial_failed_system(HERO_SERIAL_AT_PSEUDO);
         return NULL;
     }
     if (fcntl(controller, F_SETFD, FD_CLOEXEC) != 0 || grantpt(controller) != 0 || unlockpt(controller) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_PSEUDO);
         (void)close(controller);
         return NULL;
     }
 #if defined(__APPLE__)
     /* The port side's name, written by the system into 128 bytes. */
     if (ioctl(controller, TIOCPTYGNAME, path) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_PSEUDO);
         (void)close(controller);
         return NULL;
     }
@@ -2161,7 +2380,7 @@ hero_stream *hero_serial_pseudo(void) {
         static const char head[] = "/dev/pts/";
 
         if (ioctl(controller, TIOCGPTN, &number) != 0) {
-            hero_serial_failed_system();
+            hero_serial_failed_system(HERO_SERIAL_AT_PSEUDO);
             (void)close(controller);
             return NULL;
         }
@@ -2179,9 +2398,9 @@ hero_stream *hero_serial_pseudo(void) {
      * opened once to make it so, so a byte the controlling side writes
      * before a program opens the port is not echoed back. */
     port = open(path, O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
-    if (port < 0 || !hero_serial_make_raw(port)) {
+    if (port < 0 || !hero_serial_make_raw(port, HERO_SERIAL_AT_PSEUDO)) {
         if (port < 0) {
-            hero_serial_failed_system();
+            hero_serial_failed_system(HERO_SERIAL_AT_PSEUDO);
         } else {
             (void)close(port);
         }
@@ -2190,13 +2409,13 @@ hero_stream *hero_serial_pseudo(void) {
     }
     (void)close(port);
     if (fcntl(controller, F_SETFL, fcntl(controller, F_GETFL) | O_NONBLOCK) != 0) {
-        hero_serial_failed_system();
+        hero_serial_failed_system(HERO_SERIAL_AT_PSEUDO);
         (void)close(controller);
         return NULL;
     }
     p = hero_serial_port_new(true);
     if (p == NULL) {
-        hero_serial_fail(HERO_SERIAL_LIMIT, 0);
+        hero_serial_fail_why(HERO_SERIAL_WHY_MEMORY, 0);
         (void)close(controller);
         return NULL;
     }
@@ -2228,3 +2447,27 @@ int64_t hero_serial_pseudo_path(hero_stream *s, void *buffer, uint64_t count) {
 }
 
 #endif
+
+int64_t hero_serial_last_why(void) {
+    return hero_serial_why;
+}
+
+int64_t hero_serial_whys(void) {
+    return (int64_t)HERO_SERIAL_REASONS;
+}
+
+int64_t hero_serial_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_SERIAL_REASONS ? hero_serial_reasons[row].why : 0;
+}
+
+int64_t hero_serial_why_of(int64_t stage, int64_t number) {
+    return hero_reason_of(hero_serial_reasons, HERO_SERIAL_REASONS, stage, number);
+}
+
+int64_t hero_serial_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_serial_reasons, HERO_SERIAL_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_serial_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_serial_reasons, HERO_SERIAL_REASONS, why), number, buffer, count);
+}

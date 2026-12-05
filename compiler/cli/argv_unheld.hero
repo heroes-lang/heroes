@@ -7,6 +7,7 @@
 # one tells a line no `str` can hold.
 
 use cli/argv
+use cli/table as cli_table
 
 # A command line holding an argument that is not UTF-8, told by what that
 # argument is to the command (defect 281): the lines of the refusal. `given`
@@ -30,7 +31,12 @@ use cli/argv
 # to the compiler's user, a misspelled flag and an `-o` included.
 function unheld(given: [str], at: i64) -> [str]
     match argv.parse(given, dir_probe: unasked)
-        .err e => return ["error: " + e.msg]
+        .err e =>
+            valued = value_at(given, at: at)
+
+            if valued.len() > 0
+                return [valued]
+            return ["error: " + e.msg]
         .ok inv =>
             dash: i64 @= -1
             index: i64 @= 1
@@ -55,9 +61,7 @@ function unheld(given: [str], at: i64) -> [str]
                 value @ given[at]
 
             if argv.starts_with_dash(flag) && !argv.value_of(inv, spelling: flag).is_err()
-                return [
-                    "error: the value of `" + flag + "`, `" + value + "`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
-                ]
+                return [value_refused(flag: flag, value: value)]
 
             if inv.tag == .add_cmd || inv.tag == .new_cmd
                 return [
@@ -66,6 +70,48 @@ function unheld(given: [str], at: i64) -> [str]
             return [
                 "error: the name of `" + given[at] + "` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
             ]
+
+# The refusal of the word at `at` as a flag's value where the table makes it
+# one, "" where it does not (defect 3103): the word after a flag of the
+# command that reads the next word as its value, or what follows `=` in a long
+# flag's word, before any `--`. Asked where the parser refused the line, and
+# first: a value that opens with `-` is refused by the parser with the form
+# that gives such a value, `-o './-caf<0xE9>'`, its bytes written by their
+# value, and that form, typed, wrote a file named `-caf<0xE9>`, ten
+# characters, at exit 0. A word that is not UTF-8 is no flag the table holds,
+# so the value is the one reading in which it means anything, and it is asked
+# again in UTF-8 as every other value is.
+function value_at(given: [str], at: i64) -> str
+    if at < 1 || at >= given.len()
+        return ""
+
+    for index in range(from: 1, to: at)
+        if given[index] == "--"
+            return ""
+
+    for c in cli_table.commands()
+        if c.name == given[0]
+            w = argv.written(given[at])
+
+            if !w.attached.is_err() && argv.starts_with_dash(given[at]) && long_valued(c, spelling: w.spelling)
+                return value_refused(flag: w.spelling, value: w.attached.must())
+
+            if at >= 2 && argv.takes_next(c, arg: given[at - 1])
+                return value_refused(flag: given[at - 1], value: given[at])
+
+    return ""
+
+# Whether `spelling` is a long flag of `c` that takes a value, the one kind a
+# value may follow after `=` (panel 267's R1).
+function long_valued(c: cli_table.Command, spelling: str) -> bool
+    for f in c.flags
+        if f.spelling == spelling && f.value && spelling.len() > 2 && spelling[1] == '-'
+            return true
+
+    return false
+
+function value_refused(flag: str, value: str) -> str
+    return "error: the value of `" + flag + "`, `" + value + "`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
 
 # No question asked of the machine: a line read for a refusal is read for
 # what its words are, never for whether a directory a flag names is there,
@@ -114,6 +160,37 @@ test "a word new or add was given that is not UTF-8 is asked again in UTF-8, nev
     assert unheld(added, at: 1)[0] == "error: `j<0xE9>`, what `add` was given, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
     within: [str] = ["new", "x", "-C", "d<0xE9>"]
     assert unheld(within, at: 3)[0] == "error: the value of `-C`, `d<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+
+# Defect 3103: a value that opens with `-` and is not UTF-8 is asked again in
+# UTF-8, as every other value is, never told the form that gives a dashed
+# value, whose bytes written by their value name another file; after every
+# flag of the table that takes a value, the word after it and after `=`
+# where a long flag takes one. After `--` the word stays the program's, and a
+# short flag's `=` the parser's refusal.
+test "a dashed value that is not UTF-8 is asked again in UTF-8, never told a form naming another file (defect 3103)"
+    asked: i64 @= 0
+
+    for c in cli_table.commands()
+        for f in c.flags
+            if f.value
+                line: [str] @= [c.name]
+
+                if c.operand == .file_operand
+                    line @ line.push("x.hero")
+                given = line.push(f.spelling).push("-caf<0xE9> x")
+                said = "error: the value of `" + f.spelling + "`, `-caf<0xE9> x`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"
+                assert unheld(given, at: given.len() - 1) == [said]
+
+                if f.spelling.len() > 2
+                    attached = line.push(f.spelling + "=-caf<0xE9>")
+                    assert unheld(attached, at: attached.len() - 1) == ["error: the value of `" + f.spelling + "`, `-caf<0xE9>`, is not UTF-8, and this compiler holds each word it is given as a Heroes `str`, which is UTF-8 (spec § 3 Types): give it in UTF-8"]
+                asked @ asked + 1
+
+    assert asked > 20
+    program: [str] = ["run", "x.hero", "--", "-o", "-caf<0xE9>"]
+    assert unheld(program, at: 4)[0] == "error: argument 5, `-caf<0xE9>`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)"
+    assert unheld(["build", "x.hero", "-o=-caf<0xE9>"], at: 2) == ["error: `-o` takes its path as the next word, never after `=`, which getopt reads as part of it: `heroes build <file.hero> -o <path>`"]
+    assert unheld(["build", "x.hero", "-caf<0xE9>"], at: 2)[0] == "error: `build` does not accept `-caf<0xE9>` — it accepts " + argv.flag_list(name: "build")
 
 # Defect 2575 (panel 267's R1): a value given after `=` that is not UTF-8 is
 # told as the flag's value, never as a file to rename, and a word holding `=`

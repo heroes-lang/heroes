@@ -236,8 +236,10 @@ function has(names: [str], name: str) -> bool
 
     return false
 
+# Byte by byte, never `text` cut at `suffix`'s length from its end (defect
+# 3099), which splits a character of a name above ASCII before it.
 function ends_with(text: str, suffix: str) -> bool
-    return text.len() >= suffix.len() && text.slice(from: text.len() - suffix.len(), to: text.len()) == suffix
+    return strings.ends_with(text: text, suffix: suffix)
 
 function has_part(text: str, part: str) -> bool
     at: i64 @= 0
