@@ -24,7 +24,6 @@
 # (`fetch/staging.hero`), so what the disk holds is what the sum names.
 
 use cli/process
-use cli/shell_quote
 use cli/strings
 use fetch/address
 use fetch/index_files
@@ -37,6 +36,7 @@ use fetch/versions as version_order
 use module/catalogue
 use module/fingerprint
 use module/placed
+use module/program_verbs
 use module/reading
 use module/sums
 
@@ -134,7 +134,10 @@ function folder_said(index: address.Address) -> str
 # for, and is said as the repair; else the versions it lists, and the verb that
 # writes the entry at the newest. `was` is the listing's own absence, told
 # where `versions` could not be read for another reason than its own absence.
-function unserved(tools: transport.Tools, index: address.Address, name: str, version: str, sum: str, scratch: str, was: str) -> str
+# Each verb named names `program`, the program's folder, with `-C` where it is
+# not the current one (defect 3118): typed where the verb ran, a bare one
+# acted on that folder's catalogue.
+function unserved(tools: transport.Tools, index: address.Address, name: str, version: str, sum: str, scratch: str, was: str, program: str) -> str
     head = "the index `" + index.written + "` serves no " + name + " " + version
     listed = versions(tools, index: index, name: name, scratch: scratch)
 
@@ -145,7 +148,7 @@ function unserved(tools: transport.Tools, index: address.Address, name: str, ver
 
     for one in listed.must()
         if one.sum == sum
-            return head + ", and it publishes the catalogue's `sum`, the same files, as " + one.version + ": write `version = \"" + one.version + "\"` in the entry, and `heroes fetch` places them"
+            return head + ", and it publishes the catalogue's `sum`, the same files, as " + one.version + ": write `version = \"" + one.version + "\"` in the entry, and " + program_verbs.fetch(folder: program) + " places them"
         names @ names.push(one.version)
 
         if newest.len() == 0 || version_order.newer(a: one.version, than: newest).default(false)
@@ -153,7 +156,7 @@ function unserved(tools: transport.Tools, index: address.Address, name: str, ver
 
     if names.len() == 0
         return head + ", and its `" + name + "/versions` lists none"
-    return head + ": it lists " + names.join(", ") + ", and `" + shell_quote.line(["heroes", "add", name]) + "` writes the entry at the newest, " + newest + ", and places it"
+    return head + ": it lists " + names.join(", ") + ", and " + program_verbs.add([name], folder: program) + " writes the entry at the newest, " + newest + ", and places it"
 
 # `listed`'s refusal where it is an absence, which then says what is wrong
 # better than the listing's (no folder, or no package): else `otherwise`.
@@ -173,7 +176,16 @@ function unlisted(listed: [Listed]?, otherwise: str) -> str
 function fetched(@ledger: staging.Ledger, tools: transport.Tools, e: catalogue.Entry, program: str, root: address.Root, index: str, listed: [str]) -> str?
     at = address.judged(written_index(index), root: root)?
     s: staging.Staging @= staging.opened(program)?
-    done = written(tools, index: at, name: e.name, version: e.version, sum: e.sum, s: s, packages: listed)
+    done = written(
+        tools,
+        index: at,
+        name: e.name,
+        version: e.version,
+        sum: e.sum,
+        s: s,
+        packages: listed,
+        program: program
+    )
 
     if done.is_err()
         staging.dropped(@s)
@@ -191,8 +203,9 @@ function fetched(@ledger: staging.Ledger, tools: transport.Tools, e: catalogue.E
 # (`fetch/tree_names.hero`); then each file, held to its line as it lands:
 # every file of the version, or where `packages` names some, the module of
 # each and every module those reach, the listing kept beside them
-# (`fetch/closure.hero`), so no other file is asked of the index.
-function written(tools: transport.Tools, index: address.Address, name: str, version: str, sum: str, s: staging.Staging, packages: [str]) -> ()?
+# (`fetch/closure.hero`), so no other file is asked of the index. `program`
+# is the program's folder, which a refusal's verbs name.
+function written(tools: transport.Tools, index: address.Address, name: str, version: str, sum: str, s: staging.Staging, packages: [str], program: str) -> ()?
     base = name + "/" + version
     listed = s.folder + "/list.txt"
     asked = transport.got(
@@ -214,7 +227,8 @@ function written(tools: transport.Tools, index: address.Address, name: str, vers
                     version: version,
                     sum: sum,
                     scratch: s.folder,
-                    was: why(asked)
+                    was: why(asked),
+                    program: program
                 )
             )
         return fail(code: code_of(asked), msg: why(asked))
@@ -375,17 +389,17 @@ test "a version the index does not serve is told what it lists and the verb, or 
     other = "sha256-" + "0".repeat(64.to_u64().must())
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-    match written(transport.path_tools(), index: index, name: "json", version: "1.0.0", sum: other, s: s, packages: [])
+    match written(transport.path_tools(), index: index, name: "json", version: "1.0.0", sum: other, s: s, packages: [], program: "")
         .ok _ => assert false
         .err e =>
             assert e.code == "absent"
             assert e.msg == "the index `file://../idx` serves no json 1.0.0: it lists 1.4.2, and `heroes add json` writes the entry at the newest, 1.4.2, and places it"
 
-    match written(transport.path_tools(), index: index, name: "json", version: "1.4.3", sum: m.sum, s: s, packages: [])
+    match written(transport.path_tools(), index: index, name: "json", version: "1.4.3", sum: m.sum, s: s, packages: [], program: "")
         .ok _  => assert false
         .err e => assert e.msg == "the index `file://../idx` serves no json 1.4.3, and it publishes the catalogue's `sum`, the same files, as 1.4.2: write `version = \"1.4.2\"` in the entry, and `heroes fetch` places them"
 
-    match written(transport.path_tools(), index: index, name: "yaml", version: "1.0.0", sum: other, s: s, packages: [])
+    match written(transport.path_tools(), index: index, name: "yaml", version: "1.0.0", sum: other, s: s, packages: [], program: "")
         .ok _  => assert false
         .err e => assert e.msg == "the index `file://../idx` lists no package `yaml`: there is no file `file://../idx/yaml/versions`"
 
@@ -398,13 +412,32 @@ test "a version the index does not serve is told what it lists and the verb, or 
 
     assert !process.remove_tree(SCRATCH).is_err()
 
+# Defect 3118: `heroes fetch -C app` was told `heroes add json` and `heroes
+# fetch`, which typed where it ran acted on that folder's catalogue.
+test "a version the index does not serve names the program's folder in each verb it hands back (defect 3118)"
+    m = index_made()
+    index = address.judged("file://../idx", root: m.root).must()
+    other = "sha256-" + "0".repeat(64.to_u64().must())
+    s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
+
+    match written(transport.path_tools(), index: index, name: "json", version: "1.0.0", sum: other, s: s, packages: [], program: "app/")
+        .ok _  => assert false
+        .err e => assert e.msg == "the index `file://../idx` serves no json 1.0.0: it lists 1.4.2, and `heroes add json -C app` writes the entry at the newest, 1.4.2, and places it"
+
+    match written(transport.path_tools(), index: index, name: "json", version: "1.4.3", sum: m.sum, s: s, packages: [], program: "my app/")
+        .ok _  => assert false
+        .err e => assert e.msg == "the index `file://../idx` serves no json 1.4.3, and it publishes the catalogue's `sum`, the same files, as 1.4.2: write `version = \"1.4.2\"` in the entry, and `heroes fetch -C 'my app'` places them"
+
+    staging.dropped(@s)
+    assert !process.remove_tree(SCRATCH).is_err()
+
 test "a listing whose sum is not the entry's fetches no file, and a file the index changed is named and places nothing"
     m = index_made()
     wrong = "sha256-" + "0".repeat(64.to_u64().must())
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
     index = address.judged("file://../idx", root: m.root).must()
 
-    match written(transport.path_tools(), index: index, name: "json", version: "1.4.2", sum: wrong, s: s, packages: [])
+    match written(transport.path_tools(), index: index, name: "json", version: "1.4.2", sum: wrong, s: s, packages: [], program: "")
         .ok _  => assert false
         .err e => assert e.code == "sum_mismatch"
 
@@ -451,7 +484,7 @@ test "a listing naming a place above the package, out of order or twice is refus
         assert !write_file(path: SCRATCH + "/idx/evil/1.0.0/list", text: listing).is_err()
         s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-        match written(transport.path_tools(), index: index, name: "evil", version: "1.0.0", sum: "sha256-" + hero_text_sha256(text: listing), s: s, packages: [])
+        match written(transport.path_tools(), index: index, name: "evil", version: "1.0.0", sum: "sha256-" + hero_text_sha256(text: listing), s: s, packages: [], program: "")
             .ok _  => assert false
             .err e => assert e.code == "name_refused" || e.code == "index_refused"
 

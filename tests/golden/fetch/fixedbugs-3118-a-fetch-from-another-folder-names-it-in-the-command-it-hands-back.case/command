@@ -1,0 +1,3 @@
+cd <work> && fetch -C app
+cd <work> && add json -C app
+cd <work> && fetch -C app

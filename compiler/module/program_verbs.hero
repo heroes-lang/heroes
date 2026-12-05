@@ -11,7 +11,9 @@
 # places a tree, which typed there found no catalogue at all. Every such
 # command names the program's folder with `-C` wherever that folder is not
 # the current one, its words quoted as a shell reads them
-# (`cli/shell_quote`).
+# (`cli/shell_quote`). The verbs' own refusals name them so too (defect
+# 3118): `heroes fetch -C app` was told `heroes add json`, which typed where
+# it ran acted on that folder's catalogue in its turn.
 #
 # `folder` is the program's folder as a prefix of its files' paths: "" or
 # `./` for the current one, else the folder with a `/` after it, as
@@ -24,11 +26,16 @@ use cli/shell_quote
 # it between backticks: each word quoted where a shell would read it, then
 # `-C` and the folder where it is not the current one.
 function line(words: [str], folder: str) -> str
-    out: [str] @= words
+    return shell_quote.line(words) + flag(folder)
 
-    if !here(folder)
-        out @ out.push("-C").push(unslashed(folder))
-    return shell_quote.line(out)
+# What a command for the program in `folder` ends with: ` -C` and the folder,
+# quoted, where it is not the current one, else nothing. A form holding a
+# placeholder no shell reads as written, `--tag <one of them>`, ends so
+# (defect 3118), since `line` would quote the placeholder.
+function flag(folder: str) -> str
+    if here(folder)
+        return ""
+    return " -C " + shell_quote.word(unslashed(folder))
 
 # `heroes add` with `operands` for the program in `folder`, between
 # backticks.
@@ -70,3 +77,11 @@ test "a command a message names for a program reads its folder with -C wherever 
     assert fetch(folder: "my app/") == "`heroes fetch -C 'my app'`"
     assert fetch(folder: "/") == "`heroes fetch -C /`"
     assert line(["heroes", "add", "https://h/a&b"], folder: "app/") == "heroes add 'https://h/a&b' -C app"
+
+# Defect 3118: a form whose placeholder stands after its words ends with the
+# folder as `line` ends a command, and with nothing in the current folder.
+test "a form holding a placeholder ends with the program's folder wherever that is not the current one (defect 3118)"
+    assert flag("") == "" && flag("./") == "" && flag(".") == ""
+    assert flag("app/") == " -C app"
+    assert flag("my app/") == " -C 'my app'"
+    assert shell_quote.line(["heroes", "add", "file://../g", "--tag"]) + " <one of them>" + flag("app/") == "heroes add file://../g --tag <one of them> -C app"

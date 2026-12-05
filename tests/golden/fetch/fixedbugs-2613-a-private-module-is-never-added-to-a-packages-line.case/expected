@@ -7,7 +7,7 @@ $ heroes add kit/text/internal/scan -C <work>/app
 exit 1
 stdout:
 stderr:
-error[private_module]: `<kit>/text/internal/scan` is private to `<kit>/text`: a module whose path holds `internal` as a part after its first, a folder's name or its own, is named only by the module the path before the last such part names and by the modules under it, so no program's `use` writes it and no `packages` line lists it; a program names what `<kit>/text` offers, and `heroes add kit/text` lists it
+error[private_module]: `<kit>/text/internal/scan` is private to `<kit>/text`: a module whose path holds `internal` as a part after its first, a folder's name or its own, is named only by the module the path before the last such part names and by the modules under it, so no program's `use` writes it and no `packages` line lists it; a program names what `<kit>/text` offers, and `heroes add kit/text -C <work>/app` lists it
 $ heroes add kit/internal/scan -C <work>/app
 exit 1
 stdout:
@@ -17,7 +17,7 @@ $ heroes add rebel/csv/internal/scan -C <work>/app
 exit 1
 stdout:
 stderr:
-error[private_module]: `<rebel>/csv/internal/scan` is private to `<rebel>/csv`: a module whose path holds `internal` as a part after its first, a folder's name or its own, is named only by the module the path before the last such part names and by the modules under it, so no program's `use` writes it and no `packages` line lists it; a program names what `<rebel>/csv` offers, and `heroes add rebel/csv` lists it
+error[private_module]: `<rebel>/csv/internal/scan` is private to `<rebel>/csv`: a module whose path holds `internal` as a part after its first, a folder's name or its own, is named only by the module the path before the last such part names and by the modules under it, so no program's `use` writes it and no `packages` line lists it; a program names what `<rebel>/csv` offers, and `heroes add rebel/csv -C <work>/app` lists it
 $ heroes run <work>/app/main.hero
 exit 0
 stdout:

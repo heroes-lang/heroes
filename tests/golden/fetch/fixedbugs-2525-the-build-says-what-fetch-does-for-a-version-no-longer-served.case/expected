@@ -11,7 +11,7 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:3: error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-the-build-says-what-fetch-does-for-a-version-no-longer-served.case/idx` serves no json 1.0.0: it lists 2.0.0, and `heroes add json` writes the entry at the newest, 2.0.0, and places it
+<work>/app/heroes.toml:3: error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-the-build-says-what-fetch-does-for-a-version-no-longer-served.case/idx` serves no json 1.0.0: it lists 2.0.0, and `heroes add json -C <work>/app` writes the entry at the newest, 2.0.0, and places it
 $ heroes add json -C <work>/app
 exit 0
 stdout:

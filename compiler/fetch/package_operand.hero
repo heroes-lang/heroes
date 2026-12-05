@@ -27,6 +27,7 @@ use fetch/verb_place
 use module/catalogue
 use module/entry_name
 use module/listing
+use module/program_verbs
 use placed_use
 
 # Whether `operand` is written as a package of an entry, `<entry>/<path>`,
@@ -53,7 +54,8 @@ function shaped(inv: argv.Invocation, operand: str) -> bool
 # entry of that name, or where the name is written with a version: nothing
 # is written. The entry's source is no part of the operand, so the refusal
 # names the command that writes the entry from each source, then the one
-# that lists the package.
+# that lists the package, each for the program in `program`, with `-C` where
+# it is not the current folder (defect 3118).
 function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, operand: str) -> [told.Said]
     at = slash_of(operand)
     head = operand.slice(from: 0, to: at)
@@ -61,17 +63,17 @@ function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, oper
     inside = operand.slice(from: at + 1, to: operand.len())
 
     if !listing.path_shaped(inside)
-        return [no_path(name: name, inside: inside)]
-    private = private_refused(name: name, inside: inside)
+        return [no_path(name: name, inside: inside, program: program)]
+    private = private_refused(name: name, inside: inside, program: program)
 
     if private.len() > 0
         return private
-    first: str @= shell_quote.line(["heroes", "add", head])
+    first: str @= program_verbs.line(["heroes", "add", head], folder: program)
     given = argv.value_of(inv, spelling: "--index")
 
     if !given.is_err()
-        first @ shell_quote.line(["heroes", "add", head, "--index", given.must()])
-    listed = "`" + shell_quote.line(["heroes", "add", name + "/" + inside]) + "` adds `" + inside + "` to its `packages` line"
+        first @ program_verbs.line(["heroes", "add", head, "--index", given.must()], folder: program)
+    listed = program_verbs.add([name + "/" + inside], folder: program) + " adds `" + inside + "` to its `packages` line"
 
     if name.len() < head.len()
         return [
@@ -89,7 +91,7 @@ function unheld(inv: argv.Invocation, program: str, c: catalogue.Catalogue, oper
         told.Said(
             code: "unknown_entry",
             at: "",
-            said: "`" + operand + "` names the package `" + inside + "` of the entry `" + name + "`, and " + held + ": `" + first + "` writes the entry from the index, `heroes add --path <folder> --as " + shell_quote.word(name) + "` from a folder of yours, or a git address with `--tag` and `--as " + shell_quote.word(name) + "` from git; then " + listed
+            said: "`" + operand + "` names the package `" + inside + "` of the entry `" + name + "`, and " + held + ": `" + first + "` writes the entry from the index, `heroes add --path <folder> --as " + shell_quote.word(name) + program_verbs.flag(program) + "` from a folder of yours, or a git address with `--tag` and `--as " + shell_quote.word(name) + "` from git; then " + listed
         )
     ]
 
@@ -155,8 +157,9 @@ function entries_said(c: catalogue.Catalogue) -> str
 
 # The refusal of a package's path of no shape, `inside`, after the entry
 # `name`'s `/`; one written empty, `heroes add rebel/`, quoted as the
-# operand, since empty quotes name nothing a reader can find.
-function no_path(name: str, inside: str) -> told.Said
+# operand, since empty quotes name nothing a reader can find; the form it
+# names is for the program in `program`.
+function no_path(name: str, inside: str, program: str) -> told.Said
     what: str @= "`" + inside + "` is no package's path"
 
     if inside.len() == 0
@@ -164,15 +167,16 @@ function no_path(name: str, inside: str) -> told.Said
     return told.Said(
         code: "bad_usage",
         at: "",
-        said: what + ": a package of `" + name + "` is named as a `use` writes it after `<" + name + ">/`, names joined by `/`, `" + shell_quote.line(["heroes", "add", name + "/csv"]) + "`"
+        said: what + ": a package of `" + name + "` is named as a `use` writes it after `<" + name + ">/`, names joined by `/`, " + program_verbs.add([name + "/csv"], folder: program)
     )
 
 # The refusal of `heroes add <name>/<inside>` where `inside` is a module
 # private to another, none where it is not (defect 2613): a `packages` line
 # names what a program's `use` writes, and no module of a program names a
 # package's private module, so it is never written into the line, whatever
-# the catalogue holds; the module it belongs to is named instead.
-function private_refused(name: str, inside: str) -> [told.Said]
+# the catalogue holds; the module it belongs to is named instead, and the
+# form that lists it for the program in `program`.
+function private_refused(name: str, inside: str, program: str) -> [told.Said]
     owner = listing.private_owner(entry: name, name: inside)
 
     if owner.len() == 0
@@ -181,7 +185,7 @@ function private_refused(name: str, inside: str) -> [told.Said]
     then: str @= "a program names the package's modules outside `internal`"
 
     if held.len() > 0
-        then @ "a program names what `" + owner + "` offers, and `" + shell_quote.line(["heroes", "add", name + "/" + held]) + "` lists it"
+        then @ "a program names what `" + owner + "` offers, and " + program_verbs.add([name + "/" + held], folder: program) + " lists it"
     return [
         told.Said(
             code: "private_module",
@@ -221,14 +225,14 @@ test "an entry the catalogue lacks is told so with the commands that add it, and
     )
     absent = unheld(invoked(["add", "rebel/strings"]), program: "app/", c: none, operand: "rebel/strings")
     assert absent.len() == 1 && absent[0].code == "unknown_entry" && told.exit_of(absent[0].code) == 1
-    assert absent[0].said == "`rebel/strings` names the package `strings` of the entry `rebel`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add rebel` writes the entry from the index, `heroes add --path <folder> --as rebel` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings` adds `strings` to its `packages` line"
+    assert absent[0].said == "`rebel/strings` names the package `strings` of the entry `rebel`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add rebel -C app` writes the entry from the index, `heroes add --path <folder> --as rebel -C app` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings -C app` adds `strings` to its `packages` line"
     other = unheld(
         invoked(["add", "rebel/strings", "--index", "file://../idx"]),
         program: "app/",
         c: held,
         operand: "rebel/strings"
     )
-    assert other[0].said == "`rebel/strings` names the package `strings` of the entry `rebel`, and the catalogue `app/heroes.toml` holds no entry `rebel`, whose entries are `json` and `yaml`: `heroes add rebel --index file://../idx` writes the entry from the index, `heroes add --path <folder> --as rebel` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings` adds `strings` to its `packages` line"
+    assert other[0].said == "`rebel/strings` names the package `strings` of the entry `rebel`, and the catalogue `app/heroes.toml` holds no entry `rebel`, whose entries are `json` and `yaml`: `heroes add rebel --index file://../idx -C app` writes the entry from the index, `heroes add --path <folder> --as rebel -C app` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings -C app` adds `strings` to its `packages` line"
     versioned = unheld(
         invoked(["add", "rebel@0.1.1/strings"]),
         program: "app/",
@@ -236,10 +240,10 @@ test "an entry the catalogue lacks is told so with the commands that add it, and
         operand: "rebel@0.1.1/strings"
     )
     assert versioned[0].code == "bad_usage"
-    assert versioned[0].said == "`rebel@0.1.1/strings` writes a version inside a package's name, and a package of an entry is placed at the entry's own version: `heroes add rebel@0.1.1` writes the entry at that version, and then `heroes add rebel/strings` adds `strings` to its `packages` line"
+    assert versioned[0].said == "`rebel@0.1.1/strings` writes a version inside a package's name, and a package of an entry is placed at the entry's own version: `heroes add rebel@0.1.1 -C app` writes the entry at that version, and then `heroes add rebel/strings -C app` adds `strings` to its `packages` line"
     empty = unheld(invoked(["add", "rebel/"]), program: "app/", c: held, operand: "rebel/")
     assert empty[0].code == "bad_usage"
-    assert empty[0].said == "`rebel/` names no package after its `/`: a package of `rebel` is named as a `use` writes it after `<rebel>/`, names joined by `/`, `heroes add rebel/csv`"
+    assert empty[0].said == "`rebel/` names no package after its `/`: a package of `rebel` is named as a `use` writes it after `<rebel>/`, names joined by `/`, `heroes add rebel/csv -C app`"
     assert entries_said(none) == ", which holds none"
 
 test "a private module is never added to a packages line, whatever the catalogue holds (defect 2613)"
@@ -252,10 +256,10 @@ test "a private module is never added to a packages line, whatever the catalogue
         operand: "rebel/csv/internal/scan"
     )
     assert deep.len() == 1 && deep[0].code == "private_module" && told.exit_of(deep[0].code) == 1
-    assert deep[0].said == "`<rebel>/csv/internal/scan` is private to `<rebel>/csv`: " + rule + ", so no program's `use` writes it and no `packages` line lists it; a program names what `<rebel>/csv` offers, and `heroes add rebel/csv` lists it"
-    root = private_refused(name: "kit", inside: "internal/scan")
+    assert deep[0].said == "`<rebel>/csv/internal/scan` is private to `<rebel>/csv`: " + rule + ", so no program's `use` writes it and no `packages` line lists it; a program names what `<rebel>/csv` offers, and `heroes add rebel/csv -C app` lists it"
+    root = private_refused(name: "kit", inside: "internal/scan", program: "")
     assert root[0].said == "`<kit>/internal/scan` is private to `<kit>`: " + rule + ", so no program's `use` writes it and no `packages` line lists it; a program names the package's modules outside `internal`"
-    assert private_refused(name: "kit", inside: "internals/scan").len() == 0
+    assert private_refused(name: "kit", inside: "internals/scan", program: "").len() == 0
 
 # Defect 3106: a word holding a `/`, a `:` or a `\` that `add` cannot read as
 # a source is told what it is, never a git source wanting a tag.
@@ -291,4 +295,4 @@ test "the form that writes an absent entry names its index as a shell reads it w
         operand: "json/csv"
     )
     assert said.len() == 1
-    assert said[0].said == "`json/csv` names the package `csv` of the entry `json`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add json --index 'https://h/i?x=1&y=2'` writes the entry from the index, `heroes add --path <folder> --as json` from a folder of yours, or a git address with `--tag` and `--as json` from git; then `heroes add json/csv` adds `csv` to its `packages` line"
+    assert said[0].said == "`json/csv` names the package `csv` of the entry `json`, and there is no catalogue `app/heroes.toml` to hold it: `heroes add json --index 'https://h/i?x=1&y=2' -C app` writes the entry from the index, `heroes add --path <folder> --as json -C app` from a folder of yours, or a git address with `--tag` and `--as json` from git; then `heroes add json/csv -C app` adds `csv` to its `packages` line"

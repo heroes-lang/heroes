@@ -31,6 +31,7 @@ use fetch/tree_names
 use module/catalogue
 use module/fingerprint
 use module/placed
+use module/program_verbs
 use module/reading
 use not_text
 use source
@@ -50,7 +51,7 @@ record Blob
 # moves into place (`fetch/closure.hero`), the whole tree's listing kept.
 function fetched(@ledger: staging.Ledger, tools: transport.Tools, e: catalogue.Entry, program: str, root: address.Root, index: str, listed: [str]) -> str?
     s: staging.Staging @= staging.opened(program)?
-    done: ()? @= written(tools, e: e, root: root, s: s)
+    done: ()? @= written(tools, e: e, root: root, s: s, program: program)
 
     if !done.is_err() && listed.len() > 0
         done @ closure.narrowed(
@@ -72,18 +73,19 @@ function fetched(@ledger: staging.Ledger, tools: transport.Tools, e: catalogue.E
     )
 
 # The tree of the git entry `e` written into `s`, every file from its blob,
-# once the tag, the commit and every name passed.
-function written(tools: transport.Tools, e: catalogue.Entry, root: address.Root, s: staging.Staging) -> ()?
+# once the tag, the commit and every name passed. `program` is the program's
+# folder, which a refusal's `heroes add` names (defect 3118).
+function written(tools: transport.Tools, e: catalogue.Entry, root: address.Root, s: staging.Staging, program: str) -> ()?
     at = address.judged(e.git, root: root)?
     wrong = git_words.commit_said(e.commit)
 
     if wrong.len() > 0
         return fail(code: "commit_refused", msg: wrong)
     asked = transport.tag_commit(tools, source: at, tag: e.tag, scratch: s.folder)
-    now = tag_absent.checked(tools, source: at, commit: asked, scratch: s.folder, entry: e.git)?
+    now = tag_absent.checked(tools, source: at, commit: asked, scratch: s.folder, entry: e.git, program: program)?
 
     if now != e.commit
-        return fail(code: "tag_moved", msg: moved(e, now: now))
+        return fail(code: "tag_moved", msg: moved(e, now: now, program: program))
     bare = s.folder + "/git"
     away: str @= "unreachable"
 
@@ -96,7 +98,7 @@ function written(tools: transport.Tools, e: catalogue.Entry, root: address.Root,
     got = strings.trimmed(read_back.words(peeled).default(""))
 
     if got != e.commit
-        return fail(code: "tag_moved", msg: moved(e, now: got))
+        return fail(code: "tag_moved", msg: moved(e, now: got, program: program))
     listed = s.folder + "/listing.txt"
     own(tools, words: ["--git-dir=" + bare, "ls-tree", "-r", "-z", "--full-tree", "--", e.commit], out: listed, s: s)?
 
@@ -112,9 +114,9 @@ function written(tools: transport.Tools, e: catalogue.Entry, root: address.Root,
 function own(tools: transport.Tools, words: [str], out: str, s: staging.Staging) -> ()?
     return transport.git_ran(tools, words: words, out: out, scratch: s.folder, failed_as: "git_failed")
 
-# What a moved tag is told.
-function moved(e: catalogue.Entry, now: str) -> str
-    return "the tag `" + e.tag + "` of `" + e.git + "` names the commit " + now + ", and the entry `" + e.name + "` was written when it named " + e.commit + ": a tag that moved is refused, never followed, and `heroes add` writes the entry again once the new commit is the one meant"
+# What a moved tag is told, its `heroes add` naming the program in `program`.
+function moved(e: catalogue.Entry, now: str, program: str) -> str
+    return "the tag `" + e.tag + "` of `" + e.git + "` names the commit " + now + ", and the entry `" + e.name + "` was written when it named " + e.commit + ": a tag that moved is refused, never followed, and " + program_verbs.add([], folder: program) + " writes the entry again once the new commit is the one meant"
 
 # The files git's listing of the commit names, every one judged before any is
 # written: its mode a file's, its name UTF-8 and one a package may hold, and
@@ -330,7 +332,7 @@ test "a sum that is not the tree's places nothing, and a moved tag and a missing
         .ok _ => assert false
         .err e =>
             assert e.code == "tag_moved"
-            assert e.msg == "the tag `v1` of `file://../src` names the commit " + now + ", and the entry `src` was written when it named " + m.commit + ": a tag that moved is refused, never followed, and `heroes add` writes the entry again once the new commit is the one meant"
+            assert e.msg == "the tag `v1` of `file://../src` names the commit " + now + ", and the entry `src` was written when it named " + m.commit + ": a tag that moved is refused, never followed, and `heroes add -C " + SCRATCH + "/app` writes the entry again once the new commit is the one meant"
 
     match fetched(@ledger, transport.path_tools(), e: entry(tag: "v9", commit: m.commit, sum: m.sum), program: SCRATCH + "/app/", root: m.root, index: "", listed: [])
         .ok _  => assert false
@@ -374,7 +376,7 @@ test "a tree holding a link, a submodule, a name one where case is ignored or a 
         commit = made_repo.tree_commit(dir: SCRATCH + "/src", listed: shape, tag: tag).must()
         s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-        match written(transport.path_tools(), e: entry(tag: tag, commit: commit, sum: m.sum), root: m.root, s: s)
+        match written(transport.path_tools(), e: entry(tag: tag, commit: commit, sum: m.sum), root: m.root, s: s, program: "")
             .ok _  => assert false
             .err e => assert e.code == "name_refused"
 
@@ -401,7 +403,7 @@ test "a name that is not UTF-8 is refused, named by its bytes"
     made_repo.git(SCRATCH + "/src", words: ["tag", "-f", "--", "raw", commit]).must()
     s: staging.Staging @= staging.opened(SCRATCH + "/app/").must()
 
-    match written(transport.path_tools(), e: entry(tag: "raw", commit: commit, sum: m.sum), root: m.root, s: s)
+    match written(transport.path_tools(), e: entry(tag: "raw", commit: commit, sum: m.sum), root: m.root, s: s, program: "")
         .ok _ => assert false
         .err e =>
             assert e.code == "name_refused"

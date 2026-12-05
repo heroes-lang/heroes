@@ -41,6 +41,7 @@ use fetch/versions
 use module/catalogue
 use module/listing
 use module/path_entries
+use module/program_verbs
 use module/sums
 
 # One package of the build: its entry as the program's catalogue will hold
@@ -107,7 +108,7 @@ function chosen(@ledger: staging.Ledger, tools: transport.Tools, program: str, r
                     )
                 )
                 pending @ pending.push(picks.len() - 1)
-            else if raised(held: picks[found].entry, by: r, of: e)?
+            else if raised(held: picks[found].entry, by: r, of: e, program: program)?
                 picks[found].entry @ renamed(r, name: picks[found].entry.name)
                 picks[found].for_whom @ e.name
                 pending @ pending.push(found)
@@ -150,8 +151,8 @@ function index_said(line: str) -> str
 
 # Whether `by`, a requirement of `of`'s, raises `held` above the version it
 # names; refused where the two name one version two ways or two tags no order
-# reads.
-function raised(held: catalogue.Entry, by: catalogue.Entry, of: catalogue.Entry) -> bool?
+# reads, the verb that chooses one named for the program in `program`.
+function raised(held: catalogue.Entry, by: catalogue.Entry, of: catalogue.Entry, program: str) -> bool?
     if held.version.len() > 0
         if held.version == by.version
             if held.sum != by.sum
@@ -168,7 +169,7 @@ function raised(held: catalogue.Entry, by: catalogue.Entry, of: catalogue.Entry)
     if newer.is_err()
         return fail(
             code: "requirement_refused",
-            msg: "the build names `" + held.git + "` at the tag `" + held.tag + "` and, for `" + of.name + "`, at `" + by.tag + "`, two tags that are not both versions, so no order chooses one: add the one meant with `heroes add`"
+            msg: "the build names `" + held.git + "` at the tag `" + held.tag + "` and, for `" + of.name + "`, at `" + by.tag + "`, two tags that are not both versions, so no order chooses one: add the one meant with " + program_verbs.add([], folder: program)
         )
     return newer
 

@@ -33,6 +33,7 @@ use module/fingerprint
 use module/listing
 use module/path_entries
 use module/placed
+use module/program_verbs
 use module/reading
 
 # The command: one line on stdout for each entry placed, kept or read where
@@ -58,7 +59,7 @@ function outcome(inv: argv.Invocation, tools: transport.Tools) -> [told.Said]
             told.Said(
                 code: "no_catalogue",
                 at: "",
-                said: "there is no catalogue `" + folder + catalogue.FILE + "`, so there is nothing to fetch: `heroes add` writes one"
+                said: "there is no catalogue `" + folder + catalogue.FILE + "`, so there is nothing to fetch: " + program_verbs.add([], folder: folder) + " writes one"
             )
         ]
 

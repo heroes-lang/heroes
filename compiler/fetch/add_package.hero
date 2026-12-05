@@ -26,7 +26,6 @@ use cli/author_file
 use cli/files
 use cli/given_path
 use cli/process
-use cli/shell_quote
 use cli/strings
 use fetch/catalogue_edit
 use fetch/closure
@@ -40,6 +39,7 @@ use fetch/verb_place
 use module/catalogue
 use module/fingerprint
 use module/listing
+use module/program_verbs
 use module/reading
 use module/use_paths
 
@@ -67,13 +67,13 @@ function added(inv: argv.Invocation, tools: transport.Tools, program: str, c: ca
                 told.Said(
                     code: "bad_usage",
                     at: "",
-                    said: "`" + shell_quote.line(["heroes", "add", operand]) + "` adds a package of the entry `" + name + "` to its `packages` line, and takes no `" + flag + "`: the entry's source is its own"
+                    said: program_verbs.add([operand], folder: program) + " adds a package of the entry `" + name + "` to its `packages` line, and takes no `" + flag + "`: the entry's source is its own"
                 )
             ]
 
     if !listing.path_shaped(inside)
-        return [package_operand.no_path(name: name, inside: inside)]
-    private = package_operand.private_refused(name: name, inside: inside)
+        return [package_operand.no_path(name: name, inside: inside, program: program)]
+    private = package_operand.private_refused(name: name, inside: inside, program: program)
 
     if private.len() > 0
         return private
