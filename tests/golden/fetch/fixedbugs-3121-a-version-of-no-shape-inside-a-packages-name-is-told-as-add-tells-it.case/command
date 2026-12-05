@@ -1,0 +1,9 @@
+cd <work> && add json@1.4/csv -C app
+cd <work> && add json@1.4 -C app
+cd <work> && add json@/csv -C app
+cd <work> && add json@ -C app
+cd <work> && add -C app json@v1/csv
+cd <work> && add json@01.2.3/csv -C app
+cd <work> && add json@1.4.2/csv -C app
+cd <work> && add json@1.4.2 -C app
+cd <work> && add json/csv -C app
