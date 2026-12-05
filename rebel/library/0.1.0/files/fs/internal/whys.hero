@@ -21,7 +21,9 @@
 # says is `EISDIR`, so that row is fed; the image runs as root, for whom a
 # folder of mode 555 is written and a file given to user 0, so those are fed
 # there. Of Windows' rows the floor's own are made where they are
-# platform-free and the rest fed, unrun on the day this was written.
+# platform-free and the rest fed, unrun on the day this was written; first
+# run on the Windows box on 2026-12-05 (defect 3131), where a mapped file is
+# not cut and a folder is the floor's own row.
 
 use fs/hero_disk as fs_disk
 use fs/internal/codes
@@ -685,9 +687,15 @@ function made_here(why: i64, place: str) -> Seen?
         else if why == hero_disk.HERO_DISK_WHY_MAP_READ_ONLY
             got @ answered(hero_disk.map_write(m, offset: 0, @bytes, n: 2))
         else if why == hero_disk.HERO_DISK_WHY_SHRUNK
-            cut = hero_disk.set_length(file, length: 2)
+            # A system that refuses to cut a file a view maps cannot make
+            # this row by cutting: Windows answers the cut
+            # `ERROR_USER_MAPPED_FILE`, the map reads the bytes whole, and
+            # the walk read that `done` as the row unmade (defect 3131, on
+            # the Windows box 2026-12-05). The cut's own answer says which.
+            if hero_disk.set_length(file, length: 2) == -1
+                _ = hero_disk.map_close(@m)
+                return fail(code: codes.UNSUPPORTED, msg: "not made here")
             got @ answered(hero_disk.map_read(m, offset: 4, @bytes, n: 2))
-            _ = cut
             _ = hero_disk.set_length(file, length: 8)
         _ = hero_disk.map_close(@m)
 
@@ -753,7 +761,11 @@ function made_here(why: i64, place: str) -> Seen?
     if why == hero_disk.HERO_DISK_WHY_EXISTS
         return ok(answered(hero_disk.make_folder(at(place: place, name: "full"), permission: 0o755)))
 
-    if why == hero_disk.HERO_DISK_WHY_IS_FOLDER && !on_windows()
+    # Made on every platform since defect 3131: Windows' arm tells a folder
+    # handed to `set_length` by asking the path, the row its own there, and
+    # until the repair that row was missing from Windows' table, so the
+    # refusal read no row and was told `failed`.
+    if why == hero_disk.HERO_DISK_WHY_IS_FOLDER
         return ok(answered(hero_disk.set_length(at(place: place, name: "full"), length: 0)))
 
     if why == hero_disk.HERO_DISK_WHY_NOT_EMPTY
