@@ -152,9 +152,12 @@ function leave_out(target: str) -> [str]
 
 # A probe's text compiled to an object, under the unit's words, the checks
 # and `level` after them, which wins where the words name another; clang
-# refusing what the compiler wrote is the compiler's failure.
+# refusing what the compiler wrote is the compiler's failure. The text is
+# this build's alone, a private name removed once clang has run (defect 3154):
+# `dir` is keyed, so two builds of one program share it, and Windows refused
+# `probe.i` published over the copy the other's clang held open, reason 5.
 function compiled(dir: str, one: Unit, text: str, level: str) -> str?
-    probe_i = dir + "/probe.i"
+    probe_i = publish.private_name(dir + "/probe.i")
     publish.write_whole(path: probe_i, text: text, keyed: false)?
     object = publish.private_name(dir + "/probe.o")
     words = strings.with_all(
@@ -172,6 +175,7 @@ function compiled(dir: str, one: Unit, text: str, level: str) -> str?
         out: process.discard(),
         err: errors
     )
+    publish.discard(probe_i)
     said_by_clang = read_back.words(errors).default("")
     publish.discard(errors)
 
@@ -191,10 +195,9 @@ function compiled(dir: str, one: Unit, text: str, level: str) -> str?
 # is not the one clang folded, `death <words>` where a run ends otherwise, and
 # `unlinked <name>` where the link leaves a symbol undefined. Any other link
 # that fails, or a canary that does not answer as it must, is the compiler's
-# failure, `broken`.
+# failure, `broken`. The driver's C is private as the text is (defect 3154),
+# written last and removed once linked; `-x c` names its language.
 function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i64, level: str, unit: str) -> str?
-    driver_c = dir + "/driver.c"
-    publish.write_whole(path: driver_c, text: value_probe.driver(total), keyed: false)?
     runtime = toolchain.runtime_object(t, level: level, sanitize: false)?
 
     # The members written in Swift the probed unit's headers reach, as a
@@ -206,16 +209,19 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
     if t.layered
         layer_words @ layer.archive(t, level: level, sanitize: false, swift: layer_reach.reached(t, named: layer_reach.includes(unit))?)?
     binary = publish.private_name(dir + "/probe") + process.exe_suffix()
+    driver_c = publish.private_name(dir + "/driver.c")
     line: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: false))
     line @ strings.with_all(list: line, more: link_flags.target_words(t.target))
     line @ strings.with_all(list: line, more: checks())
     line @ strings.with_all(
         list: line,
-        more: strings.with_all(list: ["-g0", object, driver_c, runtime], more: layer_words)
+        more: strings.with_all(list: ["-g0", object, "-x", "c", driver_c, "-x", "none", runtime], more: layer_words)
     )
     line @ strings.with_all(list: line, more: leave_out(t.target))
+    publish.write_whole(path: driver_c, text: value_probe.driver(total), keyed: false)?
     errors = publish.private_name(dir + "/link-errors.txt")
     linked = process.run(program: "clang", words: line.push("-o").push(binary), out: process.discard(), err: errors)
+    publish.discard(driver_c)
     said_by_linker = read_back.words(errors).default("")
     publish.discard(errors)
 

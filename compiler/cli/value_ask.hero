@@ -25,12 +25,15 @@ use check/state
 use cli/compile
 use cli/constant_dump
 use cli/digest
+use cli/flags
 use cli/io
 use cli/kept as kept_answers
 use cli/libraries
 use cli/package_units
+use cli/process
 use cli/publish
 use cli/stood
+use cli/strings
 use cli/toolchain
 use cli/value_c2
 use cli/value_fetched
@@ -202,3 +205,142 @@ test "the dump route a fetched header is to take refuses the probe's undefined c
     ).must()
     assert got[0].value.is_err()
     assert got[1].value.must() == "16"
+
+# THE CONCURRENT PROBES' case's body (defect 3154), run on six threads at
+# once by the test below: one build's two probes of a unit holding header
+# constants, asked as `told` asks them, over the one `build/` every thread
+# shares, so all six publish into one `value-<key>` and one `init-<key>`
+# folder. One `i64` crosses a thread: 0 for a failure, with a note of where
+# and why (`probe_failed`); else 1, plus 2 where panel 216's probe ran here
+# rather than read a kept verdict, and 4 where C2's did, which `plain`, read
+# only by a probe that runs, tells.
+extern "hero_os.h"
+    function hero_thread_spawn(body: (function(i64) -> i64), arg: i64) -> i64
+    function hero_thread_join(handle: i64) -> i64
+
+constant TOGETHER: str
+    "build/selftest-probes-together"
+
+# Two enumerators each read through a second, one C leaves undefined: panel
+# 216's probe calls both accessors, which clang folded, and C2 asks both
+# initialisers, so each probe compiles, links and runs. **And `stdio.h`, as a
+# header constant's unit includes one**: with no header, a text of under 1 KB,
+# this case passed on the Windows box twice before the repair (2026-12-05),
+# where the race of two builds of a program reading `stdio.h` failed 3 of 40.
+constant TOGETHER_UNIT: str
+    "#include <stdio.h>\nenum { HERO_TOGETHER_DA = 1 << 3, HERO_TOGETHER_DB = HERO_TOGETHER_DA + 1 };\nenum { HERO_TOGETHER_UA = 1 << 31, HERO_TOGETHER_UB = HERO_TOGETHER_UA + 1 };\nint h_together_defined(void) { return HERO_TOGETHER_DB; }\nint h_together_undefined(void) { return HERO_TOGETHER_UB; }\n"
+
+function probes_beside(index: i64) -> i64
+    found = toolchain.locate_toolchain(hint: "", fingerprint: "port-test")
+
+    if found.is_err()
+        return probe_failed(index: index, step: "the toolchain", words: "not found")
+    t: toolchain.Toolchain @= found.must()
+    t.build @ TOGETHER + "-" + process.pid().to_str()
+    one = value_run.Unit(
+        module: "together",
+        text: TOGETHER_UNIT,
+        words: flags.level_words(level: "-O0", sanitize: false),
+        defined: [],
+        cut: false,
+        reads: ""
+    )
+    accessors = [
+        value_probe.Accessor(name: "h_together_defined", decl: 0, result: 0, in_place: false)
+        value_probe.Accessor(name: "h_together_undefined", decl: 1, result: 0, in_place: false)
+    ]
+    none: {str: str} = {}
+    by = stood.Vouched(rows: "", since: stood.now(), memo: none)
+    plain: str? @= fail(code: "unread", msg: "not preprocessed")
+    verdict = asked(t, one: one, accessors: accessors, level: "-O0", by: by, @plain)
+
+    if verdict.is_err()
+        return probe_failed(index: index, step: "panel 216's probe", words: failure_of(verdict))
+    again: str? @= fail(code: "unread", msg: "not preprocessed")
+    initialisers = value_c2.asked(t, one: one, accessors: accessors, level: "-O0", by: by, @again)
+
+    if initialisers.is_err()
+        return probe_failed(index: index, step: "C2's probe", words: value_told.message_of(initialisers))
+
+    # Both folded, so panel 216's probe traps on its canary alone; C2 refuses
+    # the undefined accessor, index 1, once.
+    if verdict.must().said != "trap 0\n" || !strings.starts_with(text: initialisers.must(), prefix: "init trap 1\t") || ffi_lookup.lines(text: initialisers.must()).len() != 1
+        return probe_failed(index: index, step: "the verdicts", words: verdict.must().said + "|" + initialisers.must())
+    answer: i64 @= 1
+
+    if !plain.is_err()
+        answer @ answer + 2
+
+    if !again.is_err()
+        answer @ answer + 4
+    return answer
+
+# A failed thread's place and words, left as a note beside the build for the
+# test to read, and 0.
+function probe_failed(index: i64, step: str, words: str) -> i64
+    dir = TOGETHER + "-" + process.pid().to_str() + "-notes"
+    _ = process.mkdir_all(dir).is_err()
+    _ = write_file(
+        path: dir + "/failed-" + index.to_str() + ".txt",
+        text: "build " + index.to_str() + ", " + step + ": " + words
+    ).is_err()
+    return 0
+
+# **Six builds probing one cold unit's header constants at once over one
+# `build/`** (defect 3154): the probes' texts and drivers were published under
+# one name into the keyed folder the six share, and on Windows a publish over
+# a copy another build's clang held open was refused, reason 5, 7 builds of
+# 40 in two cold builds at once (lane b41-winci). Each build's answer is
+# counted and printed, how many ran each probe rather than read a verdict
+# kept, so a run where none raced cannot pass; and no private name is left in
+# the probes' folders, but on Windows the PDB each probe's link leaves (defect
+# 3155, open). One left elsewhere is printed and not judged: the runtime's
+# object, which the six publish beside them, left its private name once on the
+# Windows box after this repair (2026-12-05), a cause of its own.
+test "six builds probing one cold unit's header constants at once over one build/ all succeed, and leave no private name in the probes' folders (defect 3154)"
+    dir = TOGETHER + "-" + process.pid().to_str()
+    assert !process.remove_tree(dir).is_err()
+    assert !process.remove_tree(dir + "-notes").is_err()
+    handles: [i64] @= []
+
+    for i in range(from: 0, to: 6)
+        handles @ handles.push(hero_thread_spawn(body: probes_beside, arg: i))
+
+    answers: [i64] @= []
+
+    for h in handles
+        answers @ answers.push(hero_thread_join(handle: h))
+
+    # Every failed build's note, printed first, so a red names its place and
+    # its words.
+    notes = process.files_under(dir + "-notes").default([])
+
+    for path in notes
+        print("defect 3154: " + read_file(path).default(path))
+
+    assert notes.len() == 0
+    values: i64 @= 0
+    initialisers: i64 @= 0
+
+    for answer in answers
+        assert answer % 2 == 1
+
+        if answer / 2 % 2 == 1
+            values @ values + 1
+
+        if answer / 4 % 2 == 1
+            initialisers @ initialisers + 1
+
+    print(
+        "defect 3154: of 6 builds at once, " + values.to_str() + " ran panel 216's probe and " + initialisers.to_str() + " C2's"
+    )
+    assert values >= 2 && initialisers >= 2
+
+    for path in process.files_under(dir).must()
+        if strings.holds(text: path, needle: ".tmp")
+            if strings.holds(text: path, needle: "/value-") || strings.holds(text: path, needle: "/init-")
+                assert process.exe_suffix() == ".exe" && strings.ends_with(text: path, suffix: ".tmp.pdb")
+            else
+                print("defect 3154: a private name left outside the probes' folders, not judged here: " + path)
+
+    assert !process.remove_tree(dir).is_err()

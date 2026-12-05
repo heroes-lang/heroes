@@ -122,9 +122,15 @@ function canary_read(qs: [value_init.Question]) -> str?
         msg: "internal error: the walk of clang's dump did not reach the undefined canary of a header constant's initialiser, so the dump was not read"
     )
 
-# clang's JSON dump of `base`, under the unit's words, read as a tree.
+# clang's JSON dump of `base`, under the unit's words, read as a tree. The
+# text is this build's alone, by a private name removed once clang has run, as
+# the probe's is (`value_run.compiled`, defect 3154): `dir` is keyed, so two
+# builds of one program share it, and Windows refused a publish of `base.i`
+# over the other build's copy, held open, reason 5. Nothing read from the dump
+# asks the file's name: its offsets are the text's, and a place is read from
+# the text's own line marks (`value_text.presumed`).
 function dumped(dir: str, one: value_run.Unit, base: str) -> clang_tree.Tree?
-    base_i = dir + "/base.i"
+    base_i = publish.private_name(dir + "/base.i")
     publish.write_whole(path: base_i, text: base, keyed: false)?
     out = publish.private_name(dir + "/dump.json")
     errors = publish.private_name(dir + "/dump-errors.txt")
@@ -138,6 +144,7 @@ function dumped(dir: str, one: value_run.Unit, base: str) -> clang_tree.Tree?
         out: out,
         err: errors
     )
+    publish.discard(base_i)
     said_by_clang = read_back.words(errors).default("")
     dump = read_back.words(out)
     publish.discard(out)
