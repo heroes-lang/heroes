@@ -3851,45 +3851,84 @@ function probe_said(scratch: str, compiler: str, probe: Probe) -> str?
     return fail(code: "no_diagnostic", msg: "`check --brief` printed no error, exit " + ran.code.to_str())
 
 # Every foreign arm of `declared_word`: the words before its `=>`, on the
-# message's line or the line above it as `words_in_arms` reads them, and the
-# message's text.
+# line naming `ForeignWord(` or the line above it as `words_in_arms` reads
+# them, and the message's text. The message is the call's first argument,
+# labels keeping the declared order (spec § 9), so it stands on the line
+# naming `ForeignWord(` or, where the formatter broke the call one argument
+# per line, first on the line under it.
+#
+# This read the message on the `ForeignWord(` line alone until 2026-12-05.
+# Defect 2881's formatter (f0d0e058b, 2026-12-04) broke every arm of the
+# table but `let`'s and `switch`'s that way, and the registry was read as 2
+# words of 23 (defect 3132): the floor told it, as it told the same reshaping
+# to `words_in_arms` on 2026-08-28.
 function foreign_arms(source: str) -> [Arm]
     out: [Arm] @= []
-    previous: str @= ""
-    marker = "ForeignWord(message: \""
+    rows = strings.lines(source)
+    at: i64 @= 0
 
-    for row in strings.lines(source)
-        at = strings.index_of(text: row, needle: marker)
-        head_row: str @= previous
-        previous @ row
+    while at < rows.len()
+        arm = foreign_arm(rows: rows, at: at)
+        at @ at + 1
 
-        if at.is_err()
-            continue
-        arrow_here = strings.index_of(text: row.slice(from: 0, to: at.must()), needle: "=>")
-
-        if !arrow_here.is_err()
-            head_row @ row
-        arrow = strings.index_of(text: head_row, needle: "=>")
-
-        if arrow.is_err()
-            continue
-        head = head_row.slice(from: 0, to: arrow.must())
-        words: [str] @= []
-        cursor: i64 @= 0
-
-        while cursor < head.len()
-            quoted = first_quoted(text: head, from: cursor)
-
-            if quoted.is_err()
-                cursor @ head.len()
-            else
-                words @ words.push(quoted.must())
-                cursor @ cursor + advance_past(text: head, from: cursor)
-
-        if words.len() > 0
-            out @ out.push(Arm(words: words, message: string_at(text: row, from: at.must() + marker.len())))
+        if !arm.is_err()
+            out @ out.push(arm.must())
 
     return out
+
+# The arm whose value opens `ForeignWord(` on row `at`; a failure where the
+# row opens none, no `=>` stands before it on that row or on the row above, no
+# quoted word stands before that `=>`, or the message is no literal.
+function foreign_arm(rows: [str], at: i64) -> Arm?
+    opener = "ForeignWord("
+    row = rows[at]
+    opens = strings.index_of(text: row, needle: opener)?
+    head_row: str @= row
+
+    if strings.index_of(text: row.slice(from: 0, to: opens), needle: "=>").is_err()
+        if at == 0
+            return fail(code: "no_arm", msg: "no row above the first to hold the `=>`")
+        head_row @ rows[at - 1]
+    arrow = strings.index_of(text: head_row, needle: "=>")?
+    head = head_row.slice(from: 0, to: arrow)
+    words: [str] @= []
+    cursor: i64 @= 0
+
+    while cursor < head.len()
+        quoted = first_quoted(text: head, from: cursor)
+
+        if quoted.is_err()
+            cursor @ head.len()
+        else
+            words @ words.push(quoted.must())
+            cursor @ cursor + advance_past(text: head, from: cursor)
+
+    if words.len() == 0
+        return fail(code: "no_arm", msg: "no quoted word before the `=>`")
+    message = foreign_message(rows: rows, at: at, after: opens + opener.len())?
+    return ok(Arm(words: words, message: message))
+
+# The text of the message the `ForeignWord(` on row `at` is given, `after`
+# being where its argument list opens: the literal right there, or, where
+# nothing follows the opener, the literal at the head of the row under it; a
+# failure where the message is no literal, as `called_word`'s
+# `message: one.message` is not.
+function foreign_message(rows: [str], at: i64, after: i64) -> str?
+    marker = "message: \""
+    row = rows[at]
+    rest = row.slice(from: after, to: row.len())
+
+    if strings.has_prefix(s: rest, prefix: marker)
+        return ok(string_at(text: row, from: after + marker.len()))
+
+    if strings.trimmed(rest).len() > 0 || at + 1 >= rows.len()
+        return fail(code: "no_message", msg: "the opener's row holds no literal message")
+    below = rows[at + 1]
+    starts = strings.index_of(text: below, needle: marker)?
+
+    if strings.trimmed(below.slice(from: 0, to: starts)).len() > 0
+        return fail(code: "no_message", msg: "the row under the opener does not open with a literal message")
+    return ok(string_at(text: below, from: starts + marker.len()))
 
 # The text of a Heroes string literal whose opening quote is just before
 # `from`, its two escapes a message can hold undone.
@@ -4270,18 +4309,28 @@ test "a literal the lexer reads painted otherwise, and one it refuses painted as
         assert !form_painted(grammar: real.must(), form: form).is_err()
 
 test "each registry row is held to the compiler's arm, and a word, a grouping or a text apart is a sentence"
-    source = "        \"fn\" => ok(\n            ForeignWord(message: \"`fn` is not a word — use `function`\", repair: .swap(word: \"function\"))\n        )\n        \"null\" | \"nil\" => ok(\n            ForeignWord(message: \"there is no \\\"null\\\" here\", repair: .guidance)\n        )\n        \"let\" => ok(ForeignWord(message: \"`let` is not a word\", repair: .guidance))\n        return ok(\n            ForeignWord(message: \"a call's own words\", repair: .guidance)\n        )\n"
+    # Every shape the formatter gives an arm (defect 3132): the arrow above
+    # the opener and the message under it, the arrow above and the message
+    # beside the opener, all of it on one row, and the arrow beside the opener
+    # with the message under it; and two that are no arm, a message that is
+    # no literal and a `ForeignWord(` no arrow leads to, broken or not.
+    source = "        \"fn\" => ok(\n            ForeignWord(\n                message: \"`fn` is not a word — use `function`\",\n                repair: .swap(word: \"function\")\n            )\n        )\n        \"null\" | \"nil\" => ok(\n            ForeignWord(message: \"there is no \\\"null\\\" here\", repair: .guidance)\n        )\n        \"let\" => ok(ForeignWord(message: \"`let` is not a word\", repair: .guidance))\n        \"try\" | \"catch\" => ok(ForeignWord(\n            message: \"there are no exceptions\",\n            repair: .guidance\n        ))\n        \"var\" => ok(\n            ForeignWord(\n                message: other.message,\n                repair: .guidance\n            )\n        )\n        return ok(\n            ForeignWord(message: \"a call's own words\", repair: .guidance)\n        )\n        return ok(\n            ForeignWord(\n                message: \"a broken call's own words\",\n                repair: .guidance\n            )\n        )\n"
     arms = foreign_arms(source)
-    assert arms.len() == 3
+    assert arms.len() == 4
     assert arms[0].words == ["fn"]
+    assert arms[0].message == "`fn` is not a word — use `function`"
     assert arms[1].words == ["null", "nil"]
     assert arms[1].message == "there is no \"null\" here"
     assert arms[2].words == ["let"]
-    registry = "| Foreign word | Error text |\n|---|---|\n| `fn` | error: `fn` is not a word —  use `function` |\n| `null` / `nil` | error: there is no \"null\" here |\n| `let` | error: `let` is not a word |\n| `return` used as `return;` | error: something |\n"
+    assert arms[2].message == "`let` is not a word"
+    assert arms[3].words == ["try", "catch"]
+    assert arms[3].message == "there are no exceptions"
+    assert arm_of(arms: arms, word: "var").is_err()
+    registry = "| Foreign word | Error text |\n|---|---|\n| `fn` | error: `fn` is not a word —  use `function` |\n| `null` / `nil` | error: there is no \"null\" here |\n| `let` | error: `let` is not a word |\n| `try` / `catch` | error: there are no exceptions |\n| `return` used as `return;` | error: something |\n"
     rows = registry_rows(registry)
-    assert rows.len() == 4
+    assert rows.len() == 5
     assert row_words(rows[1].head) == ["null", "nil"]
-    assert row_words(rows[3].head).len() == 0
+    assert row_words(rows[4].head).len() == 0
 
     # Whitespace is the table's notation, not the claim.
     assert registry_disagreements(rows: rows, arms: arms).len() == 0
@@ -4336,7 +4385,9 @@ test "each registry row is held to the compiler's arm, and a word, a grouping or
     )
 
     # And the real table: every word `declared_word` refuses, each with its
-    # message, the two-line arm and the three-word arm included.
+    # message, the arms the formatter breaks one argument per row, the two it leaves
+    # whole (`let`, `switch`) and the three-word arm included, and no word
+    # `words_in_arms` does not read either.
     real = read_file(FOREIGN_SOURCE)
     assert !real.is_err()
     found = foreign_arms(real.must())
@@ -4347,7 +4398,10 @@ test "each registry row is held to the compiler's arm, and a word, a grouping or
             words @ words.push(word)
 
     assert words.len() >= LEAST_FOREIGN
-    assert absent_from(want: words_in_arms(path: FOREIGN_SOURCE, marker: "=> ok(ForeignWord("), got: words).len() == 0
+    refused = words_in_arms(path: FOREIGN_SOURCE, marker: "=> ok(ForeignWord(")
+    assert absent_from(want: refused, got: words).len() == 0
+    assert absent_from(want: words, got: refused).len() == 0
+    assert !arm_of(arms: found, word: "let").is_err()
     assert arm_of(arms: found, word: "int").must().message == "`int` is not a word in this language — an integer says its width: `i64`, and also `i8` `i16` `i32` `u8` `u16` `u32` `u64`"
     assert arm_of(arms: found, word: "None").must().words == ["null", "nil", "None"]
 

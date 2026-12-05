@@ -1065,6 +1065,7 @@ function owed_whys_windows() -> [i64]
         hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED
         hero_ipc.HERO_IPC_WHY_AT_PATH_FOLDER
         hero_ipc.HERO_IPC_WHY_AT_PATH_NOT_SOCKET
+        hero_ipc.HERO_IPC_WHY_THROUGH_FILE
         hero_ipc.HERO_IPC_WHY_PIPE_BUSY
         hero_ipc.HERO_IPC_WHY_CONNECT_TIMED_OUT
         hero_ipc.HERO_IPC_WHY_CONNECT_REFUSED_OTHER
@@ -1131,6 +1132,9 @@ function owed_code_windows(why: i64) -> str
         return "failed"
 
     if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
+        return "not_found"
+
+    if why == hero_ipc.HERO_IPC_WHY_THROUGH_FILE
         return "not_found"
 
     if why == hero_ipc.HERO_IPC_WHY_BAD_NAME
@@ -1270,6 +1274,9 @@ function owed_words_windows(why: i64, number: i64) -> str
 
     if why == hero_ipc.HERO_IPC_WHY_NOTHING_THERE
         return f"nothing has the name: no object, pipe, socket or file (system error {number})"
+
+    if why == hero_ipc.HERO_IPC_WHY_THROUGH_FILE
+        return f"nothing has the name: its path runs through a socket's file, which Windows does not pass through as a folder (system error {number})"
 
     if why == hero_ipc.HERO_IPC_WHY_BAD_NAME
         return f"the name is none Windows takes for an object, a pipe or a file (system error {number})"

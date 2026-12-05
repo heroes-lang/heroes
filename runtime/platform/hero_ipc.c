@@ -414,6 +414,16 @@ static const hero_reason hero_ipc_reasons[] = {
      HERO_REASON_NONE,
      "what stands at the path is no socket, a file, a FIFO or a device, and nothing can listen on it (system "
      "error {number})"},
+    /* A socket's file where a folder of the path would be: the disk answers
+     * `ERROR_CANT_ACCESS_FILE` (1920), the reparse point it cannot pass
+     * through, however far below it the path goes (`hero_ipc_absent`,
+     * measured on the box 2026-11-19), and the path names nothing, POSIX's
+     * `ENOTDIR`. Until this row the number read none of Windows' rows and was
+     * told `failed` (lane b41-winfix, on the box 2026-12-05). */
+    {HERO_IPC_WHY_THROUGH_FILE, HERO_IPC_AT_CONNECT, HERO_IPC_NOT_FOUND, true, ERROR_CANT_ACCESS_FILE,
+     HERO_REASON_NONE,
+     "nothing has the name: its path runs through a socket's file, which Windows does not pass through as a "
+     "folder (system error {number})"},
     {HERO_IPC_WHY_PIPE_BUSY, HERO_IPC_AT_CONNECT, HERO_IPC_EXISTS, true, ERROR_PIPE_BUSY, HERO_REASON_NONE,
      "every instance of the pipe is taken by another client now (system error {number})"},
     {HERO_IPC_WHY_CONNECT_TIMED_OUT, HERO_IPC_AT_CONNECT, HERO_IPC_TIMED_OUT, true, WSAETIMEDOUT, ERROR_TIMEOUT,
