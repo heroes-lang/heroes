@@ -33,15 +33,28 @@ constant NOT_TEXT: str
 constant FAILED: str
     "failed"
 
+# A number the system answered past the 63 bits a door of `hero_sys` answers
+# it in (lane b41-errno-sys, 2026-12-05).
+constant DOES_NOT_FIT: str
+    "does_not_fit"
+
 # The code of the kind `hero_sys` last failed with on this thread.
 function sys_code() -> str
-    kind = hero_sys.last_error()
+    return sys_code_of(hero_sys.last_error())
 
+# The code of the kind `kind` of `hero_sys`: README § A4's one meaning of
+# each, `failed` for `HERO_SYS_OTHER`, `HERO_SYS_OK` and a number no kind has.
+#
+# - `kind`: a kind of `hero_sys.h`.
+function sys_code_of(kind: i64) -> str
     if kind == hero_sys.HERO_SYS_INVALID
         return INVALID
 
     if kind == hero_sys.HERO_SYS_NOT_FOUND
         return NOT_FOUND
+
+    if kind == hero_sys.HERO_SYS_FILE_NOT_FOUND
+        return FILE_NOT_FOUND
 
     if kind == hero_sys.HERO_SYS_DENIED
         return PERMISSION
@@ -51,13 +64,44 @@ function sys_code() -> str
 
     if kind == hero_sys.HERO_SYS_UNSUPPORTED
         return UNSUPPORTED
+
+    if kind == hero_sys.HERO_SYS_DOES_NOT_FIT
+        return DOES_NOT_FIT
     return FAILED
 
-# The failure of `asked` where a door of `hero_sys` answered -1: its kind as a
-# code, and the system's own number in the message.
+# The failure of `asked` where a door of `hero_sys` answered -1, read right
+# after it: its kind as a code, and **its reason's words where it has one**, a
+# row of the floor's one table naming the cause, `{asked}: {words}` (lane
+# b41-errno-sys, 2026-12-05). A refusal of an argument, which no row holds,
+# keeps the layer's sentence with the system's number.
 function sys_failed<T>(asked: str) -> T?
     code = sys_code()
-    return fail(code: code, msg: f"{asked}: the system refused it ({code}, its number {hero_sys.last_os_error()})")
+    number = hero_sys.last_os_error()
+    why = hero_sys.last_why()
+
+    if why != 0
+        words = sys_said(why: why, number: number)
+
+        if words != ""
+            return fail(code: code, msg: f"{asked}: {words}")
+    return fail(code: code, msg: f"{asked}: the system refused it ({code}, its number {number})")
+
+# The words of the reason `why`, a row of `hero_sys`'s one table, with the
+# platform's number `number`; "" where this platform holds no row for it.
+#
+# - `why`: a `HERO_SYS_WHY_*`.
+# - `number`: the platform's number the words end with.
+function sys_said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_sys.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    if hero_sys.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
 
 # `answer`, a number a door of `hero_sys` gave, or that door's failure where
 # it answered below 0.

@@ -1,0 +1,1234 @@
+# The walk of the floor's one table of the reasons a call of `hero_sys` fails
+# for (lane b41-errno-sys, 2026-12-05; lane b41-errno-net's shape,
+# `poll/internal/whys.hero`), which `os`'s test of that table runs
+# (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made through the floor, and the reason, the code and the whole
+# message a program reads (`codes.sys_failed`) are asserted: on Darwin a URL
+# of 1.1 MB, past the bytes the system hands a program it starts, `open` and
+# `open -R` of a path nobody has, and another user's process read (not as
+# root); on Darwin and Linux an id no process holds and one past the system's
+# ids; on Linux a path longer than the system takes shown in the file
+# manager; and the terminal's size where the output is no terminal. Where it
+# cannot, a kernel out of memory, a process limit, a `/proc` not mounted,
+# Windows off Windows, its number is fed to the classifier
+# (`hero_sys.why_of`), which must find the row back, and its code and words
+# are asserted. Every row says whether a call can meet it, and that is
+# asserted too. The rows each platform holds are listed below, so a row left
+# out of the table is a failure as much as a row the walk does not know.
+#
+# The codes owed are written here from README § A4's meanings. The words owed
+# are the table's of the day, as each platform's preprocessor gave them
+# (`logs/b41/errno-sys/sys/table-2.txt`), written here so a later change of a
+# row's words fails this walk, which a row's words mutated showed live.
+# Measured on 2026-12-05 on this Mac (Darwin 27.2.1); Linux's rows are run by
+# the lane in `heroes-linux-gtk:arm64`; Windows' and another POSIX system's
+# rows are fed where those systems run it, unrun on the day.
+
+use os/hero_sys
+use os/internal/codes
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# The number a stage's last row is fed with: one no row of any platform's
+# table holds.
+constant UNHELD: i64
+    99999
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_sys.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+function on_darwin() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_DARWIN
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+# `list` and `more`, one after the other.
+function joined(list: [i64], more: [i64]) -> [i64]
+    out: [i64] @= list
+
+    for one in more
+        out @ out.push(one)
+
+    return out
+
+# The reasons every platform's table holds.
+function owed_everywhere() -> [i64]
+    return [
+        hero_sys.HERO_SYS_WHY_ANSWER_LONG
+        hero_sys.HERO_SYS_WHY_TOO_LARGE
+        hero_sys.HERO_SYS_WHY_UNREADABLE
+        hero_sys.HERO_SYS_WHY_NO_MEMORY
+        hero_sys.HERO_SYS_WHY_BAD_DESCRIPTOR
+        hero_sys.HERO_SYS_WHY_BAD_ARGUMENT
+        hero_sys.HERO_SYS_WHY_HOST_LONG
+        hero_sys.HERO_SYS_WHY_HOST_REFUSED
+        hero_sys.HERO_SYS_WHY_NUMBERS_REFUSED
+        hero_sys.HERO_SYS_WHY_HOME_REFUSED
+        hero_sys.HERO_SYS_WHY_NAME_LONG
+        hero_sys.HERO_SYS_WHY_NAME_NO_RECORD
+        hero_sys.HERO_SYS_WHY_NAME_REFUSED
+        hero_sys.HERO_SYS_WHY_RANDOM_REFUSED
+        hero_sys.HERO_SYS_WHY_TERMINAL_NOT_ONE
+        hero_sys.HERO_SYS_WHY_TERMINAL_REFUSED
+        hero_sys.HERO_SYS_WHY_TERMINAL_SIZELESS
+        hero_sys.HERO_SYS_WHY_TIMES_REFUSED
+        hero_sys.HERO_SYS_WHY_VERSION_REFUSED
+    ]
+
+# The reasons Windows' table holds beside every platform's.
+function owed_windows_alone() -> [i64]
+    return [
+        hero_sys.HERO_SYS_WHY_NO_ROOM
+        hero_sys.HERO_SYS_WHY_NO_USER_IDS
+        hero_sys.HERO_SYS_WHY_PARENT_UNLISTED
+        hero_sys.HERO_SYS_WHY_RUNTIME_NONE
+        hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE
+        hero_sys.HERO_SYS_WHY_TERMINAL_NO_OUTPUT
+        hero_sys.HERO_SYS_WHY_LOAD_WINDOWS
+        hero_sys.HERO_SYS_WHY_PARENT_EMPTY
+        hero_sys.HERO_SYS_WHY_PARENT_REFUSED
+        hero_sys.HERO_SYS_WHY_KNOWN_MISSING
+        hero_sys.HERO_SYS_WHY_KNOWN_DENIED
+        hero_sys.HERO_SYS_WHY_KNOWN_NONE
+        hero_sys.HERO_SYS_WHY_KNOWN_VIRTUAL
+        hero_sys.HERO_SYS_WHY_FOLDER_NAME_LONG
+        hero_sys.HERO_SYS_WHY_FOLDER_BAD_NAME
+        hero_sys.HERO_SYS_WHY_FOLDER_REFUSED
+        hero_sys.HERO_SYS_WHY_TEXT_NOT_UTF8
+        hero_sys.HERO_SYS_WHY_TEXT_ARGUMENT
+        hero_sys.HERO_SYS_WHY_TEXT_REFUSED
+        hero_sys.HERO_SYS_WHY_SHELL_NO_FILE
+        hero_sys.HERO_SYS_WHY_SHELL_DENIED
+        hero_sys.HERO_SYS_WHY_SHELL_NO_MEMORY
+        hero_sys.HERO_SYS_WHY_SHELL_NOT_PROGRAM
+        hero_sys.HERO_SYS_WHY_SHELL_SHARED
+        hero_sys.HERO_SYS_WHY_SHELL_NO_APPLICATION
+        hero_sys.HERO_SYS_WHY_SHELL_DDE_TIMEOUT
+        hero_sys.HERO_SYS_WHY_SHELL_DDE_FAILED
+        hero_sys.HERO_SYS_WHY_SHELL_NO_LIBRARY
+        hero_sys.HERO_SYS_WHY_SHELL_REFUSED
+        hero_sys.HERO_SYS_WHY_ITEM_NONE
+        hero_sys.HERO_SYS_WHY_ITEM_DENIED
+        hero_sys.HERO_SYS_WHY_ITEM_REFUSED
+        hero_sys.HERO_SYS_WHY_SHOW_DENIED
+        hero_sys.HERO_SYS_WHY_SHOW_REFUSED
+        hero_sys.HERO_SYS_WHY_ENVIRONMENT_NONE
+        hero_sys.HERO_SYS_WHY_ENVIRONMENT_REFUSED
+        hero_sys.HERO_SYS_WHY_RANDOM_ARGUMENT
+        hero_sys.HERO_SYS_WHY_TERMINAL_WRITE_ONLY
+        hero_sys.HERO_SYS_WHY_VERSION_NO_NTDLL
+        hero_sys.HERO_SYS_WHY_VERSION_NO_CALL
+        hero_sys.HERO_SYS_WHY_MEMORY_REFUSED
+        hero_sys.HERO_SYS_WHY_PROCESSORS_REFUSED
+        hero_sys.HERO_SYS_WHY_PROCESS_NONE
+        hero_sys.HERO_SYS_WHY_PROCESS_DENIED
+        hero_sys.HERO_SYS_WHY_PROCESS_REFUSED
+        hero_sys.HERO_SYS_WHY_NET_REFUSED
+    ]
+
+# The reasons every POSIX system's table holds beside every platform's.
+function owed_posix() -> [i64]
+    return [
+        hero_sys.HERO_SYS_WHY_HOME_NO_RECORD
+        hero_sys.HERO_SYS_WHY_HOME_NO_FOLDER
+        hero_sys.HERO_SYS_WHY_NO_DESCRIPTOR
+        hero_sys.HERO_SYS_WHY_NO_OPEN_FILE
+        hero_sys.HERO_SYS_WHY_INTERRUPTED
+        hero_sys.HERO_SYS_WHY_FAULT
+        hero_sys.HERO_SYS_WHY_GROUPS_GREW
+        hero_sys.HERO_SYS_WHY_GROUPS_REFUSED
+        hero_sys.HERO_SYS_WHY_NUMBERS_NONE
+        hero_sys.HERO_SYS_WHY_HOME_LONG
+        hero_sys.HERO_SYS_WHY_HOME_UNREAD
+        hero_sys.HERO_SYS_WHY_NAME_UNREAD
+        hero_sys.HERO_SYS_WHY_LAUNCH_ARGUMENTS
+        hero_sys.HERO_SYS_WHY_LAUNCH_PROCESSES
+        hero_sys.HERO_SYS_WHY_LAUNCH_MEMORY
+        hero_sys.HERO_SYS_WHY_LAUNCH_MISSING
+        hero_sys.HERO_SYS_WHY_LAUNCH_DENIED
+        hero_sys.HERO_SYS_WHY_LAUNCH_NOT_PROGRAM
+        hero_sys.HERO_SYS_WHY_LAUNCH_LOOPS
+        hero_sys.HERO_SYS_WHY_LAUNCH_NAME_LONG
+        hero_sys.HERO_SYS_WHY_LAUNCH_THROUGH_FILE
+        hero_sys.HERO_SYS_WHY_LAUNCH_BUSY
+        hero_sys.HERO_SYS_WHY_LAUNCH_UNREAD
+        hero_sys.HERO_SYS_WHY_LAUNCH_REFUSED
+        hero_sys.HERO_SYS_WHY_WAIT_TAKEN
+        hero_sys.HERO_SYS_WHY_WAIT_REFUSED
+        hero_sys.HERO_SYS_WHY_LAUNCHER_STATUS
+        hero_sys.HERO_SYS_WHY_LAUNCHER_SIGNAL
+        hero_sys.HERO_SYS_WHY_RANDOM_FAILED
+        hero_sys.HERO_SYS_WHY_TERMINAL_CLOSED
+        hero_sys.HERO_SYS_WHY_LOAD_REFUSED
+    ]
+
+# The reasons Darwin's table holds beside every POSIX system's.
+function owed_darwin_alone() -> [i64]
+    return [
+        hero_sys.HERO_SYS_WHY_RUNTIME_LONG
+        hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE
+        hero_sys.HERO_SYS_WHY_RUNTIME_UNDEFINED
+        hero_sys.HERO_SYS_WHY_RUNTIME_HELPER
+        hero_sys.HERO_SYS_WHY_RUNTIME_REFUSED
+        hero_sys.HERO_SYS_WHY_LAUNCH_ARCH
+        hero_sys.HERO_SYS_WHY_LAUNCHER_REFUSED
+        hero_sys.HERO_SYS_WHY_LOAD_UNTOLD
+        hero_sys.HERO_SYS_WHY_SYSCTL_SHORT
+        hero_sys.HERO_SYS_WHY_SYSCTL_UNKNOWN
+        hero_sys.HERO_SYS_WHY_SYSCTL_REFUSED
+        hero_sys.HERO_SYS_WHY_MACH_REFUSED
+        hero_sys.HERO_SYS_WHY_PROCESS_NONE
+        hero_sys.HERO_SYS_WHY_PROCESS_DENIED
+        hero_sys.HERO_SYS_WHY_PROCESS_UNTOLD
+        hero_sys.HERO_SYS_WHY_PROCESS_REFUSED
+        hero_sys.HERO_SYS_WHY_NET_REFUSED
+    ]
+
+# The reasons Linux's and another POSIX system's tables hold beside every
+# POSIX system's: `xdg-open`'s, and the folder an item is shown in.
+function owed_unix() -> [i64]
+    return [
+        hero_sys.HERO_SYS_WHY_NO_ROOM
+        hero_sys.HERO_SYS_WHY_RUNTIME_UNSET
+        hero_sys.HERO_SYS_WHY_PATH_LONG
+        hero_sys.HERO_SYS_WHY_LAUNCH_RULE
+        hero_sys.HERO_SYS_WHY_LAUNCHER_SYNTAX
+        hero_sys.HERO_SYS_WHY_LAUNCHER_NO_FILE
+        hero_sys.HERO_SYS_WHY_LAUNCHER_NO_TOOL
+        hero_sys.HERO_SYS_WHY_LAUNCHER_ACTION
+        hero_sys.HERO_SYS_WHY_LAUNCHER_UNRUN
+        hero_sys.HERO_SYS_WHY_FOLDER_NONE
+        hero_sys.HERO_SYS_WHY_FOLDER_THROUGH_FILE
+        hero_sys.HERO_SYS_WHY_FOLDER_DENIED
+        hero_sys.HERO_SYS_WHY_FOLDER_LOOPS
+        hero_sys.HERO_SYS_WHY_FOLDER_NAME_LONG
+        hero_sys.HERO_SYS_WHY_FOLDER_UNREAD
+        hero_sys.HERO_SYS_WHY_FOLDER_REFUSED
+    ]
+
+# The reasons Linux's table holds beside those.
+function owed_linux_alone() -> [i64]
+    return [
+        hero_sys.HERO_SYS_WHY_PROC_LONG
+        hero_sys.HERO_SYS_WHY_PROCESS_HIDDEN
+        hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE
+        hero_sys.HERO_SYS_WHY_LAUNCH_LOADER
+        hero_sys.HERO_SYS_WHY_LAUNCH_NO_SPAWN
+        hero_sys.HERO_SYS_WHY_RANDOM_NONE
+        hero_sys.HERO_SYS_WHY_LOAD_UNREAD
+        hero_sys.HERO_SYS_WHY_MEMORY_REFUSED
+        hero_sys.HERO_SYS_WHY_PROCESS_NONE
+        hero_sys.HERO_SYS_WHY_PROCESS_DENIED
+        hero_sys.HERO_SYS_WHY_PROCESS_REFUSED
+        hero_sys.HERO_SYS_WHY_PROC_UNMOUNTED
+        hero_sys.HERO_SYS_WHY_PROC_DENIED
+        hero_sys.HERO_SYS_WHY_PROC_REFUSED
+    ]
+
+# The reasons this platform's table holds, in no order.
+function owed_whys() -> [i64]
+    every = owed_everywhere()
+
+    if on_windows()
+        return joined(list: every, more: owed_windows_alone())
+    posix = joined(list: every, more: owed_posix())
+
+    if on_darwin()
+        return joined(list: posix, more: owed_darwin_alone())
+    unix = joined(list: posix, more: owed_unix())
+
+    if on_linux()
+        return joined(list: unix, more: owed_linux_alone())
+    return joined(
+        list: unix,
+        more: [hero_sys.HERO_SYS_WHY_SYSTEM_UNREAD, hero_sys.HERO_SYS_WHY_LOAD_UNTOLD]
+    )
+
+# The reasons no call of the floor can meet on this platform, each kept as a
+# row and said so.
+function never() -> [i64]
+    every = [
+        hero_sys.HERO_SYS_WHY_ANSWER_LONG
+        hero_sys.HERO_SYS_WHY_UNREADABLE
+        hero_sys.HERO_SYS_WHY_BAD_DESCRIPTOR
+        hero_sys.HERO_SYS_WHY_BAD_ARGUMENT
+        hero_sys.HERO_SYS_WHY_HOST_LONG
+    ]
+
+    if on_windows()
+        return joined(
+            list: every,
+            more: [
+                hero_sys.HERO_SYS_WHY_PARENT_UNLISTED
+                hero_sys.HERO_SYS_WHY_NAME_NO_RECORD
+                hero_sys.HERO_SYS_WHY_PARENT_EMPTY
+                hero_sys.HERO_SYS_WHY_KNOWN_NONE
+                hero_sys.HERO_SYS_WHY_KNOWN_VIRTUAL
+                hero_sys.HERO_SYS_WHY_NAME_LONG
+                hero_sys.HERO_SYS_WHY_TEXT_ARGUMENT
+                hero_sys.HERO_SYS_WHY_RANDOM_ARGUMENT
+                hero_sys.HERO_SYS_WHY_VERSION_NO_NTDLL
+                hero_sys.HERO_SYS_WHY_VERSION_NO_CALL
+            ]
+        )
+    posix = joined(list: every, more: [hero_sys.HERO_SYS_WHY_FAULT, hero_sys.HERO_SYS_WHY_NUMBERS_NONE])
+
+    # `/usr/bin/open` stands on Darwin's sealed system volume, so no reason of
+    # its path or its file's form arises.
+    if on_darwin()
+        return joined(
+            list: posix,
+            more: [
+                hero_sys.HERO_SYS_WHY_RUNTIME_LONG
+                hero_sys.HERO_SYS_WHY_RUNTIME_UNDEFINED
+                hero_sys.HERO_SYS_WHY_LAUNCH_MISSING
+                hero_sys.HERO_SYS_WHY_LAUNCH_DENIED
+                hero_sys.HERO_SYS_WHY_LAUNCH_NOT_PROGRAM
+                hero_sys.HERO_SYS_WHY_LAUNCH_ARCH
+                hero_sys.HERO_SYS_WHY_LAUNCH_LOOPS
+                hero_sys.HERO_SYS_WHY_LAUNCH_NAME_LONG
+                hero_sys.HERO_SYS_WHY_LAUNCH_THROUGH_FILE
+                hero_sys.HERO_SYS_WHY_LAUNCH_BUSY
+                hero_sys.HERO_SYS_WHY_LOAD_UNTOLD
+                hero_sys.HERO_SYS_WHY_SYSCTL_UNKNOWN
+                hero_sys.HERO_SYS_WHY_PROCESS_UNTOLD
+            ]
+        )
+    unix = joined(list: posix, more: [hero_sys.HERO_SYS_WHY_LAUNCHER_SYNTAX])
+
+    if on_linux()
+        return joined(list: unix, more: [hero_sys.HERO_SYS_WHY_LAUNCH_NO_SPAWN])
+    return unix
+
+# The code the reason `why` owes: README § A4's one meaning of each.
+function owed_code(why: i64) -> str
+    limits = [
+        hero_sys.HERO_SYS_WHY_NO_ROOM
+        hero_sys.HERO_SYS_WHY_RUNTIME_LONG
+        hero_sys.HERO_SYS_WHY_PROC_LONG
+        hero_sys.HERO_SYS_WHY_NO_MEMORY
+        hero_sys.HERO_SYS_WHY_NO_DESCRIPTOR
+        hero_sys.HERO_SYS_WHY_NO_OPEN_FILE
+        hero_sys.HERO_SYS_WHY_HOST_LONG
+        hero_sys.HERO_SYS_WHY_HOME_LONG
+        hero_sys.HERO_SYS_WHY_NAME_LONG
+        hero_sys.HERO_SYS_WHY_LAUNCH_ARGUMENTS
+        hero_sys.HERO_SYS_WHY_LAUNCH_PROCESSES
+        hero_sys.HERO_SYS_WHY_LAUNCH_MEMORY
+        hero_sys.HERO_SYS_WHY_SHELL_NO_MEMORY
+        hero_sys.HERO_SYS_WHY_SYSCTL_SHORT
+    ]
+    names_none = [
+        hero_sys.HERO_SYS_WHY_PARENT_UNLISTED
+        hero_sys.HERO_SYS_WHY_HOME_NO_RECORD
+        hero_sys.HERO_SYS_WHY_HOME_NO_FOLDER
+        hero_sys.HERO_SYS_WHY_NAME_NO_RECORD
+        hero_sys.HERO_SYS_WHY_RUNTIME_UNSET
+        hero_sys.HERO_SYS_WHY_KNOWN_MISSING
+        hero_sys.HERO_SYS_WHY_LAUNCH_MISSING
+        hero_sys.HERO_SYS_WHY_LAUNCH_THROUGH_FILE
+        hero_sys.HERO_SYS_WHY_PROCESS_NONE
+    ]
+    paths_none = [
+        hero_sys.HERO_SYS_WHY_LAUNCHER_NO_FILE
+        hero_sys.HERO_SYS_WHY_FOLDER_NONE
+        hero_sys.HERO_SYS_WHY_FOLDER_THROUGH_FILE
+        hero_sys.HERO_SYS_WHY_SHELL_NO_FILE
+        hero_sys.HERO_SYS_WHY_ITEM_NONE
+    ]
+    denied = [
+        hero_sys.HERO_SYS_WHY_PROCESS_HIDDEN
+        hero_sys.HERO_SYS_WHY_KNOWN_DENIED
+        hero_sys.HERO_SYS_WHY_LAUNCH_DENIED
+        hero_sys.HERO_SYS_WHY_LAUNCH_RULE
+        hero_sys.HERO_SYS_WHY_FOLDER_DENIED
+        hero_sys.HERO_SYS_WHY_SHELL_DENIED
+        hero_sys.HERO_SYS_WHY_ITEM_DENIED
+        hero_sys.HERO_SYS_WHY_SHOW_DENIED
+        hero_sys.HERO_SYS_WHY_TERMINAL_WRITE_ONLY
+        hero_sys.HERO_SYS_WHY_PROCESS_DENIED
+        hero_sys.HERO_SYS_WHY_PROC_DENIED
+    ]
+    invalids = [
+        hero_sys.HERO_SYS_WHY_PATH_LONG
+        hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE
+        hero_sys.HERO_SYS_WHY_FOLDER_LOOPS
+        hero_sys.HERO_SYS_WHY_FOLDER_NAME_LONG
+        hero_sys.HERO_SYS_WHY_FOLDER_BAD_NAME
+        hero_sys.HERO_SYS_WHY_TEXT_NOT_UTF8
+    ]
+    unsupported = [
+        hero_sys.HERO_SYS_WHY_NO_USER_IDS
+        hero_sys.HERO_SYS_WHY_RUNTIME_NONE
+        hero_sys.HERO_SYS_WHY_TERMINAL_SIZELESS
+        hero_sys.HERO_SYS_WHY_TERMINAL_NO_OUTPUT
+        hero_sys.HERO_SYS_WHY_LOAD_WINDOWS
+        hero_sys.HERO_SYS_WHY_SYSTEM_UNREAD
+        hero_sys.HERO_SYS_WHY_KNOWN_NONE
+        hero_sys.HERO_SYS_WHY_LAUNCH_NO_SPAWN
+        hero_sys.HERO_SYS_WHY_LAUNCHER_NO_TOOL
+        hero_sys.HERO_SYS_WHY_SHELL_NO_APPLICATION
+        hero_sys.HERO_SYS_WHY_RANDOM_NONE
+        hero_sys.HERO_SYS_WHY_TERMINAL_NOT_ONE
+        hero_sys.HERO_SYS_WHY_TERMINAL_CLOSED
+        hero_sys.HERO_SYS_WHY_VERSION_NO_NTDLL
+        hero_sys.HERO_SYS_WHY_VERSION_NO_CALL
+        hero_sys.HERO_SYS_WHY_LOAD_UNREAD
+        hero_sys.HERO_SYS_WHY_PROC_UNMOUNTED
+    ]
+
+    if why == hero_sys.HERO_SYS_WHY_ANSWER_LONG || why == hero_sys.HERO_SYS_WHY_TOO_LARGE
+        return codes.DOES_NOT_FIT
+
+    if holds(limits, n: why)
+        return codes.LIMIT
+
+    if holds(names_none, n: why)
+        return codes.NOT_FOUND
+
+    if holds(paths_none, n: why)
+        return codes.FILE_NOT_FOUND
+
+    if holds(denied, n: why)
+        return codes.PERMISSION
+
+    if holds(invalids, n: why)
+        return codes.INVALID
+
+    if holds(unsupported, n: why)
+        return codes.UNSUPPORTED
+    return codes.FAILED
+
+# The words the reason `why` owes with the platform's number `n`, on this
+# platform.
+function owed_words(why: i64, n: i64) -> str
+    alike = owed_alike(why: why, n: n)
+
+    if alike != ""
+        return alike
+
+    if on_windows()
+        return owed_windows(why: why, n: n)
+
+    if on_darwin()
+        return owed_darwin(why: why, n: n)
+
+    if on_linux()
+        return owed_linux(why: why, n: n)
+    return owed_other(why: why, n: n)
+
+# The words every platform that holds the reason gives it alike.
+function owed_alike(why: i64, n: i64) -> str
+    if why == hero_sys.HERO_SYS_WHY_ANSWER_LONG
+        return "the answer is longer than a count of 63 bits holds, which no answer of the system's is"
+
+    if why == hero_sys.HERO_SYS_WHY_BAD_ARGUMENT
+        return f"the system refused an argument this layer hands it valid (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_ENVIRONMENT_NONE
+        return "the system made no copy of the environment, and told no reason"
+
+    if why == hero_sys.HERO_SYS_WHY_ENVIRONMENT_REFUSED
+        return f"the system refused a copy of the environment (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_BAD_NAME
+        return f"the path holds a character or a form Windows takes in no path (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_DENIED
+        return f"a folder on the path to the item is not this user's to search or read (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_LOOPS
+        return f"the path to the item runs through links that loop, or through more links than the system follows (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_NONE
+        return f"the folder that holds the item, or a folder on its path, names nothing now (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_THROUGH_FILE
+        return f"a folder on the path to the item is a file, so the item names nothing (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_UNREAD
+        return f"the system could not read a folder on the path to the item: an input or output error (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_GROUPS_GREW
+        return f"the process's groups changed between their count and their reading each of the 4 times they were read (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_GROUPS_REFUSED
+        return f"the system refused to tell the process's groups (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOME_LONG
+        return f"the system's record of this user is longer than the 4,096 bytes this layer reads it into, and HOME is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOME_NO_FOLDER
+        return "HOME is not set or is empty, and the system's record of this user names no home folder"
+
+    if why == hero_sys.HERO_SYS_WHY_HOME_NO_RECORD
+        return "HOME is not set or is empty, and the system holds no record of this user's id to name the home folder by"
+
+    if why == hero_sys.HERO_SYS_WHY_HOME_UNREAD
+        return f"the system could not read its record of this user, an input or output error, and HOME is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOST_REFUSED
+        return f"the system refused to tell the host name (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, before it answered (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_ITEM_DENIED
+        return f"the shell refused this user the item, or a folder on its path (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_ITEM_NONE
+        return f"the shell found nothing at the path now (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_ITEM_REFUSED
+        return f"the shell made no item of the path (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_KNOWN_DENIED
+        return f"this user may not read where the system keeps the folder (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_KNOWN_MISSING
+        return f"the folder is not on the disk: it was removed or never made, and Windows names a known folder only where it stands (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_KNOWN_NONE
+        return f"this system knows no such folder, which every Windows since Vista knows (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_KNOWN_VIRTUAL
+        return f"the system holds the folder as a virtual one with no path on the disk, which it never holds this folder as (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_ACTION
+        return f"`xdg-open` found a program to open it with, and that program failed (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_NO_FILE
+        return f"`xdg-open` found nothing at the path it was handed: it names nothing now (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_NO_TOOL
+        return f"`xdg-open` found no program on this machine to open it with: no desktop's own opener, and no browser it knows (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_REFUSED
+        return f"`open` refused it and wrote why on the standard error: the path names nothing now, no application opens its kind, or the system refused the application it chose (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_SYNTAX
+        return f"`xdg-open` refused its command line, which this layer writes as the one target it reads (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_UNRUN
+        return f"`xdg-open` was not run after its start, or a program its script runs is not there (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_ARCH
+        return f"`/usr/bin/open` holds no program for this machine's processor, which Darwin's own always does (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_LOADER
+        return f"the `xdg-open` PATH finds names a loader that is a folder, or one this system does not run (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_NO_SPAWN
+        return f"the system starts no process: it has no fork, which every system this layer runs on has (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_PROCESSES
+        return f"the system starts no more processes now: it holds as many as it allows, in all or for this user (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_RULE
+        return f"the system will not run `xdg-open`: a set-user-ID mark this start would not honour, or a rule of this system's keeps it from running (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LOAD_REFUSED
+        return f"the system refused to tell its load averages (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LOAD_UNREAD
+        return f"/proc/loadavg cannot be read: /proc is not mounted on this system, and Linux tells its load averages there alone (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LOAD_UNTOLD
+        return "the system told no load averages, and no reason"
+
+    if why == hero_sys.HERO_SYS_WHY_LOAD_WINDOWS
+        return "Windows keeps no average of the processes waiting to run"
+
+    if why == hero_sys.HERO_SYS_WHY_MACH_REFUSED
+        return f"the kernel refused the question asked of it (Mach error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_MEMORY_REFUSED
+        return f"the system refused to tell its memory (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_UNREAD
+        return f"the system could not read its record of this user, an input or output error, and USER is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the call needed one more (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NO_MEMORY
+        return f"the system had no memory left for the call (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the call needed one more (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NO_ROOM
+        return "the system had no memory left for the room this layer keeps for what it hands the system or reads from it"
+
+    if why == hero_sys.HERO_SYS_WHY_NO_USER_IDS
+        return "Windows numbers no users and no groups: it names each by a security identifier"
+
+    if why == hero_sys.HERO_SYS_WHY_NUMBERS_NONE
+        return "the system tells no such number: sysconf answered -1 and no error, which it never does of the numbers this layer asks"
+
+    if why == hero_sys.HERO_SYS_WHY_PARENT_EMPTY
+        return f"the system's list of the running processes held none, which it never does: this one runs (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PARENT_REFUSED
+        return f"the system refused its list of the running processes, which names each one's parent (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PARENT_UNLISTED
+        return "this process is not in the system's list of the running processes, which names every one, this one among them"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESSORS_REFUSED
+        return f"the system refused to tell its processors' time (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_HIDDEN
+        return f"the process is another user's, and /proc is mounted with hidepid, which hides another user's processes from this one (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_UNTOLD
+        return "proc_pidinfo answered fewer bytes than its record holds, and told no reason"
+
+    if why == hero_sys.HERO_SYS_WHY_PROC_DENIED
+        return f"this user may not read the file of /proc that tells it: a rule of the system's keeps it from it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROC_LONG
+        return "the file of /proc that tells it is longer than the 16 MiB this layer reads of one"
+
+    if why == hero_sys.HERO_SYS_WHY_PROC_REFUSED
+        return f"the system refused the file of /proc that tells it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROC_UNMOUNTED
+        return f"/proc is not mounted on this system, and Linux tells it there alone (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_RANDOM_ARGUMENT
+        return f"the generator refused an argument this layer hands it valid: the system's preferred generator and a buffer of the count asked (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_RANDOM_FAILED
+        return f"the system's generator for keys failed with an error of its own (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_RANDOM_NONE
+        return f"the kernel has no getrandom, which Linux has had since 3.17 (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_RANDOM_REFUSED
+        return f"the system's generator for keys refused (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_RUNTIME_HELPER
+        return f"the system could not ask dirhelper(8), which makes and keeps each user's temporary folder: an input or output error (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_RUNTIME_LONG
+        return "the user's temporary folder's path is longer than the 1,024 bytes this layer reads it into, which no such path is: Darwin keeps it under /var/folders, in some fifty bytes"
+
+    if why == hero_sys.HERO_SYS_WHY_RUNTIME_NONE
+        return "Windows keeps no folder of a user's own sockets, pipes and locks"
+
+    if why == hero_sys.HERO_SYS_WHY_RUNTIME_REFUSED
+        return f"the system refused the user's temporary folder (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_RUNTIME_UNDEFINED
+        return "the system defines no user's temporary folder, which Darwin always does"
+
+    if why == hero_sys.HERO_SYS_WHY_RUNTIME_UNSET
+        return "XDG_RUNTIME_DIR is not set, or names no absolute path: the XDG Base Directory specification leaves the program to choose another folder"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_DDE_FAILED
+        return f"the program that opens its kind failed its DDE request, or was busy with another (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_DDE_TIMEOUT
+        return f"the program that opens its kind did not answer its DDE request in time (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_DENIED
+        return f"Windows refused this user the file, or the program it keeps to open its kind (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_NOT_PROGRAM
+        return f"the program Windows keeps to open its kind is no program Windows runs (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_NO_APPLICATION
+        return f"Windows keeps no application for its kind, or its record of one is incomplete (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_NO_FILE
+        return f"the file it names, or the program Windows keeps to open its kind, is not there (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_NO_LIBRARY
+        return f"a library the program that opens its kind needs is not there (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_NO_MEMORY
+        return f"the system had no memory or resources left to start the program that opens it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_REFUSED
+        return f"the shell refused to open it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHELL_SHARED
+        return f"another program holds the file in a way that keeps it from being opened: a sharing violation (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHOW_DENIED
+        return f"Explorer refused this user the item's folder (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SHOW_REFUSED
+        return f"Explorer refused to show the item (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SYSCTL_REFUSED
+        return f"the system refused the value asked of sysctl (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SYSCTL_SHORT
+        return f"reading the value would lock more of this process's memory than it may lock, or the value is longer than this layer reads it into, which no value of the names it asks is (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SYSCTL_UNKNOWN
+        return f"the system knows no such name of sysctl, which every Darwin knows (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_SYSTEM_UNREAD
+        return "this layer reads it on Darwin, Linux and Windows, and this system is none of them"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_CLOSED
+        return f"the standard output is not open: this program was started with it closed (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_NO_OUTPUT
+        return "this program was started without a standard output"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_WRITE_ONLY
+        return f"the standard output is a console this program may only write to, and its size is read through a handle that may read it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TEXT_ARGUMENT
+        return f"the system refused the room or the flags this layer hands it, which it hands measured and valid (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TEXT_NOT_UTF8
+        return f"what was handed is not valid UTF-8 (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TEXT_REFUSED
+        return f"the system refused to write what was handed in UTF-16 (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TIMES_REFUSED
+        return f"the system refused this process's processor time (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TOO_LARGE
+        return "the system answered a number larger than the 63 bits this layer answers it in hold"
+
+    if why == hero_sys.HERO_SYS_WHY_UNREADABLE
+        return "the system answered in a form this layer does not read, which its pages never give"
+
+    if why == hero_sys.HERO_SYS_WHY_VERSION_NO_CALL
+        return f"ntdll.dll holds no RtlGetVersion, which every Windows since 2000 holds (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_VERSION_NO_NTDLL
+        return f"this process has no ntdll.dll, which every Windows process has (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_VERSION_REFUSED
+        return f"the system refused to tell its version (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_WAIT_REFUSED
+        return f"the system refused to tell how the launcher ended (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_WAIT_TAKEN
+        return f"the launcher started and its end was taken before this layer read it: this program ignores SIGCHLD, or a handler of its own reaps its children, so whether it opened anything is not known (system error {n})"
+    return ""
+
+# The words windows's table gives its own way.
+function owed_windows(why: i64, n: i64) -> str
+    if why == hero_sys.HERO_SYS_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a handle that is not open, which this layer never hands it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_NAME_LONG
+        return f"the path is longer than Windows takes for one (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_REFUSED
+        return f"the system could not make the path whole, from its drive on (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOME_REFUSED
+        return f"the system refused the folder's path (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOST_LONG
+        return f"the host name is longer than the 1,024 characters this layer reads it into, which no DNS host name is: one holds at most 255 (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_LONG
+        return f"the user's name is longer than the 1,024 characters this layer reads it into, which no Windows user's name is: one holds at most 256 (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_NO_RECORD
+        return "the system named this thread's user with an empty name, which no Windows user has"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_REFUSED
+        return f"the system refused to tell this thread's user's name (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NET_REFUSED
+        return f"the system refused its table of the network interfaces (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NUMBERS_REFUSED
+        return f"the system refused to tell how many processors it runs (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_DENIED
+        return f"Windows refuses this program that process: it is the system's own, as System and CSRSS are, or one whose rights to read it this program has not (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE
+        return "no process has an id this large: Windows' ids are below 4,294,967,296"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_NONE
+        return f"no process has the id now (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_REFUSED
+        return f"the system refused to tell that process's usage (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_NOT_ONE
+        return f"the standard output is a file, a pipe or a device that is no console, so it has no size (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_REFUSED
+        return f"the system refused to tell the console's size (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_SIZELESS
+        return "the standard output is a console whose window tells no size: its width or its height is 0"
+    return ""
+
+# The words darwin's table gives its own way.
+function owed_darwin(why: i64, n: i64) -> str
+    if why == hero_sys.HERO_SYS_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOME_REFUSED
+        return f"the system refused its record of this user, and HOME is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOST_LONG
+        return f"the host name is longer than the 1,024 bytes this layer reads it into, which no system's is: a host name holds at most 255 (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_SIGNAL
+        return f"a signal ended `open` before it answered (signal {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_STATUS
+        return f"`open` ended with a status its page gives no meaning to (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_ARGUMENTS
+        return f"the target, with `open`'s other arguments and this program's environment, is more bytes than this system hands a program it starts (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_BUSY
+        return f"`/usr/bin/open` is open for writing, which on Darwin's sealed system volume it never is (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_DENIED
+        return f"this user may not run `/usr/bin/open`, which every user of Darwin may (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_LOOPS
+        return f"the path `/usr/bin/open` runs through links that loop, which on Darwin's sealed system volume it never does (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_MEMORY
+        return f"the system had no memory left for a new process, or `open` would need more than this user may take (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_MISSING
+        return f"`/usr/bin/open` is not there, which every Darwin keeps on its sealed system volume (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_NAME_LONG
+        return f"the path `/usr/bin/open` is longer than this system takes, which it never is (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_NOT_PROGRAM
+        return f"`/usr/bin/open` is no program this system runs, which Darwin's own always is (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_REFUSED
+        return f"the system refused to start `/usr/bin/open` (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_THROUGH_FILE
+        return f"a folder on the path `/usr/bin/open` is a file, which on Darwin's sealed system volume it never is (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_UNREAD
+        return f"the system could not read `/usr/bin/open`: an input or output error (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_LONG
+        return f"the system's record of this user is longer than the 4,096 bytes this layer reads it into, and USER is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_NO_RECORD
+        return "the system holds no record of this user's id, or one that names no user, and USER is not set or is empty"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_REFUSED
+        return f"the system refused its record of this user, and USER is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NET_REFUSED
+        return f"the system refused its list of the network interfaces (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NUMBERS_REFUSED
+        return f"the system refused to tell the number asked of sysconf (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_DENIED
+        return f"this user may not read that process: it runs as another user, or the system protects it, and Darwin tells a program of its own user's processes alone unless it runs as root (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE
+        return "no process has an id this large: this system's ids are below 2,147,483,648"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_NONE
+        return f"no running process has the id: none holds it, or the one that holds it has ended and its parent has not yet read how, and Darwin tells nothing of a process that has ended (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_REFUSED
+        return f"the system refused to tell that process's usage (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_NOT_ONE
+        return f"the standard output is a file, a pipe or a device that is no terminal, so it has no size (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_REFUSED
+        return f"the system refused to tell the terminal's size (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_SIZELESS
+        return "the standard output is a terminal whose size nobody set: it tells 0 columns or 0 rows"
+    return ""
+
+# The words linux's table gives its own way.
+function owed_linux(why: i64, n: i64) -> str
+    if why == hero_sys.HERO_SYS_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_NAME_LONG
+        return f"the path to the item, once its links are followed, holds a name longer than this system takes, or is longer than it takes (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_REFUSED
+        return f"the system refused the real path of the item's folder (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOME_REFUSED
+        return f"the system refused its record of this user, and HOME is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOST_LONG
+        return f"the host name is longer than the 1,024 bytes this layer reads it into, which no system's is: a host name holds at most 255 (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_SIGNAL
+        return f"a signal ended `xdg-open` before it answered (signal {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_STATUS
+        return f"`xdg-open` ended with a status its page gives no meaning to (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_ARGUMENTS
+        return f"the target, with `xdg-open`'s other arguments and this program's environment, is more bytes than this system hands a program it starts, or the target alone is longer than one argument may be (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_BUSY
+        return f"the `xdg-open` PATH finds is open for writing, and the system starts no program while it is written (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_DENIED
+        return f"this user may not run the `xdg-open` PATH finds: it, or a folder on its path, is not this user's to run or search, or it stands on a file system mounted without execution (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_LOOPS
+        return f"the path to `xdg-open`, or to the interpreter it names, runs through links that loop, or through more links than the system follows (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_MEMORY
+        return f"the system had no memory left for a new process, or this program's PID namespace has lost its first process, so none may start in it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_MISSING
+        return f"no `xdg-open` stands in a folder PATH names, or the one found names an interpreter that is not there (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_NAME_LONG
+        return f"a folder PATH names, with `xdg-open` after it, is longer than a path this system takes, or holds a name longer than it takes (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_NOT_PROGRAM
+        return f"the `xdg-open` PATH finds is no program this system runs: neither its machine's own nor a script it reads (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_REFUSED
+        return f"the system refused to start `xdg-open` (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_THROUGH_FILE
+        return f"a folder PATH names runs through a file as if it were a folder, so no `xdg-open` stands there (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_UNREAD
+        return f"the system could not read `xdg-open`: an input or output error (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_LONG
+        return f"the system's record of this user is longer than the 4,096 bytes this layer reads it into, and USER is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_NO_RECORD
+        return "the system holds no record of this user's id, or one that names no user, and USER is not set or is empty"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_REFUSED
+        return f"the system refused its record of this user, and USER is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NUMBERS_REFUSED
+        return f"the system refused to tell the number asked of sysconf (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PATH_LONG
+        return "the path is longer than the 4,095 bytes a path holds on this system"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_DENIED
+        return f"this user may not read that process's files in /proc: /proc is mounted with hidepid, which keeps another user's processes from it, or a rule of the system's does (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE
+        return "no process has an id this large: this system's ids are below 2,147,483,648"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_NONE
+        return f"no process holds the id: none has it, or the one that had it ended while it was read (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_REFUSED
+        return f"the system refused that process's files in /proc (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_NOT_ONE
+        return f"the standard output is a file, a pipe or a device that is no terminal, so it has no size (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_REFUSED
+        return f"the system refused to tell the terminal's size (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_SIZELESS
+        return "the standard output is a terminal whose size nobody set: it tells 0 columns or 0 rows"
+    return ""
+
+# The words other's table gives its own way.
+function owed_other(why: i64, n: i64) -> str
+    if why == hero_sys.HERO_SYS_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_NAME_LONG
+        return f"the path to the item, once its links are followed, holds a name longer than this system takes, or is longer than it takes (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_FOLDER_REFUSED
+        return f"the system refused the real path of the item's folder (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOME_REFUSED
+        return f"the system refused its record of this user, and HOME is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_HOST_LONG
+        return f"the host name is longer than the 1,024 bytes this layer reads it into, which no system's is: a host name holds at most 255 (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_SIGNAL
+        return f"a signal ended `xdg-open` before it answered (signal {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_STATUS
+        return f"`xdg-open` ended with a status its page gives no meaning to (exit status {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_ARGUMENTS
+        return f"the target, with `xdg-open`'s other arguments and this program's environment, is more bytes than this system hands a program it starts, or the target alone is longer than one argument may be (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_BUSY
+        return f"the `xdg-open` PATH finds is open for writing, and the system starts no program while it is written (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_DENIED
+        return f"this user may not run the `xdg-open` PATH finds: it, or a folder on its path, is not this user's to run or search, or it stands on a file system mounted without execution (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_LOOPS
+        return f"the path to `xdg-open`, or to the interpreter it names, runs through links that loop, or through more links than the system follows (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_MEMORY
+        return f"the system had no memory left for a new process (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_MISSING
+        return f"no `xdg-open` stands in a folder PATH names, or the one found names an interpreter that is not there (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_NAME_LONG
+        return f"a folder PATH names, with `xdg-open` after it, is longer than a path this system takes, or holds a name longer than it takes (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_NOT_PROGRAM
+        return f"the `xdg-open` PATH finds is no program this system runs: neither its machine's own nor a script it reads (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_REFUSED
+        return f"the system refused to start `xdg-open` (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_THROUGH_FILE
+        return f"a folder PATH names runs through a file as if it were a folder, so no `xdg-open` stands there (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_UNREAD
+        return f"the system could not read `xdg-open`: an input or output error (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_LONG
+        return f"the system's record of this user is longer than the 4,096 bytes this layer reads it into, and USER is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_NO_RECORD
+        return "the system holds no record of this user's id, or one that names no user, and USER is not set or is empty"
+
+    if why == hero_sys.HERO_SYS_WHY_NAME_REFUSED
+        return f"the system refused its record of this user, and USER is not set or is empty (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_NUMBERS_REFUSED
+        return f"the system refused to tell the number asked of sysconf (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_PATH_LONG
+        return "the path is longer than a path holds on this system"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_NOT_ONE
+        return f"the standard output is a file, a pipe or a device that is no terminal, so it has no size (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_REFUSED
+        return f"the system refused to tell the terminal's size (system error {n})"
+
+    if why == hero_sys.HERO_SYS_WHY_TERMINAL_SIZELESS
+        return "the standard output is a terminal whose size nobody set: it tells 0 columns or 0 rows"
+    return ""
+
+# The number a row is fed with: its own, or one no row holds for a stage's
+# last row.
+function fed_number(r: Row) -> i64
+    if r.number == ANY
+        return UNHELD
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the rows of the layer's own,
+# which the layer names itself, the row the classifier finds for its number
+# at its stage. What differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = codes.sys_code_of(r.kind)
+    words = codes.sys_said(why: why, number: n)
+    back = hero_sys.why_of(stage: r.stage, number: n)
+    agrees = r.stage == hero_sys.HERO_SYS_AT_LAYER || back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, n: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, arises {r.arises}): {words}")
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, n: n)}")
+    return false
+
+# Whether the floor's call just made failed for `why`, of its row's kind,
+# its message `t: ` and the words owed with the number it gave.
+function made(why: i64) -> bool
+    got_why = hero_sys.last_why()
+    got_kind = hero_sys.last_error()
+    n = hero_sys.last_os_error()
+    answer: ()? = codes.sys_failed(asked: "t")
+    want = "t: " + owed_words(why: why, n: n)
+
+    match answer
+        .ok _ =>
+            print(f"reason {why}: made nothing")
+            return false
+        .err e =>
+            if got_why == why && got_kind == row(why).kind && e.code == owed_code(why) && e.msg == want
+                return true
+            print(f"reason {why}: made {got_why}, kind {got_kind} ({e.code}): {e.msg}")
+            print(f"reason {why}: owed ({owed_code(why)}): {want}")
+            return false
+
+# Whether the process `id` is refused for `why`.
+function usage_made(id: i64, why: i64) -> bool
+    resident: i64 @= 0
+    virtual_bytes: i64 @= 0
+    user: i64 @= 0
+    system_ns: i64 @= 0
+    answer = hero_sys.process_usage(
+        pid: id,
+        resident: @resident,
+        virtual_bytes: @virtual_bytes,
+        user_ns: @user,
+        system_ns: @system_ns
+    )
+    return answer == -1 && made(why)
+
+# A path nobody has, which `open` and `open -R` refuse; nothing is opened.
+constant NOWHERE: str
+    "/rebel-no-such-folder/no-such-file.txt"
+
+# Whether the reason `why`, one the walk makes on this machine, is made.
+function made_here(why: i64) -> bool
+    # Past Darwin's `kern.argmax` of 1,048,576 bytes.
+    if why == hero_sys.HERO_SYS_WHY_LAUNCH_ARGUMENTS
+        return hero_sys.open("https://example.com/" + "a".repeat(1100000)) == -1 && made(why)
+
+    if why == hero_sys.HERO_SYS_WHY_LAUNCHER_REFUSED
+        opened = hero_sys.open(NOWHERE) == -1 && made(why)
+        return opened && hero_sys.reveal(NOWHERE) == -1 && made(why)
+
+    # Past Linux's `PATH_MAX`, refused before any program is started.
+    if why == hero_sys.HERO_SYS_WHY_PATH_LONG
+        return hero_sys.reveal("/" + "p".repeat(5000)) == -1 && made(why)
+
+    # Above every id: Darwin's `kern.maxproc` and Linux's `pid_max` are far
+    # below.
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_NONE
+        return usage_made(id: 2000000000, why: why)
+
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE
+        return usage_made(id: 3000000000, why: why)
+
+    # launchd, root's, read as another user.
+    if why == hero_sys.HERO_SYS_WHY_PROCESS_DENIED
+        return usage_made(id: 1, why: why)
+    return true
+
+# The reasons this machine makes: on Darwin and Linux an id nobody holds and
+# one past the ids; on Darwin a URL past the system's bytes and `open`'s
+# refusal, and another user's process where this program is not root, whom
+# no process is refused to; on Linux a path past the system's length.
+function makes() -> [i64]
+    if on_windows() || !on_darwin() && !on_linux()
+        return []
+    out: [i64] @= [hero_sys.HERO_SYS_WHY_PROCESS_NONE, hero_sys.HERO_SYS_WHY_PROCESS_ID_LARGE]
+
+    if on_linux()
+        out @ out.push(hero_sys.HERO_SYS_WHY_PATH_LONG)
+
+    if on_darwin()
+        for why in [hero_sys.HERO_SYS_WHY_LAUNCH_ARGUMENTS, hero_sys.HERO_SYS_WHY_LAUNCHER_REFUSED]
+            out @ out.push(why)
+
+    if on_darwin() && hero_sys.effective_user_id() != 0
+        out @ out.push(hero_sys.HERO_SYS_WHY_PROCESS_DENIED)
+
+    return out
+
+# Whether the terminal's size, where this run's output is no terminal, fails
+# for one of the terminal's reasons with its whole words; a terminal's size
+# answered is no failure to walk.
+function terminal_made() -> bool
+    columns: i64 @= 0
+    rows: i64 @= 0
+
+    if hero_sys.terminal_size(columns: @columns, rows: @rows) == 0
+        return true
+    why = hero_sys.last_why()
+    shapes = [
+        hero_sys.HERO_SYS_WHY_TERMINAL_NOT_ONE
+        hero_sys.HERO_SYS_WHY_TERMINAL_CLOSED
+        hero_sys.HERO_SYS_WHY_TERMINAL_SIZELESS
+        hero_sys.HERO_SYS_WHY_TERMINAL_NO_OUTPUT
+    ]
+
+    if !holds(shapes, n: why)
+        print(f"the terminal's size: failed for reason {why}, no terminal's")
+        return false
+    return made(why)
+
+# Whether `why` is walked: made where this machine makes it, and fed to the
+# classifier always.
+function walked(why: i64) -> bool
+    if !fed(why)
+        return false
+
+    if !holds(makes(), n: why)
+        return true
+    return made_here(why)
+
+# Whether every row of the table this platform holds is walked, each reason
+# once, and the table holds every reason owed here and no other.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+
+    for at in range(from: 0, to: hero_sys.whys())
+        why = hero_sys.why_at(at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !walked(why)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    return every && terminal_made() && hero_sys.why_at(hero_sys.whys()) == 0

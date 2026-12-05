@@ -117,6 +117,7 @@ extern char **environ;
 #endif
 #if defined(__linux__)
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <sys/sysinfo.h>
 #endif
 /* What a monitor reads (round 5): on Darwin a process's task by its id, the
@@ -130,60 +131,751 @@ extern char **environ;
 #endif
 #endif
 
+/* The layer's one shape of a table of reasons, after the member's own
+ * header. */
+#include "hero_layer_reasons.h"
+
 /* The room a host name is read into: POSIX promises at most 255 bytes, and a
  * DNS name has at most 255. */
 #define HERO_SYS_NAME_ROOM 1024
 
 static _Thread_local int64_t hero_sys_kind;
 static _Thread_local int64_t hero_sys_os;
+/* The reason of the last failure, a row of `hero_sys_reasons` below, 0 for a
+ * refusal of an argument. */
+static _Thread_local int64_t hero_sys_why;
 
 static void hero_sys_fine(void) {
     hero_sys_kind = HERO_SYS_OK;
     hero_sys_os = 0;
+    hero_sys_why = 0;
 }
 
+/* A refusal of an argument, which no row holds: a NULL buffer with a count,
+ * a NULL pointer, an empty target, a count past 63 bits, an id below 1. Its
+ * kind is the whole of it. */
 static int64_t hero_sys_fail(int64_t kind, int64_t os) {
     hero_sys_kind = kind;
     hero_sys_os = os;
+    hero_sys_why = 0;
     return -1;
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
-static int64_t hero_sys_kind_of(int64_t code) {
-    switch (code) {
-#if defined(_WIN32)
-    case ERROR_ACCESS_DENIED:
-        return HERO_SYS_DENIED;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_TOO_MANY_OPEN_FILES:
-        return HERO_SYS_LIMIT;
-    case ERROR_FILE_NOT_FOUND:
-    case ERROR_PATH_NOT_FOUND:
-        return HERO_SYS_NOT_FOUND;
-    case ERROR_NOT_SUPPORTED:
-    case ERROR_CALL_NOT_IMPLEMENTED:
-        return HERO_SYS_UNSUPPORTED;
-#else
-    case EACCES:
-    case EPERM:
-        return HERO_SYS_DENIED;
-    case ENOMEM:
-    case EMFILE:
-    case ENFILE:
-    case EAGAIN:
-        return HERO_SYS_LIMIT;
-    case ENOENT:
-    case ESRCH:
-        return HERO_SYS_NOT_FOUND;
-    case ENOSYS:
-    case ENOTSUP:
-    case ENOTTY:
-        return HERO_SYS_UNSUPPORTED;
+/* -- why a call failed: the one table ---------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-sys, 2026-12-05; lane b41-errno-net's shape,
+ * `platform/hero_layer_reasons.h`). Until then `hero_sys_kind_of` gave a
+ * number its kind and Rebel's face one sentence for all of them, *the system
+ * refused it (code, its number N)*, which named the object and never the
+ * cause: a launcher's exit status read as an `errno` (Darwin's `open` ending
+ * 1 for a path gone, *its number 1*), a URL of 1.1 MB refused `E2BIG` told
+ * `failed` and echoed whole, a process ended and not yet waited for *no
+ * process has the id*, another user's *the system refused it (permission,
+ * its number 1)*, a time past 63 bits `limit`, xdg-open's 2 `not_found`
+ * where a path names nothing, Windows' first call of its list of processes
+ * failing *not_found, its number 0*, and on Linux a `/proc` not mounted, or
+ * one whose `hidepid` hides another user's process, *no process has the
+ * id*. Each row here is one reason, its stage, its number, its kind, whether
+ * a call can meet it, and its words.
+ *
+ * THE SOURCES, READ 2026-12-04 AND 05. Darwin: the macOS 27.2.1 SDK's pages
+ * (build 26B131): gethostname(3) (August 18, 2003), getgroups(2) (October 28,
+ * 2011), sysconf(3) (December 14, 2006), getpwent(3) (October 26, 2011),
+ * confstr(3) (June 18, 2001), posix_spawn(2) (November 2, 2010), fork(2)
+ * (June 4, 1993), posix_spawnattr_init(3) and posix_spawn_file_actions_init(3)
+ * (August 22, 2007), wait(2) (April 19, 1994), open(1) (April 14, 2017, which
+ * names no exit status: 1 measured, os.ledger), getentropy(2) (October 2,
+ * 2015), ioctl(2) (December 11, 1993) and tty(4) (August 14, 1992), uname(3)
+ * (January 4, 1994), getrusage(2) (June 4, 1993), getloadavg(3) (June 4,
+ * 1993), sysctl(3) (July 9, 2026), if_nametoindex(3) (November 23, 2005); the
+ * Mach calls and `proc_pidinfo` have no page, `libproc.h` and the headers
+ * name no error. Linux: man-pages 6.9.1 in the image `heroes-linux-gtk:arm64`
+ * (Debian 13.8): gethostname(2), getgroups(2), sysconf(3), getpwnam(3),
+ * posix_spawn(3), fork(2), clone(2), execve(2), wait(2), realpath(3),
+ * getentropy(3), ioctl(2), ioctl_tty(2), uname(2), getrusage(2),
+ * getloadavg(3), sysinfo(2), open(2), read(2), proc(5) and its `hidepid`,
+ * proc_stat(5), proc_pid_stat(5), proc_pid_statm(5), proc_pid_smaps(5),
+ * proc_pid_net(5); xdg-utils 1.0's xdg-open(1) (11/29/2024), whose EXIT
+ * CODES are 1 a command line's syntax, 2 a file not there, 3 no tool found,
+ * 4 the action failed, and posix_spawn(3)'s 127 of a child that could not
+ * run. Windows: Microsoft's pages, read 2026-12-05 (their *updated* line):
+ * ShellExecuteW (2025-07-08), SHGetKnownFolderPath (2025-10-31) and
+ * KNOWN_FOLDER_FLAG (2024-02-22: without `KF_FLAG_DONT_VERIFY` a folder
+ * *absent or inaccessible* is a failure code), GetStdHandle (2021-12-30),
+ * GetConsoleScreenBufferInfo (2021-02-12), OpenProcess (2025-07-01),
+ * GetIfTable2 (2024-02-22), BCryptGenRandom (2025-07-22),
+ * SHParseDisplayName and ILCreateFromPathW (2025-07-01), RtlGetVersion
+ * (2024-02-22: *returns STATUS_SUCCESS*), GetUserNameW (2024-11-20: UNLEN,
+ * 256 in `lmcons.h`), Process32FirstW (2024-11-20), CreateToolhelp32Snapshot
+ * (2024-02-22), GetEnvironmentStringsW (2024-11-20), MultiByteToWideChar
+ * (2025-08-15), GetFullPathNameW (2025-07-01), SHOpenFolderAndSelectItems
+ * (2025-07-01), GlobalMemoryStatusEx (2025-07-01), GetSystemTimes
+ * (2025-08-15), GetComputerNameExW (2025-07-01), GetActiveProcessorCount
+ * (2024-02-22); the numbers mingw-w64's `winerror.h`, `shellapi.h` and
+ * `lmcons.h` as zig 0.15.2 carries them. The shell's calls and
+ * GetFullPathNameW name no error by number: their rows read the Windows
+ * error an `HRESULT` or `GetLastError` carries by that error's own meaning
+ * in `winerror.h`, and which number each call answers is unrun.
+ *
+ * MEASURED: on this Mac, Darwin 27.2.1, through `os`
+ * (`logs/b41/errno-sys/sys/shapes/`): a URL of 1,100,020 bytes `E2BIG`;
+ * `open` and `open -R` of a path nobody has exit status 1; `proc_pidinfo` of
+ * an id no process ever held and of a child ended and not yet waited for
+ * `ESRCH`, of launchd as another user `EPERM`; the standard output a file
+ * `ENOTTY`. In the image, as nobody with no desktop and no session bus:
+ * xdg-open of a missing file 2, of a file and of a URL with no program to
+ * open them 3, with no argument 1; dbus-send with no session bus 1.
+ *
+ * NOT ROWS, told by their stage's last row with their number: the reasons
+ * of a call this member makes only to set what it never sets (gethostname's
+ * and getgroups' `EPERM` of `sethostname` and `setgroups`, sysctl's `EPERM`
+ * of a value written), clone(2)'s of namespaces and cgroups this member asks
+ * none of (`EEXIST`, `EBUSY`, `EOPNOTSUPP`, `EUSERS`, `ENOSPC`), fork(2)'s
+ * `ERESTARTNOINTR`, seen only under a tracer, waitpid's `ESRCH` of a pid of
+ * `INT_MIN`, and on Darwin `EPERM` of `posix_spawn`, which its page does not
+ * list. A Linux `ENOENT` of `getpwuid_r` and the others its page lists as
+ * *not found* (`ESRCH`, `EBADF`, `EPERM`) is no record found, told as one. */
+#define HERO_SYS_REASON_E_FAIL ((int64_t)0x80004005u - (int64_t)0x100000000)
+#define HERO_SYS_REASON_STATUS_INVALID_HANDLE ((int64_t)0xC0000008u - (int64_t)0x100000000)
+#define HERO_SYS_REASON_STATUS_INVALID_PARAMETER ((int64_t)0xC000000Du - (int64_t)0x100000000)
+
+static const hero_reason hero_sys_reasons[] = {
+    /* The layer's own bounds and findings, every platform. */
+    {HERO_SYS_WHY_ANSWER_LONG, HERO_SYS_AT_LAYER, HERO_SYS_DOES_NOT_FIT, false, 0, HERO_REASON_NONE,
+     "the answer is longer than a count of 63 bits holds, which no answer of the system's is"},
+    {HERO_SYS_WHY_TOO_LARGE, HERO_SYS_AT_LAYER, HERO_SYS_DOES_NOT_FIT, true, 0, HERO_REASON_NONE,
+     "the system answered a number larger than the 63 bits this layer answers it in hold"},
+    {HERO_SYS_WHY_UNREADABLE, HERO_SYS_AT_LAYER, HERO_SYS_OTHER, false, 0, HERO_REASON_NONE,
+     "the system answered in a form this layer does not read, which its pages never give"},
+#if !defined(__APPLE__)
+    {HERO_SYS_WHY_NO_ROOM, HERO_SYS_AT_LAYER, HERO_SYS_LIMIT, true, 0, HERO_REASON_NONE,
+     "the system had no memory left for the room this layer keeps for what it hands the system or reads from it"},
 #endif
-    default:
-        return HERO_SYS_OTHER;
+#if defined(_WIN32)
+    {HERO_SYS_WHY_NO_USER_IDS, HERO_SYS_AT_LAYER, HERO_SYS_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "Windows numbers no users and no groups: it names each by a security identifier"},
+    {HERO_SYS_WHY_PARENT_UNLISTED, HERO_SYS_AT_LAYER, HERO_SYS_NOT_FOUND, false, 0, HERO_REASON_NONE,
+     "this process is not in the system's list of the running processes, which names every one, this one "
+     "among them"},
+    {HERO_SYS_WHY_NAME_NO_RECORD, HERO_SYS_AT_LAYER, HERO_SYS_NOT_FOUND, false, 0, HERO_REASON_NONE,
+     "the system named this thread's user with an empty name, which no Windows user has"},
+    {HERO_SYS_WHY_RUNTIME_NONE, HERO_SYS_AT_LAYER, HERO_SYS_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "Windows keeps no folder of a user's own sockets, pipes and locks"},
+    {HERO_SYS_WHY_PROCESS_ID_LARGE, HERO_SYS_AT_LAYER, HERO_SYS_INVALID, true, 0, HERO_REASON_NONE,
+     "no process has an id this large: Windows' ids are below 4,294,967,296"},
+    {HERO_SYS_WHY_TERMINAL_SIZELESS, HERO_SYS_AT_LAYER, HERO_SYS_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "the standard output is a console whose window tells no size: its width or its height is 0"},
+    {HERO_SYS_WHY_TERMINAL_NO_OUTPUT, HERO_SYS_AT_LAYER, HERO_SYS_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "this program was started without a standard output"},
+    {HERO_SYS_WHY_LOAD_WINDOWS, HERO_SYS_AT_LAYER, HERO_SYS_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "Windows keeps no average of the processes waiting to run"},
+
+    /* Every stage. */
+    {HERO_SYS_WHY_NO_MEMORY, HERO_SYS_AT_EVERY, HERO_SYS_LIMIT, true, ERROR_NOT_ENOUGH_MEMORY, ERROR_OUTOFMEMORY,
+     "the system had no memory left for the call (system error {number})"},
+    {HERO_SYS_WHY_BAD_DESCRIPTOR, HERO_SYS_AT_EVERY, HERO_SYS_OTHER, false, ERROR_INVALID_HANDLE, HERO_REASON_NONE,
+     "the system was handed a handle that is not open, which this layer never hands it (system error {number})"},
+    {HERO_SYS_WHY_BAD_ARGUMENT, HERO_SYS_AT_EVERY, HERO_SYS_OTHER, false, ERROR_INVALID_PARAMETER, HERO_REASON_NONE,
+     "the system refused an argument this layer hands it valid (system error {number})"},
+
+    /* The host's name: `GetComputerNameExW`, into 1,024 characters. */
+    {HERO_SYS_WHY_HOST_LONG, HERO_SYS_AT_HOST, HERO_SYS_LIMIT, false, ERROR_MORE_DATA, HERO_REASON_NONE,
+     "the host name is longer than the 1,024 characters this layer reads it into, which no DNS host name is: one "
+     "holds at most 255 (system error {number})"},
+    {HERO_SYS_WHY_HOST_REFUSED, HERO_SYS_AT_HOST, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell the host name (system error {number})"},
+
+    /* The parent, read from the list of the running processes. */
+    {HERO_SYS_WHY_PARENT_EMPTY, HERO_SYS_AT_PARENT, HERO_SYS_OTHER, false, ERROR_NO_MORE_FILES, HERO_REASON_NONE,
+     "the system's list of the running processes held none, which it never does: this one runs (system error "
+     "{number})"},
+    {HERO_SYS_WHY_PARENT_REFUSED, HERO_SYS_AT_PARENT, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused its list of the running processes, which names each one's parent (system error {number})"},
+
+    /* The processors: `GetActiveProcessorCount`. */
+    {HERO_SYS_WHY_NUMBERS_REFUSED, HERO_SYS_AT_NUMBERS, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell how many processors it runs (system error {number})"},
+
+    /* The known folders: `SHGetKnownFolderPath`, its `HRESULT` read as the
+     * Windows error it carries. With no `KF_FLAG_DONT_VERIFY` it answers a
+     * folder only where it stands. */
+    {HERO_SYS_WHY_KNOWN_MISSING, HERO_SYS_AT_HOME, HERO_SYS_NOT_FOUND, true, ERROR_FILE_NOT_FOUND,
+     ERROR_PATH_NOT_FOUND,
+     "the folder is not on the disk: it was removed or never made, and Windows names a known folder only where it "
+     "stands (system error {number})"},
+    {HERO_SYS_WHY_KNOWN_DENIED, HERO_SYS_AT_HOME, HERO_SYS_DENIED, true, ERROR_ACCESS_DENIED, HERO_REASON_NONE,
+     "this user may not read where the system keeps the folder (system error {number})"},
+    {HERO_SYS_WHY_KNOWN_NONE, HERO_SYS_AT_HOME, HERO_SYS_UNSUPPORTED, false, ERROR_INVALID_PARAMETER,
+     HERO_REASON_NONE,
+     "this system knows no such folder, which every Windows since Vista knows (system error {number})"},
+    {HERO_SYS_WHY_KNOWN_VIRTUAL, HERO_SYS_AT_HOME, HERO_SYS_OTHER, false, HERO_SYS_REASON_E_FAIL, HERO_REASON_NONE,
+     "the system holds the folder as a virtual one with no path on the disk, which it never holds this folder as "
+     "(system error {number})"},
+    {HERO_SYS_WHY_HOME_REFUSED, HERO_SYS_AT_HOME, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the folder's path (system error {number})"},
+
+    /* The user's name: `GetUserNameW`, into 1,024 characters. */
+    {HERO_SYS_WHY_NAME_LONG, HERO_SYS_AT_NAME, HERO_SYS_LIMIT, false, ERROR_INSUFFICIENT_BUFFER, HERO_REASON_NONE,
+     "the user's name is longer than the 1,024 characters this layer reads it into, which no Windows user's name "
+     "is: one holds at most 256 (system error {number})"},
+    {HERO_SYS_WHY_NAME_REFUSED, HERO_SYS_AT_NAME, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell this thread's user's name (system error {number})"},
+
+    /* A path made whole: `GetFullPathNameW`. */
+    {HERO_SYS_WHY_FOLDER_NAME_LONG, HERO_SYS_AT_FOLDER, HERO_SYS_INVALID, true, ERROR_FILENAME_EXCED_RANGE,
+     HERO_REASON_NONE, "the path is longer than Windows takes for one (system error {number})"},
+    {HERO_SYS_WHY_FOLDER_BAD_NAME, HERO_SYS_AT_FOLDER, HERO_SYS_INVALID, true, ERROR_INVALID_NAME, HERO_REASON_NONE,
+     "the path holds a character or a form Windows takes in no path (system error {number})"},
+    {HERO_SYS_WHY_FOLDER_REFUSED, HERO_SYS_AT_FOLDER, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system could not make the path whole, from its drive on (system error {number})"},
+
+    /* A target or a path in UTF-16: `MultiByteToWideChar` with
+     * `MB_ERR_INVALID_CHARS`. A `str` is UTF-8, so Rebel never meets the
+     * first; a C caller may. */
+    {HERO_SYS_WHY_TEXT_NOT_UTF8, HERO_SYS_AT_TEXT, HERO_SYS_INVALID, true, ERROR_NO_UNICODE_TRANSLATION,
+     HERO_REASON_NONE, "what was handed is not valid UTF-8 (system error {number})"},
+    {HERO_SYS_WHY_TEXT_ARGUMENT, HERO_SYS_AT_TEXT, HERO_SYS_OTHER, false, ERROR_INSUFFICIENT_BUFFER,
+     ERROR_INVALID_FLAGS,
+     "the system refused the room or the flags this layer hands it, which it hands measured and valid (system "
+     "error {number})"},
+    {HERO_SYS_WHY_TEXT_REFUSED, HERO_SYS_AT_TEXT, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to write what was handed in UTF-16 (system error {number})"},
+
+    /* `ShellExecuteW`'s own answers, its page's list: 0 *out of memory or
+     * resources*, then `SE_ERR_*` and `ERROR_BAD_FORMAT`. */
+    {HERO_SYS_WHY_SHELL_NO_FILE, HERO_SYS_AT_SHELL, HERO_SYS_FILE_NOT_FOUND, true, SE_ERR_FNF, SE_ERR_PNF,
+     "the file it names, or the program Windows keeps to open its kind, is not there (system error {number})"},
+    {HERO_SYS_WHY_SHELL_DENIED, HERO_SYS_AT_SHELL, HERO_SYS_DENIED, true, SE_ERR_ACCESSDENIED, HERO_REASON_NONE,
+     "Windows refused this user the file, or the program it keeps to open its kind (system error {number})"},
+    {HERO_SYS_WHY_SHELL_NO_MEMORY, HERO_SYS_AT_SHELL, HERO_SYS_LIMIT, true, 0, SE_ERR_OOM,
+     "the system had no memory or resources left to start the program that opens it (system error {number})"},
+    {HERO_SYS_WHY_SHELL_NOT_PROGRAM, HERO_SYS_AT_SHELL, HERO_SYS_OTHER, true, ERROR_BAD_FORMAT, HERO_REASON_NONE,
+     "the program Windows keeps to open its kind is no program Windows runs (system error {number})"},
+    {HERO_SYS_WHY_SHELL_SHARED, HERO_SYS_AT_SHELL, HERO_SYS_OTHER, true, SE_ERR_SHARE, HERO_REASON_NONE,
+     "another program holds the file in a way that keeps it from being opened: a sharing violation (system error "
+     "{number})"},
+    {HERO_SYS_WHY_SHELL_NO_APPLICATION, HERO_SYS_AT_SHELL, HERO_SYS_UNSUPPORTED, true, SE_ERR_NOASSOC,
+     SE_ERR_ASSOCINCOMPLETE,
+     "Windows keeps no application for its kind, or its record of one is incomplete (system error {number})"},
+    {HERO_SYS_WHY_SHELL_DDE_TIMEOUT, HERO_SYS_AT_SHELL, HERO_SYS_OTHER, true, SE_ERR_DDETIMEOUT, HERO_REASON_NONE,
+     "the program that opens its kind did not answer its DDE request in time (system error {number})"},
+    {HERO_SYS_WHY_SHELL_DDE_FAILED, HERO_SYS_AT_SHELL, HERO_SYS_OTHER, true, SE_ERR_DDEFAIL, SE_ERR_DDEBUSY,
+     "the program that opens its kind failed its DDE request, or was busy with another (system error {number})"},
+    {HERO_SYS_WHY_SHELL_NO_LIBRARY, HERO_SYS_AT_SHELL, HERO_SYS_OTHER, true, SE_ERR_DLLNOTFOUND, HERO_REASON_NONE,
+     "a library the program that opens its kind needs is not there (system error {number})"},
+    {HERO_SYS_WHY_SHELL_REFUSED, HERO_SYS_AT_SHELL, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the shell refused to open it (system error {number})"},
+
+    /* The item to show: `SHParseDisplayName`, its `HRESULT` read as the
+     * Windows error it carries (`E_OUTOFMEMORY` is every stage's). */
+    {HERO_SYS_WHY_ITEM_NONE, HERO_SYS_AT_ITEM, HERO_SYS_FILE_NOT_FOUND, true, ERROR_FILE_NOT_FOUND,
+     ERROR_PATH_NOT_FOUND, "the shell found nothing at the path now (system error {number})"},
+    {HERO_SYS_WHY_ITEM_DENIED, HERO_SYS_AT_ITEM, HERO_SYS_DENIED, true, ERROR_ACCESS_DENIED, HERO_REASON_NONE,
+     "the shell refused this user the item, or a folder on its path (system error {number})"},
+    {HERO_SYS_WHY_ITEM_REFUSED, HERO_SYS_AT_ITEM, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the shell made no item of the path (system error {number})"},
+
+    /* `SHOpenFolderAndSelectItems`, as the item's stage reads it. */
+    {HERO_SYS_WHY_SHOW_DENIED, HERO_SYS_AT_SHOW, HERO_SYS_DENIED, true, ERROR_ACCESS_DENIED, HERO_REASON_NONE,
+     "Explorer refused this user the item's folder (system error {number})"},
+    {HERO_SYS_WHY_SHOW_REFUSED, HERO_SYS_AT_SHOW, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Explorer refused to show the item (system error {number})"},
+
+    /* `GetEnvironmentStringsW`, whose page names no error: NULL is all. */
+    {HERO_SYS_WHY_ENVIRONMENT_NONE, HERO_SYS_AT_ENVIRONMENT, HERO_SYS_OTHER, true, 0, HERO_REASON_NONE,
+     "the system made no copy of the environment, and told no reason"},
+    {HERO_SYS_WHY_ENVIRONMENT_REFUSED, HERO_SYS_AT_ENVIRONMENT, HERO_SYS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused a copy of the environment (system error {number})"},
+
+    /* `BCryptGenRandom` with the system's preferred generator, its
+     * `NTSTATUS`: the page lists the two this layer never causes. */
+    {HERO_SYS_WHY_RANDOM_ARGUMENT, HERO_SYS_AT_RANDOM, HERO_SYS_OTHER, false,
+     HERO_SYS_REASON_STATUS_INVALID_PARAMETER, HERO_SYS_REASON_STATUS_INVALID_HANDLE,
+     "the generator refused an argument this layer hands it valid: the system's preferred generator and a buffer "
+     "of the count asked (system error {number})"},
+    {HERO_SYS_WHY_RANDOM_REFUSED, HERO_SYS_AT_RANDOM, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system's generator for keys refused (system error {number})"},
+
+    /* `GetConsoleScreenBufferInfo`: a handle that is no console's is
+     * `ERROR_INVALID_HANDLE`, one opened for writing alone
+     * `ERROR_ACCESS_DENIED` (its page: GENERIC_READ). */
+    {HERO_SYS_WHY_TERMINAL_NOT_ONE, HERO_SYS_AT_TERMINAL, HERO_SYS_UNSUPPORTED, true, ERROR_INVALID_HANDLE,
+     HERO_REASON_NONE,
+     "the standard output is a file, a pipe or a device that is no console, so it has no size (system error "
+     "{number})"},
+    {HERO_SYS_WHY_TERMINAL_WRITE_ONLY, HERO_SYS_AT_TERMINAL, HERO_SYS_DENIED, true, ERROR_ACCESS_DENIED,
+     HERO_REASON_NONE,
+     "the standard output is a console this program may only write to, and its size is read through a handle "
+     "that may read it (system error {number})"},
+    {HERO_SYS_WHY_TERMINAL_REFUSED, HERO_SYS_AT_TERMINAL, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell the console's size (system error {number})"},
+
+    /* `ntdll` found, `RtlGetVersion` in it, and its `NTSTATUS`. */
+    {HERO_SYS_WHY_VERSION_NO_NTDLL, HERO_SYS_AT_VERSION, HERO_SYS_UNSUPPORTED, false, ERROR_MOD_NOT_FOUND,
+     HERO_REASON_NONE, "this process has no ntdll.dll, which every Windows process has (system error {number})"},
+    {HERO_SYS_WHY_VERSION_NO_CALL, HERO_SYS_AT_VERSION, HERO_SYS_UNSUPPORTED, false, ERROR_PROC_NOT_FOUND,
+     HERO_REASON_NONE,
+     "ntdll.dll holds no RtlGetVersion, which every Windows since 2000 holds (system error {number})"},
+    {HERO_SYS_WHY_VERSION_REFUSED, HERO_SYS_AT_VERSION, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell its version (system error {number})"},
+
+    {HERO_SYS_WHY_TIMES_REFUSED, HERO_SYS_AT_TIMES, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused this process's processor time (system error {number})"},
+    {HERO_SYS_WHY_MEMORY_REFUSED, HERO_SYS_AT_MEMORY, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell its memory (system error {number})"},
+    {HERO_SYS_WHY_PROCESSORS_REFUSED, HERO_SYS_AT_PROCESSORS, HERO_SYS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused to tell its processors' time (system error {number})"},
+
+    /* Another process: `OpenProcess`'s page names `ERROR_INVALID_PARAMETER`
+     * for the idle process, id 0, which this layer never asks, and
+     * `ERROR_ACCESS_DENIED` for System and CSRSS; an id no process holds is
+     * `ERROR_INVALID_PARAMETER` too as the call answers it, which psutil's
+     * documentation reads the same way (unrun on the day). */
+    {HERO_SYS_WHY_PROCESS_NONE, HERO_SYS_AT_PROCESS, HERO_SYS_NOT_FOUND, true, ERROR_INVALID_PARAMETER,
+     HERO_REASON_NONE, "no process has the id now (system error {number})"},
+    {HERO_SYS_WHY_PROCESS_DENIED, HERO_SYS_AT_PROCESS, HERO_SYS_DENIED, true, ERROR_ACCESS_DENIED, HERO_REASON_NONE,
+     "Windows refuses this program that process: it is the system's own, as System and CSRSS are, or one whose "
+     "rights to read it this program has not (system error {number})"},
+    {HERO_SYS_WHY_PROCESS_REFUSED, HERO_SYS_AT_PROCESS, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell that process's usage (system error {number})"},
+
+    /* `GetIfTable2`: its page names `ERROR_NOT_ENOUGH_MEMORY`, every
+     * stage's, and any other. */
+    {HERO_SYS_WHY_NET_REFUSED, HERO_SYS_AT_NET, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused its table of the network interfaces (system error {number})"},
+#else
+    {HERO_SYS_WHY_HOME_NO_RECORD, HERO_SYS_AT_LAYER, HERO_SYS_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "HOME is not set or is empty, and the system holds no record of this user's id to name the home folder by"},
+    {HERO_SYS_WHY_HOME_NO_FOLDER, HERO_SYS_AT_LAYER, HERO_SYS_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "HOME is not set or is empty, and the system's record of this user names no home folder"},
+    {HERO_SYS_WHY_NAME_NO_RECORD, HERO_SYS_AT_LAYER, HERO_SYS_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "the system holds no record of this user's id, or one that names no user, and USER is not set or is empty"},
+    {HERO_SYS_WHY_TERMINAL_SIZELESS, HERO_SYS_AT_LAYER, HERO_SYS_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "the standard output is a terminal whose size nobody set: it tells 0 columns or 0 rows"},
+#if defined(__APPLE__)
+    {HERO_SYS_WHY_RUNTIME_LONG, HERO_SYS_AT_LAYER, HERO_SYS_LIMIT, false, 0, HERO_REASON_NONE,
+     "the user's temporary folder's path is longer than the 1,024 bytes this layer reads it into, which no such "
+     "path is: Darwin keeps it under /var/folders, in some fifty bytes"},
+#else
+    {HERO_SYS_WHY_RUNTIME_UNSET, HERO_SYS_AT_LAYER, HERO_SYS_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "XDG_RUNTIME_DIR is not set, or names no absolute path: the XDG Base Directory specification leaves the "
+     "program to choose another folder"},
+#endif
+#if defined(__linux__)
+    {HERO_SYS_WHY_PATH_LONG, HERO_SYS_AT_LAYER, HERO_SYS_INVALID, true, 0, HERO_REASON_NONE,
+     "the path is longer than the 4,095 bytes a path holds on this system"},
+    {HERO_SYS_WHY_PROC_LONG, HERO_SYS_AT_LAYER, HERO_SYS_LIMIT, true, 0, HERO_REASON_NONE,
+     "the file of /proc that tells it is longer than the 16 MiB this layer reads of one"},
+    {HERO_SYS_WHY_PROCESS_HIDDEN, HERO_SYS_AT_LAYER, HERO_SYS_DENIED, true, 0, HERO_REASON_NONE,
+     "the process is another user's, and /proc is mounted with hidepid, which hides another user's processes from "
+     "this one (system error {number})"},
+#elif !defined(__APPLE__)
+    {HERO_SYS_WHY_PATH_LONG, HERO_SYS_AT_LAYER, HERO_SYS_INVALID, true, 0, HERO_REASON_NONE,
+     "the path is longer than a path holds on this system"},
+#endif
+#if defined(__APPLE__) || defined(__linux__)
+    {HERO_SYS_WHY_PROCESS_ID_LARGE, HERO_SYS_AT_LAYER, HERO_SYS_INVALID, true, 0, HERO_REASON_NONE,
+     "no process has an id this large: this system's ids are below 2,147,483,648"},
+#else
+    {HERO_SYS_WHY_SYSTEM_UNREAD, HERO_SYS_AT_LAYER, HERO_SYS_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "this layer reads it on Darwin, Linux and Windows, and this system is none of them"},
+#endif
+
+    /* Every stage. */
+    {HERO_SYS_WHY_NO_MEMORY, HERO_SYS_AT_EVERY, HERO_SYS_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the call (system error {number})"},
+    {HERO_SYS_WHY_NO_DESCRIPTOR, HERO_SYS_AT_EVERY, HERO_SYS_LIMIT, true, EMFILE, HERO_REASON_NONE,
+     "this program holds as many descriptors as it may open, and the call needed one more (system error {number})"},
+    {HERO_SYS_WHY_NO_OPEN_FILE, HERO_SYS_AT_EVERY, HERO_SYS_LIMIT, true, ENFILE, HERO_REASON_NONE,
+     "the system holds as many open files as it allows, and the call needed one more (system error {number})"},
+    /* `getpwuid_r` is not asked again; a wait, a read and the generator are,
+     * and never reach this row. */
+    {HERO_SYS_WHY_INTERRUPTED, HERO_SYS_AT_EVERY, HERO_SYS_OTHER, true, EINTR, HERO_REASON_NONE,
+     "a signal came while the system was asked, before it answered (system error {number})"},
+    {HERO_SYS_WHY_FAULT, HERO_SYS_AT_EVERY, HERO_SYS_OTHER, false, EFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_SYS_WHY_BAD_DESCRIPTOR, HERO_SYS_AT_EVERY, HERO_SYS_OTHER, false, EBADF, HERO_REASON_NONE,
+     "the system was handed a descriptor that is not open, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_SYS_WHY_BAD_ARGUMENT, HERO_SYS_AT_EVERY, HERO_SYS_OTHER, false, EINVAL, HERO_REASON_NONE,
+     "the system refused an argument this layer hands it valid (system error {number})"},
+
+    /* The host's name: `gethostname`, into 1,024 bytes. */
+    {HERO_SYS_WHY_HOST_LONG, HERO_SYS_AT_HOST, HERO_SYS_LIMIT, false, ENAMETOOLONG, HERO_REASON_NONE,
+     "the host name is longer than the 1,024 bytes this layer reads it into, which no system's is: a host name "
+     "holds at most 255 (system error {number})"},
+    {HERO_SYS_WHY_HOST_REFUSED, HERO_SYS_AT_HOST, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell the host name (system error {number})"},
+
+    /* The groups: `getgroups`, whose `EINVAL` of a list that grew between
+     * the count and the reading is asked again four times. */
+    {HERO_SYS_WHY_GROUPS_GREW, HERO_SYS_AT_GROUPS, HERO_SYS_OTHER, true, EINVAL, HERO_REASON_NONE,
+     "the process's groups changed between their count and their reading each of the 4 times they were read "
+     "(system error {number})"},
+    {HERO_SYS_WHY_GROUPS_REFUSED, HERO_SYS_AT_GROUPS, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell the process's groups (system error {number})"},
+
+    /* `sysconf`: -1 with no error is a value the system does not tell. */
+    {HERO_SYS_WHY_NUMBERS_NONE, HERO_SYS_AT_NUMBERS, HERO_SYS_OTHER, false, 0, HERO_REASON_NONE,
+     "the system tells no such number: sysconf answered -1 and no error, which it never does of the numbers this "
+     "layer asks"},
+    {HERO_SYS_WHY_NUMBERS_REFUSED, HERO_SYS_AT_NUMBERS, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell the number asked of sysconf (system error {number})"},
+
+    /* The system's record of the user, read into 4,096 bytes where `HOME`
+     * names no folder, and where `USER` names no user. */
+    {HERO_SYS_WHY_HOME_LONG, HERO_SYS_AT_HOME, HERO_SYS_LIMIT, true, ERANGE, HERO_REASON_NONE,
+     "the system's record of this user is longer than the 4,096 bytes this layer reads it into, and HOME is not "
+     "set or is empty (system error {number})"},
+    {HERO_SYS_WHY_HOME_UNREAD, HERO_SYS_AT_HOME, HERO_SYS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not read its record of this user, an input or output error, and HOME is not set or is "
+     "empty (system error {number})"},
+    {HERO_SYS_WHY_HOME_REFUSED, HERO_SYS_AT_HOME, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused its record of this user, and HOME is not set or is empty (system error {number})"},
+    {HERO_SYS_WHY_NAME_LONG, HERO_SYS_AT_NAME, HERO_SYS_LIMIT, true, ERANGE, HERO_REASON_NONE,
+     "the system's record of this user is longer than the 4,096 bytes this layer reads it into, and USER is not "
+     "set or is empty (system error {number})"},
+    {HERO_SYS_WHY_NAME_UNREAD, HERO_SYS_AT_NAME, HERO_SYS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not read its record of this user, an input or output error, and USER is not set or is "
+     "empty (system error {number})"},
+    {HERO_SYS_WHY_NAME_REFUSED, HERO_SYS_AT_NAME, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused its record of this user, and USER is not set or is empty (system error {number})"},
+
+#if defined(__APPLE__)
+    /* Darwin's user's temporary folder: `confstr`. */
+    {HERO_SYS_WHY_RUNTIME_UNDEFINED, HERO_SYS_AT_RUNTIME, HERO_SYS_OTHER, false, 0, HERO_REASON_NONE,
+     "the system defines no user's temporary folder, which Darwin always does"},
+    {HERO_SYS_WHY_RUNTIME_HELPER, HERO_SYS_AT_RUNTIME, HERO_SYS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not ask dirhelper(8), which makes and keeps each user's temporary folder: an input or "
+     "output error (system error {number})"},
+    {HERO_SYS_WHY_RUNTIME_REFUSED, HERO_SYS_AT_RUNTIME, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the user's temporary folder (system error {number})"},
+
+    /* `/usr/bin/open` started: on the sealed system volume, so the reasons
+     * of a path and of a file's form never arise. */
+    {HERO_SYS_WHY_LAUNCH_ARGUMENTS, HERO_SYS_AT_SPAWN, HERO_SYS_LIMIT, true, E2BIG, HERO_REASON_NONE,
+     "the target, with `open`'s other arguments and this program's environment, is more bytes than this system "
+     "hands a program it starts (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_PROCESSES, HERO_SYS_AT_SPAWN, HERO_SYS_LIMIT, true, EAGAIN, HERO_REASON_NONE,
+     "the system starts no more processes now: it holds as many as it allows, in all or for this user (system "
+     "error {number})"},
+    {HERO_SYS_WHY_LAUNCH_MEMORY, HERO_SYS_AT_SPAWN, HERO_SYS_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for a new process, or `open` would need more than this user may take (system "
+     "error {number})"},
+    {HERO_SYS_WHY_LAUNCH_MISSING, HERO_SYS_AT_SPAWN, HERO_SYS_NOT_FOUND, false, ENOENT, HERO_REASON_NONE,
+     "`/usr/bin/open` is not there, which every Darwin keeps on its sealed system volume (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_DENIED, HERO_SYS_AT_SPAWN, HERO_SYS_DENIED, false, EACCES, HERO_REASON_NONE,
+     "this user may not run `/usr/bin/open`, which every user of Darwin may (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_NOT_PROGRAM, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, false, ENOEXEC, HERO_REASON_NONE,
+     "`/usr/bin/open` is no program this system runs, which Darwin's own always is (system error {number})"},
+#if defined(EBADARCH)
+    {HERO_SYS_WHY_LAUNCH_ARCH, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, false, EBADARCH, HERO_REASON_NONE,
+     "`/usr/bin/open` holds no program for this machine's processor, which Darwin's own always does (system error "
+     "{number})"},
+#endif
+    {HERO_SYS_WHY_LAUNCH_LOOPS, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, false, ELOOP, HERO_REASON_NONE,
+     "the path `/usr/bin/open` runs through links that loop, which on Darwin's sealed system volume it never does "
+     "(system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_NAME_LONG, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, false, ENAMETOOLONG, HERO_REASON_NONE,
+     "the path `/usr/bin/open` is longer than this system takes, which it never is (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_THROUGH_FILE, HERO_SYS_AT_SPAWN, HERO_SYS_NOT_FOUND, false, ENOTDIR, HERO_REASON_NONE,
+     "a folder on the path `/usr/bin/open` is a file, which on Darwin's sealed system volume it never is (system "
+     "error {number})"},
+    {HERO_SYS_WHY_LAUNCH_BUSY, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, false, ETXTBSY, HERO_REASON_NONE,
+     "`/usr/bin/open` is open for writing, which on Darwin's sealed system volume it never is (system error "
+     "{number})"},
+    {HERO_SYS_WHY_LAUNCH_UNREAD, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not read `/usr/bin/open`: an input or output error (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_REFUSED, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to start `/usr/bin/open` (system error {number})"},
+#else
+    /* `xdg-open`, or the reveal's `dbus-send`, found by `PATH`: Linux's
+     * posix_spawn(3) answers the errors of clone(2) and, since glibc 2.24,
+     * execve(2)'s. */
+    {HERO_SYS_WHY_LAUNCH_ARGUMENTS, HERO_SYS_AT_SPAWN, HERO_SYS_LIMIT, true, E2BIG, HERO_REASON_NONE,
+     "the target, with `xdg-open`'s other arguments and this program's environment, is more bytes than this "
+     "system hands a program it starts, or the target alone is longer than one argument may be (system error "
+     "{number})"},
+    {HERO_SYS_WHY_LAUNCH_PROCESSES, HERO_SYS_AT_SPAWN, HERO_SYS_LIMIT, true, EAGAIN, HERO_REASON_NONE,
+     "the system starts no more processes now: it holds as many as it allows, in all or for this user (system "
+     "error {number})"},
+#if defined(__linux__)
+    {HERO_SYS_WHY_LAUNCH_MEMORY, HERO_SYS_AT_SPAWN, HERO_SYS_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for a new process, or this program's PID namespace has lost its first "
+     "process, so none may start in it (system error {number})"},
+#else
+    {HERO_SYS_WHY_LAUNCH_MEMORY, HERO_SYS_AT_SPAWN, HERO_SYS_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for a new process (system error {number})"},
+#endif
+    {HERO_SYS_WHY_LAUNCH_MISSING, HERO_SYS_AT_SPAWN, HERO_SYS_NOT_FOUND, true, ENOENT, HERO_REASON_NONE,
+     "no `xdg-open` stands in a folder PATH names, or the one found names an interpreter that is not there "
+     "(system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_DENIED, HERO_SYS_AT_SPAWN, HERO_SYS_DENIED, true, EACCES, HERO_REASON_NONE,
+     "this user may not run the `xdg-open` PATH finds: it, or a folder on its path, is not this user's to run or "
+     "search, or it stands on a file system mounted without execution (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_RULE, HERO_SYS_AT_SPAWN, HERO_SYS_DENIED, true, EPERM, HERO_REASON_NONE,
+     "the system will not run `xdg-open`: a set-user-ID mark this start would not honour, or a rule of this "
+     "system's keeps it from running (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_NOT_PROGRAM, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, ENOEXEC, HERO_REASON_NONE,
+     "the `xdg-open` PATH finds is no program this system runs: neither its machine's own nor a script it reads "
+     "(system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_LOOPS, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, ELOOP, HERO_REASON_NONE,
+     "the path to `xdg-open`, or to the interpreter it names, runs through links that loop, or through more links "
+     "than the system follows (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_NAME_LONG, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, ENAMETOOLONG, HERO_REASON_NONE,
+     "a folder PATH names, with `xdg-open` after it, is longer than a path this system takes, or holds a name "
+     "longer than it takes (system error {number})"},
+    {HERO_SYS_WHY_LAUNCH_THROUGH_FILE, HERO_SYS_AT_SPAWN, HERO_SYS_NOT_FOUND, true, ENOTDIR, HERO_REASON_NONE,
+     "a folder PATH names runs through a file as if it were a folder, so no `xdg-open` stands there (system error "
+     "{number})"},
+    {HERO_SYS_WHY_LAUNCH_BUSY, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, ETXTBSY, HERO_REASON_NONE,
+     "the `xdg-open` PATH finds is open for writing, and the system starts no program while it is written (system "
+     "error {number})"},
+    {HERO_SYS_WHY_LAUNCH_UNREAD, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not read `xdg-open`: an input or output error (system error {number})"},
+#if defined(__linux__)
+    {HERO_SYS_WHY_LAUNCH_LOADER, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, ELIBBAD, EISDIR,
+     "the `xdg-open` PATH finds names a loader that is a folder, or one this system does not run (system error "
+     "{number})"},
+    {HERO_SYS_WHY_LAUNCH_NO_SPAWN, HERO_SYS_AT_SPAWN, HERO_SYS_UNSUPPORTED, false, ENOSYS, HERO_REASON_NONE,
+     "the system starts no process: it has no fork, which every system this layer runs on has (system error "
+     "{number})"},
+#endif
+    {HERO_SYS_WHY_LAUNCH_REFUSED, HERO_SYS_AT_SPAWN, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to start `xdg-open` (system error {number})"},
+#endif
+
+    /* The launcher waited for: `waitpid`, asked again where a signal broke
+     * it. */
+    {HERO_SYS_WHY_WAIT_TAKEN, HERO_SYS_AT_WAIT, HERO_SYS_OTHER, true, ECHILD, HERO_REASON_NONE,
+     "the launcher started and its end was taken before this layer read it: this program ignores SIGCHLD, or a "
+     "handler of its own reaps its children, so whether it opened anything is not known (system error {number})"},
+    {HERO_SYS_WHY_WAIT_REFUSED, HERO_SYS_AT_WAIT, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell how the launcher ended (system error {number})"},
+
+#if defined(__APPLE__)
+    /* `open`'s exit status: 1 for every refusal, its words on the standard
+     * error. */
+    {HERO_SYS_WHY_LAUNCHER_REFUSED, HERO_SYS_AT_LAUNCHER, HERO_SYS_OTHER, true, 1, HERO_REASON_NONE,
+     "`open` refused it and wrote why on the standard error: the path names nothing now, no application opens its "
+     "kind, or the system refused the application it chose (exit status {number})"},
+    {HERO_SYS_WHY_LAUNCHER_STATUS, HERO_SYS_AT_LAUNCHER, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "`open` ended with a status its page gives no meaning to (exit status {number})"},
+    {HERO_SYS_WHY_LAUNCHER_SIGNAL, HERO_SYS_AT_SIGNALLED, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "a signal ended `open` before it answered (signal {number})"},
+#else
+    /* xdg-open(1)'s EXIT CODES, and posix_spawn(3)'s 127. */
+    {HERO_SYS_WHY_LAUNCHER_SYNTAX, HERO_SYS_AT_LAUNCHER, HERO_SYS_OTHER, false, 1, HERO_REASON_NONE,
+     "`xdg-open` refused its command line, which this layer writes as the one target it reads (exit status "
+     "{number})"},
+    {HERO_SYS_WHY_LAUNCHER_NO_FILE, HERO_SYS_AT_LAUNCHER, HERO_SYS_FILE_NOT_FOUND, true, 2, HERO_REASON_NONE,
+     "`xdg-open` found nothing at the path it was handed: it names nothing now (exit status {number})"},
+    {HERO_SYS_WHY_LAUNCHER_NO_TOOL, HERO_SYS_AT_LAUNCHER, HERO_SYS_UNSUPPORTED, true, 3, HERO_REASON_NONE,
+     "`xdg-open` found no program on this machine to open it with: no desktop's own opener, and no browser it "
+     "knows (exit status {number})"},
+    {HERO_SYS_WHY_LAUNCHER_ACTION, HERO_SYS_AT_LAUNCHER, HERO_SYS_OTHER, true, 4, HERO_REASON_NONE,
+     "`xdg-open` found a program to open it with, and that program failed (exit status {number})"},
+    {HERO_SYS_WHY_LAUNCHER_UNRUN, HERO_SYS_AT_LAUNCHER, HERO_SYS_OTHER, true, 127, HERO_REASON_NONE,
+     "`xdg-open` was not run after its start, or a program its script runs is not there (exit status {number})"},
+    {HERO_SYS_WHY_LAUNCHER_STATUS, HERO_SYS_AT_LAUNCHER, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "`xdg-open` ended with a status its page gives no meaning to (exit status {number})"},
+    {HERO_SYS_WHY_LAUNCHER_SIGNAL, HERO_SYS_AT_SIGNALLED, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "a signal ended `xdg-open` before it answered (signal {number})"},
+
+    /* The real path of the folder an item is shown in: realpath(3). */
+    {HERO_SYS_WHY_FOLDER_NONE, HERO_SYS_AT_FOLDER, HERO_SYS_FILE_NOT_FOUND, true, ENOENT, HERO_REASON_NONE,
+     "the folder that holds the item, or a folder on its path, names nothing now (system error {number})"},
+    {HERO_SYS_WHY_FOLDER_THROUGH_FILE, HERO_SYS_AT_FOLDER, HERO_SYS_FILE_NOT_FOUND, true, ENOTDIR, HERO_REASON_NONE,
+     "a folder on the path to the item is a file, so the item names nothing (system error {number})"},
+    {HERO_SYS_WHY_FOLDER_DENIED, HERO_SYS_AT_FOLDER, HERO_SYS_DENIED, true, EACCES, HERO_REASON_NONE,
+     "a folder on the path to the item is not this user's to search or read (system error {number})"},
+    {HERO_SYS_WHY_FOLDER_LOOPS, HERO_SYS_AT_FOLDER, HERO_SYS_INVALID, true, ELOOP, HERO_REASON_NONE,
+     "the path to the item runs through links that loop, or through more links than the system follows (system "
+     "error {number})"},
+    {HERO_SYS_WHY_FOLDER_NAME_LONG, HERO_SYS_AT_FOLDER, HERO_SYS_INVALID, true, ENAMETOOLONG, HERO_REASON_NONE,
+     "the path to the item, once its links are followed, holds a name longer than this system takes, or is longer "
+     "than it takes (system error {number})"},
+    {HERO_SYS_WHY_FOLDER_UNREAD, HERO_SYS_AT_FOLDER, HERO_SYS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not read a folder on the path to the item: an input or output error (system error "
+     "{number})"},
+    {HERO_SYS_WHY_FOLDER_REFUSED, HERO_SYS_AT_FOLDER, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the real path of the item's folder (system error {number})"},
+#endif
+
+    /* The generator: `getentropy`, in pieces of 256 bytes. */
+    {HERO_SYS_WHY_RANDOM_FAILED, HERO_SYS_AT_RANDOM, HERO_SYS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system's generator for keys failed with an error of its own (system error {number})"},
+#if defined(__linux__)
+    {HERO_SYS_WHY_RANDOM_NONE, HERO_SYS_AT_RANDOM, HERO_SYS_UNSUPPORTED, true, ENOSYS, HERO_REASON_NONE,
+     "the kernel has no getrandom, which Linux has had since 3.17 (system error {number})"},
+#endif
+    {HERO_SYS_WHY_RANDOM_REFUSED, HERO_SYS_AT_RANDOM, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system's generator for keys refused (system error {number})"},
+
+    /* The terminal: `ioctl`'s `TIOCGWINSZ` on the standard output. */
+    {HERO_SYS_WHY_TERMINAL_NOT_ONE, HERO_SYS_AT_TERMINAL, HERO_SYS_UNSUPPORTED, true, ENOTTY, HERO_REASON_NONE,
+     "the standard output is a file, a pipe or a device that is no terminal, so it has no size (system error "
+     "{number})"},
+    {HERO_SYS_WHY_TERMINAL_CLOSED, HERO_SYS_AT_TERMINAL, HERO_SYS_UNSUPPORTED, true, EBADF, HERO_REASON_NONE,
+     "the standard output is not open: this program was started with it closed (system error {number})"},
+    {HERO_SYS_WHY_TERMINAL_REFUSED, HERO_SYS_AT_TERMINAL, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell the terminal's size (system error {number})"},
+
+    {HERO_SYS_WHY_VERSION_REFUSED, HERO_SYS_AT_VERSION, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell its version (system error {number})"},
+    {HERO_SYS_WHY_TIMES_REFUSED, HERO_SYS_AT_TIMES, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused this process's processor time (system error {number})"},
+
+    /* The load averages: glibc's `getloadavg` reads /proc/loadavg; Darwin's
+     * asks `sysctl`, and keeps them always. */
+#if defined(__linux__)
+    {HERO_SYS_WHY_LOAD_UNREAD, HERO_SYS_AT_LOAD, HERO_SYS_UNSUPPORTED, true, 0, ENOENT,
+     "/proc/loadavg cannot be read: /proc is not mounted on this system, and Linux tells its load averages there "
+     "alone (system error {number})"},
+#elif defined(__APPLE__)
+    {HERO_SYS_WHY_LOAD_UNTOLD, HERO_SYS_AT_LOAD, HERO_SYS_OTHER, false, 0, HERO_REASON_NONE,
+     "the system told no load averages, and no reason"},
+#else
+    {HERO_SYS_WHY_LOAD_UNTOLD, HERO_SYS_AT_LOAD, HERO_SYS_OTHER, true, 0, HERO_REASON_NONE,
+     "the system told no load averages, and no reason"},
+#endif
+    {HERO_SYS_WHY_LOAD_REFUSED, HERO_SYS_AT_LOAD, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell its load averages (system error {number})"},
+
+#if defined(__APPLE__)
+    /* Darwin's `sysctl`: names that exist, sizes exact, nothing set. An
+     * interface gone between the list and its question, `ENOENT` of the
+     * interface MIB, is left out before this table is asked. */
+    /* sysctl(3)'s three `ENOMEM`: a buffer too short, which this layer's
+     * exact sizes never are, and the memory reading it would lock. */
+    {HERO_SYS_WHY_SYSCTL_SHORT, HERO_SYS_AT_SYSCTL, HERO_SYS_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "reading the value would lock more of this process's memory than it may lock, or the value is longer than "
+     "this layer reads it into, which no value of the names it asks is (system error {number})"},
+    {HERO_SYS_WHY_SYSCTL_UNKNOWN, HERO_SYS_AT_SYSCTL, HERO_SYS_OTHER, false, ENOENT, ENOTDIR,
+     "the system knows no such name of sysctl, which every Darwin knows (system error {number})"},
+    {HERO_SYS_WHY_SYSCTL_REFUSED, HERO_SYS_AT_SYSCTL, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the value asked of sysctl (system error {number})"},
+    /* The Mach calls, which no page documents: their answer told as it is. */
+    {HERO_SYS_WHY_MACH_REFUSED, HERO_SYS_AT_MACH, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the kernel refused the question asked of it (Mach error {number})"},
+
+    /* Another process: `proc_pidinfo`'s `PROC_PIDTASKINFO`, which answers
+     * fewer bytes than its record and sets `errno`. */
+    {HERO_SYS_WHY_PROCESS_NONE, HERO_SYS_AT_PROCESS, HERO_SYS_NOT_FOUND, true, ESRCH, HERO_REASON_NONE,
+     "no running process has the id: none holds it, or the one that holds it has ended and its parent has not yet "
+     "read how, and Darwin tells nothing of a process that has ended (system error {number})"},
+    {HERO_SYS_WHY_PROCESS_DENIED, HERO_SYS_AT_PROCESS, HERO_SYS_DENIED, true, EPERM, HERO_REASON_NONE,
+     "this user may not read that process: it runs as another user, or the system protects it, and Darwin tells a "
+     "program of its own user's processes alone unless it runs as root (system error {number})"},
+    {HERO_SYS_WHY_PROCESS_UNTOLD, HERO_SYS_AT_PROCESS, HERO_SYS_OTHER, false, 0, HERO_REASON_NONE,
+     "proc_pidinfo answered fewer bytes than its record holds, and told no reason"},
+    {HERO_SYS_WHY_PROCESS_REFUSED, HERO_SYS_AT_PROCESS, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell that process's usage (system error {number})"},
+
+    /* The interfaces' list: `if_nameindex`. */
+    {HERO_SYS_WHY_NET_REFUSED, HERO_SYS_AT_NET, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused its list of the network interfaces (system error {number})"},
+#elif defined(__linux__)
+    {HERO_SYS_WHY_MEMORY_REFUSED, HERO_SYS_AT_MEMORY, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused to tell its memory (system error {number})"},
+
+    /* Another process: its files in `/proc/<pid>/`. A file not there is
+     * asked further (`hero_sys_proc_missing`): `/proc` not mounted, a process
+     * `hidepid` hides, or none. */
+    {HERO_SYS_WHY_PROCESS_NONE, HERO_SYS_AT_PROCESS, HERO_SYS_NOT_FOUND, true, ENOENT, ESRCH,
+     "no process holds the id: none has it, or the one that had it ended while it was read (system error "
+     "{number})"},
+    {HERO_SYS_WHY_PROCESS_DENIED, HERO_SYS_AT_PROCESS, HERO_SYS_DENIED, true, EACCES, HERO_REASON_NONE,
+     "this user may not read that process's files in /proc: /proc is mounted with hidepid, which keeps another "
+     "user's processes from it, or a rule of the system's does (system error {number})"},
+    {HERO_SYS_WHY_PROCESS_REFUSED, HERO_SYS_AT_PROCESS, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused that process's files in /proc (system error {number})"},
+
+    /* The machine's files in `/proc`: `stat` and `net/dev`. */
+    {HERO_SYS_WHY_PROC_UNMOUNTED, HERO_SYS_AT_PROC, HERO_SYS_UNSUPPORTED, true, ENOENT, HERO_REASON_NONE,
+     "/proc is not mounted on this system, and Linux tells it there alone (system error {number})"},
+    {HERO_SYS_WHY_PROC_DENIED, HERO_SYS_AT_PROC, HERO_SYS_DENIED, true, EACCES, HERO_REASON_NONE,
+     "this user may not read the file of /proc that tells it: a rule of the system's keeps it from it (system "
+     "error {number})"},
+    {HERO_SYS_WHY_PROC_REFUSED, HERO_SYS_AT_PROC, HERO_SYS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused the file of /proc that tells it (system error {number})"},
+#endif
+#endif
+};
+
+#define HERO_SYS_REASONS (sizeof hero_sys_reasons / sizeof hero_sys_reasons[0])
+
+/* Whether the numbers of `stage` are no system's errors: an exit status, a
+ * signal, a Mach call's answer, ShellExecute's own. Their stages pass over
+ * the rows every stage shares, whose numbers are errors: a launcher's status
+ * of 12 is no `ENOMEM`. */
+static bool hero_sys_own_numbers(int64_t stage) {
+    return stage == HERO_SYS_AT_LAUNCHER || stage == HERO_SYS_AT_SIGNALLED || stage == HERO_SYS_AT_MACH ||
+           stage == HERO_SYS_AT_SHELL;
+}
+
+/* The reason the platform's number `number` is at `stage`: the layer's one
+ * search (`hero_reason_of`), but at a stage of numbers of its own, the
+ * stage's row of the number and then its last row alone. */
+static int64_t hero_sys_reason(int64_t stage, int64_t number) {
+    int64_t last = 0;
+
+    if (!hero_sys_own_numbers(stage)) {
+        return hero_reason_of(hero_sys_reasons, HERO_SYS_REASONS, stage, number);
     }
+    for (size_t at = 0; at < HERO_SYS_REASONS; at += 1) {
+        const hero_reason *row = &hero_sys_reasons[at];
+
+        if (row->stage == stage && hero_reason_holds(row, number)) {
+            return row->why;
+        }
+        if (row->stage == stage && row->number == HERO_REASON_ANY) {
+            last = row->why;
+        }
+    }
+    return last;
+}
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_SYS_OTHER` where this platform holds no row for it. */
+static int64_t hero_sys_fail_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_row(hero_sys_reasons, HERO_SYS_REASONS, why);
+
+    hero_sys_kind = row != NULL ? row->kind : HERO_SYS_OTHER;
+    hero_sys_os = os;
+    hero_sys_why = row != NULL ? why : 0;
+    return -1;
+}
+
+/* The failure the platform's number `code` is at `stage`. */
+static int64_t hero_sys_failed_at(int64_t stage, int64_t code) {
+    return hero_sys_fail_why(hero_sys_reason(stage, code), code);
+}
+
+int64_t hero_sys_last_why(void) {
+    return hero_sys_why;
+}
+
+int64_t hero_sys_whys(void) {
+    return (int64_t)HERO_SYS_REASONS;
+}
+
+int64_t hero_sys_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_SYS_REASONS ? hero_sys_reasons[row].why : 0;
+}
+
+int64_t hero_sys_why_of(int64_t stage, int64_t number) {
+    return hero_sys_reason(stage, number);
+}
+
+int64_t hero_sys_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_sys_reasons, HERO_SYS_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_sys_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_sys_reasons, HERO_SYS_REASONS, why), number, buffer, count);
 }
 
 /* An answer on its way into the caller's buffer: the buffer and its bytes,
@@ -227,7 +919,7 @@ static void hero_sys_put(hero_sys_fill *f, const void *bytes, size_t n) {
 /* What a fill form answers: the bytes of the whole answer. */
 static int64_t hero_sys_filled(const hero_sys_fill *f) {
     if (f->over || f->used > (uint64_t)INT64_MAX) {
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_ANSWER_LONG, 0);
     }
     hero_sys_fine();
     return (int64_t)f->used;
@@ -366,9 +1058,7 @@ int64_t hero_sys_host_name(void *buffer, uint64_t count) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
     if (!GetComputerNameExW(ComputerNameDnsHostname, name, &units)) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(code == ERROR_MORE_DATA ? HERO_SYS_LIMIT : hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_HOST, (int64_t)GetLastError());
     }
     hero_sys_wide(&f, name, units);
     return hero_sys_filled(&f);
@@ -382,47 +1072,51 @@ int64_t hero_sys_parent_pid(void) {
     PROCESSENTRY32W entry;
 
     if (all == INVALID_HANDLE_VALUE) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_PARENT, (int64_t)GetLastError());
     }
     memset(&entry, 0, sizeof entry);
     entry.dwSize = sizeof entry;
-    if (Process32FirstW(all, &entry)) {
-        do {
-            if (entry.th32ProcessID == self) {
-                DWORD parent = entry.th32ParentProcessID;
+    /* The first call's failure is the list's, told by its number; the walk
+     * ending without this process is a list that names it not. */
+    if (!Process32FirstW(all, &entry)) {
+        DWORD code = GetLastError();
 
-                (void)CloseHandle(all);
-                hero_sys_fine();
-                return (int64_t)parent;
-            }
-        } while (Process32NextW(all, &entry));
+        (void)CloseHandle(all);
+        return hero_sys_failed_at(HERO_SYS_AT_PARENT, (int64_t)code);
     }
+    do {
+        if (entry.th32ProcessID == self) {
+            DWORD parent = entry.th32ParentProcessID;
+
+            (void)CloseHandle(all);
+            hero_sys_fine();
+            return (int64_t)parent;
+        }
+    } while (Process32NextW(all, &entry));
     (void)CloseHandle(all);
-    return hero_sys_fail(HERO_SYS_NOT_FOUND, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_PARENT_UNLISTED, 0);
 }
 
 int64_t hero_sys_user_id(void) {
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_NO_USER_IDS, 0);
 }
 
 int64_t hero_sys_effective_user_id(void) {
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_NO_USER_IDS, 0);
 }
 
 int64_t hero_sys_group_id(void) {
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_NO_USER_IDS, 0);
 }
 
 int64_t hero_sys_effective_group_id(void) {
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_NO_USER_IDS, 0);
 }
 
 int64_t hero_sys_groups(int64_t *ids, uint64_t count) {
     (void)ids;
     (void)count;
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_NO_USER_IDS, 0);
 }
 
 int64_t hero_sys_page_size(void) {
@@ -431,7 +1125,7 @@ int64_t hero_sys_page_size(void) {
     memset(&info, 0, sizeof info);
     GetSystemInfo(&info);
     if (info.dwPageSize == 0) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     hero_sys_fine();
     return (int64_t)info.dwPageSize;
@@ -450,12 +1144,22 @@ int64_t hero_sys_processor_count(void) {
     }
     active = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
     if (active == 0) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_NUMBERS, (int64_t)GetLastError());
     }
     hero_sys_fine();
     return (int64_t)active;
+}
+
+/* The number an `HRESULT` is told by: the Windows error it carries, where its
+ * facility is Windows' own (`E_ACCESSDENIED` is 5, `E_INVALIDARG` 87), so a
+ * row reads it as `GetLastError` would be read; the `HRESULT` itself where
+ * it carries none (`E_FAIL`), which no Windows error is, since it is below
+ * 0. */
+static int64_t hero_sys_hresult(HRESULT answer) {
+    if (HRESULT_FACILITY(answer) == FACILITY_WIN32) {
+        return (int64_t)HRESULT_CODE(answer);
+    }
+    return (int64_t)answer;
 }
 
 /* A known folder's path. The system allocates it and `CoTaskMemFree` gives it
@@ -470,13 +1174,11 @@ static int64_t hero_sys_known(void *buffer, uint64_t count, const KNOWNFOLDERID 
     }
     answer = SHGetKnownFolderPath(which, 0, NULL, &wide);
     if (FAILED(answer) || wide == NULL) {
-        int64_t kind = HERO_SYS_OTHER;
-
-        if (FAILED(answer) && HRESULT_FACILITY(answer) == FACILITY_WIN32) {
-            kind = hero_sys_kind_of((int64_t)HRESULT_CODE(answer));
-        }
         CoTaskMemFree(wide);
-        return hero_sys_fail(kind, (int64_t)answer);
+        if (!FAILED(answer)) {
+            return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
+        }
+        return hero_sys_failed_at(HERO_SYS_AT_HOME, hero_sys_hresult(answer));
     }
     hero_sys_wide(&f, wide, wcslen(wide));
     CoTaskMemFree(wide);
@@ -507,7 +1209,7 @@ int64_t hero_sys_runtime_folder(void *buffer, uint64_t count) {
     if (!hero_sys_room(buffer, count)) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_RUNTIME_NONE, 0);
 }
 
 /* ShellExecuteW answers a number above 32 where it did what it was asked, and
@@ -526,17 +1228,17 @@ int64_t hero_sys_open(const char *target) {
     }
     units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, target, -1, NULL, 0);
     if (units <= 0) {
-        return hero_sys_fail(HERO_SYS_INVALID, (int64_t)GetLastError());
+        return hero_sys_failed_at(HERO_SYS_AT_TEXT, (int64_t)GetLastError());
     }
     wide = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, (SIZE_T)units * sizeof(WCHAR));
     if (wide == NULL) {
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_NO_ROOM, 0);
     }
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, target, -1, wide, units) != units) {
         DWORD why = GetLastError();
 
         HeapFree(GetProcessHeap(), 0, wide);
-        return hero_sys_fail(HERO_SYS_INVALID, (int64_t)why);
+        return hero_sys_failed_at(HERO_SYS_AT_TEXT, (int64_t)why);
     }
     began = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
     answer = ShellExecuteW(NULL, L"open", wide, NULL, NULL, SW_SHOWNORMAL);
@@ -549,21 +1251,7 @@ int64_t hero_sys_open(const char *target) {
         hero_sys_fine();
         return 0;
     }
-    switch (code) {
-    case SE_ERR_FNF:
-    case SE_ERR_PNF:
-        return hero_sys_fail(HERO_SYS_NOT_FOUND, (int64_t)code);
-    case SE_ERR_ACCESSDENIED:
-        return hero_sys_fail(HERO_SYS_DENIED, (int64_t)code);
-    case 0:
-    case SE_ERR_OOM:
-        return hero_sys_fail(HERO_SYS_LIMIT, (int64_t)code);
-    case SE_ERR_NOASSOC:
-    case SE_ERR_ASSOCINCOMPLETE:
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, (int64_t)code);
-    default:
-        return hero_sys_fail(HERO_SYS_OTHER, (int64_t)code);
-    }
+    return hero_sys_failed_at(HERO_SYS_AT_SHELL, (int64_t)code);
 }
 
 /* `SHOpenFolderAndSelectItems` on the item's shell identifier, made from its
@@ -576,6 +1264,7 @@ int64_t hero_sys_reveal(const char *path) {
     int units = 0;
     DWORD need = 0;
     HRESULT began = S_OK;
+    HRESULT made = S_OK;
     HRESULT shown = S_OK;
     PIDLIST_ABSOLUTE item = NULL;
 
@@ -584,41 +1273,44 @@ int64_t hero_sys_reveal(const char *path) {
     }
     units = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, NULL, 0);
     if (units <= 0) {
-        return hero_sys_fail(HERO_SYS_INVALID, (int64_t)GetLastError());
+        return hero_sys_failed_at(HERO_SYS_AT_TEXT, (int64_t)GetLastError());
     }
     wide = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, (SIZE_T)units * sizeof(WCHAR));
     if (wide == NULL) {
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_NO_ROOM, 0);
     }
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide, units) != units) {
         DWORD why = GetLastError();
 
         HeapFree(GetProcessHeap(), 0, wide);
-        return hero_sys_fail(HERO_SYS_INVALID, (int64_t)why);
+        return hero_sys_failed_at(HERO_SYS_AT_TEXT, (int64_t)why);
     }
     need = GetFullPathNameW(wide, 0, NULL, NULL);
     if (need == 0) {
         DWORD why = GetLastError();
 
         HeapFree(GetProcessHeap(), 0, wide);
-        return hero_sys_fail(HERO_SYS_INVALID, (int64_t)why);
+        return hero_sys_failed_at(HERO_SYS_AT_FOLDER, (int64_t)why);
     }
     full = (WCHAR *)HeapAlloc(GetProcessHeap(), 0, (SIZE_T)need * sizeof(WCHAR));
     if (full == NULL) {
         HeapFree(GetProcessHeap(), 0, wide);
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_NO_ROOM, 0);
     }
     if (GetFullPathNameW(wide, need, full, NULL) == 0) {
         DWORD why = GetLastError();
 
         HeapFree(GetProcessHeap(), 0, full);
         HeapFree(GetProcessHeap(), 0, wide);
-        return hero_sys_fail(HERO_SYS_INVALID, (int64_t)why);
+        return hero_sys_failed_at(HERO_SYS_AT_FOLDER, (int64_t)why);
     }
     HeapFree(GetProcessHeap(), 0, wide);
     began = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
-    item = ILCreateFromPathW(full);
-    if (item != NULL) {
+    /* `SHParseDisplayName` answers an `HRESULT` where it made no item;
+     * `ILCreateFromPathW`, used until then, answers NULL alone, and its page
+     * names no reason, so a path gone and no memory read alike. */
+    made = SHParseDisplayName(full, NULL, &item, 0, NULL);
+    if (SUCCEEDED(made) && item != NULL) {
         shown = SHOpenFolderAndSelectItems(item, 0, NULL, 0);
         ILFree(item);
     }
@@ -626,11 +1318,14 @@ int64_t hero_sys_reveal(const char *path) {
         CoUninitialize();
     }
     HeapFree(GetProcessHeap(), 0, full);
+    if (FAILED(made)) {
+        return hero_sys_failed_at(HERO_SYS_AT_ITEM, hero_sys_hresult(made));
+    }
     if (item == NULL) {
-        return hero_sys_fail(HERO_SYS_NOT_FOUND, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     if (FAILED(shown)) {
-        return hero_sys_fail(shown == E_ACCESSDENIED ? HERO_SYS_DENIED : HERO_SYS_OTHER, (int64_t)shown);
+        return hero_sys_failed_at(HERO_SYS_AT_SHOW, hero_sys_hresult(shown));
     }
     hero_sys_fine();
     return 0;
@@ -725,11 +1420,10 @@ int64_t hero_sys_environment(void *buffer, uint64_t count) {
     if (!hero_sys_room(buffer, count)) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
+    SetLastError(0);
     block = GetEnvironmentStringsW();
     if (block == NULL) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(code == 0 ? HERO_SYS_LIMIT : hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_ENVIRONMENT, (int64_t)GetLastError());
     }
     for (const WCHAR *e = block; *e != L'\0'; e += wcslen(e) + 1) {
         size_t whole = wcslen(e);
@@ -753,7 +1447,7 @@ int64_t hero_sys_environment(void *buffer, uint64_t count) {
         read = hero_sys_value_of(e, units, &value, &length);
         if (read == HERO_SYS_VALUE_NO_ROOM) {
             (void)FreeEnvironmentStringsW(block);
-            return hero_sys_fail(HERO_SYS_LIMIT, 0);
+            return hero_sys_fail_why(HERO_SYS_WHY_NO_ROOM, 0);
         }
         hero_sys_wide(&f, e, units + 1);
         if (read == HERO_SYS_VALUE_GIVEN) {
@@ -780,7 +1474,7 @@ int64_t hero_sys_random(void *buffer, uint64_t count) {
         NTSTATUS status = BCryptGenRandom(NULL, at, chunk, BCRYPT_USE_SYSTEM_PREFERRED_RNG);
 
         if (status < 0) {
-            return hero_sys_fail(HERO_SYS_OTHER, (int64_t)status);
+            return hero_sys_failed_at(HERO_SYS_AT_RANDOM, (int64_t)status);
         }
         at += chunk;
         left -= chunk;
@@ -798,18 +1492,23 @@ int64_t hero_sys_terminal_size(int64_t *columns, int64_t *rows) {
     if (columns == NULL || rows == NULL) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
+    /* NULL is a process started with no standard output (GetStdHandle's
+     * page); `INVALID_HANDLE_VALUE` the call refused, by its number. */
     out = GetStdHandle(STD_OUTPUT_HANDLE);
-    if (out == NULL || out == INVALID_HANDLE_VALUE) {
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    if (out == NULL) {
+        return hero_sys_fail_why(HERO_SYS_WHY_TERMINAL_NO_OUTPUT, 0);
+    }
+    if (out == INVALID_HANDLE_VALUE) {
+        return hero_sys_failed_at(HERO_SYS_AT_TERMINAL, (int64_t)GetLastError());
     }
     memset(&info, 0, sizeof info);
     if (!GetConsoleScreenBufferInfo(out, &info)) {
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, (int64_t)GetLastError());
+        return hero_sys_failed_at(HERO_SYS_AT_TERMINAL, (int64_t)GetLastError());
     }
     wide = (int64_t)info.srWindow.Right - (int64_t)info.srWindow.Left + 1;
     tall = (int64_t)info.srWindow.Bottom - (int64_t)info.srWindow.Top + 1;
     if (wide <= 0 || tall <= 0) {
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TERMINAL_SIZELESS, 0);
     }
     *columns = wide;
     *rows = tall;
@@ -854,15 +1553,11 @@ int64_t hero_sys_system_version(void *buffer, uint64_t count) {
      * found rather than loaded, and nothing is given back. */
     ntdll = GetModuleHandleW(L"ntdll.dll");
     if (ntdll == NULL) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, code);
+        return hero_sys_failed_at(HERO_SYS_AT_VERSION, (int64_t)GetLastError());
     }
     found = GetProcAddress(ntdll, "RtlGetVersion");
     if (found == NULL) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, code);
+        return hero_sys_failed_at(HERO_SYS_AT_VERSION, (int64_t)GetLastError());
     }
     /* Through the one function type C lets any other become and come back
      * from, so no cast joins two unrelated shapes. */
@@ -871,7 +1566,7 @@ int64_t hero_sys_system_version(void *buffer, uint64_t count) {
     info.dwOSVersionInfoSize = sizeof info;
     status = version(&info);
     if (status < 0) {
-        return hero_sys_fail(HERO_SYS_OTHER, (int64_t)status);
+        return hero_sys_failed_at(HERO_SYS_AT_VERSION, (int64_t)status);
     }
     hero_sys_decimal(&f, info.dwMajorVersion);
     hero_sys_put(&f, ".", 1);
@@ -891,9 +1586,7 @@ int64_t hero_sys_user_name(void *buffer, uint64_t count) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
     if (!GetUserNameW(name, &units)) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(code == ERROR_INSUFFICIENT_BUFFER ? HERO_SYS_LIMIT : hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_NAME, (int64_t)GetLastError());
     }
     /* `units` counts the zero unit that ends the name; the name is read up
      * to that unit and never past the room. */
@@ -901,7 +1594,7 @@ int64_t hero_sys_user_name(void *buffer, uint64_t count) {
         length += 1;
     }
     if (length == 0) {
-        return hero_sys_fail(HERO_SYS_NOT_FOUND, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_NAME_NO_RECORD, 0);
     }
     hero_sys_wide(&f, name, length);
     return hero_sys_filled(&f);
@@ -930,12 +1623,10 @@ int64_t hero_sys_process_times(int64_t *user_ns, int64_t *system_ns) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
     if (!GetProcessTimes(GetCurrentProcess(), &created, &ended, &kernel, &user)) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_TIMES, (int64_t)GetLastError());
     }
     if (!hero_sys_filetime(&user, &in_user) || !hero_sys_filetime(&kernel, &in_system)) {
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *user_ns = in_user;
     *system_ns = in_system;
@@ -948,7 +1639,7 @@ int64_t hero_sys_load_average(int64_t *one, int64_t *five, int64_t *fifteen) {
     if (one == NULL || five == NULL || fifteen == NULL) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_LOAD_WINDOWS, 0);
 }
 
 /* `ullAvailPhys` is the memory of the standby, free and zeroed lists, which
@@ -964,12 +1655,13 @@ int64_t hero_sys_memory(int64_t *total, int64_t *available) {
     memset(&status, 0, sizeof status);
     status.dwLength = (DWORD)sizeof status;
     if (!GlobalMemoryStatusEx(&status)) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_MEMORY, (int64_t)GetLastError());
     }
-    if (status.ullTotalPhys == 0 || status.ullTotalPhys > (DWORDLONG)INT64_MAX) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+    if (status.ullTotalPhys == 0) {
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
+    }
+    if (status.ullTotalPhys > (DWORDLONG)INT64_MAX) {
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     free_now = status.ullAvailPhys < status.ullTotalPhys ? status.ullAvailPhys : status.ullTotalPhys;
     *total = (int64_t)status.ullTotalPhys;
@@ -1000,17 +1692,15 @@ int64_t hero_sys_cpu_times(int64_t *user_us, int64_t *system_us, int64_t *idle_u
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
     if (!GetSystemTimes(&idle, &kernel, &user)) {
-        DWORD code = GetLastError();
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_PROCESSORS, (int64_t)GetLastError());
     }
     in_idle = hero_sys_units(&idle);
     in_kernel = hero_sys_units(&kernel);
     if (in_kernel < in_idle) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     if (!hero_sys_scaled(in_idle, 1, 10, &idle_now) || !hero_sys_scaled(in_kernel - in_idle, 1, 10, &system_now) || !hero_sys_scaled(hero_sys_units(&user), 1, 10, &user_now)) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *user_us = user_now;
     *system_us = system_now;
@@ -1041,13 +1731,15 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
     if (resident == NULL || virtual_bytes == NULL || user_ns == NULL || system_ns == NULL) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    if (pid < 1 || pid > (int64_t)MAXDWORD) {
+    if (pid < 1) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
+    }
+    if (pid > (int64_t)MAXDWORD) {
+        return hero_sys_fail_why(HERO_SYS_WHY_PROCESS_ID_LARGE, 0);
     }
     process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, (DWORD)pid);
     if (process == NULL) {
-        code = GetLastError();
-        return hero_sys_fail(code == ERROR_INVALID_PARAMETER ? HERO_SYS_NOT_FOUND : hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_PROCESS, (int64_t)GetLastError());
     }
     memset(&counters, 0, sizeof counters);
     counters.cb = (DWORD)sizeof counters;
@@ -1062,13 +1754,13 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
     }
     (void)CloseHandle(process);
     if (!timed || !counted) {
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_PROCESS, (int64_t)code);
     }
     if (!hero_sys_filetime(&user, &in_user) || !hero_sys_filetime(&kernel, &in_system)) {
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     if ((uint64_t)counters.WorkingSetSize > (uint64_t)INT64_MAX || (uint64_t)counters.PagefileUsage > (uint64_t)INT64_MAX) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *resident = (int64_t)counters.WorkingSetSize;
     *virtual_bytes = (int64_t)counters.PagefileUsage;
@@ -1093,8 +1785,11 @@ int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
     code = GetIfTable2(&table);
-    if (code != NO_ERROR || table == NULL) {
-        return hero_sys_fail(code == NO_ERROR ? HERO_SYS_OTHER : hero_sys_kind_of((int64_t)code), (int64_t)code);
+    if (code != NO_ERROR) {
+        return hero_sys_failed_at(HERO_SYS_AT_NET, (int64_t)code);
+    }
+    if (table == NULL) {
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     for (ULONG i = 0; i < table->NumEntries && !over; i += 1) {
         const MIB_IF_ROW2 *row = &table->Table[i];
@@ -1121,7 +1816,7 @@ int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
     }
     FreeMibTable(table);
     if (over) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     return hero_sys_filled(&f);
 }
@@ -1156,9 +1851,7 @@ int64_t hero_sys_host_name(void *buffer, uint64_t count) {
      * zeroed, and its last byte is never the system's. */
     memset(name, 0, sizeof name);
     if (gethostname(name, HERO_SYS_NAME_ROOM) != 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_HOST, (int64_t)errno);
     }
     hero_sys_text(&f, name);
     return hero_sys_filled(&f);
@@ -1198,9 +1891,7 @@ int64_t hero_sys_groups(int64_t *ids, uint64_t count) {
         int got = 0;
 
         if (have < 0) {
-            int code = errno;
-
-            return hero_sys_fail(hero_sys_kind_of(code), code);
+            return hero_sys_failed_at(HERO_SYS_AT_GROUPS, (int64_t)errno);
         }
         if (have == 0 || (uint64_t)have > count) {
             hero_sys_fine();
@@ -1214,7 +1905,7 @@ int64_t hero_sys_groups(int64_t *ids, uint64_t count) {
             if (code == EINVAL) {
                 continue;
             }
-            return hero_sys_fail(hero_sys_kind_of(code), code);
+            return hero_sys_failed_at(HERO_SYS_AT_GROUPS, (int64_t)code);
         }
         for (int i = got - 1; i >= 0; i -= 1) {
             gid_t id;
@@ -1227,7 +1918,7 @@ int64_t hero_sys_groups(int64_t *ids, uint64_t count) {
         hero_sys_fine();
         return (int64_t)got;
     }
-    return hero_sys_fail(HERO_SYS_OTHER, EINVAL);
+    return hero_sys_failed_at(HERO_SYS_AT_GROUPS, EINVAL);
 }
 
 int64_t hero_sys_page_size(void) {
@@ -1236,9 +1927,7 @@ int64_t hero_sys_page_size(void) {
     errno = 0;
     page = sysconf(_SC_PAGESIZE);
     if (page <= 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_NUMBERS, (int64_t)errno);
     }
     hero_sys_fine();
     return (int64_t)page;
@@ -1274,17 +1963,27 @@ int64_t hero_sys_processor_count(void) {
     errno = 0;
     online = sysconf(_SC_NPROCESSORS_ONLN);
     if (online <= 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_NUMBERS, (int64_t)errno);
     }
     hero_sys_fine();
     return (int64_t)online;
 }
 
+/* Whether `getpwuid_r`'s answer `refused`, with no record found, is no
+ * record of the id. Darwin answers 0; Linux's getpwnam(3) lists `0 or ENOENT
+ * or ESRCH or EBADF or EPERM or ...` under *the given name or uid was not
+ * found*, as a module of the system's name service may answer it. */
+static bool hero_sys_no_record(int refused) {
+#if defined(__linux__)
+    return refused == 0 || refused == ENOENT || refused == ESRCH || refused == EBADF || refused == EPERM;
+#else
+    return refused == 0;
+#endif
+}
+
 /* The user's home folder: `$HOME`, or where it is unset or empty the folder
  * the system's record of the user names, read into `room`. NULL with the
- * kind set where neither names one. */
+ * failure set where neither names one. */
 static const char *hero_sys_home(char *room, size_t size) {
     const char *home = getenv("HOME");
     struct passwd record;
@@ -1295,12 +1994,16 @@ static const char *hero_sys_home(char *room, size_t size) {
         return home;
     }
     refused = getpwuid_r(getuid(), &record, room, size, &found);
-    if (refused != 0) {
-        (void)hero_sys_fail(refused == ERANGE ? HERO_SYS_LIMIT : hero_sys_kind_of(refused), refused);
+    if (found == NULL) {
+        if (hero_sys_no_record(refused)) {
+            (void)hero_sys_fail_why(HERO_SYS_WHY_HOME_NO_RECORD, refused);
+        } else {
+            (void)hero_sys_failed_at(HERO_SYS_AT_HOME, refused);
+        }
         return NULL;
     }
-    if (found == NULL || found->pw_dir == NULL || found->pw_dir[0] == '\0') {
-        (void)hero_sys_fail(HERO_SYS_NOT_FOUND, 0);
+    if (found->pw_dir == NULL || found->pw_dir[0] == '\0') {
+        (void)hero_sys_fail_why(HERO_SYS_WHY_HOME_NO_FOLDER, 0);
         return NULL;
     }
     return found->pw_dir;
@@ -1403,12 +2106,10 @@ int64_t hero_sys_runtime_folder(void *buffer, uint64_t count) {
         errno = 0;
         needed = confstr(_CS_DARWIN_USER_TEMP_DIR, room, sizeof room);
         if (needed == 0) {
-            int why = errno;
-
-            return hero_sys_fail(why != 0 ? hero_sys_kind_of(why) : HERO_SYS_NOT_FOUND, why);
+            return hero_sys_failed_at(HERO_SYS_AT_RUNTIME, (int64_t)errno);
         }
         if (needed > sizeof room) {
-            return hero_sys_fail(HERO_SYS_LIMIT, 0);
+            return hero_sys_fail_why(HERO_SYS_WHY_RUNTIME_LONG, 0);
         }
         length = strlen(room);
         while (length > 1 && room[length - 1] == '/') {
@@ -1421,7 +2122,7 @@ int64_t hero_sys_runtime_folder(void *buffer, uint64_t count) {
         const char *named = getenv("XDG_RUNTIME_DIR");
 
         if (named == NULL || named[0] != '/') {
-            return hero_sys_fail(HERO_SYS_NOT_FOUND, 0);
+            return hero_sys_fail_why(HERO_SYS_WHY_RUNTIME_UNSET, 0);
         }
         hero_sys_text(&f, named);
     }
@@ -1434,10 +2135,11 @@ int64_t hero_sys_runtime_folder(void *buffer, uint64_t count) {
  * program set (a runtime that ignores SIGPIPE, a thread that blocks SIGINT),
  * its output and errors sent to `/dev/null` where `quiet`, and waits for it,
  * a wait that a signal breaks asked again. A name with a `/` is that file,
- * any other is found by `PATH`. 0 with `*code` its exit status, 128 and the
- * signal's number where a signal ended it; -1 with the failure set where it
- * could not be started, `HERO_SYS_NOT_FOUND` where it is not there. */
-static int64_t hero_sys_launch(char *const arguments[], bool quiet, int *code) {
+ * any other is found by `PATH`. 0 with `*code` its exit status and
+ * `*by_signal` 0, or `*by_signal` the signal that ended it; -1 with the failure
+ * set where it could not be started (`HERO_SYS_AT_SPAWN`) or its end was not
+ * read (`HERO_SYS_AT_WAIT`). */
+static int64_t hero_sys_launch(char *const arguments[], bool quiet, int *code, int *by_signal) {
 #if defined(__APPLE__)
     char **environment = *_NSGetEnviron();
 #else
@@ -1453,12 +2155,12 @@ static int64_t hero_sys_launch(char *const arguments[], bool quiet, int *code) {
 
     refused = posix_spawnattr_init(&attributes);
     if (refused != 0) {
-        return hero_sys_fail(hero_sys_kind_of(refused), refused);
+        return hero_sys_failed_at(HERO_SYS_AT_SPAWN, refused);
     }
     refused = posix_spawn_file_actions_init(&actions);
     if (refused != 0) {
         (void)posix_spawnattr_destroy(&attributes);
-        return hero_sys_fail(hero_sys_kind_of(refused), refused);
+        return hero_sys_failed_at(HERO_SYS_AT_SPAWN, refused);
     }
     sigemptyset(&none);
     sigfillset(&every);
@@ -1487,43 +2189,40 @@ static int64_t hero_sys_launch(char *const arguments[], bool quiet, int *code) {
     (void)posix_spawn_file_actions_destroy(&actions);
     (void)posix_spawnattr_destroy(&attributes);
     if (refused != 0) {
-        return hero_sys_fail(refused == ENOENT ? HERO_SYS_NOT_FOUND : hero_sys_kind_of(refused), refused);
+        return hero_sys_failed_at(HERO_SYS_AT_SPAWN, refused);
     }
     while (waitpid(child, &status, 0) < 0) {
         int why = errno;
 
         if (why != EINTR) {
-            return hero_sys_fail(hero_sys_kind_of(why), why);
+            return hero_sys_failed_at(HERO_SYS_AT_WAIT, why);
         }
     }
+    *by_signal = 0;
     if (WIFEXITED(status)) {
         *code = WEXITSTATUS(status);
     } else if (WIFSIGNALED(status)) {
-        *code = 128 + WTERMSIG(status);
+        *code = 0;
+        *by_signal = WTERMSIG(status);
     } else {
         *code = status;
     }
     return 0;
 }
 
-/* What the launcher's exit status `code` answers: 0 for 0; on every POSIX
- * but Darwin xdg-open's 2, a file that is not there, `HERO_SYS_NOT_FOUND`,
- * and its 3, no tool to open with, `HERO_SYS_UNSUPPORTED`; any other the
- * status itself, as `HERO_SYS_OTHER`. */
-static int64_t hero_sys_launched(int code) {
+/* What the launcher's end answers: 0 for an exit status of 0; the reason of
+ * any other status (`HERO_SYS_AT_LAUNCHER`, the status the number), and of
+ * a signal that ended it (`HERO_SYS_AT_SIGNALLED`, the signal the number),
+ * never a status read as a system's error. */
+static int64_t hero_sys_launched(int code, int by_signal) {
+    if (by_signal != 0) {
+        return hero_sys_failed_at(HERO_SYS_AT_SIGNALLED, by_signal);
+    }
     if (code == 0) {
         hero_sys_fine();
         return 0;
     }
-#if !defined(__APPLE__)
-    if (code == 2) {
-        return hero_sys_fail(HERO_SYS_NOT_FOUND, code);
-    }
-    if (code == 3) {
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, code);
-    }
-#endif
-    return hero_sys_fail(HERO_SYS_OTHER, code);
+    return hero_sys_failed_at(HERO_SYS_AT_LAUNCHER, code);
 }
 
 #if defined(__APPLE__)
@@ -1536,6 +2235,7 @@ int64_t hero_sys_open(const char *target) {
     char opener[] = HERO_SYS_OPENER;
     char *arguments[3];
     int code = 0;
+    int by_signal = 0;
 
     if (target == NULL || target[0] == '\0') {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
@@ -1543,10 +2243,10 @@ int64_t hero_sys_open(const char *target) {
     arguments[0] = opener;
     arguments[1] = (char *)(uintptr_t)target;
     arguments[2] = NULL;
-    if (hero_sys_launch(arguments, false, &code) != 0) {
+    if (hero_sys_launch(arguments, false, &code, &by_signal) != 0) {
         return -1;
     }
-    return hero_sys_launched(code);
+    return hero_sys_launched(code, by_signal);
 }
 
 #if !defined(__APPLE__)
@@ -1577,6 +2277,7 @@ static bool hero_sys_uri_plain(unsigned char c) {
  * selected, as Chromium's `ShowItemInFolder` falls back. */
 int64_t hero_sys_reveal(const char *path) {
     int code = 0;
+    int by_signal = 0;
 
     if (path == NULL || path[0] == '\0') {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
@@ -1591,10 +2292,10 @@ int64_t hero_sys_reveal(const char *path) {
         arguments[1] = flag;
         arguments[2] = (char *)(uintptr_t)path;
         arguments[3] = NULL;
-        if (hero_sys_launch(arguments, false, &code) != 0) {
+        if (hero_sys_launch(arguments, false, &code, &by_signal) != 0) {
             return -1;
         }
-        return hero_sys_launched(code);
+        return hero_sys_launched(code, by_signal);
     }
 #else
     {
@@ -1620,7 +2321,7 @@ int64_t hero_sys_reveal(const char *path) {
         char *folder_arguments[3];
 
         if (length >= sizeof trimmed) {
-            return hero_sys_fail(HERO_SYS_INVALID, ENAMETOOLONG);
+            return hero_sys_fail_why(HERO_SYS_WHY_PATH_LONG, 0);
         }
         memcpy(trimmed, path, length + 1);
         while (length > 1 && trimmed[length - 1] == '/') {
@@ -1646,25 +2347,21 @@ int64_t hero_sys_reveal(const char *path) {
             size_t folder_length = strlen(folder);
 
             if (folder_length + 1 + strlen(name) >= sizeof whole) {
-                return hero_sys_fail(HERO_SYS_INVALID, ENAMETOOLONG);
+                return hero_sys_fail_why(HERO_SYS_WHY_PATH_LONG, 0);
             }
             memcpy(whole, folder, folder_length);
             whole[folder_length] = '/';
             memcpy(whole + folder_length + 1, name, strlen(name) + 1);
             if (realpath(whole, real) == NULL) {
-                int why = errno;
-
-                return hero_sys_fail(why == ENOENT ? HERO_SYS_NOT_FOUND : hero_sys_kind_of(why), why);
+                return hero_sys_failed_at(HERO_SYS_AT_FOLDER, (int64_t)errno);
             }
             name = "";
         } else if (realpath(folder, real) == NULL) {
-            int why = errno;
-
-            return hero_sys_fail(why == ENOENT ? HERO_SYS_NOT_FOUND : hero_sys_kind_of(why), why);
+            return hero_sys_failed_at(HERO_SYS_AT_FOLDER, (int64_t)errno);
         }
         uri = hero_layer_alloc(HERO_SYS_URI);
         if (uri == NULL) {
-            return hero_sys_fail(HERO_SYS_LIMIT, 0);
+            return hero_sys_fail_why(HERO_SYS_WHY_NO_ROOM, 0);
         }
         memcpy(uri, "array:string:file://", 20);
         at = 20;
@@ -1698,7 +2395,7 @@ int64_t hero_sys_reveal(const char *path) {
         arguments[7] = uri;
         arguments[8] = startup;
         arguments[9] = NULL;
-        if (hero_sys_launch(arguments, true, &code) == 0 && code == 0) {
+        if (hero_sys_launch(arguments, true, &code, &by_signal) == 0 && code == 0 && by_signal == 0) {
             hero_layer_free(uri);
             hero_sys_fine();
             return 0;
@@ -1717,10 +2414,10 @@ int64_t hero_sys_reveal(const char *path) {
         folder_arguments[0] = opener;
         folder_arguments[1] = real;
         folder_arguments[2] = NULL;
-        if (hero_sys_launch(folder_arguments, false, &code) != 0) {
+        if (hero_sys_launch(folder_arguments, false, &code, &by_signal) != 0) {
             return -1;
         }
-        return hero_sys_launched(code);
+        return hero_sys_launched(code, by_signal);
     }
 #endif
 }
@@ -1765,7 +2462,7 @@ int64_t hero_sys_random(void *buffer, uint64_t count) {
             if (code == EINTR) {
                 continue;
             }
-            return hero_sys_fail(hero_sys_kind_of(code), code);
+            return hero_sys_failed_at(HERO_SYS_AT_RANDOM, code);
         }
         at += chunk;
         left -= chunk;
@@ -1781,13 +2478,13 @@ int64_t hero_sys_terminal_size(int64_t *columns, int64_t *rows) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
     memset(&size, 0, sizeof size);
-    /* Whatever the system refuses it with, an output that does not answer
-     * this is no terminal that tells a size. */
+    /* `ENOTTY` is an output that is no terminal, `EBADF` one not open; each
+     * its own row, and anything else its stage's last. */
     if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &size) != 0) {
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, (int64_t)errno);
+        return hero_sys_failed_at(HERO_SYS_AT_TERMINAL, (int64_t)errno);
     }
     if (size.ws_col == 0 || size.ws_row == 0) {
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TERMINAL_SIZELESS, 0);
     }
     *columns = (int64_t)size.ws_col;
     *rows = (int64_t)size.ws_row;
@@ -1817,16 +2514,14 @@ int64_t hero_sys_system_version(void *buffer, uint64_t count) {
     }
     memset(&names, 0, sizeof names);
     if (uname(&names) < 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_VERSION, (int64_t)errno);
     }
     /* POSIX ends the field with a zero byte; it is read no further than the
      * field either way. */
     end = memchr(names.release, '\0', sizeof names.release);
     length = end != NULL ? (size_t)(end - names.release) : sizeof names.release;
     if (length == 0) {
-        return hero_sys_fail(HERO_SYS_NOT_FOUND, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     hero_sys_put(&f, names.release, length);
     return hero_sys_filled(&f);
@@ -1849,10 +2544,10 @@ int64_t hero_sys_user_name(void *buffer, uint64_t count) {
     } else {
         name = getenv("USER");
         if (name == NULL || name[0] == '\0') {
-            if (refused != 0) {
-                return hero_sys_fail(refused == ERANGE ? HERO_SYS_LIMIT : hero_sys_kind_of(refused), refused);
+            if (found != NULL || hero_sys_no_record(refused)) {
+                return hero_sys_fail_why(HERO_SYS_WHY_NAME_NO_RECORD, refused);
             }
-            return hero_sys_fail(HERO_SYS_NOT_FOUND, 0);
+            return hero_sys_failed_at(HERO_SYS_AT_NAME, refused);
         }
     }
     hero_sys_text(&f, name);
@@ -1869,12 +2564,10 @@ int64_t hero_sys_process_times(int64_t *user_ns, int64_t *system_ns) {
     }
     memset(&usage, 0, sizeof usage);
     if (getrusage(RUSAGE_SELF, &usage) != 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_TIMES, (int64_t)errno);
     }
     if (!hero_sys_nanoseconds((int64_t)usage.ru_utime.tv_sec, (int64_t)usage.ru_utime.tv_usec, 1000, &in_user) || !hero_sys_nanoseconds((int64_t)usage.ru_stime.tv_sec, (int64_t)usage.ru_stime.tv_usec, 1000, &in_system)) {
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *user_ns = in_user;
     *system_ns = in_system;
@@ -1896,20 +2589,18 @@ int64_t hero_sys_load_average(int64_t *one, int64_t *five, int64_t *fifteen) {
     }
     errno = 0;
     got = getloadavg(loads, 3);
-    /* A system that cannot tell them, a Linux with no `/proc`, refuses with
-     * no number or with `ENOENT`: it has no such thing to give. */
+    /* A Linux with no `/proc` refuses with no number or with `ENOENT`, which
+     * its row says; Darwin keeps them always. */
     if (got < 0) {
-        int code = errno;
-
-        return hero_sys_fail(code == 0 || code == ENOENT ? HERO_SYS_UNSUPPORTED : hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_LOAD, (int64_t)errno);
     }
     if (got < 3) {
-        return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     for (int i = 0; i < 3; i += 1) {
         /* A NaN fails the first comparison. */
         if (!(loads[i] >= 0.0 && loads[i] < HERO_SYS_LOAD_MOST)) {
-            return hero_sys_fail(HERO_SYS_OTHER, 0);
+            return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
         }
         scaled[i] = (int64_t)(loads[i] * 1000.0 + 0.5);
     }
@@ -1925,8 +2616,11 @@ int64_t hero_sys_load_average(int64_t *one, int64_t *five, int64_t *fifteen) {
 /* The two answers of `hero_sys_memory` written, the available never above
  * the total: two readings of counters that move apart are not one. */
 static int64_t hero_sys_memory_answer(uint64_t whole, uint64_t free_now, int64_t *total, int64_t *available) {
-    if (whole == 0 || whole > (uint64_t)INT64_MAX) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+    if (whole == 0) {
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
+    }
+    if (whole > (uint64_t)INT64_MAX) {
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *total = (int64_t)whole;
     *available = (int64_t)(free_now < whole ? free_now : whole);
@@ -1954,12 +2648,10 @@ int64_t hero_sys_memory(int64_t *total, int64_t *available) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
     if (sysctlbyname("hw.memsize", &whole, &whole_size, NULL, 0) != 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_SYSCTL, (int64_t)errno);
     }
     if (whole_size != sizeof whole) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     memset(&pages, 0, sizeof pages);
     /* `mach_host_self` adds a reference to the host's port each call, which
@@ -1968,14 +2660,17 @@ int64_t hero_sys_memory(int64_t *total, int64_t *available) {
     counted = host_statistics64(host, HOST_VM_INFO64, (host_info64_t)&pages, &words);
     paged = host_page_size(host, &page);
     (void)mach_port_deallocate(mach_task_self(), host);
-    if (counted != KERN_SUCCESS || paged != KERN_SUCCESS || page == 0) {
-        return hero_sys_fail(HERO_SYS_OTHER, counted != KERN_SUCCESS ? (int64_t)counted : (int64_t)paged);
+    if (counted != KERN_SUCCESS || paged != KERN_SUCCESS) {
+        return hero_sys_failed_at(HERO_SYS_AT_MACH, counted != KERN_SUCCESS ? (int64_t)counted : (int64_t)paged);
+    }
+    if (page == 0) {
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     /* The free count holds the speculative pages already (`vm_stat` prints
      * them apart by taking them out of it), so they are not added again. */
     free_pages = (uint64_t)pages.free_count + (uint64_t)pages.inactive_count;
     if (__builtin_mul_overflow(free_pages, (uint64_t)page, &free_now)) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     return hero_sys_memory_answer(whole, free_now, total, available);
 }
@@ -2073,14 +2768,12 @@ int64_t hero_sys_memory(int64_t *total, int64_t *available) {
     }
     memset(&info, 0, sizeof info);
     if (sysinfo(&info) != 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_MEMORY, (int64_t)errno);
     }
     /* `mem_unit` is 0 on kernels before 2.3.23, whose sizes are bytes. */
     unit = info.mem_unit == 0 ? 1 : (uint64_t)info.mem_unit;
     if (__builtin_mul_overflow((uint64_t)info.totalram, unit, &whole) || __builtin_add_overflow((uint64_t)info.freeram, (uint64_t)info.bufferram, &loose) || __builtin_mul_overflow(loose, unit, &free_now)) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     return hero_sys_memory_answer(whole, free_now, total, available);
 }
@@ -2093,7 +2786,7 @@ int64_t hero_sys_memory(int64_t *total, int64_t *available) {
     if (total == NULL || available == NULL) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_SYSTEM_UNREAD, 0);
 }
 
 #endif
@@ -2122,12 +2815,10 @@ int64_t hero_sys_cpu_times(int64_t *user_us, int64_t *system_us, int64_t *idle_u
     }
     memset(&clock, 0, sizeof clock);
     if (sysctlbyname("kern.clockrate", &clock, &clock_size, NULL, 0) != 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_SYSCTL, (int64_t)errno);
     }
     if (clock_size != sizeof clock || clock.hz <= 0) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     /* As in `hero_sys_memory`, the reference `mach_host_self` adds is given
      * back whatever the question answered; the array the kernel hands is the
@@ -2136,7 +2827,7 @@ int64_t hero_sys_cpu_times(int64_t *user_us, int64_t *system_us, int64_t *idle_u
     asked = host_processor_info(host, PROCESSOR_CPU_LOAD_INFO, &processors, &info, &words);
     (void)mach_port_deallocate(mach_task_self(), host);
     if (asked != KERN_SUCCESS) {
-        return hero_sys_fail(HERO_SYS_OTHER, (int64_t)asked);
+        return hero_sys_failed_at(HERO_SYS_AT_MACH, (int64_t)asked);
     }
     memset(sums, 0, sizeof sums);
     if ((uint64_t)words < (uint64_t)processors * (uint64_t)CPU_STATE_MAX) {
@@ -2151,10 +2842,10 @@ int64_t hero_sys_cpu_times(int64_t *user_us, int64_t *system_us, int64_t *idle_u
     }
     (void)vm_deallocate(mach_task_self(), (vm_address_t)info, (vm_size_t)words * sizeof(integer_t));
     if (!whole) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     if (!hero_sys_scaled(sums[CPU_STATE_USER] + sums[CPU_STATE_NICE], 1000000, (uint64_t)clock.hz, &user_now) || !hero_sys_scaled(sums[CPU_STATE_SYSTEM], 1000000, (uint64_t)clock.hz, &system_now) || !hero_sys_scaled(sums[CPU_STATE_IDLE], 1000000, (uint64_t)clock.hz, &idle_now)) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *user_us = user_now;
     *system_us = system_now;
@@ -2174,6 +2865,7 @@ int64_t hero_sys_cpu_times(int64_t *user_us, int64_t *system_us, int64_t *idle_u
 int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_bytes, int64_t *user_ns, int64_t *system_ns) {
     struct proc_taskinfo task;
     mach_timebase_info_data_t base;
+    kern_return_t timed = KERN_SUCCESS;
     int got = 0;
     int64_t in_user = 0;
     int64_t in_system = 0;
@@ -2181,26 +2873,31 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
     if (resident == NULL || virtual_bytes == NULL || user_ns == NULL || system_ns == NULL) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    if (pid < 1 || pid > (int64_t)INT32_MAX) {
+    if (pid < 1) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
+    }
+    if (pid > (int64_t)INT32_MAX) {
+        return hero_sys_fail_why(HERO_SYS_WHY_PROCESS_ID_LARGE, 0);
     }
     memset(&task, 0, sizeof task);
     errno = 0;
     got = proc_pidinfo((int)pid, PROC_PIDTASKINFO, 0, &task, (int)sizeof task);
     if (got != (int)sizeof task) {
-        int code = errno;
-
-        return hero_sys_fail(code == 0 ? HERO_SYS_OTHER : hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(HERO_SYS_AT_PROCESS, (int64_t)errno);
     }
     memset(&base, 0, sizeof base);
-    if (mach_timebase_info(&base) != KERN_SUCCESS || base.denom == 0) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+    timed = mach_timebase_info(&base);
+    if (timed != KERN_SUCCESS) {
+        return hero_sys_failed_at(HERO_SYS_AT_MACH, (int64_t)timed);
+    }
+    if (base.denom == 0) {
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     if (!hero_sys_scaled(task.pti_total_user, base.numer, base.denom, &in_user) || !hero_sys_scaled(task.pti_total_system, base.numer, base.denom, &in_system)) {
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     if (task.pti_resident_size > (uint64_t)INT64_MAX || task.pti_virtual_size > (uint64_t)INT64_MAX) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *resident = (int64_t)task.pti_resident_size;
     *virtual_bytes = (int64_t)task.pti_virtual_size;
@@ -2231,7 +2928,7 @@ int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
     if (interfaces == NULL) {
         int code = errno;
 
-        return hero_sys_fail(code == 0 ? HERO_SYS_OTHER : hero_sys_kind_of(code), code);
+        return code == 0 ? hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0) : hero_sys_failed_at(HERO_SYS_AT_NET, code);
     }
     for (struct if_nameindex *one = interfaces; one->if_index != 0; one += 1) {
         int names[6] = {CTL_NET, PF_LINK, NETLINK_GENERIC, IFMIB_IFDATA, (int)one->if_index, IFDATA_GENERAL};
@@ -2249,11 +2946,11 @@ int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
                 continue;
             }
             if_freenameindex(interfaces);
-            return hero_sys_fail(hero_sys_kind_of(code), code);
+            return hero_sys_failed_at(HERO_SYS_AT_SYSCTL, code);
         }
         if (size != sizeof data) {
             if_freenameindex(interfaces);
-            return hero_sys_fail(HERO_SYS_OTHER, 0);
+            return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
         }
         hero_sys_put(&f, data.ifmd_name, strnlen(data.ifmd_name, sizeof data.ifmd_name));
         hero_sys_zero(&f);
@@ -2277,25 +2974,24 @@ int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
 #define HERO_SYS_PROC_MOST ((size_t)16 << 20)
 
 /* The file at `path` read whole into memory `*text` the caller gives back
- * with `hero_layer_free`, its length into `*length`; -1 with the kind set
- * where it cannot be opened or read, or holds more than `HERO_SYS_PROC_MOST`.
- * A file of `/proc` tells no size, so the room grows until a read finds the
- * end. */
-static int64_t hero_sys_proc_file(const char *path, char **text, size_t *length) {
+ * with `hero_layer_free`, its length into `*length`; -1 with the failure set
+ * where it cannot be opened or read, its number read at `stage`
+ * (`HERO_SYS_AT_PROC` for a file of the machine's, `HERO_SYS_AT_PROCESS` for
+ * a process's), or holds more than `HERO_SYS_PROC_MOST`. A file of `/proc`
+ * tells no size, so the room grows until a read finds the end. */
+static int64_t hero_sys_proc_file(const char *path, int64_t stage, char **text, size_t *length) {
     int file = open(path, O_RDONLY | O_CLOEXEC);
     size_t room = 4096;
     size_t got = 0;
     char *bytes = NULL;
 
     if (file < 0) {
-        int code = errno;
-
-        return hero_sys_fail(hero_sys_kind_of(code), code);
+        return hero_sys_failed_at(stage, (int64_t)errno);
     }
     bytes = hero_layer_alloc(room);
     if (bytes == NULL) {
         (void)close(file);
-        return hero_sys_fail(HERO_SYS_LIMIT, ENOMEM);
+        return hero_sys_fail_why(HERO_SYS_WHY_NO_ROOM, 0);
     }
     for (;;) {
         ssize_t read_now = 0;
@@ -2306,13 +3002,13 @@ static int64_t hero_sys_proc_file(const char *path, char **text, size_t *length)
             if (room >= HERO_SYS_PROC_MOST) {
                 hero_layer_free(bytes);
                 (void)close(file);
-                return hero_sys_fail(HERO_SYS_LIMIT, 0);
+                return hero_sys_fail_why(HERO_SYS_WHY_PROC_LONG, 0);
             }
             larger = hero_layer_grow(bytes, room * 2);
             if (larger == NULL) {
                 hero_layer_free(bytes);
                 (void)close(file);
-                return hero_sys_fail(HERO_SYS_LIMIT, ENOMEM);
+                return hero_sys_fail_why(HERO_SYS_WHY_NO_ROOM, 0);
             }
             bytes = larger;
             room *= 2;
@@ -2326,7 +3022,7 @@ static int64_t hero_sys_proc_file(const char *path, char **text, size_t *length)
 
             hero_layer_free(bytes);
             (void)close(file);
-            return hero_sys_fail(hero_sys_kind_of(code), code);
+            return hero_sys_failed_at(stage, code);
         }
         if (read_now == 0) {
             break;
@@ -2362,11 +3058,52 @@ static bool hero_sys_proc_number(const char *text, size_t length, size_t *at, ui
     return digits;
 }
 
-/* The ticks `/proc` counts time in, from `sysconf`; 0 where it tells none. */
-static uint64_t hero_sys_proc_hertz(void) {
-    long hertz = sysconf(_SC_CLK_TCK);
+/* The number `sysconf` tells of `name`, into `*value`; -1 with the failure
+ * set where it tells none (`HERO_SYS_AT_NUMBERS`). */
+static int64_t hero_sys_proc_sysconf(int name, uint64_t *value) {
+    long told = 0;
 
-    return hertz > 0 ? (uint64_t)hertz : 0;
+    errno = 0;
+    told = sysconf(name);
+    if (told <= 0) {
+        return hero_sys_failed_at(HERO_SYS_AT_NUMBERS, (int64_t)errno);
+    }
+    *value = (uint64_t)told;
+    return 0;
+}
+
+/* Where a file of the process `pid` in `/proc` is not there (`ENOENT`), what
+ * that says: `/proc` not mounted, where `/proc/self` is not there either; a
+ * process `hidepid` hides, where `kill` with no signal finds it there and
+ * another user's (`EPERM`); no process of the id, where it finds none
+ * (`ESRCH`). A process `kill` may signal whose files are not there is
+ * neither, told by its stage's last row. Always -1, the failure set. */
+static int64_t hero_sys_proc_missing(pid_t pid) {
+    struct stat self;
+
+    if (stat("/proc/self", &self) != 0) {
+        return hero_sys_fail_why(HERO_SYS_WHY_PROC_UNMOUNTED, ENOENT);
+    }
+    if (kill(pid, 0) == 0) {
+        return hero_sys_fail_why(HERO_SYS_WHY_PROCESS_REFUSED, ENOENT);
+    }
+    if (errno == EPERM) {
+        return hero_sys_fail_why(HERO_SYS_WHY_PROCESS_HIDDEN, ENOENT);
+    }
+    return hero_sys_fail_why(HERO_SYS_WHY_PROCESS_NONE, ENOENT);
+}
+
+/* A process's file read whole, as `hero_sys_proc_file` reads it at
+ * `HERO_SYS_AT_PROCESS`, a file not there asked further
+ * (`hero_sys_proc_missing`). */
+static int64_t hero_sys_proc_pid_file(const char *path, pid_t pid, char **text, size_t *length) {
+    if (hero_sys_proc_file(path, HERO_SYS_AT_PROCESS, text, length) == 0) {
+        return 0;
+    }
+    if (hero_sys_last_why() == HERO_SYS_WHY_PROCESS_NONE && hero_sys_last_os_error() == ENOENT) {
+        return hero_sys_proc_missing(pid);
+    }
+    return -1;
 }
 
 /* `/proc/stat`'s first line is `cpu` and the machine's sums: user, nice,
@@ -2379,7 +3116,7 @@ int64_t hero_sys_cpu_times(int64_t *user_us, int64_t *system_us, int64_t *idle_u
     size_t at = 0;
     uint64_t columns[8];
     int read_columns = 0;
-    uint64_t hertz = hero_sys_proc_hertz();
+    uint64_t hertz = 0;
     uint64_t user = 0;
     uint64_t system = 0;
     int64_t out[5];
@@ -2387,27 +3124,30 @@ int64_t hero_sys_cpu_times(int64_t *user_us, int64_t *system_us, int64_t *idle_u
     if (user_us == NULL || system_us == NULL || idle_us == NULL || waiting_us == NULL || stolen_us == NULL) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    if (hertz == 0) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+    if (hero_sys_proc_sysconf(_SC_CLK_TCK, &hertz) != 0) {
+        return -1;
     }
-    if (hero_sys_proc_file("/proc/stat", &text, &length) != 0) {
-        return hero_sys_last_error() == HERO_SYS_NOT_FOUND ? hero_sys_fail(HERO_SYS_UNSUPPORTED, hero_sys_last_os_error()) : -1;
+    if (hero_sys_proc_file("/proc/stat", HERO_SYS_AT_PROC, &text, &length) != 0) {
+        return -1;
     }
     memset(columns, 0, sizeof columns);
     if (length < 4 || memcmp(text, "cpu ", 4) != 0) {
         hero_layer_free(text);
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     at = 4;
     while (read_columns < 8 && hero_sys_proc_number(text, length, &at, &columns[read_columns])) {
         read_columns += 1;
     }
     hero_layer_free(text);
-    if (read_columns < 4 || __builtin_add_overflow(columns[0], columns[1], &user) || __builtin_add_overflow(columns[2], columns[5], &system) || __builtin_add_overflow(system, columns[6], &system)) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+    if (read_columns < 4) {
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
+    }
+    if (__builtin_add_overflow(columns[0], columns[1], &user) || __builtin_add_overflow(columns[2], columns[5], &system) || __builtin_add_overflow(system, columns[6], &system)) {
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     if (!hero_sys_scaled(user, 1000000, hertz, &out[0]) || !hero_sys_scaled(system, 1000000, hertz, &out[1]) || !hero_sys_scaled(columns[3], 1000000, hertz, &out[2]) || !hero_sys_scaled(columns[4], 1000000, hertz, &out[3]) || !hero_sys_scaled(columns[7], 1000000, hertz, &out[4])) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *user_us = out[0];
     *system_us = out[1];
@@ -2451,7 +3191,7 @@ static bool hero_sys_proc_labelled(const char *text, size_t length, const char *
  * of 3,000 children of `posix_spawn` in the Linux arm64 image (kernel
  * 7.0.14, 2026-11-27), where `statm` read 0 in none and `smaps_rollup` in
  * none. -1 with the kind set where neither can be read. */
-static int64_t hero_sys_proc_resident(const char *digits, uint64_t page, uint64_t *bytes) {
+static int64_t hero_sys_proc_resident(const char *digits, pid_t pid, uint64_t page, uint64_t *bytes) {
     char path[48];
     size_t wide = strlen(digits);
     char *text = NULL;
@@ -2463,29 +3203,32 @@ static int64_t hero_sys_proc_resident(const char *digits, uint64_t page, uint64_
 
     /* `digits` holds at most the ten of an id below 2^31. */
     if (wide > 10) {
-        return hero_sys_fail(HERO_SYS_INVALID, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_PROCESS_ID_LARGE, 0);
     }
     memcpy(path, "/proc/", 6);
     memcpy(path + 6, digits, wide);
     memcpy(path + 6 + wide, "/smaps_rollup", 14);
-    if (hero_sys_proc_file(path, &text, &length) == 0) {
+    if (hero_sys_proc_file(path, HERO_SYS_AT_PROCESS, &text, &length) == 0) {
         counted = hero_sys_proc_labelled(text, length, "Rss:", &value);
         hero_layer_free(text);
         if (counted) {
             if (__builtin_mul_overflow(value, (uint64_t)1024, bytes)) {
-                return hero_sys_fail(HERO_SYS_OTHER, 0);
+                return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
             }
             return 0;
         }
     }
     memcpy(path + 6 + wide, "/statm", 7);
-    if (hero_sys_proc_file(path, &text, &length) != 0) {
+    if (hero_sys_proc_pid_file(path, pid, &text, &length) != 0) {
         return -1;
     }
     counted = hero_sys_proc_number(text, length, &at, &skipped) && hero_sys_proc_number(text, length, &at, &value);
     hero_layer_free(text);
-    if (!counted || __builtin_mul_overflow(value, page, bytes)) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+    if (!counted) {
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
+    }
+    if (__builtin_mul_overflow(value, page, bytes)) {
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     return 0;
 }
@@ -2505,8 +3248,8 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
     size_t length = 0;
     size_t at = 0;
     uint64_t fields[22];
-    uint64_t hertz = hero_sys_proc_hertz();
-    long page = sysconf(_SC_PAGESIZE);
+    uint64_t hertz = 0;
+    uint64_t page = 0;
     uint64_t resident_bytes = 0;
     int64_t out[2];
     uint64_t id = 0;
@@ -2514,11 +3257,14 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
     if (resident == NULL || virtual_bytes == NULL || user_ns == NULL || system_ns == NULL) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    if (pid < 1 || pid > (int64_t)INT32_MAX) {
+    if (pid < 1) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    if (hertz == 0 || page <= 0) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+    if (pid > (int64_t)INT32_MAX) {
+        return hero_sys_fail_why(HERO_SYS_WHY_PROCESS_ID_LARGE, 0);
+    }
+    if (hero_sys_proc_sysconf(_SC_CLK_TCK, &hertz) != 0 || hero_sys_proc_sysconf(_SC_PAGESIZE, &page) != 0) {
+        return -1;
     }
     id = (uint64_t)pid;
     do {
@@ -2534,7 +3280,7 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
         p += 1;
     }
     memcpy(path + p, "/stat", 6);
-    if (hero_sys_proc_file(path, &text, &length) != 0) {
+    if (hero_sys_proc_pid_file(path, (pid_t)pid, &text, &length) != 0) {
         return -1;
     }
     at = length;
@@ -2545,7 +3291,7 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
      * the 4th field on: `fields[k]` is field `k + 4`. */
     if (at == 0 || length - at < 3 || text[at] != ' ') {
         hero_layer_free(text);
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
     }
     at += 2;
     memset(fields, 0, sizeof fields);
@@ -2560,24 +3306,24 @@ int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_
                 }
             }
             hero_layer_free(text);
-            return hero_sys_fail(HERO_SYS_OTHER, 0);
+            return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
         }
     }
     hero_layer_free(text);
     /* `fields[10]` is utime, `[11]` stime, `[19]` vsize; the 24th field,
      * `fields[20]`, is read past and never used (`hero_sys_proc_resident`). */
     if (fields[19] > (uint64_t)INT64_MAX) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     if (!hero_sys_scaled(fields[10], 1000000000, hertz, &out[0]) || !hero_sys_scaled(fields[11], 1000000000, hertz, &out[1])) {
-        return hero_sys_fail(HERO_SYS_LIMIT, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     path[p] = 0;
-    if (hero_sys_proc_resident(path + 6, (uint64_t)page, &resident_bytes) != 0) {
+    if (hero_sys_proc_resident(path + 6, (pid_t)pid, page, &resident_bytes) != 0) {
         return -1;
     }
     if (resident_bytes > (uint64_t)INT64_MAX) {
-        return hero_sys_fail(HERO_SYS_OTHER, 0);
+        return hero_sys_fail_why(HERO_SYS_WHY_TOO_LARGE, 0);
     }
     *resident = (int64_t)resident_bytes;
     *virtual_bytes = (int64_t)fields[19];
@@ -2601,8 +3347,8 @@ int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
     if (!hero_sys_room(buffer, count)) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    if (hero_sys_proc_file("/proc/net/dev", &text, &length) != 0) {
-        return hero_sys_last_error() == HERO_SYS_NOT_FOUND ? hero_sys_fail(HERO_SYS_UNSUPPORTED, hero_sys_last_os_error()) : -1;
+    if (hero_sys_proc_file("/proc/net/dev", HERO_SYS_AT_PROC, &text, &length) != 0) {
+        return -1;
     }
     while (at < length) {
         size_t end = at;
@@ -2624,7 +3370,7 @@ int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
             }
             if (name_to == end || name_to == name_from) {
                 hero_layer_free(text);
-                return hero_sys_fail(HERO_SYS_OTHER, 0);
+                return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
             }
             {
                 size_t i = name_to + 1;
@@ -2632,7 +3378,7 @@ int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
                 for (int k = 0; k < 16; k += 1) {
                     if (!hero_sys_proc_number(text, end, &i, &columns[k])) {
                         hero_layer_free(text);
-                        return hero_sys_fail(HERO_SYS_OTHER, 0);
+                        return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
                     }
                 }
             }
@@ -2661,21 +3407,21 @@ int64_t hero_sys_cpu_times(int64_t *user_us, int64_t *system_us, int64_t *idle_u
     if (user_us == NULL || system_us == NULL || idle_us == NULL || waiting_us == NULL || stolen_us == NULL) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_SYSTEM_UNREAD, 0);
 }
 
 int64_t hero_sys_process_usage(int64_t pid, int64_t *resident, int64_t *virtual_bytes, int64_t *user_ns, int64_t *system_ns) {
     if (resident == NULL || virtual_bytes == NULL || user_ns == NULL || system_ns == NULL || pid < 1) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_SYSTEM_UNREAD, 0);
 }
 
 int64_t hero_sys_network_counters(void *buffer, uint64_t count) {
     if (!hero_sys_room(buffer, count)) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
-    return hero_sys_fail(HERO_SYS_UNSUPPORTED, 0);
+    return hero_sys_fail_why(HERO_SYS_WHY_SYSTEM_UNREAD, 0);
 }
 
 #endif

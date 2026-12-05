@@ -31,6 +31,7 @@ use os/internal/expansion
 use os/internal/filled
 use os/internal/opening
 use os/internal/snapshot
+use os/internal/sys_whys
 use os/internal/variables
 
 ## Codes
@@ -39,7 +40,8 @@ use os/internal/variables
 constant NOT_FOUND: str
     codes.NOT_FOUND
 
-# A path given to `change_dir` names nothing.
+# A path names nothing: one given to `change_dir`, or one handed to be opened
+# or shown.
 constant FILE_NOT_FOUND: str
     codes.FILE_NOT_FOUND
 
@@ -67,6 +69,11 @@ constant UNSUPPORTED: str
 # Bytes the system holds that are not UTF-8, so no `str`.
 constant NOT_TEXT: str
     codes.NOT_TEXT
+
+# A number the system answered is larger than the 63 bits it is answered in:
+# a process's time past about 292 years of a processor's.
+constant DOES_NOT_FIT: str
+    codes.DOES_NOT_FIT
 
 # The system refused for a reason none of the other codes names; the message
 # carries the system's own number.
@@ -303,16 +310,21 @@ function executable_path() -> str?
 #
 # Fails `invalid` where `url` is not such a URL: another scheme may start any
 # program that registered it, so it is refused here, and a path is
-# `open_path`'s. Fails `not_found` where the launcher is not on the machine
-# (no `xdg-open`), `unsupported` where the system keeps no application for
-# it, and `failed` where the launcher ended otherwise, with its exit status.
+# `open_path`'s. Fails `limit` where the URL, with the program's environment,
+# is more bytes than the system hands a program it starts, or the system
+# starts no more processes; `not_found` where the launcher is not on the
+# machine (no `xdg-open`); `unsupported` where `xdg-open` or Windows finds no
+# application for it; and `failed` where the launcher ended otherwise, its
+# exit status told: Darwin's `open` ends with one status for every refusal,
+# so a URL no application opens is `failed` there. A URL longer than 200
+# bytes is named in the message by its length and its start.
 #
 # See also `open_path`.
 function open_url(url: str) -> ()?
     opening.check_url(url)?
 
     if hero_sys.open(url) != 0
-        return codes.sys_failed(asked: f"opening \"{url}\"")
+        return codes.sys_failed(asked: f"opening {opening.named_url(url)}")
     return ok()
 
 # Opens the file or the folder `path` names in the application the user's
@@ -325,9 +337,12 @@ function open_url(url: str) -> ()?
 # `ShellExecuteW`.
 #
 # Fails `file_not_found` where `path` names nothing, asked before the
-# launcher is, `invalid` where it is empty or holds a zero byte,
-# `unsupported` where the system keeps no application for its kind, and
-# `failed` where the launcher ended otherwise.
+# launcher is and told again where the launcher finds it gone; `invalid`
+# where it is empty or holds a zero byte; `limit` and `not_found` as
+# `open_url` fails; `unsupported` where `xdg-open` or Windows keeps no
+# application for its kind; and `failed` where the launcher ended otherwise,
+# its exit status told: Darwin's `open` ends with one status for every
+# refusal, so a kind no application opens is `failed` there.
 #
 # See also `open_url`.
 function open_path(path: str) -> ()?
@@ -358,10 +373,13 @@ function open_path(path: str) -> ()?
 # falls back. On Windows `SHOpenFolderAndSelectItems` asks Explorer.
 #
 # Fails `file_not_found` where `path` names nothing, asked before the system
-# is, `invalid` where it is empty or holds a zero byte, `not_found` where
-# neither `dbus-send` nor `xdg-open` is on the machine, `unsupported` where
-# the system has no tool to show it with, and `failed` where the launcher or
-# the shell ended otherwise.
+# is and told again where the system finds it gone; `invalid` where it is
+# empty, holds a zero byte, or on Linux is longer than a path the system
+# takes; `permission` where a folder on its path is not this user's to
+# search; `not_found` where neither `dbus-send` nor `xdg-open` is on the
+# machine; `limit` as `open_url` fails; `unsupported` where the system has no
+# tool to show it with; and `failed` where the launcher or the shell ended
+# otherwise, its reason told.
 #
 # See also `open_path`.
 function reveal_path(path: str) -> ()?
@@ -549,9 +567,10 @@ function user_name() -> str?
 # The processor time the process has spent so far, in its own code and in the
 # system's on its behalf, every thread counted.
 #
-# Fails with the system's code where it cannot be read. The system counts it in
-# steps of its own, so two readings close together may be equal; a later one
-# is never less.
+# Fails `does_not_fit` where a time passes 63 bits of nanoseconds, and with
+# the system's code where it cannot be read, its reason told. The system
+# counts it in steps of its own, so two readings close together may be equal;
+# a later one is never less.
 function process_times() -> ProcessTimes?
     user_ns: i64 @= 0
     system_ns: i64 @= 0
@@ -563,16 +582,15 @@ function process_times() -> ProcessTimes?
 # The system's load averages over the last one, five and fifteen minutes, in
 # thousandths, in one reading.
 #
-# Fails `unsupported` on Windows, which keeps no such average, and with the
-# system's code where it cannot be read.
+# Fails `unsupported` on Windows, which keeps no such average, and on a
+# Linux whose `/proc` is not mounted, and with the system's code where it
+# cannot be read, its reason told.
 function load_average() -> LoadAverage?
     one: i64 @= 0
     five: i64 @= 0
     fifteen: i64 @= 0
 
     if hero_sys.load_average(one: @one, five: @five, fifteen: @fifteen) != 0
-        if hero_sys.last_error() == hero_sys.HERO_SYS_UNSUPPORTED
-            return fail(code: codes.UNSUPPORTED, msg: "this system keeps no load averages")
         return codes.sys_failed(asked: "the load averages")
     return ok(LoadAverage(one_minute: one, five_minutes: five, fifteen_minutes: fifteen))
 
@@ -585,18 +603,14 @@ function load_average() -> LoadAverage?
 # which is less; on Windows the standby, free and zeroed memory. A container's
 # limit is not read, so inside one both are the host's.
 #
-# Fails `unsupported` on a POSIX system neither Darwin nor Linux, and with the
-# system's code where it cannot be read. See also `page_size`.
+# Fails `unsupported` on a POSIX system neither Darwin nor Linux,
+# `does_not_fit` where it passes 63 bits of bytes, and with the system's code
+# where it cannot be read, its reason told. See also `page_size`.
 function memory() -> Memory?
     total: i64 @= 0
     available: i64 @= 0
 
     if hero_sys.memory(total: @total, available: @available) != 0
-        if hero_sys.last_error() == hero_sys.HERO_SYS_UNSUPPORTED
-            return fail(
-                code: codes.UNSUPPORTED,
-                msg: "the memory of this system is not read: Darwin, Linux and Windows are"
-            )
         return codes.sys_failed(asked: "the machine's memory")
     return ok(Memory(total_bytes: total, available_bytes: available))
 
@@ -751,8 +765,9 @@ record NetworkCounters
 # Linux `/proc/stat`'s first line; on Windows `GetSystemTimes`. Time the
 # machine spent asleep is no processor's.
 #
-# Fails `unsupported` on a POSIX system neither Darwin nor Linux, and with the
-# system's code where it cannot be read. See also `cpu_usage`.
+# Fails `unsupported` on a POSIX system neither Darwin nor Linux and on a
+# Linux whose `/proc` is not mounted, and with the system's code where it
+# cannot be read, its reason told. See also `cpu_usage`.
 function cpu_times() -> CpuTimes?
     user: i64 @= 0
     system_us: i64 @= 0
@@ -761,11 +776,6 @@ function cpu_times() -> CpuTimes?
     stolen: i64 @= 0
 
     if hero_sys.cpu_times(user_us: @user, system_us: @system_us, idle_us: @idle, waiting_us: @waiting, stolen_us: @stolen) != 0
-        if hero_sys.last_error() == hero_sys.HERO_SYS_UNSUPPORTED
-            return fail(
-                code: codes.UNSUPPORTED,
-                msg: "the processors' time of this system is not read: Darwin, Linux and Windows are"
-            )
         return codes.sys_failed(asked: "the processors' time")
     return ok(CpuTimes(user_us: user, system_us: system_us, idle_us: idle, waiting_us: waiting, stolen_us: stolen))
 
@@ -812,10 +822,14 @@ function cpu_usage(before: CpuTimes, after: CpuTimes) -> f64?
 # still keeps of it: on Linux its times and a resident memory of 0, on Darwin
 # `not_found`.
 #
-# Fails `invalid` for an id below 1, `not_found` where no process has it,
-# `permission` where the system does not let this process read that one (on
-# Darwin a process of another user), `unsupported` on a POSIX system neither
-# Darwin nor Linux, and with the system's code where it cannot be read. An id
+# Fails `invalid` for an id below 1 or past the system's ids, `not_found`
+# where no process has it (on Darwin one that has ended and is not yet
+# waited for among them), `permission` where the system does not let this
+# process read that one (on Darwin a process of another user, on Linux one
+# that `/proc`'s `hidepid` hides), `unsupported` on a POSIX system neither
+# Darwin nor Linux and on a Linux whose `/proc` is not mounted,
+# `does_not_fit` where its time passes 63 bits of nanoseconds, and with the
+# system's code where it cannot be read; each with its reason told. An id
 # names whichever process holds it now: one that ended may have given its id
 # to another. See also `process_times`, `process.usage_of`.
 function process_usage(id: i64) -> ProcessUsage?
@@ -827,19 +841,6 @@ function process_usage(id: i64) -> ProcessUsage?
     system_ns: i64 @= 0
 
     if hero_sys.process_usage(pid: id, resident: @resident, virtual_bytes: @virtual_bytes, user_ns: @user, system_ns: @system_ns) != 0
-        kind = hero_sys.last_error()
-
-        if kind == hero_sys.HERO_SYS_NOT_FOUND
-            return fail(code: codes.NOT_FOUND, msg: f"no process has the id {id}")
-
-        if kind == hero_sys.HERO_SYS_INVALID
-            return fail(code: codes.INVALID, msg: f"no process has the id {id}: the system's ids are smaller")
-
-        if kind == hero_sys.HERO_SYS_UNSUPPORTED
-            return fail(
-                code: codes.UNSUPPORTED,
-                msg: "another process is not read on this system: Darwin, Linux and Windows are"
-            )
         return codes.sys_failed(asked: f"the usage of the process {id}")
     return ok(ProcessUsage(resident_bytes: resident, virtual_bytes: virtual_bytes, user_ns: user, system_ns: system_ns))
 
@@ -851,9 +852,10 @@ function process_usage(id: i64) -> ProcessUsage?
 # since they count again what the interface below them counts. A rate is two
 # readings apart, the program's own clock between them.
 #
-# Fails `unsupported` on a POSIX system neither Darwin nor Linux, `not_text`
-# where an interface's name is not UTF-8, and with the system's code where
-# they cannot be read.
+# Fails `unsupported` on a POSIX system neither Darwin nor Linux and on a
+# Linux whose `/proc` is not mounted, `not_text` where an interface's name is
+# not UTF-8, and with the system's code where they cannot be read, its reason
+# told.
 function network_counters() -> [NetworkCounters]?
     found = counters.interfaces_of(filled.bytes_of(.network)?)?
     answer: [NetworkCounters] @= []
@@ -1129,14 +1131,13 @@ function random_bytes(count: i64) -> [u8]?
 
 # The size of the terminal the process's standard output is, in one reading.
 # Fails `unsupported` where that output is a file, a pipe, none at all, or a
-# terminal that tells no size.
+# terminal that tells no size, on Windows `permission` where it is a console
+# this program may only write to, each with its reason told.
 function terminal_size() -> TerminalSize?
     columns: i64 @= 0
     rows: i64 @= 0
 
     if hero_sys.terminal_size(columns: @columns, rows: @rows) != 0
-        if hero_sys.last_error() == hero_sys.HERO_SYS_UNSUPPORTED
-            return fail(code: codes.UNSUPPORTED, msg: "the standard output is not a terminal that tells its size")
         return codes.sys_failed(asked: "the terminal's size")
     return ok(TerminalSize(columns: columns, rows: rows))
 
@@ -1564,6 +1565,13 @@ test "random_bytes: none, one, an odd count, two readings that differ, and count
         match random_bytes(count)
             .ok _  => assert false
             .err e => assert e.code == INVALID
+
+# The floor's one table of the reasons a call of `hero_sys` fails for: every
+# row this platform holds walked, the reasons this machine can make made and
+# the rest fed by their number (`os/internal/sys_whys`). It prints nothing
+# where every row is as owed.
+test "hero_sys: every reason a call fails for told from the floor's one table, each with its code and its whole words"
+    assert sys_whys.walked_all()
 
 test "terminal_size: columns and rows above 0, or unsupported where the output is no terminal"
     match terminal_size()

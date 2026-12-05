@@ -64,6 +64,25 @@ function lower(s: str) -> str
 
     return out.validated_bytes().default(s)
 
+# The most bytes of a URL a message writes: a longer one is named by its
+# length and its start, never echoed whole (a URL of 1.1 MB was, until lane
+# b41-errno-sys, 2026-12-05).
+constant URL_SHOWN: i64
+    200
+
+# `url` as a message names it: quoted where it is `URL_SHOWN` bytes or fewer,
+# else by its length and its first bytes, cut before a character's
+# continuation bytes, never inside one.
+function named_url(url: str) -> str
+    if url.len() <= URL_SHOWN
+        return f"\"{url}\""
+    cut: i64 @= URL_SHOWN
+
+    while cut > 0 && url[cut] >= 0x80 && url[cut] < 0xc0
+        cut @ cut - 1
+
+    return f"the URL of {url.len()} bytes that begins \"{url.slice(from: 0, to: cut)}\""
+
 # `path` as the launcher is handed it: `./` before a relative path that
 # begins with `-`, which the launcher would read as an option, and the path
 # as it is otherwise.
@@ -82,6 +101,16 @@ test "check_url: the three schemes in any case, a host after //, and what is ref
         match check_url(url)
             .ok _  => assert false
             .err e => assert e.code == codes.INVALID
+
+test "named_url: a short URL quoted, a long one by its length and start, never cut inside a character"
+    assert named_url("https://example.com") == "\"https://example.com\""
+    long = "https://example.com/" + "a".repeat(300)
+    assert named_url(long) == f"the URL of 320 bytes that begins \"{long.slice(from: 0, to: 200)}\""
+
+    # "é" takes the 200th and 201st bytes, so the cut falls before it.
+    start = "https://example.com/" + "a".repeat(179)
+    wide = start + "é" + "b".repeat(50)
+    assert named_url(wide) == f"the URL of {wide.len()} bytes that begins \"{start}\""
 
 test "launch_target: a path beginning with -, a relative one, and an absolute one"
     assert launch_target("-rf") == "./-rf"

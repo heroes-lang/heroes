@@ -3,6 +3,10 @@
 # answering what C answers. The floor of `os`: where a call fails its answer
 # is -1 and `last_error` then the kind, which `os` turns into a code.
 #
+# Where a call fails, `last_why` names its reason, a row of the layer's one
+# table whose words `why_words` gives (lane b41-errno-sys, 2026-12-05); a
+# refusal of an argument has none.
+#
 # The layer is C of the language's own beside the runtime, so this group names
 # its header and no `link`, and the same lines bind it on every platform. A
 # function that answers bytes is the header's fill form: it leaves `buffer`
@@ -24,6 +28,176 @@ extern "hero_sys.h" layer
     constant HERO_SYS_LIMIT: i64
     constant HERO_SYS_UNSUPPORTED: i64
     constant HERO_SYS_OTHER: i64
+    # A path handed to be opened or shown that names nothing, found by the
+    # launcher or the shell; a number the system answered past 63 bits.
+    constant HERO_SYS_FILE_NOT_FOUND: i64
+    constant HERO_SYS_DOES_NOT_FIT: i64
+    # Where a call met the reason it failed for: every stage, the layer's own
+    # bounds, then one stage per family of calls.
+    constant HERO_SYS_AT_EVERY: i64
+    constant HERO_SYS_AT_LAYER: i64
+    constant HERO_SYS_AT_HOST: i64
+    constant HERO_SYS_AT_PARENT: i64
+    constant HERO_SYS_AT_GROUPS: i64
+    constant HERO_SYS_AT_NUMBERS: i64
+    constant HERO_SYS_AT_HOME: i64
+    constant HERO_SYS_AT_NAME: i64
+    constant HERO_SYS_AT_RUNTIME: i64
+    constant HERO_SYS_AT_SPAWN: i64
+    constant HERO_SYS_AT_WAIT: i64
+    constant HERO_SYS_AT_LAUNCHER: i64
+    constant HERO_SYS_AT_SIGNALLED: i64
+    constant HERO_SYS_AT_FOLDER: i64
+    constant HERO_SYS_AT_TEXT: i64
+    constant HERO_SYS_AT_SHELL: i64
+    constant HERO_SYS_AT_ITEM: i64
+    constant HERO_SYS_AT_SHOW: i64
+    constant HERO_SYS_AT_ENVIRONMENT: i64
+    constant HERO_SYS_AT_RANDOM: i64
+    constant HERO_SYS_AT_TERMINAL: i64
+    constant HERO_SYS_AT_VERSION: i64
+    constant HERO_SYS_AT_TIMES: i64
+    constant HERO_SYS_AT_LOAD: i64
+    constant HERO_SYS_AT_MEMORY: i64
+    constant HERO_SYS_AT_SYSCTL: i64
+    constant HERO_SYS_AT_MACH: i64
+    constant HERO_SYS_AT_PROCESSORS: i64
+    constant HERO_SYS_AT_PROCESS: i64
+    constant HERO_SYS_AT_PROC: i64
+    constant HERO_SYS_AT_NET: i64
+    # Why a call failed: one row each of the floor's one table, the same
+    # number on every platform, each with its kind and its words.
+    constant HERO_SYS_WHY_ANSWER_LONG: i64
+    constant HERO_SYS_WHY_TOO_LARGE: i64
+    constant HERO_SYS_WHY_NO_ROOM: i64
+    constant HERO_SYS_WHY_NO_USER_IDS: i64
+    constant HERO_SYS_WHY_PARENT_UNLISTED: i64
+    constant HERO_SYS_WHY_HOME_NO_RECORD: i64
+    constant HERO_SYS_WHY_HOME_NO_FOLDER: i64
+    constant HERO_SYS_WHY_NAME_NO_RECORD: i64
+    constant HERO_SYS_WHY_RUNTIME_UNSET: i64
+    constant HERO_SYS_WHY_RUNTIME_NONE: i64
+    constant HERO_SYS_WHY_RUNTIME_LONG: i64
+    constant HERO_SYS_WHY_PATH_LONG: i64
+    constant HERO_SYS_WHY_PROC_LONG: i64
+    constant HERO_SYS_WHY_PROCESS_HIDDEN: i64
+    constant HERO_SYS_WHY_PROCESS_ID_LARGE: i64
+    constant HERO_SYS_WHY_TERMINAL_SIZELESS: i64
+    constant HERO_SYS_WHY_TERMINAL_NO_OUTPUT: i64
+    constant HERO_SYS_WHY_LOAD_WINDOWS: i64
+    constant HERO_SYS_WHY_UNREADABLE: i64
+    constant HERO_SYS_WHY_SYSTEM_UNREAD: i64
+    constant HERO_SYS_WHY_NO_MEMORY: i64
+    constant HERO_SYS_WHY_NO_DESCRIPTOR: i64
+    constant HERO_SYS_WHY_NO_OPEN_FILE: i64
+    constant HERO_SYS_WHY_INTERRUPTED: i64
+    constant HERO_SYS_WHY_FAULT: i64
+    constant HERO_SYS_WHY_BAD_DESCRIPTOR: i64
+    constant HERO_SYS_WHY_BAD_ARGUMENT: i64
+    constant HERO_SYS_WHY_HOST_LONG: i64
+    constant HERO_SYS_WHY_HOST_REFUSED: i64
+    constant HERO_SYS_WHY_PARENT_EMPTY: i64
+    constant HERO_SYS_WHY_PARENT_REFUSED: i64
+    constant HERO_SYS_WHY_GROUPS_GREW: i64
+    constant HERO_SYS_WHY_GROUPS_REFUSED: i64
+    constant HERO_SYS_WHY_NUMBERS_NONE: i64
+    constant HERO_SYS_WHY_NUMBERS_REFUSED: i64
+    constant HERO_SYS_WHY_HOME_LONG: i64
+    constant HERO_SYS_WHY_HOME_UNREAD: i64
+    constant HERO_SYS_WHY_KNOWN_MISSING: i64
+    constant HERO_SYS_WHY_KNOWN_DENIED: i64
+    constant HERO_SYS_WHY_KNOWN_NONE: i64
+    constant HERO_SYS_WHY_KNOWN_VIRTUAL: i64
+    constant HERO_SYS_WHY_HOME_REFUSED: i64
+    constant HERO_SYS_WHY_NAME_LONG: i64
+    constant HERO_SYS_WHY_NAME_UNREAD: i64
+    constant HERO_SYS_WHY_NAME_REFUSED: i64
+    constant HERO_SYS_WHY_RUNTIME_UNDEFINED: i64
+    constant HERO_SYS_WHY_RUNTIME_HELPER: i64
+    constant HERO_SYS_WHY_RUNTIME_REFUSED: i64
+    constant HERO_SYS_WHY_LAUNCH_ARGUMENTS: i64
+    constant HERO_SYS_WHY_LAUNCH_PROCESSES: i64
+    constant HERO_SYS_WHY_LAUNCH_MEMORY: i64
+    constant HERO_SYS_WHY_LAUNCH_MISSING: i64
+    constant HERO_SYS_WHY_LAUNCH_DENIED: i64
+    constant HERO_SYS_WHY_LAUNCH_RULE: i64
+    constant HERO_SYS_WHY_LAUNCH_NOT_PROGRAM: i64
+    constant HERO_SYS_WHY_LAUNCH_ARCH: i64
+    constant HERO_SYS_WHY_LAUNCH_LOOPS: i64
+    constant HERO_SYS_WHY_LAUNCH_NAME_LONG: i64
+    constant HERO_SYS_WHY_LAUNCH_THROUGH_FILE: i64
+    constant HERO_SYS_WHY_LAUNCH_BUSY: i64
+    constant HERO_SYS_WHY_LAUNCH_UNREAD: i64
+    constant HERO_SYS_WHY_LAUNCH_LOADER: i64
+    constant HERO_SYS_WHY_LAUNCH_NO_SPAWN: i64
+    constant HERO_SYS_WHY_LAUNCH_REFUSED: i64
+    constant HERO_SYS_WHY_WAIT_TAKEN: i64
+    constant HERO_SYS_WHY_WAIT_REFUSED: i64
+    constant HERO_SYS_WHY_LAUNCHER_REFUSED: i64
+    constant HERO_SYS_WHY_LAUNCHER_SYNTAX: i64
+    constant HERO_SYS_WHY_LAUNCHER_NO_FILE: i64
+    constant HERO_SYS_WHY_LAUNCHER_NO_TOOL: i64
+    constant HERO_SYS_WHY_LAUNCHER_ACTION: i64
+    constant HERO_SYS_WHY_LAUNCHER_UNRUN: i64
+    constant HERO_SYS_WHY_LAUNCHER_STATUS: i64
+    constant HERO_SYS_WHY_LAUNCHER_SIGNAL: i64
+    constant HERO_SYS_WHY_FOLDER_NONE: i64
+    constant HERO_SYS_WHY_FOLDER_THROUGH_FILE: i64
+    constant HERO_SYS_WHY_FOLDER_DENIED: i64
+    constant HERO_SYS_WHY_FOLDER_LOOPS: i64
+    constant HERO_SYS_WHY_FOLDER_NAME_LONG: i64
+    constant HERO_SYS_WHY_FOLDER_UNREAD: i64
+    constant HERO_SYS_WHY_FOLDER_BAD_NAME: i64
+    constant HERO_SYS_WHY_FOLDER_REFUSED: i64
+    constant HERO_SYS_WHY_TEXT_NOT_UTF8: i64
+    constant HERO_SYS_WHY_TEXT_REFUSED: i64
+    constant HERO_SYS_WHY_SHELL_NO_FILE: i64
+    constant HERO_SYS_WHY_SHELL_DENIED: i64
+    constant HERO_SYS_WHY_SHELL_NO_MEMORY: i64
+    constant HERO_SYS_WHY_SHELL_NOT_PROGRAM: i64
+    constant HERO_SYS_WHY_SHELL_SHARED: i64
+    constant HERO_SYS_WHY_SHELL_NO_APPLICATION: i64
+    constant HERO_SYS_WHY_SHELL_DDE_TIMEOUT: i64
+    constant HERO_SYS_WHY_SHELL_DDE_FAILED: i64
+    constant HERO_SYS_WHY_SHELL_NO_LIBRARY: i64
+    constant HERO_SYS_WHY_SHELL_REFUSED: i64
+    constant HERO_SYS_WHY_ITEM_NONE: i64
+    constant HERO_SYS_WHY_ITEM_DENIED: i64
+    constant HERO_SYS_WHY_ITEM_REFUSED: i64
+    constant HERO_SYS_WHY_SHOW_DENIED: i64
+    constant HERO_SYS_WHY_SHOW_REFUSED: i64
+    constant HERO_SYS_WHY_ENVIRONMENT_NONE: i64
+    constant HERO_SYS_WHY_ENVIRONMENT_REFUSED: i64
+    constant HERO_SYS_WHY_RANDOM_FAILED: i64
+    constant HERO_SYS_WHY_RANDOM_NONE: i64
+    constant HERO_SYS_WHY_RANDOM_ARGUMENT: i64
+    constant HERO_SYS_WHY_RANDOM_REFUSED: i64
+    constant HERO_SYS_WHY_TERMINAL_NOT_ONE: i64
+    constant HERO_SYS_WHY_TERMINAL_CLOSED: i64
+    constant HERO_SYS_WHY_TERMINAL_WRITE_ONLY: i64
+    constant HERO_SYS_WHY_TERMINAL_REFUSED: i64
+    constant HERO_SYS_WHY_VERSION_NO_NTDLL: i64
+    constant HERO_SYS_WHY_VERSION_NO_CALL: i64
+    constant HERO_SYS_WHY_VERSION_REFUSED: i64
+    constant HERO_SYS_WHY_TIMES_REFUSED: i64
+    constant HERO_SYS_WHY_LOAD_UNREAD: i64
+    constant HERO_SYS_WHY_LOAD_UNTOLD: i64
+    constant HERO_SYS_WHY_LOAD_REFUSED: i64
+    constant HERO_SYS_WHY_MEMORY_REFUSED: i64
+    constant HERO_SYS_WHY_SYSCTL_SHORT: i64
+    constant HERO_SYS_WHY_SYSCTL_UNKNOWN: i64
+    constant HERO_SYS_WHY_SYSCTL_REFUSED: i64
+    constant HERO_SYS_WHY_MACH_REFUSED: i64
+    constant HERO_SYS_WHY_PROCESSORS_REFUSED: i64
+    constant HERO_SYS_WHY_PROCESS_NONE: i64
+    constant HERO_SYS_WHY_PROCESS_DENIED: i64
+    constant HERO_SYS_WHY_PROCESS_UNTOLD: i64
+    constant HERO_SYS_WHY_PROCESS_REFUSED: i64
+    constant HERO_SYS_WHY_PROC_UNMOUNTED: i64
+    constant HERO_SYS_WHY_PROC_DENIED: i64
+    constant HERO_SYS_WHY_PROC_REFUSED: i64
+    constant HERO_SYS_WHY_TEXT_ARGUMENT: i64
+    constant HERO_SYS_WHY_NET_REFUSED: i64
     function hero_sys_host_name(@buffer: [u8] counted_by n lent, n: u64) -> i64
     function hero_sys_parent_pid() -> i64
     function hero_sys_user_id() -> i64
@@ -65,6 +239,12 @@ extern "hero_sys.h" layer
     function hero_sys_network_counters(@buffer: [u8] counted_by n lent, n: u64) -> i64
     function hero_sys_last_error() -> i64
     function hero_sys_last_os_error() -> i64
+    function hero_sys_last_why() -> i64
+    function hero_sys_whys() -> i64
+    function hero_sys_why_at(row: i64) -> i64
+    function hero_sys_why_of(stage: i64, number: i64) -> i64
+    function hero_sys_why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    function hero_sys_why_words(why: i64, number: i64, @buffer: [u8] counted_by n lent, n: u64) -> i64
 
 # How many bytes the machine's host name has, or -1. The name is written into
 # `buffer` where `n` bytes hold it: the kernel's name on POSIX, the computer's
@@ -199,6 +379,9 @@ function runtime_folder(@buffer: [u8], n: u64) -> i64
 # - `target`: a URL or a path, never beginning with `-`, which both launchers
 #   read as an option; the empty target is `HERO_SYS_INVALID`. It aborts where
 #   it holds a zero byte.
+#
+# A launcher that ended otherwise than with 0 is its exit status's reason,
+# the status in `last_os_error`, never read as a system's error.
 function open(target: str) -> i64
     return hero_sys_open(target.cstr())
 
@@ -208,8 +391,9 @@ function open(target: str) -> i64
 # `xdg-open`; `SHOpenFolderAndSelectItems` on Windows.
 #
 # - `path`: the file or folder shown, never beginning with `-`, which
-#   Darwin's `open` reads as an option; the empty path is `HERO_SYS_INVALID`.
-#   It aborts where it holds a zero byte.
+#   Darwin's `open` reads as an option; the empty path is `HERO_SYS_INVALID`,
+#   one longer than the system takes on Linux too. It aborts where it holds a
+#   zero byte.
 function reveal(path: str) -> i64
     return hero_sys_reveal(path.cstr())
 
@@ -343,9 +527,10 @@ function cpu_times(@user_us: i64, @system_us: i64, @idle_us: i64, @waiting_us: i
 # 0, once the four hold the resident and the virtual memory of the process
 # `pid`, in bytes, and the time it has spent in its own code and in the
 # system's, in nanoseconds; or -1 with the four left as they were:
-# `HERO_SYS_INVALID` for an id below 1, `HERO_SYS_NOT_FOUND` where no process
-# has it, `HERO_SYS_DENIED` where the system does not let this process read
-# that one.
+# `HERO_SYS_INVALID` for an id below 1 or past the system's, `HERO_SYS_NOT_FOUND`
+# where no process has it (on Darwin one ended and not yet waited for among
+# them), `HERO_SYS_DENIED` where the system does not let this process read
+# that one, `HERO_SYS_UNSUPPORTED` on a Linux whose `/proc` is not mounted.
 #
 # - `pid`: the process's id, 1 or more; below 1 or past what the platform's
 #   ids hold is `HERO_SYS_INVALID`, one no process has `HERO_SYS_NOT_FOUND`.
@@ -384,9 +569,61 @@ function last_error() -> i64
     return hero_sys_last_error()
 
 # The platform's own number for the last call's failure, 0 where the layer
-# refused.
+# refused: an `errno`, a launcher's exit status or the signal that ended it,
+# a Mach call's answer on Darwin; on Windows `GetLastError`, ShellExecute's
+# answer, the error an `HRESULT` carries or the `HRESULT`, an `NTSTATUS`.
 function last_os_error() -> i64
     return hero_sys_last_os_error()
+
+# The reason of the last call's failure on this thread, a `HERO_SYS_WHY_*`;
+# 0 where it did not fail, or failed on an argument.
+function last_why() -> i64
+    return hero_sys_last_why()
+
+# How many rows the floor's table holds on this platform, each a reason of
+# its own.
+function whys() -> i64
+    return hero_sys_whys()
+
+# The reason at row `row` of the table, from 0; 0 past them.
+#
+# - `row`: the row asked, 0 to `whys() - 1`.
+function why_at(row: i64) -> i64
+    return hero_sys_why_at(row)
+
+# The reason the floor gives the platform's number `number` at the stage
+# `stage`: the stage's row of that number, then the row every stage shares
+# (passed over at a stage whose numbers are no system's errors), then the
+# stage's last row.
+#
+# - `stage`: a `HERO_SYS_AT_*`.
+# - `number`: the platform's number.
+function why_of(stage: i64, number: i64) -> i64
+    return hero_sys_why_of(stage: stage, number: number)
+
+# The kind of the reason `why` on this platform, and its stage, its number
+# (the smallest `i64` where its row is its stage's last) and 1 or 0 for
+# whether a call can meet it; -1, nothing set, where this platform holds no
+# row for it.
+#
+# - `why`: a `HERO_SYS_WHY_*`.
+# - `stage`: set to the row's `HERO_SYS_AT_*`.
+# - `number`: set to the row's number, the system's, or 0 at the layer.
+# - `arises`: set to 1 where a call of the floor can meet the reason.
+function why_kind(why: i64, @stage: i64, @number: i64, @arises: i64) -> i64
+    return hero_sys_why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+
+# The words of the reason `why`, the platform's number `number` in them, into
+# `buffer`, with no zero after them: their length in bytes, an answer greater
+# than `n` saying the buffer was short, which then holds nothing; -1 where
+# this platform holds no row for `why`.
+#
+# - `why`: a `HERO_SYS_WHY_*`.
+# - `number`: the platform's number the words end with.
+# - `buffer`: room for the words, its first `n` bytes written.
+# - `n`: the bytes of `buffer` that may be written; 0 asks the length alone.
+function why_words(why: i64, number: i64, @buffer: [u8], n: u64) -> i64
+    return hero_sys_why_words(why: why, number: number, @buffer, n: n)
 
 ## Tests
 
@@ -502,9 +739,12 @@ test "data_folder, state_folder, runtime_folder: measured, then filled with a pa
 test "open: an empty target refused as invalid, and a path nobody has refused by the launcher, nothing opened"
     assert open("") == -1
     assert last_error() == HERO_SYS_INVALID
+    assert last_why() == 0
     got = open("/rebel-no-such-folder/no-such-file.txt")
     assert got == -1
-    assert last_error() == HERO_SYS_OTHER || last_error() == HERO_SYS_NOT_FOUND || last_error() == HERO_SYS_UNSUPPORTED
+    kind = last_error()
+    assert kind == HERO_SYS_OTHER || kind == HERO_SYS_NOT_FOUND || kind == HERO_SYS_FILE_NOT_FOUND || kind == HERO_SYS_UNSUPPORTED
+    assert last_why() != 0
 
 test "environment: measured, then filled, every variable ended by a zero byte, PATH among them"
     none: [u8] @= []
