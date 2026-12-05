@@ -66,6 +66,10 @@
 #endif
 #endif
 
+/* The layer's one shape of a table of reasons, after the member's own
+ * header. */
+#include "hero_layer_reasons.h"
+
 /* The most a program's name, an owner's name and an owner's id are written
  * from: a Windows name is at most 260 units, three bytes each, and a SID's
  * text at most 187 characters. */
@@ -73,15 +77,22 @@
 
 static _Thread_local int64_t hero_procs_kind;
 static _Thread_local int64_t hero_procs_os;
+/* The reason of the last failure, a row of `hero_procs_reasons` below, 0 for
+ * a count with no buffer or a system with no list. */
+static _Thread_local int64_t hero_procs_why;
 
 static void hero_procs_fine(void) {
     hero_procs_kind = HERO_PROCS_OK;
     hero_procs_os = 0;
+    hero_procs_why = 0;
 }
 
+/* A refusal of the layer's own that no row holds: a count with no buffer, a
+ * system with no list. */
 static int64_t hero_procs_fail(int64_t kind, int64_t os) {
     hero_procs_kind = kind;
     hero_procs_os = os;
+    hero_procs_why = 0;
     return -1;
 }
 
@@ -93,35 +104,217 @@ int64_t hero_procs_last_os_error(void) {
     return hero_procs_os;
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
-static int64_t hero_procs_kind_of(int64_t code) {
-    switch (code) {
+/* **EVERY REASON THE LIST FAILS FOR, ITS KIND AND ITS WORDS, IN ONE TABLE**
+ * (lane b41-errno-sys, 2026-12-05; lane b41-errno-net's shape). Until then
+ * `hero_procs_kind_of` gave a system's number its kind and Rebel's
+ * `snapshot.failed` one sentence a kind, the list named and the cause a bare
+ * number: *the system refused the list of processes (its number 2)* for a
+ * Linux with no `/proc`, *the system had no room* for no descriptor left, a
+ * Darwin sandbox's refusal *the system does not let this program list the
+ * processes*, and `sysctl`'s ENOMEM on every one of its 16 readings, and
+ * `mach_timebase_info`'s failure, *(its number 0)*. A Linux process whose
+ * `cmdline` or `status` filled the 16 KiB read of it failed the whole list
+ * (`hero_procs_small` reads a file in part since), and on Windows a snapshot
+ * that stopped answering partway was answered as the whole machine's
+ * (`hero_procs_walk` fails it since).
+ *
+ * THE SOURCES, READ 2026-12-05. Darwin, this Mac's macOS 27.2.1: sysctl(3)
+ * (July 9, 2026), which documents no `KERN_PROC` node and an EPERM only for
+ * a value set, where a sandbox's `deny sysctl-read` makes the size call
+ * answer EPERM (measured that day, `logs/b41/errno-sys/procs/probe/`, as a
+ * short room answers ENOMEM, and `ulimit -l 0` changed nothing);
+ * `mach_timebase_info` has no page here. Linux, man-pages 6.9.1 in the image
+ * `heroes-linux-gtk:arm64`: open(2) and read(2) (2024-05-02), opendir(3)
+ * (2024-05-02), readdir(3) (2024-06-16), sysconf(3) (2024-06-15), proc(5)
+ * (2024-06-15) and proc_stat(5) (2024-05-02). Windows, Microsoft's pages of
+ * CreateToolhelp32Snapshot (2018-12-05), Process32NextW (2022-08-05) and
+ * OpenProcess (2018-12-05), and mingw-w64's `winerror.h` as zig 0.15.2
+ * carries it.
+ *
+ * THE REASONS THE LAYER ANSWERS ITSELF, NO ROW: a process's file in `/proc`
+ * whose `open` or `read` answers ENOENT, ESRCH, EACCES or EPERM is a process
+ * that ended or is hidden from this caller, left out of the list; `read`'s
+ * EINTR is asked again; `sysctl`'s ENOMEM is read again, 16 times, with more
+ * room; `Process32NextW`'s ERROR_NO_MORE_FILES is the list's end;
+ * `OpenProcess`'s refusals but of memory and handles (ERROR_ACCESS_DENIED for
+ * the System process and CSRSS, ERROR_INVALID_PARAMETER for the Idle one, by
+ * its page) leave the process out. The pure create and write reasons of
+ * open(2) (EEXIST, EROFS, ENOSPC, EDQUOT, ETXTBSY, EISDIR, EFBIG and the
+ * like) are no row: every file here is opened to be read. */
+static const hero_reason hero_procs_reasons[] = {
+    {HERO_PROCS_WHY_COUNT_OVER, HERO_PROCS_AT_LAYER, HERO_PROCS_LIMIT, false, 0, HERO_REASON_NONE,
+     "the list of processes is larger than this layer can count, past 64 bits or past what this machine can "
+     "address, which no machine's list is"},
 #if defined(_WIN32)
-    case ERROR_ACCESS_DENIED:
-        return HERO_PROCS_DENIED;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_TOO_MANY_OPEN_FILES:
-        return HERO_PROCS_LIMIT;
-    case ERROR_NOT_SUPPORTED:
-    case ERROR_CALL_NOT_IMPLEMENTED:
-        return HERO_PROCS_UNSUPPORTED;
-#else
-    case EACCES:
-    case EPERM:
-        return HERO_PROCS_DENIED;
-    case ENOMEM:
-    case EMFILE:
-    case ENFILE:
-    case EAGAIN:
-        return HERO_PROCS_LIMIT;
-    case ENOSYS:
-    case ENOTSUP:
-        return HERO_PROCS_UNSUPPORTED;
+    {HERO_PROCS_WHY_NO_MEMORY, HERO_PROCS_AT_EVERY, HERO_PROCS_LIMIT, true, ERROR_NOT_ENOUGH_MEMORY,
+     ERROR_OUTOFMEMORY, "Windows had no memory left for the list of processes (system error {number})"},
+    {HERO_PROCS_WHY_NO_HANDLE, HERO_PROCS_AT_EVERY, HERO_PROCS_LIMIT, true, ERROR_TOO_MANY_OPEN_FILES,
+     HERO_REASON_NONE,
+     "this program holds as many handles as it may open, and reading the list of processes needed one more "
+     "(system error {number})"},
+
+    /* `CreateToolhelp32Snapshot` of `TH32CS_SNAPPROCESS`, its process id
+     * ignored: ERROR_ACCESS_DENIED its page says only of the Idle and CSRSS
+     * processes' modules and heaps, never asked here; ERROR_BAD_LENGTH among
+     * its *possible error codes*. */
+    {HERO_PROCS_WHY_SNAPSHOT_DENIED, HERO_PROCS_AT_SNAPSHOT, HERO_PROCS_DENIED, false, ERROR_ACCESS_DENIED,
+     HERO_REASON_NONE,
+     "Windows refused this program a snapshot of its processes, which it refuses only for one process's "
+     "modules or heaps, never asked here (system error {number})"},
+    {HERO_PROCS_WHY_SNAPSHOT_CHANGED, HERO_PROCS_AT_SNAPSHOT, HERO_PROCS_OTHER, true, ERROR_BAD_LENGTH,
+     HERO_REASON_NONE,
+     "Windows answered that its snapshot's length was wrong, what it held having changed while it was taken "
+     "(system error {number})"},
+    {HERO_PROCS_WHY_SNAPSHOT_REFUSED, HERO_PROCS_AT_SNAPSHOT, HERO_PROCS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused the snapshot of its processes (system error {number})"},
+
+    /* `Process32FirstW` and `Process32NextW`: any number but the end's. */
+    {HERO_PROCS_WHY_ENTRY_REFUSED, HERO_PROCS_AT_ENTRY, HERO_PROCS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "Windows stopped reading its snapshot of the processes before the list's end, so no whole list was read "
+     "(system error {number})"},
+#elif defined(__APPLE__)
+    {HERO_PROCS_WHY_NO_MEMORY, HERO_PROCS_AT_EVERY, HERO_PROCS_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the list of processes (system error {number})"},
+
+    /* `sysctl`'s `KERN_PROC_ALL`, sysctl(3)'s reasons: EPERM made by a
+     * sandbox; ENOMEM read again, 16 times; the rest of a name and a form
+     * this layer writes fixed. */
+    {HERO_PROCS_WHY_KERNEL_DENIED, HERO_PROCS_AT_KERNEL, HERO_PROCS_DENIED, true, EPERM, HERO_REASON_NONE,
+     "the system refused this program its list of processes: a rule of this system's, a sandbox's, keeps it "
+     "from reading it (system error {number})"},
+    {HERO_PROCS_WHY_KERNEL_GREW, HERO_PROCS_AT_KERNEL, HERO_PROCS_OTHER, true, ENOMEM, HERO_REASON_NONE,
+     "the system answered on each of the 16 times the list of processes was read that the room given was "
+     "short: the list grew between asking its size and reading it, or past the memory the system locks for a "
+     "process (system error {number})"},
+    {HERO_PROCS_WHY_KERNEL_FAULT, HERO_PROCS_AT_KERNEL, HERO_PROCS_OTHER, false, EFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_PROCS_WHY_KERNEL_NAME, HERO_PROCS_AT_KERNEL, HERO_PROCS_OTHER, false, ENOENT, ENOTDIR,
+     "the system holds no list of processes under the name this layer asks, which every Darwin holds (system "
+     "error {number})"},
+    {HERO_PROCS_WHY_KERNEL_FORM, HERO_PROCS_AT_KERNEL, HERO_PROCS_OTHER, false, EINVAL, EISDIR,
+     "the system refused the form of the request, which this layer writes as every Darwin reads it (system "
+     "error {number})"},
+    {HERO_PROCS_WHY_KERNEL_REFUSED, HERO_PROCS_AT_KERNEL, HERO_PROCS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused its list of processes (system error {number})"},
+
+    /* `mach_timebase_info`: a `kern_return_t`, or 0 for a rate of nothing. */
+    {HERO_PROCS_WHY_CLOCK_UNTOLD, HERO_PROCS_AT_CLOCK, HERO_PROCS_OTHER, false, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the system did not tell its processor clock's rate, which the processes' times are counted in and which "
+     "it always tells (system error {number})"},
+#elif defined(__linux__)
+    {HERO_PROCS_WHY_NO_MEMORY, HERO_PROCS_AT_EVERY, HERO_PROCS_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the list of processes (system error {number})"},
+    {HERO_PROCS_WHY_NO_DESCRIPTOR, HERO_PROCS_AT_EVERY, HERO_PROCS_LIMIT, true, EMFILE, HERO_REASON_NONE,
+     "this program holds as many descriptors as it may open, and reading the list of processes needed one "
+     "more (system error {number})"},
+    {HERO_PROCS_WHY_NO_OPEN_FILE, HERO_PROCS_AT_EVERY, HERO_PROCS_LIMIT, true, ENFILE, HERO_REASON_NONE,
+     "the system holds as many open files as it allows, and reading the list of processes needed one more "
+     "(system error {number})"},
+    {HERO_PROCS_WHY_INTERRUPTED, HERO_PROCS_AT_EVERY, HERO_PROCS_OTHER, false, EINTR, HERO_REASON_NONE,
+     "a signal came while the system was asked, and the layer asks again: never a failure (system error "
+     "{number})"},
+    {HERO_PROCS_WHY_FAULT, HERO_PROCS_AT_EVERY, HERO_PROCS_OTHER, false, EFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_PROCS_WHY_UNREAD, HERO_PROCS_AT_EVERY, HERO_PROCS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not read a file of /proc: an input or output error (system error {number})"},
+    /* open(2) and opendir(3): ENOENT of `/proc/stat` and of `/proc`
+     * itself, a machine with no process file system mounted there, a
+     * container's or a chroot's. */
+    {HERO_PROCS_WHY_NO_PROC, HERO_PROCS_AT_EVERY, HERO_PROCS_UNSUPPORTED, true, ENOENT, HERO_REASON_NONE,
+     "nothing is at /proc: the process file system, which Linux lists its processes in, is not mounted here "
+     "(system error {number})"},
+
+    /* The layer's own readings: sysconf(3)'s `_SC_CLK_TCK` and
+     * `_SC_PAGESIZE`, whose one error is a name it does not know;
+     * `/proc/stat` past the room it is read into, its `btime` line standing
+     * after a line a processor and a count an interrupt (proc_stat(5)), or
+     * no such line. */
+    {HERO_PROCS_WHY_TICKS_UNTOLD, HERO_PROCS_AT_LAYER, HERO_PROCS_OTHER, false, 0, HERO_REASON_NONE,
+     "the system did not tell its clock's ticks a second or its memory's page size, which it always tells"},
+    {HERO_PROCS_WHY_STAT_LONG, HERO_PROCS_AT_LAYER, HERO_PROCS_LIMIT, true, 0, HERO_REASON_NONE,
+     "/proc/stat is longer than the 16 MiB this layer reads of it, a line for each processor and a count for "
+     "each interrupt standing before the time the machine started"},
+    {HERO_PROCS_WHY_BOOT_UNTOLD, HERO_PROCS_AT_LAYER, HERO_PROCS_OTHER, true, 0, HERO_REASON_NONE,
+     "/proc/stat holds no `btime` line of whole seconds since 1970, the time the machine started, which this "
+     "layer reads to tell when each process started"},
+
+    /* `/proc/stat`: open(2) and read(2). */
+    {HERO_PROCS_WHY_BOOT_DENIED, HERO_PROCS_AT_BOOT, HERO_PROCS_DENIED, true, EACCES, EPERM,
+     "the system does not let this program read /proc/stat, which holds the time the machine started (system "
+     "error {number})"},
+    {HERO_PROCS_WHY_BOOT_REFUSED, HERO_PROCS_AT_BOOT, HERO_PROCS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused /proc/stat, which holds the time the machine started (system error {number})"},
+
+    /* `/proc`: opendir(3) and readdir(3). */
+    {HERO_PROCS_WHY_FOLDER_DENIED, HERO_PROCS_AT_FOLDER, HERO_PROCS_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the system does not let this program read the folder /proc, which holds a folder for each process "
+     "(system error {number})"},
+    {HERO_PROCS_WHY_FOLDER_NOT_FOLDER, HERO_PROCS_AT_FOLDER, HERO_PROCS_OTHER, true, ENOTDIR, HERO_REASON_NONE,
+     "/proc is no folder here, so it holds no folder for any process (system error {number})"},
+    {HERO_PROCS_WHY_FOLDER_STREAM, HERO_PROCS_AT_FOLDER, HERO_PROCS_OTHER, false, EBADF, HERO_REASON_NONE,
+     "the system was handed a folder stream that is not open, which this layer never hands it: /proc's is its "
+     "own until it closes it (system error {number})"},
+    {HERO_PROCS_WHY_FOLDER_REFUSED, HERO_PROCS_AT_FOLDER, HERO_PROCS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the system refused to read the folder /proc, which holds a folder for each process (system error "
+     "{number})"},
+
+    /* A process's files: open(2) and read(2), its own reasons the layer's
+     * (above). */
+    {HERO_PROCS_WHY_FILE_REFUSED, HERO_PROCS_AT_FILE, HERO_PROCS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system refused a file of /proc that tells of one process (system error {number})"},
 #endif
-    default:
-        return HERO_PROCS_OTHER;
-    }
+};
+
+#define HERO_PROCS_REASONS (sizeof hero_procs_reasons / sizeof hero_procs_reasons[0])
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_PROCS_OTHER` where this platform holds no row for it. */
+static int64_t hero_procs_fail_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_row(hero_procs_reasons, HERO_PROCS_REASONS, why);
+
+    hero_procs_kind = row != NULL ? row->kind : HERO_PROCS_OTHER;
+    hero_procs_os = os;
+    hero_procs_why = row != NULL ? why : 0;
+    return -1;
+}
+
+/* The reason the platform's number `code` is at `stage`. */
+static int64_t hero_procs_reason(int64_t stage, int64_t code) {
+    return hero_reason_of(hero_procs_reasons, HERO_PROCS_REASONS, stage, code);
+}
+
+/* The failure the platform's number `code` is at `stage`. */
+static int64_t hero_procs_failed_at(int64_t stage, int64_t code) {
+    return hero_procs_fail_why(hero_procs_reason(stage, code), code);
+}
+
+int64_t hero_procs_last_why(void) {
+    return hero_procs_why;
+}
+
+int64_t hero_procs_whys(void) {
+    return (int64_t)HERO_PROCS_REASONS;
+}
+
+int64_t hero_procs_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_PROCS_REASONS ? hero_procs_reasons[row].why : 0;
+}
+
+int64_t hero_procs_why_of(int64_t stage, int64_t number) {
+    return hero_procs_reason(stage, number);
+}
+
+int64_t hero_procs_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_procs_reasons, HERO_PROCS_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_procs_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_procs_reasons, HERO_PROCS_REASONS, why), number, buffer, count);
 }
 
 /* An answer on its way into the caller's buffer: the buffer and its bytes,
@@ -159,7 +352,7 @@ static void hero_procs_put(hero_procs_fill *f, const void *bytes, size_t n) {
 /* What a fill form answers: the bytes of the whole answer. */
 static int64_t hero_procs_filled(const hero_procs_fill *f) {
     if (f->over || f->used > (uint64_t)INT64_MAX) {
-        return hero_procs_fail(HERO_PROCS_LIMIT, 0);
+        return hero_procs_fail_why(HERO_PROCS_WHY_COUNT_OVER, 0);
     }
     hero_procs_fine();
     return (int64_t)f->used;
@@ -511,8 +704,8 @@ static void hero_procs_owned(hero_procs_owners *owners, HANDLE process, hero_pro
 }
 
 /* The process of `entry` read into `row`: 1 where it is whole, 0 where the
- * process is not told to this caller or has ended, -1 with the kind set where
- * the machine has no memory left. */
+ * process is not told to this caller or has ended, -1 with the reason set
+ * where the machine has no memory or handle left. */
 static int hero_procs_read(const PROCESSENTRY32W *entry, hero_procs_owners *owners, hero_procs_row *row) {
     HANDLE process = NULL;
     FILETIME created;
@@ -527,8 +720,11 @@ static int hero_procs_read(const PROCESSENTRY32W *entry, hero_procs_owners *owne
     hero_procs_row_clear(row);
     process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry->th32ProcessID);
     if (process == NULL) {
+        const hero_reason *row = NULL;
+
         code = GetLastError();
-        return hero_procs_kind_of(code) == HERO_PROCS_LIMIT ? (int)hero_procs_fail(HERO_PROCS_LIMIT, code) : 0;
+        row = hero_reason_row(hero_procs_reasons, HERO_PROCS_REASONS, hero_procs_reason(HERO_PROCS_AT_EVERY, code));
+        return row != NULL && row->kind == HERO_PROCS_LIMIT ? (int)hero_procs_failed_at(HERO_PROCS_AT_EVERY, code) : 0;
     }
     if (!GetProcessTimes(process, &created, &ended, &kernel, &user) || !hero_procs_unix_ms(&created, &row->started_ms)) {
         (void)CloseHandle(process);
@@ -569,7 +765,7 @@ static int64_t hero_procs_walk(hero_procs_fill *f) {
     if (snapshot == INVALID_HANDLE_VALUE) {
         DWORD code = GetLastError();
 
-        return hero_procs_fail(hero_procs_kind_of(code), code);
+        return hero_procs_failed_at(HERO_PROCS_AT_SNAPSHOT, code);
     }
     memset(&one, 0, sizeof one);
     one.dwSize = (DWORD)sizeof one;
@@ -579,12 +775,12 @@ static int64_t hero_procs_walk(hero_procs_fill *f) {
             PROCESSENTRY32W *larger = NULL;
 
             if (bigger > SIZE_MAX / sizeof *entries) {
-                answer = hero_procs_fail(HERO_PROCS_LIMIT, 0);
+                answer = hero_procs_fail_why(HERO_PROCS_WHY_COUNT_OVER, 0);
                 break;
             }
             larger = entries == NULL ? hero_layer_alloc(bigger * sizeof *entries) : hero_layer_grow(entries, bigger * sizeof *entries);
             if (larger == NULL) {
-                answer = hero_procs_fail(HERO_PROCS_LIMIT, ERROR_NOT_ENOUGH_MEMORY);
+                answer = hero_procs_failed_at(HERO_PROCS_AT_EVERY, ERROR_NOT_ENOUGH_MEMORY);
                 break;
             }
             entries = larger;
@@ -593,16 +789,21 @@ static int64_t hero_procs_walk(hero_procs_fill *f) {
         entries[used] = one;
         used += 1;
     }
-    if (answer == 0 && GetLastError() != ERROR_NO_MORE_FILES && used == 0) {
+    /* The snapshot read to its end, or the list is no whole list: one that
+     * stops partway is never answered as the machine's (PF10 of the lane's
+     * inventory; until 2026-12-05 it was, where one entry had been read). */
+    if (answer == 0) {
         DWORD code = GetLastError();
 
-        answer = hero_procs_fail(hero_procs_kind_of(code), code);
+        if (code != ERROR_NO_MORE_FILES) {
+            answer = hero_procs_failed_at(HERO_PROCS_AT_ENTRY, code);
+        }
     }
     (void)CloseHandle(snapshot);
     owners = hero_layer_alloc_zero(1, sizeof *owners);
     row = hero_layer_alloc(sizeof *row);
     if (answer == 0 && (owners == NULL || row == NULL)) {
-        answer = hero_procs_fail(HERO_PROCS_LIMIT, ERROR_NOT_ENOUGH_MEMORY);
+        answer = hero_procs_failed_at(HERO_PROCS_AT_EVERY, ERROR_NOT_ENOUGH_MEMORY);
     }
     if (answer == 0 && used > 1) {
         qsort(entries, used, sizeof *entries, hero_procs_entries_order);
@@ -649,15 +850,15 @@ static int64_t hero_procs_kernel(struct kinfo_proc **list, size_t *count) {
         if (sysctl(names, 3, NULL, &size, NULL, 0) != 0) {
             int code = errno;
 
-            return hero_procs_fail(hero_procs_kind_of(code), code);
+            return hero_procs_failed_at(HERO_PROCS_AT_KERNEL, code);
         }
         if (size > SIZE_MAX - size / 4 - 4096) {
-            return hero_procs_fail(HERO_PROCS_LIMIT, 0);
+            return hero_procs_fail_why(HERO_PROCS_WHY_COUNT_OVER, 0);
         }
         size += size / 4 + 4096;
         found = hero_layer_alloc(size);
         if (found == NULL) {
-            return hero_procs_fail(HERO_PROCS_LIMIT, ENOMEM);
+            return hero_procs_failed_at(HERO_PROCS_AT_EVERY, ENOMEM);
         }
         if (sysctl(names, 3, found, &size, NULL, 0) == 0) {
             *list = found;
@@ -669,11 +870,11 @@ static int64_t hero_procs_kernel(struct kinfo_proc **list, size_t *count) {
 
             hero_layer_free(found);
             if (code != ENOMEM) {
-                return hero_procs_fail(hero_procs_kind_of(code), code);
+                return hero_procs_failed_at(HERO_PROCS_AT_KERNEL, code);
             }
         }
     }
-    return hero_procs_fail(HERO_PROCS_OTHER, 0);
+    return hero_procs_failed_at(HERO_PROCS_AT_KERNEL, ENOMEM);
 }
 
 static int hero_procs_kernel_order(const void *left, const void *right) {
@@ -742,8 +943,12 @@ static int64_t hero_procs_walk(hero_procs_fill *f) {
     int64_t answer = 0;
 
     memset(&base, 0, sizeof base);
-    if (mach_timebase_info(&base) != KERN_SUCCESS || base.denom == 0) {
-        return hero_procs_fail(HERO_PROCS_OTHER, 0);
+    {
+        kern_return_t rate = mach_timebase_info(&base);
+
+        if (rate != KERN_SUCCESS || base.denom == 0) {
+            return hero_procs_failed_at(HERO_PROCS_AT_CLOCK, (int64_t)rate);
+        }
     }
     if (hero_procs_kernel(&list, &count) != 0) {
         return -1;
@@ -751,7 +956,7 @@ static int64_t hero_procs_walk(hero_procs_fill *f) {
     owners = hero_layer_alloc_zero(1, sizeof *owners);
     row = hero_layer_alloc(sizeof *row);
     if (owners == NULL || row == NULL) {
-        answer = hero_procs_fail(HERO_PROCS_LIMIT, ENOMEM);
+        answer = hero_procs_failed_at(HERO_PROCS_AT_EVERY, ENOMEM);
     }
     if (answer == 0 && count > 1) {
         qsort(list, count, sizeof *list, hero_procs_kernel_order);
@@ -785,24 +990,26 @@ typedef struct {
     size_t room;
 } hero_procs_ids;
 
-static bool hero_procs_ids_push(hero_procs_ids *ids, int32_t id) {
+/* `id` kept: 0, or -1 with the reason set, the room past what this machine
+ * can address or no memory left for it. */
+static int64_t hero_procs_ids_push(hero_procs_ids *ids, int32_t id) {
     if (ids->used == ids->room) {
         size_t room = ids->room == 0 ? 512 : ids->room * 2;
         int32_t *larger = NULL;
 
         if (room > SIZE_MAX / sizeof(int32_t)) {
-            return false;
+            return hero_procs_fail_why(HERO_PROCS_WHY_COUNT_OVER, 0);
         }
         larger = ids->items == NULL ? hero_layer_alloc(room * sizeof(int32_t)) : hero_layer_grow(ids->items, room * sizeof(int32_t));
         if (larger == NULL) {
-            return false;
+            return hero_procs_failed_at(HERO_PROCS_AT_EVERY, ENOMEM);
         }
         ids->items = larger;
         ids->room = room;
     }
     ids->items[ids->used] = id;
     ids->used += 1;
-    return true;
+    return 0;
 }
 
 static int hero_procs_ids_order(const void *left, const void *right) {
@@ -822,7 +1029,8 @@ static void hero_procs_ids_free(hero_procs_ids *ids) {
 }
 
 /* The most a file of one process is read into: its `stat` and its `status`
- * hold under a kilobyte and two. */
+ * hold under a kilobyte and two before what may run long, a `status`'s
+ * `Groups:` line a group each and a `cmdline` its arguments. */
 #define HERO_PROCS_FILE 16384
 
 /* The most `/proc/stat` is read into, whose lines hold a processor each and
@@ -833,13 +1041,22 @@ static void hero_procs_ids_free(hero_procs_ids *ids) {
  * holds some twenty lines of under forty bytes, the second one line. */
 #define HERO_PROCS_ROLLUP 4096
 
+/* The answers of `hero_procs_small` that read something. */
+#define HERO_PROCS_WHOLE 1
+#define HERO_PROCS_PART 2
+
 /* A file of `/proc` read into `buffer` (`size` bytes, a zero byte after what
- * is read) and its length into `*length`: 1 where it was read whole, 0 where
- * the process is gone or this caller may not read it, -1 with the kind set
- * where the file is longer than the buffer or the read failed otherwise. */
+ * is read) and its length into `*length`: `HERO_PROCS_WHOLE` where it was
+ * read to its end, `HERO_PROCS_PART` where the buffer filled first, 0 where
+ * the process is gone or this caller may not read it, -1 with the reason set
+ * where the read failed otherwise. A file the buffer cannot hold is read IN
+ * PART, never a failure: every field read stands at its file's start (PF3 of
+ * the lane's inventory: until 2026-12-05 a `cmdline` of 16 KiB, or a
+ * `status` whose `Groups:` line was long, failed the whole list). */
 static int hero_procs_small(const char *path, char *buffer, size_t size, size_t *length) {
     int file = open(path, O_RDONLY | O_CLOEXEC);
     size_t got = 0;
+    int answer = HERO_PROCS_WHOLE;
 
     if (file < 0) {
         int code = errno;
@@ -847,14 +1064,14 @@ static int hero_procs_small(const char *path, char *buffer, size_t size, size_t 
         if (code == ENOENT || code == ESRCH || code == EACCES || code == EPERM) {
             return 0;
         }
-        return (int)hero_procs_fail(hero_procs_kind_of(code), code);
+        return (int)hero_procs_failed_at(HERO_PROCS_AT_FILE, code);
     }
     for (;;) {
         ssize_t now = 0;
 
         if (got + 1 >= size) {
-            (void)close(file);
-            return (int)hero_procs_fail(HERO_PROCS_OTHER, 0);
+            answer = HERO_PROCS_PART;
+            break;
         }
         now = read(file, buffer + got, size - 1 - got);
         if (now < 0 && errno == EINTR) {
@@ -868,7 +1085,7 @@ static int hero_procs_small(const char *path, char *buffer, size_t size, size_t 
             if (code == ESRCH || code == ENOENT) {
                 return 0;
             }
-            return (int)hero_procs_fail(hero_procs_kind_of(code), code);
+            return (int)hero_procs_failed_at(HERO_PROCS_AT_FILE, code);
         }
         if (now == 0) {
             break;
@@ -878,7 +1095,7 @@ static int hero_procs_small(const char *path, char *buffer, size_t size, size_t 
     (void)close(file);
     buffer[got] = '\0';
     *length = got;
-    return 1;
+    return answer;
 }
 
 /* The boot's time in whole seconds since 1970, from the `btime` line of
@@ -896,12 +1113,12 @@ static int64_t hero_procs_boot(int64_t *seconds) {
     if (file < 0) {
         int code = errno;
 
-        return hero_procs_fail(hero_procs_kind_of(code), code);
+        return hero_procs_failed_at(HERO_PROCS_AT_BOOT, code);
     }
     bytes = hero_layer_alloc(room);
     if (bytes == NULL) {
         (void)close(file);
-        return hero_procs_fail(HERO_PROCS_LIMIT, ENOMEM);
+        return hero_procs_failed_at(HERO_PROCS_AT_EVERY, ENOMEM);
     }
     for (;;) {
         ssize_t now = 0;
@@ -910,12 +1127,12 @@ static int64_t hero_procs_boot(int64_t *seconds) {
             char *larger = NULL;
 
             if (room >= HERO_PROCS_STAT_MOST) {
-                answer = hero_procs_fail(HERO_PROCS_LIMIT, 0);
+                answer = hero_procs_fail_why(HERO_PROCS_WHY_STAT_LONG, 0);
                 break;
             }
             larger = hero_layer_grow(bytes, room * 2);
             if (larger == NULL) {
-                answer = hero_procs_fail(HERO_PROCS_LIMIT, ENOMEM);
+                answer = hero_procs_failed_at(HERO_PROCS_AT_EVERY, ENOMEM);
                 break;
             }
             bytes = larger;
@@ -928,7 +1145,7 @@ static int64_t hero_procs_boot(int64_t *seconds) {
         if (now < 0) {
             int code = errno;
 
-            answer = hero_procs_fail(hero_procs_kind_of(code), code);
+            answer = hero_procs_failed_at(HERO_PROCS_AT_BOOT, code);
             break;
         }
         if (now == 0) {
@@ -947,7 +1164,7 @@ static int64_t hero_procs_boot(int64_t *seconds) {
                 errno = 0;
                 value = strtoull(line + 6, &end, 10);
                 if (end == line + 6 || errno != 0 || value > (uint64_t)INT64_MAX / 1000u) {
-                    answer = hero_procs_fail(HERO_PROCS_OTHER, 0);
+                    answer = hero_procs_fail_why(HERO_PROCS_WHY_BOOT_UNTOLD, 0);
                 } else {
                     *seconds = (int64_t)value;
                 }
@@ -959,7 +1176,7 @@ static int64_t hero_procs_boot(int64_t *seconds) {
             }
         }
         if (answer == 0 && line == NULL) {
-            answer = hero_procs_fail(HERO_PROCS_OTHER, 0);
+            answer = hero_procs_fail_why(HERO_PROCS_WHY_BOOT_UNTOLD, 0);
         }
     }
     hero_layer_free(bytes);
@@ -1160,7 +1377,9 @@ static int hero_procs_read(int32_t pid, int64_t boot_seconds, uint64_t ticks_per
             if (read < 0) {
                 return -1;
             }
-            if (read > 0 && length > 0) {
+            /* Its first argument, where it ends inside what was read: one
+             * read in part and running past it names no program. */
+            if (read > 0 && length > 0 && (read == HERO_PROCS_WHOLE || memchr(text, '\0', length) != NULL)) {
                 text[length] = '\0';
                 hero_procs_longer(row->name, hero_procs_base(text));
             }
@@ -1190,7 +1409,7 @@ static int64_t hero_procs_collect(hero_procs_ids *ids) {
     if (proc == NULL) {
         int code = errno;
 
-        return hero_procs_fail(hero_procs_kind_of(code), code);
+        return hero_procs_failed_at(HERO_PROCS_AT_FOLDER, code);
     }
     for (;;) {
         struct dirent *entry = NULL;
@@ -1204,7 +1423,7 @@ static int64_t hero_procs_collect(hero_procs_ids *ids) {
             int code = errno;
 
             (void)closedir(proc);
-            return code == 0 ? 0 : hero_procs_fail(hero_procs_kind_of(code), code);
+            return code == 0 ? 0 : hero_procs_failed_at(HERO_PROCS_AT_FOLDER, code);
         }
         name = entry->d_name;
         while (name[digits] >= '0' && name[digits] <= '9') {
@@ -1219,9 +1438,9 @@ static int64_t hero_procs_collect(hero_procs_ids *ids) {
         if (id > (uint64_t)INT32_MAX) {
             continue;
         }
-        if (!hero_procs_ids_push(ids, (int32_t)id)) {
+        if (hero_procs_ids_push(ids, (int32_t)id) != 0) {
             (void)closedir(proc);
-            return hero_procs_fail(HERO_PROCS_LIMIT, ENOMEM);
+            return -1;
         }
     }
 }
@@ -1236,7 +1455,7 @@ static int64_t hero_procs_walk(hero_procs_fill *f) {
     int64_t answer = 0;
 
     if (ticks <= 0 || page <= 0) {
-        return hero_procs_fail(HERO_PROCS_OTHER, 0);
+        return hero_procs_fail_why(HERO_PROCS_WHY_TICKS_UNTOLD, 0);
     }
     if (hero_procs_boot(&boot) != 0) {
         return -1;
@@ -1248,7 +1467,7 @@ static int64_t hero_procs_walk(hero_procs_fill *f) {
     owners = hero_layer_alloc_zero(1, sizeof *owners);
     row = hero_layer_alloc(sizeof *row);
     if (owners == NULL || row == NULL) {
-        answer = hero_procs_fail(HERO_PROCS_LIMIT, ENOMEM);
+        answer = hero_procs_failed_at(HERO_PROCS_AT_EVERY, ENOMEM);
     }
     if (answer == 0 && ids.used > 1) {
         qsort(ids.items, ids.used, sizeof(int32_t), hero_procs_ids_order);

@@ -7,6 +7,8 @@
 
 use os/hero_procs
 use os/internal/codes
+use os/internal/procs_told
+use os/internal/procs_whys
 
 # How many bytes the first reading of the list is given room for: some two
 # thousand processes at the hundred bytes an entry takes, so one call is the
@@ -44,10 +46,25 @@ record Entry
     # UTF-8.
     name: str
 
-# The words a refused list is told in, by the kind the layer gave.
+# The words a refused list is told in. **A failure with a reason is told by
+# its row of the floor's one table** (lane b41-errno-sys, 2026-12-05):
+# `{procs_told.ASKED}: {the row's words}`, its code from the row's kind, the cause named
+# and the system's number at the end. It was one sentence a kind, the list
+# named and the cause a bare number: *the system refused the list of
+# processes (its number 2)* for a Linux with no `/proc`, *the system does not
+# let this program list the processes (its number 1)* for a sandbox's rule.
+# The words below by kind alone are the floor's own refusals, which no row
+# holds: a system with no list, a count with no room.
 function failed<T>() -> T?
     kind = hero_procs.last_error()
     number = hero_procs.last_os_error()
+    why = hero_procs.last_why()
+
+    if why != 0
+        words = procs_told.said(why: why, number: number)
+
+        if words != ""
+            return fail(code: procs_told.code_of(kind), msg: f"{procs_told.ASKED}: {words}")
 
     if kind == hero_procs.HERO_PROCS_UNSUPPORTED
         return fail(
@@ -370,3 +387,11 @@ test "read: this machine's processes, ascending by id with no id twice, each wit
         assert entry.parent_id >= 0 && entry.started_unix_ms > 0
         assert entry.usage.len() == 0 || entry.usage.len() == 4
         previous @ entry.id
+
+# Lane b41-errno-sys (2026-12-05): every reason the list of processes fails
+# for is a row of the floor's one table, its kind and its words beside it, and
+# the walk feeds each row this platform holds by its number, and by its second
+# where it holds one, and asserts its code and its words, as this module tells
+# them (`os/internal/procs_whys`).
+test "the floor's one table: every row this platform holds walked, its code and words asserted (lane b41-errno-sys)"
+    assert procs_whys.walked_all()

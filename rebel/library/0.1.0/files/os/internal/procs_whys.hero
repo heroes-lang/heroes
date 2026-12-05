@@ -1,0 +1,364 @@
+# The walk of the floor's one table of the reasons the list of the machine's
+# processes fails for (lane b41-errno-sys, 2026-12-05; lane b41-errno-net's
+# shape, `poll/internal/whys.hero`), which `snapshot`'s test of that table
+# runs (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** No reason of the list is made
+# under `heroes test`: a Darwin sandbox's refusal needs the program started
+# inside `sandbox-exec`, which the lane's probe did on the day
+# (`logs/b41/errno-sys/procs/probe/`), and a machine out of memory, of
+# descriptors or of `/proc` none this test sets up. So each row is fed by its
+# own number to the classifier (`hero_procs.why_of`), which must find the row
+# back, and by a second number where the row holds one, and its code
+# (`procs_told.code_of`) and words (`procs_told.said`) are asserted against this
+# test's own. Every row says whether a call can meet it, and that is asserted
+# too. The rows each platform holds are listed below, so a row left out of
+# the table is a failure as much as a row the walk does not know.
+#
+# Measured on 2026-12-05 on this Mac (Darwin 27.2.1); Linux's rows and
+# Windows' are read, their runs unrun on the day.
+
+use os/hero_procs
+use os/hero_sys
+use os/internal/procs_told
+
+# The numbers this system gives the second number of a row, from its own
+# `errno.h`.
+extern "errno.h"
+    constant EPERM: i64
+    constant ENOTDIR: i64
+    constant EISDIR: i64
+
+# The number a row that stands for every number its stage holds no other row
+# for answers: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# The number a stage's last row is fed with: one no row of any platform's
+# table holds.
+constant UNHELD: i64
+    99999
+
+# Windows' ERROR_OUTOFMEMORY, the second number of its row of memory.
+constant OUT_OF_MEMORY: i64
+    14
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_procs.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+function on_darwin() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_DARWIN
+
+# The reasons this platform's table holds, in no order.
+function owed_whys() -> [i64]
+    if on_windows()
+        return [
+            hero_procs.HERO_PROCS_WHY_COUNT_OVER
+            hero_procs.HERO_PROCS_WHY_NO_MEMORY
+            hero_procs.HERO_PROCS_WHY_NO_HANDLE
+            hero_procs.HERO_PROCS_WHY_SNAPSHOT_DENIED
+            hero_procs.HERO_PROCS_WHY_SNAPSHOT_CHANGED
+            hero_procs.HERO_PROCS_WHY_SNAPSHOT_REFUSED
+            hero_procs.HERO_PROCS_WHY_ENTRY_REFUSED
+        ]
+
+    if on_darwin()
+        return [
+            hero_procs.HERO_PROCS_WHY_COUNT_OVER
+            hero_procs.HERO_PROCS_WHY_NO_MEMORY
+            hero_procs.HERO_PROCS_WHY_KERNEL_DENIED
+            hero_procs.HERO_PROCS_WHY_KERNEL_GREW
+            hero_procs.HERO_PROCS_WHY_KERNEL_FAULT
+            hero_procs.HERO_PROCS_WHY_KERNEL_NAME
+            hero_procs.HERO_PROCS_WHY_KERNEL_FORM
+            hero_procs.HERO_PROCS_WHY_KERNEL_REFUSED
+            hero_procs.HERO_PROCS_WHY_CLOCK_UNTOLD
+        ]
+
+    if on_linux()
+        return [
+            hero_procs.HERO_PROCS_WHY_COUNT_OVER
+            hero_procs.HERO_PROCS_WHY_NO_MEMORY
+            hero_procs.HERO_PROCS_WHY_NO_DESCRIPTOR
+            hero_procs.HERO_PROCS_WHY_NO_OPEN_FILE
+            hero_procs.HERO_PROCS_WHY_INTERRUPTED
+            hero_procs.HERO_PROCS_WHY_FAULT
+            hero_procs.HERO_PROCS_WHY_UNREAD
+            hero_procs.HERO_PROCS_WHY_NO_PROC
+            hero_procs.HERO_PROCS_WHY_TICKS_UNTOLD
+            hero_procs.HERO_PROCS_WHY_STAT_LONG
+            hero_procs.HERO_PROCS_WHY_BOOT_UNTOLD
+            hero_procs.HERO_PROCS_WHY_BOOT_DENIED
+            hero_procs.HERO_PROCS_WHY_BOOT_REFUSED
+            hero_procs.HERO_PROCS_WHY_FOLDER_DENIED
+            hero_procs.HERO_PROCS_WHY_FOLDER_NOT_FOLDER
+            hero_procs.HERO_PROCS_WHY_FOLDER_STREAM
+            hero_procs.HERO_PROCS_WHY_FOLDER_REFUSED
+            hero_procs.HERO_PROCS_WHY_FILE_REFUSED
+        ]
+    return [hero_procs.HERO_PROCS_WHY_COUNT_OVER]
+
+# The reasons no call of the floor can meet, each kept as a row and said so.
+function never() -> [i64]
+    out: [i64] @= [hero_procs.HERO_PROCS_WHY_COUNT_OVER]
+    more: [i64] @= []
+
+    if on_windows()
+        more @ [hero_procs.HERO_PROCS_WHY_SNAPSHOT_DENIED]
+
+    if on_darwin()
+        more @ [
+            hero_procs.HERO_PROCS_WHY_KERNEL_FAULT
+            hero_procs.HERO_PROCS_WHY_KERNEL_NAME
+            hero_procs.HERO_PROCS_WHY_KERNEL_FORM
+            hero_procs.HERO_PROCS_WHY_CLOCK_UNTOLD
+        ]
+
+    if on_linux()
+        more @ [
+            hero_procs.HERO_PROCS_WHY_INTERRUPTED
+            hero_procs.HERO_PROCS_WHY_FAULT
+            hero_procs.HERO_PROCS_WHY_TICKS_UNTOLD
+            hero_procs.HERO_PROCS_WHY_FOLDER_STREAM
+        ]
+
+    for why in more
+        out @ out.push(why)
+
+    return out
+
+# The second number a row holds beside its own, where it holds one: 0 for
+# none.
+function also_of(why: i64) -> i64
+    if why == hero_procs.HERO_PROCS_WHY_NO_MEMORY && on_windows()
+        return OUT_OF_MEMORY
+
+    if why == hero_procs.HERO_PROCS_WHY_KERNEL_NAME
+        return ENOTDIR
+
+    if why == hero_procs.HERO_PROCS_WHY_KERNEL_FORM
+        return EISDIR
+
+    if why == hero_procs.HERO_PROCS_WHY_BOOT_DENIED
+        return EPERM
+    return 0
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+# The code the reason `why` owes: README § A4's one meaning of each.
+function owed_code(why: i64) -> str
+    limits = [
+        hero_procs.HERO_PROCS_WHY_COUNT_OVER
+        hero_procs.HERO_PROCS_WHY_NO_MEMORY
+        hero_procs.HERO_PROCS_WHY_NO_DESCRIPTOR
+        hero_procs.HERO_PROCS_WHY_NO_OPEN_FILE
+        hero_procs.HERO_PROCS_WHY_NO_HANDLE
+        hero_procs.HERO_PROCS_WHY_STAT_LONG
+    ]
+    denied = [
+        hero_procs.HERO_PROCS_WHY_KERNEL_DENIED
+        hero_procs.HERO_PROCS_WHY_BOOT_DENIED
+        hero_procs.HERO_PROCS_WHY_FOLDER_DENIED
+        hero_procs.HERO_PROCS_WHY_SNAPSHOT_DENIED
+    ]
+
+    if holds(limits, n: why)
+        return "limit"
+
+    if holds(denied, n: why)
+        return "permission"
+
+    if why == hero_procs.HERO_PROCS_WHY_NO_PROC
+        return "unsupported"
+    return "failed"
+
+# The words the reason `why` owes with the system's number `n`, on this
+# platform.
+function owed_words(why: i64, n: i64) -> str
+    number = f"(system error {n})"
+
+    if why == hero_procs.HERO_PROCS_WHY_COUNT_OVER
+        return "the list of processes is larger than this layer can count, past 64 bits or past what this machine can address, which no machine's list is"
+
+    if on_windows()
+        return owed_windows(why: why, number: number)
+
+    if why == hero_procs.HERO_PROCS_WHY_NO_MEMORY
+        return f"the system had no memory left for the list of processes {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_FAULT || why == hero_procs.HERO_PROCS_WHY_KERNEL_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it {number}"
+
+    if on_darwin()
+        return owed_darwin(why: why, number: number)
+    return owed_linux(why: why, number: number)
+
+function owed_windows(why: i64, number: str) -> str
+    if why == hero_procs.HERO_PROCS_WHY_NO_MEMORY
+        return f"Windows had no memory left for the list of processes {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_NO_HANDLE
+        return f"this program holds as many handles as it may open, and reading the list of processes needed one more {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_SNAPSHOT_DENIED
+        return f"Windows refused this program a snapshot of its processes, which it refuses only for one process's modules or heaps, never asked here {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_SNAPSHOT_CHANGED
+        return f"Windows answered that its snapshot's length was wrong, what it held having changed while it was taken {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_SNAPSHOT_REFUSED
+        return f"Windows refused the snapshot of its processes {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_ENTRY_REFUSED
+        return f"Windows stopped reading its snapshot of the processes before the list's end, so no whole list was read {number}"
+    return ""
+
+function owed_darwin(why: i64, number: str) -> str
+    if why == hero_procs.HERO_PROCS_WHY_KERNEL_DENIED
+        return f"the system refused this program its list of processes: a rule of this system's, a sandbox's, keeps it from reading it {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_KERNEL_GREW
+        return f"the system answered on each of the 16 times the list of processes was read that the room given was short: the list grew between asking its size and reading it, or past the memory the system locks for a process {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_KERNEL_NAME
+        return f"the system holds no list of processes under the name this layer asks, which every Darwin holds {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_KERNEL_FORM
+        return f"the system refused the form of the request, which this layer writes as every Darwin reads it {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_KERNEL_REFUSED
+        return f"the system refused its list of processes {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_CLOCK_UNTOLD
+        return f"the system did not tell its processor clock's rate, which the processes' times are counted in and which it always tells {number}"
+    return ""
+
+function owed_linux(why: i64, number: str) -> str
+    if why == hero_procs.HERO_PROCS_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and reading the list of processes needed one more {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and reading the list of processes needed one more {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_UNREAD
+        return f"the system could not read a file of /proc: an input or output error {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_NO_PROC
+        return f"nothing is at /proc: the process file system, which Linux lists its processes in, is not mounted here {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_TICKS_UNTOLD
+        return "the system did not tell its clock's ticks a second or its memory's page size, which it always tells"
+
+    if why == hero_procs.HERO_PROCS_WHY_STAT_LONG
+        return "/proc/stat is longer than the 16 MiB this layer reads of it, a line for each processor and a count for each interrupt standing before the time the machine started"
+
+    if why == hero_procs.HERO_PROCS_WHY_BOOT_UNTOLD
+        return "/proc/stat holds no `btime` line of whole seconds since 1970, the time the machine started, which this layer reads to tell when each process started"
+
+    if why == hero_procs.HERO_PROCS_WHY_BOOT_DENIED
+        return f"the system does not let this program read /proc/stat, which holds the time the machine started {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_BOOT_REFUSED
+        return f"the system refused /proc/stat, which holds the time the machine started {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_FOLDER_DENIED
+        return f"the system does not let this program read the folder /proc, which holds a folder for each process {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_FOLDER_NOT_FOLDER
+        return f"/proc is no folder here, so it holds no folder for any process {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_FOLDER_STREAM
+        return f"the system was handed a folder stream that is not open, which this layer never hands it: /proc's is its own until it closes it {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_FOLDER_REFUSED
+        return f"the system refused to read the folder /proc, which holds a folder for each process {number}"
+
+    if why == hero_procs.HERO_PROCS_WHY_FILE_REFUSED
+        return f"the system refused a file of /proc that tells of one process {number}"
+    return ""
+
+# The number a row is fed with: its own, or one no row holds for a stage's
+# last row.
+function fed_number(r: Row) -> i64
+    if r.number == ANY
+        return UNHELD
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the rows of the layer's own
+# bounds, which the layer names itself, the row the classifier finds for its
+# number at its stage, and for its second number where it holds one. What
+# differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = procs_told.code_of(r.kind)
+    words = procs_told.said(why: why, number: n)
+    back = hero_procs.why_of(stage: r.stage, number: n)
+    named = r.stage == hero_procs.HERO_PROCS_AT_LAYER
+    also = also_of(why)
+    also_back: i64 @= why
+
+    if also != 0
+        also_back @ hero_procs.why_of(stage: r.stage, number: also)
+    agrees = (named || back == why) && also_back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, n: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(
+        f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, its second number as {also_back}, arises {r.arises}): {words}"
+    )
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, n: n)}")
+    return false
+
+# Whether every row of the table this platform holds is the one owed, each
+# reason once and none left out, and fed. What differs is printed.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+
+    for at in range(from: 0, to: hero_procs.whys())
+        why = hero_procs.why_at(at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !fed(why)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    return every && hero_procs.why_at(hero_procs.whys()) == 0
