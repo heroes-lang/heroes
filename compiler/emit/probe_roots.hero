@@ -254,6 +254,9 @@ function in_tree() -> {str: i64}
             for literal in c_words.lines_of(c_words.literals(c_words.without_tests(reading.text_of(path).must())))
                 got = roots_in(literal)
 
+                # ORDER: none — each word's count is added into its own key of
+                # `each`, a sum every order gives alike, and `found`'s one
+                # reader, the premise's test below, walks it sorted.
                 for word in keys(got)
                     each[word] @ each[word].default(0) + got[word].must()
 
@@ -262,6 +265,8 @@ function in_tree() -> {str: i64}
     return found
 
 function kept(@found: {str: i64}, path: str, roots: {str: i64})
+    # ORDER: none — each word writes its own key of `found`, which every order
+    # leaves the same, and the premise's test below walks it sorted.
     for word in keys(roots)
         found[path + " " + word] @ roots[word].must()
 
