@@ -1,0 +1,5 @@
+index = "file://../../../../../tests/golden/fetch/fixedbugs-3118-a-fetch-from-another-folder-names-it-in-the-command-it-hands-back.case/idx"
+
+[dependencies.json]  #~ absent
+version = "1.0.0"
+sum = "sha256-1111111111111111111111111111111111111111111111111111111111111111"

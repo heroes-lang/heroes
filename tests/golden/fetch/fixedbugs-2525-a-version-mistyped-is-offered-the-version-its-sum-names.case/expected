@@ -2,7 +2,7 @@ $ heroes fetch -C <work>/app
 exit 1
 stdout:
 stderr:
-<work>/app/heroes.toml:3: error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-a-version-mistyped-is-offered-the-version-its-sum-names.case/idx` serves no json 1.4.3, and it publishes the catalogue's `sum`, the same files, as 1.4.2: write `version = "1.4.2"` in the entry, and `heroes fetch` places them
+<work>/app/heroes.toml:3: error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-2525-a-version-mistyped-is-offered-the-version-its-sum-names.case/idx` serves no json 1.4.3, and it publishes the catalogue's `sum`, the same files, as 1.4.2: write `version = "1.4.2"` in the entry, and `heroes fetch -C <work>/app` places them
 heroes.toml:
 index = "file://../../../../../tests/golden/fetch/fixedbugs-2525-a-version-mistyped-is-offered-the-version-its-sum-names.case/idx"
 

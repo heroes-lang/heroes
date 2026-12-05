@@ -2,7 +2,7 @@ $ heroes add -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `add` needs a package: a name from the index, `heroes add json`; a git address at a tag, `heroes add https://git.example.org/ana/json --tag v1.0.0`; or a folder, `heroes add --path ../json`
+error[bad_usage]: `add` needs a package: a name from the index, `heroes add json -C <work>/app`; a git address at a tag, `heroes add https://git.example.org/ana/json --tag v1.0.0 -C <work>/app`; or a folder, `heroes add --path ../json -C <work>/app`
 $ heroes add http://git.example.org/ana/yaml --tag v1 -C <work>/app
 exit 1
 stdout:

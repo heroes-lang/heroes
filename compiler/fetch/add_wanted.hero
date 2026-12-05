@@ -11,7 +11,6 @@
 use cli/argv
 use cli/given_path
 use cli/process
-use cli/shell_quote
 use cli/stands
 use fetch/address
 use fetch/closure
@@ -26,11 +25,14 @@ use module/entry_name
 use module/fingerprint
 use module/listing
 use module/placed
+use module/program_verbs
 use module/sums
 use module_text
 
 # The entry `inv` asks for, placed where it is fetched and written into the
-# run's `ledger`, whose folder the index's answers are written into.
+# run's `ledger`, whose folder the index's answers are written into. Every
+# command a refusal here names names `program`, the program's folder, with
+# `-C` where it is not the current one (defect 3118).
 function entry_of(@ledger: staging.Ledger, inv: argv.Invocation, tools: transport.Tools, program: str, root: address.Root, c: catalogue.Catalogue) -> catalogue.Entry?
     folder = argv.value_of(inv, spelling: "--path")
 
@@ -40,7 +42,7 @@ function entry_of(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpor
     if inv.file.is_err()
         return fail(
             code: "bad_usage",
-            msg: "`add` needs a package: a name from the index, `heroes add json`; a git address at a tag, `heroes add https://git.example.org/ana/json --tag v1.0.0`; or a folder, `heroes add --path ../json`"
+            msg: "`add` needs a package: a name from the index, " + program_verbs.add(["json"], folder: program) + "; a git address at a tag, " + program_verbs.add(["https://git.example.org/ana/json", "--tag", "v1.0.0"], folder: program) + "; or a folder, " + program_verbs.add(["--path", "../json"], folder: program)
         )
     asked = inv.file.must()
 
@@ -155,7 +157,7 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
     if tag.is_err()
         return fail(
             code: "bad_usage",
-            msg: "a git source is added at a tag: `" + shell_quote.line(["heroes", "add", address_text, "--tag", "v1.0.0"]) + "`"
+            msg: "a git source is added at a tag: " + program_verbs.add([address_text, "--tag", "v1.0.0"], folder: program)
         )
 
     if argv.has(inv, spelling: "--index")
@@ -184,7 +186,7 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
     name_held(inv, e: asked_entry, program: program, c: c)?
     s: staging.Staging @= staging.opened(program)?
     asked = transport.tag_commit(tools, source: at, tag: tag.must(), scratch: s.folder)
-    commit = tag_absent.checked(tools, source: at, commit: asked, scratch: s.folder, entry: "")
+    commit = tag_absent.checked(tools, source: at, commit: asked, scratch: s.folder, entry: "", program: program)
     first = catalogue.Entry(
         name: name,
         version: "",
@@ -197,7 +199,7 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
     done: ()? @= verb_place.unit_of(commit)
 
     if !done.is_err()
-        done @ git_source.written(tools, e: first, root: root, s: s)
+        done @ git_source.written(tools, e: first, root: root, s: s, program: program)
 
     if done.is_err()
         staging.dropped(@s)
@@ -237,7 +239,7 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: trans
     if argv.has(inv, spelling: "--tag") || argv.has(inv, spelling: "--as")
         return fail(
             code: "bad_usage",
-            msg: "a package from the index keeps the index's name and has no tag: `heroes add json` or `heroes add json@1.4.2`"
+            msg: "a package from the index keeps the index's name and has no tag: " + program_verbs.add(["json"], folder: program) + " or " + program_verbs.add(["json@1.4.2"], folder: program)
         )
     at_sign = verb_place.at_of(asked)
     name = asked.slice(from: 0, to: at_sign)

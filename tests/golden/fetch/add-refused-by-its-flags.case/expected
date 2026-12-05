@@ -27,7 +27,7 @@ $ heroes add file://../git/yaml -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: a git source is added at a tag: `heroes add file://../git/yaml --tag v1.0.0`
+error[bad_usage]: a git source is added at a tag: `heroes add file://../git/yaml --tag v1.0.0 -C <work>/app`
 $ heroes add file://../git/yaml --tag v1 --index file://../../../../../tests/golden/fetch/add-refused-by-its-flags.case/idx -C <work>/app
 exit 2
 stdout:
@@ -37,12 +37,12 @@ $ heroes add json --tag v1 -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: a package from the index keeps the index's name and has no tag: `heroes add json` or `heroes add json@1.4.2`
+error[bad_usage]: a package from the index keeps the index's name and has no tag: `heroes add json -C <work>/app` or `heroes add json@1.4.2 -C <work>/app`
 $ heroes add json --as j -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: a package from the index keeps the index's name and has no tag: `heroes add json` or `heroes add json@1.4.2`
+error[bad_usage]: a package from the index keeps the index's name and has no tag: `heroes add json -C <work>/app` or `heroes add json@1.4.2 -C <work>/app`
 $ heroes add json --index file://../idx -C <work>/app
 exit 2
 stdout:

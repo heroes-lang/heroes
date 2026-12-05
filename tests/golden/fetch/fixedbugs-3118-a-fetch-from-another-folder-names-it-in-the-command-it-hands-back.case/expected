@@ -1,0 +1,24 @@
+$ cd <work> && heroes fetch -C app
+exit 1
+stdout:
+stderr:
+app/heroes.toml:3: error[absent]: the index `file://../../../../../tests/golden/fetch/fixedbugs-3118-a-fetch-from-another-folder-names-it-in-the-command-it-hands-back.case/idx` serves no json 1.0.0: it lists 2.0.0, and `heroes add json -C app` writes the entry at the newest, 2.0.0, and places it
+$ cd <work> && heroes add json -C app
+exit 0
+stdout:
+changed json 1.0.0 -> 2.0.0
+wrote app/heroes.toml
+stderr:
+$ cd <work> && heroes fetch -C app
+exit 0
+stdout:
+kept json 2.0.0 app/heroes.packages/json@2.0.0-8bdfea5b664625c1
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/fixedbugs-3118-a-fetch-from-another-folder-names-it-in-the-command-it-hands-back.case/idx"
+
+[dependencies.json]  #~ absent
+version = "2.0.0"
+sum = "sha256-645a128b7a4cd6fcb2720ab487ed4fa86c8d090067a9f57fab890fab5dbd3e5b"
+heroes.packages:
+json@2.0.0-8bdfea5b664625c1

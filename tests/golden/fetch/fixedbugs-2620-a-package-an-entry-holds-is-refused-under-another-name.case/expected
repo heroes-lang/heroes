@@ -18,7 +18,7 @@ $ heroes add rebel/strings -C <work>/app
 exit 1
 stdout:
 stderr:
-error[unknown_entry]: `rebel/strings` names the package `strings` of the entry `rebel`, and the catalogue `<work>/app/heroes.toml` holds no entry `rebel`, whose one entry is `kit`: `heroes add rebel` writes the entry from the index, `heroes add --path <folder> --as rebel` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings` adds `strings` to its `packages` line
+error[unknown_entry]: `rebel/strings` names the package `strings` of the entry `rebel`, and the catalogue `<work>/app/heroes.toml` holds no entry `rebel`, whose one entry is `kit`: `heroes add rebel -C <work>/app` writes the entry from the index, `heroes add --path <folder> --as rebel -C <work>/app` from a folder of yours, or a git address with `--tag` and `--as rebel` from git; then `heroes add rebel/strings -C <work>/app` adds `strings` to its `packages` line
 $ heroes add --path ../local/kit --as kit -C <work>/app
 exit 0
 stdout:

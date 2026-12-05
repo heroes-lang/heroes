@@ -16,6 +16,7 @@ use cli/shell_quote
 use cli/strings
 use fetch/address
 use fetch/transport
+use module/program_verbs
 
 # The most tags a refusal names: a source may hold hundreds, and a line that
 # names them all hides the repair after them.
@@ -25,18 +26,23 @@ constant SHOWN: i64
 # `commit`, `transport.tag_commit`'s answer for `source`, with an absence told
 # with the tags the source has. `entry` is the catalogue's address for a tag an
 # entry holds, whose repair is `heroes add` again; "" for a tag the command
-# line named, where the tags it has are the whole answer.
-function checked(tools: transport.Tools, source: address.Address, commit: str?, scratch: str, entry: str) -> str?
+# line named, where the tags it has are the whole answer. `program` is the
+# program's folder, which that `heroes add` names with `-C` where it is not
+# the current one (defect 3118).
+function checked(tools: transport.Tools, source: address.Address, commit: str?, scratch: str, entry: str, program: str) -> str?
     match commit
         .ok one => return ok(one)
         .err e =>
             if e.code != "absent"
                 return fail(code: e.code, msg: e.msg)
-            return fail(code: e.code, msg: told(tools, source: source, was: e.msg, scratch: scratch, entry: entry))
+            return fail(
+                code: e.code,
+                msg: told(tools, source: source, was: e.msg, scratch: scratch, entry: entry, program: program)
+            )
 
 # `was`, the absence, followed by the tags `source` has and the repair; `was`
 # alone where git cannot list them.
-function told(tools: transport.Tools, source: address.Address, was: str, scratch: str, entry: str) -> str
+function told(tools: transport.Tools, source: address.Address, was: str, scratch: str, entry: str, program: str) -> str
     out = scratch + "/git-all-tags.txt"
     away: str @= "unreachable"
 
@@ -52,11 +58,11 @@ function told(tools: transport.Tools, source: address.Address, was: str, scratch
 
     if listed.is_err()
         return was
-    return said(was: was, tags: tags_in(read_back.words(out).default("")), entry: entry)
+    return said(was: was, tags: tags_in(read_back.words(out).default("")), entry: entry, program: program)
 
 # The refusal's words: `was`, the tags, at most `SHOWN` of them, and for an
-# entry the verb that writes it at one of them.
-function said(was: str, tags: [str], entry: str) -> str
+# entry the verb that writes it at one of them, for the program in `program`.
+function said(was: str, tags: [str], entry: str, program: str) -> str
     if tags.len() == 0
         return was + ", and it has no tag at all"
     named: [str] @= []
@@ -73,7 +79,7 @@ function said(was: str, tags: [str], entry: str) -> str
 
     if entry.len() == 0
         return out
-    return out + "; `" + shell_quote.line(["heroes", "add", entry, "--tag"]) + " <one of them>` writes the entry at that tag and places its tree"
+    return out + "; `" + shell_quote.line(["heroes", "add", entry, "--tag"]) + " <one of them>" + program_verbs.flag(program) + "` writes the entry at that tag and places its tree"
 
 # The tags `git ls-remote --tags` lists, each once: a line is `<oid>\t<ref>`,
 # an annotated tag listed twice, its peeled line ending `^{}`.
@@ -102,13 +108,20 @@ test "the tags git lists are read once each, an annotated tag's peeled line left
 
 test "a tag that is gone is told with the tags the source has, and an entry's with the verb that writes it anew (defect 2525)"
     was = "`file://../greet` has no tag `v1`"
-    assert said(was: was, tags: ["v2"], entry: "") == was + ": its tags are `v2`"
-    assert said(was: was, tags: ["v2", "v3"], entry: "file://../greet") == was + ": its tags are `v2`, `v3`; `heroes add file://../greet --tag <one of them>` writes the entry at that tag and places its tree"
+    assert said(was: was, tags: ["v2"], entry: "", program: "") == was + ": its tags are `v2`"
+    assert said(was: was, tags: ["v2", "v3"], entry: "file://../greet", program: "") == was + ": its tags are `v2`, `v3`; `heroes add file://../greet --tag <one of them>` writes the entry at that tag and places its tree"
     none: [str] = []
-    assert said(was: was, tags: none, entry: "file://../greet") == was + ", and it has no tag at all"
+    assert said(was: was, tags: none, entry: "file://../greet", program: "") == was + ", and it has no tag at all"
     many: [str] @= []
 
     for n in range(from: 0, to: 12)
         many @ many.push("t" + n.to_str())
 
-    assert strings.ends_with(text: said(was: was, tags: many, entry: ""), suffix: " and 2 more")
+    assert strings.ends_with(text: said(was: was, tags: many, entry: "", program: ""), suffix: " and 2 more")
+
+# Defect 3118: `heroes fetch -C app` handed back `heroes add <source> --tag
+# <one of them>`, which typed where it ran wrote that folder's catalogue.
+test "a tag that is gone names the program's folder in the verb that writes the entry anew (defect 3118)"
+    was = "`file://../greet` has no tag `v1`"
+    assert said(was: was, tags: ["v2"], entry: "file://../greet", program: "app/") == was + ": its tags are `v2`; `heroes add file://../greet --tag <one of them> -C app` writes the entry at that tag and places its tree"
+    assert said(was: was, tags: ["v2"], entry: "file://../greet", program: "./") == was + ": its tags are `v2`; `heroes add file://../greet --tag <one of them>` writes the entry at that tag and places its tree"

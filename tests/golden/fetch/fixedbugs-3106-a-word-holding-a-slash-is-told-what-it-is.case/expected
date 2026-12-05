@@ -52,12 +52,12 @@ $ heroes add https://git.example.org/ana/kit -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: a git source is added at a tag: `heroes add https://git.example.org/ana/kit --tag v1.0.0`
+error[bad_usage]: a git source is added at a tag: `heroes add https://git.example.org/ana/kit --tag v1.0.0 -C <work>/app`
 $ heroes add file://../git/kit -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: a git source is added at a tag: `heroes add file://../git/kit --tag v1.0.0`
+error[bad_usage]: a git source is added at a tag: `heroes add file://../git/kit --tag v1.0.0 -C <work>/app`
 heroes.toml:
 (none)
 heroes.packages:
