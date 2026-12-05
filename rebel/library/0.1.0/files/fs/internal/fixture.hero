@@ -1,9 +1,11 @@
 # What the tests of `fs` stand on, and nothing else here calls: a folder each
 # test makes under `build/` and removes, and a symbolic link made, which no
-# floor of `fs` binds. It binds `hero_os.h`'s tree calls itself, so that a
-# test of the modules that make and remove trees does not lean on what it
-# tests; the process's number and the system's executable suffix it asks
-# `os`, which has them publicly.
+# floor of `fs` binds; and, for the walks of the floors' tables of reasons
+# under `fs/` (`whys_walk`, defect 3133), a folder made with the folders
+# above it and a path's permission bits set. It binds `hero_os.h`'s tree
+# calls itself, so that a test of the modules that make and remove trees
+# does not lean on what it tests; the process's number and the system's
+# executable suffix it asks `os`, which has them publicly.
 
 use os
 
@@ -11,6 +13,7 @@ extern "hero_os.h"
     constant HERO_OS_OK: i64
     function hero_fs_mkdir_all(path: cstr lent) -> i64
     function hero_dir_remove_tree(path: cstr lent) -> i64
+    function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
     function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
 
 # The path of a new, empty folder for one test, under `build/` of the folder
@@ -38,6 +41,22 @@ function cleared(made: str) -> bool
 # - `name`: the link's own path.
 function linked(target: str, name: str) -> bool
     return hero_fs_symlink(target: target.cstr(), name: name.cstr()) == HERO_OS_OK
+
+# Whether the folder `path` was made, with every folder above it that was
+# missing.
+#
+# - `path`: the folder.
+function dir_made(path: str) -> bool
+    return hero_fs_mkdir_all(path.cstr()) == HERO_OS_OK
+
+# Whether the permission bits of `path` were set to `bits`: a walk shuts a
+# folder with 0, and opens it with 0o755 before removing it.
+#
+# - `path`: the file or the folder, a link followed, as `chmod` follows one.
+# - `bits`: the nine bits, 0 to 0o777; Windows keeps of them only whether
+#   the file is read-only (`hero_os.h`).
+function bits_set(path: str, bits: i64) -> bool
+    return hero_fs_set_mode(path.cstr(), mode: bits) == HERO_OS_OK
 
 # Whether the tests run on Windows, whose answers differ where a function's
 # comment says so.

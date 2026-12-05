@@ -8,6 +8,7 @@ use bytes
 use http
 use io
 use llm/anthropic/internal/failures
+use llm/internal/clients
 use random
 use time
 use tls
@@ -176,16 +177,6 @@ function send(s: Settings, method: str, path: str, body: str) -> http.Response?
                     )
                 )
 
-# The time `ms` milliseconds stand for as `tls` takes it: 0, no limit in
-# this package's private modules, is `time.max_duration()`, and a count past
-# what a `time.Duration` holds is `time.max_duration()` too.
-#
-# - `ms`: milliseconds, 0 for no limit.
-function tls_deadline(ms: i64) -> time.Duration?
-    if ms == 0
-        return ok(time.max_duration())
-    return ok(time.milliseconds_checked(ms).default(time.max_duration()))
-
 # The milliseconds of a client's `deadline` as the transport counts them:
 # `time.max_duration()` is 0, none; any other is rounded up to a whole
 # millisecond and is 1 at least, so zero ends every wait within one.
@@ -216,7 +207,7 @@ function wait_ms_of(d: time.Duration) -> i64
 
 # Moves the deadline of `o`'s connection to `ms` from now; 0 takes it away.
 function set_deadline(o: Opened lent, ms: i64) -> ()?
-    return tls.set_deadline(o.reader.stream, deadline: tls_deadline(ms)?)
+    return tls.set_deadline(o.reader.stream, deadline: clients.tls_deadline(ms)?)
 
 # Closes `o`'s connection; a failure closing is no news to its caller.
 function close(@o: Opened)
@@ -242,18 +233,10 @@ function read_body(@o: Opened, most: i64) -> [u8]?
         for b in piece
             out @ out.push(b)
 
-# The client `http` sends a request of `s` with: no redirect followed and
-# no retry of its own, since `send` and `open` send again themselves; the
-# deadline, the limits, the authorities and the proxies of `s`.
+# The client `http` sends a request of `s` with, as `clients.client` makes
+# one of the deadline, the limits, the authorities and the proxies of `s`.
 function client_of(s: Settings) -> http.Client?
-    c @= http.default_client()
-    c.max_redirects @ 0
-    c.deadline @ tls_deadline(s.deadline_ms)?
-    c.limits @ s.limits
-    c.roots @ s.roots
-    c.retries.count @ 0
-    c.proxy @ s.proxy
-    return ok(c)
+    return clients.client(deadline_ms: s.deadline_ms, limits: s.limits, roots: s.roots, proxy: s.proxy)
 
 # The connection of one attempt, made as `http.open_stream` makes one,
 # through the proxy `s.proxy` names for `r` (defect 2712): the request

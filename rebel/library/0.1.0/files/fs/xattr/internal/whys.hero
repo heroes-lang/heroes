@@ -25,48 +25,27 @@
 # number: `fs/xattr`'s own tests make it. Windows' rows are fed but the
 # floor's own, unrun.
 
+use fs/internal/whys_walk
 use fs/xattr/hero_xattr
 use fs/xattr/internal/calls
 use fs/xattr/internal/fixture
 
-extern "hero_os.h"
-    constant HERO_OS_OK: i64
-    function hero_fs_mkdir_all(path: cstr lent) -> i64
-    function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
-    function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
-    function hero_dir_remove_tree(path: cstr lent) -> i64
-
-# How a call this test asked ended: its reason, its kind, its number, and the
-# code and message `fs/xattr` gave; `why` 0 and the code "done" where it did
-# not fail.
-record Seen
-    why: i64
-    kind: i64
-    number: i64
-    code: str
-    msg: str
-
-# What a reason is owed: its code and its words.
-record Owed
-    code: str
-    words: str
-
 # What the floor's last call on this thread left, as `fs/xattr` tells it,
 # asked as "t".
-function seen() -> Seen
+function seen() -> whys_walk.Seen
     why = hero_xattr.last_why()
     kind = hero_xattr.last_error()
     number = hero_xattr.last_os_error()
     got: ()? = calls.failed(asked: "t")
 
     match got
-        .ok _  => return Seen(why: why, kind: kind, number: number, code: "", msg: "")
-        .err e => return Seen(why: why, kind: kind, number: number, code: e.code, msg: e.msg)
+        .ok _  => return whys_walk.Seen(why: why, kind: kind, number: number, code: "", msg: "")
+        .err e => return whys_walk.Seen(why: why, kind: kind, number: number, code: e.code, msg: e.msg)
 
 # How `-1` from the floor ended, or `done` where the answer was not -1.
-function answered(result: i64) -> Seen
+function answered(result: i64) -> whys_walk.Seen
     if result != -1
-        return Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
+        return whys_walk.Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
     return seen()
 
 function kind_of(why: i64) -> i64
@@ -129,387 +108,371 @@ function classified(why: i64) -> bool
     print(f"reason {why}: its number {number_of(why)} at call {call} gives {got}")
     return false
 
-function made(s: Seen, why: i64, owed: Owed) -> bool
-    want = "t: " + owed.words
-
-    if s.why == why && s.kind == kind_of(why) && s.code == owed.code && s.msg == want
-        return true
-    print(f"reason {why}: made {s.why}, kind {s.kind} ({s.code}): {s.msg}")
-    print(f"reason {why}: owed {why} ({owed.code}): {want}")
-    return false
-
-function fed(why: i64, number: i64, owed: Owed) -> bool
-    got = calls.said(why: why, number: number)
-    code = calls.code_of(kind_of(why))
-
-    if code == owed.code && got == owed.words
-        return true
-    print(f"reason {why}: fed ({code}): {got}")
-    print(f"reason {why}: owed ({owed.code}): {owed.words}")
-    return false
+function fed(why: i64, number: i64, owed: whys_walk.Owed) -> bool
+    return whys_walk.fed(
+        why,
+        code: calls.code_of(kind_of(why)),
+        words: calls.said(why: why, number: number),
+        owed: owed
+    )
 
 function numbered(number: i64) -> str
     return f"(system error {number})"
 
 # The code and the words `why` is owed on this platform, the system's number
 # `number` in them.
-function owed_of(why: i64, number: i64) -> Owed
+function owed_of(why: i64, number: i64) -> whys_walk.Owed
     win = on_windows()
     linux = on_linux()
     darwin = on_darwin()
 
     # The floor's own refusals.
     if why == hero_xattr.HERO_XATTR_WHY_ARGUMENT
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: "the layer refuses the argument: a count with no buffer, or a way of writing it does not know"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_EMPTY
-        return Owed(code: calls.INVALID, words: "the path or the attribute's name is empty, and names nothing")
+        return whys_walk.Owed(
+            code: calls.INVALID,
+            words: "the path or the attribute's name is empty, and names nothing"
+        )
 
     if why == hero_xattr.HERO_XATTR_WHY_VALUE_ROOM
-        return Owed(code: calls.LIMIT, words: "the value is larger than the system takes in one call")
+        return whys_walk.Owed(code: calls.LIMIT, words: "the value is larger than the system takes in one call")
 
     if why == hero_xattr.HERO_XATTR_WHY_RETRIES
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: "the list or the value changed size on each of 8 readings, and was not read whole"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NAME_ROOM
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: "the attribute's name is longer than the 255 bytes this system keeps for one"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NONE_KEPT
-        return Owed(
+        return whys_walk.Owed(
             code: calls.NOT_FOUND,
             words: f"it has no attribute of that name: Linux keeps `user.` attributes on files and folders alone {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_BAD_STREAM_NAME
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: "the attribute's name holds `:`, `\\` or `/`, which no name of a stream on Windows holds"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_LAYER_MEMORY
-        return Owed(code: calls.LIMIT, words: "this layer had no memory left for the call")
+        return whys_walk.Owed(code: calls.LIMIT, words: "this layer had no memory left for the call")
 
     if why == hero_xattr.HERO_XATTR_WHY_NOT_TEXT
-        return Owed(
+        return whys_walk.Owed(
             code: calls.NOT_TEXT,
             words: "the path or the attribute's name is no UTF-8 text, which Windows needs to read it"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NO_STREAMS
-        return Owed(
+        return whys_walk.Owed(
             code: calls.UNSUPPORTED,
             words: "the volume the file stands on keeps no named streams, where Windows keeps attributes"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_LISTING_ROOM
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: "the list of the attributes' names is longer than the 67,108,864 bytes this layer reads"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NO_SYSTEM
-        return Owed(
+        return whys_walk.Owed(
             code: calls.UNSUPPORTED,
             words: "this system keeps no extended attribute this layer reads: Darwin, Linux and Windows do"
         )
 
     # What the system answers.
     if why == hero_xattr.HERO_XATTR_WHY_NOTHING
-        return Owed(code: calls.FILE_NOT_FOUND, words: "nothing is there, or a link on the path names nothing")
+        return whys_walk.Owed(
+            code: calls.FILE_NOT_FOUND,
+            words: "nothing is there, or a link on the path names nothing"
+        )
 
     if why == hero_xattr.HERO_XATTR_WHY_THROUGH_FILE
-        return Owed(code: calls.NOT_A_DIRECTORY, words: "a part of the path is not a folder")
+        return whys_walk.Owed(code: calls.NOT_A_DIRECTORY, words: "a part of the path is not a folder")
 
     if why == hero_xattr.HERO_XATTR_WHY_NAME_LONG && darwin
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the attribute's name is longer than the 127 bytes Darwin keeps for one, or the path holds a name longer than this system takes, or is longer than it takes once its links are followed {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NAME_LONG && win
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the path, or the path with the attribute's name, is longer than Windows takes {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NAME_LONG
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the path holds a name longer than this system takes, or is longer than it takes once its links are followed {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_LOOPS
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the path runs through links that loop, or through more links than the system follows {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_DENIED && darwin
-        return Owed(
+        return whys_walk.Owed(
             code: calls.PERMISSION,
             words: f"a folder on the path's way may not be searched by this user, or an access list keeps the file's attributes from this user {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_DENIED && win
-        return Owed(
+        return whys_walk.Owed(
             code: calls.PERMISSION,
             words: f"this user may not do it, the file is marked read-only, or it is being removed {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_DENIED
-        return Owed(
+        return whys_walk.Owed(
             code: calls.PERMISSION,
             words: f"a folder on the path's way may not be searched by this user, or the file's permission keeps its `user.` attributes from this user {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_REFUSED_HERE && darwin
-        return Owed(
+        return whys_walk.Owed(
             code: calls.PERMISSION,
             words: f"the system keeps attributes off this object: it is no kind that holds them, a device or a resource fork, or the system protects it {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_REFUSED_HERE
-        return Owed(
+        return whys_walk.Owed(
             code: calls.PERMISSION,
             words: f"the file is marked immutable or append-only, its owner is one this mount does not map, the attribute's namespace is one this user may not change, the object holds no `user.` attribute, a link, a pipe or a device, or it is a sticky folder this user does not own {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_ABSENT && linux
-        return Owed(
+        return whys_walk.Owed(
             code: calls.NOT_FOUND,
             words: "it has no attribute of that name, or this process may not see that one"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_ABSENT
-        return Owed(code: calls.NOT_FOUND, words: "it has no attribute of that name")
+        return whys_walk.Owed(code: calls.NOT_FOUND, words: "it has no attribute of that name")
 
     if why == hero_xattr.HERO_XATTR_WHY_FILES_ONLY
-        return Owed(
+        return whys_walk.Owed(
             code: calls.UNSUPPORTED,
             words: f"the attribute is one only files keep, and the path names a folder or another object {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NOT_UTF8
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the attribute's name is no UTF-8 text, which Darwin takes alone {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_SIZE_REFUSED
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the value's size is one the attribute's name does not take, as `com.apple.FinderInfo` takes 32 bytes alone {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_TOO_LARGE && linux
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"the attribute's name or value is larger than this volume keeps for one {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_TOO_LARGE
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"the value is larger than this volume keeps for one attribute {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_ROOM_SHORT
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: f"the room for the answer was short, which this layer measures first and asks again {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NAME_PAST
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the attribute's name is longer than the 255 bytes this system keeps for one {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_VALUE_UNREAD
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"the value is larger than this system hands back in one call, though the volume keeps it {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_LIST_TOO_LONG
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"the list of the attributes' names is longer than this system hands back in one call {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_BAD_NAMESPACE
-        return Owed(
+        return whys_walk.Owed(
             code: calls.UNSUPPORTED,
             words: f"the attribute's name opens with no namespace this system knows, `user.` among those it does, or with one the volume does not keep, or the volume keeps no extended attributes, or has them turned off {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_REFUSED_ARGUMENT
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the attribute's name is a namespace alone, as `user.` with nothing after it, or the value written is none the name takes, as `system.posix_acl_access` takes an access list alone {numbered(number)}"
         )
 
     # Linux's write past its bound and past a volume's room (defect 3126).
     if why == hero_xattr.HERO_XATTR_WHY_VALUE_PAST
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"the value is larger than the 65,536 bytes Linux takes for one attribute, or than the room the volume has left for the file's attributes {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_ATTRIBUTES_FULL
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"the volume has no room left for this value among the file's attributes, or no room left at all {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_BAD_DESCRIPTOR
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: f"the system refused a descriptor this layer never hands it {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_LARGER
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: f"a size or a count of the file is larger than this system counts, which a count of 64 bits never is {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_EXISTS
-        return Owed(code: calls.EXISTS, words: "it has an attribute of that name already")
+        return whys_walk.Owed(code: calls.EXISTS, words: "it has an attribute of that name already")
 
     if why == hero_xattr.HERO_XATTR_WHY_READ_ONLY && win
-        return Owed(
+        return whys_walk.Owed(
             code: calls.PERMISSION,
             words: f"the volume the file stands on is protected from writing {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_READ_ONLY
-        return Owed(
+        return whys_walk.Owed(
             code: calls.PERMISSION,
             words: f"the file stands on a volume mounted read-only, and this asks to change it {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NO_SPACE
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"the volume the file stands on has no room left for it {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_QUOTA
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"this user's quota of room or of files on the volume the file stands on is spent {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NO_MEMORY
-        return Owed(code: calls.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
+        return whys_walk.Owed(code: calls.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
 
     if why == hero_xattr.HERO_XATTR_WHY_IO
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: f"an input or output error: the volume could not be read or written {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NO_ATTRIBUTES && win
-        return Owed(code: calls.UNSUPPORTED, words: f"the volume has no such operation {numbered(number)}")
+        return whys_walk.Owed(code: calls.UNSUPPORTED, words: f"the volume has no such operation {numbered(number)}")
 
     if why == hero_xattr.HERO_XATTR_WHY_NO_ATTRIBUTES
-        return Owed(
+        return whys_walk.Owed(
             code: calls.UNSUPPORTED,
             words: f"the volume the file stands on keeps no extended attributes, or has them turned off {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_FAULT
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: f"the system was handed an address outside this process, which this layer never hands it {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NOT_CAPABLE
-        return Owed(
+        return whys_walk.Owed(
             code: calls.PERMISSION,
             words: f"the system refused a path reaching outside what this process may reach, a rule this layer never asks {numbered(number)}"
         )
 
     # Windows' own.
     if why == hero_xattr.HERO_XATTR_WHY_NOT_A_FOLDER
-        return Owed(
+        return whys_walk.Owed(
             code: calls.NOT_A_DIRECTORY,
             words: f"a part of the path is no folder Windows takes as one {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_BAD_NAME
-        return Owed(
+        return whys_walk.Owed(
             code: calls.INVALID,
             words: f"the path, or the attribute's name, holds a character Windows does not take {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_PRIVILEGE
-        return Owed(code: calls.PERMISSION, words: f"this user holds no right to do it {numbered(number)}")
+        return whys_walk.Owed(code: calls.PERMISSION, words: f"this user holds no right to do it {numbered(number)}")
 
     if why == hero_xattr.HERO_XATTR_WHY_SHARED
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: f"another program holds the file open in a way that keeps this out {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_LOCKED
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: f"another program holds a lock on the part of the stream asked {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_NO_DESCRIPTOR
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"this program holds as many handles as it may open, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_PAGE_QUOTA
-        return Owed(
+        return whys_walk.Owed(
             code: calls.LIMIT,
             words: f"this process may lock no more memory for the read or the write {numbered(number)}"
         )
 
     if why == hero_xattr.HERO_XATTR_WHY_ABORTED
-        return Owed(code: calls.FAILED, words: f"another thread of this program cancelled the call {numbered(number)}")
+        return whys_walk.Owed(
+            code: calls.FAILED,
+            words: f"another thread of this program cancelled the call {numbered(number)}"
+        )
 
     if why == hero_xattr.HERO_XATTR_WHY_REFUSED
-        return Owed(
+        return whys_walk.Owed(
             code: calls.FAILED,
             words: "the system refused it, for a reason this layer does not name (system error 999999)"
         )
-    return Owed(code: "", words: f"no words owed for reason {why}")
+    return whys_walk.Owed(code: "", words: f"no words owed for reason {why}")
 
 function at(place: str, name: str) -> str
     return place + "/" + name
 
-# Whether the shapes were made: a file, a folder of mode 000 holding a file, a
-# link to the file, a link loop.
-function shapes(place: str) -> bool
-    file = at(place: place, name: "file")
-    closed = at(place: place, name: "closed")
-    made_all = !write_file(path: file, text: "abc").is_err() && hero_fs_mkdir_all(closed.cstr()) == HERO_OS_OK
-    inner = !write_file(path: closed + "/x", text: "x").is_err()
-    link = hero_fs_symlink(target: "file".cstr(), name: at(place: place, name: "link").cstr()) == HERO_OS_OK
-
-    # A link's target is read from the link's own folder.
-    first = hero_fs_symlink(target: "loop2".cstr(), name: at(place: place, name: "loop1").cstr()) == HERO_OS_OK
-    loop = first && hero_fs_symlink(target: "loop1".cstr(), name: at(place: place, name: "loop2").cstr()) == HERO_OS_OK
-    return made_all && inner && link && loop && hero_fs_set_mode(closed.cstr(), mode: 0) == HERO_OS_OK
-
 # The reason `why` made on this machine through the floor, or `unsupported`
 # where it cannot be made here: the walk feeds that row instead.
-function made_here(why: i64, place: str, kept: bool) -> Seen?
+function made_here(why: i64, place: str, kept: bool) -> whys_walk.Seen?
     file = at(place: place, name: "file")
     room: [u8] @= []
 
@@ -619,17 +582,14 @@ function made_here(why: i64, place: str, kept: bool) -> Seen?
         )
     return fail(code: calls.UNSUPPORTED, msg: "not made here")
 
-# Whether the row of `why` is walked: made where this machine can, fed else.
+# This walk's floor, as `whys_walk`'s steps ask it.
+function floor() -> whys_walk.Floor
+    return whys_walk.Floor(kind_of: kind_of, fed_number: fed_number, owed_of: owed_of, fed: fed)
+
+# Whether the row of `why` is walked: made where this machine can, fed
+# else (`whys_walk.walked`).
 function walked(why: i64, place: str, kept: bool) -> bool
-    o = owed_of(why: why, number: fed_number(why))
-
-    if o.code == ""
-        print(f"reason {why}: {o.words}")
-        return false
-
-    match made_here(why, place: place, kept: kept)
-        .ok s  => return made(s, why: why, owed: owed_of(why: why, number: s.number))
-        .err _ => return fed(why: why, number: fed_number(why), owed: o)
+    return whys_walk.known(why, floor: floor()) && whys_walk.walked(why, got: made_here(why, place: place, kept: kept), floor: floor())
 
 function among(list: [i64], n: i64) -> bool
     for x in list
@@ -642,7 +602,7 @@ function among(list: [i64], n: i64) -> bool
 # folder the walk made is gone.
 function walked_all() -> bool
     place = fixture.folder("whys")
-    every: bool @= shapes(place)
+    every: bool @= whys_walk.shapes(place)
 
     if !every
         print("the walk's shapes were not made")
@@ -664,14 +624,7 @@ function walked_all() -> bool
         if !classified(why) || !walked(why, place: place, kept: kept)
             every @ false
 
-    _ = hero_fs_set_mode(at(place: place, name: "closed").cstr(), mode: 0o755)
-
     # The walk's folder is removed whatever the walk found, then its answer
-    # read (defect 3127, as defect 3120 in `process`'s walk): the removal
-    # stood last in the answer, after `every`, and a walk whose rows failed
-    # left its folder under `build/`.
-    gone = hero_dir_remove_tree(place.cstr()) == HERO_OS_OK
-
-    if !gone
-        print(f"the walk's folder {place} was not removed")
+    # read (`whys_walk.undone`, defect 3127).
+    gone = whys_walk.undone(place)
     return every && hero_xattr.why_at(hero_xattr.whys()) == 0 && gone

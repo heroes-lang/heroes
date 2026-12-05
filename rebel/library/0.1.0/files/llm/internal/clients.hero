@@ -1,0 +1,38 @@
+# What the transports of `llm/anthropic` and `llm/openai` send with alike,
+# written once (defect 3133): the `http.Client` a client's settings make, and
+# the time a count of milliseconds stands for as `tls` takes it. A private
+# module of the folder `llm/`, which holds the two subpackages and no face of
+# its own, so it is each one's (README § A2); no program calls it.
+
+use http
+use time
+
+# The client `http` sends a request with: no redirect followed and no retry
+# of its own, since each transport's `send` and `open` send again
+# themselves; the deadline, the limits, the authorities and the proxies a
+# client's settings hold.
+#
+# - `deadline_ms`: the milliseconds one attempt may take, 0 for no limit.
+# - `limits`: what an answer may hold.
+# - `roots`: the PEM of the authorities trusted, "" for the system's own.
+# - `proxy`: the proxies requests go through, as `http.Client`'s `proxy`
+#   reads them.
+function client(deadline_ms: i64, limits: http.Limits, roots: str, proxy: http.Proxy) -> http.Client?
+    c @= http.default_client()
+    c.max_redirects @ 0
+    c.deadline @ tls_deadline(deadline_ms)?
+    c.limits @ limits
+    c.roots @ roots
+    c.retries.count @ 0
+    c.proxy @ proxy
+    return ok(c)
+
+# The time `ms` milliseconds stand for as `tls` takes it: 0, no limit in the
+# transports, is `time.max_duration()`, and a count past what a
+# `time.Duration` holds is `time.max_duration()` too.
+#
+# - `ms`: milliseconds, 0 for no limit.
+function tls_deadline(ms: i64) -> time.Duration?
+    if ms == 0
+        return ok(time.max_duration())
+    return ok(time.milliseconds_checked(ms).default(time.max_duration()))
