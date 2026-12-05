@@ -194,6 +194,7 @@ test "clang is asked whether it refuses the runtime's files with the environment
         search_include: none,
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
     text = "#include <stdio.h>\n"

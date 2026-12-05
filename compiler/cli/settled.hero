@@ -11,9 +11,15 @@
 use ast
 use cli/compile
 use cli/compiling
+use cli/frozen
 use cli/libraries
 use cli/package_units
+use cli/process
+use cli/runtime_key
+use cli/strings
 use cli/toolchain
+use cli/unit_names
+use cli/units
 use emit/pkgconfig_headers
 use emit/unit_plan
 use source
@@ -59,12 +65,12 @@ record Site
 # builds it, so the round's two checks, the artifact's and a refused round's
 # questions ask under the same words.
 function compiled_under(t: toolchain.Toolchain, options: compile.Options, site: Site) -> compiling.Compiling
-    return compiling.Compiling(
+    return compiling.of_toolchain(
+        t,
         level: options.level,
         sanitize: options.sanitize,
         search_include: options.headers_from,
         pkgconfig_flags: site.pkgconfig_flags,
-        runtime: t.runtime,
         source_dir: site.source_dir
     )
 
@@ -95,3 +101,97 @@ function unit_under(t: toolchain.Toolchain, options: compile.Options, site: Site
 # (`cli/value_run.hero`).
 function probe_words(t: toolchain.Toolchain, options: compile.Options, site: Site, s: source.Source, decls: [ast.Decl], plan: unit_plan.Plan) -> [str]
     return compiling.unit_words(unit_under(t, options, site, s: s, decls: decls, plan: plan))
+
+## Tests
+
+# Defect 3124: every probe of a build compiles under what `compiled_under`
+# gives, one place, so each reads the runtime from the copy the build's key
+# names, by one word naming the response file of its remaps, which reaches a
+# probe's line.
+test "every probe of a build reads the runtime from the copy the build's key names (defect 3124)"
+    t = toolchain.locate_toolchain(hint: "", fingerprint: "port-settled-3124").must()
+    none: [str] = []
+    options = compile.Options(
+        level: "-O0",
+        dump_ir: false,
+        emit_c: true,
+        output: fail(code: "none", msg: "no output"),
+        sanitize: false,
+        target: .program_build,
+        headers_from: none,
+        library: none,
+        permissive: false
+    )
+    words: {str: [str]} = {}
+    by_header: {str: [str]} = {}
+    site = Site(
+        object: "",
+        layer: none,
+        output: fail(code: "none", msg: "no output"),
+        link: false,
+        source_dir: "",
+        link_names: none,
+        pkgconfig_flags: none,
+        pkgconfig_words: words,
+        by_header: by_header,
+        version: "",
+        sources: ""
+    )
+    under = compiled_under(t, options, site)
+    assert under.frozen.len() == 1
+    assert under.frozen == toolchain.frozen_words(t)
+    carried: bool @= false
+
+    for word in compiling.probe_words(under)
+        if word == under.frozen[0]
+            carried @ true
+
+    assert carried
+
+# Defect 3124, the race made deterministic: the key is taken, the runtime
+# frozen with it (`toolchain_at`), `heroes_runtime.h` is edited into a text
+# clang refuses, and the unit that includes it compiles. It reads the copy its
+# key names (`compiling.Compiling`'s `frozen`), so the edit changes nothing it
+# compiles; until the repair it read the edit and was refused, and an edit
+# clang takes was compiled into a unit kept under the key of the bytes before
+# it. The names clang reports stay the runtime's: the record lists the header
+# under the runtime's own folder. And a runtime whose folder's name holds a
+# `;`, which `-remap-file` cannot carry, is read through its link
+# (`frozen.remap_named`); not asked on Windows, where a link may be refused
+# and the overlay reads the copy instead (unrun there).
+test "a unit compiles the runtime's headers its key names: heroes_runtime.h edited after the key changes nothing it reads, under the runtime's own names (defect 3124)"
+    for dir in ["build/selftest-units-frozen-3124", "build/selftest-units-frozen-3124;b"]
+        if process.exe_suffix() == ".exe" && strings.holds(text: dir, needle: ";")
+            continue
+        copy = dir + "/runtime"
+        assert !process.remove_tree(dir).is_err()
+        assert !runtime_key.copy_made(runtime: "runtime", copy: copy).is_err()
+        t: toolchain.Toolchain @= toolchain.toolchain_at(runtime: copy, fingerprint: "port-test").must()
+        t.build @ dir + "/out"
+        header = copy + "/heroes_runtime.h"
+        assert !write_file(path: header, text: read_file(header).must() + "\n#error \"edited after the key (defect 3124)\"\n").is_err()
+        none: [str] = []
+        memo: {str: str} @= {}
+        opened: {str: str} @= {}
+        told: {str: bool} @= {}
+        object = units.tu_object(
+            t,
+            module: "frozen3124",
+            tu_text: "#include \"heroes_runtime.h\"\nint64_t heroes_frozen_3124(void);\nint64_t heroes_frozen_3124(void) { return 3124; }\n",
+            level: "-O0",
+            sanitize: false,
+            search: "",
+            pkgconfig_flags: none,
+            source_dir: "",
+            search_include: none,
+            memo: @memo,
+            opened: @opened,
+            @told
+        )
+        assert units.failure_text(object) == ""
+        listed = frozen.folder_part(object.must()) + unit_names.stem_of("frozen3124") + ".deps.txt"
+        assert strings.holds(text: read_file(listed).must() + "\n", needle: " " + header + "\n")
+        remaps = read_file(frozen.clang_file(overlay: t.frozen, runtime: t.runtime)).must()
+        assert strings.holds(text: remaps, needle: "-remap-file")
+        assert strings.holds(text: remaps, needle: "/runtime-named-") == strings.holds(text: dir, needle: ";")
+        assert !process.remove_tree(dir).is_err()

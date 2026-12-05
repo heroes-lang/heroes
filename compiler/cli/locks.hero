@@ -275,6 +275,7 @@ test "the element rounds find a lock an array of records holds, and end at a str
         search_include: [headers_at],
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
     probe = compiling.probe(t.build, under: under, headers: ["lk.h"])
@@ -328,6 +329,7 @@ test "a record is asked once for each type it holds, and its lock is told where 
         search_include: [headers_at],
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
     probe = compiling.probe(t.build, under: under, headers: ["dl.h"])

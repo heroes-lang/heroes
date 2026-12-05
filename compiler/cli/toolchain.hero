@@ -88,8 +88,10 @@ record Toolchain
     # defect 3110 it is the key of the frozen copy `frozen` maps, the bytes
     # every compile of the runtime's own files reads (`cli/frozen.hero`).
     runtime_key: str
-    # The overlay mapping the runtime's files to that copy, which each such
-    # compile takes as `frozen.words` gives it; "" where none was made.
+    # The overlay mapping the runtime's files to that copy, beside the
+    # response file of clang's remaps of them, which every compile reading the
+    # runtime takes as `frozen.words` gives it, a unit's and a probe's since
+    # defect 3124 (`compiling.Compiling`'s `frozen`); "" where none was made.
     frozen: str
     # THE C COMPILER AND THE FLAGS EVERY OBJECT IS COMPILED UNDER, hashed
     # (defect 122, panel 182's item 4): what `clang_floor.identity` says this
@@ -219,6 +221,13 @@ function object_words(t: Toolchain, named: str) -> [str]
         out @ out.push("-gno-codeview-command-line").push("-mno-incremental-linker-compatible")
     return out
 
+# The words every clang compile that reads `t`'s runtime takes to read it from
+# the copy its key names (`frozen.words`): the runtime's own object, and since
+# defect 3124 each unit and each probe, through `compiling.Compiling`'s
+# `frozen`.
+function frozen_words(t: Toolchain) -> [str]
+    return frozen.words(overlay: t.frozen, runtime: t.runtime)
+
 # Compile the runtime once and cache it, keyed on its own contents,
 # the level and the compiler. A stale relink is silent, so the key is
 # the only thing standing between a golden test and passing for the
@@ -257,10 +266,7 @@ function object_words(t: Toolchain, named: str) -> [str]
 # and keyed, as a unit's opening is, and nothing is served warm without it.
 function runtime_object(t: Toolchain, level: str, sanitize: bool) -> str?
     memo: {str: str} @= {}
-    words = strings.with_all(
-        list: frozen.words(overlay: t.frozen, runtime: t.runtime),
-        more: flags.level_words(level: level, sanitize: sanitize)
-    )
+    words = strings.with_all(list: frozen_words(t), more: flags.level_words(level: level, sanitize: sanitize))
     reach = opening.of_runtime(build: t.build, runtime: t.runtime, words: words, @memo)
     key = digest.digest(
         t.fingerprint + "|" + t.compiler_key + "|" + build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|reaches:" + opening.key_text(reach)

@@ -166,4 +166,4 @@ test "an answer is kept as one digit a state and read back whole, and a text of 
     assert after_unit(paths: [sdk, "build/declared/listed-1.c", "/inc/stdio.h"], unit: "build/declared/listed-1.c").must() == ["/inc/stdio.h"]
     assert after_unit(paths: ["build\\declared\\listed-1.c", "a.h"], unit: "build/declared/listed-1.c").must() == ["a.h"]
     assert after_unit(paths: [sdk], unit: "build/declared/listed-1.c").is_err()
-    assert words_of(compiling.Compiling(level: "-O0", sanitize: false, search_include: [], pkgconfig_flags: [], runtime: "rt", source_dir: ".")).len() > OWN.len()
+    assert words_of(compiling.Compiling(level: "-O0", sanitize: false, search_include: [], pkgconfig_flags: [], runtime: "rt", frozen: [], source_dir: ".")).len() > OWN.len()

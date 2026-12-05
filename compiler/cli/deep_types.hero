@@ -287,6 +287,7 @@ test "the debug information meets a type chain past the emitter's depth from its
         search_include: none,
         pkgconfig_flags: none,
         runtime: "runtime",
+        frozen: [],
         source_dir: ""
     )
     words: [str] @= strings.with_all(list: ["clang"], more: compiling.unit_words(under))

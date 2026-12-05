@@ -90,7 +90,13 @@ function environment_stopped(t: toolchain.Toolchain, options: compile.Options, a
     none = clang_added.Edits(folders: [], forced: [], macros: [], platform: [])
     asked = clang_added.edits(t.asked_answer)
     level = flags.level_words(level: options.level, sanitize: options.sanitize)
-    jobs = clang_jobs.added(t, words: strings.with_all(list: level, more: ["-I", t.runtime]))
+    jobs = clang_jobs.added(
+        t,
+        words: strings.with_all(
+            list: level,
+            more: strings.with_all(list: ["-I", t.runtime], more: toolchain.frozen_words(t))
+        )
+    )
     refused = followed(
         list: words_told(edits: asked, before: none),
         more: followed(
@@ -313,6 +319,7 @@ test "each file of a named folder the runtime's opening reads in the library's p
         search_include: [root + "/inc"],
         pkgconfig_flags: ["-I" + root + "/pkg"],
         runtime: t.runtime,
+        frozen: [],
         source_dir: root + "/src"
     )
     named: {str: bool} @= {}
@@ -338,6 +345,7 @@ test "each file of a named folder the runtime's opening reads in the library's p
         search_include: [],
         pkgconfig_flags: [],
         runtime: t.runtime,
+        frozen: [],
         source_dir: root + "/plain"
     )
     assert told(t, under: plain, groups: [], pkgconfigs: {}, places: {}).len() == 0
@@ -357,6 +365,7 @@ test "each file of a named folder the runtime's opening reads in the library's p
         search_include: clangs,
         pkgconfig_flags: [],
         runtime: t.runtime,
+        frozen: [],
         source_dir: root + "/plain"
     )
     assert told(t, under: everything, groups: [], pkgconfigs: {}, places: {}).len() == 0
@@ -385,6 +394,7 @@ test "a header a group's header reaches is told by who included it, and a group'
             search_include: [],
             pkgconfig_flags: [],
             runtime: t.runtime,
+            frozen: [],
             source_dir: root + pair[0]
         )
         said = told(t, under: under, groups: ["lib.h"], pkgconfigs: {}, places: {})
@@ -405,6 +415,7 @@ test "a header a group's header reaches is told by who included it, and a group'
         search_include: [],
         pkgconfig_flags: [],
         runtime: t.runtime,
+        frozen: [],
         source_dir: root + "/evil"
     )
     assert told(t, under: own, groups: ["stdio.h"], pkgconfigs: {}, places: {}).len() == 0
@@ -428,6 +439,7 @@ test "a folder holding a file clang's job names itself is told nothing (the draf
         search_include: [],
         pkgconfig_flags: [],
         runtime: t.runtime,
+        frozen: [],
         source_dir: root
     )
     own = package_reads.toolchain_own(t.build, words: compiling.probe_words(plain)).must()
@@ -441,6 +453,7 @@ test "a folder holding a file clang's job names itself is told nothing (the draf
                 search_include: [dir],
                 pkgconfig_flags: [],
                 runtime: t.runtime,
+                frozen: [],
                 source_dir: root
             )
 

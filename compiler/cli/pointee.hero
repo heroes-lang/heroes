@@ -328,6 +328,7 @@ test "the pointee check publishes its answer and its verdict before the record t
                 search_include: none,
                 pkgconfig_flags: none,
                 runtime: t.runtime,
+                frozen: [],
                 source_dir: ""
             )
         )
@@ -373,6 +374,7 @@ test "the pointee check publishes its answer and its verdict before the record t
                 search_include: none,
                 pkgconfig_flags: none,
                 runtime: t.runtime,
+                frozen: [],
                 source_dir: ""
             )
         )
@@ -423,6 +425,7 @@ test "a package's -D reaches the pointee check, and its verdict is keyed by the 
                 search_include: [headers_at],
                 pkgconfig_flags: none,
                 runtime: t.runtime,
+                frozen: [],
                 source_dir: ""
             )
         )
@@ -449,6 +452,7 @@ test "a package's -D reaches the pointee check, and its verdict is keyed by the 
                 search_include: [headers_at],
                 pkgconfig_flags: ["-DHERO_WIDE", "-lz"],
                 runtime: t.runtime,
+                frozen: [],
                 source_dir: ""
             )
         )
@@ -477,6 +481,7 @@ test "a package's -D reaches the pointee check, and its verdict is keyed by the 
                 search_include: [headers_at],
                 pkgconfig_flags: ["-DHERO_WIDE"],
                 runtime: t.runtime,
+                frozen: [],
                 source_dir: ""
             )
         )
@@ -542,6 +547,7 @@ test "the pointee check asks each directory's own header, and one that appears e
                         search_include: none,
                         pkgconfig_flags: none,
                         runtime: t.runtime,
+                        frozen: [],
                         source_dir: dir
                     )
                 )
@@ -559,6 +565,7 @@ test "the pointee check asks each directory's own header, and one that appears e
         search_include: [inc],
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: narrow
     )
     assert !check(t, low.program, c, s, parsed.decls, answered: @beside, probe: probing(t, low.program, s, parsed.decls, under: under)).is_err()
@@ -605,6 +612,7 @@ test "the pointee check judges a parameter under the build's level and sanitizer
             search_include: [headers_at],
             pkgconfig_flags: none,
             runtime: t.runtime,
+            frozen: [],
             source_dir: ""
         )
         asked = check(
@@ -625,6 +633,7 @@ test "the pointee check judges a parameter under the build's level and sanitizer
         search_include: [headers_at],
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
     assert check(
@@ -678,6 +687,7 @@ test "the pointee check refuses a cstr to bytes C may write and takes one to con
             search_include: [headers_at],
             pkgconfig_flags: none,
             runtime: t.runtime,
+            frozen: [],
             source_dir: ""
         )
         asked = check(

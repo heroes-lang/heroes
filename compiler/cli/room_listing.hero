@@ -72,6 +72,7 @@ function padded(c: compiling.Compiling, pads: {str: str}) -> compiling.Compiling
         search_include: named,
         pkgconfig_flags: words,
         runtime: c.runtime,
+        frozen: c.frozen,
         source_dir: pads[c.source_dir].default(c.source_dir)
     )
 
@@ -142,6 +143,7 @@ test "another folder stands in a folder's place as the words spell it (d-lane-wi
         search_include: ["inc", "two/"],
         pkgconfig_flags: ["-DX", "-Ipkg", "-Fframes", "-Iinc", "-Isrc/"],
         runtime: "rt",
+        frozen: [],
         source_dir: "src/"
     )
     moved = padded(c, pads: {"two/": "p2", "frames": "pf", "src/": "ps"})
@@ -164,6 +166,7 @@ test "a header found nowhere is written as its name under -MG, and refuses a str
         search_include: none,
         pkgconfig_flags: none,
         runtime: "rt",
+        frozen: [],
         source_dir: ""
     )
     loose = listing(base: base, c: c, given: [], units: [unit], strict: false)

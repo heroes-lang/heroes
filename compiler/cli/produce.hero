@@ -381,6 +381,7 @@ test "the one file reads another module's record as its own module does, beside 
             search_include: none,
             pkgconfig_flags: none,
             runtime: t.runtime,
+            frozen: [],
             source_dir: dir
         )
     )

@@ -92,12 +92,12 @@ use source
 # refusal being another's.
 function runtime(t: toolchain.Toolchain, level: str, sanitize: bool, s: source.Source, values: {str: str}) -> str?
     none: [str] = []
-    alone = compiling.Compiling(
+    alone = compiling.of_toolchain(
+        t,
         level: level,
         sanitize: sanitize,
         search_include: none,
         pkgconfig_flags: none,
-        runtime: t.runtime,
         source_dir: ""
     )
     line = response_file.carried(
@@ -418,6 +418,7 @@ test "a --sysroot the environment writes where the linker finds no C library or 
         search_include: none,
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
 

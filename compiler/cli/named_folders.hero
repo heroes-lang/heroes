@@ -134,6 +134,7 @@ test "a folder is told by the first word that names it, the compiler's before th
         search_include: ["inc", "./both"],
         pkgconfig_flags: ["-Ipkg", "-Iboth"],
         runtime: "runtime",
+        frozen: [],
         source_dir: "src"
     )
     origins = of_compiler(under, pkgconfigs: {"zlib": ["-Ipkg", "-Iboth", "-DZ=1"], "own": ["-Isrc/."]})

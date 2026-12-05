@@ -339,6 +339,7 @@ test "a unit's folders are read in its order, once each, each told by who named 
         search_include: ["inc"],
         pkgconfig_flags: ["-Ipc/../lib", "-Fframes", "-DX=1", "-I./src", "-Ilib"],
         runtime: "rt",
+        frozen: [],
         source_dir: "src/"
     )
     owns: {str: shadowed_words.Origin} @= {}
@@ -360,6 +361,7 @@ test "a unit's folders are read in its order, once each, each told by who named 
             search_include: [],
             pkgconfig_flags: [],
             runtime: "rt",
+            frozen: [],
             source_dir: "case/"
         ),
         owns: owns,

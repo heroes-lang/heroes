@@ -199,6 +199,7 @@ function plan_under(under: compiling.Compiling, s: source.Source, decls: [ast.De
             pkgconfigs: pkgconfig_headers.of(by_header, listed: plan.headers)
         ),
         runtime: under.runtime,
+        frozen: under.frozen,
         source_dir: under.source_dir
     )
     return package_units.unit_under(base, s, decls, plan: plan)

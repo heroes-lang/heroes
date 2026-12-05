@@ -314,6 +314,7 @@ test "the Heroes library binds only names its group's header declares, asked of 
         search_include: [],
         pkgconfig_flags: [],
         runtime: t.runtime,
+        frozen: [],
         source_dir: "."
     )
     states = declared_ask.answered(

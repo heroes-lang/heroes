@@ -182,6 +182,7 @@ function searching_after(under: compiling.Compiling, folders: [str]) -> compilin
         search_include: under.search_include,
         pkgconfig_flags: words,
         runtime: under.runtime,
+        frozen: under.frozen,
         source_dir: ""
     )
 

@@ -52,6 +52,7 @@ use cli/publish
 use cli/reads_within
 use cli/response_file
 use cli/strings
+use cli/toolchain
 use emit/c_text
 use emit/clang_place
 use emit/header_region
@@ -60,14 +61,30 @@ use module/reading
 # Everything the program's C is compiled under but the words of one run (its
 # input, its output, its listing): the level, whether it is sanitised, the
 # directories the program names with `--include`, a package's answer, the
-# runtime, and the source's own directory.
+# runtime and the words reading it from its copy, and the source's folder.
 record Compiling
     level: str
     sanitize: bool
     search_include: [str]
     pkgconfig_flags: [str]
     runtime: str
+    # The words reading the runtime from its frozen copy (`of_toolchain`).
+    frozen: [str]
     source_dir: str
+
+# What a unit or a probe of `t`'s build compiles under, its runtime read from
+# the copy the build's key names (`toolchain.frozen_words`, defect 3124), so a
+# runtime header edited while a build runs changes nothing kept under its key.
+function of_toolchain(t: toolchain.Toolchain, level: str, sanitize: bool, search_include: [str], pkgconfig_flags: [str], source_dir: str) -> Compiling
+    return Compiling(
+        level: level,
+        sanitize: sanitize,
+        search_include: search_include,
+        pkgconfig_flags: pkgconfig_flags,
+        runtime: t.runtime,
+        frozen: toolchain.frozen_words(t),
+        source_dir: source_dir
+    )
 
 # Every word a unit of the program compiles under but its run's own: the
 # compiler's flags, the level, its debug word and the sanitizers' flags
@@ -103,7 +120,7 @@ function unit_words(c: Compiling) -> [str]
 # and nothing was said. The rest keep their order, so a program's header found
 # in an `--include` directory before its own root is still found there.
 function search_words(c: Compiling) -> [str]
-    out: [str] @= ["-I", c.runtime]
+    out: [str] @= strings.with_all(list: ["-I", c.runtime], more: c.frozen)
 
     for one in c.search_include
         out @ strings.with_all(list: out, more: ["-I", one])
@@ -139,6 +156,7 @@ function of_package(under: Compiling, root: str) -> Compiling
         search_include: none,
         pkgconfig_flags: under.pkgconfig_flags,
         runtime: under.runtime,
+        frozen: under.frozen,
         source_dir: root
     )
 
@@ -311,6 +329,7 @@ test "what a probe's headers resolve to is asked of clang, and a header that app
         search_include: [root + "/inc"],
         pkgconfig_flags: [],
         runtime: "runtime",
+        frozen: [],
         source_dir: root + "/src"
     )
     words = probe_words(c)
@@ -388,6 +407,7 @@ test "a unit's opening reads the runtime's own headers, whatever a directory of 
         search_include: [root + "/inc"],
         pkgconfig_flags: ["-I" + root + "/pkg"],
         runtime: "runtime",
+        frozen: [],
         source_dir: root + "/src"
     )
     text = order_trial.opening(["hero_compiler.h", "mine.h", "sub/heroes_standard.h"], question: "")
@@ -434,6 +454,7 @@ test "a fetched package's unit searches the runtime first, then its own packages
         search_include: ["inc"],
         pkgconfig_flags: ["-DHERO_PKG", "-Ipkg"],
         runtime: "rt",
+        frozen: [],
         source_dir: "src"
     )
     unit = of_package(program, root: "heroes.packages/vec")
@@ -466,6 +487,7 @@ test "a fetched package's unit reads its own header and the runtime's, never the
         search_include: [root + "/inc"],
         pkgconfig_flags: [],
         runtime: "runtime",
+        frozen: [],
         source_dir: root + "/src"
     )
     unit = of_package(program, root: root + "/pkg/vec")
@@ -518,6 +540,7 @@ test "a fetched package's header that reads a file outside its root is refused w
         search_include: [],
         pkgconfig_flags: ["-I" + root + "/machine"],
         runtime: "runtime",
+        frozen: [],
         source_dir: "."
     )
     unit = of_package(program, root: root + "/pkg/vec")
@@ -585,6 +608,7 @@ test "a probe whose words pass what one Windows command line holds reads its hea
         search_include: [],
         pkgconfig_flags: answer,
         runtime: "runtime",
+        frozen: [],
         source_dir: root + "/src"
     )
     memo: {str: str} @= {}
@@ -600,6 +624,7 @@ test "a probe compiles under a unit's words but their diagnostics, the level and
         search_include: ["inc"],
         pkgconfig_flags: ["-DHERO_PKG", "-lz", "-Ipkg"],
         runtime: "rt",
+        frozen: [],
         source_dir: "src"
     )
     assert search_words(c) == ["-I", "rt", "-I", "inc", "-DHERO_PKG", "-Ipkg", "-I", "src"]
@@ -625,6 +650,7 @@ test "a probe compiles under a unit's words but their diagnostics, the level and
         search_include: [],
         pkgconfig_flags: [],
         runtime: "rt",
+        frozen: [],
         source_dir: ""
     )
     assert search_words(none) == ["-I", "rt"]

@@ -372,6 +372,7 @@ test "the unit's opening with C's own headers in a group's place compiles clean 
             search_include: [],
             pkgconfig_flags: [],
             runtime: t.runtime,
+            frozen: [],
             source_dir: "."
         )
     )
@@ -400,6 +401,7 @@ test "the runtime's names and macros are of the compiler's own forms or C's own 
             search_include: [],
             pkgconfig_flags: [],
             runtime: t.runtime,
+            frozen: [],
             source_dir: "."
         )
     )
