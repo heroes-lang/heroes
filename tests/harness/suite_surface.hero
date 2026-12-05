@@ -2543,7 +2543,16 @@ test "the tables are what this module is, so they are counted"
     # `--only` told as a value forgotten and a word of no command naming the
     # form, and a count, a family and an operator's id given after `=` each
     # refused by its own reader.
-    assert verb_probes().len() == 227
+    # 227 -> 229 on 2026-12-04, defect 3095 (lane b41-argvtold): a title typed
+    # unquoted after `--only=` told as the four files `test` was given, never
+    # as two, and a command that takes no operand naming every word it was
+    # given, with their count.
+    # 229 -> 232 on 2026-12-05, defect 3102 (lane b41-quoting): `--only` asks
+    # a title's value, so a quote and a backslash of the title itself each run
+    # its test, and the source's spelling of an escape is in no title.
+    # Neither lane moved this line, and the net's own tests read 232 against
+    # 227 on the round's pre-gate and on `main` (defect 3132).
+    assert verb_probes().len() == 232
 
     # 117 on 2026-09-27, panel 180 R5: the compiler-engineer's break map, one
     # row per shape, its exit the adopted sentence's; a shape added to the map
