@@ -630,7 +630,7 @@ function argv_probes() -> [probe.Probe]
             "arguments: 2"
         )
         row(name: "only run takes program arguments", argv: "check examples/gallery/00-first.hero -- x", code: 2).err_has(
-            "only `heroes run` does"
+            "only `run` does"
         )
         row(name: "build takes -O2", argv: "build examples/gallery/00-first.hero -O2", code: 0)
         row(name: "build takes -O0", argv: "build examples/gallery/00-first.hero -O0", code: 0)

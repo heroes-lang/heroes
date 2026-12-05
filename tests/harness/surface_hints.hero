@@ -42,8 +42,10 @@ use surface_values
 # A command line of the corpus: the state its program's folder is put in
 # (`reset`), that folder, "" where the reader's own folder is the program's,
 # the line as a reader types it, the exit it ends at, the value each hole of
-# its hints is filled with, and the refusals a typed hint may end in, each a
-# code, words its message holds, and the reason the corpus made it on purpose.
+# its hints is filled with, the refusals a typed hint may end in, each a
+# code, words its message holds, and the reason the corpus made it on purpose,
+# and the step its message asks done by hand before its commands (*remove it,
+# and ...*), typed through `/bin/sh` before each hint, "" where none.
 record Row
     state: str
     folder: str
@@ -51,6 +53,7 @@ record Row
     ends: i64
     fills: [[str]]
     allowed: [[str]]
+    step: str
 
 # One run's fixed places: the compiler as `/bin/sh` reads its path, the
 # fixture's folder, the reader's folder in it, and the two sources it serves,
@@ -213,10 +216,14 @@ function fresh(p: Place, one: Row, line: str) -> shell.Run?
     reset(p, one: one)?
     return typed_in(p, text: line)
 
-# `typed` typed after the row's line, and after each of `before`, in the
-# reader's folder made anew, that folder read before and after it.
+# `typed` typed after the row's line, its step by hand, and each of
+# `before`, in the reader's folder made anew, that folder read before and
+# after it.
 function typed_after(p: Place, one: Row, line: str, before: [str], typed: str) -> Typed
     ran: shell.Run? @= fresh(p, one: one, line: line)
+
+    if one.step.len() > 0
+        _ = typed_in(p, text: one.step).is_err()
 
     for step in before
         _ = typed_in(p, text: step).is_err()
@@ -323,7 +330,8 @@ function fixture(scratch: str, compiler: str, dir: str) -> Place?
     )
 
 # The reader's folder made anew: the decoy catalogue, a package's folder
-# `json/` for `--path ../json`, and each program folder of `PROGRAMS` holding
+# `json/` for `--path ../json`, a tree `kit/` of nested modules for `doc`,
+# and each program folder of `PROGRAMS` holding
 # a program and a catalogue reading the index; then the row's folder put in
 # the row's state.
 function reset(p: Place, one: Row) -> ()?
@@ -331,6 +339,15 @@ function reset(p: Place, one: Row) -> ()?
     shell.mkdir_all(p.user + "/json")?
     write_file(path: p.user + "/heroes.toml", text: "index = \"https://" + DECOY + "\"\n" + HELD)?
     write_file(path: p.user + "/json/csv.hero", text: PARSE_TEXT)?
+
+    # A tree whose `use` lines start at its root, `kit/`, and two of its
+    # modules nested in a folder, the second's folder no `use` writes.
+    shell.mkdir_all(p.user + "/kit/inner")?
+    shell.mkdir_all(p.user + "/kit/bad-dir")?
+    write_file(path: p.user + "/kit/parts.hero", text: "# One.\nfunction one() -> i64\n    return 1\n")?
+
+    for nested in ["inner", "bad-dir"]
+        write_file(path: p.user + "/kit/" + nested + "/leaf.hero", text: NESTED_TEXT)?
 
     for folder in PROGRAMS
         shell.mkdir_all(p.user + "/" + folder)?
@@ -346,8 +363,15 @@ function reset(p: Place, one: Row) -> ()?
     if using
         write_file(path: at + "/main.hero", text: USING_MAIN)?
 
-    if one.state == "none" || one.state == "nocat-uses"
+    if one.state == "none" || one.state == "nocat-uses" || one.state == "dangling"
         shell.remove_tree(at + "/heroes.toml")?
+
+    # A catalogue that is a link to nothing (defect 2573's shape).
+    if one.state == "dangling"
+        linked = shell.attempted_in(scratch: p.scratch, program: "/bin/ln", words: ["/bin/ln", "-s", "nowhere", at + "/heroes.toml"], given: [], folder: "")?
+
+        if linked.code != 0
+            return fail(code: "ln", msg: "the link `" + at + "/heroes.toml` was not made: " + shell.ending(ok(linked)))
 
     if held
         write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + HELD)?
@@ -382,6 +406,9 @@ function listing_of(version: str) -> str
     if version == "2.0.0"
         csv @ CSV_200
     return csv + "  csv.hero\n" + PARSE_SHA + "  parse.hero\n"
+
+constant NESTED_TEXT: str
+    "# Leaf.\n\nuse parts\n\n# Two.\nfunction two() -> i64\n    return parts.one() + 1\n"
 
 constant PARSE_TEXT: str
     "function value() -> i64\n    return 2\n"
@@ -579,6 +606,10 @@ function corpus() -> [Row]
             value: "./-x"
         )
         corpus_row(state: "held", folder: "app", line: "heroes fetch -C app --nope", ends: 2)
+        corpus_row(state: "index", folder: "app", line: "heroes fetch -C app -- x", ends: 2)
+        corpus_row(state: "dangling", folder: "app", line: "heroes fetch -C app", ends: 1).fill(hole: "<package>", value: "json").by_hand(
+            "rm app/heroes.toml"
+        ).offline()
 
         # Defects 3105 and 3118: a program in another folder, built, checked, run and
         # tested.
@@ -589,10 +620,8 @@ function corpus() -> [Row]
         corpus_row(state: "needs", folder: "it's", line: "heroes build \"it's/main.hero\"", ends: 1)
         corpus_row(state: "uses", folder: "app", line: "heroes build app/main.hero", ends: 1)
         corpus_row(state: "uses", folder: "my app", line: "heroes check 'my app/main.hero'", ends: 1)
-        corpus_row(state: "edited", folder: "app", line: "heroes build app/main.hero", ends: 1).allow(
-            code: "sum_mismatch",
-            words: "changed since it was placed",
-            reason: "the tree the row edits, which the message asks to be moved or removed first"
+        corpus_row(state: "edited", folder: "app", line: "heroes build app/main.hero", ends: 1).by_hand(
+            "rm -r app/heroes.packages"
         )
         corpus_row(state: "nocat-uses", folder: "app", line: "heroes build app/main.hero", ends: 1).offline()
         corpus_row(state: "index", folder: "app", line: "heroes build app/main.hero -o", ends: 2).fill(hole: "<file.hero>", value: "app/main.hero").fill(
@@ -630,11 +659,16 @@ function corpus() -> [Row]
             value: "'my app'"
         )
 
-        # Defect 3101: `doc` of a package's module, read through the reader's own
-        # catalogue, and its refusals.
+        # Defects 3101 and 2615: `doc` of a package's module, read through the reader's
+        # own catalogue, of a module nested in a tree, and its refusals.
         corpus_row(state: "index", folder: "", line: "heroes doc '<json>/csv'", ends: 1).decoy_offline()
         corpus_row(state: "index", folder: "", line: "heroes doc '<nope>/x'", ends: 1).decoy_offline()
         corpus_row(state: "index", folder: "", line: "heroes doc \"<it's>/x\"", ends: 2)
+        corpus_row(state: "index", folder: "", line: "heroes doc '<json>/a\nb'", ends: 2)
+        corpus_row(state: "index", folder: "", line: "heroes doc kit/inner/leaf.hero", ends: 1).by_hand(
+            "printf '\\n[dependencies.tree]\\npath = \"kit\"\\n' >> heroes.toml"
+        )
+        corpus_row(state: "index", folder: "", line: "heroes doc kit/bad-dir/leaf.hero", ends: 1)
         corpus_row(state: "index", folder: "", line: "heroes doc a b", ends: 2).fill(
             hole: "<module>",
             value: "app/main.hero"
@@ -647,7 +681,7 @@ function corpus() -> [Row]
     ]
 
 function corpus_row(state: str, folder: str, line: str, ends: i64) -> Row
-    return Row(state: state, folder: folder, line: line, ends: ends, fills: [], allowed: [])
+    return Row(state: state, folder: folder, line: line, ends: ends, fills: [], allowed: [], step: "")
 
 # `one` with `hole` filled by `value` in every hint it hands back.
 function fill(one: Row, hole: str, value: str) -> Row
@@ -662,6 +696,13 @@ function allow(one: Row, code: str, words: str, reason: str) -> Row
     out: Row @= one
     allowed = one.allowed.push([code, words, reason])
     out.allowed @ allowed
+    return out
+
+# `one` with `step`, the step its message asks done by hand, typed through
+# `/bin/sh` after the line and before each hint.
+function by_hand(one: Row, step: str) -> Row
+    out: Row @= one
+    out.step @ step
     return out
 
 # A program with no catalogue reads the Heroes index, which every typed command

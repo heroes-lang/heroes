@@ -144,11 +144,11 @@ function planned(inv: argv.Invocation) -> Made?
 # character would break the line that prints the name.
 function folder_refused(name: str) -> str
     if name.len() == 0 || name == "." || name == ".."
-        return "`heroes new` makes a new folder, and `.`, `..` and an empty name name none"
+        return "`new` makes a new folder, and `.`, `..` and an empty name name none"
 
     for at in range(from: 0, to: name.len())
         if name[at] == '/' || name[at] == '\\'
-            return "a name holding `/` or `\\` names a folder inside another, and `heroes new` makes one folder: give the folder it is made in with `-C`"
+            return "a name holding `/` or `\\` names a folder inside another, and `new` makes one folder: give the folder it is made in with `-C`"
 
         if name[at] < ' ' || name[at] == 127.to_u8().must()
             return "a name holding a control character cannot be shown on the line that names the folder: choose one without"
@@ -173,7 +173,7 @@ function free(folder: str) -> ()?
 function taken(folder: str, what: str) -> ()?
     return fail(
         code: "bad_usage",
-        msg: "`" + folder + "` is already there, " + what + ", and `heroes new` writes only into a folder it makes: nothing was written; choose another name"
+        msg: "`" + folder + "` is already there, " + what + ", and `new` writes only into a folder it makes: nothing was written; choose another name"
     )
 
 # `made`'s files written into a folder staged beside the new one, then
@@ -186,7 +186,7 @@ function placed(made: Made) -> ()?
     if files.entry(staged) != .absent
         return fail(
             code: "write_failed",
-            msg: "`" + staged + "` stands where `heroes new` stages its folder, and nothing was written: move it away"
+            msg: "`" + staged + "` stands where `new` stages its folder, and nothing was written: move it away"
         )
     stage_made = process.made_dir(staged)
 
@@ -380,26 +380,22 @@ test "a name that makes no one folder, a package no use names, a -C naming no fo
         [
             ["new", "a/b", "-C", SCRATCH]
             [
-                "bad_usage: `a/b` is no folder's name: a name holding `/` or `\\` names a folder inside another, and `heroes new` makes one folder: give the folder it is made in with `-C`"
+                "bad_usage: `a/b` is no folder's name: a name holding `/` or `\\` names a folder inside another, and `new` makes one folder: give the folder it is made in with `-C`"
             ]
         ]
         [
             ["new", "a\\b", "-C", SCRATCH]
             [
-                "bad_usage: `a\\b` is no folder's name: a name holding `/` or `\\` names a folder inside another, and `heroes new` makes one folder: give the folder it is made in with `-C`"
+                "bad_usage: `a\\b` is no folder's name: a name holding `/` or `\\` names a folder inside another, and `new` makes one folder: give the folder it is made in with `-C`"
             ]
         ]
         [
             ["new", ".", "-C", SCRATCH]
-            [
-                "bad_usage: `.` is no folder's name: `heroes new` makes a new folder, and `.`, `..` and an empty name name none"
-            ]
+            ["bad_usage: `.` is no folder's name: `new` makes a new folder, and `.`, `..` and an empty name name none"]
         ]
         [
             ["new", "..", "-C", SCRATCH]
-            [
-                "bad_usage: `..` is no folder's name: `heroes new` makes a new folder, and `.`, `..` and an empty name name none"
-            ]
+            ["bad_usage: `..` is no folder's name: `new` makes a new folder, and `.`, `..` and an empty name name none"]
         ]
         [
             ["new", "a\nb", "-C", SCRATCH]
@@ -438,13 +434,13 @@ test "a name that makes no one folder, a package no use names, a -C naming no fo
         [
             ["new", "taken", "-C", SCRATCH]
             [
-                "bad_usage: `" + SCRATCH + "/taken` is already there, a folder, and `heroes new` writes only into a folder it makes: nothing was written; choose another name"
+                "bad_usage: `" + SCRATCH + "/taken` is already there, a folder, and `new` writes only into a folder it makes: nothing was written; choose another name"
             ]
         ]
         [
             ["new", "afile", "--package", "-C", SCRATCH]
             [
-                "bad_usage: `" + SCRATCH + "/afile` is already there, a file, and `heroes new` writes only into a folder it makes: nothing was written; choose another name"
+                "bad_usage: `" + SCRATCH + "/afile` is already there, a file, and `new` writes only into a folder it makes: nothing was written; choose another name"
             ]
         ]
     ]
@@ -458,7 +454,7 @@ test "a name that makes no one folder, a package no use names, a -C naming no fo
     # A link naming nothing stands there all the same, where the platform
     # makes one.
     if files.entry(SCRATCH + "/dangling") == .link
-        assert refusal(["new", "dangling", "-C", SCRATCH]) == "bad_usage: `" + SCRATCH + "/dangling` is already there, a link to nothing, and `heroes new` writes only into a folder it makes: nothing was written; choose another name"
+        assert refusal(["new", "dangling", "-C", SCRATCH]) == "bad_usage: `" + SCRATCH + "/dangling` is already there, a link to nothing, and `new` writes only into a folder it makes: nothing was written; choose another name"
     assert read_file(SCRATCH + "/afile").must() == "mine\n"
     assert process.walk(SCRATCH + "/taken").must().files.len() == 0
 
@@ -488,7 +484,7 @@ test "a link to nothing and a loop where heroes new would write are told as each
         rows = [["to-gone", "a link to nothing"], ["via", "a link to nothing"], ["itself", loop], ["ping", loop]]
 
         for row in rows
-            assert refusal(["new", row[0], "-C", dir]) == "bad_usage: `" + dir + "/" + row[0] + "` is already there, " + row[1] + ", and `heroes new` writes only into a folder it makes: nothing was written; choose another name"
+            assert refusal(["new", row[0], "-C", dir]) == "bad_usage: `" + dir + "/" + row[0] + "` is already there, " + row[1] + ", and `new` writes only into a folder it makes: nothing was written; choose another name"
 
         assert process.walk(dir).must().files.len() == 5
         assert !process.path_exists(dir + "/gone")

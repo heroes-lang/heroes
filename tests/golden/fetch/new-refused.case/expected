@@ -7,32 +7,32 @@ $ heroes new app -C <work>
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `<work>/app` is already there, a folder, and `heroes new` writes only into a folder it makes: nothing was written; choose another name
+error[bad_usage]: `<work>/app` is already there, a folder, and `new` writes only into a folder it makes: nothing was written; choose another name
 $ heroes new local --package -C <work>
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `<work>/local` is already there, a folder, and `heroes new` writes only into a folder it makes: nothing was written; choose another name
+error[bad_usage]: `<work>/local` is already there, a folder, and `new` writes only into a folder it makes: nothing was written; choose another name
 $ heroes new heroes.toml -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `<work>/app/heroes.toml` is already there, a file, and `heroes new` writes only into a folder it makes: nothing was written; choose another name
+error[bad_usage]: `<work>/app/heroes.toml` is already there, a file, and `new` writes only into a folder it makes: nothing was written; choose another name
 $ heroes new a/b -C <work>
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `a/b` is no folder's name: a name holding `/` or `\` names a folder inside another, and `heroes new` makes one folder: give the folder it is made in with `-C`
+error[bad_usage]: `a/b` is no folder's name: a name holding `/` or `\` names a folder inside another, and `new` makes one folder: give the folder it is made in with `-C`
 $ heroes new . -C <work>
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `.` is no folder's name: `heroes new` makes a new folder, and `.`, `..` and an empty name name none
+error[bad_usage]: `.` is no folder's name: `new` makes a new folder, and `.`, `..` and an empty name name none
 $ heroes new .. -C <work>
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `..` is no folder's name: `heroes new` makes a new folder, and `.`, `..` and an empty name name none
+error[bad_usage]: `..` is no folder's name: `new` makes a new folder, and `.`, `..` and an empty name name none
 $ heroes new my app -C <work>
 exit 2
 stdout:

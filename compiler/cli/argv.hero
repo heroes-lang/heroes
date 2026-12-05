@@ -181,7 +181,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
             if !take
                 return fail(
                     code: "bad_usage",
-                    msg: "`--` passes arguments to the program, and `" + command.name + "` does not run one — only `heroes run` does"
+                    msg: "`--` passes arguments to the program, and `" + command.name + "` does not run one — only `run` does"
                 )
             follow: i64 @= at + 1
 
@@ -565,7 +565,7 @@ test "the folder new makes and the package add adds are named as what they are (
         [["grammar", "x.hero"], ["`grammar` takes nothing after its name, and was given `x.hero`: `heroes grammar`"]]
         [
             ["new", "x", "--", "y"]
-            ["`--` passes arguments to the program, and `new` does not run one — only `heroes run` does"]
+            ["`--` passes arguments to the program, and `new` does not run one — only `run` does"]
         ]
     ]
 

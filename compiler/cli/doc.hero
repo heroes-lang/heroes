@@ -90,7 +90,7 @@ function answered(inv: argv.Invocation, library: str, folder: str) -> Answered
     if placed.is_package(path)
         if holds_line_break(path)
             io.eprint(
-                text: "error: `heroes doc` reads one module, and its operand holds a line break, which no module's name does"
+                text: "error: `doc` reads one module, and its operand holds a line break, which no module's name does"
             )
             return Answered(exit: .failed_exit, reference: "")
         unwritten = doc_operand.operand_refused(path)
