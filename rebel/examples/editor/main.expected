@@ -1,9 +1,9 @@
 == the files ==
 written under build/editor-demo: 4 files and editor.toml
-  build/editor-demo/prices.txt: 26 bytes, windows-1252, detected, 34% sure, CRLF
-  build/editor-demo/japanese.txt: 28 bytes, Shift_JIS, detected, 88% sure, LF
+  build/editor-demo/prices.txt: 26 bytes, windows-1252, detected, 38% sure, CRLF
+  build/editor-demo/japanese.txt: 28 bytes, Shift_JIS, detected, 90% sure, LF
   build/editor-demo/greeting.txt: 30 bytes, UTF-16LE, byte order mark, CRLF
-  build/editor-demo/notes.txt: 142 bytes, UTF-8, detected, 68% sure, LF
+  build/editor-demo/notes.txt: 142 bytes, UTF-8, detected, 79% sure, LF
 
 == the settings ==
 tab width 8, from the environment's HEROES_EDITOR_TEXT__TAB_WIDTH
@@ -14,10 +14,10 @@ key ctrl-s runs save, from the defaults
 colours: status from build/editor-demo/editor.toml, found from build/editor-demo/editor.toml
 
 == four files open, the tabs in the order of their paths ==
-opened: build/editor-demo/prices.txt: windows-1252, detected, 34% sure, CRLF, 3 lines
-opened: build/editor-demo/japanese.txt: Shift_JIS, detected, 88% sure, LF, 3 lines
+opened: build/editor-demo/prices.txt: windows-1252, detected, 38% sure, CRLF, 3 lines
+opened: build/editor-demo/japanese.txt: Shift_JIS, detected, 90% sure, LF, 3 lines
 opened: build/editor-demo/greeting.txt: UTF-16LE, byte order mark, CRLF, 3 lines
-opened: build/editor-demo/notes.txt: UTF-8, detected, 68% sure, LF, 7 lines
+opened: build/editor-demo/notes.txt: UTF-8, detected, 79% sure, LF, 7 lines
 [notes.txt] the cursor at row 2, cell 3
   | greeting.txt │ japanese.txt │ notes.txt │ prices.txt       |
   |1 Shopping and contacts                                     |
@@ -30,7 +30,7 @@ opened: build/editor-demo/notes.txt: UTF-8, detected, 68% sure, LF, 7 lines
   |                                                            |
   |                                                            |
   | build/editor-demo/notes.txt UTF-8 · LF · Ln 1, Col 1 · 3/4 |
-  |build/editor-demo/notes.txt: UTF-8, detected, 68% sure, LF, |
+  |build/editor-demo/notes.txt: UTF-8, detected, 79% sure, LF, |
 
 == moving by graphemes and words ==
 down, then four times right over "café": UTF-8 · LF · Ln 2, Col 5 · 3/4
@@ -176,7 +176,7 @@ n: build/editor-demo/notes.txt kept as it is; a save will write it over the file
   |build/editor-demo/notes.txt: 0 line(s) added, 1 removed agai|
 escape, ctrl-l (taken away by editor.toml): ctrl-l does nothing; F1 lists the keys
 the second change asks: notes.txt changed on disk and here: read it again? y, n
-y: build/editor-demo/notes.txt read again: UTF-8, detected, 67% sure; Ctrl-Z takes it back
+y: build/editor-demo/notes.txt read again: UTF-8, detected, 80% sure; Ctrl-Z takes it back
 [notes.txt read again] the cursor at row 6, cell 4
   | greeting.txt │ japanese.txt │ notes.txt │ prices.txt       |
   | 1 Shopping and contacts                                    |
@@ -189,7 +189,7 @@ y: build/editor-demo/notes.txt read again: UTF-8, detected, 67% sure; Ctrl-Z tak
   | 8 bread                                                    |
   | 9 butter                                                   |
   | build/editor-demo/notes.txt UTF-8 · LF · Ln 5, Col 1 · 3/4 |
-  |build/editor-demo/notes.txt read again: UTF-8, detected, 67%|
+  |build/editor-demo/notes.txt read again: UTF-8, detected, 80%|
 ctrl-z, the reload taken back: line 8: ""
 ctrl-y: line 8: "bread"
 

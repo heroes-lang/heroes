@@ -102,7 +102,7 @@ window #1 "Explorer: root" 1080x600
     button #8 "Open" at 1012,12 56x24
       table #22 ["Name", "Size", "Type", "Modified"] 11 rows chosen [2] sorted by 0 ascending at 218,72 484x320
       label #25 "Äpfel.txt" at 708,72 72x16
-      label #26 "Text\nUTF-8, detected, 35% sure\n1 line, line breaks LF\n18 bytes\nModified 03.03.2026, 17:00 (letzte Woche)" at 708,94 328x80
+      label #26 "Text\nUTF-8, detected, 64% sure\n1 line, line breaks LF\n18 bytes\nModified 03.03.2026, 17:00 (letzte Woche)" at 708,94 328x80
       text_area #28 "Äpfel und Birnen" disabled at 708,180 360x160
   label #29 "11 items, 1,5 MB; 1 chosen" at 12,572 208x16
 
@@ -211,7 +211,7 @@ window #1 "Explorer: docs" 1080x600
     button #8 "Open" at 1012,12 56x24
       table #22 ["Name", "Size", "Type", "Modified"] 4 rows chosen [3] sorted by 0 ascending at 218,72 484x320
       label #25 "prices.txt" at 708,72 80x16
-      label #26 "Text\nwindows-1252, detected, 30% sure\n3 lines, line breaks CRLF\n57 bytes\nModified 01.03.2026, 16:00 (letzte Woche)" at 708,94 328x80
+      label #26 "Text\nwindows-1252, detected, 36% sure\n3 lines, line breaks CRLF\n57 bytes\nModified 01.03.2026, 16:00 (letzte Woche)" at 708,94 328x80
       text_area #28 "Prix du jour\nCrème brûlée: 12 €\nTarte aux pommes: 9 €" disabled at 708,180 360x160
   label #29 "4 items, 205 bytes; 1 chosen" at 12,572 224x16
 
@@ -224,13 +224,13 @@ window #1 "Explorer: docs" 1080x600
 == japanese.txt: Shift_JIS detected ==
       table #22 ["Name", "Size", "Type", "Modified"] 4 rows chosen [1] sorted by 0 ascending at 218,72 484x320
       label #25 "japanese.txt" at 708,72 96x16
-      label #26 "Text\nShift_JIS, detected, 89% sure\n2 lines, line breaks LF\n40 bytes\nModified 01.03.2026, 23:00 (letzte Woche)" at 708,94 328x80
+      label #26 "Text\nShift_JIS, detected, 90% sure\n2 lines, line breaks LF\n40 bytes\nModified 01.03.2026, 23:00 (letzte Woche)" at 708,94 328x80
       text_area #28 "日本語のメモです。\n東京で会いましょう。" disabled at 708,180 360x160
 
 == notes.txt opened by a double click: chosen and previewed, and no application on the headless side ==
       table #22 ["Name", "Size", "Type", "Modified"] 4 rows chosen [2] sorted by 0 ascending at 218,72 484x320
       label #25 "notes.txt" at 708,72 72x16
-      label #26 "Text\nUTF-8, detected, 28% sure\n4 lines, line breaks LF\n78 bytes\nModified 01.03.2026, 09:00 (letzte Woche)" at 708,94 328x80
+      label #26 "Text\nUTF-8, detected, 65% sure\n4 lines, line breaks LF\n78 bytes\nModified 01.03.2026, 09:00 (letzte Woche)" at 708,94 328x80
       text_area #28 "Shopping list\ncrème brûlée for four\nÄpfel, 2 kg\nfile9 comes before file10" disabled at 708,180 360x160
   label #29 "notes.txt is shown in the preview; the headless side opens no application" at 12,572 584x16
 
@@ -455,7 +455,7 @@ gone: button #78 "Cancel" at 12,56 72x24
     button #8 "Open" at 1012,12 56x24
       list #23 multiple ["docs/notes.txt:2: crème brûlée for four", "docs/prices.txt:2: Crème brûlée: 12 €"] chosen [1] at 218,72 484x320
       label #25 "prices.txt" at 708,72 80x16
-      label #26 "Text\nwindows-1252, detected, 30% sure\n3 lines, line breaks CRLF\n57 bytes\nModified 01.03.2026, 16:00 (letzte Woche)" at 708,94 328x80
+      label #26 "Text\nwindows-1252, detected, 36% sure\n3 lines, line breaks CRLF\n57 bytes\nModified 01.03.2026, 16:00 (letzte Woche)" at 708,94 328x80
       text_area #28 "Prix du jour\nCrème brûlée: 12 €\nTarte aux pommes: 9 €" disabled at 708,180 360x160
   label #29 "2 results under build/explorer/root" at 12,572 280x16
 
@@ -558,7 +558,7 @@ window #1 "Explorer: docs" 1080x600
         row 2 ["notes.txt", "78 bytes", "Text", "01.03.2026, 09:00"]
         row 3 ["prices.txt", "57 bytes", "Text", "01.03.2026, 16:00"]
       label #25 "notes.txt" at 708,72 72x16
-      label #26 "Text\nUTF-8, detected, 28% sure\n4 lines, line breaks LF\n78 bytes\nModified 01.03.2026, 09:00 (letzte Woche)" at 708,94 328x80
+      label #26 "Text\nUTF-8, detected, 65% sure\n4 lines, line breaks LF\n78 bytes\nModified 01.03.2026, 09:00 (letzte Woche)" at 708,94 328x80
       text_area #28 "Shopping list\ncrème brûlée for four\nÄpfel, 2 kg\nfile9 comes before file10" disabled at 708,180 360x160
   label #29 "4 items, 205 bytes; 1 chosen" at 12,572 224x16
 window #83 "Rename" 360x120 fixed

@@ -49,7 +49,7 @@ translated in none: 14
     and 4 more
 
 $ l10n import inbox/de.csv --locale de
-read inbox/de.csv as windows-1252 (guessed, 16% sure): 16 rows
+read inbox/de.csv as windows-1252 (guessed, 99% sure): 16 rows
 de: 13 messages updated, 0 unchanged, 0 texts composed to NFC
     not in the catalogue: "Sale ends soon!"
 wrote locales/de.po
