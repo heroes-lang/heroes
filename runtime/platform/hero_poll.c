@@ -193,6 +193,10 @@ typedef struct {
     uint8_t on;
     /* The `HERO_POLL_READ` and `HERO_POLL_WRITE` bits it waits for. */
     uint8_t interest;
+    /* `fd` is the entry's own copy, closed when it leaves the set: the
+     * signals' always, and a socket's or a stream's where its set watched
+     * the descriptor already (ONE DESCRIPTOR, TWO ENTRIES, below). */
+    bool copied;
     /* The descriptor waited on, the bits of a `SOCKET` on Windows. */
     int64_t fd;
     /* What `hero_net_hold` answered, -1 for none. */
@@ -207,6 +211,9 @@ typedef struct {
     int64_t number;
     /* The index plus one of the next entry given back in the set, 0 none. */
     uint32_t next;
+    /* The index plus one of the next entry of the set in its chain of the
+     * set's index of descriptors (`hero_poll_heads`), 0 none. */
+    uint32_t same;
     /* The index plus one of the next and the previous entry of the set's list
      * of timers or of files, which a wait walks, 0 none. */
     uint32_t after;
@@ -261,6 +268,12 @@ typedef struct {
 
 static hero_poll_slot hero_poll_sets[HERO_POLL_SETS];
 static hero_poll_entry hero_poll_entries[HERO_POLL_ENTRIES];
+/* THE SETS' INDEX OF DESCRIPTORS (defect 3107): each place of a set's range
+ * heads the chain of the set's entries on a descriptor whose number, modulo
+ * the range's size, is that place, linked by `same` (ONE DESCRIPTOR, TWO
+ * ENTRIES, below). A chain is empty once its entries are gone, so a range
+ * handed to another set is clean. */
+static uint32_t hero_poll_heads[HERO_POLL_ENTRIES];
 /* Every set slot at or above it has never held a set. */
 static uint32_t hero_poll_fresh;
 /* The index plus one of the last set slot given back, 0 for none. */
@@ -374,7 +387,8 @@ static int64_t hero_poll_os_code(void) {
  * set handed out holds on Windows *this system cannot wait on what the stream
  * stands on*, the signals' pipe refused for a full descriptor table `failed`,
  * Linux's refusal of a descriptor a set watches already *the system refused,
- * its error number 17*, and Darwin's `kevent` refusing a filter to this
+ * its error number 17* (a refusal no call meets since defect 3107: the
+ * second entry waits on a copy of the descriptor), and Darwin's `kevent` refusing a filter to this
  * program `failed`. Each row here is one reason, its stage, its number, its
  * kind, whether a call can meet it, and its words.
  *
@@ -479,9 +493,9 @@ static const hero_reason hero_poll_reasons[] = {
     {HERO_POLL_WHY_UNWATCHABLE, HERO_POLL_AT_WATCH, HERO_POLL_UNSUPPORTED, true, EPERM, HERO_REASON_NONE,
      "the system cannot wait on what the descriptor stands on: a regular file, a folder or a device such as "
      "`/dev/null`, which its `epoll` does not watch (system error {number})"},
-    {HERO_POLL_WHY_TWICE, HERO_POLL_AT_WATCH, HERO_POLL_UNSUPPORTED, true, EEXIST, HERO_REASON_NONE,
-     "the set waits on the descriptor already, in another entry, and this system's `epoll` watches one "
-     "descriptor once in a set (system error {number})"},
+    {HERO_POLL_WHY_TWICE, HERO_POLL_AT_WATCH, HERO_POLL_UNSUPPORTED, false, EEXIST, HERO_REASON_NONE,
+     "the set waits on the descriptor already, in another entry, which this layer never asks of `epoll`: an "
+     "entry on a descriptor its set watches waits on a copy of its own (system error {number})"},
     {HERO_POLL_WHY_WATCHES, HERO_POLL_AT_WATCH, HERO_POLL_LIMIT, true, ENOSPC, HERO_REASON_NONE,
      "this user watches as many descriptors as the system allows in all its sets, its "
      "`/proc/sys/fs/epoll/max_user_watches` (system error {number})"},
@@ -981,6 +995,73 @@ static void hero_poll_unlink(uint32_t *head, hero_poll_entry *e) {
     e->after = 0;
 }
 
+/* **ONE DESCRIPTOR, TWO ENTRIES** (defect 3107). `hero_poll.h` promises that
+ * a socket may stand in a set twice, each entry its own, and the signals and
+ * a mailbox the same. `kqueue` keeps one watch of a descriptor and a filter,
+ * so a second entry's `EV_ADD` took the first's watch and its key: measured
+ * on Darwin, a listener added twice for READ was told under the second key
+ * alone, and once the second was removed the first was told nothing while a
+ * connection waited. `epoll` refuses a descriptor it watches already,
+ * `EEXIST`, so Linux refused the second add. An entry whose descriptor an
+ * entry of its set already watches therefore waits on its own copy of it,
+ * `F_DUPFD_CLOEXEC`, as the signals' entry always has: a copy is another
+ * descriptor to both systems and the same socket or pipe, so each entry
+ * keeps its own watch, its own key and its own interest, and the copy is
+ * closed when the entry leaves (`hero_poll_let_go`). Only a second entry
+ * pays a descriptor. The array's systems keep nothing between waits, and
+ * Windows' `WSAPoll` reads each place of its array apart, so neither copies.
+ *
+ * WHETHER THE SET WATCHES THE DESCRIPTOR is asked of the set's own index of
+ * its entries, never of the system, and in a chain about one entry long:
+ * asked by a scan of the set's range it cost 20,000 adds beside 60,000
+ * timers 0.88 s, where the layer before the repair took 0.01 s (this Mac,
+ * 2026-12-05, `-O2`, the best of three runs after a first). */
+
+/* Whether `e` waits on a descriptor, its own or a socket's or a stream's. */
+static bool hero_poll_on_descriptor(const hero_poll_entry *e) {
+    return e->on == HERO_POLL_ON_SOCKET || e->on == HERO_POLL_ON_STREAM || e->on == HERO_POLL_ON_SIGNALS;
+}
+
+/* The head of the chain of `slot`'s index the descriptor `fd` stands in. */
+static uint32_t *hero_poll_head_of(const hero_poll_slot *slot, int64_t fd) {
+    return &hero_poll_heads[slot->base + (uint32_t)((uint64_t)fd % slot->span)];
+}
+
+/* `e`, waiting on its descriptor, put in its set's index. Under the lock. */
+static void hero_poll_index(const hero_poll_slot *slot, hero_poll_entry *e) {
+    uint32_t *head = hero_poll_head_of(slot, e->fd);
+
+    e->same = *head;
+    *head = (uint32_t)(e - hero_poll_entries) + 1;
+}
+
+/* `e` taken out of its set's index. Under the lock. */
+static void hero_poll_unindex(const hero_poll_slot *slot, hero_poll_entry *e) {
+    uint32_t self = (uint32_t)(e - hero_poll_entries) + 1;
+    uint32_t *at = hero_poll_head_of(slot, e->fd);
+
+    while (*at != 0 && *at != self) {
+        at = &hero_poll_entries[*at - 1].same;
+    }
+    if (*at == self) {
+        *at = e->same;
+    }
+    e->same = 0;
+}
+
+#if !defined(HERO_POLL_ARRAY)
+/* Whether an entry of `slot` waits on the descriptor `fd`. Under the lock;
+ * asked by the arms that keep watches in the system alone. */
+static bool hero_poll_watched(const hero_poll_slot *slot, int64_t fd) {
+    for (uint32_t at = *hero_poll_head_of(slot, fd); at != 0; at = hero_poll_entries[at - 1].same) {
+        if (hero_poll_entries[at - 1].fd == fd) {
+            return true;
+        }
+    }
+    return false;
+}
+#endif
+
 /* -- the system's wait, per arm --------------------------------------------- */
 
 #if defined(HERO_POLL_KQUEUE)
@@ -1281,13 +1362,29 @@ static int64_t hero_poll_enter_entry(hero_poll_set *set, uint8_t on, unsigned in
         e->every = every;
         e->number = number;
         e->next = 0;
+        e->same = 0;
         e->after = 0;
         e->before = 0;
         e->round = 0;
         e->told_at = 0;
+        e->copied = on == HERO_POLL_ON_SIGNALS;
         key = hero_poll_key(e);
-        if (on == HERO_POLL_ON_SOCKET || on == HERO_POLL_ON_STREAM || on == HERO_POLL_ON_SIGNALS) {
-            os = hero_poll_watch(slot->queue, fd, interest, 0, (uint64_t)key);
+#if !defined(HERO_POLL_ARRAY)
+        /* A descriptor the set watches already: this entry's own copy
+         * (ONE DESCRIPTOR, TWO ENTRIES, above). */
+        if ((on == HERO_POLL_ON_SOCKET || on == HERO_POLL_ON_STREAM) && hero_poll_watched(slot, fd)) {
+            int copy = fcntl((int)fd, F_DUPFD_CLOEXEC, 3);
+
+            if (copy < 0) {
+                os = hero_poll_os_code();
+            } else {
+                e->fd = copy;
+                e->copied = true;
+            }
+        }
+#endif
+        if (os == 0 && (on == HERO_POLL_ON_SOCKET || on == HERO_POLL_ON_STREAM || on == HERO_POLL_ON_SIGNALS)) {
+            os = hero_poll_watch(slot->queue, e->fd, interest, 0, (uint64_t)key);
         }
 #if defined(_WIN32)
         /* A set handed out has its event told of the socket as it stands. */
@@ -1297,6 +1394,13 @@ static int64_t hero_poll_enter_entry(hero_poll_set *set, uint8_t on, unsigned in
 #endif
         if (os != 0) {
             why = hero_poll_reason(HERO_POLL_AT_WATCH, os);
+#if !defined(_WIN32)
+            if (e->copied && on != HERO_POLL_ON_SIGNALS) {
+                (void)close((int)e->fd);
+            }
+#endif
+            e->copied = false;
+            e->fd = -1;
             e->on = HERO_POLL_ON_NOTHING;
             if (e->life < HERO_POLL_LIFE_MOST) {
                 e->next = slot->given_back;
@@ -1305,6 +1409,9 @@ static int64_t hero_poll_enter_entry(hero_poll_set *set, uint8_t on, unsigned in
             key = -1;
         } else {
             slot->count += 1;
+            if (hero_poll_on_descriptor(e)) {
+                hero_poll_index(slot, e);
+            }
             if (on == HERO_POLL_ON_TIMER) {
                 hero_poll_link(&slot->timers, e);
             } else if (on == HERO_POLL_ON_FILE) {
@@ -1655,7 +1762,8 @@ int64_t hero_poll_change(hero_poll_set *set, int64_t key, int64_t interest) {
 typedef struct {
     int64_t net_hold;
     hero_stream *stream;
-    /* The signals entry's own copy of the door's descriptor, -1 for none. */
+    /* The entry's own copy of its descriptor, the signals' door's or a
+     * socket's or a stream's, -1 for none. */
     int64_t copy;
     /* A mailbox entry's number and the set its watch rings, -1 for none. */
     int64_t number;
@@ -1683,7 +1791,7 @@ static void hero_poll_let_go(hero_poll_held held) {
 /* The entry taken out of its set's lists and given back, what it held
  * answered. Under the lock; the system forgets the descriptor separately. */
 static hero_poll_held hero_poll_entry_free(hero_poll_slot *slot, hero_poll_entry *e) {
-    hero_poll_held held = { e->net_hold, e->stream, e->on == HERO_POLL_ON_SIGNALS ? e->fd : -1, e->on == HERO_POLL_ON_MAILBOX ? e->number : -1, slot };
+    hero_poll_held held = { e->net_hold, e->stream, e->copied ? e->fd : -1, e->on == HERO_POLL_ON_MAILBOX ? e->number : -1, slot };
 
     if (e->on == HERO_POLL_ON_TIMER) {
         hero_poll_unlink(&slot->timers, e);
@@ -1691,10 +1799,13 @@ static hero_poll_held hero_poll_entry_free(hero_poll_slot *slot, hero_poll_entry
         hero_poll_unlink(&slot->files, e);
     } else if (e->on == HERO_POLL_ON_MAILBOX) {
         hero_poll_unlink(&slot->mailboxes, e);
+    } else if (hero_poll_on_descriptor(e)) {
+        hero_poll_unindex(slot, e);
     }
     e->on = HERO_POLL_ON_NOTHING;
     e->net_hold = -1;
     e->stream = NULL;
+    e->copied = false;
     e->fd = -1;
     e->number = -1;
     slot->count -= 1;
