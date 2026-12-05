@@ -627,7 +627,11 @@ void hero_runtime_check_leaks(void) {
  * what runs between `hero_alloc_enter` and `hero_alloc_leave`: one call of the
  * C library's `malloc`, `calloc` or `free` and nothing else, and that library
  * calls no code of this runtime, Apple's, glibc's, ASan's interceptors and
- * Guard Malloc's alike, ASan's death callback here only raising a flag. The
+ * Guard Malloc's alike, ASan's death callback here only raising a flag; or,
+ * since defect 3153, one step on the drop lists (`parts/drop.c`: a drop's
+ * first, which hands its block to a list or raises their flag, or the
+ * drain's, which takes the next block or lowers it), loads, a `memcpy` and
+ * stores that call nothing. The
  * out-of-memory stop is reached after its bracket closes. A drop, the drop
  * lists, a large value's room and the lease, handle and dead-handle tables
  * each reach the allocator through brackets of their own, one after another
@@ -660,8 +664,12 @@ void hero_runtime_check_leaks(void) {
  * panel 247's R1 a Heroes function a signal reaches is refused at its thunk's
  * first line before any of those (`parts/sigguard.c`), and this guard is the
  * backstop beneath it (the sitting's R2): for a handler's C whose frames keep
- * no record, one deeper than that file's walk reads, and Windows. The buffers
- * lent to C have a bracket of their own (`parts/lend.c`). */
+ * no record, one deeper than that file's walk reads, one a raw system call
+ * installed (defect 2522's rows), and Windows. The buffers lent to C have a
+ * bracket of their own (`parts/lend.c`); the drop lists' steps share this
+ * one (defect 3153, `parts/drop.c`), and a handler's drop that lands between
+ * two of them is not stopped: its block is linked in whole and the drain
+ * gives it back. */
 /* `sig_atomic_t`: named here, though earlier parts of this one translation
  * unit read it first. */
 #include <signal.h>

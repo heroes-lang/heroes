@@ -142,13 +142,10 @@ void hero_array_decref(HeroArrayHeader *a) {
     int64_t before = atomic_fetch_sub_explicit(&a->refcount, 1, memory_order_acq_rel);
     if (before > 1) return;
     if (before < 1) hero_array_overreleased();
-    if (hero_drop_running) {
-        hero_drop_push_array(a);
-        return;
-    }
-    hero_drop_running = true;
+    /* Where a drain stands on this thread it takes the block; otherwise this
+     * drop drives one, which lowers the flag (`parts/drop.c`). */
+    if (hero_drop_defer_array(a)) return;
     hero_drop_drain_from_array(a);
-    hero_drop_running = false;
 }
 
 /* The exit's release through the slot (defect 470). */
@@ -156,7 +153,7 @@ void hero_array_release_at(HeroArrayHeader *const *slot) { hero_array_decref(*sl
 
 /* The walk `drop.c`'s drainer calls. Releases the elements and then the block,
  * and never recurses: an element that is itself a container sees
- * `hero_drop_running` raised and defers. */
+ * the drop's flag raised (`parts/drop.c`) and defers. */
 static void hero_array_release_contents(HeroArrayHeader *a) {
     unsigned char *data = hero_array_data(a);
     for (int64_t i = 0; i < a->len; i++) {

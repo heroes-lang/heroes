@@ -693,6 +693,10 @@ function unbuildable_on_windows() -> [Skip]
             why: RAW_SYSCALL_ON_WINDOWS
         )
         Skip(
+            name: "tests/golden/run/fixedbugs-3153-a-handler-installed-by-a-raw-system-call-that-drops-inside-a-drop-is-stopped-by-name.hero",
+            why: RAW_SYSCALL_ON_WINDOWS
+        )
+        Skip(
             name: "tests/golden/run/fixedbugs-2583-a-sigabrt-another-process-sends-under-a-library-handler-that-returns-goes-on.hero",
             why: SYS_WAIT_ON_WINDOWS
         )
@@ -2074,7 +2078,11 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # paced by its handler, which waits with the paced signals MSVC's library
     # does not have (`PACED_SIGNALS_ON_WINDOWS`); the lane added the case and
     # not the count, which the round's merge read on 2026-12-04.
-    assert unbuildable_on_windows().len() == 317
+    # Then the 1 of lane b41-rawleak (defect 3153's repair), a handler a raw
+    # system call installed dropping an array inside a drop: its unit refused
+    # at defect 2522's raw install's `sys/syscall.h` not found by `zig cc`
+    # 0.15.2 for both Windows targets, on 2026-12-05 (`RAW_SYSCALL_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 318
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")

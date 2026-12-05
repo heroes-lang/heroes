@@ -1,0 +1,84 @@
+# Added 2026-12-05, defect 3153, lane b41-rawleak (panel 247's R2): a Heroes
+# function a signal handler calls, the handler installed by a raw system call
+# (`fixedbugs-2522-a-raw-install.h`), which no route of the runtime sees, so
+# the thunk's refusal never comes and the allocator's guard is what stands
+# there. The function builds an array and drops it while `main`'s thread
+# stands inside a drop that hands an array to the runtime's drop list
+# (`runtime/parts/drop.c`).
+#
+# Until the repair the list's push was a plain read of its head and a plain
+# write, inside no bracket: the handler's array, linked in between the two,
+# was written over by `main`'s write and given back by nobody, the program
+# ran on, and its exit said `panic: 1 heap blocks still live at exit (a
+# missing decref) — this is a compiler bug`, false of a program whose own
+# handler was the mistake (a plain program of this shape, 1 run of 40 at
+# `-O0`, `-O2` and `--sanitize` on this Mac; this case, 20 runs of 20 at
+# `-O0`, `--sanitize` and `--sanitize -O0`, and at `-O2`, where the old
+# push's read and write stood two instructions apart, its 256 sends inside
+# the mark met neither and it said none was stopped, 20 of 20). Now every
+# step on the list is inside the allocator's bracket, and the first send that
+# lands inside one stops the program by name in the guard's words.
+#
+# A thread of the program's own C sends SIGUSR1 to `main` one send at a time,
+# each after the last handler returned and a gap, while `main`'s thread drops
+# arrays whose elements release their inner arrays under a mark of the case's
+# own, and the handler calls `on_signal` only while the mark stands (the
+# case's header says how and why). `main` reads the runtime's live-block
+# count after each drop, so a block the handler dropped and nobody gave back
+# is told by its own words; and every outcome but the stop prints its own
+# words with its counts. The handler formats no number; `main` prints its
+# numbers once the sender has ended. MUST STOP, by name, at the first send
+# that lands inside the drop list's push.
+
+extern "fixedbugs-3153-a-handler-installed-by-a-raw-system-call-that-drops-inside-a-drop.h"
+    function dropped_install(called: (function(i32) -> ())) -> i32
+    function dropped_run() -> i64
+    function dropped_sent() -> i64
+    function dropped_landed() -> i64
+    function dropped_landed_inside() -> i64
+    function dropped_lost() -> i64
+    function dropped_held() -> i64
+
+# Builds an array and drops it, as any function a handler calls that keeps a
+# value does.
+function on_signal(sig: i32)
+    seen = [sig, sig, sig]
+    _ = seen.len()
+
+function main()
+    installed = dropped_install(called: on_signal)
+
+    if installed != 0
+        print("the handler could not be installed")
+        return
+    print("starting a sender aimed at main")
+    ran = dropped_run()
+    sent = dropped_sent()
+    landed = dropped_landed()
+    inside = dropped_landed_inside()
+    lost = dropped_lost()
+
+    if ran != 1
+        print("the sender could not be started")
+    else if dropped_held() == 1
+        print("no send could land: main held SIGUSR1 from its start, and ", sent, " were sent")
+    else if landed == 0
+        print("no send landed: ", sent, " were sent, and the handler ran for none")
+    else if lost != 0
+        print(
+            landed,
+            " sends landed, ",
+            inside,
+            " of them while main stood inside a drop that hands an array to the drop list, and ",
+            lost,
+            " block(s) the handler dropped were given back by nobody: nothing stopped the program"
+        )
+    else if inside == 0
+        print(landed, " sends landed, and none while main stood inside a drop that hands an array to the drop list")
+    else
+        print(
+            landed,
+            " sends landed, ",
+            inside,
+            " of them while main stood inside a drop that hands an array to the drop list, and none was stopped"
+        )

@@ -218,13 +218,10 @@ void hero_map_decref(HeroMapHeader *m) {
     int64_t before = atomic_fetch_sub_explicit(&m->refcount, 1, memory_order_acq_rel);
     if (before > 1) return;
     if (before < 1) hero_map_overreleased();
-    if (hero_drop_running) {
-        hero_drop_push_map(m);
-        return;
-    }
-    hero_drop_running = true;
+    /* Where a drain stands on this thread it takes the block; otherwise this
+     * drop drives one, which lowers the flag (`parts/drop.c`). */
+    if (hero_drop_defer_map(m)) return;
     hero_drop_drain_from_map(m);
-    hero_drop_running = false;
 }
 
 /* The exit's release through the slot (defect 470). */
