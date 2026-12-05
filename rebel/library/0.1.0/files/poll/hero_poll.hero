@@ -118,7 +118,10 @@ function make(most: i64) -> Set
 #   `HERO_POLL_NOT_OPEN`.
 # - `s`: a connection, a listener or a datagram socket; it stays the
 #   program's, which closes it with `hero_net.close`. One socket may stand in
-#   a set twice, each entry its own.
+#   a set twice, each entry its own, with its own key and interest, told and
+#   removed alone (defect 3107); on Darwin and Linux the second waits on a
+#   copy of the socket's descriptor, one more the process holds while it
+#   stands, so a full descriptor table is `HERO_POLL_LIMIT`.
 # - `interest`: `HERO_POLL_READ`, `HERO_POLL_WRITE`, or both or-ed; any other
 #   value is `HERO_POLL_INVALID`.
 function add_socket(set: Set, s: hero_net.Socket, interest: i64) -> i64
@@ -417,6 +420,115 @@ test "a listener is told READ once a connection waits, and not before; the event
     accepted @= hero_net.test_accept_from(listener, port: hero_net.port_of(client))
     assert accepted != nullptr
     assert test_quiet(set, listener: listener)
+    assert close(@set) == 0
+    assert hero_net.close(@accepted) == 0
+    assert hero_net.close(@client) == 0
+    assert hero_net.close(@listener) == 0
+
+# Whether `s` is ready to read within five seconds, asked of a set of its
+# own, so a wait of another set holding it then finds it ready: that set's
+# wait tells every entry the readiness stands on in one round, never one
+# before the bytes or the connection came.
+#
+# - `s`: the socket asked; it stays open.
+function test_readable(s: hero_net.Socket) -> bool
+    alone @= make(1)
+    events: [i64] @= [0, 0, 0]
+    _ = add_socket(alone, s: s, interest: HERO_POLL_READ)
+    told = wait(alone, limit_ns: 5000000000, @events, n: 3)
+    _ = close(@alone)
+    return told == 1
+
+# Whether a wait told two events, `a` with the bits `a_bits` and `b` with
+# `b_bits`, in either order.
+#
+# - `events`: the wait's answer, three numbers an event.
+# - `told`: the events the wait answered.
+# - `a`, `b`: the two keys owed.
+# - `a_bits`, `b_bits`: the bits each is owed.
+function test_both(events: [i64], told: i64, a: i64, a_bits: i64, b: i64, b_bits: i64) -> bool
+    if told != 2
+        return false
+
+    if events[0] == a && events[1] == a_bits && events[3] == b && events[4] == b_bits
+        return true
+    return events[0] == b && events[1] == b_bits && events[3] == a && events[4] == a_bits
+
+# **One socket in a set twice is two entries, each its own** (defect 3107,
+# 2026-12-05): on Darwin the second entry's watch took the first's, `kevent`
+# keeping one watch of a descriptor and a filter, so a connection waiting
+# was told under the second key alone, and once the second was removed the
+# first was told nothing while the connection still waited; on Linux the
+# second add was refused, `epoll` watching one descriptor once in a set.
+test "one listener added twice is two entries: each told READ under its own key, and each removed alone leaves the other told (defect 3107)"
+    set @= make(8)
+    listener @= hero_net.listen(address: "127.0.0.1", port: 0)
+    first = add_socket(set, s: listener, interest: HERO_POLL_READ)
+    second = add_socket(set, s: listener, interest: HERO_POLL_READ)
+    assert first > 0
+    assert second > 0
+    assert first != second
+    assert count(set) == 2
+    events: [i64] @= [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    assert test_quiet(set, listener: listener)
+    client @= hero_net.connect(address: "127.0.0.1", port: hero_net.port_of(listener))
+    assert client != nullptr
+    assert test_readable(listener)
+    told = wait(set, limit_ns: 5000000000, @events, n: 9)
+    assert test_both(events, told: told, a: first, a_bits: HERO_POLL_READ, b: second, b_bits: HERO_POLL_READ)
+    assert remove(set, key: second) == 0
+    assert wait(set, limit_ns: 5000000000, @events, n: 9) == 1
+    assert events[0] == first
+    assert events[1] == HERO_POLL_READ
+    third = add_socket(set, s: listener, interest: HERO_POLL_READ)
+    assert third > 0
+    assert remove(set, key: first) == 0
+    assert wait(set, limit_ns: 5000000000, @events, n: 9) == 1
+    assert events[0] == third
+    assert events[1] == HERO_POLL_READ
+    accepted @= hero_net.test_accept_from(listener, port: hero_net.port_of(client))
+    assert accepted != nullptr
+    assert test_quiet(set, listener: listener)
+    assert close(@set) == 0
+    assert hero_net.close(@accepted) == 0
+    assert hero_net.close(@client) == 0
+    assert hero_net.close(@listener) == 0
+
+# The shape beside it (defect 3107): two entries of one connection waiting
+# for different bits stood on two of Darwin's watches, and the second's
+# widened to READ as well took the first's READ watch, the first then deaf.
+test "a connection's entry for READ and its entry for WRITE, the second widened to both, are each told what it waits for (defect 3107)"
+    set @= make(8)
+    listener @= hero_net.listen(address: "127.0.0.1", port: 0)
+    client @= hero_net.connect(address: "127.0.0.1", port: hero_net.port_of(listener))
+    assert client != nullptr
+    accepted @= hero_net.test_accept_from(listener, port: hero_net.port_of(client))
+    assert accepted != nullptr
+    reading = add_socket(set, s: client, interest: HERO_POLL_READ)
+    writing = add_socket(set, s: client, interest: HERO_POLL_WRITE)
+    assert reading > 0
+    assert writing > 0
+    events: [i64] @= [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    assert wait(set, limit_ns: 5000000000, @events, n: 9) == 1
+    assert events[0] == writing
+    assert events[1] == HERO_POLL_WRITE
+    assert change(set, key: writing, interest: HERO_POLL_READ | HERO_POLL_WRITE) == 0
+    one: [u8] @= [120]
+    assert hero_net.send(accepted, @one, n: 1) == 1
+    assert test_readable(client)
+    told = wait(set, limit_ns: 5000000000, @events, n: 9)
+    assert test_both(
+        events,
+        told: told,
+        a: reading,
+        a_bits: HERO_POLL_READ,
+        b: writing,
+        b_bits: HERO_POLL_READ | HERO_POLL_WRITE
+    )
+    assert remove(set, key: writing) == 0
+    assert wait(set, limit_ns: 5000000000, @events, n: 9) == 1
+    assert events[0] == reading
+    assert events[1] == HERO_POLL_READ
     assert close(@set) == 0
     assert hero_net.close(@accepted) == 0
     assert hero_net.close(@client) == 0

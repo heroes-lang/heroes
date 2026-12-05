@@ -206,7 +206,10 @@ hero_poll_set *hero_poll_make(int64_t most);
  * key, a positive number every event of it carries; or -1:
  * `HERO_POLL_INVALID` for another interest, `HERO_POLL_NOT_OPEN` for a set or
  * a socket that is not open. A socket may stand in a set twice: each entry is
- * its own, with its own key. */
+ * its own, with its own key and interest, told and removed alone (defect
+ * 3107); on Darwin and Linux the second waits on a copy of the socket's
+ * descriptor, one more the process holds while it stands there, so a full
+ * descriptor table answers `HERO_POLL_LIMIT`. */
 int64_t hero_poll_add_socket(hero_poll_set *set, hero_net_socket *s, int64_t interest);
 
 /* The stream `s` added to the set, as `hero_poll_add_socket` adds a socket: a

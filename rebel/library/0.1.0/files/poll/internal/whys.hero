@@ -7,19 +7,20 @@
 # reason, it is made, and the reason, the code and the whole message a program
 # reads (`failure.last`) are asserted: a process's sets past the layer's room,
 # a set past its most, `/dev/null` watched (Darwin's `kevent` refuses it
-# `EINVAL`, Linux's `epoll` `EPERM`), and on Linux one socket in a set twice
-# (`EEXIST`). Where it cannot, a descriptor table full, a kernel out of
-# memory, a clock unread, its number is fed to the classifier
+# `EINVAL`, Linux's `epoll` `EPERM`). Where it cannot, a descriptor table
+# full, a kernel out of memory, a clock unread, its number is fed to the
+# classifier
 # (`hero_poll.why_of`), which must find the row back, and its code and words
 # are asserted. Every row says whether a call can meet it, and that is
-# asserted too. The rows each platform holds are listed below, so a row left
+# asserted too: Linux's `epoll` refusing a descriptor a set watches already
+# (`EEXIST`) was made here, one socket added to a set twice, until defect
+# 3107 gave the second entry a copy of its own, and is a row no call meets. The rows each platform holds are listed below, so a row left
 # out of the table is a failure as much as a row the walk does not know.
 #
 # Measured on 2026-12-04 on this Mac (Darwin 27.2.1) and in the Linux arm64
 # image `heroes-linux-gtk:arm64`; Windows' rows are fed, unrun on the day.
 
 use io/hero_stream
-use net/hero_net
 use os/hero_sys
 use poll/hero_poll
 use poll/internal/failure
@@ -95,6 +96,7 @@ function never() -> [i64]
         hero_poll.HERO_POLL_WHY_UNWATCHED
         hero_poll.HERO_POLL_WHY_NO_PROCESS
         hero_poll.HERO_POLL_WHY_NOT_A_SOCKET
+        hero_poll.HERO_POLL_WHY_TWICE
     ]
 
 function holds(list: [i64], n: i64) -> bool
@@ -224,7 +226,7 @@ function owed_posix(why: i64, number: str) -> str
         return f"the system will not register the watch for this program, a rule of this system's keeping it from that descriptor {number}"
 
     if why == hero_poll.HERO_POLL_WHY_TWICE
-        return f"the set waits on the descriptor already, in another entry, and this system's `epoll` watches one descriptor once in a set {number}"
+        return f"the set waits on the descriptor already, in another entry, which this layer never asks of `epoll`: an entry on a descriptor its set watches waits on a copy of its own {number}"
 
     if why == hero_poll.HERO_POLL_WHY_WATCHES
         return f"this user watches as many descriptors as the system allows in all its sets, its `/proc/sys/fs/epoll/max_user_watches` {number}"
@@ -323,17 +325,6 @@ function unwatchable() -> bool
     _ = hero_poll.close(@set)
     return every
 
-# One listener added to a set twice: Linux's `epoll` refuses the second.
-function twice() -> bool
-    set @= hero_poll.make(4)
-    l @= hero_net.listen(address: "127.0.0.1", port: 0)
-    first = hero_poll.add_socket(set, s: l, interest: hero_poll.HERO_POLL_READ)
-    second = hero_poll.add_socket(set, s: l, interest: hero_poll.HERO_POLL_READ)
-    every = first >= 0 && second == -1 && made(hero_poll.HERO_POLL_WHY_TWICE)
-    _ = hero_net.close(@l)
-    _ = hero_poll.close(@set)
-    return every
-
 # Whether `why` is walked: made where this machine makes it, and fed to the
 # classifier always.
 function walked(why: i64) -> bool
@@ -348,9 +339,6 @@ function walked(why: i64) -> bool
 
     if why == hero_poll.HERO_POLL_WHY_UNWATCHABLE
         return unwatchable()
-
-    if why == hero_poll.HERO_POLL_WHY_TWICE
-        return twice()
     return true
 
 # Whether every row of the table this platform holds is walked, each reason
