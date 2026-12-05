@@ -39,6 +39,7 @@ use case_setting
 use cases
 use emission_template
 use floors
+use named_lines
 use platform_skips
 use report
 use shell
@@ -393,8 +394,15 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
     if shape.templated && found.len() > 0
         version @ emission_template.version_of(scratch: scratch, compiler: compiler)?
 
+    # The runtime a compiler run here reads, its files listed once a run: an
+    # expectation names a line of it by what stands on it, rendered from it,
+    # and one naming such a line by its number is red (`named_lines.hero`,
+    # batch 41's lane pins, after ten re-pins by hand of two `unsupported`
+    # cases, each time `runtime/heroes_runtime.h` grew above their lines).
+    runtime = named_lines.runtime_here()?
+
     for item in found
-        expectation = read_file(item.expected)
+        expectation = named_lines.expectation(path: item.expected, runtime: runtime)
         elsewhere = platform_skips.reason(item.name)
 
         # A case whose shape this platform's C cannot hold is skipped by name
@@ -402,7 +410,7 @@ function run_all(scratch: str, compiler: str, shape: Shape, only: str) -> report
         if !elsewhere.is_err()
             report.keep_skip(@r, label: shape.name + "/" + item.name, detail: "  " + elsewhere.must())
         else if expectation.is_err()
-            report.keep_failure(@r, label: shape.name + "/" + item.name, detail: "  cannot read " + item.expected)
+            report.keep_failure(@r, label: shape.name + "/" + item.name, detail: "  " + named_lines.reason(expectation))
         else
             line: [str] @= [compiler, shape.verb, item.source]
 
