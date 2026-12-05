@@ -145,9 +145,9 @@ function now() -> i64
 # facts kept in `memo`, asked again now and found the same, and last changed
 # before both the clock read when they were asked and `since`. **A file the
 # memo never keyed**, at a site that holds no memo, is keyed again now
-# (`key_since`) and must give its row's digest. False where any did not, and
-# where a row is of no shape this module wrote: nothing is then published
-# under that key.
+# (`key_since`) and must give its row's digest. False where any did not,
+# where a row names a file the build could not read (`ABSENT`), and where a row
+# is of no shape this module wrote: nothing is then published under that key.
 function held(rows: str, since: i64, memo: {str: str}) -> bool
     start: i64 @= 0
 
@@ -203,7 +203,9 @@ function held_row(row: str, since: i64, memo: {str: str}) -> bool
     if cut == row.len() && cut > 0
         return true
 
-    if cut == 0 || cut + 1 >= row.len()
+    # A file clang listed and the build could not read moved between the two,
+    # or has a name this compiler cannot open: it vouches for nothing.
+    if cut == 0 || cut + 1 >= row.len() || row.slice(from: 0, to: cut) == ABSENT
         return false
     path = row.slice(from: cut + 1, to: row.len())
     entry = memo[path]
@@ -310,7 +312,21 @@ test "a file that is not there answers absent, not a digest"
     memo: {str: str} @= {}
     assert digest_of("compiler/no-such-file-exists.h", @memo) == "absent"
     assert memo.len() == 1
-    assert held("absent compiler/no-such-file-exists.h", since: now(), memo: memo)
+
+# A row clang listed is a file clang opened or found, so where the build could
+# not read it when it keyed it, it moved between the two, or is a name this
+# compiler cannot open (`deps.rows_keyed`, defect 337): either way it vouches
+# for nothing, gone still or not, through the memo or keyed again. Before, a
+# header the pointee or the layout check read and that was removed before its
+# record's rows were keyed stood as `absent` and held, and the verdict of the
+# header was served to a build where it is gone.
+test "a row naming a file the build could not read vouches for nothing, still gone or not (defect 3129)"
+    memo: {str: str} @= {}
+    none: {str: str} = {}
+    gone = "build/selftest-stood-never-there.h"
+    assert digest_of(gone, @memo) == ABSENT
+    assert !held(ABSENT + " " + gone, since: now(), memo: memo)
+    assert !held(ABSENT + " " + gone, since: now(), memo: none)
 
 # Defect 3129's rule, made to fire: a file keyed, written again with the SAME
 # bytes (so its digest says nothing moved), and its rows no longer hold, since
