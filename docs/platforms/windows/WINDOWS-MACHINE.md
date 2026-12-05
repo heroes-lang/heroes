@@ -55,8 +55,9 @@ many words, and did the machine-free parts of the work while waiting.
 ## Turning it on
 
 Written 2026-11-20, the day the program first ran and the author's instruction
-let a session use it. One command from the Mac, no browser, the Python standard
-library alone:
+let a session use it. One command from the Mac, the Python standard library
+alone, and since 2026-12-05 a headless Google Chrome for Connect's second
+half (below):
 
 ```sh
 python3 -I docs/platforms/windows/power-on.py             # start, arm the timer, wait for ssh win
@@ -94,7 +95,26 @@ the live account on 2026-11-20; the program's docstring has the detail:
    `actionTaken: "connect"`. The author observed on the portal that the box is
    not truly up until Connect is pressed. Whether SSH alone needs it is unrun,
    since no run has left it out; `--no-connect` exists for that experiment;
+   **since 2026-12-05 Connect is both halves** (below): the POST, then the
+   portal's remote desktop opened in a headless Google Chrome and held open;
 6. waits for `ssh win`, and past its time says what Tailscale reads of the box.
+
+**2026-12-05, the author's words** (meant as: *when you press Connect it
+sends you to "connecting", and there it initialises the machine, so you have
+to stay there a while*). The POST alone did not bring the box up: two runs
+that afternoon pressed it at 17:09 and 17:19 and `ssh win` stayed silent ten
+minutes each, Tailscale reading the box offline, no handshake ever made. The
+portal's page, read in its bundle, stores the POST's `key` in a cookie
+`X-Subscription` for `.apponfly.com` and, once the machine reads Running,
+sends a second tab to `https://htmlgw3-subs.apponfly.com/rdp`, an Apache
+Guacamole page that logs on to the machine's desktop. The program now does
+the same in a headless Chrome driven over the DevTools protocol on a pipe,
+its cookie in an off-the-record context, its profile a scratch folder removed
+at the end, and closes the session once `ssh win` answers. Measured that day
+on a box booted 26 minutes before and still silent: the desktop drawn 11 s
+after the navigation, `ssh win` answering at 19 s, and still answering once the
+session closed. The program's docstring has the detail; `--no-gateway` presses
+the POST alone, and a box that already answers is not connected again.
 
 **No key is kept in the repository.** Before the first step the program reads
 the portal's Firebase web key, its Firebase project and its API's address from
