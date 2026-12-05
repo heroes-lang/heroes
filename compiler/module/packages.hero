@@ -308,7 +308,7 @@ function mapped(@b: Book, alias: str, own: catalogue.Catalogue, root: str) -> st
         )
 
         if meant.len() == 0
-            return "its catalogue names `" + e.name + "`, " + catalogue.said_source(e) + ", and the program's catalogue lists no entry for that package: the program's catalogue holds every package of the build — `" + program_verbs.line(["heroes", "add"], folder: b.named) + "` writes it whole"
+            return "its catalogue names `" + e.name + "`, " + catalogue.said_source(e) + ", and the program's catalogue lists no entry for that package: the program's catalogue holds every package of the build — " + program_verbs.add_one(b.named) + " writes it whole"
         b.aliases @ b.aliases.push(reached.Alias(package: alias, written: e.name, meant: meant))
 
     return ""

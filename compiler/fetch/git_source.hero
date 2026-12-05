@@ -116,7 +116,7 @@ function own(tools: transport.Tools, words: [str], out: str, s: staging.Staging)
 
 # What a moved tag is told, its `heroes add` naming the program in `program`.
 function moved(e: catalogue.Entry, now: str, program: str) -> str
-    return "the tag `" + e.tag + "` of `" + e.git + "` names the commit " + now + ", and the entry `" + e.name + "` was written when it named " + e.commit + ": a tag that moved is refused, never followed, and " + program_verbs.add([], folder: program) + " writes the entry again once the new commit is the one meant"
+    return "the tag `" + e.tag + "` of `" + e.git + "` names the commit " + now + ", and the entry `" + e.name + "` was written when it named " + e.commit + ": a tag that moved is refused, never followed, and " + program_verbs.add_git(git: e.git, tag: e.tag, name: e.name, folder: program) + " writes the entry again once the new commit is the one meant"
 
 # The files git's listing of the commit names, every one judged before any is
 # written: its mode a file's, its name UTF-8 and one a package may hold, and
@@ -332,7 +332,7 @@ test "a sum that is not the tree's places nothing, and a moved tag and a missing
         .ok _ => assert false
         .err e =>
             assert e.code == "tag_moved"
-            assert e.msg == "the tag `v1` of `file://../src` names the commit " + now + ", and the entry `src` was written when it named " + m.commit + ": a tag that moved is refused, never followed, and `heroes add -C " + SCRATCH + "/app` writes the entry again once the new commit is the one meant"
+            assert e.msg == "the tag `v1` of `file://../src` names the commit " + now + ", and the entry `src` was written when it named " + m.commit + ": a tag that moved is refused, never followed, and `heroes add file://../src --tag v1 -C " + SCRATCH + "/app` writes the entry again once the new commit is the one meant"
 
     match fetched(@ledger, transport.path_tools(), e: entry(tag: "v9", commit: m.commit, sum: m.sum), program: SCRATCH + "/app/", root: m.root, index: "", listed: [])
         .ok _  => assert false

@@ -21,6 +21,7 @@
 # it.
 
 use cli/shell_quote
+use module_text
 
 # `words`, a command acting on the program in `folder`, as a message writes
 # it between backticks: each word quoted where a shell would read it, then
@@ -38,8 +39,12 @@ function flag(folder: str) -> str
     return " -C " + shell_quote.word(unslashed(folder))
 
 # `heroes add` with `operands` for the program in `folder`, between
-# backticks.
+# backticks; with none, `add_one`'s form, its package a hole, so that no
+# message hands back `heroes add` with no package, which is refused as
+# typed (defect 3122's class).
 function add(operands: [str], folder: str) -> str
+    if operands.len() == 0
+        return add_one(folder)
     words: [str] @= ["heroes", "add"]
 
     for one in operands
@@ -48,11 +53,30 @@ function add(operands: [str], folder: str) -> str
     return "`" + line(words, folder: folder) + "`"
 
 # `heroes add <package>` for the program in `folder`, between backticks: the
-# form that writes a catalogue where there is none (defect 3122's class),
-# since `heroes add` with no package, which `fetch` named there, typed as
+# form that writes a catalogue where there is none (defect 3122's class), and
+# one whole where it lacks a package of the build, since `add` writes every
+# package of the build with its sum whatever package it is given; `heroes
+# add` with no package, which `fetch` and a build named there, typed as
 # printed was refused for the package it lacks.
 function add_one(folder: str) -> str
     return "`" + shell_quote.line(["heroes", "add"]) + " <package>" + flag(folder) + "`"
+
+# `heroes add` writing the entry `name` from the git address `git` at `tag`
+# for the program in `folder`, between backticks: the command that writes a
+# git entry again, where `heroes add` with no package was named and refused
+# as typed. `--as` where the address alone would be added under another
+# entry, as `add` names it (`module_text.address_entry`); a `tag` of "" is
+# the form's hole, `<the one meant>`.
+function add_git(git: str, tag: str, name: str, folder: str) -> str
+    at: str @= "<the one meant>"
+
+    if tag.len() > 0
+        at @ shell_quote.word(tag)
+    named: str @= ""
+
+    if module_text.address_entry(git) != name
+        named @ " " + shell_quote.line(["--as", name])
+    return "`" + shell_quote.line(["heroes", "add", git, "--tag"]) + " " + at + named + flag(folder) + "`"
 
 # `heroes fetch` for the program in `folder`, between backticks.
 function fetch(folder: str) -> str
@@ -78,7 +102,7 @@ test "a command a message names for a program reads its folder with -C wherever 
     assert add(["json"], folder: "./") == "`heroes add json`"
     assert add(["json"], folder: "app/") == "`heroes add json -C app`"
     nothing: [str] = []
-    assert add(nothing, folder: "../app/") == "`heroes add -C ../app`"
+    assert add(nothing, folder: "../app/") == "`heroes add <package> -C ../app`"
     assert add(["kit/flags"], folder: "/abs/app/") == "`heroes add kit/flags -C /abs/app`"
     assert fetch(folder: "") == "`heroes fetch`"
     assert fetch(folder: "my app/") == "`heroes fetch -C 'my app'`"
@@ -92,6 +116,16 @@ test "a form holding a placeholder ends with the program's folder wherever that 
     assert flag("app/") == " -C app"
     assert flag("my app/") == " -C 'my app'"
     assert shell_quote.line(["heroes", "add", "file://../g", "--tag"]) + " <one of them>" + flag("app/") == "heroes add file://../g --tag <one of them> -C app"
+
+# A git entry written again is named whole, its address, its tag and its
+# name where the address alone would give another, each quoted as a shell
+# reads it; a tag the reader chooses is the form's hole.
+test "the command that writes a git entry again names its address, its tag and its name (lane b41-mainreds)"
+    assert add_git(git: "file://../src", tag: "v1", name: "src", folder: "") == "`heroes add file://../src --tag v1`"
+    assert add_git(git: "file://../git/yaml", tag: "v0.3.1", name: "yaml", folder: "app/") == "`heroes add file://../git/yaml --tag v0.3.1 -C app`"
+    assert add_git(git: "https://git.example.org/ana/json.git", tag: "v2", name: "parse", folder: "") == "`heroes add https://git.example.org/ana/json.git --tag v2 --as parse`"
+    assert add_git(git: "file://../src", tag: "", name: "src", folder: "my app/") == "`heroes add file://../src --tag <the one meant> -C 'my app'`"
+    assert add_git(git: "file://../src", tag: "v 1", name: "src", folder: "") == "`heroes add file://../src --tag 'v 1'`"
 
 # Defect 3122's class: the form that writes a catalogue names the package it
 # takes as a hole, and the program's folder wherever that is not the current
