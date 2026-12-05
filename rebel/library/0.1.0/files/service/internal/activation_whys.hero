@@ -35,7 +35,6 @@ use os/hero_sys
 use service/hero_activation
 use service/internal/activation_failure
 use service/internal/failure
-use time
 
 # The number of a row that stands for every number its stage holds no other
 # row for: the smallest `i64`, which no system's number is.
@@ -553,13 +552,8 @@ function cut_on_thread(c: Cut) -> bool
 # A datagram of 16 bytes sent to a thread's socket of 4 bytes' room.
 function cut(path: str) -> bool
     t = spawn(cut_on_thread, Cut(path: path)).must()
-    deadline = time.mark().must().nanoseconds + hero_activation.TEST_PATIENCE_NS
-
-    while !hero_activation.stands(path) && time.mark().must().nanoseconds < deadline
-        time.sleep(time.milliseconds(10))
-
     data: [u8] @= hero_activation.room(16)
-    sent_whole = hero_activation.notify(path, @data) == 0
+    sent_whole = hero_activation.sent_once_bound(path, @data) == 0
     return t.wait() && sent_whole
 
 # Whether the reason `why`, one the walk makes on this machine, is made in a

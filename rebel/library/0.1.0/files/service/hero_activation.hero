@@ -420,23 +420,44 @@ function text_of(b: [u8]) -> str
 constant TEST_PATIENCE_NS: i64
     60_000_000_000
 
-# One datagram sent to `path` once a thread has made its socket there, and
-# what the thread received: the sender waits for the file until a deadline on
-# the monotonic clock, so a thread that never binds is a failure, never a
-# hang.
+# `data` sent to the socket a thread is making at `path`, once the socket
+# receives there: 0, or the last refusal's -1, its failure the floor's last.
+# The path standing is not enough: Darwin's `bind` makes the socket's file
+# before the socket receives at it, and a datagram sent in that gap is
+# refused ECONNREFUSED, `HERO_ACTIVATION_WHY_CLOSED` (lane b41-errno-sys,
+# 2026-12-05: 19,571 of 20,000 sends made the instant the path appeared were
+# refused so, `logs/b41/errno-sys/gate/probe-notify/race.c`; the walk's cut
+# and `round_trip` below each failed once in four runs of a loaded driver).
+# So the sender waits for the file, then sends again while that is the
+# refusal, both until a deadline on the monotonic clock: a thread that never
+# binds is a failure, never a hang.
+#
+# - `path`: where the receiving thread makes its socket.
+# - `data`: the datagram sent.
+function sent_once_bound(path: str, @data: [u8]) -> i64
+    deadline = time.mark().must().nanoseconds + TEST_PATIENCE_NS
+
+    while !stands(path) && time.mark().must().nanoseconds < deadline
+        time.sleep(time.milliseconds(10))
+
+    sent: i64 @= notify(path, @data)
+
+    while sent != 0 && last_why() == HERO_ACTIVATION_WHY_CLOSED && time.mark().must().nanoseconds < deadline
+        time.sleep(time.milliseconds(1))
+        sent @ notify(path, @data)
+
+    return sent
+
+# One datagram sent to `path` once a thread has made its socket there
+# (`sent_once_bound`), and what the thread received.
 #
 # - `path`: where the receiving thread makes its socket.
 # - `data`: the datagram sent.
 # - `room_bytes`: the room the thread receives into.
 function round_trip(path: str, data: [u8], room_bytes: i64) -> Got
     t = spawn(listen_once, Wait(path: path, within_ms: 10000, room: room_bytes)).must()
-    deadline = time.mark().must().nanoseconds + TEST_PATIENCE_NS
-
-    while !stands(path) && time.mark().must().nanoseconds < deadline
-        time.sleep(time.milliseconds(10))
-
     sending @= data
-    assert notify(path, @sending) == 0
+    assert sent_once_bound(path, @sending) == 0
     return t.wait()
 
 test "hero_activation has: systemd's protocols stand on POSIX and launchd's on Darwin alone"
