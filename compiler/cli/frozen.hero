@@ -1,4 +1,5 @@
-# The runtime a build compiles, frozen where its key is taken (defect 3110).
+# The runtime a build compiles, frozen where its key is taken (defects 3110
+# and 3124).
 #
 # **A KEY NAMED BYTES THE BUILD READ AGAIN LATER.** `toolchain_at` keyed the
 # runtime's files once (`runtime_key.each_file`), and every artifact named by
@@ -16,30 +17,48 @@
 # copy, `build/runtime-frozen-<key>/`, published whole: each file flushed, the
 # seal naming the key written last, the folder renamed into place. A folder of
 # that name holds the bytes its name keys, and a build that finds it sealed
-# copies nothing. Every compile of the runtime's own files, its object, the
-# layer's C and Swift members, their reach and a member's header held to the
-# one `swiftc` wrote, reads the copy through a virtual file system overlay
-# (clang's `-ivfsoverlay`, `swiftc`'s `-vfsoverlay`): the runtime's folder
-# under its own name mapped to the copy's, the names clang reports staying the
-# runtime's, so a diagnostic, a dependency listing and the debug information
-# say what they said, and an object compiled through it is byte for byte the
-# one compiled without it where the bytes agree. An edit made while a build
-# runs changes nothing those compile; the next build keys it.
+# copies nothing. **Every clang compile that reads the runtime reads the
+# copy** (`words`): the runtime's object, the layer's C members, their reach,
+# a member's header held to the one `swiftc` wrote, and, since defect 3124,
+# each unit and each probe, whose words carry them (`compiling.Compiling`'s
+# `frozen`). Each takes one response file of clang's own `-remap-file`, one
+# per file of the copy, the runtime's name read with the copy's bytes:
+# clang opens every file under the name it looked for, so a diagnostic, a
+# dependency listing, a preprocessed line marker and the debug information say
+# what they said, and a file looked for by another spelling is the same file
+# to clang, which knows a file by its identity once it has seen it. A member
+# written in Swift is read through `swiftc`'s overlay (`swift_words`), the
+# one compiler with no such flag. An edit made while a build runs changes
+# nothing those compile; the next build keys it.
 #
-# **NOT A UNIT'S OR A PROBE'S.** An overlay makes clang resolve every relative
-# path against the working folder before it looks, any overlay: measured
-# 2026-12-05 on this Mac, a header in a relative folder of 1,014 bytes, 1,108
-# whole, read without one and `file not found` with one. A unit and a probe
-# search the program's own folders, which the compiler measures as clang reads
-# them (`cli/search_room.hero`), so they keep their words and read the
-# runtime's headers where they stand, and the race this module closes stands
-# for them, told apart.
+# **WHY NOT CLANG'S OVERLAY, which every clang compile of the runtime took
+# from defect 3110 to defect 3124.** An overlay makes clang resolve every
+# relative path against the working folder before it looks, any overlay, and a
+# path past what the system takes is then no file: measured 2026-12-05 on this
+# Mac, a header in a relative folder of 1,014 bytes, 1,108 whole, read without
+# one and `file not found` with one; and a `CPATH` folder of 949 bytes, 1,038
+# whole, holding a `stdio.h`, read without one and passed over in silence with
+# one, so the runtime's object, compiled through it, and the units read two
+# `stdio.h`. A remap resolves nothing: the same folder and the same `CPATH`
+# read with it as without it (Apple clang 21 and Homebrew clang 22.1.8; the
+# folder, Debian clang 19.1.7 in the Linux arm64 image; the same day).
 #
-# Two other routes were measured and refused. Keying again after the compile
-# and publishing nothing where the key moved passes an edit undone before the
-# second key, a mutation run restoring its file, and its window is the
-# build's whole length. Compiling the copy under its own names renames every
-# runtime path a diagnostic or a debugger shows, which 248 golden files name.
+# Three other routes were measured and refused. Keying again after the
+# compile and publishing nothing where the key moved passes an edit undone
+# before the second key, a mutation run restoring its file, and leaves the
+# build in hand linking a unit and a runtime of two texts. Compiling the copy
+# under its own names, its folder searched by `-I`, renames every runtime path
+# a diagnostic, a listing, a line marker or a debugger shows, and each reader
+# that asks whether a file is the runtime's (`group_file`, `clang_first`,
+# `header_whose`, `layer_bound`, the probes' listings) would have to be taught
+# the copy's. An overlay mapping the working folder to itself is no way round
+# the first: the path it hands on is absolute again (measured that day).
+#
+# **A RUNTIME WHOSE FOLDER'S NAME HOLDS A `;`**: `-remap-file` ends the name it
+# remaps at the first `;` (`fatal error: could not remap file`, measured), so
+# such a runtime is named through a link under `build/` to the place it
+# resolves to (`remap_named`), and where no link can be made, on a Windows
+# that refuses one, the response file holds the overlay's words instead.
 #
 # **WHERE NO COPY CAN BE MADE** (a runtime file that is not UTF-8, which panel
 # 189's R6 lets the runtime hold and which the compiler copies only as text,
@@ -48,6 +67,7 @@
 # stands there.
 
 use cli/digest
+use cli/files
 use cli/process
 use cli/publish
 use cli/runtime_key
@@ -62,13 +82,16 @@ constant SEAL: str
     "frozen-key.txt"
 
 # What `made` froze: the key of the bytes a build compiles, and the overlay
-# mapping the runtime's names to them, "" where no copy could be made.
+# mapping the runtime's names to them, beside the response file clang reads
+# them by (`clang_file`), "" where no copy could be made.
 record Made
     key: str
     overlay: str
 
 # The runtime at `runtime` frozen under `build`: the copy its key names,
-# sealed already or made now, and the overlay naming it for `runtime`.
+# sealed already or made now, and the overlay naming it for `runtime`, the
+# response file clang reads it by written before it, so a reader that finds
+# the one finds the other.
 #
 # - `runtime`: the runtime's folder, as the toolchain names it.
 # - `build`: the folder the copy stands under.
@@ -82,6 +105,11 @@ function made(runtime: str, build: str) -> Made?
             .err _         => return ok(Made(key: first, overlay: ""))
     folder = folder_of(build: build, key: key)
     overlay = folder + "/overlay-" + named_for(runtime) + ".yaml"
+    named = remap_named(runtime: runtime, build: build)
+    clang = clang_file(overlay: overlay, runtime: runtime)
+
+    if !process.path_exists(path: clang)
+        publish.write_whole(path: clang, text: clang_text(named: named, folder: folder, overlay: overlay)?, keyed: true)?
 
     if !process.path_exists(path: overlay)
         publish.write_whole(path: overlay, text: overlay_text(runtime: runtime, folder: folder), keyed: true)?
@@ -141,14 +169,88 @@ function folder_part(name: str) -> str
 
     return name.slice(from: 0, to: cut)
 
-# The overlay clang reads: the runtime's folder as `runtime` names it mapped
-# to the copy at `folder` (`directory-remap`), the names clang reports the
-# runtime's (`use-external-names` false). A file the copy does not hold is
-# read where it stands, and every other path clang opens is its own. One
-# entry, since a list of the runtime's 198 files cost clang about a
-# millisecond a call to read (measured 2026-12-05 on this Mac, twenty
-# `-fsyntax-only` calls 0.37 s against 0.35 s), and a warm build asks it of
-# every unit's opening.
+# The response file beside `overlay` that clang reads the copy by: one name
+# per runtime and compiler, as the overlay's, so a word that names it names
+# its bytes.
+function clang_file(overlay: str, runtime: str) -> str
+    return folder_part(overlay) + "clang-" + named_for(runtime) + ".rsp"
+
+# What that file holds: for each file of the copy at `folder`, clang's
+# `-remap-file`, the runtime's name under `named` read with the copy's bytes,
+# written one word a line by the rule `cli/response_file.hero` reads them
+# by; the overlay's words where `named` is "", no name of the runtime's
+# folder a remap can carry. Every file the key names, the parts and the
+# members among them, so no file a compile opens under the runtime's name is
+# read where it stands; measured 2026-12-05 on this Mac, the better of two
+# rounds of twenty `-fsyntax-only` compiles of a unit opening with
+# `heroes_unit.h`, 0.43 s with all 198 against 0.37 s with none and 0.39 s
+# with the 80 headers alone.
+function clang_text(named: str, folder: str, overlay: str) -> str?
+    if named == ""
+        return ok(rsp_text(["-ivfsoverlay", overlay]))
+    out: [str] @= []
+
+    for path in runtime_key.made_of(folder)?
+        name = path.slice(from: folder.len() + 1, to: path.len())
+        out @ out.push("-Xclang").push("-remap-file").push("-Xclang").push(named + "/" + name + ";" + path)
+
+    return ok(rsp_text(out))
+
+# `listed` one a line, each in double quotes with a backslash before each
+# backslash and each quote: `response_file.quoted`'s rule, which the
+# file's test holds this to, since a line reading this file reads it under
+# `--rsp-quoting=posix`.
+function rsp_text(listed: [str]) -> str
+    out: [str] @= []
+
+    for word in listed
+        pieces: [str] @= ["\""]
+
+        for c in word.chars()
+            if c == "\\" || c == "\""
+                pieces @ pieces.push("\\")
+            pieces @ pieces.push(c)
+
+        out @ out.push(pieces.push("\"").join(""))
+
+    return out.join("\n") + "\n"
+
+# The runtime's folder as a remap names it: as `runtime` names it, or, where
+# that name holds a `;`, which `-remap-file` reads as the end of the name it
+# remaps, a link under `build` to the place it resolves to, made once under
+# that place's digest; "" where no such link stands or can be made. Clang
+# knows a file by its identity, so a remap through the link is a remap of the
+# file under every name.
+function remap_named(runtime: str, build: str) -> str
+    if !strings.holds(text: runtime, needle: ";")
+        return runtime
+    place = files.resolved(runtime)
+
+    if place.is_err()
+        return ""
+    link = build + "/runtime-named-" + digest.digest(place.must())
+
+    if strings.holds(text: link, needle: ";")
+        return ""
+
+    if files.resolved(link).default("") != place.must()
+        private = publish.private_name(link)
+
+        if files.symbolic_link(target: place.must(), name: private).is_err()
+            return ""
+
+        if process.rename_over(from: private, to: link).is_err()
+            publish.discard(private)
+
+    if files.resolved(link).default("") != place.must()
+        return ""
+    return link
+
+# The overlay `swiftc` reads, and clang where no remap can name the runtime:
+# the runtime's folder as `runtime` names it mapped to the copy at `folder`
+# (`directory-remap`), the names reported the runtime's
+# (`use-external-names` false). A file the copy does not hold is read where
+# it stands, and every other path opened is its own.
 function overlay_text(runtime: str, folder: str) -> str
     return "{\"version\": 0, \"use-external-names\": false, \"roots\": [\n{\"type\": \"directory-remap\", \"name\": " + quoted(runtime) + ", \"external-contents\": " + quoted(folder) + "}\n]}\n"
 
@@ -186,8 +288,11 @@ function named_for(runtime: str) -> str
 function serves(overlay: str, runtime: str) -> bool
     return overlay != "" && strings.ends_with(text: overlay, suffix: "/overlay-" + named_for(runtime) + ".yaml")
 
-# The words a compile reading the runtime at `runtime` takes to read its
-# frozen copy: none where `overlay` does not serve it.
+# The words a clang compile reading the runtime at `runtime` takes to read
+# its frozen copy, the response file of its remaps (`clang_file`): none where
+# `overlay` does not serve it. One word, so a key naming every word a compile
+# takes names sixty bytes for it, its path naming the copy's key and the
+# runtime's name, never the 198 remaps.
 #
 # - `overlay`: the toolchain's `frozen`.
 # - `runtime`: the toolchain's `runtime`.
@@ -195,7 +300,7 @@ function words(overlay: str, runtime: str) -> [str]
     none: [str] = []
 
     if serves(overlay: overlay, runtime: runtime)
-        return ["-ivfsoverlay", overlay]
+        return ["@" + clang_file(overlay: overlay, runtime: runtime)]
     return none
 
 # The words `swiftc` takes for the same, its flag `-vfsoverlay`: a member
@@ -215,7 +320,7 @@ function read_from(overlay: str, runtime: str) -> str
     return runtime
 
 # `paths`, read under `from`, named under `runtime` again: what a compile
-# names, so the overlay maps it.
+# names, so a remap or the overlay maps it.
 function renamed(paths: [str], from: str, runtime: str) -> [str]
     out: [str] @= []
 

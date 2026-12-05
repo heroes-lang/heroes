@@ -59,6 +59,7 @@ function at_zero(under: compiling.Compiling) -> compiling.Compiling
         search_include: under.search_include,
         pkgconfig_flags: under.pkgconfig_flags,
         runtime: under.runtime,
+        frozen: under.frozen,
         source_dir: under.source_dir
     )
 
@@ -150,6 +151,7 @@ test "a unit holding the groups' region owes the -O0 compile above -O0 alone"
         search_include: [],
         pkgconfig_flags: [],
         runtime: "rt",
+        frozen: [],
         source_dir: ""
     )
     assert strings.holds(text: key_text(tu_text: region, under: two), needle: "-O0")

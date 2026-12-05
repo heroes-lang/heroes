@@ -133,12 +133,12 @@ function environment_left(t: toolchain.Toolchain, asked: clang_added.Edits, opti
 
     if environment.len() == 0 && (sdk.len() == 0 || !at_risk(sdk))
         return ok()
-    alone = compiling.Compiling(
+    alone = compiling.of_toolchain(
+        t,
         level: options.level,
         sanitize: options.sanitize,
         search_include: none,
         pkgconfig_flags: none,
-        runtime: t.runtime,
         source_dir: ""
     )
     inputs = compiled_first(t, layer: !art.emit_c && layer_header.declared(art.decls))
@@ -343,6 +343,7 @@ test "the folder asked is one a name of the most one name may take would carry p
         search_include: ["inc", "two/"],
         pkgconfig_flags: ["-DX", "-Ipkg", "-Fframes", "-Iinc", "-Isrc/"],
         runtime: "rt",
+        frozen: [],
         source_dir: "src/"
     )
     assert folders(c) == ["inc", "two/", "pkg", "frames", "src/"]
@@ -379,6 +380,7 @@ test "a root whose folder leaves clang no room is told with the longest folder t
         search_include: none,
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: modules.open_directory(root)
     )
     told_now = told(t, under: under, groups: ["mine.h"], s)
@@ -415,6 +417,7 @@ test "a root whose folder leaves clang no room is told with the longest folder t
             search_include: none,
             pkgconfig_flags: none,
             runtime: t.runtime,
+            frozen: [],
             source_dir: real
         )
         words = strings.with_all(list: ["clang"], more: compiling.probe_words(c))
@@ -446,6 +449,7 @@ test "an --include folder holding a name past what one name may take is told wit
         search_include: [long],
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: "build/"
     )
     said_now = told(t, under: under, groups: none, s)
@@ -480,6 +484,7 @@ test "a folder of a CPATH list that leaves clang no room is told before the runt
         search_include: none,
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
     list = short + ":" + folder
@@ -560,6 +565,7 @@ test "a folder of C_INCLUDE_PATH and one CCC_OVERRIDE_OPTIONS adds that leave cl
         search_include: none,
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
     environment = [
@@ -631,6 +637,7 @@ test "an SDK whose folder leaves clang no room for the runtime's names is told b
         search_include: none,
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
     listed = room_measure.Listed(
@@ -702,6 +709,7 @@ test "a framework's header the SDK leaves no room for is told though clang says 
         search_include: none,
         pkgconfig_flags: none,
         runtime: t.runtime,
+        frozen: [],
         source_dir: ""
     )
     groups = ["CoreFoundation/CoreFoundation.h"]

@@ -15,6 +15,7 @@ use cli/process
 use cli/publish
 use cli/read_back
 use cli/response_file
+use cli/runtime_key
 use cli/strings
 use cli/toolchain
 use emit/c_text
@@ -135,3 +136,32 @@ test "the questions stand between the guard's lines, after the compiler's own he
         text: text,
         needle: "#include \"heroes_guard_open.h\"\n#include <a.h>\n\"q\"\n#include \"heroes_guard_close.h\"\n"
     )
+
+# Defect 3124, the probe's shape: a probe's answers are kept under the
+# runtime's key (`kept_answers`), and its words read the copy the key names
+# (`compiling.Compiling`'s `frozen`), so `heroes_runtime.h` edited after the
+# key into a text clang refuses changes nothing the probe reads: what its
+# headers reach and what it preprocesses come as before. Until the repair
+# both read the edit, and an edit clang takes was kept as the answer of the
+# bytes before it.
+test "a probe kept under the runtime's key reads the runtime its key names: heroes_runtime.h edited after the key changes nothing it asks (defect 3124)"
+    dir = "build/selftest-bound-frozen-3124"
+    copy = dir + "/runtime"
+    assert !process.remove_tree(dir).is_err()
+    assert !runtime_key.copy_made(runtime: "runtime", copy: copy).is_err()
+    t: toolchain.Toolchain @= toolchain.toolchain_at(runtime: copy, fingerprint: "port-test").must()
+    t.build @ dir + "/out"
+    header = copy + "/heroes_runtime.h"
+    assert !write_file(path: header, text: read_file(header).must() + "\n#error \"edited after the key (defect 3124)\"\n").is_err()
+    under = compiling.of_toolchain(
+        t,
+        level: "-O0",
+        sanitize: false,
+        search_include: [],
+        pkgconfig_flags: [],
+        source_dir: ""
+    )
+    probe = compiling.probe(build: t.build, under: under, headers: emit_externs.SEEDS)
+    assert !probe.read.is_err()
+    assert !kept_answers(t, probe: probe, text: opening(["#include <stdint.h>"])).is_err()
+    assert !process.remove_tree(dir).is_err()

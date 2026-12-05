@@ -248,6 +248,7 @@ test "a folder only pkg-config names is a library's, and the program's own folde
         search_include: ["./inc"],
         pkgconfig_flags: [],
         runtime: "runtime",
+        frozen: [],
         source_dir: "src"
     )
     got = folders(

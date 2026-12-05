@@ -216,6 +216,7 @@ test "a header is told it declares a name only where the name is its own, never 
         search_include: [root],
         pkgconfig_flags: [],
         runtime: t.runtime,
+        frozen: [],
         source_dir: root
     )
     words = compiling.unit_words(under)

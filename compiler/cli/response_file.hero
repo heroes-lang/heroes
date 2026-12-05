@@ -34,9 +34,15 @@
 # would strip is never written), which is what a `str` holds and what the
 # runtime's manifest makes every narrow name on Windows (`runtime/parts/
 # codepage.c`). A word that opens with `@` inside the file is read as a
-# file's name, as it is on a line: no word this compiler writes opens so.
+# file's name, as it is on a line, under the same rule and from the working
+# folder as the line's own (measured 2026-12-05 under Apple clang 21,
+# Homebrew clang 22.1.8 and Debian clang 19.1.7): one word this compiler
+# writes opens so, on purpose, the response file of the runtime's frozen copy
+# (`frozen.words`, defect 3124), which `cli/frozen.hero` writes by this
+# file's rule (the test below).
 
 use cli/digest
+use cli/frozen
 use cli/process
 use cli/publish
 use cli/strings
@@ -153,6 +159,16 @@ test "a word is written in double quotes with a backslash before each backslash 
     assert quoted("") == "\"\""
     assert text_of(["clang", "x.o", "-l", "m"]) == "\"x.o\"\n\"-l\"\n\"m\"\n"
     assert text_of(["clang"]) == "\n"
+
+# The response file `cli/frozen.hero` writes for the runtime's remaps is read
+# inside a line this file writes, so it is written by the same rule: every
+# hard name a word can hold, a `;` and a backslash among them, the same bytes
+# by both (defect 3124).
+test "the runtime's remaps are written by the rule the line that reads them is (defect 3124)"
+    none: [str] = []
+    assert frozen.rsp_text(none) == text_of(["clang"])
+    words = strings.with_all(list: ["-Xclang", "-remap-file", "a\\b;c\"d"], more: hard_names(windows: false))
+    assert frozen.rsp_text(words) == text_of(strings.with_all(list: ["clang"], more: words))
 
 test "a compile's words are carried in a file named by them, read back before it is trusted (defect 586)"
     dir = "build/selftest-response-carried"
