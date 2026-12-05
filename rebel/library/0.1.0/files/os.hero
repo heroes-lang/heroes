@@ -694,7 +694,8 @@ record Owner
     # the SID of the process's user on Windows.
     id: AccountId
     # The account's name, without a domain, where the system has a record of
-    # the user that names it: a user number no record names has none.
+    # the user that names it: a user number no record names has none, nor one
+    # whose record's lookup failed, which the list does not fail for.
     name: str?
 
 # What `processes` answers for one process of the machine, read at one moment.
@@ -891,14 +892,16 @@ function network_counters() -> [NetworkCounters]?
 # between them, and a program that follows a process compares `id` and
 # `started_unix_ms` together.
 #
-# On Darwin the kernel's process list (`sysctl`, which every program may read)
-# and `proc_pidinfo` for the memory of the program's own user's processes; on
+# On Darwin the kernel's process list (`sysctl`, which a program may read but
+# where a sandbox's rule keeps it from it) and `proc_pidinfo` for the memory of
+# the program's own user's processes; on
 # Linux `/proc`, read as `ps` reads it; on Windows the Toolhelp snapshot, each
 # process opened for `PROCESS_QUERY_LIMITED_INFORMATION`.
 #
-# Fails `unsupported` on a POSIX system neither Darwin nor Linux, and with the
-# system's code where the list cannot be read. See also `process_usage`,
-# `pid`.
+# Fails `unsupported` on a POSIX system neither Darwin nor Linux, and on a
+# Linux whose process file system is not mounted at `/proc`; and with the
+# system's code where the list cannot be read, the message saying why. See
+# also `process_usage`, `pid`.
 function processes() -> [Process]?
     answer: [Process] @= []
 
@@ -906,7 +909,10 @@ function processes() -> [Process]?
         owner: Owner? @= fail(code: codes.NOT_FOUND, msg: "the system does not tell who owns this process")
 
         if entry.owner_id.len() > 0
-            owned: str? @= fail(code: codes.NOT_FOUND, msg: "no account is named for this user")
+            owned: str? @= fail(
+                code: codes.NOT_FOUND,
+                msg: "the system named no account for this user's id: none it holds names it, or its lookup failed"
+            )
 
             if entry.owner_name.len() > 0
                 owned @ ok(entry.owner_name)

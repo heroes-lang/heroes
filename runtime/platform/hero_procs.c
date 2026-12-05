@@ -481,7 +481,9 @@ typedef struct {
 
 /* The owner of `row` set from `uid`: its number as decimal digits, and the
  * name the system's record of that user holds, asked once for each user in a
- * call and left empty where no record names one. */
+ * call and left empty where no record names one, or where the lookup of it
+ * fails: a name is a field the list may leave empty, and Rebel's words for it
+ * say both (PF11 of lane b41-errno-sys's inventory, 2026-12-05). */
 static void hero_procs_owned(hero_procs_owners *owners, uid_t uid, hero_procs_row *row) {
     hero_procs_owner *found = NULL;
 
