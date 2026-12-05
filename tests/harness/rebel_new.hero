@@ -2,9 +2,10 @@
 # page, `rebel/examples/README.md`, tells a writer to type is run as it is
 # written by the compiler the suite judges, and a command that compiler
 # refuses, or that writes no program where the page says, is a finding
-# (defect 2878: § A10 told `heroes new rebel/examples/<app>`, which the
-# compiler refuses, a name holding `/` being no folder's name, while the
-# command that works is `heroes new -C rebel/examples <app>`).
+# (defect 2878: `rebel/examples/README.md` § A10 told `heroes new
+# rebel/examples/<app>`, which the compiler refuses, a name holding `/`
+# being no folder's name, while the command that works is `heroes new -C
+# rebel/examples <app>`).
 #
 # **What a command is**: a code span of the page, a run of backticks to the
 # next run of the same length as CommonMark reads one, whose words open
