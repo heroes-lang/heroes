@@ -1,0 +1,519 @@
+# The walk of the floor's one table of the reasons a call of the Service
+# Control Manager fails for (lane b41-errno-sys, 2026-12-04; lane
+# b41-errno-net's shape, `poll/internal/whys.hero`), which `service/manage`'s
+# test of that table runs (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made, and the reason, the code and the whole message a program
+# reads (`failure.scm_failed`) are asserted: off Windows the one row there is,
+# each of the five calls refused before anything is asked; on Windows a
+# service nobody installed, and a name, a description and a command line past
+# the layer's bounds, each refused before anything is created. Where it
+# cannot, an administrator's refusal, a service whose program is gone, a
+# manager that timed out, its number is fed to the classifier
+# (`hero_scm.why_of`), which must find the row back, and its code and words
+# are asserted. Every row says whether a call can meet it, and that is
+# asserted too. The rows each platform holds are listed below, so a row left
+# out of the table is a failure as much as a row the walk does not know.
+#
+# Measured on 2026-12-04 on this Mac (Darwin 27.2.1); Windows' rows, made and
+# fed by the same code, are unrun on the day.
+
+use os
+use service/manage/hero_scm
+use service/manage/internal/failure
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_scm.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return os.system() == .windows
+
+# The reasons this platform's table holds, in no order.
+function owed_whys() -> [i64]
+    if !on_windows()
+        return [hero_scm.HERO_SCM_WHY_NO_MANAGER]
+    return [
+        hero_scm.HERO_SCM_WHY_NAME_LONG
+        hero_scm.HERO_SCM_WHY_DESCRIPTION_LONG
+        hero_scm.HERO_SCM_WHY_LINE_LONG
+        hero_scm.HERO_SCM_WHY_NO_ROOM
+        hero_scm.HERO_SCM_WHY_NO_SIZE
+        hero_scm.HERO_SCM_WHY_NO_MEMORY
+        hero_scm.HERO_SCM_WHY_BAD_HANDLE
+        hero_scm.HERO_SCM_WHY_BAD_NAME
+        hero_scm.HERO_SCM_WHY_NOT_INSTALLED
+        hero_scm.HERO_SCM_WHY_SHUTTING_DOWN
+        hero_scm.HERO_SCM_WHY_NO_DATABASE
+        hero_scm.HERO_SCM_WHY_NOT_UTF8
+        hero_scm.HERO_SCM_WHY_TEXT_ROOM
+        hero_scm.HERO_SCM_WHY_TEXT_FLAGS
+        hero_scm.HERO_SCM_WHY_TEXT_ARGUMENT
+        hero_scm.HERO_SCM_WHY_TEXT_REFUSED
+        hero_scm.HERO_SCM_WHY_CONNECT_DENIED
+        hero_scm.HERO_SCM_WHY_CONNECT_REFUSED
+        hero_scm.HERO_SCM_WHY_CREATE_DENIED
+        hero_scm.HERO_SCM_WHY_CIRCULAR
+        hero_scm.HERO_SCM_WHY_DUPLICATE_NAME
+        hero_scm.HERO_SCM_WHY_CREATE_ARGUMENT
+        hero_scm.HERO_SCM_WHY_BAD_ACCOUNT
+        hero_scm.HERO_SCM_WHY_EXISTS
+        hero_scm.HERO_SCM_WHY_CREATE_MARKED
+        hero_scm.HERO_SCM_WHY_CREATE_REFUSED
+        hero_scm.HERO_SCM_WHY_DESCRIBE_REFUSED
+        hero_scm.HERO_SCM_WHY_RESTARTS_REFUSED
+        hero_scm.HERO_SCM_WHY_COUNTED_REFUSED
+        hero_scm.HERO_SCM_WHY_UNDO_REFUSED
+        hero_scm.HERO_SCM_WHY_START_DENIED
+        hero_scm.HERO_SCM_WHY_NO_PROGRAM
+        hero_scm.HERO_SCM_WHY_RUNNING
+        hero_scm.HERO_SCM_WHY_LOCKED
+        hero_scm.HERO_SCM_WHY_DEPENDENCY_DELETED
+        hero_scm.HERO_SCM_WHY_DEPENDENCY_FAILED
+        hero_scm.HERO_SCM_WHY_DISABLED
+        hero_scm.HERO_SCM_WHY_LOGON
+        hero_scm.HERO_SCM_WHY_START_MARKED
+        hero_scm.HERO_SCM_WHY_NO_THREAD
+        hero_scm.HERO_SCM_WHY_START_TIMEOUT
+        hero_scm.HERO_SCM_WHY_START_REFUSED
+        hero_scm.HERO_SCM_WHY_STOP_DENIED
+        hero_scm.HERO_SCM_WHY_DEPENDENTS
+        hero_scm.HERO_SCM_WHY_CONTROL_ARGUMENT
+        hero_scm.HERO_SCM_WHY_NO_STOP
+        hero_scm.HERO_SCM_WHY_BETWEEN
+        hero_scm.HERO_SCM_WHY_NOT_ACTIVE
+        hero_scm.HERO_SCM_WHY_STOP_TIMEOUT
+        hero_scm.HERO_SCM_WHY_STOP_REFUSED
+        hero_scm.HERO_SCM_WHY_QUERY_DENIED
+        hero_scm.HERO_SCM_WHY_GREW
+        hero_scm.HERO_SCM_WHY_QUERY_ARGUMENT
+        hero_scm.HERO_SCM_WHY_QUERY_LEVEL
+        hero_scm.HERO_SCM_WHY_QUERY_REFUSED
+        hero_scm.HERO_SCM_WHY_DELETE_DENIED
+        hero_scm.HERO_SCM_WHY_DELETE_MARKED
+        hero_scm.HERO_SCM_WHY_DELETE_REFUSED
+    ]
+
+# The reasons no call of the floor can meet, each kept as a row and said so:
+# an answer its page promises and never gives, a handle or an argument this
+# layer never hands the system, and three answers that are never failures.
+function never() -> [i64]
+    return [
+        hero_scm.HERO_SCM_WHY_NO_SIZE
+        hero_scm.HERO_SCM_WHY_BAD_HANDLE
+        hero_scm.HERO_SCM_WHY_NO_DATABASE
+        hero_scm.HERO_SCM_WHY_TEXT_ROOM
+        hero_scm.HERO_SCM_WHY_TEXT_FLAGS
+        hero_scm.HERO_SCM_WHY_TEXT_ARGUMENT
+        hero_scm.HERO_SCM_WHY_CIRCULAR
+        hero_scm.HERO_SCM_WHY_BAD_ACCOUNT
+        hero_scm.HERO_SCM_WHY_RUNNING
+        hero_scm.HERO_SCM_WHY_CONTROL_ARGUMENT
+        hero_scm.HERO_SCM_WHY_NOT_ACTIVE
+        hero_scm.HERO_SCM_WHY_QUERY_ARGUMENT
+        hero_scm.HERO_SCM_WHY_QUERY_LEVEL
+        hero_scm.HERO_SCM_WHY_DELETE_MARKED
+    ]
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+# The code the reason `why` owes: README § A4's one meaning of each.
+function owed_code(why: i64) -> str
+    invalid = [
+        hero_scm.HERO_SCM_WHY_NAME_LONG
+        hero_scm.HERO_SCM_WHY_DESCRIPTION_LONG
+        hero_scm.HERO_SCM_WHY_LINE_LONG
+        hero_scm.HERO_SCM_WHY_BAD_NAME
+        hero_scm.HERO_SCM_WHY_NOT_UTF8
+    ]
+    denied = [
+        hero_scm.HERO_SCM_WHY_CONNECT_DENIED
+        hero_scm.HERO_SCM_WHY_CREATE_DENIED
+        hero_scm.HERO_SCM_WHY_START_DENIED
+        hero_scm.HERO_SCM_WHY_STOP_DENIED
+        hero_scm.HERO_SCM_WHY_QUERY_DENIED
+        hero_scm.HERO_SCM_WHY_DELETE_DENIED
+    ]
+    exists = [hero_scm.HERO_SCM_WHY_DUPLICATE_NAME, hero_scm.HERO_SCM_WHY_EXISTS, hero_scm.HERO_SCM_WHY_CREATE_MARKED]
+
+    if why == hero_scm.HERO_SCM_WHY_NO_MANAGER
+        return failure.UNSUPPORTED
+
+    if holds(invalid, n: why)
+        return failure.INVALID
+
+    if holds(denied, n: why)
+        return failure.PERMISSION
+
+    if holds(exists, n: why)
+        return failure.EXISTS
+
+    if why == hero_scm.HERO_SCM_WHY_NO_ROOM || why == hero_scm.HERO_SCM_WHY_NO_MEMORY
+        return failure.LIMIT
+
+    if why == hero_scm.HERO_SCM_WHY_NOT_INSTALLED
+        return failure.NOT_FOUND
+
+    if why == hero_scm.HERO_SCM_WHY_NO_PROGRAM
+        return failure.FILE_NOT_FOUND
+
+    if why == hero_scm.HERO_SCM_WHY_START_TIMEOUT || why == hero_scm.HERO_SCM_WHY_STOP_TIMEOUT
+        return failure.TIMEOUT
+    return failure.FAILED
+
+# The words the reason `why` owes with the system's number `n`, on this
+# platform.
+function owed_words(why: i64, n: i64) -> str
+    if why == hero_scm.HERO_SCM_WHY_NO_MANAGER
+        return "only Windows has the Service Control Manager"
+    return owed_windows(why: why, number: f"(system error {n})")
+
+function owed_windows(why: i64, number: str) -> str
+    if why == hero_scm.HERO_SCM_WHY_NAME_LONG
+        return "the name is longer than the 256 bytes of UTF-8 the layer takes for a service's name, which the system holds to 256 characters"
+
+    if why == hero_scm.HERO_SCM_WHY_DESCRIPTION_LONG
+        return "the description is longer than the 32,768 bytes of UTF-8 the layer takes for one"
+
+    if why == hero_scm.HERO_SCM_WHY_LINE_LONG
+        return "the command line, the program's path and its arguments quoted, is longer than the 32,768 bytes of UTF-8 the layer takes for one"
+
+    if why == hero_scm.HERO_SCM_WHY_NO_ROOM
+        return "the layer had no memory left for its copy of a text or of the service's configuration"
+
+    if why == hero_scm.HERO_SCM_WHY_NO_SIZE
+        return "the system gave no size for the service's configuration when asked it with no room, which its page says it always gives"
+
+    if why == hero_scm.HERO_SCM_WHY_NO_MEMORY
+        return f"the system had no memory left to answer the call {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_BAD_HANDLE
+        return f"the system was handed a handle that is not open, which this layer never hands it: each call opens the manager and the service it needs and closes them before it answers {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_BAD_NAME
+        return f"the system refuses the name as a service's, which holds no slash of either kind and is at most 256 characters long {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_NOT_INSTALLED
+        return f"no service of that name is installed {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_SHUTTING_DOWN
+        return f"the system is shutting down {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_NO_DATABASE
+        return f"the system has no service database of the name asked, which this layer never names: it opens the active one {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_NOT_UTF8
+        return f"a text the layer was handed, the name, the description or the command line, is not UTF-8 {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_TEXT_ROOM
+        return f"the system was handed too little room for a text in UTF-16, which this layer sizes by asking the system first {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_TEXT_FLAGS
+        return f"the system refused the flags of a text's conversion to UTF-16, which are the ones its page allows for UTF-8 {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_TEXT_ARGUMENT
+        return f"the system refused the arguments of a text's conversion to UTF-16, which this layer hands it valid {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_TEXT_REFUSED
+        return f"the system could not turn a text into UTF-16 {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_CONNECT_DENIED
+        return f"the system refuses this program a connection to the Service Control Manager, which by default it grants every user signed in on this machine {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_CONNECT_REFUSED
+        return f"the system refused a connection to the Service Control Manager {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_CREATE_DENIED
+        return f"the Service Control Manager lets administrators alone create a service, and this program does not run with an administrator's rights {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_CIRCULAR
+        return f"the service would depend on itself through the services it depends on, and this layer names none {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DUPLICATE_NAME
+        return f"another service's name or display name is that name, and a display name is one service's alone {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_CREATE_ARGUMENT
+        return f"the system refused one of the new service's settings as invalid {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_BAD_ACCOUNT
+        return f"the account the service would run as does not exist, and this layer names none: it runs the service as LocalSystem {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_EXISTS
+        return f"a service of that name is installed already {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_CREATE_MARKED
+        return f"a service of that name is installed already and marked for deletion: the system removes it once every program holding it lets it go, the Services console among them, and one of that name can be made then {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_CREATE_REFUSED
+        return f"the system refused to create the service {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DESCRIBE_REFUSED
+        return f"the system refused the service's description, and the entry it had just made was deleted again {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_RESTARTS_REFUSED
+        return f"the system refused the service's restarts on failure, and the entry it had just made was deleted again {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_COUNTED_REFUSED
+        return f"the system refused to count an exit with a code other than 0 as a failure, and the entry it had just made was deleted again {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_UNDO_REFUSED
+        return f"the system refused part of the new service's configuration, then refused to delete the entry it had just made, which stands until it is removed; the deletion's error follows {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_START_DENIED
+        return f"the service's security does not let this program start it: by default it lets administrators and the system's own account alone {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_NO_PROGRAM
+        return f"the program the service runs, the path its command line begins with, names nothing on this machine {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_RUNNING
+        return f"the service runs already, which this layer answers as a start made, never a failure {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_LOCKED
+        return f"the Service Control Manager's database is locked while another program changes it {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DEPENDENCY_DELETED
+        return f"a service it depends on does not exist or is marked for deletion {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DEPENDENCY_FAILED
+        return f"a service it depends on failed to start {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DISABLED
+        return f"the service is disabled, and starts only once its start type is changed {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_LOGON
+        return f"the account the service runs as could not log on, such as one without the right to log on as a service {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_START_MARKED
+        return f"the service is marked for deletion and starts no more: the system removes it once every program holding it lets it go {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_NO_THREAD
+        return f"the system could not make a thread for the service {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_START_TIMEOUT
+        return f"the service's program did not answer the system as a service does in the time it allows, or another service kept the Service Control Manager busy for 30 seconds {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_START_REFUSED
+        return f"the system refused to start the service {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_STOP_DENIED
+        return f"the service's security does not let this program stop it: by default it lets administrators and the system's own account alone {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DEPENDENTS
+        return f"other services that depend on it are running, and it stops only after them {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_CONTROL_ARGUMENT
+        return f"the system refused the control as undefined, and this layer sends the stop it defines {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_NO_STOP
+        return f"the service takes no stop now: it has not told the system it accepts one, as a service still starting may not have yet {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_BETWEEN
+        return f"the service is between two states, starting or stopping, and takes no control until it reaches one {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_NOT_ACTIVE
+        return f"the service is not running, which this layer answers as a stop already made, never a failure {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_STOP_TIMEOUT
+        return f"the service, or another the Service Control Manager was waiting on, did not answer a control in the 30 seconds the manager waits {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_STOP_REFUSED
+        return f"the system refused to ask the service to stop {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_QUERY_DENIED
+        return f"the service's security does not let this program read its state and configuration, which by default it lets every user signed in on this machine read {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_GREW
+        return f"the service's configuration grew each of the 4 times the layer asked its size and read it, another program changing it meanwhile {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_QUERY_ARGUMENT
+        return f"the system refused the room or the kind of answer asked, which this layer asks valid {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_QUERY_LEVEL
+        return f"the system refused the kind of status asked, which this layer asks as its page defines {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_QUERY_REFUSED
+        return f"the system refused to tell the service's state or configuration {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DELETE_DENIED
+        return f"the service's security does not let this program delete it: by default it lets administrators alone {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DELETE_MARKED
+        return f"the service is marked for deletion already, which this layer answers as a deletion made, never a failure {number}"
+
+    if why == hero_scm.HERO_SCM_WHY_DELETE_REFUSED
+        return f"the system refused to delete the service {number}"
+
+    return ""
+
+# The number a row is fed with: its own, or 0 for a stage's last row, which
+# no row of this table holds but the layer's, of another stage.
+function fed_number(r: Row) -> i64
+    if r.number == ANY
+        return 0
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the layer's own rows, the row
+# the classifier finds for its number at its stage. What differs is printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = failure.code_of(r.kind)
+    words = failure.said(why: why, number: n)
+    back = hero_scm.why_of(stage: r.stage, number: n)
+    agrees = r.stage == hero_scm.HERO_SCM_AT_LAYER || back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, n: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, arises {r.arises}): {words}")
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, n: n)}")
+    return false
+
+# Whether the call just made failed for `why`, of its row's kind, its
+# message `t: ` and the words owed with the number it gave.
+function made(why: i64) -> bool
+    got_why = hero_scm.last_why()
+    got_kind = hero_scm.last_error()
+    n = hero_scm.last_os_error()
+    answer: ()? = failure.scm_failed(asked: "t")
+    want = "t: " + owed_words(why: why, n: n)
+
+    match answer
+        .ok _ =>
+            print(f"reason {why}: made nothing")
+            return false
+        .err e =>
+            if got_why == why && got_kind == row(why).kind && e.code == owed_code(why) && e.msg == want
+                return true
+            print(f"reason {why}: made {got_why}, kind {got_kind} ({e.code}): {e.msg}")
+            print(f"reason {why}: owed ({owed_code(why)}): {want}")
+            return false
+
+# Off Windows each of the five calls, refused before anything is asked, and
+# the four places `query` writes left as they were.
+function no_manager() -> bool
+    why = hero_scm.HERO_SCM_WHY_NO_MANAGER
+    state @= 9
+    pid @= 9
+    at_boot @= 9
+    exit_code @= 9
+    every: bool @= hero_scm.install(name: "heroes-no-such", description: "", command_line: "C:\\x.exe", at_boot: 0, restart_delay_ms: -1) == -1 && made(why)
+    every @ every && hero_scm.start("heroes-no-such") == -1 && made(why)
+    every @ every && hero_scm.stop("heroes-no-such") == -1 && made(why)
+    every @ every && hero_scm.remove("heroes-no-such") == -1 && made(why)
+    every @ every && hero_scm.query("heroes-no-such", state: @state, pid: @pid, at_boot: @at_boot, exit_code: @exit_code) == -1 && made(why)
+    return every && state == 9 && pid == 9 && at_boot == 9 && exit_code == 9
+
+# A service nobody installed, asked of.
+function not_installed() -> bool
+    state @= 0
+    pid @= 0
+    at_boot @= 0
+    exit_code @= 0
+    got = hero_scm.query(
+        "heroes-surely-not-installed-5150",
+        state: @state,
+        pid: @pid,
+        at_boot: @at_boot,
+        exit_code: @exit_code
+    )
+    return got == -1 && made(hero_scm.HERO_SCM_WHY_NOT_INSTALLED)
+
+# A name one byte past the layer's 256, refused before the manager is opened.
+function name_long() -> bool
+    return hero_scm.start(repeat("a", 257)) == -1 && made(hero_scm.HERO_SCM_WHY_NAME_LONG)
+
+# A description one byte past the layer's 32,768, refused before anything is
+# created.
+function description_long() -> bool
+    got = hero_scm.install(
+        name: "heroes-never-made-5150",
+        description: repeat("d", 32769),
+        command_line: "C:\\x.exe",
+        at_boot: 0,
+        restart_delay_ms: -1
+    )
+    return got == -1 && made(hero_scm.HERO_SCM_WHY_DESCRIPTION_LONG)
+
+# A command line one byte past the layer's 32,768, the arguments a definition
+# may carry with no bound of `service/manage`'s own, refused before anything
+# is created.
+function line_long() -> bool
+    got = hero_scm.install(
+        name: "heroes-never-made-5150",
+        description: "",
+        command_line: "C:\\x.exe " + repeat("a", 32760),
+        at_boot: 0,
+        restart_delay_ms: -1
+    )
+    return got == -1 && made(hero_scm.HERO_SCM_WHY_LINE_LONG)
+
+# Whether `why` is walked: made where this machine makes it, and fed to the
+# classifier always.
+function walked(why: i64) -> bool
+    if !fed(why)
+        return false
+
+    if why == hero_scm.HERO_SCM_WHY_NO_MANAGER
+        return no_manager()
+
+    if why == hero_scm.HERO_SCM_WHY_NOT_INSTALLED
+        return not_installed()
+
+    if why == hero_scm.HERO_SCM_WHY_NAME_LONG
+        return name_long()
+
+    if why == hero_scm.HERO_SCM_WHY_DESCRIPTION_LONG
+        return description_long()
+
+    if why == hero_scm.HERO_SCM_WHY_LINE_LONG
+        return line_long()
+    return true
+
+# Whether every row of the table this platform holds is walked, each reason
+# once, and the table holds every reason owed here and no other.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+
+    for at in range(from: 0, to: hero_scm.whys())
+        why = hero_scm.why_at(at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !walked(why)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    return every && hero_scm.why_at(hero_scm.whys()) == 0

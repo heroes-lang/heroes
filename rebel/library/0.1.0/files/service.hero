@@ -35,8 +35,11 @@
 # after the first fails `exists`. A program run from a console is no service:
 # `is_service` asks, and `start` fails `failed` there.
 #
-# It fails with `invalid`, `exists`, `closed`, `timeout`, `stopped`, `limit`,
-# `unsupported` and `failed` (README § A4).
+# It fails with `invalid`, `exists`, `closed`, `timeout`, `not_found`,
+# `is_a_directory`, `permission`, `stopped`, `limit`, `unsupported` and
+# `failed` (README § A4); each failure the system gave a notice or a socket
+# handed over is told by its reason, its message naming the socket's path,
+# the variables or launchd's name, and the cause.
 #
 # Not written yet, each a `pending` block of its ledger: a Windows error
 # number reported as the service's exit code; device arrivals and hardware
@@ -51,6 +54,7 @@ use os
 use poll
 use service/hero_activation
 use service/hero_service
+use service/internal/activation_whys
 use service/internal/failure
 use service/internal/handing
 use service/internal/notice
@@ -63,16 +67,25 @@ use time
 # An argument out of its range: a name empty, longer than `NAME_MOST` bytes or
 # holding a slash or a backslash; a state a function does not report, or an
 # exit code outside 0 to 4,294,967,295; a wait of less than zero. `start`,
-# `report_pending`, `end` and `wait` fail with it.
+# `report_pending`, `end` and `wait` fail with it. And what is not what the
+# call reads: a notice longer than 4,096 bytes, a socket's path longer than
+# an address holds or that loops, a file at it that is no socket or a
+# stream's socket (`notify`); a variable of the manager's that is no number,
+# a descriptor they promise that is not open (`inherit`).
 constant INVALID: str
     "invalid"
 
-# This program started a service already. `start` fails with it.
+# This program started a service already. `start` fails with it. The
+# descriptors handed over were taken already, or one is a value this program
+# holds (`inherit`); launchd handed the name's sockets over already
+# (`inherit_launchd`).
 constant EXISTS: str
     "exists"
 
 # No service stands: none was started, or `end` ran. Every function but
-# `start` fails with it.
+# `start` fails with it. And a socket file stands at `$NOTIFY_SOCKET`'s path
+# and nothing receives on it: the manager that made it has stopped
+# (`notify`).
 constant CLOSED: str
     "closed"
 
@@ -80,13 +93,21 @@ constant CLOSED: str
 constant TIMEOUT: str
     "timeout"
 
-# Nothing is there: no supervisor's socket answers at the name `$NOTIFY_SOCKET`
-# gives, no launchd socket has the name asked for, no watchdog supervises this
-# program. `notify`, `watchdog_timeout` and `inherit_launchd` fail with it.
+# Nothing is there: nothing stands at the path `$NOTIFY_SOCKET` gives, or its
+# path runs through a file, or on Linux no socket holds its abstract name; the
+# program is no launchd job, or its job has no socket of the name asked for;
+# no watchdog supervises this program. `notify`, `watchdog_timeout` and
+# `inherit_launchd` fail with it.
 constant NOT_FOUND: str
     "not_found"
 
-# The system refuses the program what the call does. `notify` fails with it.
+# A folder stands at the path `$NOTIFY_SOCKET` gives. `notify` fails with it.
+constant IS_A_DIRECTORY: str
+    "is_a_directory"
+
+# The system refuses the program what the call does: the socket not this
+# user's to write, a folder on its path not this user's to search. `notify`
+# fails with it.
 constant PERMISSION: str
     "permission"
 
@@ -95,7 +116,9 @@ constant PERMISSION: str
 constant STOPPED: str
     "stopped"
 
-# The system has no thread, socket or memory left for what the call needs.
+# The system has no thread, socket or memory left for what the call needs: no
+# descriptor left, the manager's queue full, a notice longer than one datagram
+# carries; more descriptors handed over than a table holds.
 constant LIMIT: str
     "limit"
 
@@ -612,12 +635,16 @@ function parse_notices(text: str) -> [Notice]?
 # - `notices`: at least one, each checked before anything is read or sent, so
 #   a wrong notice is refused on a machine with no manager as on one with.
 #
-# Fails `invalid` as `format_notices` does and for a socket name longer than an
-# address holds, `unsupported` off POSIX and for a name of the virtual-machine
-# family or, off Linux, an abstract one (`@`), `not_found` where nothing
-# answers at the name, `permission` where the system refuses the sender and
-# `limit` where the manager's queue is full or the datagram is longer than the
-# system carries.
+# Fails `invalid` as `format_notices` does, for a notice longer than 4,096
+# bytes, a socket's path longer than an address holds or that loops, and a
+# file at it that is no socket or a stream's socket; `unsupported` off POSIX
+# and for an address of the virtual-machine family (`vsock:` and its kinds)
+# or, off Linux, an abstract one (`@`); `not_found` where nothing stands at the
+# path; `closed` where a socket file stands there and nothing receives on it;
+# `is_a_directory` for a folder there; `permission` where the system refuses
+# the sender; `limit` where the manager's queue is full or the datagram is
+# longer than the system carries. The message names the path, the notice's
+# size and the cause.
 function notify(notices: [Notice]) -> bool?
     return sending.send(notices)
 
@@ -734,13 +761,20 @@ function inherit() -> [Inherited]?
 # - `name`: the key under `Sockets` in the job's property list.
 #
 # Fails `not_found` where the program is no launchd job or the job has no
-# socket of that name, `exists` where they were handed over already, `limit`
-# for more than 64 sockets under one name, `invalid` for an empty name, and
-# `unsupported` off macOS.
+# socket of that name, each told apart, `exists` where they were handed over
+# already, `limit` for more than 64 sockets under one name, `invalid` for an
+# empty name, and `unsupported` off macOS.
 function inherit_launchd(name: str) -> [Inherited]?
     return handing.inherit_launchd(name)
 
 ## Tests
+
+# The floor's one table of the reasons a notice or a socket handed over fails
+# for (lane b41-errno-sys): the walk makes each row this machine can make,
+# feeds the classifier the rest, and asserts each code and each message whole
+# (`service/internal/activation_whys`).
+test "the activation floor's one table: every reason a call fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lane b41-errno-sys)"
+    assert activation_whys.walked_all()
 
 test "is_supported and is_service: a system has services or not, and a test run is no service"
     assert is_supported() == (hero_service.supported() == 1)

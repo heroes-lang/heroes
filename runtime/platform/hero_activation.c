@@ -68,13 +68,24 @@
 #endif
 #endif
 
+/* The layer's one shape of a table of reasons, after the member's own
+ * header. */
+#include "hero_layer_reasons.h"
+
 static _Thread_local int64_t hero_activation_kind;
 static _Thread_local int64_t hero_activation_os;
 static _Thread_local char hero_activation_words[192];
+/* The reason of the last failure, a row of `hero_activation_reasons` below,
+ * 0 for a refusal no row holds. */
+static _Thread_local int64_t hero_activation_why;
 
+/* A refusal of the layer's own that no row holds: an argument, a number no
+ * value is kept under, a variable that is no number, a protocol this system
+ * has not; its words are the whole of it. */
 static int64_t hero_activation_fail(int64_t kind, int64_t os, const char *words) {
     hero_activation_kind = kind;
     hero_activation_os = os;
+    hero_activation_why = 0;
     hero_activation_words[0] = '\0';
     if (words != NULL) {
         (void)snprintf(hero_activation_words, sizeof hero_activation_words, "%s", words);
@@ -97,6 +108,366 @@ int64_t hero_activation_last_message(void *buffer, uint64_t n) {
         memcpy(buffer, hero_activation_words, (size_t)length);
     }
     return (int64_t)length;
+}
+
+/* -- why a call failed: the one table ------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS MEMBER FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-sys, 2026-12-04; lane b41-errno-net's shape,
+ * `platform/hero_layer_reasons.h`). Until then `hero_activation_kind_of` gave
+ * a number its kind and Rebel's face one sentence per kind: a regular file at
+ * `$NOTIFY_SOCKET`'s path, a socket file nothing received on and a path
+ * through a file all read *nothing is there*, a stream's socket and links
+ * that loop *the system refused: error number N*, Darwin's notice of 2,049 to
+ * 4,096 bytes *the system has no more of what it needs*, every permission
+ * *the system refuses this to the program* with its number dropped, a
+ * program no launchd job and a job with no socket of the name alike *nothing
+ * is there*, launchd's `EINVAL` *the layer refuses the argument*, and two
+ * sites with words and no number *(error 0)*. Each row here is one reason,
+ * its stage, its number, its kind, whether a call can meet it, and its words.
+ *
+ * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's socket(2)
+ * (March 18, 2015), fcntl(2) (August 12, 2021), getsockopt(2) (April 19,
+ * 1994), send(2) (February 21, 1994) and connect(2) (March 18, 2015), whose
+ * UNIX-domain reasons an unconnected datagram's `sendto` meets as it names its
+ * peer, bind(2) (March 18, 2015), poll(2) and recv(2) (March 18, 2015),
+ * clock_gettime(3) (January 26, 2016) and launch(3) (31 March, 2014); on
+ * Linux man-pages 6.9.1, Debian 13.8's `manpages-dev` in the image
+ * `heroes-linux-gtk:arm64`: socket(2), send(2), unix(7), bind(2), poll(2),
+ * recvmsg(2) and clock_gettime(2), and systemd 257.13's sd_notify(3) and
+ * sd_listen_fds(3). Windows asks the system nothing here.
+ *
+ * MEASURED THE SAME DAY by a C probe of each shape of path, on this Mac and
+ * in that image as root and as `nobody` (`logs/b41/errno-sys/syslog/probe/`):
+ * a `sendto` meets nothing there, or a dangling link, as `ENOENT`; a regular
+ * file, a folder, a FIFO and `/dev/null` as Darwin's `ENOTSOCK` and Linux's
+ * `ECONNREFUSED`, its number for a socket file nothing receives on as well, so
+ * a notice refused either way asks the path (`hero_activation_refused_at`),
+ * as `hero_ipc.c`'s connect does (defect 2609); a stream's socket as
+ * `EPROTOTYPE`; a path through a file as `ENOTDIR`; links that loop as
+ * `ELOOP`; a folder on the path not searchable, or the socket not writable,
+ * as `EACCES` (not as root); a datagram of 2,049 bytes or more as Darwin's
+ * `EMSGSIZE`, before the path is looked at (Linux carries 212,960, more than
+ * a notice holds); a receiver's full queue as Darwin's `ENOBUFS` and Linux's
+ * `EAGAIN`. A `bind` meets anything standing at the path, a file, a folder, a
+ * socket or a link, as `EADDRINUSE` on both; Darwin's sealed system volume as
+ * `EPERM` and a read-only root as `EROFS`. `launch_activate_socket` from a
+ * program a shell started answers `ESRCH`, the name empty or not.
+ *
+ * NOT ROWS, told by their stage's last row with their number: the reasons of
+ * send(2), connect(2) and bind(2) a local datagram socket made for one call
+ * cannot meet, a network's (`EHOSTUNREACH`, `ENETDOWN`, `ENETUNREACH`,
+ * `EADDRNOTAVAIL`, `EAFNOSUPPORT`), a connection's (`EISCONN`, `ENOTCONN`,
+ * `EDESTADDRREQ`, `EPIPE`, `ECONNRESET`, `EALREADY`, `EINPROGRESS`,
+ * `ETIMEDOUT`), and `setsockopt`'s `ENOPROTOOPT`, `EDOM` and `EISCONN` on a
+ * fresh socket. launch(3) names `ENOENT`, `ESRCH` and `EALREADY`; the row of
+ * `EINVAL` is the number this member read until then, which the page does not
+ * name and no measure here made. */
+#if !defined(_WIN32)
+#if defined(__APPLE__)
+#define HERO_ACTIVATION_PATH_ROOM "103 bytes"
+_Static_assert(sizeof(((struct sockaddr_un *)0)->sun_path) == 104, "the words of HERO_ACTIVATION_WHY_PATH_LONG");
+#elif defined(__linux__)
+#define HERO_ACTIVATION_PATH_ROOM "107 bytes"
+_Static_assert(sizeof(((struct sockaddr_un *)0)->sun_path) == 108, "the words of HERO_ACTIVATION_WHY_PATH_LONG");
+#endif
+
+static const hero_reason hero_activation_reasons[] = {
+    /* The layer's own bounds and findings. */
+    {HERO_ACTIVATION_WHY_NOTICE_LONG, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_INVALID, true, 0, HERO_REASON_NONE,
+     "the notice is longer than the 4,096 bytes this layer sends in one datagram, as systemd's own sender does"},
+#if defined(HERO_ACTIVATION_PATH_ROOM)
+    {HERO_ACTIVATION_WHY_PATH_LONG, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_INVALID, true, 0, HERO_REASON_NONE,
+     "the socket's path is longer than the " HERO_ACTIVATION_PATH_ROOM " a local socket's address holds on this "
+     "system"},
+#else
+    {HERO_ACTIVATION_WHY_PATH_LONG, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_INVALID, true, 0, HERO_REASON_NONE,
+     "the socket's path is longer than a local socket's address holds on this system"},
+#endif
+#if defined(__linux__)
+    {HERO_ACTIVATION_WHY_ABSTRACT_LONG, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_INVALID, true, 0,
+     HERO_REASON_NONE, "the abstract name is longer than the 107 bytes a local socket's address holds after its `@`"},
+#endif
+    {HERO_ACTIVATION_WHY_DATAGRAM_CUT, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_OTHER, false, 0, HERO_REASON_NONE,
+     "the system sent part of the notice, which it never does of a local datagram: it goes whole or not at all"},
+    {HERO_ACTIVATION_WHY_FDS_MOST, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_LIMIT, true, 0, HERO_REASON_NONE,
+     "LISTEN_FDS says more descriptors than the 4,096 this layer takes"},
+    {HERO_ACTIVATION_WHY_SPENT, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_EXISTS, true, 0, HERO_REASON_NONE,
+     "the descriptors handed over were taken once already, and a process takes them once: their values are the "
+     "program's since"},
+    {HERO_ACTIVATION_WHY_TABLE_FULL, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_LIMIT, true, 0, HERO_REASON_NONE,
+     "a table this layer takes descriptors into, of sockets, local sockets or streams, is full, and a descriptor "
+     "handed over would be one more"},
+    {HERO_ACTIVATION_WHY_HELD, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_EXISTS, true, 0, HERO_REASON_NONE,
+     "a descriptor handed over is one this program holds already as a value of its own: something it opened "
+     "took that number before the descriptors were taken"},
+    {HERO_ACTIVATION_WHY_KEPT_FULL, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_LIMIT, true, 0, HERO_REASON_NONE,
+     "more local sockets and streams were handed over than the 8,192 this layer keeps for a process"},
+    {HERO_ACTIVATION_WHY_UNNUMBERED, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_OTHER, false, 0, HERO_REASON_NONE,
+     "a socket taken into the table had no number there, which a socket the table holds always has"},
+#if defined(__APPLE__)
+    {HERO_ACTIVATION_WHY_LAUNCHD_MOST, HERO_ACTIVATION_AT_LAYER, HERO_ACTIVATION_LIMIT, true, 0, HERO_REASON_NONE,
+     "launchd handed over more sockets under the name than the 64 this layer takes, and they were closed"},
+#endif
+
+    /* Every stage. */
+    {HERO_ACTIVATION_WHY_NO_DESCRIPTOR, HERO_ACTIVATION_AT_EVERY, HERO_ACTIVATION_LIMIT, true, EMFILE,
+     HERO_REASON_NONE,
+     "this program holds as many descriptors as it may open, and the call needed one more (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_NO_OPEN_FILE, HERO_ACTIVATION_AT_EVERY, HERO_ACTIVATION_LIMIT, true, ENFILE,
+     HERO_REASON_NONE,
+     "the system holds as many open files as it allows, and the call needed one more (system error {number})"},
+    {HERO_ACTIVATION_WHY_NO_MEMORY, HERO_ACTIVATION_AT_EVERY, HERO_ACTIVATION_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the call (system error {number})"},
+    {HERO_ACTIVATION_WHY_INTERRUPTED, HERO_ACTIVATION_AT_EVERY, HERO_ACTIVATION_OTHER, false, EINTR,
+     HERO_REASON_NONE,
+     "a signal came while the system was asked, and the layer asks again: never a failure (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_FAULT, HERO_ACTIVATION_AT_EVERY, HERO_ACTIVATION_OTHER, false, EFAULT, HERO_REASON_NONE,
+     "the system was handed an address outside this process, which this layer never hands it (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_BAD_DESCRIPTOR, HERO_ACTIVATION_AT_EVERY, HERO_ACTIVATION_OTHER, false, EBADF,
+     HERO_REASON_NONE,
+     "the system was handed a descriptor that is not open, which this layer never hands it: the socket a call "
+     "makes is its own until it answers (system error {number})"},
+    {HERO_ACTIVATION_WHY_BAD_ARGUMENT, HERO_ACTIVATION_AT_EVERY, HERO_ACTIVATION_OTHER, false, EINVAL,
+     HERO_REASON_NONE,
+     "the system refused an argument this layer hands it valid: a local datagram socket, flags it knows, a "
+     "path within an address, one descriptor to wait on, its own clock (system error {number})"},
+
+    /* The socket a notice is sent from or a datagram received on: socket(2),
+     * fcntl(2)'s F_GETFD, F_SETFD, F_GETFL and F_SETFL, which answer `EBADF`
+     * alone of what this layer asks, and Darwin's `SO_NOSIGPIPE`. */
+    {HERO_ACTIVATION_WHY_SOCKET_DENIED, HERO_ACTIVATION_AT_SOCKET, HERO_ACTIVATION_DENIED, true, EACCES, EPERM,
+     "the system refuses this program a local socket, a rule of its own keeping it from one (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_SOCKET_BUFFERS, HERO_ACTIVATION_AT_SOCKET, HERO_ACTIVATION_LIMIT, true, ENOBUFS,
+     HERO_REASON_NONE, "the system had no buffer space left for a new socket (system error {number})"},
+    {HERO_ACTIVATION_WHY_SOCKET_KIND, HERO_ACTIVATION_AT_SOCKET, HERO_ACTIVATION_OTHER, false, EAFNOSUPPORT,
+     EPROTONOSUPPORT,
+     "the system has no local datagram socket, which every POSIX system this layer runs on has (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_SOCKET_REFUSED, HERO_ACTIVATION_AT_SOCKET, HERO_ACTIVATION_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused the local socket the call is made through (system error {number})"},
+
+    /* The notice sent to the path: `sendto`. */
+    {HERO_ACTIVATION_WHY_NOTHING, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_NOT_FOUND, true, ENOENT,
+     HERO_REASON_NONE,
+     "nothing is at the path, or a folder on it is missing: no manager's socket stands there (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_THROUGH_FILE, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_NOT_FOUND, true, ENOTDIR,
+     HERO_REASON_NONE,
+     "the path runs through a file as if it were a folder, so no manager's socket stands there (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_LOOPS, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_INVALID, true, ELOOP, HERO_REASON_NONE,
+     "the path cannot be followed: it runs through links that loop, or through more links than the system "
+     "follows (system error {number})"},
+    {HERO_ACTIVATION_WHY_NAME_LONG, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_INVALID, true, ENAMETOOLONG,
+     HERO_REASON_NONE,
+     "the path, once its links are followed, holds a name longer than this system takes, or is longer than it "
+     "takes (system error {number})"},
+    {HERO_ACTIVATION_WHY_DENIED, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_DENIED, true, EACCES, EPERM,
+     "this program may not send to the socket: it is not this user's to write, a folder on its path is not this "
+     "user's to search, or a rule of the system's keeps the program from it (system error {number})"},
+    {HERO_ACTIVATION_WHY_CLOSED, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_CLOSED, true, ECONNREFUSED,
+     HERO_REASON_NONE,
+     "a socket file stands at the path and nothing receives on it: the manager that made it has stopped, and "
+     "the file stays (system error {number})"},
+#if defined(__APPLE__)
+    {HERO_ACTIVATION_WHY_NOT_A_SOCKET, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_INVALID, true, ENOTSOCK,
+     HERO_REASON_NONE, "what stands at the path is no socket, so no manager receives there (system error {number})"},
+#else
+    {HERO_ACTIVATION_WHY_NOT_A_SOCKET, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_OTHER, false, ENOTSOCK,
+     HERO_REASON_NONE,
+     "the system was handed a descriptor that is no socket, which this layer never hands it (system error "
+     "{number})"},
+#endif
+    {HERO_ACTIVATION_WHY_STREAM, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_INVALID, true, EPROTOTYPE,
+     HERO_REASON_NONE,
+     "the socket at the path is a stream's, which takes connections, and a manager's notice socket takes "
+     "datagrams (system error {number})"},
+#if defined(__APPLE__)
+    {HERO_ACTIVATION_WHY_TOO_LONG, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_LIMIT, true, EMSGSIZE,
+     HERO_REASON_NONE,
+     "the notice is longer than this system carries in one local datagram, 2,048 bytes as Darwin's "
+     "`net.local.dgram.maxdgram` stands unless it was changed (system error {number})"},
+    {HERO_ACTIVATION_WHY_QUEUE_FULL, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_LIMIT, true, ENOBUFS, EAGAIN,
+     "the manager's queue is full, the manager not having taken the notices sent before, or the system had no "
+     "buffer left for the datagram; a notice never waits (system error {number})"},
+#elif defined(__linux__)
+    /* A notice holds 4,096 bytes at most, and Linux carries 212,960. */
+    {HERO_ACTIVATION_WHY_TOO_LONG, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_LIMIT, false, EMSGSIZE,
+     HERO_REASON_NONE,
+     "the notice is longer than this system carries in one local datagram, which a notice of 4,096 bytes at "
+     "most never is: Linux carries 212,960 unless `net.core.wmem_default` was made smaller (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_QUEUE_FULL, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_LIMIT, true, EAGAIN,
+     HERO_REASON_NONE,
+     "the manager's queue is full, the manager not having taken the notices sent before; a notice never waits "
+     "(system error {number})"},
+    {HERO_ACTIVATION_WHY_SEND_BUFFERS, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_LIMIT, true, ENOBUFS,
+     HERO_REASON_NONE, "the system had no buffer space left for the notice (system error {number})"},
+#else
+    {HERO_ACTIVATION_WHY_TOO_LONG, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_LIMIT, true, EMSGSIZE,
+     HERO_REASON_NONE,
+     "the notice is longer than this system carries in one local datagram (system error {number})"},
+    {HERO_ACTIVATION_WHY_QUEUE_FULL, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_LIMIT, true, EAGAIN, ENOBUFS,
+     "the manager's queue is full, the manager not having taken the notices sent before, or the system had no "
+     "buffer left for the datagram; a notice never waits (system error {number})"},
+#endif
+    {HERO_ACTIVATION_WHY_UNREAD_PATH, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not read the path: an input or output error (system error {number})"},
+    {HERO_ACTIVATION_WHY_FLAGS, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_OTHER, false, EOPNOTSUPP,
+     HERO_REASON_NONE,
+     "the system refused the send's flags, which this layer passes only where the system has them (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_SEND_REFUSED, HERO_ACTIVATION_AT_SEND, HERO_ACTIVATION_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused to send the notice to the socket (system error {number})"},
+
+    /* What stands at the path, asked once the send was refused: the words
+     * carry the send's number. */
+    {HERO_ACTIVATION_WHY_PATH_FOLDER, HERO_ACTIVATION_AT_PATH, HERO_ACTIVATION_IS_A_DIRECTORY, true, 0,
+     HERO_REASON_NONE, "a folder stands at the path, where the manager's socket would be (system error {number})"},
+    {HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET, HERO_ACTIVATION_AT_PATH, HERO_ACTIVATION_INVALID, true, 0,
+     HERO_REASON_NONE,
+     "what stands at the path is no socket, a file, a FIFO or a device, and no manager receives on it (system "
+     "error {number})"},
+#if defined(__linux__)
+    {HERO_ACTIVATION_WHY_ABSTRACT_NONE, HERO_ACTIVATION_AT_PATH, HERO_ACTIVATION_NOT_FOUND, true, 0,
+     HERO_REASON_NONE,
+     "no socket is bound at the abstract name, which has no file: no manager receives there (system error "
+     "{number})"},
+#endif
+
+    /* The socket a datagram is received on, made at the path: bind(2). */
+    {HERO_ACTIVATION_WHY_BIND_TAKEN, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_EXISTS, true, EADDRINUSE, EEXIST,
+     "something stands at the path already, a file, a folder, a socket or a link, or a socket holds the "
+     "abstract name, and a socket is made only where nothing is (system error {number})"},
+    {HERO_ACTIVATION_WHY_BIND_NO_FOLDER, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_NOT_FOUND, true, ENOENT,
+     HERO_REASON_NONE, "a folder on the path is missing, so no socket can be made there (system error {number})"},
+    {HERO_ACTIVATION_WHY_BIND_THROUGH_FILE, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_NOT_FOUND, true, ENOTDIR,
+     HERO_REASON_NONE,
+     "the path runs through a file as if it were a folder, so no socket can be made there (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_BIND_LOOPS, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_INVALID, true, ELOOP,
+     HERO_REASON_NONE,
+     "the path cannot be followed: its folders run through links that loop, or through more links than the "
+     "system follows (system error {number})"},
+    {HERO_ACTIVATION_WHY_BIND_NAME_LONG, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_INVALID, true, ENAMETOOLONG,
+     HERO_REASON_NONE,
+     "the path, once its links are followed, holds a name longer than this system takes, or is longer than it "
+     "takes (system error {number})"},
+    {HERO_ACTIVATION_WHY_BIND_DENIED, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_DENIED, true, EACCES, EPERM,
+     "this program may not make a socket at the path: a folder on it is not this user's to search, its folder "
+     "not this user's to write, or a rule of the system's keeps the program from it, as macOS's sealed system "
+     "volume does (system error {number})"},
+    {HERO_ACTIVATION_WHY_BIND_READ_ONLY, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_DENIED, true, EROFS,
+     HERO_REASON_NONE,
+     "the path's folder is on a file system mounted read-only, where no socket can be made (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_BIND_UNWRITTEN, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_OTHER, true, EIO,
+     HERO_REASON_NONE,
+     "the system could not write the socket's entry in its folder: an input or output error (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_BIND_REFUSED, HERO_ACTIVATION_AT_BIND, HERO_ACTIVATION_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused to make the socket at the path (system error {number})"},
+
+    /* The wait: poll(2). Its answer of 0, the wait passed, is no error. */
+    {HERO_ACTIVATION_WHY_WAIT_PASSED, HERO_ACTIVATION_AT_WAIT, HERO_ACTIVATION_TIMEOUT, true, 0, HERO_REASON_NONE,
+     "the time allowed passed and no datagram came"},
+    {HERO_ACTIVATION_WHY_WAIT_REFUSED, HERO_ACTIVATION_AT_WAIT, HERO_ACTIVATION_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system's wait for a datagram failed (system error {number})"},
+
+    /* The datagram taken: recvmsg(2). A datagram longer than the room is no
+     * error of the system's: `MSG_TRUNC` says it. */
+    {HERO_ACTIVATION_WHY_RECEIVE_CUT, HERO_ACTIVATION_AT_RECEIVE, HERO_ACTIVATION_LIMIT, true, 0, HERO_REASON_NONE,
+     "the datagram is longer than the room it was received into: its first bytes are there and the rest is "
+     "gone"},
+    {HERO_ACTIVATION_WHY_RECEIVE_REFUSED, HERO_ACTIVATION_AT_RECEIVE, HERO_ACTIVATION_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused to hand over the datagram (system error {number})"},
+
+    /* The clock: `CLOCK_MONOTONIC`, which every POSIX system this layer runs
+     * on has. */
+    {HERO_ACTIVATION_WHY_CLOCK_REFUSED, HERO_ACTIVATION_AT_CLOCK, HERO_ACTIVATION_OTHER, false, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the system's clock that never goes back could not be read, which every system this layer runs on has "
+     "(system error {number})"},
+
+    /* A descriptor handed over, taken into another member's table. */
+    {HERO_ACTIVATION_WHY_ADOPT_NOT_OPEN, HERO_ACTIVATION_AT_ADOPT, HERO_ACTIVATION_INVALID, true, EBADF,
+     HERO_REASON_NONE,
+     "a descriptor the manager's variables promise is not open: the manager handed fewer than they say, or the "
+     "program closed one before taking them (system error {number})"},
+    {HERO_ACTIVATION_WHY_ADOPT_REFUSED, HERO_ACTIVATION_AT_ADOPT, HERO_ACTIVATION_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system refused to take a descriptor handed over (system error {number})"},
+
+#if defined(__APPLE__)
+    /* launchd's sockets: launch(3). */
+    {HERO_ACTIVATION_WHY_NO_JOB, HERO_ACTIVATION_AT_LAUNCHD, HERO_ACTIVATION_NOT_FOUND, true, ESRCH,
+     HERO_REASON_NONE,
+     "this program is no launchd job: launchd did not start it, so it keeps no sockets for it (system error "
+     "{number})"},
+    {HERO_ACTIVATION_WHY_NO_SUCH_SOCKET, HERO_ACTIVATION_AT_LAUNCHD, HERO_ACTIVATION_NOT_FOUND, true, ENOENT,
+     HERO_REASON_NONE,
+     "the job's property list names no socket of that name under `Sockets` (system error {number})"},
+    {HERO_ACTIVATION_WHY_HANDED_ALREADY, HERO_ACTIVATION_AT_LAUNCHD, HERO_ACTIVATION_EXISTS, true, EALREADY,
+     HERO_REASON_NONE,
+     "launchd handed this job the name's sockets already, and it hands them over once (system error {number})"},
+    {HERO_ACTIVATION_WHY_LAUNCHD_INVALID, HERO_ACTIVATION_AT_LAUNCHD, HERO_ACTIVATION_INVALID, true, EINVAL,
+     HERO_REASON_NONE, "launchd refused the name as one it does not take (system error {number})"},
+    {HERO_ACTIVATION_WHY_LAUNCHD_REFUSED, HERO_ACTIVATION_AT_LAUNCHD, HERO_ACTIVATION_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "launchd refused to hand over the name's sockets (system error {number})"},
+#endif
+};
+
+#define HERO_ACTIVATION_REASONS (sizeof hero_activation_reasons / sizeof hero_activation_reasons[0])
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_ACTIVATION_OTHER` where this platform holds no row for it. */
+static int64_t hero_activation_fail_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_row(hero_activation_reasons, HERO_ACTIVATION_REASONS, why);
+
+    hero_activation_kind = row != NULL ? row->kind : HERO_ACTIVATION_OTHER;
+    hero_activation_os = os;
+    hero_activation_why = row != NULL ? why : 0;
+    hero_activation_words[0] = '\0';
+    return -1;
+}
+
+/* The failure the platform's number `code` is at `stage`. */
+static int64_t hero_activation_failed_at(int64_t stage, int64_t code) {
+    return hero_activation_fail_why(hero_reason_of(hero_activation_reasons, HERO_ACTIVATION_REASONS, stage, code), code);
+}
+#else
+/* Windows asks the system nothing here: every call answers unsupported, so
+ * the table holds no row (one place C asks of an array, counted none). */
+static const hero_reason hero_activation_reasons[1] = {{0, 0, 0, false, 0, 0, ""}};
+#define HERO_ACTIVATION_REASONS ((size_t)0)
+#endif
+
+int64_t hero_activation_last_why(void) {
+    return hero_activation_why;
+}
+
+int64_t hero_activation_whys(void) {
+    return (int64_t)HERO_ACTIVATION_REASONS;
+}
+
+int64_t hero_activation_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_ACTIVATION_REASONS ? hero_activation_reasons[row].why : 0;
+}
+
+int64_t hero_activation_why_of(int64_t stage, int64_t number) {
+    return hero_reason_of(hero_activation_reasons, HERO_ACTIVATION_REASONS, stage, number);
+}
+
+int64_t hero_activation_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_activation_reasons, HERO_ACTIVATION_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_activation_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_activation_reasons, HERO_ACTIVATION_REASONS, why), number, buffer, count);
 }
 
 /* THE VALUES KEPT FOR THE PROGRAM: a local listener or a stream an adoption
@@ -174,7 +545,7 @@ int64_t hero_activation_pidfd_check(const char *listed_text, int64_t own_known, 
         return 1;
     }
     if (!hero_activation_digits64(listed_text, &listed)) {
-        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "LISTEN_PIDFDID is no number");
+        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "LISTEN_PIDFDID is no number: a manager writes it as the decimal digits of a pidfd's inode number, 1 to 20 of them");
     }
     if (own_known != 1) {
         return 1;
@@ -263,30 +634,13 @@ int64_t hero_activation_has(int64_t what) {
     return 0;
 }
 
-/* The kind the system's number for a failed socket call is. */
-static int64_t hero_activation_kind_of(int code) {
-    if (code == ENOENT || code == ECONNREFUSED || code == ENOTDIR || code == ENOTSOCK) {
-        return HERO_ACTIVATION_NOT_FOUND;
-    }
-    if (code == EACCES || code == EPERM) {
-        return HERO_ACTIVATION_DENIED;
-    }
-    if (code == EAGAIN || code == ENOBUFS || code == ENOMEM || code == EMFILE || code == ENFILE || code == EMSGSIZE) {
-        return HERO_ACTIVATION_LIMIT;
-    }
-    if (code == EADDRINUSE || code == EEXIST) {
-        return HERO_ACTIVATION_EXISTS;
-    }
-    return HERO_ACTIVATION_OTHER;
-}
-
 /* A datagram socket of the local family, close-on-exec, and on Darwin never
  * raising SIGPIPE; -1, the failure set, where it cannot be made. */
 static int hero_activation_socket(void) {
     int fd = socket(AF_UNIX, SOCK_DGRAM, 0);
 
     if (fd < 0) {
-        (void)hero_activation_fail(hero_activation_kind_of(errno), errno, NULL);
+        (void)hero_activation_failed_at(HERO_ACTIVATION_AT_SOCKET, (int64_t)errno);
         return -1;
     }
     int flags = fcntl(fd, F_GETFD);
@@ -297,8 +651,10 @@ static int hero_activation_socket(void) {
     made = made && setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &one, (socklen_t)sizeof one) == 0;
 #endif
     if (!made) {
-        (void)hero_activation_fail(HERO_ACTIVATION_OTHER, errno, NULL);
+        int code = errno;
+
         (void)close(fd);
+        (void)hero_activation_failed_at(HERO_ACTIVATION_AT_SOCKET, (int64_t)code);
         return -1;
     }
     return fd;
@@ -316,14 +672,19 @@ static bool hero_activation_address(const char *name, struct sockaddr_un *addr, 
         (void)hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "the socket's name is empty");
         return false;
     }
-    if (strncmp(name, "vsock:", 6) == 0) {
-        (void)hero_activation_fail(HERO_ACTIVATION_UNSUPPORTED, 0, "a socket of the virtual machine family is no local socket");
+    /* sd_notify(3), systemd 257.13: `vsock:`, and `vsock-stream:`,
+     * `vsock-dgram:` and `vsock-seqpacket:` forcing the socket's type (until
+     * 2026-12-04 those three were sent to as paths, and told *nothing is
+     * there*). */
+    if (strncmp(name, "vsock:", 6) == 0 || strncmp(name, "vsock-stream:", 13) == 0 || strncmp(name, "vsock-dgram:", 12) == 0 ||
+        strncmp(name, "vsock-seqpacket:", 16) == 0) {
+        (void)hero_activation_fail(HERO_ACTIVATION_UNSUPPORTED, 0, "the address is of the virtual machine family, AF_VSOCK, and this layer sends to local sockets alone");
         return false;
     }
     if (name[0] == '@') {
 #if defined(__linux__)
         if (length > sizeof addr->sun_path) {
-            (void)hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "the abstract name is longer than a socket's address holds");
+            (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_ABSTRACT_LONG, 0);
             return false;
         }
         memcpy(addr->sun_path + 1, name + 1, length - 1);
@@ -336,7 +697,7 @@ static bool hero_activation_address(const char *name, struct sockaddr_un *addr, 
 #endif
     }
     if (length >= sizeof addr->sun_path) {
-        (void)hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "the path is longer than a socket's address holds");
+        (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_PATH_LONG, 0);
         return false;
     }
     memcpy(addr->sun_path, name, length);
@@ -344,13 +705,39 @@ static bool hero_activation_address(const char *name, struct sockaddr_un *addr, 
     return true;
 }
 
+/* A notice to `name` refused with `code`: told by what stands at the path
+ * where the number does not say it, Darwin's `ENOTSOCK` for anything that is
+ * no socket and Linux's `ECONNREFUSED` for that and for a socket file nothing
+ * receives on alike (measured 2026-12-04, above). `stat`, since the send
+ * follows a link as it does: a folder, anything else that is no socket; a
+ * socket file, and a path that cannot be asked, keep the number's own row.
+ * An abstract name has no file: Linux's `ECONNREFUSED` there is a name
+ * nothing is bound at. */
+static int64_t hero_activation_refused_at(const char *name, bool abstract, int code) {
+    struct stat info;
+
+#if defined(__linux__)
+    if (abstract && code == ECONNREFUSED) {
+        return hero_activation_fail_why(HERO_ACTIVATION_WHY_ABSTRACT_NONE, (int64_t)code);
+    }
+#endif
+    if (!abstract && (code == ENOTSOCK || code == ECONNREFUSED) && stat(name, &info) == 0 && !S_ISSOCK(info.st_mode)) {
+        return hero_activation_fail_why(S_ISDIR(info.st_mode) ? HERO_ACTIVATION_WHY_PATH_FOLDER : HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET,
+                                        (int64_t)code);
+    }
+    return hero_activation_failed_at(HERO_ACTIVATION_AT_SEND, (int64_t)code);
+}
+
 int64_t hero_activation_notify(const char *name, const void *data, uint64_t count) {
     struct sockaddr_un addr;
     socklen_t size = 0;
     bool abstract = false;
 
-    if (data == NULL || count == 0 || count > HERO_ACTIVATION_NOTICE_MOST) {
-        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "a notice holds 1 to 4,096 bytes");
+    if (data == NULL || count == 0) {
+        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "a notice of no bytes");
+    }
+    if (count > HERO_ACTIVATION_NOTICE_MOST) {
+        return hero_activation_fail_why(HERO_ACTIVATION_WHY_NOTICE_LONG, 0);
     }
     if (!hero_activation_address(name, &addr, &size, &abstract)) {
         return -1;
@@ -363,9 +750,10 @@ int64_t hero_activation_notify(const char *name, const void *data, uint64_t coun
     int flags = fcntl(fd, F_GETFL);
 
     if (flags < 0 || fcntl(fd, F_SETFL, flags | O_NONBLOCK) != 0) {
-        (void)hero_activation_fail(HERO_ACTIVATION_OTHER, errno, NULL);
+        int code = errno;
+
         (void)close(fd);
-        return -1;
+        return hero_activation_failed_at(HERO_ACTIVATION_AT_SOCKET, (int64_t)code);
     }
 #if defined(MSG_NOSIGNAL)
     int options = MSG_NOSIGNAL;
@@ -381,9 +769,9 @@ int64_t hero_activation_notify(const char *name, const void *data, uint64_t coun
 
     (void)close(fd);
     if (sent < 0) {
-        return hero_activation_fail(hero_activation_kind_of(code), code, NULL);
+        return hero_activation_refused_at(name, abstract, code);
     }
-    return sent == (ssize_t)count ? 0 : hero_activation_fail(HERO_ACTIVATION_OTHER, 0, "the system sent part of a datagram");
+    return sent == (ssize_t)count ? 0 : hero_activation_fail_why(HERO_ACTIVATION_WHY_DATAGRAM_CUT, 0);
 }
 
 int64_t hero_activation_receive(const char *path, int64_t within_ms, void *buffer, uint64_t n) {
@@ -391,8 +779,11 @@ int64_t hero_activation_receive(const char *path, int64_t within_ms, void *buffe
     socklen_t size = 0;
     bool abstract = false;
 
-    if (within_ms < 0 || buffer == NULL || n == 0) {
-        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "a wait below 0, or a buffer of no bytes");
+    if (within_ms < 0) {
+        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "a wait below 0");
+    }
+    if (buffer == NULL || n == 0) {
+        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "no room to receive a datagram into");
     }
     if (!hero_activation_address(path, &addr, &size, &abstract)) {
         return -1;
@@ -406,7 +797,7 @@ int64_t hero_activation_receive(const char *path, int64_t within_ms, void *buffe
         int code = errno;
 
         (void)close(fd);
-        return hero_activation_fail(hero_activation_kind_of(code), code, NULL);
+        return hero_activation_failed_at(HERO_ACTIVATION_AT_BIND, (int64_t)code);
     }
     int64_t answer = -1;
     struct pollfd watched = {.fd = fd, .events = POLLIN, .revents = 0};
@@ -416,9 +807,9 @@ int64_t hero_activation_receive(const char *path, int64_t within_ms, void *buffe
         ready = poll(&watched, 1, within_ms > (int64_t)INT_MAX ? INT_MAX : (int)within_ms);
     } while (ready < 0 && errno == EINTR);
     if (ready < 0) {
-        answer = hero_activation_fail(HERO_ACTIVATION_OTHER, errno, NULL);
+        answer = hero_activation_failed_at(HERO_ACTIVATION_AT_WAIT, (int64_t)errno);
     } else if (ready == 0) {
-        answer = hero_activation_fail(HERO_ACTIVATION_TIMEOUT, 0, NULL);
+        answer = hero_activation_fail_why(HERO_ACTIVATION_WHY_WAIT_PASSED, 0);
     } else {
         struct iovec part = {.iov_base = buffer, .iov_len = (size_t)n};
         struct msghdr message;
@@ -426,12 +817,17 @@ int64_t hero_activation_receive(const char *path, int64_t within_ms, void *buffe
         memset(&message, 0, sizeof message);
         message.msg_iov = &part;
         message.msg_iovlen = 1;
-        ssize_t got = recvmsg(fd, &message, 0);
+        ssize_t got;
 
+        /* A signal before the datagram is taken is asked again, as the send
+         * and the wait are (until 2026-12-04 it was told). */
+        do {
+            got = recvmsg(fd, &message, 0);
+        } while (got < 0 && errno == EINTR);
         if (got < 0) {
-            answer = hero_activation_fail(hero_activation_kind_of(errno), errno, NULL);
+            answer = hero_activation_failed_at(HERO_ACTIVATION_AT_RECEIVE, (int64_t)errno);
         } else if ((message.msg_flags & MSG_TRUNC) != 0) {
-            answer = hero_activation_fail(HERO_ACTIVATION_LIMIT, 0, "the datagram is longer than the buffer");
+            answer = hero_activation_fail_why(HERO_ACTIVATION_WHY_RECEIVE_CUT, 0);
         } else {
             answer = (int64_t)got;
         }
@@ -469,16 +865,16 @@ int64_t hero_activation_count_for(const char *pid_text, const char *count_text, 
         return 0;
     }
     if (!hero_activation_digits(pid_text, &listed)) {
-        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "LISTEN_PID is no number");
+        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "LISTEN_PID is no number: a manager writes it as the decimal digits of this process's id, 1 to 17 of them");
     }
     if (listed != pid) {
         return 0;
     }
     if (!hero_activation_digits(count_text, &count)) {
-        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "LISTEN_FDS is no number");
+        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "LISTEN_FDS is no number: a manager writes it as the decimal digits of how many descriptors it handed over, 1 to 17 of them");
     }
     if (count > HERO_ACTIVATION_MOST) {
-        return hero_activation_fail(HERO_ACTIVATION_LIMIT, 0, "LISTEN_FDS is above 4,096");
+        return hero_activation_fail_why(HERO_ACTIVATION_WHY_FDS_MOST, 0);
     }
     return count;
 }
@@ -547,7 +943,7 @@ int64_t hero_activation_monotonic_usec(void) {
     struct timespec now;
 
     if (clock_gettime(CLOCK_MONOTONIC, &now) != 0) {
-        return hero_activation_fail(HERO_ACTIVATION_OTHER, errno, NULL);
+        return hero_activation_failed_at(HERO_ACTIVATION_AT_CLOCK, (int64_t)errno);
     }
     return (int64_t)now.tv_sec * 1000000 + (int64_t)(now.tv_nsec / 1000);
 }
@@ -603,21 +999,23 @@ static bool hero_activation_is_queue(int fd) {
 }
 
 /* The failure a member's kind `said` is, for the descriptor handed over:
- * -1, or -2 where the member closed it (its table was full). */
+ * -1, or -2 where the member closed it (its table was full). A table full
+ * and a descriptor held are this layer's findings; a descriptor not open is
+ * the member's `EBADF`; any other answer is told by its number. */
 static int hero_activation_refused(int64_t said, int64_t os) {
     if (said == HERO_ACTIVATION_LIMIT) {
-        (void)hero_activation_fail(HERO_ACTIVATION_LIMIT, os, "the table of local sockets or streams is full");
+        (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_TABLE_FULL, os);
         return -2;
     }
     if (said == HERO_ACTIVATION_NOT_FOUND) {
-        (void)hero_activation_fail(HERO_ACTIVATION_INVALID, os, "a descriptor handed over is not open");
+        (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_ADOPT_NOT_OPEN, os);
         return -1;
     }
     if (said == HERO_ACTIVATION_EXISTS) {
-        (void)hero_activation_fail(HERO_ACTIVATION_EXISTS, 0, "a descriptor handed over is held already");
+        (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_HELD, 0);
         return -1;
     }
-    (void)hero_activation_fail(HERO_ACTIVATION_OTHER, os, NULL);
+    (void)hero_activation_failed_at(HERO_ACTIVATION_AT_ADOPT, os);
     return -1;
 }
 
@@ -708,7 +1106,7 @@ static int hero_activation_take_local(int fd, hero_activation_entry *entry) {
         } else {
             (void)hero_stream_close((hero_stream *)(uintptr_t)made);
         }
-        (void)hero_activation_fail(HERO_ACTIVATION_LIMIT, 0, "more local sockets and streams were handed over than the layer keeps");
+        (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_KEPT_FULL, 0);
         return -2;
     }
     entry->kind = kind;
@@ -730,7 +1128,7 @@ static int hero_activation_take(int fd, hero_activation_entry *entry) {
 
         if (number < 0) {
             (void)hero_net_close(socket_taken);
-            (void)hero_activation_fail(HERO_ACTIVATION_OTHER, 0, "the socket could not be numbered");
+            (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_UNNUMBERED, 0);
             return -2;
         }
         entry->kind = kind == HERO_NET_ADOPTED_LISTENER ? HERO_ACTIVATION_ENTRY_LISTENER
@@ -759,18 +1157,18 @@ static int hero_activation_take(int fd, hero_activation_entry *entry) {
         return 1;
     }
     if (said == HERO_NET_LIMIT) {
-        (void)hero_activation_fail(HERO_ACTIVATION_LIMIT, hero_net_last_os_error(), "the socket table is full");
+        (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_TABLE_FULL, hero_net_last_os_error());
         return -2;
     }
     if (said == HERO_NET_NOT_OPEN) {
-        (void)hero_activation_fail(HERO_ACTIVATION_INVALID, hero_net_last_os_error(), "a descriptor handed over is not open");
+        (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_ADOPT_NOT_OPEN, hero_net_last_os_error());
         return -1;
     }
     if (said == HERO_NET_IN_USE) {
-        (void)hero_activation_fail(HERO_ACTIVATION_EXISTS, 0, "a descriptor handed over is held already");
+        (void)hero_activation_fail_why(HERO_ACTIVATION_WHY_HELD, 0);
         return -1;
     }
-    (void)hero_activation_fail(HERO_ACTIVATION_OTHER, hero_net_last_os_error(), NULL);
+    (void)hero_activation_failed_at(HERO_ACTIVATION_AT_ADOPT, hero_net_last_os_error());
     return -1;
 }
 
@@ -784,7 +1182,7 @@ int64_t hero_activation_inherit(hero_activation_entry *entries, uint64_t n) {
         return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "the room is below the descriptors handed over");
     }
     if (atomic_exchange(&hero_activation_spent, 1) != 0) {
-        return hero_activation_fail(HERO_ACTIVATION_EXISTS, 0, "the descriptors were taken once already");
+        return hero_activation_fail_why(HERO_ACTIVATION_WHY_SPENT, 0);
     }
     for (int64_t at = 0; at < count; at += 1) {
         if (hero_activation_take((int)(3 + at), &entries[at]) < 0) {
@@ -797,27 +1195,25 @@ int64_t hero_activation_inherit(hero_activation_entry *entries, uint64_t n) {
 
 int64_t hero_activation_launchd(const char *name, hero_activation_entry *entries, uint64_t n) {
 #if defined(__APPLE__)
-    if (name == NULL || name[0] == '\0' || entries == NULL || n < HERO_ACTIVATION_LAUNCHD_MOST) {
-        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "a name that is empty, or room for fewer than 64 sockets");
+    if (name == NULL || name[0] == '\0') {
+        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "the name is empty");
+    }
+    if (entries == NULL || n < HERO_ACTIVATION_LAUNCHD_MOST) {
+        return hero_activation_fail(HERO_ACTIVATION_INVALID, 0, "room for fewer than 64 sockets");
     }
     int *fds = NULL;
     size_t count = 0;
     int said = launch_activate_socket(name, &fds, &count);
 
     if (said != 0) {
-        int64_t kind = said == ESRCH || said == ENOENT ? HERO_ACTIVATION_NOT_FOUND
-                       : said == EALREADY             ? HERO_ACTIVATION_EXISTS
-                       : said == EINVAL               ? HERO_ACTIVATION_INVALID
-                                                      : HERO_ACTIVATION_OTHER;
-
-        return hero_activation_fail(kind, said, NULL);
+        return hero_activation_failed_at(HERO_ACTIVATION_AT_LAUNCHD, (int64_t)said);
     }
     if (count > HERO_ACTIVATION_LAUNCHD_MOST) {
         for (size_t at = 0; at < count; at += 1) {
             (void)close(fds[at]);
         }
         hero_layer_free(fds);
-        return hero_activation_fail(HERO_ACTIVATION_LIMIT, 0, "launchd handed over more than 64 sockets");
+        return hero_activation_fail_why(HERO_ACTIVATION_WHY_LAUNCHD_MOST, 0);
     }
     for (size_t at = 0; at < count; at += 1) {
         int taken = hero_activation_take(fds[at], &entries[at]);

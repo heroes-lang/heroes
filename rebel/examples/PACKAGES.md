@@ -1,6 +1,6 @@
 # Rebel 0.1.0: every package, for a program that uses it
 
-Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,150 functions, 1,064 records, 414 variants and 1,608 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
+Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,150 functions, 1,064 records, 414 variants and 1,613 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
 
 ## How to take Rebel
 
@@ -754,13 +754,14 @@ Layer 0, named `use <rebel>/os`, [its reference](https://heroes-lang.org/rebel/o
 The process's world: its environment, its working folder, the folders the system keeps for a program's data, state, cache, settings and sockets, who it runs as and on what machine, the machine's processes listed, users and groups found and the user changed, the signals it counts, a URL or a file handed to the application the user's system keeps for it, and a file shown selected in the system's file manager.
 
 - `constant NOT_FOUND: str`, value `codes.NOT_FOUND`: A variable that is not set, or a name the machine does not give.
-- `constant FILE_NOT_FOUND: str`, value `codes.FILE_NOT_FOUND`: A path given to `change_dir` names nothing.
+- `constant FILE_NOT_FOUND: str`, value `codes.FILE_NOT_FOUND`: A path names nothing: one given to `change_dir`, or one handed to be opened or shown.
 - `constant NOT_A_DIRECTORY: str`, value `codes.NOT_A_DIRECTORY`: A path given to `change_dir` names something that is not a folder.
 - `constant PERMISSION: str`, value `codes.PERMISSION`: The system refuses this to the program.
 - `constant INVALID: str`, value `codes.INVALID`: The input is not what the function reads; the message says where.
 - `constant LIMIT: str`, value `codes.LIMIT`: The system has no more of what the call needs.
 - `constant UNSUPPORTED: str`, value `codes.UNSUPPORTED`: This platform has no such thing: a user id on Windows, the size of an output that is not a terminal.
 - `constant NOT_TEXT: str`, value `codes.NOT_TEXT`: Bytes the system holds that are not UTF-8, so no `str`.
+- `constant DOES_NOT_FIT: str`, value `codes.DOES_NOT_FIT`: A number the system answered is larger than the 63 bits it is answered in: a process's time past about 292 years of a processor's.
 - `constant FAILED: str`, value `codes.FAILED`: The system refused for a reason none of the other codes names; the message carries the system's own number.
 - `record RawVariable(name: [u8], value: [u8])`: What `env_all_bytes` answers for one variable: its name and its value as the system holds them, which need not be UTF-8.
 - `function env(name: str) -> str?`, called `os.env(name)`: The value of the environment variable `name`. Fails `not_found`, `not_text`, `invalid`.
@@ -779,9 +780,9 @@ The process's world: its environment, its working folder, the folders the system
 - `function state_dir() -> str?`, called `os.state_dir()`: The folder every program keeps in what outlasts a restart but is not worth carrying to another machine, a history, a log, where a window stood, each under a name of its own. Fails as `home_dir` does.
 - `function runtime_dir() -> str?`, called `os.runtime_dir()`: The folder of the user's own sockets, pipes and locks, private to the user and gone with the session, each program's under a name of its own. Fails `not_found`, `unsupported`, `not_text`.
 - `function executable_path() -> str?`, called `os.executable_path()`: The path of the program's own executable, absolute and with its links followed. Fails `not_found`, `not_text`.
-- `function open_url(url: str) -> ()?`, called `os.open_url(url)`: Opens `url` in the application the user's system keeps for it, a browser or a mail program, and returns once the system has taken it. Fails `invalid`, `not_found`, `unsupported`, `failed`.
-- `function open_path(path: str) -> ()?`, called `os.open_path(path)`: Opens the file or the folder `path` names in the application the user's system keeps for its kind, and returns once the system has taken it. Fails `file_not_found`, `invalid`, `unsupported`, `failed`.
-- `function reveal_path(path: str) -> ()?`, called `os.reveal_path(path)`: Shows the file or the folder `path` names selected in the system's file manager, Finder, Explorer or the desktop's own, as a program's "Show in Finder" after a download, and returns once the system has taken it. Fails `file_not_found`, `invalid`, `not_found`, `unsupported`, `failed`.
+- `function open_url(url: str) -> ()?`, called `os.open_url(url)`: Opens `url` in the application the user's system keeps for it, a browser or a mail program, and returns once the system has taken it. Fails `invalid`, `limit`, `not_found`, `unsupported`, `failed`.
+- `function open_path(path: str) -> ()?`, called `os.open_path(path)`: Opens the file or the folder `path` names in the application the user's system keeps for its kind, and returns once the system has taken it. Fails `file_not_found`, `invalid`, `limit`, `not_found`, `unsupported`, `failed`.
+- `function reveal_path(path: str) -> ()?`, called `os.reveal_path(path)`: Shows the file or the folder `path` names selected in the system's file manager, Finder, Explorer or the desktop's own, as a program's "Show in Finder" after a download, and returns once the system has taken it. Fails `file_not_found`, `invalid`, `permission`, `not_found`, `limit`, `unsupported`, `failed`.
 - `record TerminalSize(columns: i64, rows: i64)`: What `terminal_size` answers: how many characters the terminal shows.
 - `variant System = .darwin | .linux | .windows | .other`: Which system a program runs on, the one it was built for: Darwin, Linux, Windows, or another that keeps POSIX's rules.
 - `variant Architecture = .x86_64 | .arm64 | .other`: Which processor architecture a program is built for: x86-64, arm64, or another.
@@ -803,9 +804,9 @@ The process's world: its environment, its working folder, the folders the system
 - `function architecture() -> Architecture`, called `os.architecture()`: The processor architecture the program was built for.
 - `function system_version() -> str?`, called `os.system_version()`: The system's version as the system writes it. Fails `not_text`.
 - `function user_name() -> str?`, called `os.user_name()`: The name of the user the process runs as. Fails `not_found`, `not_text`.
-- `function process_times() -> ProcessTimes?`, called `os.process_times()`: The processor time the process has spent so far, in its own code and in the system's on its behalf, every thread counted. Fails with the system's code where it cannot be read.
+- `function process_times() -> ProcessTimes?`, called `os.process_times()`: The processor time the process has spent so far, in its own code and in the system's on its behalf, every thread counted. Fails `does_not_fit`.
 - `function load_average() -> LoadAverage?`, called `os.load_average()`: The system's load averages over the last one, five and fifteen minutes, in thousandths, in one reading. Fails `unsupported`.
-- `function memory() -> Memory?`, called `os.memory()`: The machine's memory, all of it and what is available now, in bytes, in one reading. Fails `unsupported`.
+- `function memory() -> Memory?`, called `os.memory()`: The machine's memory, all of it and what is available now, in bytes, in one reading. Fails `unsupported`, `does_not_fit`.
 - `variant AccountId = .number(value: i64) | .sid(text: str)`: The id of a user or of a group as the system writes it: a number where the system numbers its accounts, a security identifier where it does not.
 - `record User(name: str, id: AccountId, group_id: AccountId?, home: str?)`: A user as the system records it, found by `user_named` or `user_identified`.
 - `record Group(name: str?, id: AccountId)`: A group as the system records it, found by `group_named` or `group_identified`, or listed by `groups_of`.
@@ -816,17 +817,17 @@ The process's world: its environment, its working folder, the folders the system
 - `record NetworkCounters(name: str, bytes_received: i64, bytes_sent: i64, packets_received: i64, packets_sent: i64, errors_received: i64, errors_sent: i64, dropped_received: i64, dropped_sent: i64)`: What `network_counters` answers for one network interface: what it has carried since the machine started, every count at or above 0.
 - `function cpu_times() -> CpuTimes?`, called `os.cpu_times()`: The time every processor of the machine has spent since it started, summed, in microseconds, in one reading. Fails `unsupported`.
 - `function cpu_usage(before: CpuTimes, after: CpuTimes) -> f64?`, called `os.cpu_usage(before: before, after: after)`: The share of the machine's processors' time that was busy between two readings, in percent, from 0.0 to 100.0, as psutil's `cpu_percent` answers. Fails `invalid`.
-- `function process_usage(id: i64) -> ProcessUsage?`, called `os.process_usage(id)`: What the process `id` holds and has spent, read at one moment: its resident and virtual memory, and its time in its own code and the system's. Fails `invalid`, `not_found`, `permission`, `unsupported`.
+- `function process_usage(id: i64) -> ProcessUsage?`, called `os.process_usage(id)`: What the process `id` holds and has spent, read at one moment: its resident and virtual memory, and its time in its own code and the system's. Fails `invalid`, `not_found`, `permission`, `unsupported`, `does_not_fit`.
 - `function network_counters() -> [NetworkCounters]?`, called `os.network_counters()`: The counters of every network interface of the machine, in the system's order, each since the machine started. Fails `unsupported`, `not_text`.
 - `function processes() -> [Process]?`, called `os.processes()`: Every process of the machine this program may read, in ascending order of id, at one moment: a monitor's table, with no `ps`. Fails `unsupported`.
-- `function user_named(name: str) -> User?`, called `os.user_named(name)`: The user named `name`: its id, home and primary group, as the system's record of users holds them, which a directory service may be the source of. Fails `invalid`, `not_found`.
-- `function user_identified(id: AccountId) -> User?`, called `os.user_identified(id)`: The user whose id is `id`, as `user_named` answers it. Fails `invalid`, `not_found`.
+- `function user_named(name: str) -> User?`, called `os.user_named(name)`: The user named `name`: its id, home and primary group, as the system's record of users holds them, which a directory service may be the source of. Fails `invalid`, `not_found`, `permission`, `limit`, `failed`.
+- `function user_identified(id: AccountId) -> User?`, called `os.user_identified(id)`: The user whose id is `id`, as `user_named` answers it. Fails `invalid`, `not_found`, `permission`, `limit`, `failed`.
 - `function group_named(name: str) -> Group?`, called `os.group_named(name)`: The group named `name`: its id. Fails `not_found`.
 - `function group_identified(id: AccountId) -> Group?`, called `os.group_identified(id)`: The group whose id is `id`, as `group_named` answers it. Fails as `user_identified` does.
 - `function groups_of(user: str) -> [Group]?`, called `os.groups_of(user)`: The groups the user named `user` belongs to, in the system's order, each once. Fails as `user_named` does.
-- `function change_user(name: str) -> ()?`, called `os.change_user(name)`: Changes the user and the groups this process runs as to those of the user named `name`: its other groups, then its group, then its user, all of the real, effective and saved ids at once, every thread of the process changed, and the process unable to take back the user it was. Fails `invalid`, `not_found`, `permission`, `failed`, `unsupported`.
+- `function change_user(name: str) -> ()?`, called `os.change_user(name)`: Changes the user and the groups this process runs as to those of the user named `name`: its other groups, then its group, then its user, all of the real, effective and saved ids at once, every thread of the process changed, and the process unable to take back the user it was. Fails `invalid`, `not_found`, `permission`, `limit`, `failed`, `unsupported`.
 - `function random_bytes(count: i64) -> [u8]?`, called `os.random_bytes(count)`: `count` bytes from the system's generator for keys, fit for a unique name or a key. Fails `invalid`.
-- `function terminal_size() -> TerminalSize?`, called `os.terminal_size()`: The size of the terminal the process's standard output is, in one reading. Fails `unsupported`.
+- `function terminal_size() -> TerminalSize?`, called `os.terminal_size()`: The size of the terminal the process's standard output is, in one reading. Fails `unsupported`, `permission`.
 - `function catch_stop() -> ()?`, called `os.catch_stop()`: Makes Ctrl-C and SIGTERM, on Windows Ctrl-C, Ctrl-Break and the console closing, ask the program's stop instead of ending it; a second one still ends it. Fails `invalid`, `failed`.
 - `function ask_stop()`, called `os.ask_stop()`: Asks the program's own stop, from any thread: from this call every call that waits fails `stopped`, as after a signal `catch_stop` caught.
 - `function is_stop_asked() -> bool`, called `os.is_stop_asked()`: Whether the stop was asked, by a signal after `catch_stop` or by `ask_stop`: a loop that works between its waits asks it between two pieces of work.
@@ -2930,7 +2931,7 @@ The system's printers: the printers this machine knows listed with their state, 
 - `constant NOT_FOUND: str`, value `"not_found"`: No printer of that name, no paper of that name on the printer, no job of that number on the printer, or no default printer.
 - `constant PERMISSION: str`, value `"permission"`: The system refuses this to the program: the job is another user's, or the print service asks for credentials.
 - `constant LIMIT: str`, value `"limit"`: The system has no memory, or the printer no room for another job.
-- `constant UNSUPPORTED: str`, value `"unsupported"`: This machine has no print system the package reaches (Linux with no CUPS library, or no scheduler running), or the printer takes no such setting (two sides on a printer of one, colour on one of grey).
+- `constant UNSUPPORTED: str`, value `"unsupported"`: This machine has no print system the package reaches (Linux with no CUPS library or one older than CUPS 2.0, no scheduler answering, Windows' spooler stopped), or the printer takes no such setting or does not say it does (two sides on a printer of one, colour on one of grey, PDF on one that takes none).
 - `constant TIMEOUT: str`, value `"timeout"`: The job had not ended when the time given ran out.
 - `constant STOPPED: str`, value `"stopped"`: The program's stop was asked while the call waited.
 - `constant FAILED: str`, value `"failed"`: The system refused for a reason none of the above names, a printer that takes no job now among them; the message carries the system's words.
@@ -5953,8 +5954,8 @@ Another program run, fed, read and waited for: a command built as a record, run 
 - `function start(c: Command) -> Child?`, called `process.start(c)`: A child running `c`, begun and not waited for: the program writes to its input and reads its output and its error through the `io.Stream`s of the answer, then ends it with `wait`, or gives it up with `release`. Fails as `run` does.
 - `function wait(@child: Child) -> Status?`, called `process.wait(@child)`: How `child` ended, waiting for it. Fails `invalid`, `failed`.
 - `function has_ended(@child: Child) -> bool?`, called `process.has_ended(@child)`: Whether `child` has ended, never waiting for it: `true` once it has, its status kept for `wait`. Fails as `wait` does.
-- `function terminate(child: Child) -> ()?`, called `process.terminate(child)`: Asks `child` to end: SIGTERM on POSIX, which a program may catch to end cleanly, or not end at all. Fails `unsupported`, `invalid`.
-- `function kill(child: Child) -> ()?`, called `process.kill(child)`: Ends `child` at once: SIGKILL on POSIX, and on Windows the end of its process with the exit code 1. Fails `invalid`, `failed`.
+- `function terminate(child: Child) -> ()?`, called `process.terminate(child)`: Asks `child` to end: SIGTERM on POSIX, which a program may catch to end cleanly, or not end at all. Fails `unsupported`, `invalid`, `permission`, `failed`.
+- `function kill(child: Child) -> ()?`, called `process.kill(child)`: Ends `child` at once: SIGKILL on POSIX, and on Windows the end of its process with the exit code 1. Fails `invalid`, `permission`, `failed`.
 - `function release(@child: Child) -> ()?`, called `process.release(@child)`: Gives `child` up: every end of its pipes the program did not close is closed and its process given back, so nothing of it is the program's. Fails with the code of the first end that could not be closed; the rest is given up either way.
 - `function cpu_of(child: Child) -> CpuTime?`, called `process.cpu_of(child)`: The CPU time `child` used, once `wait` or `has_ended` has seen it end. Fails `invalid`.
 - `function usage_of(child: Child) -> os.ProcessUsage?`, called `process.usage_of(child)`: What `child` holds and has spent now, while it runs: its resident and virtual memory and the processor time it has used, as `os.process_usage` reads a process. Fails `invalid`.
@@ -5963,7 +5964,7 @@ Another program run, fed, read and waited for: a command built as a record, run 
 - `function wait_or_signal(@child: Child) -> State?`, called `process.wait_or_signal(@child)`: How `child` ended, the signal that stopped it, or `.running` where a signal the program counts came first: the first of the three, as a shell's `fg` and `wait` end on Ctrl-C as well as on Ctrl-Z, with nothing asked at intervals. Fails as `wait` does.
 - `function send_signal(child: Child, signal: os.Signal) -> ()?`, called `process.send_signal(child, signal)`: Sends `signal` to `child` alone: a stop, a going on, Ctrl-C's, or any other signal `os.Signal` names (POSIX). Fails `invalid`, `unsupported`.
 - `function send_group_signal(child: Child, signal: os.Signal) -> ()?`, called `process.send_group_signal(child, signal)`: Sends `signal` to every process of the group `child` stands in, its own children included: what a shell sends a job to stop it, continue it or end it (POSIX). Fails `invalid`, `unsupported`.
-- `function give_terminal(child: Child, terminal: io.Stream) -> ()?`, called `process.give_terminal(child, terminal)`: Puts the group `child` stands in in front at the terminal `terminal`, so Ctrl-C, Ctrl-Z and the terminal's reads reach that group and not this process: what a shell does for the job it runs in front (POSIX). Fails `unsupported`, `invalid`.
+- `function give_terminal(child: Child, terminal: io.Stream) -> ()?`, called `process.give_terminal(child, terminal)`: Puts the group `child` stands in in front at the terminal `terminal`, so Ctrl-C, Ctrl-Z and the terminal's reads reach that group and not this process: what a shell does for the job it runs in front (POSIX). Fails `unsupported`, `invalid`, `permission`.
 - `function take_terminal(terminal: io.Stream) -> ()?`, called `process.take_terminal(terminal)`: Puts this process's own group in front at `terminal` again: what a shell does once the job it ran in front ended or stopped (POSIX). Fails `unsupported`.
 - `function holds_terminal(terminal: io.Stream) -> bool?`, called `process.holds_terminal(terminal)`: Whether this process's own group is in front at `terminal`: a shell takes job control only where it holds its terminal (POSIX). Fails `unsupported`.
 - `function is_success(status: Status) -> bool`, called `process.is_success(status)`: Whether `status` says the child ended by itself with the exit code 0.
@@ -8535,9 +8536,11 @@ Layer 5, named `use <rebel>/syslog`, [its reference](https://heroes-lang.org/reb
 
 The system's own log: a daemon's lines where the system keeps its log and its tools read it.
 
-- `constant INVALID: str`, value `"invalid"`: The code of a name, a line or a socket the package refuses.
+- `constant INVALID: str`, value `"invalid"`: The code of a name, a line or a socket the package refuses: a path longer than a socket's address holds, or one that loops; a file at the path that is no socket, or a stream's socket there, where a log takes datagrams.
 - `constant UNSUPPORTED: str`, value `"unsupported"`: The code of a log this system does not have.
-- `constant NOT_FOUND: str`, value `"not_found"`: The code of a socket nothing answers at, or a source nobody registered.
+- `constant NOT_FOUND: str`, value `"not_found"`: The code of a socket's path nothing stands at, or one that runs through a file, and of a source nobody registered.
+- `constant CLOSED: str`, value `"closed"`: The code of a socket file nothing receives on: the log that made it has stopped, and the file stays.
+- `constant IS_A_DIRECTORY: str`, value `"is_a_directory"`: The code of a folder at a socket's path.
 - `constant PERMISSION: str`, value `"permission"`: The code of a system that refuses the program: a socket's permission, the registry's.
 - `constant LIMIT: str`, value `"limit"`: The code of a log whose queue is full, or a line longer than it takes.
 - `constant EXISTS: str`, value `"exists"`: The code of a source registered already.
@@ -8554,7 +8557,7 @@ The system's own log: a daemon's lines where the system keeps its log and its to
 - `function open_socket(name: str, destination: Destination, socket: str) -> Log?`, called `syslog.open_socket(name: name, destination, socket: socket)`: A log whose lines go to the socket at `socket` in the journal's protocol or the syslog line, wherever it stands: a journal in a container, a syslog daemon of the program's own. Fails `invalid`, `unsupported`.
 - `function encode_journal(name: str, level: Level, line: str) -> [u8]?`, called `syslog.encode_journal(name: name, level, line: line)`: The bytes of the journal entry one line is, in the journal's native protocol: `MESSAGE`, `PRIORITY`, `SYSLOG_FACILITY` (3, a daemon's) and `SYSLOG_IDENTIFIER`, a line holding a newline in the protocol's binary form. Fails `invalid`.
 - `function format_syslog(name: str, level: Level, line: str, pid: i64, at: time.DateTime) -> str?`, called `syslog.format_syslog(name: name, level, line: line, pid, at)`: The classic syslog line one line is, as the C library's `syslog(3)` writes it to `/dev/log`: `<PRI>Mmm dd hh:mm:ss name[pid]: line`. Fails `invalid`.
-- `function write(log: Log, level: Level, line: str) -> ()?`, called `syslog.write(log, level, line)`: Writes `line` to `log` at `level`, never waiting. Fails `invalid`, `not_found`, `permission`, `limit`, `unsupported`, `failed`.
+- `function write(log: Log, level: Level, line: str) -> ()?`, called `syslog.write(log, level, line)`: Writes `line` to `log` at `level`, never waiting. Fails `invalid`, `not_found`, `closed`, `is_a_directory`, `permission`, `limit`, `unsupported`, `failed`.
 - `function install_source(name: str) -> ()?`, called `syslog.install_source(name)`: Registers `name` as a source of the Event Log's Application log, with `EventCreate.exe` as its message file, so the Event Viewer shows each line whole. Fails `invalid`, `exists`, `permission`, `unsupported`.
 - `function remove_source(name: str) -> ()?`, called `syslog.remove_source(name)`: Removes what `install_source` registered. Fails `invalid`, `not_found`, `permission`, `unsupported`.
 
@@ -8568,9 +8571,10 @@ A service of the system installed, started, stopped, asked and removed by anothe
 - `constant INVALID: str`, value `"invalid"`: An argument out of its range: a name that is not 1 to `NAME_MOST` bytes of ASCII letters, digits, `.`, `_` and `-`; a text holding a zero byte, or a description or a setting systemd reads bare that it would change; a program or a folder that is not absolute; a variable's name that is no name; a restart delay out of range.
 - `constant EXISTS: str`, value `"exists"`: A service of that name is installed or known to the manager already.
 - `constant NOT_FOUND: str`, value `"not_found"`: No service of that name is installed: no unit or job the manager knows, no file at `path_of`'s path for `remove`.
-- `constant PERMISSION: str`, value `"permission"`: The system refuses the program what the call does: a system service is installed, started and removed by an administrator (root on Linux and macOS).
-- `constant TIMEOUT: str`, value `"timeout"`: The service did not reach the state asked in the span given, or a manager's program did not answer in a minute.
-- `constant LIMIT: str`, value `"limit"`: The system has no memory left for the call.
+- `constant FILE_NOT_FOUND: str`, value `"file_not_found"`: The program a service of the Service Control Manager runs names nothing: it was moved or deleted after the install.
+- `constant PERMISSION: str`, value `"permission"`: The system refuses the program what the call does: a system service is installed, started and removed by an administrator (root on Linux and macOS); on Windows a service's own security may refuse a question too.
+- `constant TIMEOUT: str`, value `"timeout"`: The service did not reach the state asked in the span given, or took no stop in it while it was starting or stopping; a manager's program did not answer in a minute; or the Service Control Manager waited on a service past its 30 seconds.
+- `constant LIMIT: str`, value `"limit"`: The system, or the layer below this package, has no memory left for the call.
 - `constant UNSUPPORTED: str`, value `"unsupported"`: This system has no manager this package reaches, or the manager has no form for what is asked: a Linux not booted with systemd, a user's service or a working folder on Windows, a restart at every exit on Windows.
 - `constant FAILED: str`, value `"failed"`: The system refused for a reason none of the above names; the message carries its own words.
 - `constant NAME_MOST: i64`, value `247`: The longest service name, in bytes: systemd's longest unit name, 255 bytes with `.service` (measured with systemd 257 on 2026-11-24).
@@ -8604,10 +8608,11 @@ The program as a service of the system that starts it.
 - `constant EXISTS: str`, value `"exists"`: This program started a service already.
 - `constant CLOSED: str`, value `"closed"`: No service stands: none was started, or `end` ran.
 - `constant TIMEOUT: str`, value `"timeout"`: The system did not call the program in the time `start` allowed.
-- `constant NOT_FOUND: str`, value `"not_found"`: Nothing is there: no supervisor's socket answers at the name `$NOTIFY_SOCKET` gives, no launchd socket has the name asked for, no watchdog supervises this program.
-- `constant PERMISSION: str`, value `"permission"`: The system refuses the program what the call does.
+- `constant NOT_FOUND: str`, value `"not_found"`: Nothing is there: nothing stands at the path `$NOTIFY_SOCKET` gives, or its path runs through a file, or on Linux no socket holds its abstract name; the program is no launchd job, or its job has no socket of the name asked for; no watchdog supervises this program.
+- `constant IS_A_DIRECTORY: str`, value `"is_a_directory"`: A folder stands at the path `$NOTIFY_SOCKET` gives.
+- `constant PERMISSION: str`, value `"permission"`: The system refuses the program what the call does: the socket not this user's to write, a folder on its path not this user's to search.
 - `constant STOPPED: str`, value `"stopped"`: The program was asked to stop while `wait` waited, after the controls queued before the stop were told.
-- `constant LIMIT: str`, value `"limit"`: The system has no thread, socket or memory left for what the call needs.
+- `constant LIMIT: str`, value `"limit"`: The system has no thread, socket or memory left for what the call needs: no descriptor left, the manager's queue full, a notice longer than one datagram carries; more descriptors handed over than a table holds.
 - `constant UNSUPPORTED: str`, value `"unsupported"`: This system has no services: it is not Windows.
 - `constant FAILED: str`, value `"failed"`: The system refused for a reason none of the above names: the program was not started by the Service Control Manager, or the system refused a report; the message carries the system's own words.
 - `constant NAME_MOST: i64`, value `256`: The longest service name `start` takes, in bytes.
@@ -8635,7 +8640,7 @@ The program as a service of the system that starts it.
 - `function can_notify() -> bool`, called `service.can_notify()`: Whether this system has systemd's notice socket: POSIX does, and Windows does not.
 - `function format_notices(notices: [Notice], monotonic: time.Duration) -> str?`, called `service.format_notices(notices, monotonic)`: The notices as the datagram one `notify` sends: their assignments, a line for each, with no newline at the end. Fails `invalid`.
 - `function parse_notices(text: str) -> [Notice]?`, called `service.parse_notices(text)`: The notices a datagram holds, in order: what a supervisor reads of `format_notices`. Fails `invalid`.
-- `function notify(notices: [Notice]) -> bool?`, called `service.notify(notices)`: Tells the manager the notices, as one datagram to the socket `$NOTIFY_SOCKET` names: true where it went, false where no manager named a socket, as when the program is started by hand. Fails `invalid`, `unsupported`, `not_found`, `permission`, `limit`.
+- `function notify(notices: [Notice]) -> bool?`, called `service.notify(notices)`: Tells the manager the notices, as one datagram to the socket `$NOTIFY_SOCKET` names: true where it went, false where no manager named a socket, as when the program is started by hand. Fails `invalid`, `unsupported`, `not_found`, `closed`, `is_a_directory`, `permission`, `limit`.
 - `function watchdog_timeout() -> time.Duration?`, called `service.watchdog_timeout()`: The time the manager's watchdog allows between two `watchdog` notices, from `$WATCHDOG_USEC`: the program sends one about every half of it. Fails `not_found`, `invalid`.
 - `variant Handed = .listener(socket: net.Listener) | .connection(conn: net.Conn) | .datagram(socket: net.UdpSocket) | .local_listener(socket: ipc.Listener) | .local_connection(stream: io.Stream) | .fifo(stream: io.Stream) | .special(stream: io.Stream) | .other(words: str)`: What a manager handed the program: a socket of `net` where it is one, the words for what it is where it is not.
 - `record Inherited(name: str, handed: Handed)`: One descriptor handed over, with the name its unit gave it.

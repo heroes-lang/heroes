@@ -70,6 +70,121 @@
 /* A wait passed its bound. */
 #define HERO_ACTIVATION_TIMEOUT 7
 #define HERO_ACTIVATION_OTHER 8
+/* A socket file stands at the path and nothing receives on it (lane
+ * b41-errno-sys, 2026-12-04, which found it told `not_found`, *nothing is
+ * there*). */
+#define HERO_ACTIVATION_CLOSED 9
+/* A folder stands at the path (lane b41-errno-sys, which found it told
+ * `not_found`, by Darwin's `ENOTSOCK` and Linux's `ECONNREFUSED`). */
+#define HERO_ACTIVATION_IS_A_DIRECTORY 10
+
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-sys, 2026-12-04; lane
+ * b41-errno-net's shape, `platform/hero_layer_reasons.h`). Every reason a call
+ * of this member fails for once it has asked the system, and its own bounds,
+ * is a row of one table in `platform/hero_activation.c`: its reason
+ * (`HERO_ACTIVATION_WHY_*`, the same number on every platform), the stage it
+ * is met at, the system's number, its kind, whether a call can meet it, and
+ * its words. The last failure's reason is `hero_activation_last_why`; its kind
+ * is `hero_activation_last_error`'s. A refusal of an argument, of a number
+ * no value is kept under, of a variable that is no number, or of a protocol
+ * this system has not, has none: its kind and `hero_activation_last_message`
+ * say all of it. Windows asks the system nothing here, so its table holds no
+ * row. */
+
+/* Where a call met its reason. */
+/* Every stage: a reason worded the same wherever it is met. */
+#define HERO_ACTIVATION_AT_EVERY 0
+/* The layer's own bounds and findings, before or without a system's number:
+ * a row's number is 0. */
+#define HERO_ACTIVATION_AT_LAYER 1
+/* The local socket a notice is sent from, or a datagram received on:
+ * `socket`, `fcntl`, `setsockopt`. */
+#define HERO_ACTIVATION_AT_SOCKET 2
+/* The notice sent to the manager's socket: `sendto`. */
+#define HERO_ACTIVATION_AT_SEND 3
+/* What stands at the notice's path, asked once a send was refused with a
+ * number that does not say it (Darwin's `ENOTSOCK`, Linux's
+ * `ECONNREFUSED`), and a Linux abstract name nothing is bound at: a row's
+ * number is 0, its words carry the send's. */
+#define HERO_ACTIVATION_AT_PATH 4
+/* The socket a datagram is received on, made at a path: `bind`. */
+#define HERO_ACTIVATION_AT_BIND 5
+/* The wait for that datagram: `poll`. */
+#define HERO_ACTIVATION_AT_WAIT 6
+/* The datagram taken: `recvmsg`. */
+#define HERO_ACTIVATION_AT_RECEIVE 7
+/* The clock a reloading notice is stamped by: `clock_gettime`. */
+#define HERO_ACTIVATION_AT_CLOCK 8
+/* A descriptor handed over, taken into another member's table:
+ * `hero_net_adopt`, `hero_ipc_adopt_listener`, `hero_ipc_adopt_stream`,
+ * `hero_stream_adopt`. */
+#define HERO_ACTIVATION_AT_ADOPT 9
+/* launchd's sockets: `launch_activate_socket`. */
+#define HERO_ACTIVATION_AT_LAUNCHD 10
+
+/* The reasons. Each says, in its row's words, the cause; the message Rebel's
+ * face begins with names the socket's path, the variables or launchd's
+ * name. */
+#define HERO_ACTIVATION_WHY_NOTICE_LONG 1
+#define HERO_ACTIVATION_WHY_PATH_LONG 2
+#define HERO_ACTIVATION_WHY_ABSTRACT_LONG 3
+#define HERO_ACTIVATION_WHY_DATAGRAM_CUT 4
+#define HERO_ACTIVATION_WHY_FDS_MOST 5
+#define HERO_ACTIVATION_WHY_SPENT 6
+#define HERO_ACTIVATION_WHY_TABLE_FULL 7
+#define HERO_ACTIVATION_WHY_HELD 8
+#define HERO_ACTIVATION_WHY_KEPT_FULL 9
+#define HERO_ACTIVATION_WHY_UNNUMBERED 10
+#define HERO_ACTIVATION_WHY_LAUNCHD_MOST 11
+#define HERO_ACTIVATION_WHY_NO_DESCRIPTOR 12
+#define HERO_ACTIVATION_WHY_NO_OPEN_FILE 13
+#define HERO_ACTIVATION_WHY_NO_MEMORY 14
+#define HERO_ACTIVATION_WHY_INTERRUPTED 15
+#define HERO_ACTIVATION_WHY_FAULT 16
+#define HERO_ACTIVATION_WHY_BAD_DESCRIPTOR 17
+#define HERO_ACTIVATION_WHY_BAD_ARGUMENT 18
+#define HERO_ACTIVATION_WHY_SOCKET_DENIED 19
+#define HERO_ACTIVATION_WHY_SOCKET_BUFFERS 20
+#define HERO_ACTIVATION_WHY_SOCKET_KIND 21
+#define HERO_ACTIVATION_WHY_SOCKET_REFUSED 22
+#define HERO_ACTIVATION_WHY_NOTHING 23
+#define HERO_ACTIVATION_WHY_THROUGH_FILE 24
+#define HERO_ACTIVATION_WHY_LOOPS 25
+#define HERO_ACTIVATION_WHY_NAME_LONG 26
+#define HERO_ACTIVATION_WHY_DENIED 27
+#define HERO_ACTIVATION_WHY_CLOSED 28
+#define HERO_ACTIVATION_WHY_NOT_A_SOCKET 29
+#define HERO_ACTIVATION_WHY_STREAM 30
+#define HERO_ACTIVATION_WHY_TOO_LONG 31
+#define HERO_ACTIVATION_WHY_QUEUE_FULL 32
+#define HERO_ACTIVATION_WHY_SEND_BUFFERS 33
+#define HERO_ACTIVATION_WHY_UNREAD_PATH 34
+#define HERO_ACTIVATION_WHY_FLAGS 35
+#define HERO_ACTIVATION_WHY_SEND_REFUSED 36
+#define HERO_ACTIVATION_WHY_PATH_FOLDER 37
+#define HERO_ACTIVATION_WHY_PATH_NOT_A_SOCKET 38
+#define HERO_ACTIVATION_WHY_ABSTRACT_NONE 39
+#define HERO_ACTIVATION_WHY_BIND_TAKEN 40
+#define HERO_ACTIVATION_WHY_BIND_NO_FOLDER 41
+#define HERO_ACTIVATION_WHY_BIND_THROUGH_FILE 42
+#define HERO_ACTIVATION_WHY_BIND_LOOPS 43
+#define HERO_ACTIVATION_WHY_BIND_NAME_LONG 44
+#define HERO_ACTIVATION_WHY_BIND_DENIED 45
+#define HERO_ACTIVATION_WHY_BIND_READ_ONLY 46
+#define HERO_ACTIVATION_WHY_BIND_UNWRITTEN 47
+#define HERO_ACTIVATION_WHY_BIND_REFUSED 48
+#define HERO_ACTIVATION_WHY_WAIT_PASSED 49
+#define HERO_ACTIVATION_WHY_WAIT_REFUSED 50
+#define HERO_ACTIVATION_WHY_RECEIVE_CUT 51
+#define HERO_ACTIVATION_WHY_RECEIVE_REFUSED 52
+#define HERO_ACTIVATION_WHY_CLOCK_REFUSED 53
+#define HERO_ACTIVATION_WHY_ADOPT_NOT_OPEN 54
+#define HERO_ACTIVATION_WHY_ADOPT_REFUSED 55
+#define HERO_ACTIVATION_WHY_NO_JOB 56
+#define HERO_ACTIVATION_WHY_NO_SUCH_SOCKET 57
+#define HERO_ACTIVATION_WHY_HANDED_ALREADY 58
+#define HERO_ACTIVATION_WHY_LAUNCHD_INVALID 59
+#define HERO_ACTIVATION_WHY_LAUNCHD_REFUSED 60
 
 /* What `hero_activation_has` is asked. It answers 1 or 0. */
 #define HERO_ACTIVATION_HAS_NOTIFY 0
@@ -128,11 +243,17 @@ int64_t hero_activation_has(int64_t what);
  * one datagram to the local socket `name` names, which is what
  * `$NOTIFY_SOCKET` holds: a path, or `@` and a name on Linux, where the
  * socket has no file. Answers 0, or -1 with `HERO_ACTIVATION_NOT_FOUND`
- * where nothing answers there, `HERO_ACTIVATION_LIMIT` where the receiver's
- * queue is full or the datagram is longer than the system carries,
+ * where nothing stands there, `HERO_ACTIVATION_CLOSED` where a socket file
+ * stands and nothing receives on it, `HERO_ACTIVATION_IS_A_DIRECTORY` for a
+ * folder there, `HERO_ACTIVATION_INVALID` for a file that is no socket, a
+ * stream's socket, a path that loops or a name longer than a socket's
+ * address holds, `HERO_ACTIVATION_LIMIT` where the receiver's queue is full
+ * or the datagram is longer than the system carries,
  * `HERO_ACTIVATION_DENIED` where the system refuses the sender, and
- * `HERO_ACTIVATION_INVALID` for a name longer than a socket's address
- * holds. The call never waits: a full queue is told, never waited for. */
+ * `HERO_ACTIVATION_UNSUPPORTED` for an address of the virtual machine family
+ * (`vsock:`, `vsock-stream:`, `vsock-dgram:`, `vsock-seqpacket:`) or, off
+ * Linux, an abstract one; each with its reason (`hero_activation_last_why`).
+ * The call never waits: a full queue is told, never waited for. */
 int64_t hero_activation_notify(const char *name, const void *data, uint64_t count);
 
 /* THE RECEIVING HALF, one datagram at a time: makes a datagram socket at the
@@ -225,7 +346,38 @@ int64_t hero_activation_last_error(void);
 int64_t hero_activation_last_os_error(void);
 
 /* The layer's own words for the last failure, UTF-8, written into `buffer`,
- * `n` long, where they fit; their length, 0 where there are none. */
+ * `n` long, where they fit; their length, 0 where there are none: a failure
+ * with a reason has its row's words instead (`hero_activation_why_words`). */
 int64_t hero_activation_last_message(void *buffer, uint64_t n);
+
+/* The reason of the last call's failure on this thread, a
+ * `HERO_ACTIVATION_WHY_*` (above); 0 where the last call did not fail, or
+ * failed on what no row holds. */
+int64_t hero_activation_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_activation_whys(void);
+int64_t hero_activation_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_ACTIVATION_AT_*`): the stage's row of that number, then the
+ * row every stage shares, then the stage's last row; 0 where this platform
+ * holds no row. */
+int64_t hero_activation_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's; 0 at `HERO_ACTIVATION_AT_LAYER` and
+ * `HERO_ACTIVATION_AT_PATH`; `INT64_MIN` where the row is its stage's last,
+ * for every number) and 1 or 0 for whether a call of this member can meet
+ * it, each set where its pointer is not NULL; -1 and nothing set where this
+ * platform holds no row for it. */
+int64_t hero_activation_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_activation_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
 
 #endif

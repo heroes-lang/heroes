@@ -145,7 +145,9 @@ function start(name: str, scope: manage.Scope, limit: time.Duration) -> ()?
     return started_by(name, started: started, limit: limit)
 
 # Asks the service `name` to stop, again while it is between two states, then
-# waits at most `limit` since `started` until it reports stopped.
+# waits at most `limit` since `started` until it reports stopped. A stop never
+# taken in the span is `timeout`: the caller's time ran out, and no stop was
+# asked of the service.
 function stopped_by(name: str, started: time.Mark, limit: time.Duration) -> ()?
     asking = f"stopping the service \"{name}\""
 
@@ -154,7 +156,7 @@ function stopped_by(name: str, started: time.Mark, limit: time.Duration) -> ()?
             return failure.scm_failed(asking)
 
         if !running.looked(started, limit: limit)
-            return failure.scm_failed(asking)
+            return failure.unstoppable(asking, ms: limit.nanoseconds / 1000000)
 
     while true
         now = read(name)?

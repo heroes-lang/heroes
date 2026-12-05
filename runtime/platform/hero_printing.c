@@ -45,6 +45,12 @@
  * into the caller's buffer where it fits, so a short buffer gets nothing
  * written; every block is given back before the call returns.
  *
+ * EVERY FAILURE THE SYSTEM GAVE IS TOLD BY ITS REASON, a row of one table in
+ * each arm (`hero_printing_reasons`, lane b41-errno-sys, 2026-12-04): the
+ * stage it is met at, the system's number, its kind and its words, the shape
+ * every member of the layer shares (`platform/hero_layer_reasons.h`). A
+ * refusal the layer words itself keeps its own words and no reason.
+ *
  * Written from the platforms' documentation: CUPS's programming manual and
  * header reference, RFC 8011 and PWG 5100.13 and 5101.1 for IPP's attributes
  * and the papers' names, and Microsoft's reference for the spooler, the print
@@ -55,6 +61,7 @@
 #include "hero_printing.h"
 
 #include "hero_layer_alloc.h"
+#include "hero_layer_reasons.h"
 
 #include <stdarg.h>
 #include <stdbool.h>
@@ -76,22 +83,70 @@
 static _Thread_local int64_t hero_printing_kind;
 static _Thread_local int64_t hero_printing_os;
 static _Thread_local char hero_printing_words[HERO_PRINTING_WORDS_MOST];
+/* The reason of the last failure, a row of the arm's `hero_printing_reasons`,
+ * 0 for a refusal the layer words itself. */
+static _Thread_local int64_t hero_printing_why;
 
 static void hero_printing_clear(void) {
     hero_printing_kind = HERO_PRINTING_OK;
     hero_printing_os = 0;
+    hero_printing_why = 0;
     hero_printing_words[0] = '\0';
 }
 
-/* Records a failure and answers -1, the value every failing call answers. */
+#if !defined(_WIN32)
+/* The last failure as it stands, kept across a call that must not change it
+ * (CUPS's job cancelled after a failed submission), and given back. */
+typedef struct {
+    int64_t kind;
+    int64_t os;
+    int64_t why;
+    char words[HERO_PRINTING_WORDS_MOST];
+} hero_printing_failure;
+
+static void hero_printing_keep_failure(hero_printing_failure *kept) {
+    kept->kind = hero_printing_kind;
+    kept->os = hero_printing_os;
+    kept->why = hero_printing_why;
+    memcpy(kept->words, hero_printing_words, sizeof kept->words);
+}
+
+static void hero_printing_give_failure(const hero_printing_failure *kept) {
+    hero_printing_kind = kept->kind;
+    hero_printing_os = kept->os;
+    hero_printing_why = kept->why;
+    memcpy(hero_printing_words, kept->words, sizeof hero_printing_words);
+}
+#endif
+
+/* Records a failure the layer words itself, with no reason, and answers -1,
+ * the value every failing call answers. */
 static int64_t hero_printing_fail(int64_t kind, int64_t os, const char *format, ...) {
     va_list words;
 
     hero_printing_kind = kind;
     hero_printing_os = os;
+    hero_printing_why = 0;
     va_start(words, format);
     (void)vsnprintf(hero_printing_words, sizeof hero_printing_words, format, words);
     va_end(words);
+    return -1;
+}
+
+/* Records a failure the system gave, of the reason `why` (a row of `rows`,
+ * the arm's table) and the system's number `os`: the row's kind,
+ * `HERO_PRINTING_OTHER` where no row holds it; and as its words the system's
+ * own, `own`, where the row is its stage's last or CUPS's library's, which
+ * name what no row names, else none, the row's words saying it all. Answers
+ * -1. */
+static int64_t hero_printing_fail_reason(const hero_reason *rows, size_t count, int64_t why, int64_t os, const char *own) {
+    const hero_reason *row = hero_reason_row(rows, count, why);
+    bool told = row != NULL && own != NULL && (row->number == HERO_REASON_ANY || row->stage == HERO_PRINTING_AT_LAYER);
+
+    hero_printing_kind = row != NULL ? row->kind : HERO_PRINTING_OTHER;
+    hero_printing_os = os;
+    hero_printing_why = row != NULL ? why : 0;
+    (void)snprintf(hero_printing_words, sizeof hero_printing_words, "%s", told ? own : "");
     return -1;
 }
 
@@ -239,8 +294,15 @@ static bool hero_printing_settings(const void *pdf, uint64_t size, int64_t copie
         int64_t first = ranges[i];
         int64_t last = ranges[i + 1];
 
-        if (first < 1 || last < first || last > INT32_MAX || (i > 0 && first <= ranges[i - 1] + 1)) {
+        if (first < 1 || last < first || (i > 0 && first <= ranges[i - 1] + 1)) {
             hero_printing_fail(HERO_PRINTING_INVALID, 0, "page range %lld-%lld is out of order: a range runs from page 1 or later to a page not before its first, each after the one before it and not touching it", (long long)first, (long long)last);
+            return false;
+        }
+        /* In order, and past the largest page number IPP's `page-ranges`
+         * and the spooler's counts hold (lane b41-errno-sys, which found it
+         * told out of order). */
+        if (last > INT32_MAX) {
+            hero_printing_fail(HERO_PRINTING_INVALID, 0, "page range %lld-%lld names page %lld, past %d, the last page a job may name", (long long)first, (long long)last, (long long)last, INT32_MAX);
             return false;
         }
     }
@@ -411,45 +473,224 @@ int64_t hero_printing_job(const char *printer, int64_t job, void *buffer, uint64
 #pragma comment(lib, "shlwapi.lib")
 #endif
 
-/* A Win32 error's kind. */
-static int64_t hero_printing_win_kind(DWORD code) {
-    switch (code) {
-    case ERROR_INVALID_PRINTER_NAME:
-    case ERROR_FILE_NOT_FOUND:
-        return HERO_PRINTING_NOT_FOUND;
-    case ERROR_ACCESS_DENIED:
-        return HERO_PRINTING_DENIED;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-        return HERO_PRINTING_LIMIT;
-    case RPC_S_SERVER_UNAVAILABLE:
-    case ERROR_SERVICE_NOT_ACTIVE:
-        return HERO_PRINTING_UNSUPPORTED;
-    default:
-        return HERO_PRINTING_OTHER;
-    }
+/* -- why a call failed: the one table --------------------------------------- */
+
+/* HRESULTs this arm's table names that mingw-w64's headers this member reads
+ * do not define: Direct2D's (`d2derr.h`) and the timeout `hero_printing_await`
+ * gives itself. Numbers from Microsoft's pages of
+ * `ID2D1Device::CreatePrintControl` and `ID2D1PrintControl::AddPage`. */
+#define HERO_D2DERR_PRINT_JOB_CLOSED ((HRESULT)0x8899002BL)
+#define HERO_D2DERR_PRINT_FORMAT_NOT_SUPPORTED ((HRESULT)0x8899002CL)
+/* An HRESULT as the number a row holds and `hero_printing_last_os_error`
+ * answers: its 32 bits unsigned. */
+#define HERO_PRINTING_HR(hr) ((int64_t)(DWORD)(hr))
+
+/* **EVERY REASON A CALL OF THIS ARM FAILS FOR, ITS KIND AND ITS WORDS, IN ONE
+ * TABLE** (lane b41-errno-sys, 2026-12-04; the shape of
+ * `platform/hero_layer_reasons.h`). Until then `hero_printing_win_kind` and
+ * `hero_printing_hr_kind` gave a number its kind and the step and the
+ * system's words were the message, so a stopped spooler read only the RPC's
+ * words, a printer's driver missing a file *not found* as a printer is, an
+ * HRESULT of 0 (a refusal with no number) the success sentence of error 0, a
+ * renderer that timed out *refused the document*, a duplex the driver could
+ * not tell *prints on one side only*, and `RoInitialize`'s want of memory
+ * `failed`. Each row is one reason: its stage, the number, its kind, whether a
+ * call can meet it, and words naming the cause; a stage's last row keeps the
+ * system's own words (`FormatMessageW`) after its own.
+ *
+ * THE SOURCES, READ 2026-12-04 (`logs/b41/errno-sys/inventory-scm-printing.md`
+ * names each page and its date): Microsoft's pages of `OpenPrinterW`,
+ * `EnumPrintersW`, `GetPrinterW`, `GetJobW`, `EnumJobsW`, `SetJobW` ("GetLastError
+ * returns INVALID_PARAMETER when a JobID does not exist"),
+ * `DeviceCapabilitiesW`, `DocumentPropertiesW` and `CreateICW` (none of the
+ * three promises a GetLastError, so each is asked with the error set to 0
+ * first, and a refusal with none is a row of its own), `CreateThread`,
+ * `MultiByteToWideChar`, `SHCreateMemStream`, `RoInitialize`,
+ * `PdfDocument.LoadFromStreamAsync`, `PTOpenProvider`,
+ * `PTConvertDevModeToPrintTicket`, `D3D11CreateDevice`, `CoCreateInstance`,
+ * `PdfCreateRenderer`, `CreateDocumentPackageTargetForPrintJob`,
+ * `ID2D1Device::CreatePrintControl`, `ID2D1PrintControl::AddPage` and
+ * `::Close`; the numbers mingw-w64's `winerror.h` as zig 0.15.2 carries it.
+ * Every row of this arm is unrun on the day: no Windows box answered. */
+static const hero_reason hero_printing_reasons[] = {
+    /* Every stage. */
+    {HERO_PRINTING_WHY_NO_MEMORY, HERO_PRINTING_AT_EVERY, HERO_PRINTING_LIMIT, true, ERROR_NOT_ENOUGH_MEMORY,
+     ERROR_OUTOFMEMORY, "the system had no memory left for the call (system error {number})"},
+    {HERO_PRINTING_WHY_DENIED, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true, ERROR_ACCESS_DENIED,
+     HERO_REASON_NONE,
+     "the spooler refuses this to the program: the printer's security, or the job's, does not let it (system error "
+     "{number})"},
+    {HERO_PRINTING_WHY_UNKNOWN_PRINTER, HERO_PRINTING_AT_EVERY, HERO_PRINTING_NOT_FOUND, true,
+     ERROR_INVALID_PRINTER_NAME, HERO_REASON_NONE,
+     "no printer of that name is known to the spooler, local or connected (system error {number})"},
+    {HERO_PRINTING_WHY_SPOOLER_DOWN, HERO_PRINTING_AT_EVERY, HERO_PRINTING_UNSUPPORTED, true,
+     RPC_S_SERVER_UNAVAILABLE, ERROR_SERVICE_NOT_ACTIVE,
+     "the print spooler does not answer: its service is stopped, or this program cannot reach it (system error "
+     "{number})"},
+    {HERO_PRINTING_WHY_DRIVER_FILE, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, ERROR_FILE_NOT_FOUND,
+     HERO_REASON_NONE,
+     "the spooler or the printer's driver could not find a file it needs (system error {number})"},
+    {HERO_PRINTING_WHY_HR_NO_MEMORY, HERO_PRINTING_AT_EVERY, HERO_PRINTING_LIMIT, true, HERO_PRINTING_HR(E_OUTOFMEMORY),
+     HERO_REASON_NONE, "the system had no memory left for the call (HRESULT {number}, E_OUTOFMEMORY)"},
+    {HERO_PRINTING_WHY_HR_DENIED, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true,
+     HERO_PRINTING_HR(E_ACCESSDENIED), HERO_REASON_NONE,
+     "the system refuses this to the program: the printer's security does not let it (HRESULT {number}, "
+     "E_ACCESSDENIED)"},
+    {HERO_PRINTING_WHY_HR_UNKNOWN_PRINTER, HERO_PRINTING_AT_EVERY, HERO_PRINTING_NOT_FOUND, true,
+     HERO_PRINTING_HR(HRESULT_FROM_WIN32(ERROR_INVALID_PRINTER_NAME)), HERO_REASON_NONE,
+     "no printer of that name is known to the spooler, local or connected (HRESULT {number})"},
+    {HERO_PRINTING_WHY_CLASS_MISSING, HERO_PRINTING_AT_EVERY, HERO_PRINTING_UNSUPPORTED, true,
+     HERO_PRINTING_HR(REGDB_E_CLASSNOTREG), HERO_REASON_NONE,
+     "a component the layer prints a PDF through is not registered on this Windows (HRESULT {number}, "
+     "REGDB_E_CLASSNOTREG)"},
+    {HERO_PRINTING_WHY_NO_INTERFACE, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true,
+     HERO_PRINTING_HR(E_NOINTERFACE), HERO_REASON_NONE,
+     "a component of the system's printing does not offer an interface its documentation names (HRESULT {number}, "
+     "E_NOINTERFACE)"},
+    /* A name turned into UTF-16: every name is checked UTF-8 and fits the
+     * room first, so none of these arises. */
+    {HERO_PRINTING_WHY_NOT_UTF8, HERO_PRINTING_AT_TEXT, HERO_PRINTING_INVALID, false, ERROR_NO_UNICODE_TRANSLATION,
+     HERO_REASON_NONE,
+     "a name the layer was handed is not UTF-8, which the layer checks before (system error {number})"},
+    {HERO_PRINTING_WHY_TEXT_ROOM, HERO_PRINTING_AT_TEXT, HERO_PRINTING_OTHER, false, ERROR_INSUFFICIENT_BUFFER,
+     HERO_REASON_NONE,
+     "a name did not fit the room the layer gives its UTF-16, which holds the longest name it takes (system error "
+     "{number})"},
+    {HERO_PRINTING_WHY_TEXT_FLAGS, HERO_PRINTING_AT_TEXT, HERO_PRINTING_OTHER, false, ERROR_INVALID_FLAGS,
+     HERO_REASON_NONE,
+     "the system refused the flags of a name's conversion to UTF-16, the ones its page allows for UTF-8 (system "
+     "error {number})"},
+    {HERO_PRINTING_WHY_TEXT_ARGUMENT, HERO_PRINTING_AT_TEXT, HERO_PRINTING_OTHER, false, ERROR_INVALID_PARAMETER,
+     HERO_REASON_NONE,
+     "the system refused the arguments of a name's conversion to UTF-16, which this layer hands it valid (system "
+     "error {number})"},
+    {HERO_PRINTING_WHY_TEXT_REFUSED, HERO_PRINTING_AT_TEXT, HERO_PRINTING_OTHER, false, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system could not turn a name into UTF-16 (system error {number})"},
+    /* A printer opened. */
+    {HERO_PRINTING_WHY_OPEN_NO_PRINTER, HERO_PRINTING_AT_OPEN, HERO_PRINTING_NOT_FOUND, true, ERROR_FILE_NOT_FOUND,
+     HERO_REASON_NONE,
+     "no printer of that name is known to the spooler, local or connected (system error {number})"},
+    {HERO_PRINTING_WHY_OPEN_REFUSED, HERO_PRINTING_AT_OPEN, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the spooler refused to open the printer (system error {number})"},
+    /* The printers listed, a printer read, a job read, the jobs listed, a
+     * job cancelled. */
+    {HERO_PRINTING_WHY_LIST_REFUSED, HERO_PRINTING_AT_LIST, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the spooler refused to list this machine's printers (system error {number})"},
+    {HERO_PRINTING_WHY_PRINTER_REFUSED, HERO_PRINTING_AT_PRINTER, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the spooler refused to tell the printer's settings and port (system error {number})"},
+    {HERO_PRINTING_WHY_JOB_GONE, HERO_PRINTING_AT_JOB, HERO_PRINTING_NOT_FOUND, true, ERROR_INVALID_PARAMETER,
+     HERO_REASON_NONE,
+     "the spooler holds no job of that number, and this process saw none of that number end: it never had one, or "
+     "the job ended and left the queue (system error {number})"},
+    {HERO_PRINTING_WHY_JOB_REFUSED, HERO_PRINTING_AT_JOB, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the spooler refused to tell the job's state (system error {number})"},
+    {HERO_PRINTING_WHY_JOBS_REFUSED, HERO_PRINTING_AT_JOBS, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the spooler refused to list the printer's jobs (system error {number})"},
+    {HERO_PRINTING_WHY_CANCEL_GONE, HERO_PRINTING_AT_CANCEL, HERO_PRINTING_NOT_FOUND, true, ERROR_INVALID_PARAMETER,
+     HERO_REASON_NONE,
+     "the job left the spooler's queue between the layer's reading its state and cancelling it (system error "
+     "{number})"},
+    {HERO_PRINTING_WHY_CANCEL_REFUSED, HERO_PRINTING_AT_CANCEL, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the spooler refused to cancel the job (system error {number})"},
+    /* The printer's driver asked: none of these calls promises an error, so
+     * one that gives none is a row of its own. */
+    {HERO_PRINTING_WHY_PAPERS_SILENT, HERO_PRINTING_AT_PAPERS, HERO_PRINTING_OTHER, true, 0, HERO_REASON_NONE,
+     "the printer's driver could not tell its papers, and the system gave no reason"},
+    {HERO_PRINTING_WHY_PAPERS_REFUSED, HERO_PRINTING_AT_PAPERS, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the printer's driver could not tell its papers (system error {number})"},
+    {HERO_PRINTING_WHY_SETTINGS_SILENT, HERO_PRINTING_AT_SETTINGS, HERO_PRINTING_OTHER, true, 0, HERO_REASON_NONE,
+     "the printer's driver could not tell the printer's settings, and the system gave no reason"},
+    {HERO_PRINTING_WHY_SETTINGS_REFUSED, HERO_PRINTING_AT_SETTINGS, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the printer's driver could not tell the printer's settings (system error {number})"},
+    {HERO_PRINTING_WHY_ABILITIES_SILENT, HERO_PRINTING_AT_ABILITIES, HERO_PRINTING_OTHER, true, 0, HERO_REASON_NONE,
+     "the printer's driver could not tell whether the printer prints on both sides or in colour, and the system "
+     "gave no reason"},
+    {HERO_PRINTING_WHY_ABILITIES_REFUSED, HERO_PRINTING_AT_ABILITIES, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the printer's driver could not tell whether the printer prints on both sides or in colour (system error "
+     "{number})"},
+    {HERO_PRINTING_WHY_JOB_SETTINGS_SILENT, HERO_PRINTING_AT_JOB_SETTINGS, HERO_PRINTING_OTHER, true, 0,
+     HERO_REASON_NONE, "the printer's driver refused the job's settings, and the system gave no reason"},
+    {HERO_PRINTING_WHY_JOB_SETTINGS_REFUSED, HERO_PRINTING_AT_JOB_SETTINGS, HERO_PRINTING_OTHER, true,
+     HERO_REASON_ANY, HERO_REASON_NONE, "the printer's driver refused the job's settings (system error {number})"},
+    {HERO_PRINTING_WHY_MEASURE_SILENT, HERO_PRINTING_AT_MEASURE, HERO_PRINTING_OTHER, true, 0, HERO_REASON_NONE,
+     "the printer's paper could not be measured for the job, and the system gave no reason"},
+    {HERO_PRINTING_WHY_MEASURE_REFUSED, HERO_PRINTING_AT_MEASURE, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the printer's paper could not be measured for the job (system error {number})"},
+    /* The job's print ticket, and the thread that prints. */
+    {HERO_PRINTING_WHY_TICKET_REFUSED, HERO_PRINTING_AT_TICKET, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the printer's driver could not write the job's print ticket (HRESULT {number})"},
+    {HERO_PRINTING_WHY_THREAD_NO_RESOURCES, HERO_PRINTING_AT_THREAD, HERO_PRINTING_LIMIT, true,
+     ERROR_NO_SYSTEM_RESOURCES, ERROR_COMMITMENT_LIMIT,
+     "the system had no resources left for the thread that prints the document (system error {number})"},
+    {HERO_PRINTING_WHY_THREAD_REFUSED, HERO_PRINTING_AT_THREAD, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "no thread could be made to print the document (system error {number})"},
+    {HERO_PRINTING_WHY_APARTMENT_MODE, HERO_PRINTING_AT_APARTMENT, HERO_PRINTING_OTHER, false,
+     HERO_PRINTING_HR(RPC_E_CHANGED_MODE), HERO_REASON_NONE,
+     "the printing thread's apartment was set otherwise before, which a thread this layer makes for the job never "
+     "is (HRESULT {number}, RPC_E_CHANGED_MODE)"},
+    {HERO_PRINTING_WHY_APARTMENT_REFUSED, HERO_PRINTING_AT_APARTMENT, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the printing thread's apartment could not be entered (HRESULT {number})"},
+    /* The document read by the system's PDF renderer. */
+    {HERO_PRINTING_WHY_DOCUMENT_REFUSED, HERO_PRINTING_AT_DOCUMENT, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system's PDF renderer could not open the document (HRESULT {number})"},
+    {HERO_PRINTING_WHY_LOAD_SLOW, HERO_PRINTING_AT_LOAD, HERO_PRINTING_OTHER, true,
+     HERO_PRINTING_HR(HRESULT_FROM_WIN32(ERROR_TIMEOUT)), HERO_REASON_NONE,
+     "the system's PDF renderer did not finish reading the document in the 120 seconds this layer waits (HRESULT "
+     "{number}, a timeout)"},
+    {HERO_PRINTING_WHY_LOAD_CANCELLED, HERO_PRINTING_AT_LOAD, HERO_PRINTING_OTHER, true, HERO_PRINTING_HR(E_ABORT),
+     HERO_REASON_NONE,
+     "the system's PDF renderer's reading of the document was cancelled (HRESULT {number}, E_ABORT)"},
+    {HERO_PRINTING_WHY_LOAD_REFUSED, HERO_PRINTING_AT_LOAD, HERO_PRINTING_INVALID, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system's PDF renderer could not read the document as a PDF (HRESULT {number})"},
+    /* Direct2D's drawing, the spooler's job, the pages and the number. */
+    {HERO_PRINTING_WHY_DRAWING_REFUSED, HERO_PRINTING_AT_DRAWING, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the system's drawing for printing, Direct3D's and Direct2D's devices and the print package, could not be made "
+     "(HRESULT {number})"},
+    {HERO_PRINTING_WHY_SPOOL_REFUSED, HERO_PRINTING_AT_SPOOL, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the spooler did not open the job for the document (HRESULT {number})"},
+    {HERO_PRINTING_WHY_PAGES_FORMAT, HERO_PRINTING_AT_PAGES, HERO_PRINTING_OTHER, true,
+     HERO_PRINTING_HR(HERO_D2DERR_PRINT_FORMAT_NOT_SUPPORTED), HERO_REASON_NONE,
+     "the printer's job takes no print format Direct2D's print control offers (HRESULT {number}, "
+     "D2DERR_PRINT_FORMAT_NOT_SUPPORTED)"},
+    {HERO_PRINTING_WHY_PAGES_CLOSED, HERO_PRINTING_AT_PAGES, HERO_PRINTING_OTHER, false,
+     HERO_PRINTING_HR(HERO_D2DERR_PRINT_JOB_CLOSED), HERO_REASON_NONE,
+     "the job was closed before its pages were added, which this layer never does (HRESULT {number}, "
+     "D2DERR_PRINT_JOB_CLOSED)"},
+    {HERO_PRINTING_WHY_PAGES_ARGUMENT, HERO_PRINTING_AT_PAGES, HERO_PRINTING_OTHER, false,
+     HERO_PRINTING_HR(E_INVALIDARG), HERO_REASON_NONE,
+     "Direct2D refused the arguments of a page, which this layer hands it valid (HRESULT {number}, E_INVALIDARG)"},
+    {HERO_PRINTING_WHY_PAGES_REFUSED, HERO_PRINTING_AT_PAGES, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the document's pages could not be drawn for the printer (HRESULT {number})"},
+    {HERO_PRINTING_WHY_NUMBER_UNTOLD, HERO_PRINTING_AT_NUMBER, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the spooler told no number for the job in the 10 seconds this layer waits after its pages were handed over "
+     "(HRESULT {number})"},
+    {HERO_PRINTING_WHY_PRINT_UNTOLD, HERO_PRINTING_AT_PRINT, HERO_PRINTING_OTHER, false, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the document was not printed and no step said why, which every step of this layer says (HRESULT {number})"},
+};
+
+#define HERO_PRINTING_REASONS (sizeof hero_printing_reasons / sizeof hero_printing_reasons[0])
+
+/* The failure of the reason `why`, the system's number `os`, the system's
+ * own words `own` (`hero_printing_fail_reason`). Answers -1. */
+static int64_t hero_printing_fail_why(int64_t why, int64_t os, const char *own) {
+    return hero_printing_fail_reason(hero_printing_reasons, HERO_PRINTING_REASONS, why, os, own);
 }
 
-/* An HRESULT's kind. */
-static int64_t hero_printing_hr_kind(HRESULT hr) {
-    if (hr == E_OUTOFMEMORY) {
-        return HERO_PRINTING_LIMIT;
-    }
-    if (hr == E_ACCESSDENIED) {
-        return HERO_PRINTING_DENIED;
-    }
-    if (hr == HRESULT_FROM_WIN32(ERROR_INVALID_PRINTER_NAME)) {
-        return HERO_PRINTING_NOT_FOUND;
-    }
-    return HERO_PRINTING_OTHER;
+/* The failure the system's number `number` is at `stage`. Answers -1. */
+static int64_t hero_printing_failed_at(int64_t stage, int64_t number, const char *own) {
+    return hero_printing_fail_why(hero_reason_of(hero_printing_reasons, HERO_PRINTING_REASONS, stage, number), number, own);
 }
 
-/* Records the system's failure `code` (a Win32 error or an HRESULT) with
- * what was asked, the system's own words after it. */
-static int64_t hero_printing_win_fail(int64_t kind, DWORD code, const char *what) {
+/* The failure the system's `code` (a Win32 error or an HRESULT) is at
+ * `stage`, the system's own words for it kept for a stage's last row. */
+static int64_t hero_printing_win_failed(int64_t stage, DWORD code) {
     WCHAR wide[512];
     char words[512];
-    DWORD n = FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, code, 0, wide, 512, NULL);
+    DWORD n = code == 0 ? 0 : FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS, NULL, code, 0, wide, 512, NULL);
     int m;
 
     while (n > 0 && (wide[n - 1] == L'\r' || wide[n - 1] == L'\n' || wide[n - 1] == L' ' || wide[n - 1] == L'.')) {
@@ -457,7 +698,7 @@ static int64_t hero_printing_win_fail(int64_t kind, DWORD code, const char *what
     }
     m = n == 0 ? 0 : WideCharToMultiByte(CP_UTF8, 0, wide, (int)n, words, (int)sizeof words - 1, NULL, NULL);
     words[m < 0 ? 0 : m] = '\0';
-    return hero_printing_fail(kind, (int64_t)code, "%s: %s (0x%08lx)", what, m > 0 ? words : "the system gave no words", (unsigned long)code);
+    return hero_printing_failed_at(stage, (int64_t)code, words);
 }
 
 /* `s`, UTF-8 the caller checked, as UTF-16 into `wide` of `room` units. */
@@ -465,7 +706,7 @@ static bool hero_printing_wide(const char *s, WCHAR *wide, int room) {
     int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, -1, wide, room);
 
     if (n <= 0) {
-        hero_printing_fail(HERO_PRINTING_INVALID, (int64_t)GetLastError(), "a name could not be written as UTF-16");
+        hero_printing_win_failed(HERO_PRINTING_AT_TEXT, GetLastError());
         return false;
     }
     return true;
@@ -501,20 +742,18 @@ static HANDLE hero_printing_open(const char *printer) {
         return NULL;
     }
     if (!OpenPrinterW(name, &handle, NULL)) {
-        DWORD code = GetLastError();
-
-        hero_printing_win_fail(hero_printing_win_kind(code), code, "the printer could not be opened");
+        hero_printing_win_failed(HERO_PRINTING_AT_OPEN, GetLastError());
         return NULL;
     }
     return handle;
 }
 
 /* A block the spooler fills, asked for again while it grows between the two
- * calls; NULL with the failure recorded. `ask` answers whether the spooler
- * filled `size` bytes, setting `*needed`. */
+ * calls; NULL with the failure recorded, the system's told at `stage`. `ask`
+ * answers whether the spooler filled `size` bytes, setting `*needed`. */
 typedef BOOL (*hero_printing_asker)(void *context, BYTE *block, DWORD size, DWORD *needed);
 
-static BYTE *hero_printing_ask(hero_printing_asker ask, void *context, const char *what) {
+static BYTE *hero_printing_ask(hero_printing_asker ask, void *context, int64_t stage, const char *what) {
     DWORD needed = 0;
     BYTE *block = NULL;
 
@@ -525,7 +764,7 @@ static BYTE *hero_printing_ask(hero_printing_asker ask, void *context, const cha
         DWORD code = GetLastError();
 
         if (needed == 0) {
-            hero_printing_win_fail(hero_printing_win_kind(code), code, what);
+            hero_printing_win_failed(stage, code);
             return NULL;
         }
         block = hero_layer_alloc(needed);
@@ -540,7 +779,7 @@ static BYTE *hero_printing_ask(hero_printing_asker ask, void *context, const cha
         hero_layer_free(block);
         block = NULL;
         if (code != ERROR_INSUFFICIENT_BUFFER) {
-            hero_printing_win_fail(hero_printing_win_kind(code), code, what);
+            hero_printing_win_failed(stage, code);
             return NULL;
         }
     }
@@ -621,7 +860,7 @@ int64_t hero_printing_printers(void *buffer, uint64_t count) {
         return -1;
     }
     has_default = GetDefaultPrinterW(fallback, &fallback_length) != 0;
-    block = hero_printing_ask(hero_printing_ask_printers, &returned, "the printers could not be listed");
+    block = hero_printing_ask(hero_printing_ask_printers, &returned, HERO_PRINTING_AT_LIST, "the printers' list");
     if (block == NULL) {
         return -1;
     }
@@ -694,13 +933,14 @@ static void hero_printing_papers_free(hero_printing_papers *papers) {
  * the name, else `om_dmpaper-<number>_<w>x<h>mm`, so every paper's name is
  * one and names that paper alone. */
 static bool hero_printing_papers_of(const WCHAR *name, const WCHAR *port, hero_printing_papers *papers) {
-    int n = DeviceCapabilitiesW(name, port, DC_PAPERS, NULL, NULL);
+    int n;
 
+    /* No error is promised by its page: one it does not set reads 0. */
+    SetLastError(0);
+    n = DeviceCapabilitiesW(name, port, DC_PAPERS, NULL, NULL);
     memset(papers, 0, sizeof *papers);
     if (n < 0) {
-        DWORD code = GetLastError();
-
-        hero_printing_win_fail(hero_printing_win_kind(code), code, "the printer's papers could not be read");
+        hero_printing_win_failed(HERO_PRINTING_AT_PAPERS, GetLastError());
         return false;
     }
     if (n == 0) {
@@ -750,13 +990,14 @@ static bool hero_printing_papers_of(const WCHAR *name, const WCHAR *port, hero_p
 
 /* The printer's default settings, in a block of the caller's to give back. */
 static DEVMODEW *hero_printing_devmode(HANDLE handle, WCHAR *name) {
-    LONG size = DocumentPropertiesW(NULL, handle, name, NULL, NULL, 0);
+    LONG size;
     DEVMODEW *mode;
 
+    /* No error is promised by its page: one it does not set reads 0. */
+    SetLastError(0);
+    size = DocumentPropertiesW(NULL, handle, name, NULL, NULL, 0);
     if (size <= 0) {
-        DWORD code = GetLastError();
-
-        hero_printing_win_fail(hero_printing_win_kind(code), code, "the printer's settings could not be read");
+        hero_printing_win_failed(HERO_PRINTING_AT_SETTINGS, GetLastError());
         return NULL;
     }
     mode = hero_layer_alloc((size_t)size);
@@ -764,11 +1005,12 @@ static DEVMODEW *hero_printing_devmode(HANDLE handle, WCHAR *name) {
         hero_printing_fail(HERO_PRINTING_LIMIT, 0, "the system has no memory for the printer's settings");
         return NULL;
     }
+    SetLastError(0);
     if (DocumentPropertiesW(NULL, handle, name, mode, NULL, DM_OUT_BUFFER) != IDOK) {
         DWORD code = GetLastError();
 
         hero_layer_free(mode);
-        hero_printing_win_fail(hero_printing_win_kind(code), code, "the printer's settings could not be read");
+        hero_printing_win_failed(HERO_PRINTING_AT_SETTINGS, code);
         return NULL;
     }
     return mode;
@@ -794,7 +1036,7 @@ int64_t hero_printing_media(const char *printer, void *buffer, uint64_t count) {
     if (handle == NULL) {
         return -1;
     }
-    info = (PRINTER_INFO_2W *)hero_printing_ask(hero_printing_ask_printer, handle, "the printer could not be read");
+    info = (PRINTER_INFO_2W *)hero_printing_ask(hero_printing_ask_printer, handle, HERO_PRINTING_AT_PRINTER, "the printer's settings");
     if (info == NULL) {
         ClosePrinter(handle);
         return -1;
@@ -868,7 +1110,7 @@ int64_t hero_printing_capabilities(const char *printer, void *buffer, uint64_t c
     if (handle == NULL) {
         return -1;
     }
-    info = (PRINTER_INFO_2W *)hero_printing_ask(hero_printing_ask_printer, handle, "the printer could not be read");
+    info = (PRINTER_INFO_2W *)hero_printing_ask(hero_printing_ask_printer, handle, HERO_PRINTING_AT_PRINTER, "the printer's settings");
     ClosePrinter(handle);
     if (info == NULL) {
         return -1;
@@ -998,7 +1240,7 @@ static int64_t hero_printing_job_state(const char *printer, int64_t job, int *st
         ClosePrinter(ask.handle);
         /* Gone from the queue: told by what this process saw of it. */
         if (!hero_printing_keep(printer, job, 0, false, false, &kept)) {
-            return hero_printing_fail(HERO_PRINTING_NOT_FOUND, ERROR_INVALID_PARAMETER, "no job %lld stands on printer \"%s\"", (long long)job, printer);
+            return hero_printing_win_failed(HERO_PRINTING_AT_JOB, ERROR_INVALID_PARAMETER);
         }
         *state = kept.cancelled ? 7 : kept.last == 6 ? 8 : 9;
         if (fields != NULL) {
@@ -1009,7 +1251,7 @@ static int64_t hero_printing_job_state(const char *printer, int64_t job, int *st
         }
         return 0;
     }
-    info = (JOB_INFO_1W *)hero_printing_ask(hero_printing_ask_job, &ask, "the job could not be read");
+    info = (JOB_INFO_1W *)hero_printing_ask(hero_printing_ask_job, &ask, HERO_PRINTING_AT_JOB, "the job's state");
     ClosePrinter(ask.handle);
     if (info == NULL) {
         return -1;
@@ -1052,7 +1294,7 @@ int64_t hero_printing_jobs(const char *printer, void *buffer, uint64_t count) {
     if (ask.handle == NULL) {
         return -1;
     }
-    block = hero_printing_ask(hero_printing_ask_jobs, &ask, "the printer's jobs could not be listed");
+    block = hero_printing_ask(hero_printing_ask_jobs, &ask, HERO_PRINTING_AT_JOBS, "the printer's jobs");
     ClosePrinter(ask.handle);
     if (block == NULL) {
         return -1;
@@ -1090,7 +1332,7 @@ int64_t hero_printing_cancel(const char *printer, int64_t job) {
         DWORD code = GetLastError();
 
         ClosePrinter(handle);
-        return hero_printing_win_fail(code == ERROR_INVALID_PARAMETER ? HERO_PRINTING_NOT_FOUND : hero_printing_win_kind(code), code, "the job could not be cancelled");
+        return hero_printing_win_failed(HERO_PRINTING_AT_CANCEL, code);
     }
     ClosePrinter(handle);
     (void)hero_printing_keep(printer, job, 7, true, true, NULL);
@@ -1187,6 +1429,11 @@ typedef struct {
 static hero_printing_render_functions hero_printing_render;
 static bool hero_printing_render_found;
 static INIT_ONCE hero_printing_render_once = INIT_ONCE_STATIC_INIT;
+/* The first library or function the load did not find, named in the
+ * failure's words (lane b41-errno-sys, which found three of the six
+ * libraries named whichever was missing). */
+static const char *hero_printing_render_missing_library;
+static const char *hero_printing_render_missing_function;
 
 static FARPROC hero_printing_find(const WCHAR *library, const char *name) {
     HMODULE module = LoadLibraryExW(library, NULL, LOAD_LIBRARY_SEARCH_SYSTEM32);
@@ -1194,9 +1441,14 @@ static FARPROC hero_printing_find(const WCHAR *library, const char *name) {
     return module == NULL ? NULL : GetProcAddress(module, name);
 }
 
+/* `library` a narrow literal, read wide by the load and named as it is. */
 #define HERO_PRINTING_FIND(field, library, name)                                                       \
     do {                                                                                              \
-        FARPROC found = hero_printing_find(library, name);                                            \
+        FARPROC found = hero_printing_find(L"" library, name);                                        \
+        if (found == NULL && ok) {                                                                    \
+            hero_printing_render_missing_library = library;                                           \
+            hero_printing_render_missing_function = name;                                             \
+        }                                                                                             \
         ok = ok && found != NULL;                                                                     \
         if (found != NULL) {                                                                          \
             memcpy(&hero_printing_render.field, &found, sizeof hero_printing_render.field);          \
@@ -1209,18 +1461,18 @@ static BOOL CALLBACK hero_printing_render_load(PINIT_ONCE once, void *parameter,
     (void)once;
     (void)parameter;
     (void)context;
-    HERO_PRINTING_FIND(ro_initialize, L"combase.dll", "RoInitialize");
-    HERO_PRINTING_FIND(ro_uninitialize, L"combase.dll", "RoUninitialize");
-    HERO_PRINTING_FIND(ro_get_factory, L"combase.dll", "RoGetActivationFactory");
-    HERO_PRINTING_FIND(string_create, L"combase.dll", "WindowsCreateString");
-    HERO_PRINTING_FIND(string_delete, L"combase.dll", "WindowsDeleteString");
-    HERO_PRINTING_FIND(stream_over_stream, L"shcore.dll", "CreateRandomAccessStreamOverStream");
-    HERO_PRINTING_FIND(d3d_create, L"d3d11.dll", "D3D11CreateDevice");
-    HERO_PRINTING_FIND(d2d_create, L"d2d1.dll", "D2D1CreateFactory");
-    HERO_PRINTING_FIND(pdf_renderer, L"Windows.Data.Pdf.dll", "PdfCreateRenderer");
-    HERO_PRINTING_FIND(pt_open, L"prntvpt.dll", "PTOpenProvider");
-    HERO_PRINTING_FIND(pt_close, L"prntvpt.dll", "PTCloseProvider");
-    HERO_PRINTING_FIND(pt_from_devmode, L"prntvpt.dll", "PTConvertDevModeToPrintTicket");
+    HERO_PRINTING_FIND(ro_initialize, "combase.dll", "RoInitialize");
+    HERO_PRINTING_FIND(ro_uninitialize, "combase.dll", "RoUninitialize");
+    HERO_PRINTING_FIND(ro_get_factory, "combase.dll", "RoGetActivationFactory");
+    HERO_PRINTING_FIND(string_create, "combase.dll", "WindowsCreateString");
+    HERO_PRINTING_FIND(string_delete, "combase.dll", "WindowsDeleteString");
+    HERO_PRINTING_FIND(stream_over_stream, "shcore.dll", "CreateRandomAccessStreamOverStream");
+    HERO_PRINTING_FIND(d3d_create, "d3d11.dll", "D3D11CreateDevice");
+    HERO_PRINTING_FIND(d2d_create, "d2d1.dll", "D2D1CreateFactory");
+    HERO_PRINTING_FIND(pdf_renderer, "Windows.Data.Pdf.dll", "PdfCreateRenderer");
+    HERO_PRINTING_FIND(pt_open, "prntvpt.dll", "PTOpenProvider");
+    HERO_PRINTING_FIND(pt_close, "prntvpt.dll", "PTCloseProvider");
+    HERO_PRINTING_FIND(pt_from_devmode, "prntvpt.dll", "PTConvertDevModeToPrintTicket");
     hero_printing_render_found = ok;
     return TRUE;
 }
@@ -1335,15 +1587,19 @@ typedef struct {
     const int64_t *ranges;
     uint64_t range_count;
     int64_t job;
-    int64_t kind;
+    /* How the work failed: the system's `failure` met at `stage`, or, where
+     * `own`, the layer's own words `what` of the kind `kind`. A `stage` of 0
+     * and no `own` is no failure told. */
+    int64_t stage;
     HRESULT failure;
+    bool own;
+    int64_t kind;
     char what[160];
 } hero_printing_render_work;
 
-static bool hero_printing_render_failed(hero_printing_render_work *work, HRESULT hr, int64_t kind, const char *what) {
+static bool hero_printing_render_failed(hero_printing_render_work *work, HRESULT hr, int64_t stage) {
     work->failure = hr;
-    work->kind = kind;
-    snprintf(work->what, sizeof work->what, "%s", what);
+    work->stage = stage;
     return false;
 }
 
@@ -1414,7 +1670,8 @@ static bool hero_printing_render_job(hero_printing_render_work *work) {
 
     memory = SHCreateMemStream(work->pdf, work->size);
     if (memory == NULL) {
-        return hero_printing_render_failed(work, E_OUTOFMEMORY, HERO_PRINTING_LIMIT, "the document could not be held");
+        /* Its page: "assume that the cause is E_OUTOFMEMORY". */
+        return hero_printing_render_failed(work, E_OUTOFMEMORY, HERO_PRINTING_AT_DOCUMENT);
     }
     hr = f->stream_over_stream(memory, 0, &hero_iid_random_access_stream, &stream);
     if (SUCCEEDED(hr)) {
@@ -1432,7 +1689,7 @@ static bool hero_printing_render_job(hero_printing_render_work *work) {
     if (SUCCEEDED(hr)) {
         hr = hero_printing_await(operation, &document);
         if (FAILED(hr)) {
-            hero_printing_render_failed(work, hr, HERO_PRINTING_INVALID, "the system's PDF renderer refused the document");
+            hero_printing_render_failed(work, hr, HERO_PRINTING_AT_LOAD);
             goto out;
         }
     }
@@ -1441,14 +1698,18 @@ static bool hero_printing_render_job(hero_printing_render_work *work) {
         hr = ((HRESULT(STDMETHODCALLTYPE *)(void *, UINT32 *))HERO_SLOT(document, 7))(document, &pages);
     }
     if (FAILED(hr)) {
-        hero_printing_render_failed(work, hr, hero_printing_hr_kind(hr), "the system's PDF renderer could not open the document");
+        hero_printing_render_failed(work, hr, HERO_PRINTING_AT_DOCUMENT);
         goto out;
     }
     for (UINT32 i = 0; i < pages; i++) {
         drawn += hero_printing_page_named(work, (int64_t)i + 1) ? 1 : 0;
     }
+    /* The layer's own finding, worded with the document's page count (lane
+     * b41-errno-sys, which found it told with the words of system error 0). */
     if (drawn == 0) {
-        hero_printing_render_failed(work, S_OK, HERO_PRINTING_INVALID, "the page ranges name no page of the document");
+        work->own = true;
+        work->kind = HERO_PRINTING_INVALID;
+        snprintf(work->what, sizeof work->what, "the page ranges name no page of the document, which has %lu", (unsigned long)pages);
         goto out;
     }
     /* Direct3D's device, WARP where the machine has no adapter, as a server
@@ -1481,14 +1742,14 @@ static bool hero_printing_render_job(hero_printing_render_work *work) {
         hr = CoCreateInstance(&hero_clsid_package_factory, NULL, CLSCTX_INPROC_SERVER, &hero_iid_package_factory, &package_factory);
     }
     if (FAILED(hr)) {
-        hero_printing_render_failed(work, hr, hero_printing_hr_kind(hr), "the system's drawing for printing could not be made");
+        hero_printing_render_failed(work, hr, HERO_PRINTING_AT_DRAWING);
         goto out;
     }
     /* IPrintDocumentPackageTargetFactory::CreateDocumentPackageTargetForPrintJob,
      * slot 3: from here a job stands, cancelled on every failing path. */
     hr = ((HRESULT(STDMETHODCALLTYPE *)(void *, const WCHAR *, const WCHAR *, IStream *, IStream *, void **))HERO_SLOT(package_factory, 3))(package_factory, work->printer, work->title, NULL, work->ticket, &target);
     if (FAILED(hr)) {
-        hero_printing_render_failed(work, hr, hero_printing_hr_kind(hr), "the spooler did not open the job");
+        hero_printing_render_failed(work, hr, HERO_PRINTING_AT_SPOOL);
         goto out;
     }
     cancel = true;
@@ -1572,7 +1833,7 @@ static bool hero_printing_render_job(hero_printing_render_work *work) {
         hr = ((HRESULT(STDMETHODCALLTYPE *)(void *))HERO_SLOT(control, 4))(control);
     }
     if (FAILED(hr)) {
-        hero_printing_render_failed(work, hr, hero_printing_hr_kind(hr), "the document's pages could not be drawn for the printer");
+        hero_printing_render_failed(work, hr, HERO_PRINTING_AT_PAGES);
         goto out;
     }
     /* The job's number arrives by the status event; the package is the
@@ -1587,7 +1848,7 @@ static bool hero_printing_render_job(hero_printing_render_work *work) {
     if (work->job == 0) {
         LONG status = InterlockedCompareExchange(&sink.status, 0, 0);
 
-        hero_printing_render_failed(work, FAILED(status) ? status : E_FAIL, HERO_PRINTING_OTHER, "the spooler told no number for the job");
+        hero_printing_render_failed(work, FAILED(status) ? status : E_FAIL, HERO_PRINTING_AT_NUMBER);
         goto out;
     }
     cancel = false;
@@ -1623,8 +1884,8 @@ out:
     if (memory != NULL) {
         memory->lpVtbl->Release(memory);
     }
-    if (!done && work->kind == HERO_PRINTING_OK) {
-        hero_printing_render_failed(work, FAILED(hr) ? hr : E_FAIL, hero_printing_hr_kind(hr), "the document could not be printed");
+    if (!done && work->stage == 0 && !work->own) {
+        hero_printing_render_failed(work, FAILED(hr) ? hr : E_FAIL, HERO_PRINTING_AT_PRINT);
     }
     return done;
 }
@@ -1638,7 +1899,7 @@ static DWORD WINAPI hero_printing_render_thread(void *parameter) {
     HRESULT hr = hero_printing_render.ro_initialize(1);
 
     if (FAILED(hr)) {
-        hero_printing_render_failed(work, hr, HERO_PRINTING_OTHER, "the printing thread's apartment could not be entered");
+        hero_printing_render_failed(work, hr, HERO_PRINTING_AT_APARTMENT);
         return 0;
     }
     (void)hero_printing_render_job(work);
@@ -1676,16 +1937,40 @@ static bool hero_printing_settings_into(DEVMODEW *mode, const WCHAR *name, const
     }
     mode->dmOrientation = orientation == HERO_PRINTING_LANDSCAPE || orientation == HERO_PRINTING_REVERSE_LANDSCAPE ? DMORIENT_LANDSCAPE : DMORIENT_PORTRAIT;
     mode->dmFields |= DM_ORIENTATION;
-    if (sides != HERO_PRINTING_ONE_SIDED && DeviceCapabilitiesW(name, port, DC_DUPLEX, NULL, NULL) != 1) {
-        hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "the printer prints on one side only");
-        return false;
+    /* `DeviceCapabilitiesW` answers -1 for a capability it does not know or
+     * a general failure, 0 for a printer that has none (its page), so -1 is
+     * the driver's failure, told by its reason (lane b41-errno-sys, which
+     * found it told the printer prints on one side only). */
+    if (sides != HERO_PRINTING_ONE_SIDED) {
+        int duplex;
+
+        SetLastError(0);
+        duplex = DeviceCapabilitiesW(name, port, DC_DUPLEX, NULL, NULL);
+        if (duplex < 0) {
+            hero_printing_win_failed(HERO_PRINTING_AT_ABILITIES, GetLastError());
+            return false;
+        }
+        if (duplex != 1) {
+            hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "the printer prints on one side only");
+            return false;
+        }
     }
     mode->dmDuplex = sides == HERO_PRINTING_ONE_SIDED ? DMDUP_SIMPLEX : sides == HERO_PRINTING_TWO_SIDED_LONG_EDGE ? DMDUP_VERTICAL : DMDUP_HORIZONTAL;
     mode->dmFields |= DM_DUPLEX;
     if (color != HERO_PRINTING_COLOR_DEFAULT) {
-        if (color == HERO_PRINTING_COLOR && DeviceCapabilitiesW(name, port, DC_COLORDEVICE, NULL, NULL) != 1) {
-            hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "the printer prints no colour");
-            return false;
+        if (color == HERO_PRINTING_COLOR) {
+            int colour;
+
+            SetLastError(0);
+            colour = DeviceCapabilitiesW(name, port, DC_COLORDEVICE, NULL, NULL);
+            if (colour < 0) {
+                hero_printing_win_failed(HERO_PRINTING_AT_ABILITIES, GetLastError());
+                return false;
+            }
+            if (colour != 1) {
+                hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "the printer prints no colour");
+                return false;
+            }
         }
         mode->dmColor = color == HERO_PRINTING_COLOR ? DMCOLOR_COLOR : DMCOLOR_MONOCHROME;
         mode->dmFields |= DM_COLOR;
@@ -1713,7 +1998,7 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
     }
     (void)InitOnceExecuteOnce(&hero_printing_render_once, hero_printing_render_load, NULL, NULL);
     if (!hero_printing_render_found) {
-        return hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "this Windows has no PDF renderer or Direct2D printing (Windows.Data.Pdf.dll, d2d1.dll, prntvpt.dll), which Windows 10 and later ship");
+        return hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "this Windows has no `%s` in %s, one of the six libraries the layer prints a PDF through (combase.dll, shcore.dll, d3d11.dll, d2d1.dll, Windows.Data.Pdf.dll, prntvpt.dll), which Windows 10 and later ship", hero_printing_render_missing_function != NULL ? hero_printing_render_missing_function : "?", hero_printing_render_missing_library != NULL ? hero_printing_render_missing_library : "?");
     }
     handle = hero_printing_open(printer);
     if (handle == NULL) {
@@ -1726,24 +2011,22 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
     }
     memset(work, 0, sizeof *work);
     memset(&papers, 0, sizeof papers);
-    info = (PRINTER_INFO_2W *)hero_printing_ask(hero_printing_ask_printer, handle, "the printer could not be read");
+    info = (PRINTER_INFO_2W *)hero_printing_ask(hero_printing_ask_printer, handle, HERO_PRINTING_AT_PRINTER, "the printer's settings");
     if (info == NULL || (mode = hero_printing_devmode(handle, info->pPrinterName)) == NULL || !hero_printing_papers_of(info->pPrinterName, info->pPortName, &papers) ||
         !hero_printing_settings_into(mode, info->pPrinterName, info->pPortName, &papers, copies, media, orientation, sides, color, collate)) {
         goto out;
     }
+    SetLastError(0);
     if (DocumentPropertiesW(NULL, handle, info->pPrinterName, mode, mode, DM_IN_BUFFER | DM_OUT_BUFFER) != IDOK) {
-        DWORD code = GetLastError();
-
-        hero_printing_win_fail(hero_printing_win_kind(code), code, "the printer's driver refused the job's settings");
+        hero_printing_win_failed(HERO_PRINTING_AT_JOB_SETTINGS, GetLastError());
         goto out;
     }
     /* The paper's size as the driver sets it for the job, turned for its
      * orientation, in Direct2D's units, 96 to the inch. */
+    SetLastError(0);
     context = CreateICW(L"WINSPOOL", info->pPrinterName, NULL, mode);
     if (context == NULL) {
-        DWORD code = GetLastError();
-
-        hero_printing_win_fail(hero_printing_win_kind(code), code, "the printer's paper could not be measured");
+        hero_printing_win_failed(HERO_PRINTING_AT_MEASURE, GetLastError());
         goto out;
     }
     work->paper.width = (FLOAT)GetDeviceCaps(context, PHYSICALWIDTH) * 96.0f / (FLOAT)GetDeviceCaps(context, LOGPIXELSX);
@@ -1765,7 +2048,7 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
         hr = work->ticket->lpVtbl->Seek(work->ticket, start, STREAM_SEEK_SET, NULL);
     }
     if (FAILED(hr)) {
-        hero_printing_win_fail(hero_printing_hr_kind(hr), (DWORD)hr, "the job's print ticket could not be written");
+        hero_printing_win_failed(HERO_PRINTING_AT_TICKET, (DWORD)hr);
         goto out;
     }
     for (size_t i = 0; i < HERO_PRINTING_NAME_MOST && info->pPrinterName[i] != L'\0'; i++) {
@@ -1781,9 +2064,7 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
     work->range_count = range_count;
     thread = CreateThread(NULL, 0, hero_printing_render_thread, work, 0, NULL);
     if (thread == NULL) {
-        DWORD code = GetLastError();
-
-        hero_printing_win_fail(HERO_PRINTING_LIMIT, code, "no thread could be made to print the document");
+        hero_printing_win_failed(HERO_PRINTING_AT_THREAD, GetLastError());
         goto out;
     }
     (void)WaitForSingleObject(thread, INFINITE);
@@ -1791,8 +2072,10 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
     if (work->job > 0) {
         answer = work->job;
         (void)hero_printing_keep(printer, answer, 3, false, true, NULL);
+    } else if (work->own) {
+        hero_printing_fail(work->kind, 0, "%s", work->what);
     } else {
-        hero_printing_win_fail(work->kind == HERO_PRINTING_OK ? HERO_PRINTING_OTHER : work->kind, (DWORD)work->failure, work->what);
+        hero_printing_win_failed(work->stage == 0 ? HERO_PRINTING_AT_PRINT : work->stage, (DWORD)work->failure);
     }
 out:
     if (work->ticket != NULL) {
@@ -1840,6 +2123,274 @@ out:
 #define HERO_CUPS_HTTP_STATUS int
 #include "hero_printing_cups.h"
 
+/* -- why a call failed: the one table --------------------------------------- */
+
+/* **EVERY REASON A CALL OF THIS ARM FAILS FOR, ITS KIND AND ITS WORDS, IN ONE
+ * TABLE** (lane b41-errno-sys, 2026-12-04; the shape of
+ * `platform/hero_layer_reasons.h`). Until then `hero_printing_cups_kind` gave
+ * an IPP status its kind and the words were the step's and CUPS's own, so a
+ * job the scheduler forgot and a printer taken away read alike, a library too
+ * old *is not installed*, and a scheduler that did not answer *no print
+ * scheduler answers* with `Bad file descriptor` beside it. Each row is one
+ * reason: its stage, the status, its kind, whether a call can meet it, and
+ * words naming the cause; a stage's last row keeps CUPS's own words
+ * (`cupsLastErrorString`) after its own.
+ *
+ * THE SOURCES, READ 2026-12-04. CUPS has no page per call (`man
+ * cupsCreateJob`: no entry on this Mac) and its programming manual (CUPS
+ * 2.3.4's `cupspm.html`) ties no status to a call, so the statuses each stage
+ * holds are the ones the IPP operation it sends can answer: RFC 8011's
+ * Appendix B for what each status means (fetched that day), CUPS's own
+ * keywords for them in this Mac's SDK (`cups/ipp.h`, CUPS 2.3.4) and its
+ * HTTP statuses (`cups/http.h`), which the calls that send a document answer
+ * (`cupsStartDocument`, `cupsWriteRequestData`). dlopen(3) and dlsym(3) for
+ * the library (`dlerror`'s words kept). Measured on this Mac, read-only, that
+ * day (`logs/b41/errno-sys/printing/probe/`): a job the scheduler never had,
+ * 2147483647, answers 0x406; a scheduler named where none listens
+ * (`CUPS_SERVER=127.0.0.1:1`) answers 0x502 with `Bad file descriptor`. The
+ * account statuses are CUPS's legacy 0x49C to 0x49F beside IPP's 0x41C to
+ * 0x41F. Rows that never arise: what this layer never sends (a URI of another
+ * scheme, another character set, compression, a document by reference, a
+ * second document). */
+static const hero_reason hero_printing_reasons[] = {
+    /* CUPS's library, before anything is asked. */
+#if defined(__APPLE__)
+    {HERO_PRINTING_WHY_LIBRARY_ABSENT, HERO_PRINTING_AT_LAYER, HERO_PRINTING_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "CUPS's library, `/usr/lib/libcups.2.dylib`, could not be opened, so this machine prints nothing through this "
+     "layer"},
+#else
+    {HERO_PRINTING_WHY_LIBRARY_ABSENT, HERO_PRINTING_AT_LAYER, HERO_PRINTING_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "CUPS's library, `libcups.so.2`, could not be opened, so this machine prints nothing through this layer"},
+#endif
+    {HERO_PRINTING_WHY_LIBRARY_OLD, HERO_PRINTING_AT_LAYER, HERO_PRINTING_UNSUPPORTED, true, 0, HERO_REASON_NONE,
+     "CUPS's library on this machine lacks a function this layer calls, which CUPS 2.0 and later have, so this "
+     "machine prints nothing through this layer"},
+    /* Every stage: what IPP's status says wherever the scheduler answers it. */
+    {HERO_PRINTING_WHY_BAD_REQUEST, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_BAD_REQUEST,
+     HERO_REASON_NONE, "the scheduler could not read the request libcups sent it (IPP status {number}, "
+                       "client-error-bad-request)"},
+    {HERO_PRINTING_WHY_FORBIDDEN, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true, HERO_IPP_FORBIDDEN,
+     HERO_REASON_NONE,
+     "the scheduler understood the request and refuses to fulfil it, its policy forbidding it to this program (IPP "
+     "status {number}, client-error-forbidden)"},
+    {HERO_PRINTING_WHY_NOT_AUTHENTICATED, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true,
+     HERO_IPP_NOT_AUTHENTICATED, HERO_REASON_NONE,
+     "the scheduler asks who is asking, and this program gave no credentials it accepts (IPP status {number}, "
+     "client-error-not-authenticated)"},
+    {HERO_PRINTING_WHY_NOT_AUTHORIZED, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true, HERO_IPP_NOT_AUTHORIZED,
+     HERO_REASON_NONE,
+     "the scheduler does not let the user this program runs as do what was asked (IPP status {number}, "
+     "client-error-not-authorized)"},
+    {HERO_PRINTING_WHY_REQUEST_TIMEOUT, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_TIMEOUT,
+     HERO_REASON_NONE,
+     "the request did not reach the scheduler in the time it waits for one (IPP status {number}, "
+     "client-error-timeout)"},
+    {HERO_PRINTING_WHY_PRINTER_GONE, HERO_PRINTING_AT_EVERY, HERO_PRINTING_NOT_FOUND, true, HERO_IPP_NOT_FOUND,
+     HERO_IPP_GONE,
+     "the printer the scheduler listed is not found when asked: taken away, or gone from the network, since the "
+     "list was read (IPP status {number}, client-error-not-found or client-error-gone)"},
+    {HERO_PRINTING_WHY_VALUE_TOO_LONG, HERO_PRINTING_AT_EVERY, HERO_PRINTING_INVALID, true, HERO_IPP_VALUE_TOO_LONG,
+     HERO_REASON_NONE,
+     "a value this layer sent, a name or a title, is longer than the scheduler takes (IPP status {number}, "
+     "client-error-request-value-too-long)"},
+    {HERO_PRINTING_WHY_URI_SCHEME, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, false, HERO_IPP_URI_SCHEME,
+     HERO_REASON_NONE,
+     "the scheduler does not take the scheme of a URI this layer sent, which is always its own `ipp` (IPP status "
+     "{number}, client-error-uri-scheme-not-supported)"},
+    {HERO_PRINTING_WHY_CHARSET, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, false, HERO_IPP_CHARSET,
+     HERO_REASON_NONE,
+     "the scheduler does not take the character set libcups names, which is UTF-8 (IPP status {number}, "
+     "client-error-charset-not-supported)"},
+    {HERO_PRINTING_WHY_COMPRESSION, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, false,
+     HERO_IPP_COMPRESSION_UNSUPPORTED, HERO_IPP_COMPRESSION_ERROR,
+     "the scheduler could not take or undo a compression of the document, which this layer never compresses (IPP "
+     "status {number}, client-error-compression-not-supported or client-error-compression-error)"},
+    {HERO_PRINTING_WHY_DOCUMENT_ACCESS, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, false, HERO_IPP_DOCUMENT_ACCESS,
+     HERO_REASON_NONE,
+     "the scheduler could not fetch a document by reference, and this layer sends the document itself (IPP status "
+     "{number}, client-error-document-access-error)"},
+    {HERO_PRINTING_WHY_INTERNAL, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_INTERNAL,
+     HERO_REASON_NONE,
+     "the scheduler met an unexpected condition and could not fulfil the request (IPP status {number}, "
+     "server-error-internal-error)"},
+    {HERO_PRINTING_WHY_OPERATION, HERO_PRINTING_AT_EVERY, HERO_PRINTING_UNSUPPORTED, true,
+     HERO_IPP_OPERATION_UNSUPPORTED, HERO_REASON_NONE,
+     "the scheduler or the printer does not do the operation asked (IPP status {number}, "
+     "server-error-operation-not-supported)"},
+    {HERO_PRINTING_WHY_NO_SCHEDULER, HERO_PRINTING_AT_EVERY, HERO_PRINTING_UNSUPPORTED, true,
+     HERO_IPP_SERVICE_UNAVAILABLE, HERO_REASON_NONE,
+     "no print scheduler answers: CUPS's cupsd is not running here, the server this machine names cannot be "
+     "reached, or it is overloaded or in maintenance (IPP status {number}, server-error-service-unavailable)"},
+    {HERO_PRINTING_WHY_VERSION, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_VERSION_UNSUPPORTED,
+     HERO_REASON_NONE,
+     "the scheduler does not take the version of IPP libcups speaks (IPP status {number}, "
+     "server-error-version-not-supported)"},
+    {HERO_PRINTING_WHY_DEVICE, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_DEVICE, HERO_REASON_NONE,
+     "the printer reported an error of its own, such as a paper jam (IPP status {number}, server-error-device-error)"},
+    {HERO_PRINTING_WHY_TEMPORARY, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_TEMPORARY,
+     HERO_REASON_NONE,
+     "the scheduler met a temporary error, such as a full buffer; asked again later it may answer (IPP status "
+     "{number}, server-error-temporary-error)"},
+    {HERO_PRINTING_WHY_BUSY, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_BUSY, HERO_REASON_NONE,
+     "the printer or the scheduler is too busy with other jobs or requests to take this one now (IPP status "
+     "{number}, server-error-busy)"},
+    {HERO_PRINTING_WHY_ACCOUNT_INFO, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true, HERO_IPP_ACCOUNT_INFO,
+     HERO_CUPS_ACCOUNT_INFO,
+     "the printer asks for account information before it takes the job, which this program did not give (IPP "
+     "status {number}, client-error-account-info-needed)"},
+    {HERO_PRINTING_WHY_ACCOUNT_CLOSED, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true, HERO_IPP_ACCOUNT_CLOSED,
+     HERO_CUPS_ACCOUNT_CLOSED,
+     "the account the printer charges for the job is closed (IPP status {number}, client-error-account-closed)"},
+    {HERO_PRINTING_WHY_ACCOUNT_LIMIT, HERO_PRINTING_AT_EVERY, HERO_PRINTING_LIMIT, true, HERO_IPP_ACCOUNT_LIMIT,
+     HERO_CUPS_ACCOUNT_LIMIT,
+     "the account the printer charges for the job has reached its limit (IPP status {number}, "
+     "client-error-account-limit-reached)"},
+    {HERO_PRINTING_WHY_ACCOUNT_REFUSED, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true,
+     HERO_IPP_ACCOUNT_AUTHORIZATION, HERO_CUPS_ACCOUNT_AUTHORIZATION,
+     "the account the printer charges for the job was not authorized (IPP status {number}, "
+     "client-error-account-authorization-failed)"},
+    {HERO_PRINTING_WHY_AUTH_CANCELED, HERO_PRINTING_AT_EVERY, HERO_PRINTING_DENIED, true,
+     HERO_IPP_AUTHENTICATION_CANCELED, HERO_REASON_NONE,
+     "the credentials the scheduler asked for were not given: their asking was cancelled (IPP status {number}, "
+     "cups-authentication-canceled)"},
+    {HERO_PRINTING_WHY_PKI, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_PKI, HERO_REASON_NONE,
+     "a secure connection to the scheduler could not be agreed (IPP status {number}, cups-pki-error)"},
+    {HERO_PRINTING_WHY_UPGRADE, HERO_PRINTING_AT_EVERY, HERO_PRINTING_OTHER, true, HERO_IPP_UPGRADE_REQUIRED,
+     HERO_REASON_NONE,
+     "the scheduler asks a secure connection, which libcups could not set up (IPP status {number}, "
+     "cups-upgrade-required)"},
+    /* This machine's printers listed. */
+    {HERO_PRINTING_WHY_LIST_REFUSED, HERO_PRINTING_AT_LIST, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the scheduler refused to list this machine's printers (IPP status {number})"},
+    /* A printer asked what it supports: the scheduler had listed it, so a
+     * service unavailable now is the printer's or its server's. */
+    {HERO_PRINTING_WHY_PRINTER_SILENT, HERO_PRINTING_AT_PRINTER, HERO_PRINTING_OTHER, true,
+     HERO_IPP_SERVICE_UNAVAILABLE, HERO_REASON_NONE,
+     "the printer, or the server that holds its queue, did not answer when asked what it supports, though the "
+     "scheduler had listed it: it is overloaded, in maintenance or off the network (IPP status {number}, "
+     "server-error-service-unavailable)"},
+    {HERO_PRINTING_WHY_PRINTER_REFUSED, HERO_PRINTING_AT_PRINTER, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the printer could not be asked what it supports and the papers it takes (IPP status {number})"},
+    /* A job made. */
+    {HERO_PRINTING_WHY_NOT_ACCEPTING, HERO_PRINTING_AT_CREATE, HERO_PRINTING_OTHER, true,
+     HERO_IPP_NOT_ACCEPTING_JOBS, HERO_REASON_NONE,
+     "the printer takes no job now: it was set to reject jobs, as `cupsreject` sets it (IPP status {number}, "
+     "server-error-not-accepting-jobs)"},
+    {HERO_PRINTING_WHY_SETTING_REFUSED, HERO_PRINTING_AT_CREATE, HERO_PRINTING_UNSUPPORTED, true,
+     HERO_IPP_VALUES_UNSUPPORTED, HERO_REASON_NONE,
+     "the printer does not take a setting of the job, or one of its values (IPP status {number}, "
+     "client-error-attributes-or-values-not-supported)"},
+    {HERO_PRINTING_WHY_CONFLICTING, HERO_PRINTING_AT_CREATE, HERO_PRINTING_UNSUPPORTED, true, HERO_IPP_CONFLICTING,
+     HERO_REASON_NONE,
+     "the printer cannot take two of the job's settings together (IPP status {number}, "
+     "client-error-conflicting-attributes)"},
+    {HERO_PRINTING_WHY_TOO_MANY_JOBS, HERO_PRINTING_AT_CREATE, HERO_PRINTING_LIMIT, true, HERO_IPP_TOO_MANY_JOBS,
+     HERO_REASON_NONE,
+     "the scheduler holds as many jobs as it allows, in all, for the printer or for this user (IPP status {number}, "
+     "server-error-too-many-jobs)"},
+    {HERO_PRINTING_WHY_DEACTIVATED, HERO_PRINTING_AT_CREATE, HERO_PRINTING_OTHER, true, HERO_IPP_DEACTIVATED,
+     HERO_REASON_NONE,
+     "the printer is deactivated and takes no job until it is activated again (IPP status {number}, "
+     "server-error-printer-is-deactivated)"},
+    {HERO_PRINTING_WHY_CREATE_REFUSED, HERO_PRINTING_AT_CREATE, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the scheduler refused to make the job (IPP status {number})"},
+    /* The document sent: HTTP's statuses. */
+    {HERO_PRINTING_WHY_CONNECTION, HERO_PRINTING_AT_SEND, HERO_PRINTING_OTHER, true, HERO_HTTP_STATUS_ERROR,
+     HERO_REASON_NONE,
+     "the connection to the scheduler failed while the document was sent (HTTP status {number}, an error of the "
+     "connection)"},
+    {HERO_PRINTING_WHY_SEND_UNAUTHORIZED, HERO_PRINTING_AT_SEND, HERO_PRINTING_DENIED, true,
+     HERO_HTTP_STATUS_UNAUTHORIZED, HERO_REASON_NONE,
+     "the scheduler asks credentials for the document, which this program did not give (HTTP status {number}, "
+     "Unauthorized)"},
+    {HERO_PRINTING_WHY_SEND_FORBIDDEN, HERO_PRINTING_AT_SEND, HERO_PRINTING_DENIED, true, HERO_HTTP_STATUS_FORBIDDEN,
+     HERO_REASON_NONE, "the scheduler forbids this program to send the document (HTTP status {number}, Forbidden)"},
+    {HERO_PRINTING_WHY_TOO_LARGE, HERO_PRINTING_AT_SEND, HERO_PRINTING_LIMIT, true, HERO_HTTP_STATUS_TOO_LARGE,
+     HERO_REASON_NONE,
+     "the document is larger than the scheduler takes, its `MaxRequestSize` (HTTP status {number}, Request Entity "
+     "Too Large)"},
+    {HERO_PRINTING_WHY_SEND_CANCELED, HERO_PRINTING_AT_SEND, HERO_PRINTING_DENIED, true,
+     HERO_HTTP_STATUS_AUTHORIZATION_CANCELED, HERO_REASON_NONE,
+     "the credentials the scheduler asked for the document were not given: their asking was cancelled (HTTP status "
+     "{number})"},
+    {HERO_PRINTING_WHY_SEND_PKI, HERO_PRINTING_AT_SEND, HERO_PRINTING_OTHER, true, HERO_HTTP_STATUS_PKI_ERROR,
+     HERO_REASON_NONE,
+     "a secure connection to the scheduler could not be agreed for the document (HTTP status {number})"},
+    {HERO_PRINTING_WHY_SEND_REFUSED, HERO_PRINTING_AT_SEND, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the scheduler refused the document as it was sent (HTTP status {number})"},
+    /* The document's end. */
+    {HERO_PRINTING_WHY_FORMAT, HERO_PRINTING_AT_FINISH, HERO_PRINTING_UNSUPPORTED, true, HERO_IPP_FORMAT_UNSUPPORTED,
+     HERO_REASON_NONE,
+     "the printer, or the scheduler's filters for it, take no PDF (IPP status {number}, "
+     "client-error-document-format-not-supported)"},
+    {HERO_PRINTING_WHY_ENTITY, HERO_PRINTING_AT_FINISH, HERO_PRINTING_LIMIT, true, HERO_IPP_ENTITY_TOO_LARGE,
+     HERO_REASON_NONE,
+     "the document is larger than the scheduler takes, its `MaxRequestSize` (IPP status {number}, "
+     "client-error-request-entity-too-large)"},
+    {HERO_PRINTING_WHY_DOCUMENT_ERROR, HERO_PRINTING_AT_FINISH, HERO_PRINTING_INVALID, true, HERO_IPP_FORMAT_ERROR,
+     HERO_REASON_NONE,
+     "the scheduler or the printer found an error in the document's data: it is damaged, or no PDF they read (IPP "
+     "status {number}, client-error-document-format-error)"},
+    {HERO_PRINTING_WHY_PASSWORD, HERO_PRINTING_AT_FINISH, HERO_PRINTING_INVALID, true, HERO_IPP_DOCUMENT_PASSWORD,
+     HERO_REASON_NONE,
+     "the document is locked by a password, which the printer cannot open (IPP status {number}, "
+     "client-error-document-password-error)"},
+    {HERO_PRINTING_WHY_DOCUMENT_PERMISSION, HERO_PRINTING_AT_FINISH, HERO_PRINTING_INVALID, true,
+     HERO_IPP_DOCUMENT_PERMISSION, HERO_REASON_NONE,
+     "the document's own permissions forbid printing it (IPP status {number}, client-error-document-permission-error)"},
+    {HERO_PRINTING_WHY_DOCUMENT_SECURITY, HERO_PRINTING_AT_FINISH, HERO_PRINTING_INVALID, true,
+     HERO_IPP_DOCUMENT_SECURITY, HERO_REASON_NONE,
+     "the document's security, its signature or its encryption, keeps the printer from printing it (IPP status "
+     "{number}, client-error-document-security-error)"},
+    {HERO_PRINTING_WHY_UNPRINTABLE, HERO_PRINTING_AT_FINISH, HERO_PRINTING_INVALID, true, HERO_IPP_DOCUMENT_UNPRINTABLE,
+     HERO_REASON_NONE,
+     "the printer cannot print the document as it is (IPP status {number}, client-error-document-unprintable-error)"},
+    {HERO_PRINTING_WHY_TOO_MANY_DOCUMENTS, HERO_PRINTING_AT_FINISH, HERO_PRINTING_LIMIT, true,
+     HERO_IPP_TOO_MANY_DOCUMENTS, HERO_REASON_NONE,
+     "the scheduler holds as many documents as it allows (IPP status {number}, server-error-too-many-documents)"},
+    {HERO_PRINTING_WHY_JOB_CANCELED, HERO_PRINTING_AT_FINISH, HERO_PRINTING_OTHER, true, HERO_IPP_JOB_CANCELED,
+     HERO_REASON_NONE,
+     "the job was cancelled by an operator or by the system while its document was sent (IPP status {number}, "
+     "server-error-job-canceled)"},
+    {HERO_PRINTING_WHY_MULTIPLE, HERO_PRINTING_AT_FINISH, HERO_PRINTING_OTHER, false, HERO_IPP_MULTIPLE_DOCUMENTS,
+     HERO_REASON_NONE,
+     "the printer takes one document a job, which is all this layer sends (IPP status {number}, "
+     "server-error-multiple-document-jobs-not-supported)"},
+    {HERO_PRINTING_WHY_FINISH_REFUSED, HERO_PRINTING_AT_FINISH, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the scheduler refused the document once it was sent (IPP status {number})"},
+    /* A job's state read. */
+    {HERO_PRINTING_WHY_JOB_GONE, HERO_PRINTING_AT_JOB, HERO_PRINTING_NOT_FOUND, true, HERO_IPP_NOT_FOUND,
+     HERO_IPP_GONE,
+     "the scheduler holds no job of that number: it never had one, or it forgot it after it ended (IPP status "
+     "{number}, client-error-not-found or client-error-gone)"},
+    {HERO_PRINTING_WHY_JOB_REFUSED, HERO_PRINTING_AT_JOB, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the scheduler refused to tell the job's state (IPP status {number})"},
+    /* A printer's jobs listed. */
+    {HERO_PRINTING_WHY_JOBS_REFUSED, HERO_PRINTING_AT_JOBS, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the scheduler refused to list the printer's jobs (IPP status {number})"},
+    /* A job cancelled: one that ended meanwhile answers 0 (`hero_printing_cancel`). */
+    {HERO_PRINTING_WHY_NOT_POSSIBLE, HERO_PRINTING_AT_CANCEL, HERO_PRINTING_OTHER, true, HERO_IPP_NOT_POSSIBLE,
+     HERO_REASON_NONE,
+     "the scheduler cannot cancel the job in the state it is in now (IPP status {number}, client-error-not-possible)"},
+    {HERO_PRINTING_WHY_CANCEL_REFUSED, HERO_PRINTING_AT_CANCEL, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the scheduler refused to cancel the job (IPP status {number})"},
+};
+
+#define HERO_PRINTING_REASONS (sizeof hero_printing_reasons / sizeof hero_printing_reasons[0])
+
+/* The failure of the reason `why`, the system's number `os`, the system's
+ * own words `own` (`hero_printing_fail_reason`). Answers -1. */
+static int64_t hero_printing_fail_why(int64_t why, int64_t os, const char *own) {
+    return hero_printing_fail_reason(hero_printing_reasons, HERO_PRINTING_REASONS, why, os, own);
+}
+
+/* The failure the system's number `number` is at `stage`. Answers -1. */
+static int64_t hero_printing_failed_at(int64_t stage, int64_t number, const char *own) {
+    return hero_printing_fail_why(hero_reason_of(hero_printing_reasons, HERO_PRINTING_REASONS, stage, number), number, own);
+}
+
+
 /* Found once inside `pthread_once` and only read after it, as
  * `hero_keyring.c`'s libsecret functions are: the functions are the
  * process's, the same on every thread, and libcups keeps its connection to
@@ -1847,11 +2398,24 @@ out:
 static hero_printing_cups hero_printing_functions;
 static bool hero_printing_found;
 static pthread_once_t hero_printing_once = PTHREAD_ONCE_INIT;
+/* Why the library is not here, written inside `pthread_once` and only read
+ * after it: its reason, `HERO_PRINTING_WHY_LIBRARY_ABSENT` or `_OLD`, and
+ * `dlerror`'s words for it, which name the file or the function. */
+static int64_t hero_printing_missing;
+static char hero_printing_missing_words[256];
+
+static void hero_printing_note_missing(int64_t why) {
+    const char *said = dlerror();
+
+    hero_printing_missing = why;
+    (void)snprintf(hero_printing_missing_words, sizeof hero_printing_missing_words, "%s", said != NULL ? said : "");
+}
 
 static bool hero_printing_find(void *library, const char *name, void *slot, size_t slot_size) {
     void *found = dlsym(library, name);
 
     if (found == NULL || slot_size != sizeof found) {
+        hero_printing_note_missing(HERO_PRINTING_WHY_LIBRARY_OLD);
         return false;
     }
     memcpy(slot, &found, sizeof found);
@@ -1870,58 +2434,30 @@ static void hero_printing_load(void) {
 #endif
 
     if (library == NULL) {
+        hero_printing_note_missing(HERO_PRINTING_WHY_LIBRARY_ABSENT);
         return;
     }
     HERO_CUPS_FUNCTIONS(HERO_PRINTING_FIND)
     hero_printing_found = ok;
 }
 
-/* Whether libcups is here, recording `UNSUPPORTED` where it is not. */
+/* Whether libcups is here, recording its reason where it is not. */
 static bool hero_printing_ready(void) {
     (void)pthread_once(&hero_printing_once, hero_printing_load);
     if (!hero_printing_found) {
-        hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "CUPS's library is not installed (libcups.so.2 on Linux), so this machine prints nothing");
+        hero_printing_fail_why(hero_printing_missing != 0 ? hero_printing_missing : HERO_PRINTING_WHY_LIBRARY_ABSENT, 0, hero_printing_missing_words);
         return false;
     }
     return true;
 }
 
-/* IPP's status codes (RFC 8011, 4.1.6; CUPS's additions from 0x1000) are
- * `hero_printing_cups.h`'s, held there to CUPS's names. */
-
-static int64_t hero_printing_cups_kind(int status) {
-    switch (status) {
-    case HERO_IPP_NOT_FOUND:
-    case HERO_IPP_GONE:
-        return HERO_PRINTING_NOT_FOUND;
-    case HERO_IPP_FORBIDDEN:
-    case HERO_IPP_NOT_AUTHENTICATED:
-    case HERO_IPP_NOT_AUTHORIZED:
-    case HERO_IPP_AUTHENTICATION_CANCELED:
-        return HERO_PRINTING_DENIED;
-    case HERO_IPP_FORMAT_UNSUPPORTED:
-    case HERO_IPP_VALUES_UNSUPPORTED:
-    case HERO_IPP_OPERATION_UNSUPPORTED:
-    case HERO_IPP_SERVICE_UNAVAILABLE:
-        return HERO_PRINTING_UNSUPPORTED;
-    case HERO_IPP_TOO_MANY_JOBS:
-    case HERO_IPP_TOO_MANY_DOCUMENTS:
-        return HERO_PRINTING_LIMIT;
-    default:
-        return HERO_PRINTING_OTHER;
-    }
-}
-
-/* Records CUPS's last failure on this thread with what was asked. */
-static int64_t hero_printing_cups_fail(const char *what) {
+/* Records CUPS's last failure on this thread, met at `stage`: its status
+ * classed by the table, CUPS's own words kept for a stage's last row. */
+static int64_t hero_printing_cups_failed(int64_t stage) {
     const hero_printing_cups *f = &hero_printing_functions;
     int status = f->last_error();
-    const char *words = f->last_error_string();
 
-    if (status == HERO_IPP_SERVICE_UNAVAILABLE) {
-        return hero_printing_fail(HERO_PRINTING_UNSUPPORTED, status, "%s: no print scheduler answers (%s)", what, words != NULL ? words : "service unavailable");
-    }
-    return hero_printing_fail(hero_printing_cups_kind(status), status, "%s: %s (IPP status 0x%04x)", what, words != NULL && words[0] != '\0' ? words : "CUPS gave no words", status);
+    return hero_printing_failed_at(stage, status, f->last_error_string());
 }
 
 static void hero_printing_pause(int64_t ms) {
@@ -1950,7 +2486,7 @@ static bool hero_printing_dests(const char *printer, int *count, hero_cups_dest 
 
         /* No queue at all is an empty list, which CUPS tells as not found. */
         if (status > HERO_IPP_OK_MOST && status != HERO_IPP_NOT_FOUND) {
-            hero_printing_cups_fail("the printers could not be listed");
+            hero_printing_cups_failed(HERO_PRINTING_AT_LIST);
             return false;
         }
     }
@@ -1958,7 +2494,7 @@ static bool hero_printing_dests(const char *printer, int *count, hero_cups_dest 
         *found = f->get_dest(printer, NULL, *count, *dests);
         if (*found == NULL) {
             f->free_dests(*count, *dests);
-            hero_printing_fail(HERO_PRINTING_NOT_FOUND, HERO_IPP_NOT_FOUND, "no printer named \"%s\"", printer);
+            hero_printing_fail(HERO_PRINTING_NOT_FOUND, 0, "no printer named \"%s\"", printer);
             return false;
         }
     }
@@ -2115,7 +2651,7 @@ int64_t hero_printing_media(const char *printer, void *buffer, uint64_t count) {
     f = &hero_printing_functions;
     info = f->copy_dest_info(NULL, dest);
     if (info == NULL) {
-        int64_t failed = hero_printing_cups_fail("the printer's papers could not be read");
+        int64_t failed = hero_printing_cups_failed(HERO_PRINTING_AT_PRINTER);
 
         f->free_dests(n, dests);
         return failed;
@@ -2163,7 +2699,7 @@ int64_t hero_printing_capabilities(const char *printer, void *buffer, uint64_t c
     f = &hero_printing_functions;
     info = f->copy_dest_info(NULL, dest);
     if (info == NULL) {
-        int64_t failed = hero_printing_cups_fail("the printer could not be asked what it supports");
+        int64_t failed = hero_printing_cups_failed(HERO_PRINTING_AT_PRINTER);
 
         f->free_dests(n, dests);
         return failed;
@@ -2183,10 +2719,14 @@ int64_t hero_printing_capabilities(const char *printer, void *buffer, uint64_t c
 }
 
 /* Whether the printer takes `value` for `option`, recording `UNSUPPORTED`
- * where it does not. */
+ * where it does not say so: `cupsCheckDestSupported` answers 0 both where the
+ * printer names other values and where it names none for the option (CUPS's
+ * programming manual: "1 if supported, 0 otherwise"), so the words claim no
+ * more than that (lane b41-errno-sys, which found a printer that tells
+ * nothing of `sides` told it prints on one side only). */
 static bool hero_printing_takes(hero_cups_dest *dest, void *info, const char *option, const char *value, const char *words) {
     if (hero_printing_functions.check_supported(NULL, dest, info, option, value) == 0) {
-        hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "the printer %s (%s %s is not among what it supports)", words, option, value);
+        hero_printing_fail(HERO_PRINTING_UNSUPPORTED, 0, "the printer does not say it %s (%s %s is not among the values it tells for %s)", words, option, value, option);
         return false;
     }
     return true;
@@ -2212,7 +2752,7 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
     f = &hero_printing_functions;
     info = f->copy_dest_info(NULL, dest);
     if (info == NULL) {
-        hero_printing_cups_fail("the printer could not be asked what it supports");
+        hero_printing_cups_failed(HERO_PRINTING_AT_PRINTER);
         goto out;
     }
     if (media[0] != '\0') {
@@ -2227,15 +2767,23 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
         if (kept < 0) {
             goto out;
         }
+        /* `cupsGetDestMediaCount` answers no paper both where the printer
+         * names none and where its papers could not be read (lane
+         * b41-errno-sys, which found either told as a paper of that name
+         * missing). */
+        if (kept == 0) {
+            hero_printing_fail(HERO_PRINTING_NOT_FOUND, 0, "printer \"%s\" lists no paper at all, \"%s\" among them: CUPS tells no paper both where a printer names none and where its papers could not be read", printer, media);
+            goto out;
+        }
         if (!found) {
             hero_printing_fail(HERO_PRINTING_NOT_FOUND, 0, "printer \"%s\" takes no paper named \"%s\"", printer, media);
             goto out;
         }
     }
     snprintf(number, sizeof number, "%lld", (long long)copies);
-    if ((copies > 1 && !hero_printing_takes(dest, info, "copies", number, "makes fewer copies")) ||
-        (sides != HERO_PRINTING_ONE_SIDED && !hero_printing_takes(dest, info, "sides", side_words[sides], "prints on one side only")) ||
-        (color != HERO_PRINTING_COLOR_DEFAULT && !hero_printing_takes(dest, info, "print-color-mode", color == HERO_PRINTING_COLOR ? "color" : "monochrome", color == HERO_PRINTING_COLOR ? "prints no colour" : "prints colour alone"))) {
+    if ((copies > 1 && !hero_printing_takes(dest, info, "copies", number, "makes that many copies")) ||
+        (sides != HERO_PRINTING_ONE_SIDED && !hero_printing_takes(dest, info, "sides", side_words[sides], "prints on both sides")) ||
+        (color != HERO_PRINTING_COLOR_DEFAULT && !hero_printing_takes(dest, info, "print-color-mode", color == HERO_PRINTING_COLOR ? "color" : "monochrome", color == HERO_PRINTING_COLOR ? "prints in colour" : "prints in grey alone"))) {
         goto out;
     }
     count = f->add_option("copies", number, count, &options);
@@ -2259,25 +2807,32 @@ int64_t hero_printing_submit(const char *printer, const char *title, const void 
     }
     job = f->create_job(NULL, printer, title[0] == '\0' ? "Untitled" : title, count, options);
     if (job <= 0) {
-        hero_printing_cups_fail("the job could not be made");
+        hero_printing_cups_failed(HERO_PRINTING_AT_CREATE);
         goto out;
     }
-    if (f->start_document(NULL, printer, job, title[0] == '\0' ? "Untitled" : title, "application/pdf", 1) != HERO_HTTP_STATUS_CONTINUE) {
-        hero_printing_cups_fail("the document could not be begun");
-        goto cancel;
+    /* The two calls that send the document answer HTTP's status, which is
+     * the number their failure is told by. */
+    {
+        int http = f->start_document(NULL, printer, job, title[0] == '\0' ? "Untitled" : title, "application/pdf", 1);
+
+        if (http != HERO_HTTP_STATUS_CONTINUE) {
+            hero_printing_failed_at(HERO_PRINTING_AT_SEND, http, f->last_error_string());
+            goto cancel;
+        }
     }
     for (uint64_t sent = 0; sent < size;) {
         size_t piece = size - sent < 65536 ? (size_t)(size - sent) : 65536;
+        int http = f->write_request_data(NULL, (const char *)pdf + sent, piece);
 
-        if (f->write_request_data(NULL, (const char *)pdf + sent, piece) != HERO_HTTP_STATUS_CONTINUE) {
-            hero_printing_cups_fail("the document could not be sent");
+        if (http != HERO_HTTP_STATUS_CONTINUE) {
+            hero_printing_failed_at(HERO_PRINTING_AT_SEND, http, f->last_error_string());
             (void)f->finish_document(NULL, printer);
             goto cancel;
         }
         sent += piece;
     }
     if (f->finish_document(NULL, printer) > HERO_IPP_OK_MOST) {
-        hero_printing_cups_fail("the document was refused");
+        hero_printing_cups_failed(HERO_PRINTING_AT_FINISH);
         goto cancel;
     }
     answer = job;
@@ -2286,15 +2841,11 @@ cancel:
     /* No job stands after a failure: one the scheduler had begun is
      * cancelled and purged, the failure's words kept. */
     {
-        int64_t kind = hero_printing_kind;
-        int64_t os = hero_printing_os;
-        char words[HERO_PRINTING_WORDS_MOST];
+        hero_printing_failure kept;
 
-        memcpy(words, hero_printing_words, sizeof words);
+        hero_printing_keep_failure(&kept);
         (void)f->cancel_job2(NULL, printer, job, 1);
-        hero_printing_kind = kind;
-        hero_printing_os = os;
-        memcpy(hero_printing_words, words, sizeof words);
+        hero_printing_give_failure(&kept);
     }
 out:
     if (options != NULL) {
@@ -2326,7 +2877,18 @@ static void hero_printing_add_keywords(hero_printing_list *list, void *attribute
     hero_printing_add(list, joined);
 }
 
-/* Whether the last part of `uri`, its `%XX` escapes read, is `name`. */
+/* An ASCII letter in lower case; every other byte as it is. */
+static int hero_printing_lower(int byte) {
+    return byte >= 'A' && byte <= 'Z' ? byte - 'A' + 'a' : byte;
+}
+
+/* Whether the last part of `uri`, its `%XX` escapes read, is `name`, ASCII's
+ * letters of either case one: CUPS's printer names are not case-sensitive
+ * (lpadmin(8), 26 April 2019: "printer and class names are not
+ * case-sensitive"; `cupsGetDest` found `hp_smart_tank_5100_series__f0e646_`
+ * for this Mac's `HP_Smart_Tank_5100_series__F0E646_`, measured 2026-12-04),
+ * so a job asked with its printer's name in another case is that printer's
+ * (lane b41-errno-sys, which found it told no job). */
 static bool hero_printing_uri_names(const char *uri, const char *name) {
     const char *last = strrchr(uri, '/');
     size_t k = 0;
@@ -2348,7 +2910,7 @@ static bool hero_printing_uri_names(const char *uri, const char *name) {
             byte = (int)value;
             c += 2;
         }
-        if (name[k] == '\0' || (unsigned char)name[k] != byte) {
+        if (name[k] == '\0' || hero_printing_lower((unsigned char)name[k]) != hero_printing_lower(byte)) {
             return false;
         }
     }
@@ -2366,7 +2928,7 @@ static int64_t hero_printing_job_state(const char *printer, int64_t job, int *st
         return -1;
     }
     if (job < 1 || job > INT32_MAX) {
-        return hero_printing_fail(HERO_PRINTING_NOT_FOUND, HERO_IPP_NOT_FOUND, "no job %lld stands on printer \"%s\"", (long long)job, printer);
+        return hero_printing_fail(HERO_PRINTING_NOT_FOUND, 0, "no job %lld stands on printer \"%s\"", (long long)job, printer);
     }
     f = &hero_printing_functions;
     snprintf(uri, sizeof uri, "ipp://localhost/jobs/%lld", (long long)job);
@@ -2382,10 +2944,7 @@ static int64_t hero_printing_job_state(const char *printer, int64_t job, int *st
         if (answer != NULL) {
             f->ipp_delete(answer);
         }
-        if (status == HERO_IPP_NOT_FOUND || status == HERO_IPP_GONE) {
-            return hero_printing_fail(HERO_PRINTING_NOT_FOUND, status, "no job %lld stands on printer \"%s\"", (long long)job, printer);
-        }
-        return hero_printing_cups_fail("the job could not be read");
+        return hero_printing_failed_at(HERO_PRINTING_AT_JOB, status, f->last_error_string());
     }
     /* The job is the printer's where its printer's URI's last part, its
      * escapes read, is the printer's own name. */
@@ -2393,7 +2952,7 @@ static int64_t hero_printing_job_state(const char *printer, int64_t job, int *st
     where = attribute == NULL ? NULL : f->ipp_get_string(attribute, 0, NULL);
     if (where == NULL || !hero_printing_uri_names(where, printer)) {
         f->ipp_delete(answer);
-        return hero_printing_fail(HERO_PRINTING_NOT_FOUND, HERO_IPP_NOT_FOUND, "no job %lld stands on printer \"%s\"", (long long)job, printer);
+        return hero_printing_fail(HERO_PRINTING_NOT_FOUND, 0, "no job %lld stands on printer \"%s\"", (long long)job, printer);
     }
     attribute = f->ipp_find_attribute(answer, "job-state", HERO_IPP_TAG_ENUM);
     *state = attribute == NULL ? HERO_IPP_JSTATE_PENDING : f->ipp_get_integer(attribute, 0);
@@ -2424,7 +2983,7 @@ int64_t hero_printing_jobs(const char *printer, void *buffer, uint64_t count) {
     f->free_dests(n, dests);
     found = f->get_jobs2(NULL, &jobs, printer, 0, HERO_CUPS_WHICHJOBS_ACTIVE);
     if (found < 0 || (found == 0 && f->last_error() > HERO_IPP_OK_MOST && f->last_error() != HERO_IPP_NOT_FOUND)) {
-        return hero_printing_cups_fail("the printer's jobs could not be listed");
+        return hero_printing_cups_failed(HERO_PRINTING_AT_JOBS);
     }
     /* Oldest first: CUPS numbers its jobs in the order they came. The
      * entries are sorted where they stand, `cupsFreeJobs` freeing each by
@@ -2463,15 +3022,43 @@ int64_t hero_printing_cancel(const char *printer, int64_t job) {
         char words[HERO_PRINTING_WORDS_MOST];
         const char *said = hero_printing_functions.last_error_string();
 
-        snprintf(words, sizeof words, "%s", said != NULL && said[0] != '\0' ? said : "CUPS gave no words");
+        snprintf(words, sizeof words, "%s", said != NULL ? said : "");
         /* A job that ended between the two calls is told as it ended. */
         if (hero_printing_job_state(printer, job, &state, NULL) == 0 && hero_printing_ended(state)) {
             hero_printing_clear();
             return 0;
         }
-        return hero_printing_fail(hero_printing_cups_kind(status), status, "the job could not be cancelled: %s (IPP status 0x%04x)", words, status);
+        return hero_printing_failed_at(HERO_PRINTING_AT_CANCEL, status, words);
     }
     return 0;
 }
 
 #endif
+
+/* ==========================================================================
+ * WHY A CALL FAILED, asked of the arm's table (`hero_printing.h`).
+ * ========================================================================== */
+
+int64_t hero_printing_last_why(void) {
+    return hero_printing_why;
+}
+
+int64_t hero_printing_whys(void) {
+    return (int64_t)HERO_PRINTING_REASONS;
+}
+
+int64_t hero_printing_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_PRINTING_REASONS ? hero_printing_reasons[row].why : 0;
+}
+
+int64_t hero_printing_why_of(int64_t stage, int64_t number) {
+    return hero_reason_of(hero_printing_reasons, HERO_PRINTING_REASONS, stage, number);
+}
+
+int64_t hero_printing_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_printing_reasons, HERO_PRINTING_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_printing_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_printing_reasons, HERO_PRINTING_REASONS, why), number, buffer, count);
+}

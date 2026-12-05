@@ -1,0 +1,4 @@
+a program whose sandbox refuses every sysctl read reached its main
+its signal stack starts at a page, mapped to be read and written, a page of no access below it: true
+its list of the machine's processes is read, or refused by the rule and told by its reason: true
+the program run under that rule ended with the exit code 0

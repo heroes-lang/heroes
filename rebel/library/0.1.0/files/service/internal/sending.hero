@@ -40,7 +40,7 @@ function send(notices: [service.Notice]) -> bool?
             data: [u8] @= bytes.from_text(text)
 
             if hero_activation.notify(name, @data) != 0
-                return activation_failure.last(asked: f"notifying \"{name}\"")
+                return activation_failure.last(asked: f"notifying \"{name}\" with a notice of {data.len()} bytes")
             return ok(true)
 
 # `n`, or 0 where the clock could not be read.

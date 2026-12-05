@@ -51,17 +51,29 @@
 #include <unistd.h>
 #endif
 
+/* The layer's one shape of a table of reasons, after the member's own
+ * header. */
+#include "hero_layer_reasons.h"
+
 static _Thread_local int64_t hero_users_kind;
 static _Thread_local int64_t hero_users_os;
+/* The reason of the last failure, a row of `hero_users_reasons` below, 0 for
+ * a refusal no row holds. */
+static _Thread_local int64_t hero_users_why;
 
 static void hero_users_fine(void) {
     hero_users_kind = HERO_USERS_OK;
     hero_users_os = 0;
+    hero_users_why = 0;
 }
 
+/* A refusal of the layer's own that no row holds: an empty name, a count with
+ * no buffer, a process not run by root asking for another user, Windows'
+ * change of user. */
 static int64_t hero_users_fail(int64_t kind, int64_t os) {
     hero_users_kind = kind;
     hero_users_os = os;
+    hero_users_why = 0;
     return -1;
 }
 
@@ -73,37 +85,282 @@ int64_t hero_users_last_os_error(void) {
     return hero_users_os;
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
-static int64_t hero_users_kind_of(int64_t code) {
-    switch (code) {
+/* **EVERY REASON A CALL FAILS FOR, ITS KIND AND ITS WORDS, IN ONE TABLE**
+ * (lane b41-errno-sys, 2026-12-05; lane b41-errno-net's shape). Until then
+ * `hero_users_kind_of` gave a system's number its kind and Rebel's
+ * `accounts.failed` one sentence a kind, the cause a bare number or none:
+ * *the groups of the user "x" is none the system has* for a user that is
+ * none; *"4294967296" is not the user's name or id as this system writes one
+ * (its number 0)* for an id past 32 bits; *this process is not root* for root
+ * refused `setgid` by a container; a record still too long at 16 MiB told
+ * ENOMEM, which the system never said; a lookup a signal interrupted told
+ * the system refused it; and on Darwin a lookup answering ENOENT, EBADF,
+ * ESRCH or EPERM, which its page calls errors of the directory, told the user
+ * is none.
+ *
+ * THE SOURCES, READ 2026-12-05. Darwin, this Mac's macOS 27.2.1: getpwent(3)
+ * and getgrent(3) (October 26, 2011: *it is not an error if a matching entry
+ * is not found*, the errors those of open(2), dbopen(3), socket(2) and
+ * connect(2), and ERANGE), initgroups(3) (June 4, 1993), setuid(2) (June 4,
+ * 1993); measured that day (`logs/b41/errno-sys/users/probe/`): a user or a
+ * group no record holds answers 0 with no result, and a buffer too short
+ * answers ERANGE for a group as for a user, which getgrent(3) does not say.
+ * Linux, man-pages 6.9.1 in the image `heroes-linux-gtk:arm64`: getpwnam(3)
+ * (2024-06-15) and getgrnam(3) (2024-05-02), which count *0 or ENOENT or
+ * ESRCH or EBADF or EPERM or ...* as no record found, initgroups(3), setgid(2)
+ * and setuid(2) (2024-05-02), getgrouplist(3) (2024-06-15). Windows,
+ * Microsoft's pages of LookupAccountNameW (2018-12-05), ConvertStringSidToSidW
+ * (2018-12-05) and NetUserGetLocalGroups (2018-12-05), and mingw-w64's
+ * `winerror.h` and `lmerr.h` as zig 0.15.2 carries them.
+ *
+ * THE REASONS THE LAYER ANSWERS ITSELF, NO ROW: ERANGE, the room doubled and
+ * the record read again up to 16 MiB; EINTR, the lookup asked again; the
+ * numbers each system counts as no record found (above), told `NO_USER` or
+ * `NO_GROUP`; `getgrouplist`'s -1, the room grown; Windows' ERROR_NONE_MAPPED
+ * of a name or an id no account has, and ERROR_INSUFFICIENT_BUFFER of the
+ * call that measures. The reasons of open(2), socket(2) and connect(2) Darwin's
+ * pages inherit are the stage's last row but for the few each lookup could
+ * be told by: the library opens its own files and sockets, which name none of
+ * the program's. */
+static const hero_reason hero_users_reasons[] = {
+    {HERO_USERS_WHY_COUNT_OVER, HERO_USERS_AT_LAYER, HERO_USERS_LIMIT, false, 0, HERO_REASON_NONE,
+     "the answer is larger than this layer can count, past 64 bits, which no account's record is"},
+    {HERO_USERS_WHY_NO_USER, HERO_USERS_AT_ANSWER, HERO_USERS_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "the system holds no user of that name or id"},
+    {HERO_USERS_WHY_NO_GROUP, HERO_USERS_AT_ANSWER, HERO_USERS_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "the system holds no group of that name or id"},
 #if defined(_WIN32)
-    case ERROR_ACCESS_DENIED:
-        return HERO_USERS_DENIED;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case NERR_BufTooSmall:
-        return HERO_USERS_LIMIT;
-    case ERROR_NONE_MAPPED:
-    case NERR_UserNotFound:
-        return HERO_USERS_NOT_FOUND;
-    case ERROR_NOT_SUPPORTED:
-        return HERO_USERS_UNSUPPORTED;
+    {HERO_USERS_WHY_NOT_A_USER, HERO_USERS_AT_ANSWER, HERO_USERS_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "Windows holds an account of that name or id, and it is no user: a group, an alias, a domain or a "
+     "computer"},
+    {HERO_USERS_WHY_NOT_A_GROUP, HERO_USERS_AT_ANSWER, HERO_USERS_NOT_FOUND, true, 0, HERO_REASON_NONE,
+     "Windows holds an account of that name or id, and it is no group: a user, a domain or a computer"},
+
+    {HERO_USERS_WHY_NO_MEMORY, HERO_USERS_AT_EVERY, HERO_USERS_LIMIT, true, ERROR_NOT_ENOUGH_MEMORY,
+     ERROR_OUTOFMEMORY, "Windows had no memory left for the call (system error {number})"},
+    /* `CopySid` into room `GetLengthSid` measured, and an account's name into
+     * 1,024 units, where Windows keeps a name of at most 256. */
+    {HERO_USERS_WHY_SHORT_ROOM, HERO_USERS_AT_EVERY, HERO_USERS_OTHER, false, ERROR_INSUFFICIENT_BUFFER,
+     HERO_REASON_NONE,
+     "the room this layer gave Windows for an answer was short, which it sizes as Windows asks (system error "
+     "{number})"},
+
+    /* `MultiByteToWideChar` of text Rebel holds as UTF-8 always. */
+    {HERO_USERS_WHY_TEXT_INVALID, HERO_USERS_AT_TEXT, HERO_USERS_INVALID, false, ERROR_NO_UNICODE_TRANSLATION,
+     HERO_REASON_NONE, "Windows read no UTF-8 in the name or the id, which every text here is (system error {number})"},
+    {HERO_USERS_WHY_TEXT_REFUSED, HERO_USERS_AT_TEXT, HERO_USERS_OTHER, false, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused to turn the name or the id into its own text, which it does of any UTF-8 (system error "
+     "{number})"},
+
+    /* `LookupAccountNameW` and `LookupAccountSidW`: their pages name no
+     * error; ERROR_NONE_MAPPED of the security identifier of an account its
+     * name was just found for. */
+    {HERO_USERS_WHY_ACCOUNT_DENIED, HERO_USERS_AT_ACCOUNT, HERO_USERS_DENIED, true, ERROR_ACCESS_DENIED,
+     HERO_REASON_NONE, "Windows does not let this program look up the account (system error {number})"},
+    {HERO_USERS_WHY_ACCOUNT_UNNAMED, HERO_USERS_AT_ACCOUNT, HERO_USERS_NOT_FOUND, true, ERROR_NONE_MAPPED,
+     HERO_REASON_NONE,
+     "Windows found the account and holds no name for its security identifier (system error {number})"},
+    {HERO_USERS_WHY_ACCOUNT_REFUSED, HERO_USERS_AT_ACCOUNT, HERO_USERS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused the lookup of the account (system error {number})"},
+
+    /* `ConvertStringSidToSidW`, its page's two codes, and `CopySid`. */
+    {HERO_USERS_WHY_NOT_A_SID, HERO_USERS_AT_SID, HERO_USERS_INVALID, true, ERROR_INVALID_SID,
+     ERROR_INVALID_PARAMETER,
+     "Windows reads no security identifier in it: an id here is `S-1-` and the numbers after it (system error "
+     "{number})"},
+    {HERO_USERS_WHY_SID_REFUSED, HERO_USERS_AT_SID, HERO_USERS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "Windows refused the security identifier written (system error {number})"},
+
+    /* `NetUserGetLocalGroups`, its page's codes: of the local machine
+     * (`servername` NULL), level 0 and `LG_INCLUDE_INDIRECT`, every group
+     * asked for (`MAX_PREFERRED_LENGTH`). */
+    {HERO_USERS_WHY_LOCAL_NO_USER, HERO_USERS_AT_LOCAL_GROUPS, HERO_USERS_NOT_FOUND, true, NERR_UserNotFound,
+     HERO_REASON_NONE,
+     "Windows' list of the machine's groups holds no user of that name, though its account lookup found one "
+     "(system error {number})"},
+    {HERO_USERS_WHY_LOCAL_DENIED, HERO_USERS_AT_LOCAL_GROUPS, HERO_USERS_DENIED, true, ERROR_ACCESS_DENIED,
+     HERO_REASON_NONE, "Windows does not let this program read the user's groups (system error {number})"},
+    {HERO_USERS_WHY_LOCAL_NO_CONTROLLER, HERO_USERS_AT_LOCAL_GROUPS, HERO_USERS_OTHER, true, NERR_DCNotFound,
+     HERO_REASON_NONE,
+     "the domain controller that holds the user's groups could not be found (system error {number})"},
+    {HERO_USERS_WHY_LOCAL_FORM, HERO_USERS_AT_LOCAL_GROUPS, HERO_USERS_OTHER, false, ERROR_INVALID_LEVEL,
+     ERROR_INVALID_PARAMETER,
+     "Windows refused the form of the request, which this layer writes as its page asks (system error "
+     "{number})"},
+    {HERO_USERS_WHY_LOCAL_MORE, HERO_USERS_AT_LOCAL_GROUPS, HERO_USERS_OTHER, false, ERROR_MORE_DATA,
+     HERO_REASON_NONE,
+     "Windows held more groups than it handed, which it never does when every group is asked for (system "
+     "error {number})"},
+    {HERO_USERS_WHY_LOCAL_SERVER, HERO_USERS_AT_LOCAL_GROUPS, HERO_USERS_OTHER, false, RPC_S_SERVER_UNAVAILABLE,
+     HERO_REASON_NONE,
+     "Windows found no server to ask, where this layer asks the machine it runs on (system error {number})"},
+    {HERO_USERS_WHY_LOCAL_REFUSED, HERO_USERS_AT_LOCAL_GROUPS, HERO_USERS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "Windows refused the user's groups (system error {number})"},
 #else
-    case EACCES:
-    case EPERM:
-        return HERO_USERS_DENIED;
-    case ENOMEM:
-    case EMFILE:
-    case ENFILE:
-    case EAGAIN:
-        return HERO_USERS_LIMIT;
-    case ENOSYS:
-    case ENOTSUP:
-        return HERO_USERS_UNSUPPORTED;
+    /* The layer's own bounds and checks. */
+    {HERO_USERS_WHY_RECORD_LONG, HERO_USERS_AT_LAYER, HERO_USERS_LIMIT, true, 0, HERO_REASON_NONE,
+     "the system's record is longer than the 16 MiB this layer reads one into (system error {number})"},
+    {HERO_USERS_WHY_GROUPS_MANY, HERO_USERS_AT_LAYER, HERO_USERS_LIMIT, false, 0, HERO_REASON_NONE,
+     "the user is in more groups than the 1,048,576 this layer reads, more than any system lets a user be in"},
+    {HERO_USERS_WHY_NOT_AN_ID, HERO_USERS_AT_LAYER, HERO_USERS_INVALID, true, 0, HERO_REASON_NONE,
+     "an id here is a number from 0 to 4,294,967,295, written in digits alone"},
+    {HERO_USERS_WHY_CHANGE_UNHELD, HERO_USERS_AT_LAYER, HERO_USERS_OTHER, true, 0, HERO_REASON_NONE,
+     "the system answered every change, and a real or effective id of this process is still not the user's: "
+     "the process may be changed in part, and must end"},
+    {HERO_USERS_WHY_CHANGE_UNDONE, HERO_USERS_AT_LAYER, HERO_USERS_OTHER, true, 0, HERO_REASON_NONE,
+     "this process could take root back after the change, its saved id still root's: the change did not hold, "
+     "and the process must end"},
+
+    /* What every lookup and change may meet: getpwnam(3)'s and getgrnam(3)'s
+     * on Linux; on Darwin open(2)'s, socket(2)'s and connect(2)'s, which its
+     * pages inherit. */
+    {HERO_USERS_WHY_NO_MEMORY, HERO_USERS_AT_EVERY, HERO_USERS_LIMIT, true, ENOMEM, HERO_REASON_NONE,
+     "the system had no memory left for the call (system error {number})"},
+    {HERO_USERS_WHY_NO_DESCRIPTOR, HERO_USERS_AT_EVERY, HERO_USERS_LIMIT, true, EMFILE, HERO_REASON_NONE,
+     "this program holds as many descriptors as it may open, and the system's record needed one more to be "
+     "read (system error {number})"},
+    {HERO_USERS_WHY_NO_OPEN_FILE, HERO_USERS_AT_EVERY, HERO_USERS_LIMIT, true, ENFILE, HERO_REASON_NONE,
+     "the system holds as many open files as it allows, and its record needed one more to be read (system "
+     "error {number})"},
+    {HERO_USERS_WHY_INTERRUPTED, HERO_USERS_AT_EVERY, HERO_USERS_OTHER, false, EINTR, HERO_REASON_NONE,
+     "a signal came while the system was asked, and the layer asks again: never a failure (system error "
+     "{number})"},
+    {HERO_USERS_WHY_UNREAD, HERO_USERS_AT_EVERY, HERO_USERS_OTHER, true, EIO, HERO_REASON_NONE,
+     "the system could not read its record of users or groups: an input or output error (system error "
+     "{number})"},
+#if defined(__linux__)
+    /* EPERM is one of the numbers Linux's pages count as no record found. */
+    {HERO_USERS_WHY_RECORDS_DENIED, HERO_USERS_AT_EVERY, HERO_USERS_DENIED, true, EACCES, HERO_REASON_NONE,
+     "the system does not let this program read its record of users or groups (system error {number})"},
+#else
+    {HERO_USERS_WHY_RECORDS_DENIED, HERO_USERS_AT_EVERY, HERO_USERS_DENIED, true, EACCES, EPERM,
+     "the system does not let this program read its record of users or groups (system error {number})"},
+    {HERO_USERS_WHY_NO_BUFFERS, HERO_USERS_AT_EVERY, HERO_USERS_LIMIT, true, ENOBUFS, HERO_REASON_NONE,
+     "the system had no buffer space left to reach the directory its records are kept in (system error "
+     "{number})"},
 #endif
-    default:
-        return HERO_USERS_OTHER;
-    }
+    {HERO_USERS_WHY_USER_REFUSED, HERO_USERS_AT_USER, HERO_USERS_OTHER, true, HERO_REASON_ANY, HERO_REASON_NONE,
+     "the system's record of users refused the lookup (system error {number})"},
+    {HERO_USERS_WHY_GROUP_REFUSED, HERO_USERS_AT_GROUP, HERO_USERS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE, "the system's record of groups refused the lookup (system error {number})"},
+
+    /* The change, run as root alone. `initgroups`: Linux's EPERM, *the
+     * calling process has insufficient privilege*, root without the right to
+     * set groups as a container may withhold it; Darwin's, *the caller's
+     * effective UID is not zero*, never met here. Nothing of the process is
+     * changed yet. */
+#if defined(__linux__)
+    {HERO_USERS_WHY_GROUPS_DENIED, HERO_USERS_AT_SET_GROUPS, HERO_USERS_DENIED, true, EPERM, HERO_REASON_NONE,
+     "the system does not let this process set its groups: it runs as root without the right to, as in a "
+     "container that withholds it, or a rule of this system's keeps it; nothing of the process was changed "
+     "(system error {number})"},
+#else
+    {HERO_USERS_WHY_GROUPS_DENIED, HERO_USERS_AT_SET_GROUPS, HERO_USERS_DENIED, false, EPERM, HERO_REASON_NONE,
+     "the system does not let this process set its groups: it runs as root without the right to, as in a "
+     "container that withholds it, or a rule of this system's keeps it; nothing of the process was changed "
+     "(system error {number})"},
+#endif
+    {HERO_USERS_WHY_GROUPS_REFUSED, HERO_USERS_AT_SET_GROUPS, HERO_USERS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the system refused to set this process's groups to the user's; nothing of the process was changed "
+     "(system error {number})"},
+
+    /* `setgid`, its groups the user's already: EPERM, root without
+     * CAP_SETGID on Linux, never met on Darwin as root; EINVAL, an id the
+     * system does not take (Linux: not valid in this user namespace). */
+    {HERO_USERS_WHY_GROUP_SET_DENIED, HERO_USERS_AT_SET_GROUP, HERO_USERS_DENIED,
+#if defined(__linux__)
+     true,
+#else
+     false,
+#endif
+     EPERM, HERO_REASON_NONE,
+     "the system does not let this process take the user's group: it runs as root without the right to, as in "
+     "a container that withholds it, or a rule of this system's keeps it; its groups are the user's already, "
+     "so the process is changed in part and must end (system error {number})"},
+    {HERO_USERS_WHY_GROUP_SET_INVALID, HERO_USERS_AT_SET_GROUP, HERO_USERS_OTHER, true, EINVAL, HERO_REASON_NONE,
+     "the user's group id is none this system takes for a process, as in a user namespace that maps no such "
+     "id; its groups are the user's already, so the process is changed in part and must end (system error "
+     "{number})"},
+    {HERO_USERS_WHY_GROUP_SET_REFUSED, HERO_USERS_AT_SET_GROUP, HERO_USERS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the system refused this process the user's group; its groups are the user's already, so the process is "
+     "changed in part and must end (system error {number})"},
+
+    /* `setuid`, its groups and group the user's already: EPERM and EINVAL
+     * as `setgid`'s; Linux's EAGAIN, *a temporary failure allocating the
+     * necessary kernel data structures*. */
+    {HERO_USERS_WHY_USER_SET_DENIED, HERO_USERS_AT_SET_USER, HERO_USERS_DENIED,
+#if defined(__linux__)
+     true,
+#else
+     false,
+#endif
+     EPERM, HERO_REASON_NONE,
+     "the system does not let this process take the user's id: it runs as root without the right to, as in a "
+     "container that withholds it, or a rule of this system's keeps it; its groups and its group are the "
+     "user's already, so the process is changed in part and must end (system error {number})"},
+    {HERO_USERS_WHY_USER_SET_INVALID, HERO_USERS_AT_SET_USER, HERO_USERS_OTHER, true, EINVAL, HERO_REASON_NONE,
+     "the user's id is none this system takes for a process, as in a user namespace that maps no such id; its "
+     "groups and its group are the user's already, so the process is changed in part and must end (system "
+     "error {number})"},
+#if defined(__linux__)
+    {HERO_USERS_WHY_USER_SET_AGAIN, HERO_USERS_AT_SET_USER, HERO_USERS_LIMIT, true, EAGAIN, HERO_REASON_NONE,
+     "the system had no room just then for this process to become the user; its groups and its group are the "
+     "user's already, so the process is changed in part and must end (system error {number})"},
+#endif
+    {HERO_USERS_WHY_USER_SET_REFUSED, HERO_USERS_AT_SET_USER, HERO_USERS_OTHER, true, HERO_REASON_ANY,
+     HERO_REASON_NONE,
+     "the system refused this process the user's id; its groups and its group are the user's already, so the "
+     "process is changed in part and must end (system error {number})"},
+#endif
+};
+
+#define HERO_USERS_REASONS (sizeof hero_users_reasons / sizeof hero_users_reasons[0])
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, `HERO_USERS_OTHER` where this platform holds no row for it. */
+static int64_t hero_users_fail_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_row(hero_users_reasons, HERO_USERS_REASONS, why);
+
+    hero_users_kind = row != NULL ? row->kind : HERO_USERS_OTHER;
+    hero_users_os = os;
+    hero_users_why = row != NULL ? why : 0;
+    return -1;
+}
+
+/* The reason the platform's number `code` is at `stage`. */
+static int64_t hero_users_reason(int64_t stage, int64_t code) {
+    return hero_reason_of(hero_users_reasons, HERO_USERS_REASONS, stage, code);
+}
+
+/* The failure the platform's number `code` is at `stage`. */
+static int64_t hero_users_failed_at(int64_t stage, int64_t code) {
+    return hero_users_fail_why(hero_users_reason(stage, code), code);
+}
+
+int64_t hero_users_last_why(void) {
+    return hero_users_why;
+}
+
+int64_t hero_users_whys(void) {
+    return (int64_t)HERO_USERS_REASONS;
+}
+
+int64_t hero_users_why_at(int64_t row) {
+    return row >= 0 && (uint64_t)row < HERO_USERS_REASONS ? hero_users_reasons[row].why : 0;
+}
+
+int64_t hero_users_why_of(int64_t stage, int64_t number) {
+    return hero_users_reason(stage, number);
+}
+
+int64_t hero_users_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_row(hero_users_reasons, HERO_USERS_REASONS, why), stage, number, arises);
+}
+
+int64_t hero_users_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_row(hero_users_reasons, HERO_USERS_REASONS, why), number, buffer, count);
 }
 
 /* An answer on its way into the caller's buffer: the buffer and its bytes,
@@ -140,7 +397,7 @@ static void hero_users_put(hero_users_fill *f, const void *bytes, size_t n) {
 /* What a fill form answers: the bytes of the whole answer. */
 static int64_t hero_users_filled(const hero_users_fill *f) {
     if (f->over || f->used > (uint64_t)INT64_MAX) {
-        return hero_users_fail(HERO_USERS_LIMIT, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_COUNT_OVER, 0);
     }
     hero_users_fine();
     return (int64_t)f->used;
@@ -184,13 +441,15 @@ typedef struct {
 } hero_users_scratch;
 
 /* The room doubled (4096 bytes the first time), the old bytes not kept: the
- * record is read again. False where it would pass the most or the allocation
- * fails. */
-static bool hero_users_widen(hero_users_scratch *s) {
+ * record is read again. 0, or -1 with the reason set: the record still too
+ * long at the most, the system's ERANGE told (`HERO_USERS_WHY_RECORD_LONG`),
+ * or no memory left for the room. Until 2026-12-05 both were one failure,
+ * told ENOMEM, which the system never said of the first. */
+static int64_t hero_users_widen(hero_users_scratch *s) {
     size_t size = s->size == 0 ? 4096 : s->size * 2;
 
     if (size > HERO_USERS_RECORD_MOST) {
-        return false;
+        return hero_users_fail_why(HERO_USERS_WHY_RECORD_LONG, ERANGE);
     }
     if (s->room != NULL) {
         hero_layer_free(s->room);
@@ -199,10 +458,10 @@ static bool hero_users_widen(hero_users_scratch *s) {
     }
     s->room = hero_layer_alloc(size);
     if (s->room == NULL) {
-        return false;
+        return hero_users_failed_at(HERO_USERS_AT_EVERY, ENOMEM);
     }
     s->size = size;
-    return true;
+    return 0;
 }
 
 static void hero_users_scratch_free(hero_users_scratch *s) {
@@ -232,11 +491,19 @@ static bool hero_users_number(const char *text, uint64_t *out) {
     return true;
 }
 
-/* Whether the number a failed lookup left says that the user is not there:
- * POSIX lets `getpwnam_r` and its kin tell a missing record by these as well
- * as by no result. */
+/* Whether the number a lookup answered says that the record is not there.
+ * Linux's getpwnam(3) and getgrnam(3) count *0 or ENOENT or ESRCH or EBADF or
+ * EPERM or ...* so; Darwin's pages say only 0 with no result is no entry,
+ * and every other number an error of the directory (open(2)'s, connect(2)'s),
+ * and this Mac answered 0 for a user and a group no record holds (measured
+ * 2026-12-05, `logs/b41/errno-sys/users/probe/`). Until then Darwin read
+ * those errors as no user. Another POSIX system is read as Linux is. */
 static bool hero_users_absent(int code) {
+#if defined(__APPLE__)
+    return code == 0;
+#else
     return code == 0 || code == ENOENT || code == ESRCH || code == EBADF || code == EPERM;
+#endif
 }
 
 /* The record of the user a lookup names, found and copied: its name, home and
@@ -255,25 +522,33 @@ static int hero_users_find_user(const char *key, bool by_id, hero_users_user *ou
     hero_users_scratch s = {NULL, 0};
 
     if (by_id && !hero_users_number(key, &number)) {
-        return (int)hero_users_fail(HERO_USERS_INVALID, 0);
+        return (int)hero_users_fail_why(HERO_USERS_WHY_NOT_AN_ID, 0);
+    }
+    if (hero_users_widen(&s) != 0) {
+        return -1;
     }
     for (;;) {
         struct passwd record;
         struct passwd *result = NULL;
         int code = 0;
 
-        if (!hero_users_widen(&s)) {
-            hero_users_scratch_free(&s);
-            return (int)hero_users_fail(HERO_USERS_LIMIT, ENOMEM);
-        }
         memset(&record, 0, sizeof record);
         code = by_id ? getpwuid_r((uid_t)number, &record, s.room, s.size, &result) : getpwnam_r(key, &record, s.room, s.size, &result);
+        /* A signal is no refusal: the lookup is asked again (until
+         * 2026-12-05 it failed, the system's number told bare). */
+        if (code == EINTR) {
+            continue;
+        }
         if (code == ERANGE) {
+            if (hero_users_widen(&s) != 0) {
+                hero_users_scratch_free(&s);
+                return -1;
+            }
             continue;
         }
         if (code != 0 && !hero_users_absent(code)) {
             hero_users_scratch_free(&s);
-            return (int)hero_users_fail(hero_users_kind_of(code), code);
+            return (int)hero_users_failed_at(HERO_USERS_AT_USER, code);
         }
         if (result == NULL) {
             hero_users_scratch_free(&s);
@@ -305,25 +580,33 @@ static int hero_users_find_group(const char *key, bool by_id, hero_users_group *
     hero_users_scratch s = {NULL, 0};
 
     if (by_id && !hero_users_number(key, &number)) {
-        return (int)hero_users_fail(HERO_USERS_INVALID, 0);
+        return (int)hero_users_fail_why(HERO_USERS_WHY_NOT_AN_ID, 0);
+    }
+    if (hero_users_widen(&s) != 0) {
+        return -1;
     }
     for (;;) {
         struct group record;
         struct group *result = NULL;
         int code = 0;
 
-        if (!hero_users_widen(&s)) {
-            hero_users_scratch_free(&s);
-            return (int)hero_users_fail(HERO_USERS_LIMIT, ENOMEM);
-        }
         memset(&record, 0, sizeof record);
         code = by_id ? getgrgid_r((gid_t)number, &record, s.room, s.size, &result) : getgrnam_r(key, &record, s.room, s.size, &result);
+        /* A signal is no refusal: the lookup is asked again (until
+         * 2026-12-05 it failed, the system's number told bare). */
+        if (code == EINTR) {
+            continue;
+        }
         if (code == ERANGE) {
+            if (hero_users_widen(&s) != 0) {
+                hero_users_scratch_free(&s);
+                return -1;
+            }
             continue;
         }
         if (code != 0 && !hero_users_absent(code)) {
             hero_users_scratch_free(&s);
-            return (int)hero_users_fail(hero_users_kind_of(code), code);
+            return (int)hero_users_failed_at(HERO_USERS_AT_GROUP, code);
         }
         if (result == NULL) {
             hero_users_scratch_free(&s);
@@ -352,7 +635,7 @@ static int64_t hero_users_user_of(const char *key, bool by_id, void *buffer, uin
         return -1;
     }
     if (read == 0) {
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NO_USER, 0);
     }
     hero_users_decimal(&f, found.uid);
     hero_users_field(&f, found.name, strlen(found.name));
@@ -374,7 +657,7 @@ static int64_t hero_users_group_of(const char *key, bool by_id, void *buffer, ui
         return -1;
     }
     if (read == 0) {
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NO_GROUP, 0);
     }
     hero_users_decimal(&f, found.gid);
     hero_users_field(&f, found.name, strlen(found.name));
@@ -442,11 +725,11 @@ static int64_t hero_users_group_ids(const char *name, uint32_t base, uint32_t **
         int got = 0;
 
         if (room > HERO_USERS_GROUPS_MOST || room > (size_t)INT32_MAX || room > SIZE_MAX / sizeof *slots) {
-            return hero_users_fail(HERO_USERS_LIMIT, 0);
+            return hero_users_fail_why(HERO_USERS_WHY_GROUPS_MANY, 0);
         }
         slots = hero_layer_alloc(room * sizeof *slots);
         if (slots == NULL) {
-            return hero_users_fail(HERO_USERS_LIMIT, ENOMEM);
+            return hero_users_failed_at(HERO_USERS_AT_EVERY, ENOMEM);
         }
         got = getgrouplist(name, (hero_users_slot)base, slots, &count);
         if (got >= 0 && count >= 0 && (size_t)count <= room) {
@@ -461,7 +744,7 @@ static int64_t hero_users_group_ids(const char *name, uint32_t base, uint32_t **
     ranked = hero_layer_alloc((total == 0 ? 1 : total) * sizeof *ranked);
     skip = hero_layer_alloc_zero(total == 0 ? 1 : total, 1);
     if (kept == NULL || ranked == NULL || skip == NULL) {
-        answer = hero_users_fail(HERO_USERS_LIMIT, ENOMEM);
+        answer = hero_users_failed_at(HERO_USERS_AT_EVERY, ENOMEM);
     } else {
         for (size_t i = 0; i < total; i += 1) {
             ranked[i].gid = (uint32_t)slots[i];
@@ -532,7 +815,7 @@ int64_t hero_users_groups_of(const char *name, void *buffer, uint64_t count) {
         return -1;
     }
     if (read == 0) {
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NO_USER, 0);
     }
     if (hero_users_group_ids(name, user.gid, &ids, &n) != 0) {
         return -1;
@@ -567,7 +850,7 @@ int64_t hero_users_change(const char *name) {
         return -1;
     }
     if (read == 0) {
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NO_USER, 0);
     }
     if (geteuid() != 0) {
         /* Nothing to give up and nothing the system lets this process take. */
@@ -579,29 +862,32 @@ int64_t hero_users_change(const char *name) {
     }
     /* Groups first and the user last: a process that has given up root cannot
      * set its groups. */
+    /* Each call's refusal is told by its stage's row, which says what of the
+     * process is changed already: nothing after `initgroups`, its groups
+     * after `setgid`, its groups and group after `setuid`. */
     if (initgroups(name, (hero_users_slot)user.gid) != 0) {
         int code = errno;
 
-        return hero_users_fail(hero_users_kind_of(code), code);
+        return hero_users_failed_at(HERO_USERS_AT_SET_GROUPS, code);
     }
     if (setgid((gid_t)user.gid) != 0) {
         int code = errno;
 
-        return hero_users_fail(hero_users_kind_of(code), code);
+        return hero_users_failed_at(HERO_USERS_AT_SET_GROUP, code);
     }
     if (setuid((uid_t)user.uid) != 0) {
         int code = errno;
 
-        return hero_users_fail(hero_users_kind_of(code), code);
+        return hero_users_failed_at(HERO_USERS_AT_SET_USER, code);
     }
     if ((uint32_t)getuid() != user.uid || (uint32_t)geteuid() != user.uid || (uint32_t)getgid() != user.gid || (uint32_t)getegid() != user.gid) {
-        return hero_users_fail(HERO_USERS_OTHER, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_CHANGE_UNHELD, 0);
     }
     /* A process whose saved id is still root could take it back: where the
      * user is not root, asking for root must be refused, or the drop did not
      * hold. */
     if (user.uid != 0 && (setuid(0) == 0 || seteuid(0) == 0)) {
-        return hero_users_fail(HERO_USERS_OTHER, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_CHANGE_UNDONE, 0);
     }
     hero_users_fine();
     return 0;
@@ -617,17 +903,19 @@ static WCHAR *hero_users_utf16(const char *text) {
     WCHAR *wide = NULL;
 
     if (units <= 0) {
-        hero_users_fail(HERO_USERS_INVALID, (int64_t)GetLastError());
+        hero_users_failed_at(HERO_USERS_AT_TEXT, (int64_t)GetLastError());
         return NULL;
     }
     wide = hero_layer_alloc((size_t)units * sizeof *wide);
     if (wide == NULL) {
-        hero_users_fail(HERO_USERS_LIMIT, ERROR_NOT_ENOUGH_MEMORY);
+        hero_users_failed_at(HERO_USERS_AT_EVERY, ERROR_NOT_ENOUGH_MEMORY);
         return NULL;
     }
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text, -1, wide, units) != units) {
+        DWORD code = GetLastError();
+
         hero_layer_free(wide);
-        hero_users_fail(HERO_USERS_OTHER, (int64_t)GetLastError());
+        hero_users_failed_at(HERO_USERS_AT_TEXT, (int64_t)code);
         return NULL;
     }
     return wide;
@@ -696,7 +984,7 @@ static bool hero_users_account_named(hero_users_account *a) {
     if (!LookupAccountSidW(NULL, a->sid, a->name, &name_units, domain, &domain_units, &a->use)) {
         DWORD code = GetLastError();
 
-        hero_users_fail(hero_users_kind_of((int64_t)code), (int64_t)code);
+        hero_users_failed_at(HERO_USERS_AT_ACCOUNT, (int64_t)code);
         return false;
     }
     a->name_units = (size_t)name_units;
@@ -719,7 +1007,7 @@ static int hero_users_find_by_name(const WCHAR *wname, hero_users_account *a) {
         return 0;
     }
     if (code != ERROR_INSUFFICIENT_BUFFER || sid_bytes == 0) {
-        return (int)hero_users_fail(hero_users_kind_of((int64_t)code), (int64_t)code);
+        return (int)hero_users_failed_at(HERO_USERS_AT_ACCOUNT, (int64_t)code);
     }
     a->sid = hero_layer_alloc(sid_bytes);
     domain = hero_layer_alloc(((size_t)domain_units + 1) * sizeof *domain);
@@ -728,14 +1016,14 @@ static int hero_users_find_by_name(const WCHAR *wname, hero_users_account *a) {
         if (domain != NULL) {
             hero_layer_free(domain);
         }
-        return (int)hero_users_fail(HERO_USERS_LIMIT, ERROR_NOT_ENOUGH_MEMORY);
+        return (int)hero_users_failed_at(HERO_USERS_AT_EVERY, ERROR_NOT_ENOUGH_MEMORY);
     }
     got = LookupAccountNameW(NULL, wname, a->sid, &sid_bytes, domain, &domain_units, &a->use);
     code = GetLastError();
     hero_layer_free(domain);
     if (!got) {
         hero_users_account_free(a);
-        return code == ERROR_NONE_MAPPED ? 0 : (int)hero_users_fail(hero_users_kind_of((int64_t)code), (int64_t)code);
+        return code == ERROR_NONE_MAPPED ? 0 : (int)hero_users_failed_at(HERO_USERS_AT_ACCOUNT, (int64_t)code);
     }
     if (!hero_users_account_named(a)) {
         hero_users_account_free(a);
@@ -756,16 +1044,25 @@ static int hero_users_find_by_id(const char *text, hero_users_account *a) {
         return -1;
     }
     if (!ConvertStringSidToSidW(wide, &given)) {
+        DWORD code = GetLastError();
+
         hero_layer_free(wide);
-        return (int)hero_users_fail(HERO_USERS_INVALID, (int64_t)GetLastError());
+        return (int)hero_users_failed_at(HERO_USERS_AT_SID, (int64_t)code);
     }
     hero_layer_free(wide);
     bytes = GetLengthSid(given);
     a->sid = hero_layer_alloc(bytes);
-    if (a->sid == NULL || !CopySid(bytes, a->sid, given)) {
+    if (a->sid == NULL) {
+        (void)LocalFree(given);
+        return (int)hero_users_failed_at(HERO_USERS_AT_EVERY, ERROR_NOT_ENOUGH_MEMORY);
+    }
+    /* Until 2026-12-05 a refusal of `CopySid` was told as no memory. */
+    if (!CopySid(bytes, a->sid, given)) {
+        DWORD code = GetLastError();
+
         hero_users_account_free(a);
         (void)LocalFree(given);
-        return (int)hero_users_fail(HERO_USERS_LIMIT, ERROR_NOT_ENOUGH_MEMORY);
+        return (int)hero_users_failed_at(HERO_USERS_AT_SID, (int64_t)code);
     }
     (void)LocalFree(given);
     if (!hero_users_account_named(a)) {
@@ -898,11 +1195,11 @@ static int64_t hero_users_user_of(const char *key, bool by_id, void *buffer, uin
         return -1;
     }
     if (found == 0) {
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NO_USER, 0);
     }
     if (!hero_users_is_user(&a)) {
         hero_users_account_free(&a);
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NOT_A_USER, 0);
     }
     hero_users_sid_field(&f, a.sid);
     hero_users_wide(&f, a.name, a.name_units);
@@ -925,11 +1222,11 @@ static int64_t hero_users_group_of(const char *key, bool by_id, void *buffer, ui
         return -1;
     }
     if (found == 0) {
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NO_GROUP, 0);
     }
     if (!hero_users_is_group(&a)) {
         hero_users_account_free(&a);
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NOT_A_GROUP, 0);
     }
     hero_users_sid_field(&f, a.sid);
     hero_users_wide(&f, a.name, a.name_units);
@@ -984,13 +1281,13 @@ int64_t hero_users_groups_of(const char *name, void *buffer, uint64_t count) {
             hero_users_account_free(&user);
         }
         hero_layer_free(wide);
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(found == 0 ? HERO_USERS_WHY_NO_USER : HERO_USERS_WHY_NOT_A_USER, 0);
     }
     hero_users_account_free(&user);
     status = NetUserGetLocalGroups(NULL, wide, 0, LG_INCLUDE_INDIRECT, (LPBYTE *)&groups, MAX_PREFERRED_LENGTH, &read, &total);
     hero_layer_free(wide);
     if (status != NERR_Success) {
-        return hero_users_fail(hero_users_kind_of((int64_t)status), (int64_t)status);
+        return hero_users_failed_at(HERO_USERS_AT_LOCAL_GROUPS, (int64_t)status);
     }
     for (DWORD i = 0; i < read; i += 1) {
         hero_users_account group;
@@ -1035,11 +1332,11 @@ int64_t hero_users_change(const char *name) {
         return -1;
     }
     if (found == 0) {
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NO_USER, 0);
     }
     if (!hero_users_is_user(&user)) {
         hero_users_account_free(&user);
-        return hero_users_fail(HERO_USERS_NOT_FOUND, 0);
+        return hero_users_fail_why(HERO_USERS_WHY_NOT_A_USER, 0);
     }
     hero_users_account_free(&user);
     return hero_users_fail(HERO_USERS_UNSUPPORTED, 0);

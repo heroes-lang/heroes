@@ -1,0 +1,580 @@
+# The walk of the floor's one table of the reasons a call of `syslog` fails
+# for (lane b41-errno-sys, 2026-12-04; lane b41-errno-net's shape,
+# `poll/internal/whys.hero`), which `syslog`'s test of that table runs
+# (`walked_all`). No program calls it.
+#
+# **EVERY ROW THIS PLATFORM HOLDS IS WALKED.** Where this machine can make the
+# reason, it is made, and the reason, the code and the whole message a program
+# reads (`failure.last`) are asserted: a socket's path longer than an address
+# holds, nothing at it, a path through a file, links that loop, a link to a
+# name longer than the system takes, a folder on the path this user may not
+# search (not as root), a folder and a regular file at the path, a datagram
+# longer than the system carries, and on macOS a line longer than the unified
+# log is handed. Where it cannot, a descriptor table full, a receiver's full
+# queue, a kernel out of memory, the Event Log off Windows, its number is fed
+# to the classifier (`hero_syslog.why_of`), which must find the row back, and
+# its code and words are asserted. A socket file nothing receives on and a
+# stream's socket at the path are fed here, since no package of a layer below
+# `syslog`'s makes a local socket; the lane's probe made both through
+# `syslog.write` on the day (`logs/b41/errno-sys/syslog/shapes/`). Every row
+# says whether a call can meet it, and that is asserted too. The rows each
+# platform holds are listed below, so a row left out of the table is a
+# failure as much as a row the walk does not know.
+#
+# Measured on 2026-12-04 on this Mac (Darwin 27.2.1) and in the Linux arm64
+# image `heroes-linux-gtk:arm64`; Windows' rows are fed, unrun on the day.
+
+use fs
+use os/hero_sys
+use syslog/hero_syslog
+use syslog/internal/failure
+
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# The number a stage's last row is fed with: one no row of any platform's
+# table holds.
+constant UNHELD: i64
+    99999
+
+# What the table says of one reason on this platform.
+record Row
+    kind: i64
+    stage: i64
+    number: i64
+    arises: i64
+
+function row(why: i64) -> Row
+    stage: i64 @= 0
+    number: i64 @= 0
+    arises: i64 @= 0
+    kind = hero_syslog.why_kind(why: why, stage: @stage, number: @number, arises: @arises)
+    return Row(kind: kind, stage: stage, number: number, arises: arises)
+
+function on_windows() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_WINDOWS
+
+function on_linux() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_LINUX
+
+function on_darwin() -> bool
+    return hero_sys.system() == hero_sys.HERO_SYS_SYSTEM_DARWIN
+
+# The reasons this platform's table holds, in no order.
+function owed_whys() -> [i64]
+    if on_windows()
+        return [
+            hero_syslog.HERO_SYSLOG_WHY_LINE_LONG
+            hero_syslog.HERO_SYSLOG_WHY_LINE_MEMORY
+            hero_syslog.HERO_SYSLOG_WHY_NO_MEMORY
+            hero_syslog.HERO_SYSLOG_WHY_EVENT_DENIED
+            hero_syslog.HERO_SYSLOG_WHY_EVENT_PARAMETER
+            hero_syslog.HERO_SYSLOG_WHY_EVENT_TOO_LARGE
+            hero_syslog.HERO_SYSLOG_WHY_EVENT_REFUSED
+            hero_syslog.HERO_SYSLOG_WHY_INSTALL_DENIED
+            hero_syslog.HERO_SYSLOG_WHY_SOURCE_TAKEN
+            hero_syslog.HERO_SYSLOG_WHY_INSTALL_REFUSED
+            hero_syslog.HERO_SYSLOG_WHY_NO_SOURCE
+            hero_syslog.HERO_SYSLOG_WHY_REMOVE_DENIED
+            hero_syslog.HERO_SYSLOG_WHY_REMOVE_REFUSED
+        ]
+    posix = [
+        hero_syslog.HERO_SYSLOG_WHY_PATH_LONG
+        hero_syslog.HERO_SYSLOG_WHY_DATAGRAM_CUT
+        hero_syslog.HERO_SYSLOG_WHY_NO_DESCRIPTOR
+        hero_syslog.HERO_SYSLOG_WHY_NO_OPEN_FILE
+        hero_syslog.HERO_SYSLOG_WHY_NO_MEMORY
+        hero_syslog.HERO_SYSLOG_WHY_INTERRUPTED
+        hero_syslog.HERO_SYSLOG_WHY_FAULT
+        hero_syslog.HERO_SYSLOG_WHY_BAD_DESCRIPTOR
+        hero_syslog.HERO_SYSLOG_WHY_BAD_ARGUMENT
+        hero_syslog.HERO_SYSLOG_WHY_SOCKET_DENIED
+        hero_syslog.HERO_SYSLOG_WHY_SOCKET_BUFFERS
+        hero_syslog.HERO_SYSLOG_WHY_SOCKET_KIND
+        hero_syslog.HERO_SYSLOG_WHY_SOCKET_REFUSED
+        hero_syslog.HERO_SYSLOG_WHY_NOTHING
+        hero_syslog.HERO_SYSLOG_WHY_THROUGH_FILE
+        hero_syslog.HERO_SYSLOG_WHY_LOOPS
+        hero_syslog.HERO_SYSLOG_WHY_NAME_LONG
+        hero_syslog.HERO_SYSLOG_WHY_DENIED
+        hero_syslog.HERO_SYSLOG_WHY_CLOSED
+        hero_syslog.HERO_SYSLOG_WHY_NOT_A_SOCKET
+        hero_syslog.HERO_SYSLOG_WHY_STREAM
+        hero_syslog.HERO_SYSLOG_WHY_TOO_LONG
+        hero_syslog.HERO_SYSLOG_WHY_QUEUE_FULL
+        hero_syslog.HERO_SYSLOG_WHY_UNREAD_PATH
+        hero_syslog.HERO_SYSLOG_WHY_FLAGS
+        hero_syslog.HERO_SYSLOG_WHY_SEND_REFUSED
+        hero_syslog.HERO_SYSLOG_WHY_PATH_FOLDER
+        hero_syslog.HERO_SYSLOG_WHY_PATH_NOT_A_SOCKET
+    ]
+    out: [i64] @= posix
+
+    if on_darwin()
+        for why in [hero_syslog.HERO_SYSLOG_WHY_LINE_LONG, hero_syslog.HERO_SYSLOG_WHY_UNIFIED_NONE]
+            out @ out.push(why)
+
+    if on_linux()
+        for why in [hero_syslog.HERO_SYSLOG_WHY_SEND_BUFFERS, hero_syslog.HERO_SYSLOG_WHY_IN_FLIGHT, hero_syslog.HERO_SYSLOG_WHY_FILE_TOO_BIG, hero_syslog.HERO_SYSLOG_WHY_FILE_NO_ROOM, hero_syslog.HERO_SYSLOG_WHY_MEMORY_SEALS, hero_syslog.HERO_SYSLOG_WHY_MEMORY_UNWRITTEN, hero_syslog.HERO_SYSLOG_WHY_MEMORY_REFUSED]
+            out @ out.push(why)
+
+    return out
+
+# The reasons no call of the floor can meet, each kept as a row and said so.
+function never() -> [i64]
+    out: [i64] @= [
+        hero_syslog.HERO_SYSLOG_WHY_DATAGRAM_CUT
+        hero_syslog.HERO_SYSLOG_WHY_INTERRUPTED
+        hero_syslog.HERO_SYSLOG_WHY_FAULT
+        hero_syslog.HERO_SYSLOG_WHY_BAD_DESCRIPTOR
+        hero_syslog.HERO_SYSLOG_WHY_BAD_ARGUMENT
+        hero_syslog.HERO_SYSLOG_WHY_SOCKET_KIND
+        hero_syslog.HERO_SYSLOG_WHY_FLAGS
+        hero_syslog.HERO_SYSLOG_WHY_MEMORY_SEALS
+        hero_syslog.HERO_SYSLOG_WHY_MEMORY_UNWRITTEN
+        hero_syslog.HERO_SYSLOG_WHY_UNIFIED_NONE
+        hero_syslog.HERO_SYSLOG_WHY_EVENT_TOO_LARGE
+    ]
+
+    # Darwin answers a path that is no socket `ENOTSOCK`, a send of a socket
+    # it holds never; elsewhere the number is the descriptor's alone.
+    if !on_darwin()
+        out @ out.push(hero_syslog.HERO_SYSLOG_WHY_NOT_A_SOCKET)
+
+    return out
+
+function holds(list: [i64], n: i64) -> bool
+    for one in list
+        if one == n
+            return true
+
+    return false
+
+# The code the reason `why` owes: README § A4's one meaning of each.
+function owed_code(why: i64) -> str
+    invalids = [
+        hero_syslog.HERO_SYSLOG_WHY_PATH_LONG
+        hero_syslog.HERO_SYSLOG_WHY_LINE_LONG
+        hero_syslog.HERO_SYSLOG_WHY_LOOPS
+        hero_syslog.HERO_SYSLOG_WHY_NAME_LONG
+        hero_syslog.HERO_SYSLOG_WHY_STREAM
+        hero_syslog.HERO_SYSLOG_WHY_PATH_NOT_A_SOCKET
+    ]
+    limits = [
+        hero_syslog.HERO_SYSLOG_WHY_LINE_MEMORY
+        hero_syslog.HERO_SYSLOG_WHY_NO_DESCRIPTOR
+        hero_syslog.HERO_SYSLOG_WHY_NO_OPEN_FILE
+        hero_syslog.HERO_SYSLOG_WHY_NO_MEMORY
+        hero_syslog.HERO_SYSLOG_WHY_SOCKET_BUFFERS
+        hero_syslog.HERO_SYSLOG_WHY_TOO_LONG
+        hero_syslog.HERO_SYSLOG_WHY_QUEUE_FULL
+        hero_syslog.HERO_SYSLOG_WHY_SEND_BUFFERS
+        hero_syslog.HERO_SYSLOG_WHY_IN_FLIGHT
+        hero_syslog.HERO_SYSLOG_WHY_FILE_TOO_BIG
+        hero_syslog.HERO_SYSLOG_WHY_FILE_NO_ROOM
+    ]
+    denied = [
+        hero_syslog.HERO_SYSLOG_WHY_SOCKET_DENIED
+        hero_syslog.HERO_SYSLOG_WHY_DENIED
+        hero_syslog.HERO_SYSLOG_WHY_EVENT_DENIED
+        hero_syslog.HERO_SYSLOG_WHY_INSTALL_DENIED
+        hero_syslog.HERO_SYSLOG_WHY_REMOVE_DENIED
+    ]
+
+    if holds(invalids, n: why) || why == hero_syslog.HERO_SYSLOG_WHY_NOT_A_SOCKET && on_darwin()
+        return failure.INVALID
+
+    if holds(limits, n: why)
+        return failure.LIMIT
+
+    if holds(denied, n: why)
+        return failure.PERMISSION
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NOTHING || why == hero_syslog.HERO_SYSLOG_WHY_THROUGH_FILE || why == hero_syslog.HERO_SYSLOG_WHY_NO_SOURCE
+        return failure.NOT_FOUND
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_CLOSED
+        return failure.CLOSED
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_FOLDER
+        return failure.IS_A_DIRECTORY
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_SOURCE_TAKEN
+        return failure.EXISTS
+    return failure.FAILED
+
+# The words the reason `why` owes with the system's number `n`, on this
+# platform.
+function owed_words(why: i64, n: i64) -> str
+    number = f"(system error {n})"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NO_MEMORY && on_windows()
+        return f"the system had no memory left for the event or the registry {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_LINE_LONG && on_windows()
+        return "the line is longer than the 31,839 bytes this layer hands the Event Log, the most `ReportEventW` takes of one string"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_LINE_LONG
+        return "the line is longer than the 31,839 bytes this layer hands the unified log in one entry"
+
+    if on_windows()
+        return owed_windows(why: why, number: number)
+    same = owed_posix(why: why, number: number)
+
+    if same != ""
+        return same
+    return owed_by_system(why: why, number: number)
+
+function owed_windows(why: i64, number: str) -> str
+    if why == hero_syslog.HERO_SYSLOG_WHY_LINE_MEMORY
+        return "the system had no memory left for the line's copy in UTF-16"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_EVENT_DENIED
+        return f"the Event Log refuses this program the source: Windows keeps the Security log, and its sources, for itself {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_EVENT_PARAMETER
+        return f"the Event Log refused a part of the event as not valid, or the event as too large {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_EVENT_TOO_LARGE
+        return f"the Event Log refused the event's raw data as larger than it takes, and this layer hands it none {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_EVENT_REFUSED
+        return f"the Event Log refused the event {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_INSTALL_DENIED
+        return f"this program may not write the source's key under HKEY_LOCAL_MACHINE: registering a source needs the administrator's rights, which it does not run with {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_SOURCE_TAKEN
+        return "a source of that name is registered under the Application log already"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_INSTALL_REFUSED
+        return f"the registry refused the source's key or its values {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NO_SOURCE
+        return f"no source of that name is registered under the Application log {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_REMOVE_DENIED
+        return f"this program may not delete the source's key under HKEY_LOCAL_MACHINE: removing a source needs the administrator's rights, which it does not run with {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_REMOVE_REFUSED
+        return f"the registry refused to delete the source's key {number}"
+    return ""
+
+# The words every POSIX system's table gives alike.
+function owed_posix(why: i64, number: str) -> str
+    if why == hero_syslog.HERO_SYSLOG_WHY_DATAGRAM_CUT
+        return "the system sent part of the datagram, which it never does of a local one: it goes whole or not at all"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NO_OPEN_FILE
+        return f"the system holds as many open files as it allows, and the write needed one more {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NO_MEMORY
+        return f"the system had no memory left for the write {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_INTERRUPTED
+        return f"a signal came while the system was asked, and the layer asks again: never a failure {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_FAULT
+        return f"the system was handed an address outside this process, which this layer never hands it {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_BAD_DESCRIPTOR
+        return f"the system was handed a descriptor that is not open, which this layer never hands it: what a write opens is its own until it answers {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_BAD_ARGUMENT
+        return f"the system refused an argument this layer hands it valid: a local datagram socket, flags it knows, and a path within an address {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_SOCKET_DENIED
+        return f"the system refuses this program a local socket, a rule of its own keeping it from one {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_SOCKET_BUFFERS
+        return f"the system had no buffer space left for a new socket {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_SOCKET_KIND
+        return f"the system has no local datagram socket, which every system this layer sends from has {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_SOCKET_REFUSED
+        return f"the system refused the local socket a write is sent from {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NOTHING
+        return f"nothing is at the path, or a folder on it is missing: no log's socket stands there {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_THROUGH_FILE
+        return f"the path runs through a file as if it were a folder, so no log's socket stands there {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_LOOPS
+        return f"the path cannot be followed: it runs through links that loop, or through more links than the system follows {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NAME_LONG
+        return f"the path, once its links are followed, holds a name longer than this system takes, or is longer than it takes {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_DENIED
+        return f"this program may not write to the socket: it is not this user's to write, a folder on its path is not this user's to search, or a rule of the system's keeps the program from it {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_CLOSED
+        return f"a socket file stands at the path and nothing receives on it: the program that made it has stopped, and the file stays {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_STREAM
+        return f"the socket at the path is a stream's, which takes connections, and a log's socket takes datagrams {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_UNREAD_PATH
+        return f"the system could not read the path: an input or output error {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_FLAGS
+        return f"the system refused the send's flags, which this layer passes only where the system has them {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_SEND_REFUSED
+        return f"the system refused to send the datagram to the socket {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_FOLDER
+        return f"a folder stands at the path, where a log's socket would be {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_NOT_A_SOCKET
+        return f"what stands at the path is no socket, a file, a FIFO or a device, and no log receives on it {number}"
+    return ""
+
+# The words each POSIX system's table gives its own way.
+function owed_by_system(why: i64, number: str) -> str
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_LONG && on_darwin()
+        return "the socket's path is longer than the 103 bytes a local socket's address holds on this system"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_LONG && on_linux()
+        return "the socket's path is longer than the 107 bytes a local socket's address holds on this system"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_LONG
+        return "the socket's path is longer than a local socket's address holds on this system"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NO_DESCRIPTOR && on_linux()
+        return f"this program holds as many descriptors as it may open, and the write needed one more, for its socket or the journal's memory file {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NO_DESCRIPTOR
+        return f"this program holds as many descriptors as it may open, and the write needed one more, for its socket {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NOT_A_SOCKET && on_darwin()
+        return f"what stands at the path is no socket, so no log receives there {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NOT_A_SOCKET
+        return f"the system was handed a descriptor that is no socket, which this layer never hands it {number}"
+
+    if on_darwin()
+        return owed_darwin(why: why, number: number)
+
+    if on_linux()
+        return owed_linux(why: why, number: number)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_TOO_LONG
+        return f"the line in its log's form is longer than this system carries in one local datagram {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_QUEUE_FULL
+        return f"the socket's queue is full, whatever receives on it not having taken what was sent before, or the system had no buffer left for the datagram; a write never waits {number}"
+    return ""
+
+function owed_darwin(why: i64, number: str) -> str
+    if why == hero_syslog.HERO_SYSLOG_WHY_TOO_LONG
+        return f"the line in its log's form is longer than this system carries in one local datagram, 2,048 bytes as Darwin's `net.local.dgram.maxdgram` stands unless it was changed {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_QUEUE_FULL
+        return f"the socket's queue is full, whatever receives on it not having taken what was sent before, or the system had no buffer left for the datagram; a write never waits {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_UNIFIED_NONE
+        return "the unified log made no log object, which its page says it never fails to make"
+    return ""
+
+function owed_linux(why: i64, number: str) -> str
+    if why == hero_syslog.HERO_SYSLOG_WHY_TOO_LONG
+        return f"the line in its log's form is longer than this system carries in one local datagram, its socket's send buffer less 32 bytes: 212,960 bytes as Linux's `net.core.wmem_default` stands unless it was changed {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_QUEUE_FULL
+        return f"the socket's queue is full, whatever receives on it not having taken what was sent before; a write never waits {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_SEND_BUFFERS
+        return f"the system had no buffer space left for the datagram {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_IN_FLIGHT
+        return f"this user has as many descriptors in flight through local sockets as its open-files limit allows, and the journal's memory file would be one more {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_FILE_TOO_BIG
+        return f"the journal entry is longer than this process may write to a file, its limit of a file's size {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_FILE_NO_ROOM
+        return f"the system had no room left for the journal's memory file {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_MEMORY_SEALS
+        return f"the system refused the memory file's seals, which this layer asks of a file it made sealable, holds open for writing and maps nowhere {number}"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_MEMORY_UNWRITTEN
+        return "the system wrote none of the journal entry into its memory file, which it never answers of a file in memory"
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_MEMORY_REFUSED
+        return f"the system refused the memory file a journal entry too long for one datagram is sent in {number}"
+    return ""
+
+# The number a row is fed with: its own, or one no row holds for a stage's
+# last row.
+function fed_number(r: Row) -> i64
+    if r.number == ANY
+        return UNHELD
+    return r.number
+
+# Whether the reason `why` is the table's as owed: its kind's code, its
+# words, whether a call meets it, and, but for the rows of the layer's own
+# bounds and of what stands at the path, which the layer names itself, the
+# row the classifier finds for its number at its stage. What differs is
+# printed.
+function fed(why: i64) -> bool
+    r = row(why)
+    n = fed_number(r)
+    code = failure.code_of(r.kind)
+    words = failure.said(why: why, number: n)
+    back = hero_syslog.why_of(stage: r.stage, number: n)
+    named = r.stage == hero_syslog.HERO_SYSLOG_AT_LAYER || r.stage == hero_syslog.HERO_SYSLOG_AT_PATH
+    agrees = named || back == why
+    arises = r.arises == 1
+
+    if r.kind >= 0 && code == owed_code(why) && words == owed_words(why: why, n: n) && agrees && arises != holds(never(), n: why)
+        return true
+    print(f"reason {why}: fed ({code}, stage {r.stage}, found again as {back}, arises {r.arises}): {words}")
+    print(f"reason {why}: owed ({owed_code(why)}): {owed_words(why: why, n: n)}")
+    return false
+
+# Whether the call just made failed for `why`, of its row's kind, its
+# message `t: ` and the words owed with the number it gave.
+function made(why: i64) -> bool
+    got_why = hero_syslog.last_why()
+    got_kind = hero_syslog.last_error()
+    n = hero_syslog.last_os_error()
+    answer: ()? = failure.last(asked: "t")
+    want = "t: " + owed_words(why: why, n: n)
+
+    match answer
+        .ok _ =>
+            print(f"reason {why}: made nothing")
+            return false
+        .err e =>
+            if got_why == why && got_kind == row(why).kind && e.code == owed_code(why) && e.msg == want
+                return true
+            print(f"reason {why}: made {got_why}, kind {got_kind} ({e.code}): {e.msg}")
+            print(f"reason {why}: owed ({owed_code(why)}): {want}")
+            return false
+
+# Whether a datagram of `count` bytes sent to `path` fails for `why`.
+function sent(path: str, count: i64, why: i64) -> bool
+    data: [u8] @= []
+
+    for _ in range(from: 0, to: count)
+        data @ data.push(120)
+
+    return hero_syslog.send(path, @data, sealed: 0) == -1 && made(why)
+
+# Whether the reason `why`, one the walk makes on this machine, is made in a
+# folder of its own: the path each reason stands at, built and sent to.
+function made_in(folder: str, why: i64) -> bool
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_LONG
+        return sent(path: folder + "/" + "x".repeat(200), count: 5, why: why)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NOTHING
+        return sent(path: folder + "/none", count: 5, why: why)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_THROUGH_FILE
+        write_file(path: folder + "/file", text: "x").must()
+        return sent(path: folder + "/file/x", count: 5, why: why)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_LOOPS
+        fs.symlink(target: "loop2", name: folder + "/loop1").must()
+        fs.symlink(target: "loop1", name: folder + "/loop2").must()
+        return sent(path: folder + "/loop1", count: 5, why: why)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_NAME_LONG
+        fs.symlink(target: "n".repeat(300), name: folder + "/long").must()
+        return sent(path: folder + "/long", count: 5, why: why)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_DENIED
+        fs.make_dir_with(folder + "/shut", permission: 0).must()
+        every = sent(path: folder + "/shut/x", count: 5, why: why)
+        fs.set_permission(folder + "/shut", permission: 0o700).must()
+        return every
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_FOLDER
+        fs.make_dir(folder + "/dir").must()
+        return sent(path: folder + "/dir", count: 5, why: why)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_PATH_NOT_A_SOCKET
+        write_file(path: folder + "/plain", text: "x").must()
+        return sent(path: folder + "/plain", count: 5, why: why)
+
+    # Above Darwin's 2,048 bytes, and Linux's 212,960.
+    if why == hero_syslog.HERO_SYSLOG_WHY_TOO_LONG && on_darwin()
+        return sent(path: folder + "/none", count: 3000, why: why)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_TOO_LONG
+        return sent(path: folder + "/none", count: 300000, why: why)
+
+    if why == hero_syslog.HERO_SYSLOG_WHY_LINE_LONG
+        long = "x".repeat((hero_syslog.HERO_SYSLOG_LINE_MOST + 1).to_u64().must())
+        return hero_syslog.unified(subsystem: "org.heroes-lang.syslog-walk", category: "default", level: 6, line: long) == -1 && made(why)
+    return true
+
+# The reasons this machine makes: every POSIX system's paths, Darwin's long
+# line, and a folder this user may not search where it does not run as root,
+# whom no folder's mode stops.
+function makes() -> [i64]
+    if on_windows()
+        return []
+    out: [i64] @= [
+        hero_syslog.HERO_SYSLOG_WHY_PATH_LONG
+        hero_syslog.HERO_SYSLOG_WHY_NOTHING
+        hero_syslog.HERO_SYSLOG_WHY_THROUGH_FILE
+        hero_syslog.HERO_SYSLOG_WHY_LOOPS
+        hero_syslog.HERO_SYSLOG_WHY_NAME_LONG
+        hero_syslog.HERO_SYSLOG_WHY_PATH_FOLDER
+        hero_syslog.HERO_SYSLOG_WHY_PATH_NOT_A_SOCKET
+        hero_syslog.HERO_SYSLOG_WHY_TOO_LONG
+    ]
+
+    if hero_sys.effective_user_id() != 0
+        out @ out.push(hero_syslog.HERO_SYSLOG_WHY_DENIED)
+
+    if on_darwin()
+        out @ out.push(hero_syslog.HERO_SYSLOG_WHY_LINE_LONG)
+
+    return out
+
+# Whether `why` is walked: made where this machine makes it, and fed to the
+# classifier always.
+function walked(why: i64) -> bool
+    if !fed(why)
+        return false
+
+    if !holds(makes(), n: why)
+        return true
+    folder = fs.make_temp_dir(dir: "", pattern: "hero-syslog-why-*").must()
+    every = made_in(folder: folder, why: why)
+    fs.remove_all(folder).must()
+    return every
+
+# Whether every row of the table this platform holds is walked, each reason
+# once, and the table holds every reason owed here and no other.
+function walked_all() -> bool
+    every: bool @= true
+    seen: [i64] @= []
+    owed = owed_whys()
+
+    for at in range(from: 0, to: hero_syslog.whys())
+        why = hero_syslog.why_at(at)
+
+        if why <= 0 || holds(seen, n: why) || !holds(owed, n: why)
+            print(f"row {at}: reason {why} twice, none, or not owed on this platform")
+            every @ false
+
+        seen @ seen.push(why)
+
+        if !walked(why)
+            every @ false
+
+    for why in owed
+        if !holds(seen, n: why)
+            print(f"reason {why}: owed on this platform and held by no row")
+            every @ false
+
+    return every && hero_syslog.why_at(hero_syslog.whys()) == 0

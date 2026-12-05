@@ -164,6 +164,20 @@ function room_for(n: i64) -> [hero_activation.Entry]
 
     return entries
 
+# The variables a manager hands descriptors over by, as they stand, for a
+# failure's message: each that is set, its text quoted.
+function variables() -> str
+    told: [str] @= []
+
+    for name in ["LISTEN_PID", "LISTEN_FDS", "LISTEN_PIDFDID"]
+        match os.env(name)
+            .ok text => told @ told.push(f"{name} \"{text}\"")
+            .err _   => _ = 0
+
+    if told.len() == 0
+        return "none of LISTEN_PID, LISTEN_FDS and LISTEN_PIDFDID is set"
+    return told.join(", ")
+
 # The sockets systemd handed this process.
 function inherit() -> [service.Inherited]?
     if hero_activation.has(hero_activation.HERO_ACTIVATION_HAS_INHERIT) == 0
@@ -175,14 +189,14 @@ function inherit() -> [service.Inherited]?
     count = hero_activation.count()
 
     if count < 0
-        return activation_failure.last(asked: "reading the descriptors handed over")
+        return activation_failure.last(asked: f"reading the descriptors handed over ({variables()})")
 
     if count == 0
         return ok([])
     entries: [hero_activation.Entry] @= room_for(count)
 
     if hero_activation.inherit(@entries) < 0
-        return activation_failure.last(asked: "taking the descriptors handed over")
+        return activation_failure.last(asked: f"taking the descriptors handed over, {count} from descriptor 3")
     return inherited_of(entries, names: names_of(count))
 
 # The sockets launchd hands the job under `name`.

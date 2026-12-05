@@ -44,10 +44,12 @@
  * `iso_a4_210x297mm`, `na_letter_8.5x11in`, on every system.
  *
  * EVERY FAILURE IS A VALUE, NEVER A FAULT: a call answering -1, and
- * `hero_printing_last_error()` then names the kind,
- * `hero_printing_last_os_error()` the system's number (IPP's status on CUPS,
- * the Win32 error or the HRESULT on Windows), `hero_printing_last_message`
- * the system's own words; each held per thread. No call hands out a handle:
+ * `hero_printing_last_error()` then names the kind, `hero_printing_last_why()`
+ * the reason, a row of one table with its own words (WHY A CALL FAILED,
+ * below), `hero_printing_last_os_error()` the system's number (IPP's status
+ * on CUPS, the Win32 error or the HRESULT on Windows), and
+ * `hero_printing_last_message` the layer's or the system's own words; each
+ * held per thread. No call hands out a handle:
  * a job is its printer's name and its number, and every call is whole.
  *
  * NO CONDITIONAL BUT THE GUARD (held by the net's `runtime` suite): every
@@ -79,6 +81,194 @@
 /* The system refused for a reason none of the above names, a printer that
  * takes no job now among them; the message carries its words. */
 #define HERO_PRINTING_OTHER 6
+
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-sys, 2026-12-04; the shape of
+ * `platform/hero_layer_reasons.h`). Every reason a call of this member fails
+ * for once it has asked the system is a row of one table in
+ * `platform/hero_printing.c`: its reason (`HERO_PRINTING_WHY_*`, the same
+ * number on every platform), the stage it is met at, the system's number
+ * (IPP's status on CUPS, HTTP's at the stage `SEND`, the Win32 error or the
+ * HRESULT on Windows), its kind, whether a call can meet it, and its words.
+ * The last failure's reason is `hero_printing_last_why`; its kind is
+ * `hero_printing_last_error`'s. A refusal the layer words itself, an argument
+ * out of its values, a printer or a paper or a job its own search does not
+ * find, a printer that does not say it takes a setting, has none, and
+ * `hero_printing_last_message` holds its words. */
+
+/* Where a call met its reason. */
+/* Every stage: a reason worded the same wherever it is met. */
+#define HERO_PRINTING_AT_EVERY 0
+/* The layer's own finding before the system is asked: CUPS's library
+ * absent or older than the layer takes. A row's number is 0. */
+#define HERO_PRINTING_AT_LAYER 1
+/* This machine's printers listed: CUPS's `cupsGetDests2`, the spooler's
+ * `EnumPrintersW`. */
+#define HERO_PRINTING_AT_LIST 2
+/* A printer asked what it supports and what it takes: CUPS's
+ * `cupsCopyDestInfo`, the spooler's `GetPrinterW`. */
+#define HERO_PRINTING_AT_PRINTER 3
+/* A job made: CUPS's `cupsCreateJob`. */
+#define HERO_PRINTING_AT_CREATE 4
+/* The document sent: CUPS's `cupsStartDocument` and
+ * `cupsWriteRequestData`, whose numbers are HTTP's statuses. */
+#define HERO_PRINTING_AT_SEND 5
+/* The document's end, the scheduler's answer to it: CUPS's
+ * `cupsFinishDocument`. */
+#define HERO_PRINTING_AT_FINISH 6
+/* A job's state read: IPP's Get-Job-Attributes through CUPS's
+ * `cupsDoRequest`, the spooler's `GetJobW`. */
+#define HERO_PRINTING_AT_JOB 7
+/* A printer's jobs listed: CUPS's `cupsGetJobs2`, the spooler's
+ * `EnumJobsW`. */
+#define HERO_PRINTING_AT_JOBS 8
+/* A job cancelled: CUPS's `cupsCancelJob2`, the spooler's `SetJobW`. */
+#define HERO_PRINTING_AT_CANCEL 9
+/* A name turned into the system's UTF-16 (`MultiByteToWideChar`). */
+#define HERO_PRINTING_AT_TEXT 10
+/* A printer opened (`OpenPrinterW`). */
+#define HERO_PRINTING_AT_OPEN 11
+/* A printer's papers asked of its driver (`DeviceCapabilitiesW`). */
+#define HERO_PRINTING_AT_PAPERS 12
+/* A printer's settings read from its driver (`DocumentPropertiesW`). */
+#define HERO_PRINTING_AT_SETTINGS 13
+/* Whether a printer prints on both sides or in colour, asked of its
+ * driver (`DeviceCapabilitiesW`). */
+#define HERO_PRINTING_AT_ABILITIES 14
+/* A job's settings handed to the printer's driver
+ * (`DocumentPropertiesW`). */
+#define HERO_PRINTING_AT_JOB_SETTINGS 15
+/* The job's paper measured (`CreateICW`). */
+#define HERO_PRINTING_AT_MEASURE 16
+/* The job's print ticket written (`PTOpenProvider`,
+ * `PTConvertDevModeToPrintTicket`). */
+#define HERO_PRINTING_AT_TICKET 17
+/* The thread that prints the document made (`CreateThread`). */
+#define HERO_PRINTING_AT_THREAD 18
+/* That thread's apartment entered (`RoInitialize`). */
+#define HERO_PRINTING_AT_APARTMENT 19
+/* The document held and opened by the system's PDF renderer. */
+#define HERO_PRINTING_AT_DOCUMENT 20
+/* The renderer's reading of the document awaited
+ * (`LoadFromStreamAsync`). */
+#define HERO_PRINTING_AT_LOAD 21
+/* Direct3D's and Direct2D's devices and the print package's factory made. */
+#define HERO_PRINTING_AT_DRAWING 22
+/* The spooler's job opened for the package
+ * (`CreateDocumentPackageTargetForPrintJob`). */
+#define HERO_PRINTING_AT_SPOOL 23
+/* The document's pages drawn into the job. */
+#define HERO_PRINTING_AT_PAGES 24
+/* The job's number awaited from the spooler's status event. */
+#define HERO_PRINTING_AT_NUMBER 25
+/* A document not printed with no step having said why. */
+#define HERO_PRINTING_AT_PRINT 26
+
+/* The reasons. Each says, in its row's words, the cause; the message Rebel's
+ * face begins with names the printer, the job and the call. */
+#define HERO_PRINTING_WHY_LIBRARY_ABSENT 1
+#define HERO_PRINTING_WHY_LIBRARY_OLD 2
+#define HERO_PRINTING_WHY_BAD_REQUEST 3
+#define HERO_PRINTING_WHY_FORBIDDEN 4
+#define HERO_PRINTING_WHY_NOT_AUTHENTICATED 5
+#define HERO_PRINTING_WHY_NOT_AUTHORIZED 6
+#define HERO_PRINTING_WHY_REQUEST_TIMEOUT 7
+#define HERO_PRINTING_WHY_PRINTER_GONE 8
+#define HERO_PRINTING_WHY_VALUE_TOO_LONG 9
+#define HERO_PRINTING_WHY_URI_SCHEME 10
+#define HERO_PRINTING_WHY_CHARSET 11
+#define HERO_PRINTING_WHY_COMPRESSION 12
+#define HERO_PRINTING_WHY_DOCUMENT_ACCESS 13
+#define HERO_PRINTING_WHY_INTERNAL 14
+#define HERO_PRINTING_WHY_OPERATION 15
+#define HERO_PRINTING_WHY_NO_SCHEDULER 16
+#define HERO_PRINTING_WHY_VERSION 17
+#define HERO_PRINTING_WHY_DEVICE 18
+#define HERO_PRINTING_WHY_TEMPORARY 19
+#define HERO_PRINTING_WHY_BUSY 20
+#define HERO_PRINTING_WHY_ACCOUNT_INFO 21
+#define HERO_PRINTING_WHY_ACCOUNT_CLOSED 22
+#define HERO_PRINTING_WHY_ACCOUNT_LIMIT 23
+#define HERO_PRINTING_WHY_ACCOUNT_REFUSED 24
+#define HERO_PRINTING_WHY_AUTH_CANCELED 25
+#define HERO_PRINTING_WHY_PKI 26
+#define HERO_PRINTING_WHY_UPGRADE 27
+#define HERO_PRINTING_WHY_LIST_REFUSED 28
+#define HERO_PRINTING_WHY_PRINTER_SILENT 29
+#define HERO_PRINTING_WHY_PRINTER_REFUSED 30
+#define HERO_PRINTING_WHY_NOT_ACCEPTING 31
+#define HERO_PRINTING_WHY_SETTING_REFUSED 32
+#define HERO_PRINTING_WHY_CONFLICTING 33
+#define HERO_PRINTING_WHY_TOO_MANY_JOBS 34
+#define HERO_PRINTING_WHY_DEACTIVATED 35
+#define HERO_PRINTING_WHY_CREATE_REFUSED 36
+#define HERO_PRINTING_WHY_CONNECTION 37
+#define HERO_PRINTING_WHY_SEND_UNAUTHORIZED 38
+#define HERO_PRINTING_WHY_SEND_FORBIDDEN 39
+#define HERO_PRINTING_WHY_TOO_LARGE 40
+#define HERO_PRINTING_WHY_SEND_CANCELED 41
+#define HERO_PRINTING_WHY_SEND_PKI 42
+#define HERO_PRINTING_WHY_SEND_REFUSED 43
+#define HERO_PRINTING_WHY_FORMAT 44
+#define HERO_PRINTING_WHY_ENTITY 45
+#define HERO_PRINTING_WHY_DOCUMENT_ERROR 46
+#define HERO_PRINTING_WHY_PASSWORD 47
+#define HERO_PRINTING_WHY_DOCUMENT_PERMISSION 48
+#define HERO_PRINTING_WHY_DOCUMENT_SECURITY 49
+#define HERO_PRINTING_WHY_UNPRINTABLE 50
+#define HERO_PRINTING_WHY_TOO_MANY_DOCUMENTS 51
+#define HERO_PRINTING_WHY_JOB_CANCELED 52
+#define HERO_PRINTING_WHY_MULTIPLE 53
+#define HERO_PRINTING_WHY_FINISH_REFUSED 54
+#define HERO_PRINTING_WHY_JOB_GONE 55
+#define HERO_PRINTING_WHY_JOB_REFUSED 56
+#define HERO_PRINTING_WHY_JOBS_REFUSED 57
+#define HERO_PRINTING_WHY_NOT_POSSIBLE 58
+#define HERO_PRINTING_WHY_CANCEL_REFUSED 59
+#define HERO_PRINTING_WHY_NO_MEMORY 60
+#define HERO_PRINTING_WHY_DENIED 61
+#define HERO_PRINTING_WHY_UNKNOWN_PRINTER 62
+#define HERO_PRINTING_WHY_SPOOLER_DOWN 63
+#define HERO_PRINTING_WHY_DRIVER_FILE 64
+#define HERO_PRINTING_WHY_HR_NO_MEMORY 65
+#define HERO_PRINTING_WHY_HR_DENIED 66
+#define HERO_PRINTING_WHY_HR_UNKNOWN_PRINTER 67
+#define HERO_PRINTING_WHY_CLASS_MISSING 68
+#define HERO_PRINTING_WHY_NO_INTERFACE 69
+#define HERO_PRINTING_WHY_NOT_UTF8 70
+#define HERO_PRINTING_WHY_TEXT_ROOM 71
+#define HERO_PRINTING_WHY_TEXT_FLAGS 72
+#define HERO_PRINTING_WHY_TEXT_ARGUMENT 73
+#define HERO_PRINTING_WHY_TEXT_REFUSED 74
+#define HERO_PRINTING_WHY_OPEN_NO_PRINTER 75
+#define HERO_PRINTING_WHY_OPEN_REFUSED 76
+#define HERO_PRINTING_WHY_CANCEL_GONE 77
+#define HERO_PRINTING_WHY_PAPERS_SILENT 78
+#define HERO_PRINTING_WHY_PAPERS_REFUSED 79
+#define HERO_PRINTING_WHY_SETTINGS_SILENT 80
+#define HERO_PRINTING_WHY_SETTINGS_REFUSED 81
+#define HERO_PRINTING_WHY_ABILITIES_SILENT 82
+#define HERO_PRINTING_WHY_ABILITIES_REFUSED 83
+#define HERO_PRINTING_WHY_JOB_SETTINGS_SILENT 84
+#define HERO_PRINTING_WHY_JOB_SETTINGS_REFUSED 85
+#define HERO_PRINTING_WHY_MEASURE_SILENT 86
+#define HERO_PRINTING_WHY_MEASURE_REFUSED 87
+#define HERO_PRINTING_WHY_TICKET_REFUSED 88
+#define HERO_PRINTING_WHY_THREAD_NO_RESOURCES 89
+#define HERO_PRINTING_WHY_THREAD_REFUSED 90
+#define HERO_PRINTING_WHY_APARTMENT_MODE 91
+#define HERO_PRINTING_WHY_APARTMENT_REFUSED 92
+#define HERO_PRINTING_WHY_DOCUMENT_REFUSED 93
+#define HERO_PRINTING_WHY_LOAD_SLOW 94
+#define HERO_PRINTING_WHY_LOAD_CANCELLED 95
+#define HERO_PRINTING_WHY_LOAD_REFUSED 96
+#define HERO_PRINTING_WHY_DRAWING_REFUSED 97
+#define HERO_PRINTING_WHY_SPOOL_REFUSED 98
+#define HERO_PRINTING_WHY_PAGES_FORMAT 99
+#define HERO_PRINTING_WHY_PAGES_CLOSED 100
+#define HERO_PRINTING_WHY_PAGES_ARGUMENT 101
+#define HERO_PRINTING_WHY_PAGES_REFUSED 102
+#define HERO_PRINTING_WHY_NUMBER_UNTOLD 103
+#define HERO_PRINTING_WHY_PRINT_UNTOLD 104
 
 /* The most bytes a printer's name, a paper's name or a job's title holds,
  * its zero byte not counted: IPP's bound on a name, `name(MAX)`. */
@@ -197,13 +387,47 @@ int64_t hero_printing_wait(const char *printer, int64_t job, int64_t within_ms);
 int64_t hero_printing_last_error(void);
 
 /* The system's number for the last failure on this thread: IPP's status
- * code on CUPS, the Win32 error or the HRESULT on Windows; 0 where the layer
+ * code on CUPS (HTTP's while a document is sent), the Win32 error or the
+ * HRESULT on Windows, as an unsigned 32-bit number; 0 where the layer
  * refused the call itself. */
 int64_t hero_printing_last_os_error(void);
 
 /* The words of the last failure on this thread, UTF-8 with no zero byte,
  * written into `buffer` where they fit in `count`, and answers their length,
- * so a caller asks again with room. */
+ * so a caller asks again with room: the layer's own where the failure has no
+ * reason; where it has one, the system's own words (`cupsLastErrorString`,
+ * `dlerror`, `FormatMessageW`) where its row is its stage's last or CUPS's
+ * library's, which name what no row names, and none, 0, for every other
+ * row, whose words say it all. */
 int64_t hero_printing_last_message(void *buffer, uint64_t count);
+
+/* The reason of the last call's failure on this thread, a
+ * `HERO_PRINTING_WHY_*` (above); 0 where the last call did not fail, or
+ * failed for a refusal the layer words itself, which no row holds. */
+int64_t hero_printing_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_printing_whys(void);
+int64_t hero_printing_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_PRINTING_AT_*`): the stage's row of that number, then the
+ * row every stage shares, then the stage's last row. 0 for a stage this
+ * platform does not meet. */
+int64_t hero_printing_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's; 0 at `HERO_PRINTING_AT_LAYER`; `INT64_MIN` where the row is
+ * its stage's last, for every number) and 1 or 0 for whether a call of this
+ * member can meet it, each set where its pointer is not NULL; -1 and nothing
+ * set where this platform holds no row for it. */
+int64_t hero_printing_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_printing_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
 
 #endif

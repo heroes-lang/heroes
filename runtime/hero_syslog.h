@@ -55,6 +55,99 @@
 /* A wait for a datagram passed. */
 #define HERO_SYSLOG_TIMEOUT 7
 #define HERO_SYSLOG_OTHER 8
+/* A socket file stands at the socket's path and nothing receives on it
+ * (lane b41-errno-sys, 2026-12-04, which found it told `not_found`). */
+#define HERO_SYSLOG_CLOSED 9
+/* A folder stands at the socket's path (lane b41-errno-sys, which found it
+ * told `not_found`, by Darwin's `ENOTSOCK` and Linux's `ECONNREFUSED`). */
+#define HERO_SYSLOG_IS_A_DIRECTORY 10
+
+/* WHY A CALL FAILED, ONE TABLE (lane b41-errno-sys, 2026-12-04; lane
+ * b41-errno-net's shape, `platform/hero_layer_reasons.h`). Every reason a call
+ * of this member fails for once it has asked the system, and its own bounds,
+ * is a row of one table in `platform/hero_syslog.c`: its reason
+ * (`HERO_SYSLOG_WHY_*`, the same number on every platform), the stage it is
+ * met at, the system's number, its kind, whether a call can meet it, and its
+ * words. The last failure's reason is `hero_syslog_last_why`; its kind is
+ * `hero_syslog_last_error`'s. A refusal of an argument, or a log this system
+ * has not, has none: its kind and `hero_syslog_last_message` say all of it. */
+
+/* Where a call met its reason. */
+/* Every stage: a reason worded the same wherever it is met. */
+#define HERO_SYSLOG_AT_EVERY 0
+/* The layer's own bounds, before the system is asked: a row's number is 0. */
+#define HERO_SYSLOG_AT_LAYER 1
+/* The local socket a datagram is sent from: `socket` and `fcntl`. */
+#define HERO_SYSLOG_AT_SOCKET 2
+/* The datagram sent to the socket's path: `sendto`, and on Linux the
+ * `sendmsg` that hands the journal a sealed memory file. */
+#define HERO_SYSLOG_AT_SEND 3
+/* What stands at the socket's path, asked once a send was refused with a
+ * number that does not say it (Darwin's `ENOTSOCK`, Linux's
+ * `ECONNREFUSED`): a row's number is 0, its words carry the send's. */
+#define HERO_SYSLOG_AT_PATH 4
+/* Linux's sealed memory file of a journal entry too long for a datagram:
+ * `memfd_create`, `write`, `fcntl`'s `F_ADD_SEALS`. */
+#define HERO_SYSLOG_AT_MEMORY 5
+/* macOS's unified log: `os_log_create`. */
+#define HERO_SYSLOG_AT_UNIFIED 6
+/* Windows' Event Log: `RegisterEventSourceW` and `ReportEventW`. */
+#define HERO_SYSLOG_AT_EVENT 7
+/* A source registered: `RegCreateKeyExW` and `RegSetValueExW`. */
+#define HERO_SYSLOG_AT_INSTALL 8
+/* A source removed: `RegDeleteKeyW`. */
+#define HERO_SYSLOG_AT_REMOVE 9
+
+/* The reasons. Each says, in its row's words, the cause; the message Rebel's
+ * face begins with names the log, its socket's path or the source. */
+#define HERO_SYSLOG_WHY_PATH_LONG 1
+#define HERO_SYSLOG_WHY_LINE_LONG 2
+#define HERO_SYSLOG_WHY_LINE_MEMORY 3
+#define HERO_SYSLOG_WHY_DATAGRAM_CUT 4
+#define HERO_SYSLOG_WHY_NO_DESCRIPTOR 5
+#define HERO_SYSLOG_WHY_NO_OPEN_FILE 6
+#define HERO_SYSLOG_WHY_NO_MEMORY 7
+#define HERO_SYSLOG_WHY_INTERRUPTED 8
+#define HERO_SYSLOG_WHY_FAULT 9
+#define HERO_SYSLOG_WHY_BAD_DESCRIPTOR 10
+#define HERO_SYSLOG_WHY_BAD_ARGUMENT 11
+#define HERO_SYSLOG_WHY_SOCKET_DENIED 12
+#define HERO_SYSLOG_WHY_SOCKET_BUFFERS 13
+#define HERO_SYSLOG_WHY_SOCKET_KIND 14
+#define HERO_SYSLOG_WHY_SOCKET_REFUSED 15
+#define HERO_SYSLOG_WHY_NOTHING 16
+#define HERO_SYSLOG_WHY_THROUGH_FILE 17
+#define HERO_SYSLOG_WHY_LOOPS 18
+#define HERO_SYSLOG_WHY_NAME_LONG 19
+#define HERO_SYSLOG_WHY_DENIED 20
+#define HERO_SYSLOG_WHY_CLOSED 21
+#define HERO_SYSLOG_WHY_NOT_A_SOCKET 22
+#define HERO_SYSLOG_WHY_STREAM 23
+#define HERO_SYSLOG_WHY_TOO_LONG 24
+#define HERO_SYSLOG_WHY_QUEUE_FULL 25
+#define HERO_SYSLOG_WHY_SEND_BUFFERS 26
+#define HERO_SYSLOG_WHY_UNREAD_PATH 27
+#define HERO_SYSLOG_WHY_IN_FLIGHT 28
+#define HERO_SYSLOG_WHY_FLAGS 29
+#define HERO_SYSLOG_WHY_SEND_REFUSED 30
+#define HERO_SYSLOG_WHY_PATH_FOLDER 31
+#define HERO_SYSLOG_WHY_PATH_NOT_A_SOCKET 32
+#define HERO_SYSLOG_WHY_FILE_TOO_BIG 33
+#define HERO_SYSLOG_WHY_FILE_NO_ROOM 34
+#define HERO_SYSLOG_WHY_MEMORY_SEALS 35
+#define HERO_SYSLOG_WHY_MEMORY_UNWRITTEN 36
+#define HERO_SYSLOG_WHY_MEMORY_REFUSED 37
+#define HERO_SYSLOG_WHY_UNIFIED_NONE 38
+#define HERO_SYSLOG_WHY_EVENT_DENIED 39
+#define HERO_SYSLOG_WHY_EVENT_PARAMETER 40
+#define HERO_SYSLOG_WHY_EVENT_TOO_LARGE 41
+#define HERO_SYSLOG_WHY_EVENT_REFUSED 42
+#define HERO_SYSLOG_WHY_INSTALL_DENIED 43
+#define HERO_SYSLOG_WHY_SOURCE_TAKEN 44
+#define HERO_SYSLOG_WHY_INSTALL_REFUSED 45
+#define HERO_SYSLOG_WHY_NO_SOURCE 46
+#define HERO_SYSLOG_WHY_REMOVE_DENIED 47
+#define HERO_SYSLOG_WHY_REMOVE_REFUSED 48
 
 /* What `hero_syslog_has` is asked. */
 #define HERO_SYSLOG_HAS_DATAGRAM 0
@@ -73,22 +166,27 @@ int64_t hero_syslog_has(int64_t what);
 
 /* Sends the `count` bytes of `data`, 1 or more, as one datagram to the local
  * datagram socket at `path`, never waiting: 0, or -1 with
- * `HERO_SYSLOG_NOT_FOUND` where nothing answers there, `HERO_SYSLOG_DENIED`
- * where the system refuses the sender, `HERO_SYSLOG_LIMIT` where the
- * receiver's queue is full or, `sealed` being 0, the datagram is longer
- * than the system carries; `HERO_SYSLOG_INVALID` for a path longer than an
- * address holds, `HERO_SYSLOG_UNSUPPORTED` on Windows. Where `sealed` is 1
- * and the datagram is too long, Linux sends it as the journal's protocol
- * asks, an empty datagram carrying a sealed memory file of the bytes; off
- * Linux that is `HERO_SYSLOG_LIMIT` as well. */
+ * `HERO_SYSLOG_NOT_FOUND` where nothing stands there, `HERO_SYSLOG_CLOSED`
+ * where a socket file stands and nothing receives on it,
+ * `HERO_SYSLOG_IS_A_DIRECTORY` for a folder there, `HERO_SYSLOG_INVALID` for
+ * a file that is no socket, a stream's socket, a path that loops or longer
+ * than an address holds, `HERO_SYSLOG_DENIED` where the system refuses the
+ * sender, `HERO_SYSLOG_LIMIT` where the receiver's queue is full or,
+ * `sealed` being 0, the datagram is longer than the system carries;
+ * `HERO_SYSLOG_UNSUPPORTED` on Windows; each with its reason
+ * (`hero_syslog_last_why`). Where `sealed` is 1 and the datagram is too long,
+ * Linux sends it as the journal's protocol asks, an empty datagram carrying a
+ * sealed memory file of the bytes; off Linux that is `HERO_SYSLOG_LIMIT` as
+ * well. */
 int64_t hero_syslog_send(const char *path, const void *data, uint64_t count, int64_t sealed);
 
 /* One line into the unified log under `subsystem` and `category`, at the
  * level `level` (0 to 7, mapped to the log's five types: 0 to 2 a fault, 3
  * an error, 4 and 5 the default, 6 info, 7 debug): 0, or -1 with
- * `HERO_SYSLOG_INVALID` for an empty subsystem, a level out of range or a
- * line longer than `HERO_SYSLOG_LINE_MOST`, `HERO_SYSLOG_UNSUPPORTED` off
- * macOS. The log keeps no answer to give: a line it drops is not told. */
+ * `HERO_SYSLOG_UNSUPPORTED` off macOS, asked first, `HERO_SYSLOG_INVALID` for
+ * an empty subsystem, a level out of range or a line longer than
+ * `HERO_SYSLOG_LINE_MOST`. The log keeps no answer to give: a line it drops
+ * is not told. */
 int64_t hero_syslog_unified(const char *subsystem, const char *category, int64_t level, const char *line);
 
 /* One event into the Event Log from the source `source`, of the type the
@@ -112,7 +210,37 @@ int64_t hero_syslog_last_error(void);
 int64_t hero_syslog_last_os_error(void);
 
 /* The layer's own words for the last failure, UTF-8, written into `buffer`,
- * `n` long, where they fit; their length, 0 where there are none. */
+ * `n` long, where they fit; their length, 0 where there are none: a failure
+ * with a reason has its row's words instead (`hero_syslog_why_words`). */
 int64_t hero_syslog_last_message(void *buffer, uint64_t n);
+
+/* The reason of the last call's failure on this thread, a
+ * `HERO_SYSLOG_WHY_*` (above); 0 where the last call did not fail, or failed
+ * on an argument or a log this system has not, which no row holds. */
+int64_t hero_syslog_last_why(void);
+
+/* How many rows the table holds on this platform, each a reason of its own,
+ * and the reason at row `row`, from 0; 0 for a row past them. */
+int64_t hero_syslog_whys(void);
+int64_t hero_syslog_why_at(int64_t row);
+
+/* The reason this member gives the platform's number `number` at the stage
+ * `stage` (`HERO_SYSLOG_AT_*`): the stage's row of that number, then the row
+ * every stage shares, then the stage's last row. */
+int64_t hero_syslog_why_of(int64_t stage, int64_t number);
+
+/* The kind of the reason `why` on this platform, and its stage, its number
+ * (the system's; 0 at `HERO_SYSLOG_AT_LAYER` and `HERO_SYSLOG_AT_PATH`;
+ * `INT64_MIN` where the row is its stage's last, for every number) and 1 or
+ * 0 for whether a call of this member can meet it, each set where its
+ * pointer is not NULL; -1 and nothing set where this platform holds no row
+ * for it. */
+int64_t hero_syslog_why_kind(int64_t why, int64_t *stage, int64_t *number, int64_t *arises);
+
+/* The words of the reason `why`, the platform's number `number` in them, into
+ * `buffer`, with no zero after them: answers their length in bytes, an answer
+ * greater than `count` saying the buffer was short, which then holds nothing;
+ * -1 where this platform holds no row for `why`. */
+int64_t hero_syslog_why_words(int64_t why, int64_t number, void *buffer, uint64_t count);
 
 #endif

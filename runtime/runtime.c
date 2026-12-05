@@ -158,6 +158,14 @@
 /* Aborting and printing: no dependencies, and everything below may abort. */
 #include "parts/panic.c"
 
+/* The size of the memory's pages, asked of the system one way and checked
+ * (defect 3108): needs only panic.c above it; asked by stack.c, spawn.c,
+ * cbstack.c and lend.c below, and by the platform layer's `hero_sys.c` and
+ * `hero_procs.c` through the header its members alone include, named first
+ * so clang checks the definition against it. */
+#include "platform/hero_layer_page.h"
+#include "parts/page.c"
+
 /* The executable's own functions by name on Linux, the `static` ones that
  * glibc's `dladdr` cannot see among them (defect 2371). Needs nothing; asked by
  * stack.c below, for every name a fault's report gives. */

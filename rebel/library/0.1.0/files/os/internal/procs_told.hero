@@ -1,0 +1,47 @@
+# What a refused list of the machine's processes is told with: what was
+# asked, the code a kind of the floor's fails with, and the words of a reason,
+# a row of the floor's one table (lane b41-errno-sys, 2026-12-05). `snapshot`
+# tells its failures with them, and the walk of the table
+# (`os/internal/procs_whys`) asserts them, which `snapshot`'s test runs: one
+# module both read, so neither reads the other.
+
+use os/hero_procs
+use os/internal/codes
+
+# What a refused list's message begins with: what was asked.
+constant ASKED: str
+    "listing the machine's processes"
+
+# The code the floor's kind `kind` fails with: Rebel's closed vocabulary
+# (`rebel/examples/README.md`), the one meaning each code has in every
+# package.
+function code_of(kind: i64) -> str
+    if kind == hero_procs.HERO_PROCS_UNSUPPORTED
+        return codes.UNSUPPORTED
+
+    if kind == hero_procs.HERO_PROCS_DENIED
+        return codes.PERMISSION
+
+    if kind == hero_procs.HERO_PROCS_LIMIT
+        return codes.LIMIT
+
+    if kind == hero_procs.HERO_PROCS_INVALID
+        return codes.INVALID
+    return codes.FAILED
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_procs.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_procs.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")

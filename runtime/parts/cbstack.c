@@ -1459,27 +1459,12 @@ static void hero_cb_unregister(HeroCbStack *s) {
     atomic_store(&hero_cb_registry_lo[s->registry_at], 0);
 }
 
-/* THE PAGE'S SIZE, ASKED ONCE (panel 263's R13 item 7): asked of `sysconf` at
- * every entry it cost 46 and 22 instructions of the 310 a callback took over
- * the base (the critic's count by function, `sysconf` and `getpagesize`). The
- * process's for its whole life, so one word every thread may race to fill
- * with the same answer. */
-static _Atomic size_t hero_cb_page_size = 0;
-
-static size_t hero_cb_page(void) {
-    size_t page = atomic_load_explicit(&hero_cb_page_size, memory_order_relaxed);
-    if (__builtin_expect(page == 0, 0)) {
-#if defined(_WIN32)
-        SYSTEM_INFO si;
-        GetSystemInfo(&si);
-        page = (size_t)si.dwPageSize;
-#else
-        page = (size_t)sysconf(_SC_PAGESIZE);
-#endif
-        atomic_store_explicit(&hero_cb_page_size, page, memory_order_relaxed);
-    }
-    return page;
-}
+/* THE PAGE'S SIZE is the runtime's one reading of it, `hero_page_size`
+ * (`parts/page.c`, defect 3108), asked once for the process as panel 263's
+ * R13 item 7 asked it here: until 2026-12-05 this file kept its own, cast
+ * from `sysconf` unchecked, and a Darwin sandbox refusing `sysctl` reads made
+ * it `SIZE_MAX`, every program ending before `main` with *could not be given
+ * the stack its callbacks are decided on*. */
 
 /* The usable bytes a callback entered on C's range `[lo, hi)` takes (`known`
  * false where no range is known), rounded up to a page only where a stack is
@@ -1497,7 +1482,7 @@ static size_t hero_cb_size_wanted(bool known, uintptr_t lo, uintptr_t here) {
 }
 
 __attribute__((noinline)) static HeroCbStack *hero_cb_map(HeroCbThread *t, size_t want) {
-    size_t page = hero_cb_page();
+    size_t page = hero_page_size();
     size_t size = (want + page - 1) & ~(page - 1);
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
     /* AND A GUARD ABOVE IT TOO. The system maps a runtime stack where it
@@ -1621,7 +1606,7 @@ static void hero_cb_let_all(const sigset_t *was) {
  * choice than a fresh stack's. */
 static HeroCbStack *hero_cb_take(HeroCbThread *t, size_t size) {
     uint64_t most = hero_cb_most(HERO_CB_WALK_STACKS), steps = 0;
-    size_t page = hero_cb_page();
+    size_t page = hero_page_size();
     size_t fits = (size + page - 1) & ~(page - 1);
     for (HeroCbStack **at = &t->spares; *at != NULL; at = &(*at)->next_spare) {
         HERO_CB_STEP(steps, most, "this thread's spare stacks", HERO_CB_WALK_STACKS);
@@ -2290,7 +2275,7 @@ static void hero_cb_claimed(void) {
         at = atomic_load(&hero_cb_fls);
     }
     if (hero_cb_thread.decide_top != 0) return;
-    size_t page = hero_cb_page();
+    size_t page = hero_page_size();
     char *map = VirtualAlloc(NULL, HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE, MEM_RESERVE, PAGE_READWRITE);
     char *top = map != NULL ? map + HERO_CB_WIN_LOW + HERO_CB_DECIDE_SIZE : NULL;
     if (map == NULL || VirtualAlloc(top - HERO_CB_DECIDE_SIZE, HERO_CB_DECIDE_SIZE, MEM_COMMIT, PAGE_READWRITE) == NULL ||
@@ -2341,7 +2326,7 @@ static size_t hero_cb_decide_size(void) {
     size_t want = HERO_CB_SIZE_UNSEEN;
     if (hero_signal_stack.hi > hero_signal_stack.lo) want = (size_t)(hero_signal_stack.hi - hero_signal_stack.lo);
     if (want < HERO_CB_DECIDE_SIZE) want = HERO_CB_DECIDE_SIZE;
-    size_t page = hero_cb_page();
+    size_t page = hero_page_size();
     return (want + page - 1) & ~(page - 1);
 }
 
@@ -2351,15 +2336,15 @@ static size_t hero_cb_decide_size(void) {
 static void hero_cb_decide_gone(void *top) {
     /* And the table of parked stacks, where it grew into a mapping (`hero_cb_parked_room`). */
     if (hero_cb_thread.parked != NULL) {
-        size_t bytes = ((size_t)hero_cb_thread.parked_cap * sizeof(HeroCbParked) + hero_cb_page() - 1) &
-                       ~(hero_cb_page() - 1);
+        size_t bytes = ((size_t)hero_cb_thread.parked_cap * sizeof(HeroCbParked) + hero_page_size() - 1) &
+                       ~(hero_page_size() - 1);
         munmap(hero_cb_thread.parked, bytes);
         hero_cb_thread.parked = NULL;
         hero_cb_thread.parked_cap = 0;
         hero_cb_thread.parked_used = 0;
     }
     if (top == NULL) return;
-    size_t page = hero_cb_page();
+    size_t page = hero_page_size();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
     size_t size = hero_cb_thread.decide_size != 0 ? hero_cb_thread.decide_size : HERO_CB_DECIDE_SIZE;
     munmap((char *)top - size - guard, size + guard);
@@ -2410,7 +2395,7 @@ static void hero_cb_claimed(void) {
     }
 #endif
     if (pthread_getspecific(hero_cb_dkey) != NULL) return;
-    size_t page = hero_cb_page();
+    size_t page = hero_page_size();
     size_t guard = HERO_CB_GUARD > page ? HERO_CB_GUARD : page;
     size_t size = hero_cb_decide_size();
     char *map = mmap(NULL, guard + size, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
@@ -4897,7 +4882,7 @@ __attribute__((no_sanitize("address"))) static uint32_t hero_cb_parked_room(Hero
                        "let their frames return, before parking more");
     }
     uint32_t grown = cap * 2;
-    size_t page = hero_cb_page();
+    size_t page = hero_page_size();
     size_t bytes = ((size_t)grown * sizeof(HeroCbParked) + page - 1) & ~(page - 1);
     void *map = mmap(NULL, bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANON, -1, 0);
     if (map == MAP_FAILED) {

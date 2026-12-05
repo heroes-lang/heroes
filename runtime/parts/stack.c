@@ -1345,12 +1345,24 @@ static void hero_stack_guard_enter(void) {
      * here is the frame walk, whose appetite is the handler's and not the
      * thread's, and panel 104 measured SIGSTKSZ (8,192 on glibc) as a second
      * overflow inside the first. It is a mapping of its own, so a 512 KiB
-     * worker stack is not spent on it. */
-    size_t page = (size_t)sysconf(_SC_PAGESIZE);
+     * worker stack is not spent on it.
+     *
+     * The page is the runtime's one reading of it (`parts/page.c`), and the
+     * stack is given only where its guard was set (defect 3108): with the
+     * page read as `sysconf`'s -1 cast to `SIZE_MAX`, as a Darwin sandbox
+     * refusing `sysctl` reads made it, the mapping was 256 KiB less a byte,
+     * the guard's `mprotect` failed EINVAL unread, and the stack began one
+     * byte below its mapping with nothing below it to fault on. A thread with
+     * no signal stack is the lesser wrong: its overflow ends the program
+     * unreported instead of a handler writing past the memory it was given. */
+    size_t page = hero_page_size();
     size_t size = 256 * 1024;
     char *mem = mmap(NULL, size + page, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (mem == MAP_FAILED) return;
-    mprotect(mem, page, PROT_NONE);
+    if (mprotect(mem, page, PROT_NONE) != 0) {
+        munmap(mem, size + page);
+        return;
+    }
     stack_t ss;
     ss.ss_sp = mem + page;
     ss.ss_size = size;

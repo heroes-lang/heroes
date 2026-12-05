@@ -1,6 +1,11 @@
 # How `syslog` fails: the codes of README § A4 it answers, and the floor's last
 # failure turned into one, with what was asked and why. Private to the package
-# (README § A2).
+# (README § A2). **A failure the system gave, or one of the layer's own
+# bounds, is told by its reason, a row of the floor's one table** (lane
+# b41-errno-sys, 2026-12-04): the row's kind gives the code (`code_of`) and
+# its words the message (`said`); the layer's words with the system's number
+# (`why_of`) are a refusal of an argument, or of a log this system has not,
+# which no row holds.
 
 use syslog/hero_syslog
 
@@ -21,6 +26,12 @@ constant LIMIT: str
 
 constant EXISTS: str
     "exists"
+
+constant CLOSED: str
+    "closed"
+
+constant IS_A_DIRECTORY: str
+    "is_a_directory"
 
 constant FAILED: str
     "failed"
@@ -60,6 +71,12 @@ function code_of(kind: i64) -> str
 
     if kind == hero_syslog.HERO_SYSLOG_EXISTS
         return EXISTS
+
+    if kind == hero_syslog.HERO_SYSLOG_CLOSED
+        return CLOSED
+
+    if kind == hero_syslog.HERO_SYSLOG_IS_A_DIRECTORY
+        return IS_A_DIRECTORY
     return FAILED
 
 # Why a kind failed, in words: the layer's where it had some, the system's
@@ -83,7 +100,45 @@ function why_of(words: str, os_error: i64) -> str
 # - `asked`: what was being done, in words that begin the message.
 function last<T>(asked: str) -> T?
     code = code_of(hero_syslog.last_error())
-    return fail(code: code, msg: f"{asked}: {why_of(words: layer_words(), os_error: hero_syslog.last_os_error())}")
+    os_error = hero_syslog.last_os_error()
+    why = hero_syslog.last_why()
+
+    if why != 0
+        words = said(why: why, number: os_error)
+
+        if words != ""
+            return fail(code: code, msg: f"{asked}: {words}")
+    return fail(code: code, msg: f"{asked}: {why_of(words: layer_words(), os_error: os_error)}")
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+#
+# - `why`: a `HERO_SYSLOG_WHY_*`.
+# - `number`: the system's number the words end with.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_syslog.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_syslog.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
+
+# What a write was asked, the start of its failure's message: the name its
+# lines are filed under, and the socket's path where its log has one.
+#
+# - `name`: the log's name.
+# - `socket`: the socket's path, "" for a log with none.
+function writing(name: str, socket: str) -> str
+    if socket == ""
+        return f"writing to the system's log as \"{name}\""
+    return f"writing to the system's log at \"{socket}\" as \"{name}\""
 
 # A failure the package finds itself, with its words.
 #
@@ -100,6 +155,8 @@ test "code_of: every kind of the floor is a code of README § A4, an unknown one
     assert code_of(hero_syslog.HERO_SYSLOG_DENIED) == PERMISSION
     assert code_of(hero_syslog.HERO_SYSLOG_LIMIT) == LIMIT
     assert code_of(hero_syslog.HERO_SYSLOG_EXISTS) == EXISTS
+    assert code_of(hero_syslog.HERO_SYSLOG_CLOSED) == CLOSED
+    assert code_of(hero_syslog.HERO_SYSLOG_IS_A_DIRECTORY) == IS_A_DIRECTORY
     assert code_of(hero_syslog.HERO_SYSLOG_TIMEOUT) == FAILED
     assert code_of(hero_syslog.HERO_SYSLOG_OTHER) == FAILED
     assert code_of(99) == FAILED
@@ -111,9 +168,26 @@ test "why_of: the layer's words, the system's number, both, or neither"
     assert why_of(words: "no source", os_error: 2) == "no source (error 2)"
 
 test "last: the floor's own failure, read right after its call, with what was asked first"
-    assert hero_syslog.unified(subsystem: "", category: "", level: 0, line: "") == -1
+    data: [u8] @= [120]
+    assert hero_syslog.send("", @data, sealed: 0) == -1
+    assert hero_syslog.last_why() == 0
     r: ()? = last(asked: "writing")
 
     match r
-        .ok _  => assert false
-        .err e => assert e.code == INVALID && e.msg.len() > 9
+        .ok _ => assert false
+        .err e =>
+            if hero_syslog.has(hero_syslog.HERO_SYSLOG_HAS_DATAGRAM) == 1
+                assert e.code == INVALID && e.msg == "writing: the socket's path is empty"
+            else
+                assert e.code == UNSUPPORTED && e.msg == "writing: Windows has no syslog socket and no journal"
+
+test "said: a row's words with the system's number, and none for a reason this platform holds no row of"
+    assert said(why: 0, number: 2) == ""
+    assert said(why: 999, number: 2) == ""
+
+    if hero_syslog.has(hero_syslog.HERO_SYSLOG_HAS_DATAGRAM) == 1
+        assert said(why: hero_syslog.HERO_SYSLOG_WHY_SEND_REFUSED, number: 7) == "the system refused to send the datagram to the socket (system error 7)"
+
+test "writing: the name alone, or the socket's path and the name"
+    assert writing(name: "demo", socket: "") == "writing to the system's log as \"demo\""
+    assert writing(name: "demo", socket: "/dev/log") == "writing to the system's log at \"/dev/log\" as \"demo\""

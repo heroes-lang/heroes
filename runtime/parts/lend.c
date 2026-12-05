@@ -242,16 +242,11 @@ static inline __attribute__((always_inline)) void hero_lend_leave(volatile sig_a
     *inside = 0;
 }
 
-static size_t hero_lend_page(void) {
-#if defined(_WIN32)
-    SYSTEM_INFO info;
-    GetSystemInfo(&info);
-    return (size_t)info.dwPageSize;
-#else
-    long page = sysconf(_SC_PAGESIZE);
-    return page > 0 ? (size_t)page : (size_t)4096;
-#endif
-}
+/* A lend's page is the runtime's one reading of it, `hero_page_size`
+ * (`parts/page.c`, defect 3108): until 2026-12-05 this file asked `sysconf`
+ * itself, as `hero_lend_page`, and read a refusal as 4,096 bytes, a quarter
+ * of the page on Darwin on Apple's processors, whose 16,384 a sandbox
+ * refusing `sysctl` reads hid from `sysconf`. */
 
 /* `bytes` readable and writable, or NULL where the system refuses. */
 static char *hero_lend_map(size_t bytes) {
@@ -414,7 +409,7 @@ static inline __attribute__((always_inline)) void hero_lend_ready(HeroLendRegion
                                                                   const HeroPlace *where, const char *when) {
     hero_lend_audit(r, when);
     if (r->base == NULL || r->room < bytes) {
-        size_t page = hero_lend_page();
+        size_t page = hero_page_size();
         size_t room = (bytes + page - 1) / page * page;
         if (r->base != NULL) hero_lend_unmap(r->base, r->room + r->guard);
         r->base = NULL;

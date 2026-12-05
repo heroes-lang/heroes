@@ -1,8 +1,14 @@
 # The codes `service/manage` fails with, and the one place a kind of the floor
 # `service/manage/hero_scm` becomes one: every failure of the Service Control
 # Manager is built here, its message saying what was asked and what the system
-# answered (README § A4). The failures of `systemctl` and `launchctl` are
-# built where those programs are run, `service/manage/internal/running`.
+# answered (README § A4). **A failure the system gave, or one of the layer's
+# own bounds, is told by its reason, a row of the floor's one table** (lane
+# b41-errno-sys): the row's kind gives the code (`code_of`) and its words the
+# message (`said`), and a stage's last row, a number no other row names, the
+# system's own words after them. The words by kind alone (`plainly`) are a
+# refusal of an argument, which no row holds. The failures of `systemctl` and
+# `launchctl` are built where those programs are run,
+# `service/manage/internal/running`.
 
 use service/manage/hero_scm
 
@@ -14,6 +20,9 @@ constant EXISTS: str
 
 constant NOT_FOUND: str
     "not_found"
+
+constant FILE_NOT_FOUND: str
+    "file_not_found"
 
 constant PERMISSION: str
     "permission"
@@ -53,58 +62,103 @@ function system_words() -> str
         .ok text => return text
         .err _   => return ""
 
+# The number of a row that stands for every number its stage holds no other
+# row for: the smallest `i64`, which no system's number is.
+constant ANY: i64
+    -9223372036854775808
+
+# The code a kind of the floor fails with: README § A4's one meaning of each.
+function code_of(kind: i64) -> str
+    if kind == hero_scm.HERO_SCM_INVALID
+        return INVALID
+
+    if kind == hero_scm.HERO_SCM_UNSUPPORTED
+        return UNSUPPORTED
+
+    if kind == hero_scm.HERO_SCM_EXISTS
+        return EXISTS
+
+    if kind == hero_scm.HERO_SCM_NOT_FOUND
+        return NOT_FOUND
+
+    if kind == hero_scm.HERO_SCM_DENIED
+        return PERMISSION
+
+    if kind == hero_scm.HERO_SCM_TIMEOUT
+        return TIMEOUT
+
+    if kind == hero_scm.HERO_SCM_LIMIT
+        return LIMIT
+
+    if kind == hero_scm.HERO_SCM_NO_PROGRAM
+        return FILE_NOT_FOUND
+    return FAILED
+
+# The words of the reason `why`, a row of the floor's one table, with the
+# system's number `number`; "" where this platform holds no row for it.
+function said(why: i64, number: i64) -> str
+    none: [u8] @= []
+    need = hero_scm.why_words(why: why, number: number, @none, n: 0)
+
+    if need <= 0
+        return ""
+    room: [u8] @= []
+
+    for _ in range(from: 0, to: need)
+        room @ room.push(0)
+
+    if hero_scm.why_words(why: why, number: number, @room, n: need.to_u64().must()) != need
+        return ""
+    return room.validated_bytes().default("")
+
+# The words of a failure no row holds: a refusal of an argument, the floor's
+# other kinds told plainly should one ever come without its reason.
+function plainly(kind: i64, number: i64) -> str
+    if kind == hero_scm.HERO_SCM_INVALID
+        return "the layer refuses an argument before the system is asked: an empty name or command line, a start at boot other than 0 or 1, or a restart delay outside -1 to 4,294,967,295 ms"
+
+    if kind == hero_scm.HERO_SCM_UNSUPPORTED
+        return "only Windows has the Service Control Manager"
+    return f"the system refused (system error {number})"
+
+# The system's own words after a stage's last row, a number no other row
+# names: `, "words"`; "" after every other row, or where it gave none.
+function own_words(why: i64) -> str
+    stage @= 0
+    number @= 0
+    arises @= 0
+
+    if hero_scm.why_kind(why: why, stage: @stage, number: @number, arises: @arises) < 0 || number != ANY
+        return ""
+    words = system_words()
+
+    if words == ""
+        return ""
+    return f", \"{words}\""
+
 # The code and the words for the floor's last failure on this thread, `asked`
 # saying what the program asked, as "starting the service \"x\"".
 function scm_failed<T>(asked: str) -> T?
     kind = hero_scm.last_error()
     number = hero_scm.last_os_error()
-    words = system_words()
+    why = hero_scm.last_why()
 
-    said = if words == ""
-        f"the system's error {number}"
-    else
-        f"the system's error {number}, \"{words}\""
+    if why != 0
+        words = said(why: why, number: number)
 
-    if kind == hero_scm.HERO_SCM_INVALID
-        return fail(code: INVALID, msg: f"{asked}: the layer refuses a text that is empty, too long or not UTF-8")
+        if words != ""
+            return fail(code: code_of(kind), msg: f"{asked}: {words}{own_words(why)}")
+    return fail(code: code_of(kind), msg: f"{asked}: {plainly(kind: kind, number: number)}")
 
-    if kind == hero_scm.HERO_SCM_UNSUPPORTED
-        return fail(code: UNSUPPORTED, msg: f"{asked}: only Windows has the Service Control Manager")
+# A stop the service never took in the span given, `ms` milliseconds, while
+# it stayed between two states: the caller's time ran out (README § A4), the
+# floor's reason said after it.
+function unstoppable<T>(asked: str, ms: i64) -> T?
+    words = said(why: hero_scm.last_why(), number: hero_scm.last_os_error())
 
-    if kind == hero_scm.HERO_SCM_EXISTS
-        return fail(
-            code: EXISTS,
-            msg: f"{asked}: a service of that name, or whose display name is that name, is installed already ({said})"
-        )
-
-    if kind == hero_scm.HERO_SCM_NOT_FOUND
-        return fail(code: NOT_FOUND, msg: f"{asked}: no service of that name is installed ({said})")
-
-    if kind == hero_scm.HERO_SCM_DENIED
-        return fail(
-            code: PERMISSION,
-            msg: f"{asked}: the system refuses it to this program, which needs an administrator's rights ({said})"
-        )
-
-    if kind == hero_scm.HERO_SCM_MARKED
-        return fail(
-            code: FAILED,
-            msg: f"{asked}: a service of that name is deleted and goes once every program that holds it lets it go, the Services console among them ({said})"
-        )
-
-    if kind == hero_scm.HERO_SCM_BUSY
-        return fail(code: FAILED, msg: f"{asked}: the service is between two states and takes no control now ({said})")
-
-    if kind == hero_scm.HERO_SCM_TIMEOUT
-        return fail(
-            code: TIMEOUT,
-            msg: f"{asked}: the service did not answer its start in the time the system allows ({said})"
-        )
-
-    if kind == hero_scm.HERO_SCM_LIMIT
-        return fail(code: LIMIT, msg: f"{asked}: no memory was left ({said})")
-
-    return fail(code: FAILED, msg: f"{asked}: {said}")
+    if words == ""
+        return scm_failed(asked)
+    return fail(code: TIMEOUT, msg: f"{asked}: still taking no stop after {ms} ms: {words}")
 
 test "scm_failed: off Windows the floor's refusal is unsupported, with what was asked"
     if hero_scm.supported() == 1

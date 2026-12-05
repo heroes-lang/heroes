@@ -7,6 +7,8 @@
 use os/hero_users
 use os/internal/codes
 use os/internal/snapshot
+use os/internal/users_told
+use os/internal/users_whys
 
 # How many bytes a lookup is first given room for: a record of a user is some
 # hundred bytes, and a user in a few dozen groups some thousand.
@@ -65,11 +67,24 @@ function called(lookup: Lookup, key: str, @buffer: [u8], n: u64) -> i64
         .group_identified => hero_users.group_identified(key, @buffer, n: n)
         .groups_of        => hero_users.groups_of(key, @buffer, n: n)
 
-# The failure of `asked` where the floor answered -1: its kind as a code, and
-# the system's own number in the message.
+# The failure of `asked` where the floor answered -1. **A failure with a
+# reason is told by its row of the floor's one table** (lane b41-errno-sys,
+# 2026-12-05): `looking up {asked} "{key}": {the row's words}`, its code from
+# the row's kind, the cause named. It was one sentence a kind: *the groups of
+# the user "x" is none the system has* of a user that is none, *"4294967296"
+# is not the user's name or id as this system writes one (its number 0)* of
+# an id past 32 bits. The words below by kind alone are the floor's own
+# refusals of an argument, which no row holds.
 function failed<T>(asked: str, key: str) -> T?
     kind = hero_users.last_error()
     number = hero_users.last_os_error()
+    why = hero_users.last_why()
+
+    if why != 0
+        words = users_told.said(why: why, number: number)
+
+        if words != ""
+            return fail(code: users_told.code_of(kind), msg: users_told.looked_up(asked: asked, key: key, words: words))
 
     if kind == hero_users.HERO_USERS_NOT_FOUND
         return fail(code: codes.NOT_FOUND, msg: f"{asked} \"{key}\" is none the system has")
@@ -172,13 +187,25 @@ function groups_in(bytes: [u8] lent) -> [GroupEntry]?
     return ok(found)
 
 # The process changed to the user `name`, or the failure that says why not. A
-# Windows process keeps the user it started as, and says so in these words.
+# Windows process keeps the user it started as, and says so in these words. A
+# failure with a reason is told by its row (lane b41-errno-sys, 2026-12-05),
+# which says what of the process is changed already: until then root refused
+# `setgid` by a container was told *this process is not root*.
 function changed(name: str) -> ()?
     if codes.has_zero(name) || name.len() == 0
         return fail(code: codes.INVALID, msg: "a user's name holds at least one character and no zero byte")
 
     if hero_users.change(name) == 0
         return ok()
+    kind = hero_users.last_error()
+    number = hero_users.last_os_error()
+    why = hero_users.last_why()
+
+    if why != 0
+        words = users_told.said(why: why, number: number)
+
+        if words != ""
+            return fail(code: users_told.code_of(kind), msg: users_told.changing(name: name, words: words))
 
     if hero_users.last_error() == hero_users.HERO_USERS_UNSUPPORTED
         return fail(
@@ -328,3 +355,11 @@ test "bytes_of: a name with a zero byte or no characters is invalid before the s
     match bytes_of(.groups_of, "no-such-user-in-rebel-tests")
         .ok _  => assert false
         .err e => assert e.code == codes.NOT_FOUND
+
+# Lane b41-errno-sys (2026-12-05): every reason a lookup of a user or a group,
+# or a change of the process's user, fails for is a row of the floor's one
+# table, its kind and its words beside it, and the walk makes each row this
+# machine can make, feeds the rest by their number, and asserts each code and
+# each message whole, as this module tells them (`os/internal/users_whys`).
+test "the floor's one table: every row this platform holds walked, made where this machine makes it and fed where it cannot, its code and words asserted (lane b41-errno-sys)"
+    assert users_whys.walked_all()
