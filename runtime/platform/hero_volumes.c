@@ -27,6 +27,10 @@
 
 #include "hero_volumes.h"
 
+/* The shape of the table of why a call failed, and its reading (lane
+ * b41-errno-files). */
+#include "hero_layer_reasons.h"
+
 #include "hero_layer_alloc.h"
 
 #include <stdbool.h>
@@ -65,11 +69,137 @@
 
 static _Thread_local int64_t hero_volumes_kind;
 static _Thread_local int64_t hero_volumes_os;
+/* The reason of the last failure, a row of `hero_volumes_reasons` below, 0
+ * for none (lane b41-errno-files). */
+static _Thread_local int64_t hero_volumes_why;
 
-static int64_t hero_volumes_fail(int64_t kind, int64_t os) {
-    hero_volumes_kind = kind;
+/* -- why the list failed: the one table ------------------------------------ */
+
+/* **EVERY REASON THE LIST OF VOLUMES FAILS FOR, ITS KIND AND ITS WORDS, IN
+ * ONE TABLE** (lane b41-errno-files, 2026-12-04). Until then a number found
+ * its kind in a `switch` and `fs` gave a kind one sentence, so mounts added
+ * on eight readings running read *the system refused the list (its number
+ * 0)*, the layer's own bounds and a process out of descriptors *the system
+ * had no room to list the volumes, or a figure passed the largest i64*, and
+ * Windows' `ERROR_NOT_SUPPORTED` the words that Windows lists them. Here
+ * each row is one reason, the shape and its reading `hero_layer_reasons.h`'s.
+ *
+ * THE SOURCES, READ 2026-12-04 (`logs/b41/errno-files/research-volumes.md`):
+ * Darwin's getfsstat(2) of the macOS 27.2.1 SDK; Linux's open(2) and read(2)
+ * of man-pages 6.9.1 in the image, for `/proc/self/mountinfo`; Microsoft's
+ * pages of GetLogicalDriveStringsW, FindFirstVolumeW and FindNextVolumeW,
+ * which name no failure's code, and the codes the arm classed until then,
+ * unrun. The calls whose failure leaves a volume out, or a label empty, fail
+ * nothing and hold no row. */
+#define HERO_VOLUMES_ROW(why, call, number, kind, arises, words)                                                      \
+    { HERO_VOLUMES_WHY_##why, HERO_VOLUMES_CALL_##call, HERO_VOLUMES_##kind, arises,                                   \
+      (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_VOLUMES_EVERY(why, number, kind, arises, words)                                                          \
+    { HERO_VOLUMES_WHY_##why, HERO_REASON_EVERY, HERO_VOLUMES_##kind, arises,                                          \
+      (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_VOLUMES_TOLD(why, kind, words)                                                                           \
+    { HERO_VOLUMES_WHY_##why, HERO_VOLUMES_CALL_LAYER, HERO_VOLUMES_##kind, true,                                      \
+      HERO_REASON_NONE, HERO_REASON_NONE, words }
+#define HERO_VOLUMES_ALSO_EVERY(number, why) { HERO_REASON_EVERY, (int64_t)(number), HERO_VOLUMES_WHY_##why }
+
+/* The readings of a table of mounts that grows under them, which the code
+ * reads and its row names in its words; the longest table of mounts read on
+ * Linux is `INT32_MAX` bytes, 2,147,483,647. */
+#define HERO_VOLUMES_TRIES_ROOM 8
+_Static_assert(HERO_VOLUMES_TRIES_ROOM == 8, "the row of a list read too often names 8 readings");
+
+static const hero_reason hero_volumes_reasons[] = {
+    /* The layer's own refusals, before or without the system. */
+    HERO_VOLUMES_TOLD(ARGUMENT, INVALID, "the list of volumes was asked with a count and no room"),
+    HERO_VOLUMES_TOLD(ANSWER_ROOM, LIMIT, "the list of volumes is longer than 64 bits count"),
+    HERO_VOLUMES_TOLD(LAYER_MEMORY, LIMIT, "this layer had no memory left for the list"),
+    HERO_VOLUMES_TOLD(FIGURE_PAST, LIMIT, "a volume counts more bytes than 64 bits hold"),
+#if defined(__APPLE__)
+    HERO_VOLUMES_TOLD(CALL_ROOM, LIMIT,
+                      "the system holds more mounts than one call of Darwin's lists, its room counted in 31 bits"),
+    HERO_VOLUMES_TOLD(RETRIES, OTHER,
+                      "mounts were added while the list was read, on each of 8 readings, so it was not read whole"),
+
+    /* getfsstat(2). */
+    HERO_VOLUMES_EVERY(IO, EIO, OTHER, true,
+                       "an input or output error reading the system's mounts (system error {number})"),
+    HERO_VOLUMES_EVERY(FAULT, EFAULT, OTHER, false, HERO_REASON_WORDS_FAULT),
+    HERO_VOLUMES_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
+#elif defined(__linux__)
+    HERO_VOLUMES_TOLD(TABLE_LONG, LIMIT,
+                      "the system's table of mounts is longer than the 2,147,483,647 bytes this layer reads"),
+
+    /* open(2) and read(2) of `/proc/self/mountinfo`. */
+    HERO_VOLUMES_ROW(NO_TABLE, MOUNT_TABLE, ENOENT, UNSUPPORTED, true,
+                     "this system shows no table of mounts at `/proc/self/mountinfo`: its `/proc` is not mounted, or is "
+                     "another's (system error {number})"),
+    HERO_VOLUMES_ROW(NOT_A_FOLDER, MOUNT_TABLE, ENOTDIR, OTHER, true,
+                     "a part of the path `/proc/self/mountinfo` is not a folder (system error {number})"),
+    HERO_VOLUMES_EVERY(DENIED, EACCES, DENIED, true,
+                       "this user may not read the system's table of mounts (system error {number})"),
+    HERO_VOLUMES_EVERY(NO_MEMORY, ENOMEM, LIMIT, true, "the system had no memory left for it (system error {number})"),
+    HERO_VOLUMES_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_REASON_WORDS_NO_DESCRIPTOR),
+    HERO_VOLUMES_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_REASON_WORDS_NO_OPEN_FILE),
+    HERO_VOLUMES_EVERY(IO, EIO, OTHER, true,
+                       "an input or output error reading the system's table of mounts (system error {number})"),
+    /* A read is asked again; the open of a file of `/proc` never waits. */
+    HERO_VOLUMES_EVERY(INTERRUPTED, EINTR, OTHER, false, "a signal interrupted the call (system error {number})"),
+    HERO_VOLUMES_EVERY(PATH_LONG, ENAMETOOLONG, INVALID, false,
+                       "the path of the table of mounts is too long, which `/proc/self/mountinfo` never is (system "
+                       "error {number})"),
+    HERO_VOLUMES_EVERY(LOOPS, ELOOP, INVALID, false,
+                       "the path of the table of mounts runs through links that loop, which `/proc/self/mountinfo` "
+                       "never does (system error {number})"),
+    HERO_VOLUMES_EVERY(FAULT, EFAULT, OTHER, false, HERO_REASON_WORDS_FAULT),
+    HERO_VOLUMES_EVERY(BAD_DESCRIPTOR, EBADF, OTHER, false,
+                       "the system refused a descriptor this layer holds open (system error {number})"),
+    HERO_VOLUMES_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
+#elif defined(_WIN32)
+    HERO_VOLUMES_EVERY(DENIED, ERROR_ACCESS_DENIED, DENIED, true, "this user may not list the volumes (system error {number})"),
+    HERO_VOLUMES_EVERY(NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY, LIMIT, true,
+                       "the system had no memory left for it (system error {number})"),
+    HERO_VOLUMES_EVERY(NO_DESCRIPTOR, ERROR_TOO_MANY_OPEN_FILES, LIMIT, true,
+                       "this program holds as many handles as it may open, and the call needed one more (system error "
+                       "{number})"),
+    HERO_VOLUMES_EVERY(NO_LISTING, ERROR_NOT_SUPPORTED, UNSUPPORTED, true,
+                       "Windows does not list its volumes to this layer (system error {number})"),
+    HERO_VOLUMES_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
+#else
+    HERO_VOLUMES_TOLD(NO_SYSTEM, UNSUPPORTED, "this system has no list of volumes this layer reads: Darwin, Linux and Windows do"),
+#endif
+};
+
+static const hero_reason_also hero_volumes_also[] = {
+#if defined(_WIN32)
+    HERO_VOLUMES_ALSO_EVERY(ERROR_OUTOFMEMORY, NO_MEMORY),
+    HERO_VOLUMES_ALSO_EVERY(ERROR_CALL_NOT_IMPLEMENTED, NO_LISTING),
+#else
+    /* No second number; 0, which no system's failure is, stands for none. */
+    {0, 0, 0},
+#endif
+};
+
+static const hero_reason_table hero_volumes_table = {
+    hero_volumes_reasons,
+    sizeof hero_volumes_reasons / sizeof hero_volumes_reasons[0],
+    hero_volumes_also,
+    sizeof hero_volumes_also / sizeof hero_volumes_also[0],
+};
+
+/* The failure of the reason `why`, the platform's number `os`: its row's
+ * kind, as the -1 the list answers. */
+static int64_t hero_volumes_failed_why(int64_t why, int64_t os) {
+    const hero_reason *row = hero_reason_table_row(&hero_volumes_table, why);
+
+    hero_volumes_kind = row != NULL ? row->kind : HERO_VOLUMES_OTHER;
     hero_volumes_os = os;
+    hero_volumes_why = row != NULL ? why : 0;
     return -1;
+}
+
+/* The failure the layer itself finds, the reason `why`. */
+static int64_t hero_volumes_refused(int64_t why) {
+    return hero_volumes_failed_why(why, 0);
 }
 
 int64_t hero_volumes_last_error(void) {
@@ -80,6 +210,32 @@ int64_t hero_volumes_last_os_error(void) {
     return hero_volumes_os;
 }
 
+/* -- the table's doors (lane b41-errno-files) ------------------------------ */
+
+int64_t hero_volumes_last_why(void) {
+    return hero_volumes_why;
+}
+
+int64_t hero_volumes_whys(void) {
+    return (int64_t)hero_volumes_table.count;
+}
+
+int64_t hero_volumes_why_at(int64_t row) {
+    return hero_reason_table_at(&hero_volumes_table, row);
+}
+
+int64_t hero_volumes_why_of(int64_t call, int64_t number) {
+    return hero_reason_table_of(&hero_volumes_table, call, number);
+}
+
+int64_t hero_volumes_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises) {
+    return hero_reason_kind(hero_reason_table_row(&hero_volumes_table, why), call, number, arises);
+}
+
+int64_t hero_volumes_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
+    return hero_reason_words(hero_reason_table_row(&hero_volumes_table, why), number, buffer, count);
+}
+
 /* The helpers below serve the three arms that list; a POSIX system with no
  * table of mounts compiles none of them. */
 #if defined(__APPLE__) || defined(__linux__) || defined(_WIN32)
@@ -87,37 +243,13 @@ int64_t hero_volumes_last_os_error(void) {
 static void hero_volumes_fine(void) {
     hero_volumes_kind = HERO_VOLUMES_OK;
     hero_volumes_os = 0;
+    hero_volumes_why = 0;
 }
 
-/* The kind a platform's number is, the same kind on every platform. */
-static int64_t hero_volumes_kind_of(int64_t code) {
-    switch (code) {
-#if defined(_WIN32)
-    case ERROR_ACCESS_DENIED:
-        return HERO_VOLUMES_DENIED;
-    case ERROR_NOT_ENOUGH_MEMORY:
-    case ERROR_OUTOFMEMORY:
-    case ERROR_TOO_MANY_OPEN_FILES:
-        return HERO_VOLUMES_LIMIT;
-    case ERROR_NOT_SUPPORTED:
-    case ERROR_CALL_NOT_IMPLEMENTED:
-        return HERO_VOLUMES_UNSUPPORTED;
-#else
-    case EACCES:
-    case EPERM:
-        return HERO_VOLUMES_DENIED;
-    case ENOMEM:
-    case EMFILE:
-    case ENFILE:
-    case EAGAIN:
-        return HERO_VOLUMES_LIMIT;
-    case ENOSYS:
-    case ENOTSUP:
-        return HERO_VOLUMES_UNSUPPORTED;
-#endif
-    default:
-        return HERO_VOLUMES_OTHER;
-    }
+/* The failure a platform's number is at the call `call`: the row of its
+ * number there (`hero_volumes_reasons`). */
+static int64_t hero_volumes_failed_at(int64_t call, int64_t code) {
+    return hero_volumes_failed_why(hero_reason_table_of(&hero_volumes_table, call, code), code);
 }
 
 /* An answer on its way into the caller's buffer: the buffer and its bytes,
@@ -128,6 +260,8 @@ typedef struct {
     uint64_t used;
     /* The answer's count no longer fits 64 bits. */
     bool over;
+    /* A volume's figure no longer fits 64 bits (Windows). */
+    bool figure_past;
 } hero_volumes_fill;
 
 /* `n` more bytes of the answer: written where all of them fit behind the ones
@@ -206,8 +340,11 @@ static void hero_volumes_emit_facts(hero_volumes_fill *f, const hero_volumes_fac
 
 /* What a fill form answers: the bytes of the whole answer. */
 static int64_t hero_volumes_filled(const hero_volumes_fill *f) {
+    if (f->figure_past) {
+        return hero_volumes_refused(HERO_VOLUMES_WHY_FIGURE_PAST);
+    }
     if (f->over || f->used > (uint64_t)INT64_MAX) {
-        return hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+        return hero_volumes_refused(HERO_VOLUMES_WHY_ANSWER_ROOM);
     }
     hero_volumes_fine();
     return (int64_t)f->used;
@@ -277,25 +414,23 @@ static int64_t hero_volumes_darwin(hero_volumes_fill *f) {
         size_t bytes = 0;
 
         if (listed < 0) {
-            int why = errno;
-
-            return hero_volumes_fail(hero_volumes_kind_of(why), why);
+            return hero_volumes_failed_at(HERO_VOLUMES_CALL_MOUNTS, errno);
         }
         /* Room for the mounts made before the table is read. */
         room = listed + 16;
         if (__builtin_mul_overflow((size_t)room, sizeof *table, &bytes) || bytes > (size_t)INT32_MAX) {
-            return hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+            return hero_volumes_refused(HERO_VOLUMES_WHY_CALL_ROOM);
         }
         table = hero_layer_alloc_zero((size_t)room, sizeof *table);
         if (table == NULL) {
-            return hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+            return hero_volumes_refused(HERO_VOLUMES_WHY_LAYER_MEMORY);
         }
         got = getfsstat(table, (int)bytes, MNT_NOWAIT);
         if (got < 0) {
             int why = errno;
 
             hero_layer_free(table);
-            return hero_volumes_fail(hero_volumes_kind_of(why), why);
+            return hero_volumes_failed_at(HERO_VOLUMES_CALL_MOUNTS, why);
         }
         if (got < room) {
             break;
@@ -304,8 +439,8 @@ static int64_t hero_volumes_darwin(hero_volumes_fill *f) {
         hero_layer_free(table);
         table = NULL;
         tries += 1;
-        if (tries == 8) {
-            return hero_volumes_fail(HERO_VOLUMES_OTHER, 0);
+        if (tries == HERO_VOLUMES_TRIES_ROOM) {
+            return hero_volumes_refused(HERO_VOLUMES_WHY_RETRIES);
         }
     }
     for (int i = 0; i < got; i += 1) {
@@ -318,7 +453,7 @@ static int64_t hero_volumes_darwin(hero_volumes_fill *f) {
             !hero_volumes_bytes(s->f_bfree, s->f_bsize, &facts.free) ||
             !hero_volumes_bytes(s->f_bavail, s->f_bsize, &facts.available)) {
             hero_layer_free(table);
-            return hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+            return hero_volumes_refused(HERO_VOLUMES_WHY_FIGURE_PAST);
         }
         facts.read_only = (s->f_flags & MNT_RDONLY) != 0;
         facts.network = (s->f_flags & MNT_LOCAL) == 0;
@@ -369,13 +504,14 @@ static char *hero_volumes_read_all(const char *path, size_t *length) {
     if (fd < 0) {
         int why = errno;
 
-        (void)hero_volumes_fail(why == ENOENT ? HERO_VOLUMES_UNSUPPORTED : hero_volumes_kind_of(why), why);
+        /* `ENOENT`, no `/proc`: the table's `NO_TABLE`. */
+        (void)hero_volumes_failed_at(HERO_VOLUMES_CALL_MOUNT_TABLE, why);
         return NULL;
     }
     text = hero_layer_alloc(room);
     if (text == NULL) {
         (void)close(fd);
-        (void)hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+        (void)hero_volumes_refused(HERO_VOLUMES_WHY_LAYER_MEMORY);
         return NULL;
     }
     for (;;) {
@@ -387,14 +523,14 @@ static char *hero_volumes_read_all(const char *path, size_t *length) {
             if (room > ((size_t)1 << 30)) {
                 hero_layer_free(text);
                 (void)close(fd);
-                (void)hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+                (void)hero_volumes_refused(HERO_VOLUMES_WHY_TABLE_LONG);
                 return NULL;
             }
             grown = hero_layer_grow(text, room * 2);
             if (grown == NULL) {
                 hero_layer_free(text);
                 (void)close(fd);
-                (void)hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+                (void)hero_volumes_refused(HERO_VOLUMES_WHY_LAYER_MEMORY);
                 return NULL;
             }
             text = grown;
@@ -409,7 +545,7 @@ static char *hero_volumes_read_all(const char *path, size_t *length) {
             }
             hero_layer_free(text);
             (void)close(fd);
-            (void)hero_volumes_fail(hero_volumes_kind_of(why), why);
+            (void)hero_volumes_failed_at(HERO_VOLUMES_CALL_MOUNT_TABLE, why);
             return NULL;
         }
         if (got == 0) {
@@ -483,7 +619,7 @@ static hero_volumes_named *hero_volumes_labels(size_t *count) {
         if (folder != NULL) {
             (void)closedir(folder);
         }
-        (void)hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+        (void)hero_volumes_refused(HERO_VOLUMES_WHY_LAYER_MEMORY);
         return NULL;
     }
     room = 1;
@@ -522,7 +658,7 @@ static hero_volumes_named *hero_volumes_labels(size_t *count) {
             if (grown == NULL) {
                 hero_layer_free(named);
                 (void)closedir(folder);
-                (void)hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+                (void)hero_volumes_refused(HERO_VOLUMES_WHY_LAYER_MEMORY);
                 return NULL;
             }
             named = grown;
@@ -660,7 +796,7 @@ static int64_t hero_volumes_linux(hero_volumes_fill *f) {
             !hero_volumes_bytes((uint64_t)room.f_bavail, (uint64_t)unit, &facts.available)) {
             hero_layer_free(named);
             hero_layer_free(text);
-            return hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+            return hero_volumes_refused(HERO_VOLUMES_WHY_FIGURE_PAST);
         }
         facts.read_only = (room.f_flag & ST_RDONLY) != 0;
         facts.network = hero_volumes_is_network(cut.kind);
@@ -763,7 +899,7 @@ static void hero_volumes_root(hero_volumes_fill *f, const WCHAR *root, const WCH
     memset(&facts, 0, sizeof facts);
     if (total.QuadPart > (ULONGLONG)INT64_MAX || free.QuadPart > (ULONGLONG)INT64_MAX ||
         available.QuadPart > (ULONGLONG)INT64_MAX) {
-        f->over = true;
+        f->figure_past = true;
         return;
     }
     facts.total = total.QuadPart;
@@ -815,11 +951,11 @@ static int64_t hero_volumes_windows(hero_volumes_fill *f) {
     if (written == 0 || written >= sizeof letters / sizeof letters[0]) {
         DWORD why = GetLastError();
 
-        return hero_volumes_fail(hero_volumes_kind_of((int64_t)why), (int64_t)why);
+        return hero_volumes_failed_at(HERO_VOLUMES_CALL_DRIVES, (int64_t)why);
     }
     share = hero_layer_alloc(HERO_VOLUMES_SHARE * sizeof(WCHAR));
     if (share == NULL) {
-        return hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+        return hero_volumes_refused(HERO_VOLUMES_WHY_LAYER_MEMORY);
     }
     moded = SetThreadErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX, &before) != 0;
     for (WCHAR *root = letters; *root != L'\0'; root += wcslen(root) + 1) {
@@ -830,7 +966,7 @@ static int64_t hero_volumes_windows(hero_volumes_fill *f) {
         DWORD why = GetLastError();
 
         if (why != ERROR_NO_MORE_FILES) {
-            answer = hero_volumes_fail(hero_volumes_kind_of((int64_t)why), (int64_t)why);
+            answer = hero_volumes_failed_at(HERO_VOLUMES_CALL_VOLUMES, (int64_t)why);
         }
     } else {
         for (;;) {
@@ -841,7 +977,7 @@ static int64_t hero_volumes_windows(hero_volumes_fill *f) {
                 need > 0) {
                 paths = hero_layer_alloc((size_t)need * sizeof(WCHAR));
                 if (paths == NULL) {
-                    answer = hero_volumes_fail(HERO_VOLUMES_LIMIT, 0);
+                    answer = hero_volumes_refused(HERO_VOLUMES_WHY_LAYER_MEMORY);
                     break;
                 }
                 if (GetVolumePathNamesForVolumeNameW(volume, paths, need, &need)) {
@@ -859,7 +995,7 @@ static int64_t hero_volumes_windows(hero_volumes_fill *f) {
                 DWORD why = GetLastError();
 
                 if (why != ERROR_NO_MORE_FILES) {
-                    answer = hero_volumes_fail(hero_volumes_kind_of((int64_t)why), (int64_t)why);
+                    answer = hero_volumes_failed_at(HERO_VOLUMES_CALL_VOLUMES, (int64_t)why);
                 }
                 break;
             }
@@ -880,7 +1016,7 @@ static int64_t hero_volumes_windows(hero_volumes_fill *f) {
 
 int64_t hero_volumes_list(void *buffer, uint64_t count) {
     if (buffer == NULL && count > 0) {
-        return hero_volumes_fail(HERO_VOLUMES_INVALID, 0);
+        return hero_volumes_refused(HERO_VOLUMES_WHY_ARGUMENT);
     }
 #if defined(__APPLE__) || defined(__linux__) || defined(_WIN32)
     hero_volumes_fill f;
@@ -889,6 +1025,7 @@ int64_t hero_volumes_list(void *buffer, uint64_t count) {
     f.count = count;
     f.used = 0;
     f.over = false;
+    f.figure_past = false;
 #if defined(__APPLE__)
     return hero_volumes_darwin(&f);
 #elif defined(__linux__)
@@ -897,6 +1034,6 @@ int64_t hero_volumes_list(void *buffer, uint64_t count) {
     return hero_volumes_windows(&f);
 #endif
 #else
-    return hero_volumes_fail(HERO_VOLUMES_UNSUPPORTED, 0);
+    return hero_volumes_refused(HERO_VOLUMES_WHY_NO_SYSTEM);
 #endif
 }

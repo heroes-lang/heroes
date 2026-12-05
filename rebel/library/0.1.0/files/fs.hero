@@ -48,6 +48,7 @@ use fs/internal/mapped
 use fs/internal/special
 use fs/internal/temporary
 use fs/internal/tree
+use fs/internal/volume_whys
 use fs/internal/volumes as mounted
 use fs/internal/walking
 use fs/internal/whole
@@ -616,8 +617,11 @@ function space(path: str) -> Space?
 #
 # Fails `not_text` where a mount folder is not UTF-8, as a folder's entry
 # fails, `permission` where the system keeps its table of mounts from this
-# program, and `unsupported` on a POSIX system neither Darwin nor Linux, or a
-# Linux with no `/proc`. See also `space`.
+# program, `unsupported` on a POSIX system neither Darwin nor Linux, or a
+# Linux with no `/proc`, `limit` where the system, the process or this layer
+# has no room for the list, and `failed` where mounts were added on every
+# reading, or the system refused for a reason no code names (lane
+# b41-errno-files). See also `space`.
 function volumes() -> [Volume]?
     listed: [Volume] @= []
 
@@ -2501,3 +2505,10 @@ test "unlock: the file free for another stream"
 # and asserts each code and each message whole (`fs/internal/whys`).
 test "the disk floor's one table: every reason a door fails for is walked, made where this machine makes it and fed by its number where it cannot, its code and words asserted (lane b41-errno-files)"
     assert whys.walked_all()
+
+# Lane b41-errno-files: every reason the list of volumes fails for is a row
+# of the floor's one table, its kind and its words beside it, and the walk
+# asks each row by its number, feeds it, none being made here, and asserts
+# each code and each message whole (`fs/internal/volume_whys`).
+test "the volumes floor's one table: every reason the list fails for is walked, its code and words asserted (lane b41-errno-files)"
+    assert volume_whys.walked_all()
