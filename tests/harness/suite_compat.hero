@@ -182,7 +182,7 @@ function known() -> [Known]
         Known(
             code: "ffi_parameter_type",
             phrase: "and then `...`",
-            written: "compiler/emit/ffi_past_prototype.hero",
+            written: "compiler/emit/ffi_past_told.hero",
             change: "nothing crosses past a header's `...`, a parameter declared there refused on itself with the door it owes (defect 2421, 86d5a381b)"
         )
     ]
