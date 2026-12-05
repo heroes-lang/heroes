@@ -7,8 +7,8 @@
 # - **a value is read whole** (defect 3099): a word whose letters stand above
 #   ASCII, of two, three or four bytes, given as an operand, a flag's value
 #   or a flag of its own, is never cut inside a letter; `-o café` writes the
-#   file `café`, and a word no table holds is refused at exit 2, never an
-#   abort at exit 134;
+#   file `café`, `café.exe` on Windows where it is a program, and a word no
+#   table holds is refused at exit 2, never an abort at exit 134;
 # - **a command a message names is the command meant, typed as printed**
 #   (defect 3096 and the class after it): every hint whose command holds a
 #   value the reader gave is read from the message and handed to `/bin/sh -c`
@@ -41,7 +41,8 @@ function run_all(scratch: str, compiler: str, @r: report.Report)
 # lines behind them, `emit/call_spelling.hero`'s `to_learn`, which cut
 # clang's line naming the unit at a count of characters taken for bytes,
 # under a folder of 31 `é`. Asked here of each: `-o` of `build`,
-# `--emit-c` and `run` writes the file of each name, at exit 0; every command
+# `--emit-c` and `run` writes the file of each name, at exit 0, a program's
+# with the platform's suffix after it; every command
 # given such a dashed word, alone and as each value flag's value, refuses it
 # at exit 2 naming it; and a program whose `extern` header is searched for
 # under a folder above ASCII is told at exit 1, never an abort.
@@ -58,16 +59,25 @@ function letters_whole(scratch: str, compiler: str, @r: report.Report)
 
     # `run` is given each name as `build` is, with no folder: until defect
     # 3104's repair such a name was started as the system reads one, on
-    # `PATH`, and this check gave `run` the names as `./café`.
+    # `PATH`, and this check gave `run` the names as `./café`. The program
+    # `build` and `run` write is the name with the platform's suffix after
+    # it, `café.exe` on Windows, as defect 3104's check below reads it; the C
+    # `--emit-c` writes is the name alone. Until 2026-12-05 this check asked
+    # every line for the name alone, and the CI's Windows leg read the case
+    # red on the ten lines writing a program, each told `wrote café.exe`.
     for value in WRITTEN3099
         for line in [[compiler, "build", first, "--emit-c", "-o", value], [compiler, "build", first, "-o", value], [compiler, "run", first, "-o", value]]
             ran = shell.attempted_in(scratch: scratch, program: compiler, words: line, given: [], folder: dir)
+            written: str @= value + shell.exe_suffix()
 
-            if ran.is_err() || ran.must().code != 0 || !shell.exists(dir + "/" + value)
+            if line[3] == "--emit-c"
+                written @ value
+
+            if ran.is_err() || ran.must().code != 0 || !shell.exists(dir + "/" + written)
                 wrong @ wrong.push(
-                    "  `" + line.slice(from: 1, to: line.len()).join(" ") + "` wrote no file `" + value + "`: " + shell.ending(ran)
+                    "  `" + line.slice(from: 1, to: line.len()).join(" ") + "` wrote no file `" + written + "`: " + shell.ending(ran)
                 )
-            _ = shell.remove_tree(dir + "/" + value).is_err()
+            _ = shell.remove_tree(dir + "/" + written).is_err()
 
     for word in DASHED3099
         for command in COMMANDS3099

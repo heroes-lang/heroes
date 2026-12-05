@@ -181,8 +181,18 @@ function value_forgotten_writes_nothing(scratch: str, compiler: str, @r: report.
                 "  `-o " + word + "` exits " + ran.must().code.to_str() + ", and stderr is not the refusal at exit 2 on an empty stdout:\n" + ran.must().err
             )
 
-        if shell.exists(dir + "/" + word)
-            wrong @ wrong.push("  `-o " + word + "` wrote the file " + dir + "/" + word)
+        # A program `-o` wrongly took a name for is written with the
+        # platform's suffix after it, `--release.exe` on Windows, where a
+        # look for the name alone found nothing whatever was written (read
+        # 2026-12-05, beside defect 3099's check, which asked the same).
+        names: [str] @= [word]
+
+        if shell.exe_suffix() != ""
+            names @ names.push(word + shell.exe_suffix())
+
+        for name in names
+            if shell.exists(dir + "/" + name)
+                wrong @ wrong.push("  `-o " + word + "` wrote the file " + dir + "/" + name)
 
     _ = shell.remove_tree(dir).is_err()
 
