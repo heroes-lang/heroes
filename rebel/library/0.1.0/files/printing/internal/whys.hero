@@ -620,12 +620,21 @@ function owed_windows(why: i64, n: i64) -> str
 
     return ""
 
-# The number a row is fed with: its own, or 0 for a stage's last row, which
-# no row of this table holds but the layer's, of another stage, and the
-# spooler's rows of a driver that gave no reason, of their own stages.
+# The number a stage's last row is fed with: one no row of the table holds,
+# no system's number (no Win32 error, HRESULT, errno or IPP status reaches
+# it), so the classifier can find only the stage's last row for it. Until
+# lane b41-winfix it was 0, which Windows' rows of a driver that gave no
+# reason hold at the same five stages (`PAPERS_SILENT` to `MEASURE_SILENT`),
+# so the walk read each of their stages' last rows found again as its silent
+# row (the Windows box, 2026-12-05).
+constant NO_NUMBER: i64
+    999999
+
+# The number a row is fed with: its own, or `NO_NUMBER` for a stage's last
+# row.
 function fed_number(r: Row) -> i64
     if r.number == ANY
-        return 0
+        return NO_NUMBER
     return r.number
 
 # Whether the reason `why` is the table's as owed: its kind's code, its
