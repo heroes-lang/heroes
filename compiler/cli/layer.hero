@@ -61,6 +61,7 @@ use cli/reached_each
 use cli/read_back
 use cli/runtime_key
 use cli/served
+use cli/stood
 use cli/strings
 use cli/supplied
 use cli/supplied_kept
@@ -87,7 +88,7 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     # opening*), where Apple clang 21 makes it, measured 2026-11-12; a fresh
     # `build/` keyed its first archive as unread there, and archived again.
     process.mkdir_all(t.build)?
-    reach = reaches(t, members: members, words: words, @memo)
+    reach = reached_each.of_members(build: t.build, runtime: t.runtime, members: members, words: words, @memo)
     key = digest.digest(
         t.fingerprint + "|" + t.compiler_key + "|" + toolchain.build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|layer|reaches:" + opening.key_text(reach) + layer_swift.key_text(swift, level: level, sanitize: sanitize)
     )
@@ -101,6 +102,7 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     folder = publish.private_name(stem)
     made = compiled(
         t,
+        reach: reach.default(""),
         members: members,
         swift: swift,
         words: words,
@@ -114,8 +116,9 @@ function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str
     _ = process.remove_tree(folder).is_err()
     built = made?
 
-    # Recorded only where the reach holds every file the C compiles read.
-    if opening.covers(reach, listed: built.covered)
+    # Recorded only where the reach holds every file the C compiles read, and
+    # where every file named stood still (`cli/stood.hero`, defect 3129).
+    if built.held && opening.covers(reach, listed: built.covered)
         publish.write_whole(path: listed, text: built.listing, keyed: true)?
     return ok([built.path])
 
@@ -125,13 +128,15 @@ record Archived
     path: str
     listing: str
     covered: str
+    held: bool
 
 # Every member compiled into `folder` under its own name, the archive written
 # there, sealed and published beside `stem`; the folder is the caller's to
 # remove. A member clang refuses stops the archive, its refusal carried up as
 # the member's (`cli/layer_refused.hero`, panel 266's R2).
-function compiled(t: toolchain.Toolchain, members: [str], swift: [str], words: [str], stem: str, folder: str, suffix: str, level: str, sanitize: bool, @memo: {str: str}) -> Archived?
+function compiled(t: toolchain.Toolchain, reach: str, members: [str], swift: [str], words: [str], stem: str, folder: str, suffix: str, level: str, sanitize: bool, @memo: {str: str}) -> Archived?
     process.mkdir_all(folder)?
+    since = stood.now()
     objects: [str] @= []
     rows: [str] @= []
     needs: [str] @= []
@@ -172,27 +177,21 @@ function compiled(t: toolchain.Toolchain, members: [str], swift: [str], words: [
     staged = folder + "/layer" + suffix
     archiver.archived(t, staged: staged, objects: objects, err_path: folder + "/archiver.err.txt")?
     listing = deps.pointer_text(rows.join("\n"))
-    path = stem + "-" + listing.slice(from: 0, to: 16) + suffix
+
+    # Named by its record's digest only where every file its key and its rows
+    # name stood still (`cli/stood.hero`, defect 3129); else by a private name
+    # outside `folder`, its suffix kept for the linker, for this build alone.
+    held = stood.held(rows.join("\n"), since: since, memo: memo) && stood.held(reach, since: since, memo: memo)
+    path: str @= publish.private_name(stem) + suffix
+
+    if held
+        path @ stem + "-" + listing.slice(from: 0, to: 16) + suffix
     served.seal(staged: staged, object: path)?
 
     # The record first: an archive that stands has its members' needs.
-    publish.write_whole(path: supplied_kept.layer_needs_path(path), text: needs.join("\n") + "\n", keyed: true)?
-    publish.publish(staged: staged, path: path, keyed: true)?
-    return ok(Archived(path: path, listing: listing, covered: covered))
-
-# What every member's includes reach under `words` now, every member asked
-# of ONE clang run (`cli/reached_each.hero`: one process for the 43 members
-# where one each cost every warm build 2.4 s on this Mac, each rule the
-# listing its member's own run writes), as one record whose first line
-# digests every member's rows, so the key moves with any of them: absent
-# where any member's did not preprocess, so nothing is served warm under it.
-function reaches(t: toolchain.Toolchain, members: [str], words: [str], @memo: {str: str}) -> str?
-    none: [str] = []
-    keyed = runtime_key.made_of(t.runtime).default(none)
-    line = strings.with_all(list: strings.with_all(list: ["clang"], more: words), more: ["-I", t.runtime])
-    listing = publish.private_name(t.build + "/layer-reached.d")
-    rows = reached_each.reached_each(line: line, inputs: members, listing: listing, skip: "", keyed: keyed, @memo)?
-    return ok(deps.pointer_text(rows.join("\n")))
+    publish.write_whole(path: supplied_kept.layer_needs_path(path), text: needs.join("\n") + "\n", keyed: held)?
+    publish.publish(staged: staged, path: path, keyed: held)?
+    return ok(Archived(path: path, listing: listing, covered: covered, held: held))
 
 # A member's name without its folder or `.c`: `hero_net`.
 function base_of(member: str) -> str
@@ -636,7 +635,7 @@ test "a member that does not compile here goes up as that member's, wherever cla
         memo: {str: str} @= {}
         stem = t.build + "/layer-refused-" + at.to_str()
 
-        match compiled(asked[at], members: [members[at]], swift: layer_reach.no_members(), words: under[at], stem: stem, folder: publish.private_name(stem), suffix: archiver.suffix_of(t.target), level: "-O0", sanitize: false, @memo)
+        match compiled(asked[at], reach: "", members: [members[at]], swift: layer_reach.no_members(), words: under[at], stem: stem, folder: publish.private_name(stem), suffix: archiver.suffix_of(t.target), level: "-O0", sanitize: false, @memo)
             .ok => assert false
             .err e =>
                 assert e.code == layer_refused.CODE

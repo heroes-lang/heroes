@@ -116,7 +116,7 @@ function noted(told: [diag.Diagnostic], message: str) -> [diag.Diagnostic]
     return out
 
 # The build's level a line of `message` beginning with `JUDGED` names, ""
-# where none does. Cut at each `\n` byte alone, as `units.generated_at`
+# where none does. Cut at each `\n` byte alone, as `unit_names.generated_at`
 # reads its line: clang's words may quote a header's bytes that are not
 # UTF-8 (defect 337).
 function level_of(message: str) -> str

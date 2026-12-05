@@ -1,0 +1,375 @@
+# What a file a build keyed stood as, from the moment it was keyed to the
+# moment something was published under that key (design.md §1.12, §3.1;
+# defect 3129, 2026-12-05).
+#
+# **A KEY THAT NAMED BYTES THE COMPILE DID NOT READ.** A build keys each
+# file it reads once, in its memo (`digest_of`), and the compile that a
+# record vouches for reads the file again, later: a unit's opening is asked
+# once for every unit that shares it, and a probe's headers before any probe
+# runs. A header edited between the two and restored after was compiled from
+# the edit and recorded under the key of the bytes before it, and every later
+# build of those bytes was served the object of the edit at exit 0 (lane
+# b41-units' draft, measured 2026-12-05: `n98de34508969bea` both times). The
+# runtime's own files had the same hole and are frozen instead
+# (`cli/frozen.hero`, defects 3110 and 3124).
+#
+# **SO NOTHING IS PUBLISHED UNDER A KEY UNLESS EVERY FILE THE KEY NAMES STOOD
+# STILL** from the moment it was keyed until the publishing (`held`): each
+# file is asked what it stands as before its bytes are read (`facts_of`,
+# `hero_file_facts`), its device, its identity, its size and its
+# modification and change times, beside the clock its file system stamps a
+# change with; and asked again after the compile. A change time is one no
+# writer can set back, so an edit undone before the second asking still moves
+# it. Where any of them moved, nothing is published, and the build in hand
+# keeps what it compiled for itself (`cli/units.hero`). A file whose change
+# stands in the clock's current step when it is asked is waited for, a
+# millisecond at a time, until the step is over (`runtime/parts/key.c`): a
+# change inside the step could keep the stamp, and after it none can.
+#
+# **ccache's rule is the second half, read from its manual on 2026-12-05**
+# (*Handling of newly created source files*): ccache caches nothing where a
+# file's modification or change time is equal to or newer than the time it
+# was invoked, against *a source code file read and added to the input hash,
+# then modified, then read by the compiler*, the race here, and says it is a
+# problem only on file systems with very low timestamp granularity. Taken from
+# there: a file whose change time is not older than the clock read before it
+# was keyed, or than the clock read before the compile (`since`), vouches for
+# nothing. Not taken: the modification time, which a writer may set to any
+# day, so a file dated in the future would never be kept. Added: the same
+# facts asked twice, so a clock that steps back, or a file system whose clock
+# is another machine's, still shows an edit as moved facts.
+#
+# **Two other routes were measured or read and refused.** Keying again after
+# the compile, from the files themselves and past the memo, passes an edit
+# undone before that second key (the draft's first route). Freezing every
+# file a record names, as the runtime is, and remapping each into every
+# compile that reads it: exact by construction, but every clang site that
+# keeps an answer would carry a remap for each header its reach names, the
+# platform's own among them, `swiftc` takes no remap, and a link or a run of
+# a probe program reads files no remap reaches; this rule asks every one of
+# them the same question at the one place each publishes.
+#
+# **What stays, said** (`parts/key.c`): a volume whose stamps a clock of
+# another machine writes, and which steps back between two edits of one step,
+# could still show unmoved facts; a file stamped more than three seconds
+# ahead of the clock vouches for nothing, a recompile at every build and never
+# another object; and the clock `since` is read from is not waited on, so a
+# file changed in the step a run began in is kept by none, once.
+
+use cli/kept
+use module/reading as file_reading
+
+extern "hero_compiler.h"
+    function hero_file_facts(path: cstr lent, @status: i64) -> str
+    function hero_file_clock() -> i64
+
+extern "hero_os.h"
+    constant HERO_OS_OK: i64
+    constant HERO_OS_NOT_FOUND: i64
+
+# A row's first field where a file could not be read, and what a file that is
+# not there stands as.
+constant ABSENT: str
+    "absent"
+
+# What a file stands as where the question itself failed: no facts, which
+# vouch for nothing.
+constant UNKNOWN: str
+    "unknown"
+
+# One file's content digest, computed at most once per build, and what the
+# file stood as when it was taken.
+#
+# The memo is what makes this affordable: the 39 headers a trivial
+# program reaches are 797 KB, and 157 translation units sharing them
+# would be 125 MB of hashing per warm build (measured at ~1.2 MB/s,
+# which is 104 s). Read once, hashed once, answered 157 times.
+#
+# A file that cannot be read answers `absent` rather than a digest, and
+# that is a valid answer rather than an error: a header that vanished
+# must invalidate the object. It cannot collide with a real digest,
+# which is always sixteen characters.
+#
+# **Its facts are asked BEFORE its bytes are read**, and kept after the digest
+# in the same entry (`<digest> <facts>`), so a change made while it is read
+# moves them, and every copy of a memo carries them (`cli/probing.hero`).
+function digest_of(path: str, @memo: {str: str}) -> str
+    known = memo[path]
+
+    if !known.is_err()
+        return digest_part(known.must())
+    facts = facts_of(path)
+
+    # A header that is not UTF-8 is C all the same, and is keyed by its bytes
+    # rather than taken for absent, which rebuilt its unit at every build;
+    # its key is one no header of text can have (panel 189's R6,
+    # `module/reading.key_of`).
+    read = file_reading.key_of(path)
+    answer: str @= ABSENT
+
+    if !read.is_err()
+        answer @ read.must()
+    memo[path] @ answer + " " + facts
+    return answer
+
+# The digest a memo's entry holds: its first field.
+function digest_part(entry: str) -> str
+    cut: i64 @= 0
+
+    while cut < entry.len() && entry[cut] != ' '
+        cut @ cut + 1
+
+    return entry.slice(from: 0, to: cut)
+
+# What `path` stands as now (`hero_file_facts`), `ABSENT` where it is not
+# there, `UNKNOWN` where it could not be asked.
+function facts_of(path: str) -> str
+    status: i64 @= 0
+    got = hero_file_facts(path: path.cstr(), status: @status)
+
+    if status == HERO_OS_OK
+        return got
+
+    if status == HERO_OS_NOT_FOUND
+        return ABSENT
+    return UNKNOWN
+
+# The clock a file system stamps a change with, read now: what a compile or a
+# probe's run is started after, the `since` a record's files are held to.
+function now() -> i64
+    return hero_file_clock()
+
+# Whether every file `rows` names (`<digest> <path>` a row, a record's rows or
+# a reach's, whose first line, the digest alone, names none) stood still from
+# the moment this build keyed it until now, and since before `since`: its
+# facts kept in `memo`, asked again now and found the same, and last changed
+# before both the clock read when they were asked and `since`. **A file the
+# memo never keyed**, at a site that holds no memo, is keyed again now
+# (`key_since`) and must give its row's digest. False where any did not, and
+# where a row is of no shape this module wrote: nothing is then published
+# under that key.
+function held(rows: str, since: i64, memo: {str: str}) -> bool
+    start: i64 @= 0
+
+    while start < rows.len()
+        stop: i64 @= start
+
+        while stop < rows.len() && rows[stop] != '\n'
+            stop @ stop + 1
+
+        if stop > start && !held_row(rows.slice(from: start, to: stop), since: since, memo: memo)
+            return false
+        start @ stop + 1
+
+    return true
+
+# The key of the file at `path` as it stands now, `ABSENT` where it is not
+# there, and an error where it changed since `since` or while it was read:
+# its facts asked before and after its bytes, the same both times, its change
+# time before `since` and the clock of the first asking. A run started after
+# `since` therefore read these bytes, which is what a key taken after the run
+# may only say on that ground (`cli/supplied_kept.hero`).
+function key_since(path: str, since: i64) -> str?
+    then = facts_of(path)
+    read = file_reading.key_of(path)
+
+    if !still(then: then, since: since, again: facts_of(path))
+        return fail(code: "moved", msg: path + " changed while this build read it")
+
+    if read.is_err()
+        return ok(ABSENT)
+    return read
+
+# What an answer about to be kept vouches for, made before the run that gives
+# it: the rows its key names, the clock read then, and the memo that keyed
+# them (`{}` at a site that holds none, `held`'s second way).
+record Vouched
+    rows: str
+    since: i64
+    memo: {str: str}
+
+# `text` kept at `path` (`kept.write`) only where every file `by` names held
+# (`held`): an answer a run gave while one of them moved serves the build in
+# hand alone, and the next build asks again.
+function kept_if_held(path: str, text: str, by: Vouched) -> ()?
+    if !held(by.rows, since: by.since, memo: by.memo)
+        return ok()
+    return kept.write(path: path, text: text)
+
+# One row of `held`. A first line holding the digest alone names no file.
+function held_row(row: str, since: i64, memo: {str: str}) -> bool
+    cut = digest_part(row).len()
+
+    if cut == row.len() && cut > 0
+        return true
+
+    if cut == 0 || cut + 1 >= row.len()
+        return false
+    path = row.slice(from: cut + 1, to: row.len())
+    entry = memo[path]
+
+    if entry.is_err()
+        got = key_since(path, since: since)
+        return !got.is_err() && got.must() == row.slice(from: 0, to: cut)
+    entered = entry.must()
+    then = entered.slice(from: digest_part(entered).len() + 1, to: entered.len())
+    return still(then: then, since: since, again: facts_of(path))
+
+# Whether facts asked when a file was keyed, `then`, still stand in `again`:
+# the same identity, size and times, and a change time below both the clock
+# read when they were asked and `since`. A file absent then must be absent
+# now; one whose facts were never known vouches for nothing.
+function still(then: str, since: i64, again: str) -> bool
+    if then == ABSENT || again == ABSENT
+        return then == again
+
+    if then == UNKNOWN || again == UNKNOWN
+        return false
+    fields = fields_of(then)
+
+    if fields.len() != 6 || identity(then) != identity(again)
+        return false
+    asked = decimal(fields[0])
+    changed = decimal(fields[5])
+    return !asked.is_err() && !changed.is_err() && changed.must() < asked.must() && changed.must() < since
+
+# The fields of facts, between single spaces.
+function fields_of(facts: str) -> [str]
+    out: [str] @= []
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at <= facts.len()
+        if at == facts.len() || facts[at] == ' '
+            out @ out.push(facts.slice(from: start, to: at))
+            start @ at + 1
+        at @ at + 1
+
+    return out
+
+# Facts but the clock they were asked by: all after the first space.
+function identity(facts: str) -> str
+    cut = digest_part(facts).len()
+
+    if cut >= facts.len()
+        return ""
+    return facts.slice(from: cut + 1, to: facts.len())
+
+# A decimal `hero_file_facts` wrote, a `-` before a time before 1970; absent
+# for any other text. Built toward its sign, so the lowest `i64` reads too.
+function decimal(text: str) -> i64?
+    negative = text.len() > 0 && text[0] == '-'
+    at: i64 @= 0
+
+    if negative
+        at @ 1
+
+    if at >= text.len() || text.len() - at > 19
+        return fail(code: "shape", msg: "not a decimal: " + text)
+    value: i64 @= 0
+
+    while at < text.len()
+        if text[at] < '0' || text[at] > '9'
+            return fail(code: "shape", msg: "not a decimal: " + text)
+        digit = (text[at] - '0').to_i64().must()
+
+        if negative && value < (-9223372036854775807 - 1 + digit) / 10 || !negative && value > (9223372036854775807 - digit) / 10
+            return fail(code: "shape", msg: "past an i64: " + text)
+
+        if negative
+            value @ value * 10 - digit
+        else
+            value @ value * 10 + digit
+        at @ at + 1
+
+    return ok(value)
+
+## Tests
+
+test "a file's facts name its identity, size and times after the clock, and a missing file is absent"
+    base = "build/selftest-stood-facts"
+    assert !write_file(path: base + ".h", text: "#define S 1\n").is_err()
+    facts = facts_of(base + ".h")
+    fields = fields_of(facts)
+    assert fields.len() == 6
+    assert fields[3] == "12"
+    assert !decimal(fields[0]).is_err() && !decimal(fields[5]).is_err()
+    assert decimal(fields[5]).must() < decimal(fields[0]).must()
+    assert facts_of(base + "-no-such-file.h") == ABSENT
+
+test "a digest is asked of the file once, with its facts kept beside it"
+    memo: {str: str} @= {}
+    first = digest_of("runtime/heroes_runtime.h", @memo)
+    assert first.len() == 16
+    assert digest_of("runtime/heroes_runtime.h", @memo) == first
+    assert memo.len() == 1
+    assert digest_part(memo["runtime/heroes_runtime.h"].must()) == first
+    assert identity(memo["runtime/heroes_runtime.h"].must()).len() > 0
+
+test "a file that is not there answers absent, not a digest"
+    memo: {str: str} @= {}
+    assert digest_of("compiler/no-such-file-exists.h", @memo) == "absent"
+    assert memo.len() == 1
+    assert held("absent compiler/no-such-file-exists.h", since: now(), memo: memo)
+
+# Defect 3129's rule, made to fire: a file keyed, written again with the SAME
+# bytes (so its digest says nothing moved), and its rows no longer hold, since
+# its change time moved; a file keyed and left alone holds; a row the memo
+# never keyed, and a `since` before the file's last change, hold nothing.
+test "a file rewritten with its own bytes after it was keyed no longer holds, and one left alone does (defect 3129)"
+    moved = "build/selftest-stood-moved.h"
+    left = "build/selftest-stood-left.h"
+    assert !write_file(path: moved, text: "#define M 1\n").is_err()
+    assert !write_file(path: left, text: "#define L 1\n").is_err()
+    before = now()
+    memo: {str: str} @= {}
+    a = digest_of(moved, @memo)
+    b = digest_of(left, @memo)
+    after = now()
+
+    # Left alone it holds, unless it was written within the step of the stamp
+    # it was keyed in (a coarse clock's), which the facts themselves say.
+    kept_left = memo[left].must()
+    then = kept_left.slice(from: digest_part(kept_left).len() + 1, to: kept_left.len())
+    assert held(b + " " + left, since: after, memo: memo) == still(then: then, since: after, again: facts_of(left))
+    assert !write_file(path: moved, text: "#define M 1\n").is_err()
+    again: {str: str} @= {}
+    assert digest_of(moved, @again) == a
+    assert !held("0123456789abcdef\n" + a + " " + moved, since: now(), memo: memo)
+    assert !held(a + " build/selftest-stood-never-keyed.h", since: now(), memo: memo)
+    assert !held(b + " " + left, since: before - 1000000000000, memo: memo)
+
+# A site that holds no memo: the file is keyed again and must give the row's
+# digest, and must not have changed since `since`.
+test "a file no memo keyed holds where it gives its row's digest and has not changed since (defect 3129)"
+    path = "build/selftest-stood-unkept.h"
+    assert !write_file(path: path, text: "#define U 1\n").is_err()
+    since = now()
+    none: {str: str} = {}
+    key = key_since(path, since: since)
+
+    # Written within the stamp's step `since` was read in, on a coarse clock,
+    # it is refused; otherwise it holds.
+    assert held(key.default("0123456789abcdef") + " " + path, since: since, memo: none) == !key.is_err()
+    assert !held(" " + path, since: since, memo: none)
+    assert !held("0123456789abcdef " + path, since: since, memo: none)
+    assert key_since("build/selftest-stood-no-such.h", since: since).must() == ABSENT
+    assert !write_file(path: path, text: "#define U 1\n").is_err()
+    assert key_since(path, since: since).is_err()
+
+test "facts a step too young, or of no shape, vouch for nothing"
+    assert !still(then: "100 1 2 3 4 100", since: 200, again: "100 1 2 3 4 100")
+    assert still(then: "100 1 2 3 4 99", since: 200, again: "500 1 2 3 4 99")
+    assert !still(then: "100 1 2 3 4 99", since: 99, again: "500 1 2 3 4 99")
+    assert !still(then: "100 1 2 3 5 99", since: 200, again: "500 1 2 3 4 99")
+    assert !still(then: "100 1 2 3 4 99", since: 200, again: ABSENT)
+    assert !still(then: UNKNOWN, since: 200, again: UNKNOWN)
+    assert !still(then: "100 1 2 3 99", since: 200, again: "500 1 2 3 99")
+
+test "a decimal reads to the ends of an i64 and no further"
+    assert decimal("0").must() == 0
+    assert decimal("-1").must() == -1
+    assert decimal("9223372036854775807").must() == 9223372036854775807
+    assert decimal("-9223372036854775808").must() == -9223372036854775807 - 1
+    assert decimal("9223372036854775808").is_err()
+    assert decimal("12a").is_err() && decimal("").is_err() && decimal("-").is_err()

@@ -46,6 +46,30 @@ int64_t hero_env_put(const char *name, const char *value);
  * the key, and HERO_OS_NOT_FOUND or HERO_OS_FAILED with "". */
 HeroStr hero_file_key(const char *path, int64_t *status);
 
+/* What the file at `path` stands as, asked before its bytes are read, for the
+ * build cache's records (defect 3129, `parts/key.c`, bound by
+ * `compiler/cli/stood.hero`): six decimal numbers between single spaces,
+ * `<asked> <device> <file> <size> <written> <changed>`. `asked` is the clock
+ * a file system stamps a change with, read before the file is asked, in
+ * nanoseconds since 1970, and taken down to its even second where the file's
+ * own change time holds no nanoseconds, a volume stamping whole seconds or
+ * two; the rest are the file's identity, its size, and its modification and
+ * change times in the same unit (Windows: the volume's serial, the file's
+ * index, `LastWriteTime` and `ChangeTime`, `LastWriteTime` where a volume
+ * keeps no `ChangeTime`). A file whose change time stands in the clock's
+ * current step is asked again, a millisecond at a time, until the clock has
+ * left it, so on return its change time lies below `asked` but where it
+ * stands more than three seconds ahead or the waiting ran out. `*status` is
+ * HERO_OS_OK with the text, else HERO_OS_NOT_FOUND or HERO_OS_FAILED with
+ * "", `hero_fs_why` saying why. */
+HeroStr hero_file_facts(const char *path, int64_t *status);
+
+/* The clock `hero_file_facts` reads `asked` from, read now (defect 3129,
+ * `parts/key.c`, bound by `compiler/cli/stood.hero`): what a compile is
+ * started after, so a file a record names that changed once it started is
+ * stamped at this or later. */
+int64_t hero_file_clock(void);
+
 /* The key of a text in hand, `cli/digest.hero`'s over its bytes, as
  * `hero_file_key` keys a file of UTF-8 (`parts/key.c`, bound by
  * `compiler/emit/provenance.hero`): each module's text as the compilation

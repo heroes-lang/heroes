@@ -51,6 +51,7 @@ use cli/kept
 use cli/process
 use cli/publish
 use cli/runtime_key
+use cli/stood
 use cli/strings
 
 # What this compiler was compiled from (panel 222's R1), which names the
@@ -274,8 +275,8 @@ function covers(reach: str?, listed: str) -> bool
 # cut splits a character (spec § 10 Strings, arrays, maps); a row of no such
 # shape names no path.
 function path_of(row: str) -> str?
-    if strings.starts_with(text: row, prefix: deps.ABSENT + " ")
-        return ok(row.slice(from: deps.ABSENT.len() + 1, to: row.len()))
+    if strings.starts_with(text: row, prefix: stood.ABSENT + " ")
+        return ok(row.slice(from: stood.ABSENT.len() + 1, to: row.len()))
 
     if row.len() > 17 && row[16] == ' '
         return ok(row.slice(from: 17, to: row.len()))

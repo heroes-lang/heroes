@@ -31,7 +31,7 @@ use cli/publish
 use cli/read_back
 use cli/response_file
 use cli/strings
-use cli/units
+use cli/unit_names
 use emit/ffi_lookup
 use emit/header_region
 
@@ -62,7 +62,7 @@ function beneath(message: str, words: [str], dir: str) -> Beneath?
 
     if !strings.holds(text: first.message, needle: PROMOTED)
         return fail(code: "none", msg: "the first error is clang's own")
-    unit = units.generated_at(message)
+    unit = unit_names.generated_at(message)
 
     if unit == ""
         return fail(code: "none", msg: "the refusal names no unit")
@@ -72,7 +72,7 @@ function beneath(message: str, words: [str], dir: str) -> Beneath?
 
     if own.message == first.message && own.place.path == first.place.path && own.place.row == first.place.row
         return fail(code: "none", msg: "clang refuses the unit at the same first error")
-    return ok(Beneath(message: said + "\n" + units.GENERATED + unit, words: fewer))
+    return ok(Beneath(message: said + "\n" + unit_names.GENERATED + unit, words: fewer))
 
 # `words` without the line's bare `-Werror`, every `-Werror=` word kept.
 function without_line(words: [str]) -> [str]
@@ -113,7 +113,7 @@ test "the line's bare -Werror alone is taken out, every -Werror= word kept"
     assert got == ["-O0", "-Werror=return-type", "-Wno-error=#warnings"]
 
 test "a first error clang makes itself is read as it is, and clang is not asked"
-    said = "./h.h:2:5: error: static declaration of 'main' follows non-static declaration\n" + units.GENERATED + "build/tu-1/t.c"
+    said = "./h.h:2:5: error: static declaration of 'main' follows non-static declaration\n" + unit_names.GENERATED + "build/tu-1/t.c"
     assert beneath(message: said, words: ["-Werror"], dir: "build/promoted-test").is_err()
 
 test "a first error a -Werror made, in a refusal that names no unit, is read as it is"

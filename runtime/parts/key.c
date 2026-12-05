@@ -141,3 +141,176 @@ HeroStr hero_text_key(HeroStr text) {
     hero_key_spell(&k, key);
     return hero_str_from_bytes(key, 16);
 }
+
+/* WHAT A FILE STANDS AS, ASKED BEFORE ITS BYTES ARE READ (defect 3129,
+ * `hero_compiler.h`, bound by `compiler/cli/stood.hero`). A build keys a
+ * header's bytes once, in its memo, and a compile reads them again later; a
+ * record vouching for the key and an object compiled from an edit is served to
+ * every later build of the key's bytes. The compiler asks these facts before
+ * it keys a file and again before it publishes a record, and publishes none
+ * where they moved or where the file changed too late to tell.
+ *
+ * `asked` IS READ FROM THE CLOCK THE FILE SYSTEM STAMPS A CHANGE WITH, before
+ * the file is asked, so a change after it is stamped at `asked` or later:
+ * Linux's coarse real-time clock, the one its file systems stamp from (the
+ * multigrain stamps of 6.13 and later are finer, never earlier); Darwin's
+ * real-time clock, measured 2026-12-05 on this Mac's APFS, 20,000 writes each
+ * stamped after a reading taken before it, none equal to the one before; and
+ * Windows' system time, the one NTFS stamps from (unrun on the box). A change
+ * time below `asked` therefore lies in a stamp's step that ended before the
+ * file was read, and any later change moves it. **A change time with no
+ * nanoseconds** is a volume stamping whole seconds (HFS+, ext3) or two (FAT),
+ * where a change inside the same step keeps the stamp: `asked` is then taken
+ * down to its even second, so only a file last changed in an earlier step
+ * passes. A file of a fine volume whose stamp falls on a whole second is
+ * waited for by the same rule, two seconds at most, once. */
+#if !defined(_WIN32)
+#include <sys/stat.h>
+#include <time.h>
+#endif
+
+#define HERO_FACTS_SECOND INT64_C(1000000000)
+
+#if defined(_WIN32)
+/* A FILETIME's 100-nanosecond steps since 1601 as nanoseconds since 1970,
+ * clamped where the product would pass an `int64_t`. */
+static int64_t hero_facts_of_ticks(int64_t ticks) {
+    const int64_t since1601 = INT64_C(116444736000000000);
+    int64_t steps = ticks - since1601;
+    if (steps > INT64_MAX / 100) return INT64_MAX;
+    if (steps < INT64_MIN / 100) return INT64_MIN;
+    return steps * 100;
+}
+#endif
+
+static int64_t hero_facts_clock(void) {
+#if defined(_WIN32)
+    FILETIME now;
+    GetSystemTimeAsFileTime(&now);
+    ULARGE_INTEGER t;
+    t.LowPart = now.dwLowDateTime;
+    t.HighPart = now.dwHighDateTime;
+    return hero_facts_of_ticks((int64_t)t.QuadPart);
+#else
+    struct timespec now = {0, 0};
+#if defined(CLOCK_REALTIME_COARSE)
+    clock_gettime(CLOCK_REALTIME_COARSE, &now);
+#else
+    clock_gettime(CLOCK_REALTIME, &now);
+#endif
+    return (int64_t)now.tv_sec * HERO_FACTS_SECOND + (int64_t)now.tv_nsec;
+#endif
+}
+
+/* A millisecond's pause, while a file's change time stands in the clock's
+ * current step. */
+static void hero_facts_pause(void) {
+#if defined(_WIN32)
+    Sleep(1);
+#else
+    struct timespec step = {0, 1000000};
+    nanosleep(&step, NULL);
+#endif
+}
+
+/* The file's identity, size and times, or 0 with `*status` and `hero_fs_why`
+ * set where it could not be asked. */
+static int hero_facts_stat(const char *path, long long *device, unsigned long long *file, long long *size,
+                           int64_t *written, int64_t *changed, int64_t *status) {
+#if defined(_WIN32)
+    wchar_t *wide = hero_win_wide(path, NULL);
+    if (wide == NULL) {
+        hero_fs_why_code = (int64_t)GetLastError();
+        *status = HERO_OS_FAILED;
+        return 0;
+    }
+    HANDLE h = CreateFileW(wide, FILE_READ_ATTRIBUTES, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL,
+                           OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    hero_release(wide);
+    if (h == INVALID_HANDLE_VALUE) {
+        DWORD failure = GetLastError();
+        hero_fs_why_code = (int64_t)failure;
+        *status = failure == ERROR_FILE_NOT_FOUND || failure == ERROR_PATH_NOT_FOUND ? HERO_OS_NOT_FOUND : HERO_OS_FAILED;
+        return 0;
+    }
+    BY_HANDLE_FILE_INFORMATION info;
+    FILE_BASIC_INFO basic;
+    BOOL known = GetFileInformationByHandle(h, &info) && GetFileInformationByHandleEx(h, FileBasicInfo, &basic, sizeof basic);
+    if (!known) hero_fs_why_code = (int64_t)GetLastError();
+    CloseHandle(h);
+    if (!known) {
+        *status = HERO_OS_FAILED;
+        return 0;
+    }
+    *device = (long long)info.dwVolumeSerialNumber;
+    *file = ((unsigned long long)info.nFileIndexHigh << 32) | (unsigned long long)info.nFileIndexLow;
+    *size = (long long)(((unsigned long long)info.nFileSizeHigh << 32) | (unsigned long long)info.nFileSizeLow);
+    *written = hero_facts_of_ticks((int64_t)basic.LastWriteTime.QuadPart);
+    *changed = basic.ChangeTime.QuadPart != 0 ? hero_facts_of_ticks((int64_t)basic.ChangeTime.QuadPart) : *written;
+#else
+    struct stat info;
+    errno = 0;
+    if (stat(path, &info) != 0) {
+        hero_fs_why_code = (int64_t)errno;
+        *status = errno == ENOENT || errno == ENOTDIR ? HERO_OS_NOT_FOUND : HERO_OS_FAILED;
+        return 0;
+    }
+    *device = (long long)info.st_dev;
+    *file = (unsigned long long)info.st_ino;
+    *size = (long long)info.st_size;
+#if defined(__APPLE__)
+    *written = (int64_t)info.st_mtimespec.tv_sec * HERO_FACTS_SECOND + (int64_t)info.st_mtimespec.tv_nsec;
+    *changed = (int64_t)info.st_ctimespec.tv_sec * HERO_FACTS_SECOND + (int64_t)info.st_ctimespec.tv_nsec;
+#else
+    *written = (int64_t)info.st_mtim.tv_sec * HERO_FACTS_SECOND + (int64_t)info.st_mtim.tv_nsec;
+    *changed = (int64_t)info.st_ctim.tv_sec * HERO_FACTS_SECOND + (int64_t)info.st_ctim.tv_nsec;
+#endif
+#endif
+    return 1;
+}
+
+/* **A file changed within the clock's current step is waited for, never
+ * refused**: the facts are asked again, a millisecond at a time, until the
+ * clock has left the step its change time stands in (one coarse step on
+ * Linux, about 4 ms; none on APFS, measured; two seconds where a volume
+ * stamps whole seconds), so a file written just before a build reads it is
+ * keyed as any other. A change time more than HERO_FACTS_AHEAD past the
+ * clock is a stamp no waiting reaches (a clock of another machine) and is
+ * answered at once, too young to vouch for anything; and the waiting ends
+ * after HERO_FACTS_TRIES pauses whatever it found. */
+#define HERO_FACTS_AHEAD (3 * HERO_FACTS_SECOND)
+#define HERO_FACTS_TRIES 3500
+
+HeroStr hero_file_facts(const char *path, int64_t *status) {
+    hero_fs_why_code = 0;
+    int64_t asked = 0;
+    long long device = 0;
+    unsigned long long file = 0;
+    long long size = 0;
+    int64_t written = 0;
+    int64_t changed = 0;
+    for (int tries = 0;; tries++) {
+        asked = hero_facts_clock();
+        if (!hero_facts_stat(path, &device, &file, &size, &written, &changed, status)) return hero_str_from_bytes("", 0);
+        if (changed % HERO_FACTS_SECOND == 0) {
+            int64_t step = 2 * HERO_FACTS_SECOND;
+            int64_t within = asked % step;
+            asked -= within < 0 ? within + step : within;
+        }
+        if (changed < asked || changed - asked > HERO_FACTS_AHEAD || tries >= HERO_FACTS_TRIES) break;
+        hero_facts_pause();
+    }
+    char text[160];
+    int n = snprintf(text, sizeof text, "%lld %lld %llu %lld %lld %lld", (long long)asked, device, file, size,
+                     (long long)written, (long long)changed);
+    if (n <= 0 || (size_t)n >= sizeof text) {
+        *status = HERO_OS_FAILED;
+        return hero_str_from_bytes("", 0);
+    }
+    *status = HERO_OS_OK;
+    return hero_str_from_bytes(text, (int64_t)n);
+}
+
+int64_t hero_file_clock(void) {
+    return hero_facts_clock();
+}

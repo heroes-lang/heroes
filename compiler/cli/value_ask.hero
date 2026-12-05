@@ -30,6 +30,7 @@ use cli/kept as kept_answers
 use cli/libraries
 use cli/package_units
 use cli/publish
+use cli/stood
 use cli/toolchain
 use cli/value_c2
 use cli/value_fetched
@@ -98,11 +99,16 @@ function told(t: toolchain.Toolchain, units: [value_run.Unit], level: str, p: co
 
             continue
         plain: str? @= fail(code: "unread", msg: "not preprocessed")
-        verdict = asked(t, one: one, accessors: accessors, level: level, @plain)
+
+        # Made before either probe reads a header, `plain` shared: a verdict
+        # is kept only where no file of `one.reads` changed since (defect 3129).
+        none: {str: str} = {}
+        by = stood.Vouched(rows: one.reads, since: stood.now(), memo: none)
+        verdict = asked(t, one: one, accessors: accessors, level: level, by: by, @plain)
 
         if verdict.is_err()
             return Told(found: out, broken: ok(failure_of(verdict)))
-        initialisers = value_c2.asked(t, one: one, accessors: accessors, level: level, @plain)
+        initialisers = value_c2.asked(t, one: one, accessors: accessors, level: level, by: by, @plain)
 
         if initialisers.is_err()
             return Told(found: out, broken: ok(value_told.message_of(initialisers)))
@@ -143,7 +149,7 @@ record Verdict
 # The verdict kept under its key, or asked: the unit preprocessed (into
 # `plain`, which C2 reads too), compiled in trap mode at the program's level
 # with what the probe appends, linked with the runtime alone and run.
-function asked(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_probe.Accessor], level: str, @plain: str?) -> Verdict?
+function asked(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_probe.Accessor], level: str, by: stood.Vouched, @plain: str?) -> Verdict?
     key = digest.digest(
         t.fingerprint + "|value|" + t.compiler_key + "|" + one.module + "|" + one.text + "|words:" + libraries.key_text(one.words) + "|" + level + "|" + t.runtime_key + "|" + t.target + "|probe:" + value_probe.appended(accessors) + "|" + value_run.checks().join(" ") + "|reads:" + one.reads
     )
@@ -165,7 +171,7 @@ function asked(t: toolchain.Toolchain, one: value_run.Unit, accessors: [value_pr
         unit: one.text
     )
     publish.discard(object)
-    kept_answers.write(path: dir + "/verdict.txt", text: said?)?
+    stood.kept_if_held(path: dir + "/verdict.txt", text: said?, by: by)?
     return ok(Verdict(said: said.must(), preprocessed: defined_text(dir: dir, one: one, said: said.must()), key: key))
 
 # The unit preprocessed with its `#define`s kept, where a verdict refuses:

@@ -25,6 +25,7 @@ use cli/deps
 use cli/opening
 use cli/process
 use cli/publish
+use cli/runtime_key
 use cli/strings
 use module/reading as file_reading
 
@@ -49,6 +50,21 @@ function reached_each(line: [str], inputs: [str], listing: str, skip: str, keyed
     rules = rules_keyed(listing: listing, inputs: inputs, skip: skip, keyed: keyed, @memo)
     publish.discard(listing)
     return rules
+
+# What every member of the platform layer (`cli/layer.hero`) includes
+# reaches under `words` now, every member asked of ONE clang run
+# (`reached_each`: one process for the 43 members where one each cost every
+# warm build 2.4 s on this Mac, each rule the listing its member's own run
+# writes), as one record whose first line
+# digests every member's rows, so the key moves with any of them: absent
+# where any member's did not preprocess, so nothing is served warm under it.
+function of_members(build: str, runtime: str, members: [str], words: [str], @memo: {str: str}) -> str?
+    none: [str] = []
+    keyed = runtime_key.made_of(runtime).default(none)
+    line = strings.with_all(list: strings.with_all(list: ["clang"], more: words), more: ["-I", runtime])
+    listing = publish.private_name(build + "/layer-reached.d")
+    rows = reached_each(line: line, inputs: members, listing: listing, skip: "", keyed: keyed, @memo)?
+    return ok(deps.pointer_text(rows.join("\n")))
 
 # The rows of each rule of `listing`, in the inputs' order; absent where the
 # listing cannot be read, or does not hold one rule per input, each naming its

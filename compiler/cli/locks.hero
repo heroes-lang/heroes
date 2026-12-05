@@ -46,6 +46,7 @@ use cli/pointee
 use cli/process
 use cli/publish
 use cli/read_back
+use cli/stood
 use cli/strings
 use cli/toolchain
 use emit/extern_union
@@ -181,7 +182,17 @@ function screened(t: toolchain.Toolchain, p: containers.Program, c: state.Checke
 
     if said.is_err()
         return fail(code: "none", msg: "no screen kept")
-    a = layout_runs.Asking(t: t, dir: dir, headers: probe.headers, s: s, decls: decls, c: c, u: u, words: probe.words)
+    a = layout_runs.Asking(
+        t: t,
+        dir: dir,
+        headers: probe.headers,
+        s: s,
+        decls: decls,
+        c: c,
+        u: u,
+        words: probe.words,
+        vouched: stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: memo)
+    )
     return ok(Screened(wanted: wanted, said: said.must(), sum: known.must(), asking: a))
 
 # How many array levels a C type's text ends with: `struct c[2]` 1,
@@ -232,7 +243,7 @@ function asked_kept(a: layout_runs.Asking, text: str) -> str?
 
     if !ran.started || said.is_err()
         return fail(code: "unread", msg: "the lock unit was not run")
-    kept.write(path: path, text: said.must())?
+    stood.kept_if_held(path: path, text: said.must(), by: a.vouched)?
     return said
 
 ## Tests
