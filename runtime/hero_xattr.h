@@ -124,8 +124,12 @@ int64_t hero_xattr_last_os_error(void);
  * the same number on every platform), the call it is met at
  * (`HERO_XATTR_CALL_*`, 0 for a row every call shares), the system's number,
  * its kind, whether a call can meet it, and its words, which name the cause
- * where the package's own words name what was asked. Until then a number's kind was a `switch` and a kind's words one sentence of `fs/xattr`, so a path whose links loop read *the system refused it, its number 62*, a name or a path too long alike, and an attribute Darwin keeps off a device a refusal of *the file's permission*. The shape and
- * its reading are `platform/hero_layer_reason.h`'s, `hero_stream.h`'s doors'
+ * where the package's own words name what was asked. Until then a number's
+ * kind was a `switch` and a kind's words one sentence of `fs/xattr`, so a path
+ * whose links loop read *the system refused it, its number 62*, a name or a
+ * path too long alike, and an attribute Darwin keeps off a device a refusal of
+ * *the file's permission*. The shape and
+ * its reading are `platform/hero_layer_reasons.h`'s, `hero_stream.h`'s doors'
  * twins. */
 
 /* The calls a row is met at. */
@@ -205,9 +209,11 @@ int64_t hero_xattr_why_at(int64_t row);
 int64_t hero_xattr_why_of(int64_t call, int64_t number);
 
 /* The kind of the reason `why` on this platform, and its call, its number
- * (the system's, or the layer's bound or 0 for its own refusal; -1 where the
- * row is a call's last) and 1 or 0 for whether a call can meet it, each set
- * where its pointer is not NULL; -1 and nothing set where this platform
+ * (the system's; `INT64_MIN` where the row is a call's last, for every
+ * number, and `INT64_MIN + 1`, which no number is, where the member names the
+ * reason itself, its own refusal or one it tells by asking again;
+ * `hero_layer_reasons.h`) and 1 or 0 for whether a call can meet it, each
+ * set where its pointer is not NULL; -1 and nothing set where this platform
  * holds no row for it. */
 int64_t hero_xattr_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
 

@@ -254,7 +254,7 @@ int64_t hero_stream_last_os_error(void);
  * cause where the package's own words name what was asked. Until then a
  * number's kind was a `switch` and a kind's words one sentence of `io`, so a
  * path holding a name too long read *no descriptor, room or memory left*.
- * The shape and its reading are `platform/hero_layer_reason.h`'s. A failure
+ * The shape and its reading are `platform/hero_layer_reasons.h`'s. A failure
  * another member names with `hero_stream_set_error` has no reason here. */
 
 /* The calls a row is met at. */
@@ -366,10 +366,12 @@ int64_t hero_stream_why_at(int64_t row);
 int64_t hero_stream_why_of(int64_t call, int64_t number);
 
 /* The kind of the reason `why` on this platform, and its call, its number
- * (the system's, or the layer's bound or 0 for its own refusal; -1 where the
- * row is a call's last) and 1 or 0 for whether a call of this member can meet
- * it, each set where its pointer is not NULL; -1 and nothing set where this
- * platform holds no row for it. */
+ * (the system's; `INT64_MIN` where the row is a call's last, for every
+ * number, and `INT64_MIN + 1`, which no number is, where the member names the
+ * reason itself, its own refusal or one it tells by asking again;
+ * `hero_layer_reasons.h`) and 1 or 0 for whether a call of this member can meet it, each
+ * set where its pointer is not NULL; -1 and nothing set where this platform
+ * holds no row for it. */
 int64_t hero_stream_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
 
 /* The words of the reason `why`, the platform's number `number` in them,

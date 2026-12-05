@@ -83,8 +83,8 @@ function call_of(why: i64) -> i64
     _ = hero_disk.why_kind(why: why, call: @call, number: @number, arises: @arises)
     return call
 
-# The number of `why`'s row: the system's, the floor's bound or 0, -1 for a
-# call's last row.
+# The number of `why`'s row: the system's, or below 0 for a call's last row
+# and for a reason the floor names itself.
 function number_of(why: i64) -> i64
     call: i64 @= 0
     number: i64 @= 0
@@ -92,12 +92,14 @@ function number_of(why: i64) -> i64
     _ = hero_disk.why_kind(why: why, call: @call, number: @number, arises: @arises)
     return number
 
-# The number `why` is fed and asked with: its row's, or for a call's last
-# row, which holds every number no other row does, one no row holds.
+# The number `why` is fed and asked with: its row's, or one no row holds for
+# a call's last row, which holds every number no other row does, and for a
+# reason the floor names itself, which no number gives: the two numbers below
+# 0 a row holds, no system's number on this layer.
 function fed_number(why: i64) -> i64
     number = number_of(why)
 
-    if number == -1
+    if number < 0
         return 999999
     return number
 

@@ -31,11 +31,13 @@ extern "hero_os.h"
     function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
     function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
 
-# How a call this test made ended: its reason, its kind, and the code and
-# message `io` gave; `why` 0 and the code "done" where it did not fail.
+# How a call this test made ended: its reason, its kind, the system's number,
+# and the code and message `io` gave; `why` 0 and the code "done" where it did
+# not fail.
 record Seen
     why: i64
     kind: i64
+    number: i64
     code: str
     msg: str
 
@@ -49,15 +51,16 @@ record Owed
 function seen() -> Seen
     why = hero_stream.last_why()
     kind = hero_stream.last_error()
+    number = hero_stream.last_os_error()
     got: ()? = failure.last(asked: "t")
 
     match got
-        .ok _  => return Seen(why: why, kind: kind, code: "", msg: "")
-        .err e => return Seen(why: why, kind: kind, code: e.code, msg: e.msg)
+        .ok _  => return Seen(why: why, kind: kind, number: number, code: "", msg: "")
+        .err e => return Seen(why: why, kind: kind, number: number, code: e.code, msg: e.msg)
 
 # A call that did not fail.
 function done() -> Seen
-    return Seen(why: 0, kind: 0, code: "done", msg: "")
+    return Seen(why: 0, kind: 0, number: 0, code: "done", msg: "")
 
 # The kind of `why` on this platform, -1 where it holds no row.
 function kind_of(why: i64) -> i64
@@ -74,8 +77,8 @@ function call_of(why: i64) -> i64
     _ = hero_stream.why_kind(why: why, call: @call, number: @number, arises: @arises)
     return call
 
-# The number of `why`'s row: the system's, the floor's bound or 0, -1 for a
-# call's last row.
+# The number of `why`'s row: the system's, or below 0 for a call's last row
+# and for a reason the floor names itself.
 function number_of(why: i64) -> i64
     call: i64 @= 0
     number: i64 @= 0
@@ -171,21 +174,23 @@ function fed(why: i64, number: i64, owed: Owed) -> bool
     print(f"reason {why}: owed ({owed.code}): {owed.words}")
     return false
 
-# The number `why` is fed and asked with: its row's, or for a call's last
-# row, which holds every number no other row does, one no row holds.
+# The number `why` is fed and asked with: its row's, or one no row holds for
+# a call's last row, which holds every number no other row does, and for a
+# reason the floor names itself, which no number gives: the two numbers below
+# 0 a row holds, no system's number on this layer.
 function fed_number(why: i64) -> i64
     number = number_of(why)
 
-    if number == -1
+    if number < 0
         return 999999
     return number
 
-function numbered(why: i64) -> str
-    return f"(system error {number_of(why)})"
+function numbered(number: i64) -> str
+    return f"(system error {number})"
 
-# The code and the words `why` is owed on this platform, its row's number in
-# them.
-function owed_of(why: i64) -> Owed
+# The code and the words `why` is owed on this platform, the system's number
+# `number` in them.
+function owed_of(why: i64, number: i64) -> Owed
     win = on_windows()
 
     # The floor's own refusals.
@@ -268,7 +273,7 @@ function owed_of(why: i64) -> Owed
     if why == hero_stream.HERO_STREAM_WHY_THROUGH_FILE && win
         return Owed(
             code: failure.NOT_A_DIRECTORY,
-            words: f"a name on the path's way is no folder Windows takes as one {numbered(why)}"
+            words: f"a name on the path's way is no folder Windows takes as one {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_THROUGH_FILE
@@ -277,31 +282,31 @@ function owed_of(why: i64) -> Owed
     if why == hero_stream.HERO_STREAM_WHY_PATH_LONG && win
         return Owed(
             code: failure.INVALID,
-            words: f"the path, or a name in it, is longer than Windows takes {numbered(why)}"
+            words: f"the path, or a name in it, is longer than Windows takes {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_PATH_LONG
         return Owed(
             code: failure.INVALID,
-            words: f"the path holds a name longer than this system takes, or is longer than it takes once its links are followed {numbered(why)}"
+            words: f"the path holds a name longer than this system takes, or is longer than it takes once its links are followed {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_PATH_LOOPS
         return Owed(
             code: failure.INVALID,
-            words: f"the path runs through links that loop, or through more links than the system follows {numbered(why)}"
+            words: f"the path runs through links that loop, or through more links than the system follows {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_OPEN_DENIED && win
         return Owed(
             code: failure.PERMISSION,
-            words: f"this user may not open the file so, or it is marked read-only and this asks to write it {numbered(why)}"
+            words: f"this user may not open the file so, or it is marked read-only and this asks to write it {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_OPEN_DENIED
         return Owed(
             code: failure.PERMISSION,
-            words: f"this user may not open the file so: its permissions refuse it, a folder on its way may not be searched, or the folder it would be made in may not be written {numbered(why)}"
+            words: f"this user may not open the file so: its permissions refuse it, a folder on its way may not be searched, or the folder it would be made in may not be written {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_FOLDER
@@ -313,49 +318,52 @@ function owed_of(why: i64) -> Owed
     if why == hero_stream.HERO_STREAM_WHY_BAD_NAME && win
         return Owed(
             code: failure.INVALID,
-            words: f"the path holds a name, or a character, Windows does not take {numbered(why)}"
+            words: f"the path holds a name, or a character, Windows does not take {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_BAD_NAME
         return Owed(
             code: failure.INVALID,
-            words: f"the path holds a name its volume does not store, a character that volume refuses {numbered(why)}"
+            words: f"the path holds a name its volume does not store, a character that volume refuses {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NAME_BYTES
         return Owed(
             code: failure.INVALID,
-            words: f"the path holds a name whose bytes this volume does not take as text {numbered(why)}"
+            words: f"the path holds a name whose bytes this volume does not take as text {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NO_DEVICE && on_darwin()
-        return Owed(code: failure.FAILED, words: f"the path names a device that is not there {numbered(why)}")
+        return Owed(code: failure.FAILED, words: f"the path names a device that is not there {numbered(number)}")
 
     if why == hero_stream.HERO_STREAM_WHY_NO_DEVICE
         return Owed(
             code: failure.FAILED,
-            words: f"the path names a device that is not there, or a socket, which no stream opens {numbered(why)}"
+            words: f"the path names a device that is not there, or a socket, which no stream opens {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_SOCKET_FILE
-        return Owed(code: failure.UNSUPPORTED, words: f"the path names a socket, which no stream opens {numbered(why)}")
+        return Owed(
+            code: failure.UNSUPPORTED,
+            words: f"the path names a socket, which no stream opens {numbered(number)}"
+        )
 
     if why == hero_stream.HERO_STREAM_WHY_LOCKED_TERMINAL
         return Owed(
             code: failure.FAILED,
-            words: f"the path names the far side of a terminal that is locked {numbered(why)}"
+            words: f"the path names the far side of a terminal that is locked {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_BUSY_DEVICE
         return Owed(
             code: failure.FAILED,
-            words: f"the path names a block device the system is using, asked for alone, which this layer never asks {numbered(why)}"
+            words: f"the path names a block device the system is using, asked for alone, which this layer never asks {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NOT_TEXT
         return Owed(
             code: failure.INVALID,
-            words: f"the path is no UTF-8 text, which Windows needs to read it {numbered(why)}"
+            words: f"the path is no UTF-8 text, which Windows needs to read it {numbered(number)}"
         )
 
     # A descriptor's calls.
@@ -366,78 +374,78 @@ function owed_of(why: i64) -> Owed
         )
 
     if why == hero_stream.HERO_STREAM_WHY_ADOPT_CLOSED
-        return Owed(code: failure.CLOSED, words: f"the descriptor given is not open in this process {numbered(why)}")
+        return Owed(code: failure.CLOSED, words: f"the descriptor given is not open in this process {numbered(number)}")
 
     if why == hero_stream.HERO_STREAM_WHY_UNHELD && win
         return Owed(
             code: failure.CLOSED,
-            words: f"the stream's handle is not open: it was closed beneath this layer {numbered(why)}"
+            words: f"the stream's handle is not open: it was closed beneath this layer {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_UNHELD
         return Owed(
             code: failure.CLOSED,
-            words: f"the stream's descriptor is not open: it was closed beneath this layer {numbered(why)}"
+            words: f"the stream's descriptor is not open: it was closed beneath this layer {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_WRONG_WAY_READ
         return Owed(
             code: failure.PERMISSION,
-            words: f"the stream's descriptor is open to write, and not to read {numbered(why)}"
+            words: f"the stream's descriptor is open to write, and not to read {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_WRONG_WAY_WRITE
         return Owed(
             code: failure.PERMISSION,
-            words: f"the stream's descriptor is open to read, and not to write {numbered(why)}"
+            words: f"the stream's descriptor is open to read, and not to write {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NEITHER_WAY
         return Owed(
             code: failure.PERMISSION,
-            words: f"the stream's descriptor is open, and the system moves no bytes through it this way: one opened for neither reading nor writing, a path's alone {numbered(why)}"
+            words: f"the stream's descriptor is open, and the system moves no bytes through it this way: one opened for neither reading nor writing, a path's alone {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_UNWRITABLE_LENGTH
         return Owed(
             code: failure.PERMISSION,
-            words: f"the stream's descriptor is not open to write, which a change of its file's length needs {numbered(why)}"
+            words: f"the stream's descriptor is not open to write, which a change of its file's length needs {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_UNSUITABLE
         return Owed(
             code: failure.INVALID,
-            words: f"the system moves no bytes through this stream so: what it stands on is not read or written this way, or takes counts or places of another size {numbered(why)}"
+            words: f"the system moves no bytes through this stream so: what it stands on is not read or written this way, or takes counts or places of another size {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_SEEK_OUTSIDE && win
         return Owed(
             code: failure.INVALID,
-            words: f"the position asked lies before the start of the file {numbered(why)}"
+            words: f"the position asked lies before the start of the file {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_SEEK_OUTSIDE
         return Owed(
             code: failure.INVALID,
-            words: f"the position asked lies before the start of the file, or past the last its volume or device takes {numbered(why)}"
+            words: f"the position asked lies before the start of the file, or past the last its volume or device takes {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_SEEK_PAST
         return Owed(
             code: failure.INVALID,
-            words: f"the position asked lies past the largest this system counts {numbered(why)}"
+            words: f"the position asked lies past the largest this system counts {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NO_SYNC
         return Owed(
             code: failure.UNSUPPORTED,
-            words: f"the system puts nothing of a socket or a special file on the storage, and this layer syncs files alone {numbered(why)}"
+            words: f"the system puts nothing of a socket or a special file on the storage, and this layer syncs files alone {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_FOLDER_READ
         return Owed(
             code: failure.IS_A_DIRECTORY,
-            words: f"the stream stands on a folder, which is no stream of bytes {numbered(why)}"
+            words: f"the stream stands on a folder, which is no stream of bytes {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_CLOSED_PEER
@@ -447,201 +455,201 @@ function owed_of(why: i64) -> Owed
     if why == hero_stream.HERO_STREAM_WHY_RESET
         return Owed(
             code: failure.CLOSED,
-            words: f"the other end reset the connection the stream stands on {numbered(why)}"
+            words: f"the other end reset the connection the stream stands on {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_UNCONNECTED
-        return Owed(code: failure.CLOSED, words: f"the socket the stream stands on is not connected {numbered(why)}")
+        return Owed(code: failure.CLOSED, words: f"the socket the stream stands on is not connected {numbered(number)}")
 
     if why == hero_stream.HERO_STREAM_WHY_NO_ADDRESS
         return Owed(
             code: failure.FAILED,
-            words: f"the socket the stream stands on has no other end to write to {numbered(why)}"
+            words: f"the socket the stream stands on has no other end to write to {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NETWORK
         return Owed(
             code: failure.FAILED,
-            words: f"the network of the socket the stream stands on is down, or its other end cannot be reached {numbered(why)}"
+            words: f"the network of the socket the stream stands on is down, or its other end cannot be reached {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_TIMED_OUT
         return Owed(
             code: failure.TIMEOUT,
-            words: f"the connection the stream stands on timed out, a socket's or a remote volume's {numbered(why)}"
+            words: f"the connection the stream stands on timed out, a socket's or a remote volume's {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NO_BUFFER
         return Owed(
             code: failure.LIMIT,
-            words: f"the system has no buffer left for the socket the stream stands on {numbered(why)}"
+            words: f"the system has no buffer left for the socket the stream stands on {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_STALE
         return Owed(
             code: failure.FAILED,
-            words: f"the file stands on a remote volume whose server no longer holds it {numbered(why)}"
+            words: f"the file stands on a remote volume whose server no longer holds it {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_AGAIN
         return Owed(
             code: failure.FAILED,
-            words: f"the stream is set not to wait, and it had nothing to give, or no room to take, at once {numbered(why)}"
+            words: f"the stream is set not to wait, and it had nothing to give, or no room to take, at once {numbered(number)}"
         )
 
     # What the system, the volume or the process has no more of.
     if why == hero_stream.HERO_STREAM_WHY_NO_MEMORY && win
-        return Owed(code: failure.LIMIT, words: f"the system had no memory left for it {numbered(why)}")
+        return Owed(code: failure.LIMIT, words: f"the system had no memory left for it {numbered(number)}")
 
     if why == hero_stream.HERO_STREAM_WHY_NO_MEMORY
         return Owed(
             code: failure.LIMIT,
-            words: f"the system had no memory left for it, in all or for this user's pipes {numbered(why)}"
+            words: f"the system had no memory left for it, in all or for this user's pipes {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NO_DESCRIPTOR && win
         return Owed(
             code: failure.LIMIT,
-            words: f"this program holds as many handles as it may open, and the call needed one more {numbered(why)}"
+            words: f"this program holds as many handles as it may open, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NO_DESCRIPTOR
         return Owed(
             code: failure.LIMIT,
-            words: f"this program holds as many descriptors as it may open, and the call needed one more {numbered(why)}"
+            words: f"this program holds as many descriptors as it may open, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NO_OPEN_FILE
         return Owed(
             code: failure.LIMIT,
-            words: f"the system holds as many open files as it allows, and the call needed one more {numbered(why)}"
+            words: f"the system holds as many open files as it allows, and the call needed one more {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NO_SPACE
         return Owed(
             code: failure.LIMIT,
-            words: f"the volume the file stands on has no room left for it {numbered(why)}"
+            words: f"the volume the file stands on has no room left for it {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_QUOTA
         return Owed(
             code: failure.LIMIT,
-            words: f"this user's quota of room or of files on the volume the file stands on is spent {numbered(why)}"
+            words: f"this user's quota of room or of files on the volume the file stands on is spent {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_TOO_LARGE
         return Owed(
             code: failure.LIMIT,
-            words: f"the file would grow past the largest this system, its volume or this process's own limit takes {numbered(why)}"
+            words: f"the file would grow past the largest this system, its volume or this process's own limit takes {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_LARGER
         return Owed(
             code: failure.FAILED,
-            words: f"the file is larger than this system counts, which a count of 64 bits never is {numbered(why)}"
+            words: f"the file is larger than this system counts, which a count of 64 bits never is {numbered(number)}"
         )
 
     # What the system refuses.
     if why == hero_stream.HERO_STREAM_WHY_READ_ONLY
         return Owed(
             code: failure.PERMISSION,
-            words: f"the file stands on a volume mounted read-only, and this asks to change it {numbered(why)}"
+            words: f"the file stands on a volume mounted read-only, and this asks to change it {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_MARKED
         return Owed(
             code: failure.PERMISSION,
-            words: f"the system refuses it to this program: the file is marked immutable or append-only, or is sealed, or a rule of this system's keeps it from this program {numbered(why)}"
+            words: f"the system refuses it to this program: the file is marked immutable or append-only, or is sealed, or a rule of this system's keeps it from this program {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_RUNNING
         return Owed(
             code: failure.FAILED,
-            words: f"the file is a program running now, or one the system itself is using, which nobody may write meanwhile {numbered(why)}"
+            words: f"the file is a program running now, or one the system itself is using, which nobody may write meanwhile {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_DEVICE
         return Owed(
             code: failure.FAILED,
-            words: f"the device the stream stands on is not there, or cannot do what was asked {numbered(why)}"
+            words: f"the device the stream stands on is not there, or cannot do what was asked {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_IO
         return Owed(
             code: failure.FAILED,
-            words: f"an input or output error: the storage, a remote volume or a terminal could not do it, a terminal refusing a process whose group is orphaned {numbered(why)}"
+            words: f"an input or output error: the storage, a remote volume or a terminal could not do it, a terminal refusing a process whose group is orphaned {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_DATALESS
         return Owed(
             code: failure.FAILED,
-            words: f"the file, or a folder on its way, is kept in the cloud and not on this machine, and this process may not bring it down {numbered(why)}"
+            words: f"the file, or a folder on its way, is kept in the cloud and not on this machine, and this process may not bring it down {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_INTERRUPTED
         return Owed(
             code: failure.FAILED,
-            words: f"a signal interrupted the call, which this layer then asks again {numbered(why)}"
+            words: f"a signal interrupted the call, which this layer then asks again {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_FAULT
         return Owed(
             code: failure.FAILED,
-            words: f"the system was handed an address outside this process, which this layer never hands it {numbered(why)}"
+            words: f"the system was handed an address outside this process, which this layer never hands it {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NOT_CAPABLE
         return Owed(
             code: failure.PERMISSION,
-            words: f"the system refused a path reaching outside what this process may reach, a rule this layer never asks {numbered(why)}"
+            words: f"the system refused a path reaching outside what this process may reach, a rule this layer never asks {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_NO_PACKAGE
         return Owed(
             code: failure.UNSUPPORTED,
-            words: f"the system has no notification pipes, which this layer never asks {numbered(why)}"
+            words: f"the system has no notification pipes, which this layer never asks {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_REFUSED_ARGUMENT && win
         return Owed(
             code: failure.INVALID,
-            words: f"the system refused an argument handed to it: a length or a position it does not take, or another it reads as wrong {numbered(why)}"
+            words: f"the system refused an argument handed to it: a length or a position it does not take, or another it reads as wrong {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_REFUSED_ARGUMENT
         return Owed(
             code: failure.INVALID,
-            words: f"the system refused an argument this layer hands it valid {numbered(why)}"
+            words: f"the system refused an argument this layer hands it valid {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_SHARED
         return Owed(
             code: failure.PERMISSION,
-            words: f"another program holds the file open in a way that keeps this access out {numbered(why)}"
+            words: f"another program holds the file open in a way that keeps this access out {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_LOCKED
         return Owed(
             code: failure.PERMISSION,
-            words: f"another program holds a lock on the part of the file asked {numbered(why)}"
+            words: f"another program holds a lock on the part of the file asked {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_PROTECTED
         return Owed(
             code: failure.PERMISSION,
-            words: f"the volume the file stands on is protected from writing {numbered(why)}"
+            words: f"the volume the file stands on is protected from writing {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_UNSUPPORTED && win
         return Owed(
             code: failure.UNSUPPORTED,
-            words: f"the volume or the device the stream stands on has no such operation {numbered(why)}"
+            words: f"the volume or the device the stream stands on has no such operation {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_UNSUPPORTED
         return Owed(
             code: failure.UNSUPPORTED,
-            words: f"the volume or the device the stream stands on has no such operation, which this layer does not ask of it {numbered(why)}"
+            words: f"the volume or the device the stream stands on has no such operation, which this layer does not ask of it {numbered(number)}"
         )
 
     if why == hero_stream.HERO_STREAM_WHY_REFUSED
@@ -800,14 +808,14 @@ function made_here(why: i64, place: str) -> Seen?
 
 # Whether the row of `why` is walked: made where this machine can, fed else.
 function walked(why: i64, place: str) -> bool
-    o = owed_of(why)
+    o = owed_of(why: why, number: fed_number(why))
 
     if o.code == ""
         print(f"reason {why}: {o.words}")
         return false
 
     match made_here(why, place: place)
-        .ok s  => return made(s, why: why, owed: o)
+        .ok s  => return made(s, why: why, owed: owed_of(why: why, number: s.number))
         .err _ => return fed(why: why, number: fed_number(why), owed: o)
 
 # Whether every row this platform holds is walked, each reason once, and the

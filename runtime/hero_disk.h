@@ -263,7 +263,7 @@ int64_t hero_disk_last_os_error(void);
  * number's kind was a `switch` and a kind's words one sentence of `fs`, so a
  * link whose target is gone read *nothing is there*, a loop *the system
  * refused it, its number 62*, and a sync of a file *a part of the path is not
- * a folder*. The shape and its reading are `platform/hero_layer_reason.h`'s,
+ * a folder*. The shape and its reading are `platform/hero_layer_reasons.h`'s,
  * `hero_stream.h`'s doors' twins. */
 
 /* The calls a row is met at. */
@@ -386,9 +386,11 @@ int64_t hero_disk_why_at(int64_t row);
 int64_t hero_disk_why_of(int64_t call, int64_t number);
 
 /* The kind of the reason `why` on this platform, and its call, its number
- * (the system's, or the layer's bound or 0 for its own refusal; -1 where the
- * row is a call's last) and 1 or 0 for whether a door can meet it, each set
- * where its pointer is not NULL; -1 and nothing set where this platform
+ * (the system's; `INT64_MIN` where the row is a call's last, for every
+ * number, and `INT64_MIN + 1`, which no number is, where the member names the
+ * reason itself, its own refusal or one it tells by asking again;
+ * `hero_layer_reasons.h`) and 1 or 0 for whether a door can meet it, each
+ * set where its pointer is not NULL; -1 and nothing set where this platform
  * holds no row for it. */
 int64_t hero_disk_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises);
 

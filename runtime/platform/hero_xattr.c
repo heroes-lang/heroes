@@ -34,7 +34,7 @@
 
 /* The shape of the table of why a call failed, and its reading (lane
  * b41-errno-files). */
-#include "hero_layer_reason.h"
+#include "hero_layer_reasons.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -72,7 +72,7 @@ static _Thread_local int64_t hero_xattr_why;
  * read-only volume a refusal of this program's, a list that changed size on
  * eight readings a refusal of the system's, and Linux's `ENODATA` of an
  * attribute this process may not see an absence. Here each row is one
- * reason, the shape and its reading `hero_layer_reason.h`'s: the call it is
+ * reason, the shape and its reading `hero_layer_reasons.h`'s: the call it is
  * met at, the system's number, its kind, whether a call can meet it, and
  * words true of every way the reason arises there.
  *
@@ -88,33 +88,34 @@ static _Thread_local int64_t hero_xattr_why;
  * volume, where its page names EROFS; ERANGE for `com.apple.FinderInfo` of 3
  * bytes; a value of 300,000 bytes kept. */
 #define HERO_XATTR_ROW(why, call, number, kind, arises, words)                                                        \
-    { HERO_XATTR_WHY_##why, HERO_XATTR_CALL_##call, HERO_XATTR_##kind, arises, false, (int64_t)(number), words }
+    { HERO_XATTR_WHY_##why, HERO_XATTR_CALL_##call, HERO_XATTR_##kind, arises,                                         \
+      (int64_t)(number), HERO_REASON_NONE, words }
 #define HERO_XATTR_EVERY(why, number, kind, arises, words)                                                            \
-    { HERO_XATTR_WHY_##why, HERO_LAYER_REASON_EVERY, HERO_XATTR_##kind, arises, false, (int64_t)(number), words }
-#define HERO_XATTR_TOLD(why, number, kind, words)                                                                     \
-    { HERO_XATTR_WHY_##why, HERO_XATTR_CALL_LAYER, HERO_XATTR_##kind, true, true, (int64_t)(number), words }
+    { HERO_XATTR_WHY_##why, HERO_REASON_EVERY, HERO_XATTR_##kind, arises, (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_XATTR_TOLD(why, kind, words)                                                                             \
+    { HERO_XATTR_WHY_##why, HERO_XATTR_CALL_LAYER, HERO_XATTR_##kind, true, HERO_REASON_NONE, HERO_REASON_NONE, words }
 #define HERO_XATTR_ALSO(call, number, why) { HERO_XATTR_CALL_##call, (int64_t)(number), HERO_XATTR_WHY_##why }
-#define HERO_XATTR_ALSO_EVERY(number, why) { HERO_LAYER_REASON_EVERY, (int64_t)(number), HERO_XATTR_WHY_##why }
+#define HERO_XATTR_ALSO_EVERY(number, why) { HERO_REASON_EVERY, (int64_t)(number), HERO_XATTR_WHY_##why }
 
-/* The readings of a list or a value that changes under them, `HERO_XATTR_TRIES`
- * below, stated where its row needs it; and Windows' longest listing. */
-#define HERO_XATTR_TRIES_ROOM 8
-#define HERO_XATTR_LISTING_ROOM 67108864
+/* The bounds the layer's own rows name in their words, the readings of a
+ * list or a value that changes under them, `HERO_XATTR_TRIES`, and Windows'
+ * longest listing, `HERO_XATTR_LISTING_MOST`, are held there to the constant
+ * where it is defined; the 255 bytes of a Linux name, where it is checked. */
 
-static const hero_layer_reason hero_xattr_reasons[] = {
+static const hero_reason hero_xattr_reasons[] = {
     /* The layer's own refusals, before or without the system. */
-    HERO_XATTR_TOLD(ARGUMENT, 0, INVALID,
+    HERO_XATTR_TOLD(ARGUMENT, INVALID,
                     "the layer refuses the argument: a count with no buffer, or a way of writing it does not know"),
-    HERO_XATTR_TOLD(EMPTY, 0, INVALID, "the path or the attribute's name is empty, and names nothing"),
-    HERO_XATTR_TOLD(VALUE_ROOM, 0, TOO_LARGE, "the value is larger than the system takes in one call"),
+    HERO_XATTR_TOLD(EMPTY, INVALID, "the path or the attribute's name is empty, and names nothing"),
+    HERO_XATTR_TOLD(VALUE_ROOM, TOO_LARGE, "the value is larger than the system takes in one call"),
 #if defined(__APPLE__) || defined(__linux__)
-    HERO_XATTR_TOLD(RETRIES, HERO_XATTR_TRIES_ROOM, OTHER,
-                    "the list or the value changed size on each of {room} readings, and was not read whole"),
+    HERO_XATTR_TOLD(RETRIES, OTHER,
+                    "the list or the value changed size on each of 8 readings, and was not read whole"),
 #if defined(__linux__)
-    HERO_XATTR_TOLD(NAME_ROOM, 255, INVALID, "the attribute's name is longer than the {room} bytes this system keeps for one"),
+    HERO_XATTR_TOLD(NAME_ROOM, INVALID, "the attribute's name is longer than the 255 bytes this system keeps for one"),
     /* `EPERM` of a `user.` name on what is no file and no folder, asked of
      * the object (`hero_xattr_none_kept`). */
-    HERO_XATTR_TOLD(NONE_KEPT, EPERM, ABSENT,
+    HERO_XATTR_TOLD(NONE_KEPT, ABSENT,
                     "it has no attribute of that name: Linux keeps `user.` attributes on files and folders alone "
                     "(system error {number})"),
 #endif
@@ -128,9 +129,9 @@ static const hero_layer_reason hero_xattr_reasons[] = {
                      "longer than this system takes, or is longer than it takes once its links are followed (system "
                      "error {number})"),
 #else
-    HERO_XATTR_EVERY(NAME_LONG, ENAMETOOLONG, INVALID, true, HERO_LAYER_REASON_PATH_LONG),
+    HERO_XATTR_EVERY(NAME_LONG, ENAMETOOLONG, INVALID, true, HERO_REASON_WORDS_PATH_LONG),
 #endif
-    HERO_XATTR_EVERY(LOOPS, ELOOP, INVALID, true, HERO_LAYER_REASON_PATH_LOOPS),
+    HERO_XATTR_EVERY(LOOPS, ELOOP, INVALID, true, HERO_REASON_WORDS_PATH_LOOPS),
 #if defined(__APPLE__)
     HERO_XATTR_EVERY(DENIED, EACCES, DENIED, true,
                      "a folder on the path's way may not be searched by this user, or an access list keeps the file's "
@@ -187,30 +188,30 @@ static const hero_layer_reason hero_xattr_reasons[] = {
                      "is (system error {number})"),
 #endif
     HERO_XATTR_EVERY(EXISTS, EEXIST, EXISTS, true, "it has an attribute of that name already"),
-    HERO_XATTR_EVERY(READ_ONLY, EROFS, DENIED, true, HERO_LAYER_REASON_READ_ONLY),
-    HERO_XATTR_EVERY(NO_SPACE, ENOSPC, LIMIT, true, HERO_LAYER_REASON_NO_SPACE),
-    HERO_XATTR_EVERY(QUOTA, EDQUOT, LIMIT, true, HERO_LAYER_REASON_QUOTA),
+    HERO_XATTR_EVERY(READ_ONLY, EROFS, DENIED, true, HERO_REASON_WORDS_READ_ONLY),
+    HERO_XATTR_EVERY(NO_SPACE, ENOSPC, LIMIT, true, HERO_REASON_WORDS_NO_SPACE),
+    HERO_XATTR_EVERY(QUOTA, EDQUOT, LIMIT, true, HERO_REASON_WORDS_QUOTA),
     HERO_XATTR_EVERY(NO_MEMORY, ENOMEM, LIMIT, true, "the system had no memory left for it (system error {number})"),
     HERO_XATTR_EVERY(IO, EIO, OTHER, true,
                      "an input or output error: the volume could not be read or written (system error {number})"),
     HERO_XATTR_EVERY(NO_ATTRIBUTES, ENOTSUP, UNSUPPORTED, true,
                      "the volume the file stands on keeps no extended attributes, or has them turned off (system error "
                      "{number})"),
-    HERO_XATTR_EVERY(FAULT, EFAULT, OTHER, false, HERO_LAYER_REASON_FAULT),
+    HERO_XATTR_EVERY(FAULT, EFAULT, OTHER, false, HERO_REASON_WORDS_FAULT),
 #if defined(ENOTCAPABLE)
     HERO_XATTR_EVERY(NOT_CAPABLE, ENOTCAPABLE, DENIED, false,
                      "the system refused a path reaching outside what this process may reach, a rule this layer never "
                      "asks (system error {number})"),
 #endif
-    HERO_XATTR_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+    HERO_XATTR_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
 #elif defined(_WIN32)
-    HERO_XATTR_TOLD(BAD_STREAM_NAME, 0, INVALID,
+    HERO_XATTR_TOLD(BAD_STREAM_NAME, INVALID,
                     "the attribute's name holds `:`, `\\` or `/`, which no name of a stream on Windows holds"),
-    HERO_XATTR_TOLD(LAYER_MEMORY, 0, LIMIT, "this layer had no memory left for the call"),
-    HERO_XATTR_TOLD(NOT_TEXT, 0, NOT_TEXT, "the path or the attribute's name is no UTF-8 text, which Windows needs to read it"),
-    HERO_XATTR_TOLD(NO_STREAMS, 0, UNSUPPORTED, "the volume the file stands on keeps no named streams, where Windows keeps attributes"),
-    HERO_XATTR_TOLD(LISTING_ROOM, HERO_XATTR_LISTING_ROOM, LIMIT,
-                    "the list of the attributes' names is longer than the {room} bytes this layer reads"),
+    HERO_XATTR_TOLD(LAYER_MEMORY, LIMIT, "this layer had no memory left for the call"),
+    HERO_XATTR_TOLD(NOT_TEXT, NOT_TEXT, "the path or the attribute's name is no UTF-8 text, which Windows needs to read it"),
+    HERO_XATTR_TOLD(NO_STREAMS, UNSUPPORTED, "the volume the file stands on keeps no named streams, where Windows keeps attributes"),
+    HERO_XATTR_TOLD(LISTING_ROOM, LIMIT,
+                    "the list of the attributes' names is longer than the 67,108,864 bytes this layer reads"),
 
     /* What Windows answers, unrun. */
     HERO_XATTR_EVERY(NOTHING, ERROR_FILE_NOT_FOUND, NOT_FOUND, true, "nothing is there, or a link on the path names nothing"),
@@ -235,8 +236,8 @@ static const hero_layer_reason hero_xattr_reasons[] = {
                      "another program holds the file open in a way that keeps this out (system error {number})"),
     HERO_XATTR_EVERY(LOCKED, ERROR_LOCK_VIOLATION, OTHER, true,
                      "another program holds a lock on the part of the stream asked (system error {number})"),
-    HERO_XATTR_EVERY(NO_SPACE, ERROR_DISK_FULL, LIMIT, true, HERO_LAYER_REASON_NO_SPACE),
-    HERO_XATTR_EVERY(QUOTA, ERROR_DISK_QUOTA_EXCEEDED, LIMIT, true, HERO_LAYER_REASON_QUOTA),
+    HERO_XATTR_EVERY(NO_SPACE, ERROR_DISK_FULL, LIMIT, true, HERO_REASON_WORDS_NO_SPACE),
+    HERO_XATTR_EVERY(QUOTA, ERROR_DISK_QUOTA_EXCEEDED, LIMIT, true, HERO_REASON_WORDS_QUOTA),
     HERO_XATTR_EVERY(NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY, LIMIT, true, "the system had no memory left for it (system error {number})"),
     HERO_XATTR_EVERY(NO_DESCRIPTOR, ERROR_TOO_MANY_OPEN_FILES, LIMIT, true,
                      "this program holds as many handles as it may open, and the call needed one more (system error "
@@ -247,13 +248,13 @@ static const hero_layer_reason hero_xattr_reasons[] = {
                      "another thread of this program cancelled the call (system error {number})"),
     HERO_XATTR_EVERY(NO_ATTRIBUTES, ERROR_NOT_SUPPORTED, UNSUPPORTED, true,
                      "the volume has no such operation (system error {number})"),
-    HERO_XATTR_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+    HERO_XATTR_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
 #else
-    HERO_XATTR_TOLD(NO_SYSTEM, 0, UNSUPPORTED, "this system keeps no extended attribute this layer reads: Darwin, Linux and Windows do"),
+    HERO_XATTR_TOLD(NO_SYSTEM, UNSUPPORTED, "this system keeps no extended attribute this layer reads: Darwin, Linux and Windows do"),
 #endif
 };
 
-static const hero_layer_reason_also hero_xattr_also[] = {
+static const hero_reason_also hero_xattr_also[] = {
 #if defined(__APPLE__)
 #if ENOTSUP != EOPNOTSUPP
     HERO_XATTR_ALSO_EVERY(EOPNOTSUPP, NO_ATTRIBUTES),
@@ -278,7 +279,7 @@ static const hero_layer_reason_also hero_xattr_also[] = {
 #endif
 };
 
-static const hero_layer_reason_table hero_xattr_table = {
+static const hero_reason_table hero_xattr_table = {
     hero_xattr_reasons,
     sizeof hero_xattr_reasons / sizeof hero_xattr_reasons[0],
     hero_xattr_also,
@@ -288,7 +289,7 @@ static const hero_layer_reason_table hero_xattr_table = {
 /* The failure of the reason `why`, the platform's number `os`: its row's
  * kind, as the -1 a call answers. */
 static int64_t hero_xattr_failed_why(int64_t why, int64_t os) {
-    const hero_layer_reason *row = hero_layer_reason_row(&hero_xattr_table, why);
+    const hero_reason *row = hero_reason_table_row(&hero_xattr_table, why);
 
     hero_xattr_kind = row != NULL ? row->kind : HERO_XATTR_OTHER;
     hero_xattr_os = os;
@@ -329,19 +330,19 @@ int64_t hero_xattr_whys(void) {
 }
 
 int64_t hero_xattr_why_at(int64_t row) {
-    return hero_layer_reason_at(&hero_xattr_table, row);
+    return hero_reason_table_at(&hero_xattr_table, row);
 }
 
 int64_t hero_xattr_why_of(int64_t call, int64_t number) {
-    return hero_layer_reason_of(&hero_xattr_table, call, number);
+    return hero_reason_table_of(&hero_xattr_table, call, number);
 }
 
 int64_t hero_xattr_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises) {
-    return hero_layer_reason_kind(&hero_xattr_table, why, call, number, arises);
+    return hero_reason_kind(hero_reason_table_row(&hero_xattr_table, why), call, number, arises);
 }
 
 int64_t hero_xattr_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
-    return hero_layer_reason_words(&hero_xattr_table, why, number, buffer, count);
+    return hero_reason_words(hero_reason_table_row(&hero_xattr_table, why), number, buffer, count);
 }
 
 /* What every platform refuses before asking the system: a path or a name
@@ -364,7 +365,7 @@ static bool hero_xattr_args(const char *path, const char *name, bool named, cons
 /* How many times a list or a value that changes between its measure and its
  * reading is measured again before the call fails. */
 #define HERO_XATTR_TRIES 8
-_Static_assert(HERO_XATTR_TRIES == HERO_XATTR_TRIES_ROOM, "the row of a list read too often names how often");
+_Static_assert(HERO_XATTR_TRIES == 8, "the row of a list read too often names 8 readings");
 
 /* The failure the last system call reported, at the call `call`: the row of
  * its number there. Darwin tells a missing attribute `ENOATTR` and Linux
@@ -373,7 +374,7 @@ _Static_assert(HERO_XATTR_TRIES == HERO_XATTR_TRIES_ROOM, "the row of a list rea
 static int64_t hero_xattr_failed(int64_t call) {
     int code = errno;
 
-    return hero_xattr_failed_why(hero_layer_reason_of(&hero_xattr_table, call, code), (int64_t)code);
+    return hero_xattr_failed_why(hero_reason_table_of(&hero_xattr_table, call, code), (int64_t)code);
 }
 
 /* The room a call may write, at most what `size_t` and `ssize_t` count. */
@@ -548,12 +549,12 @@ int64_t hero_xattr_remove(const char *path, const char *name, int64_t follow) {
 
 /* The largest listing of streams read, past which the call fails `LIMIT`. */
 #define HERO_XATTR_LISTING_MOST (64u * 1024u * 1024u)
-_Static_assert(HERO_XATTR_LISTING_MOST == HERO_XATTR_LISTING_ROOM, "the row of a listing too long names its bound");
+_Static_assert(HERO_XATTR_LISTING_MOST == 67108864u, "the row of a listing too long names 67,108,864 bytes");
 
 /* The failure a Windows code is at the call `call`: the row of its number
  * there. */
 static int64_t hero_xattr_failed_with(int64_t call, DWORD code) {
-    return hero_xattr_failed_why(hero_layer_reason_of(&hero_xattr_table, call, (int64_t)code), (int64_t)code);
+    return hero_xattr_failed_why(hero_reason_table_of(&hero_xattr_table, call, (int64_t)code), (int64_t)code);
 }
 
 /* The failure the last system call reported, `h` closed after the number is

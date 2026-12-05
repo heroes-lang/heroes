@@ -116,7 +116,7 @@
 
 /* The shape of the table of why a call failed, and its reading (lane
  * b41-errno-files). */
-#include "hero_layer_reason.h"
+#include "hero_layer_reasons.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -289,7 +289,7 @@ static int64_t hero_stream_os_code(void) {
  * was `HERO_STREAM_LIMIT` and read *the system has no descriptor, room or
  * memory left*, and a path whose links loop read *the system failed, its
  * error 62*. Here each row is one reason, the shape and its reading
- * `hero_layer_reason.h`'s: the call it is met at, the system's number, its
+ * `hero_layer_reasons.h`'s: the call it is met at, the system's number, its
  * kind, whether a call of this member can meet it, and words true of every
  * way the reason arises there. A row the manual names and this member cannot
  * meet is kept, said so (`arises` false).
@@ -312,47 +312,53 @@ static int64_t hero_stream_os_code(void) {
  * write or a cut is a descriptor open the other way, or one closed beneath
  * the layer, and `hero_stream_failed_bad` asks the descriptor which. */
 #define HERO_STREAM_ROW(why, call, number, kind, arises, words)                                                       \
-    { HERO_STREAM_WHY_##why, HERO_STREAM_CALL_##call, HERO_STREAM_##kind, arises, false, (int64_t)(number), words }
+    { HERO_STREAM_WHY_##why, HERO_STREAM_CALL_##call, HERO_STREAM_##kind, arises,                                      \
+      (int64_t)(number), HERO_REASON_NONE, words }
 #define HERO_STREAM_EVERY(why, number, kind, arises, words)                                                           \
-    { HERO_STREAM_WHY_##why, HERO_LAYER_REASON_EVERY, HERO_STREAM_##kind, arises, false, (int64_t)(number), words }
-#define HERO_STREAM_TOLD(why, call, number, kind, words)                                                              \
-    { HERO_STREAM_WHY_##why, HERO_STREAM_CALL_##call, HERO_STREAM_##kind, true, true, (int64_t)(number), words }
+    { HERO_STREAM_WHY_##why, HERO_REASON_EVERY, HERO_STREAM_##kind, arises, (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_STREAM_TOLD(why, call, kind, words)                                                                      \
+    { HERO_STREAM_WHY_##why, HERO_STREAM_CALL_##call, HERO_STREAM_##kind, true,                                        \
+      HERO_REASON_NONE, HERO_REASON_NONE, words }
 #define HERO_STREAM_ALSO(call, number, why) { HERO_STREAM_CALL_##call, (int64_t)(number), HERO_STREAM_WHY_##why }
-#define HERO_STREAM_ALSO_EVERY(number, why) { HERO_LAYER_REASON_EVERY, (int64_t)(number), HERO_STREAM_WHY_##why }
+#define HERO_STREAM_ALSO_EVERY(number, why) { HERO_REASON_EVERY, (int64_t)(number), HERO_STREAM_WHY_##why }
 
 /* The words of the file would grow too large, on every platform. */
 #define HERO_STREAM_TOO_LARGE_WORDS                                                                                   \
     "the file would grow past the largest this system, its volume or this process's own limit takes (system error "  \
     "{number})"
 
-static const hero_layer_reason hero_stream_reasons[] = {
+/* The bound the row of a full table names in its words, held there to the
+ * constant the code reads. */
+_Static_assert(HERO_STREAM_SLOTS == 65536u, "the row of a full table of streams names 65,536 streams");
+
+static const hero_reason hero_stream_reasons[] = {
     /* The layer's own refusals, before or without the system. */
-    HERO_STREAM_TOLD(ARGUMENT, LAYER, 0, INVALID, "the layer refuses the argument"),
-    HERO_STREAM_TOLD(UNOPENED, LAYER, 0, NOT_OPEN, "the stream is closed"),
-    HERO_STREAM_TOLD(FULL, LAYER, HERO_STREAM_SLOTS, LIMIT,
-                     "this layer holds {room} streams already, as many as it can: each opened and not yet closed, the "
+    HERO_STREAM_TOLD(ARGUMENT, LAYER, INVALID, "the layer refuses the argument"),
+    HERO_STREAM_TOLD(UNOPENED, LAYER, NOT_OPEN, "the stream is closed"),
+    HERO_STREAM_TOLD(FULL, LAYER, LIMIT,
+                     "this layer holds 65,536 streams already, as many as it can: each opened and not yet closed, the "
                      "process's own three among them"),
-    HERO_STREAM_TOLD(STANDARD, LAYER, 0, INVALID, "the process's own standard streams are never closed through this layer"),
-    HERO_STREAM_TOLD(NOT_FOR_READING, LAYER, 0, DENIED, "the stream was opened to write, and not to read"),
-    HERO_STREAM_TOLD(NOT_FOR_WRITING, LAYER, 0, DENIED, "the stream was opened to read, and not to write"),
-    HERO_STREAM_TOLD(APPENDS, LAYER, 0, DENIED,
+    HERO_STREAM_TOLD(STANDARD, LAYER, INVALID, "the process's own standard streams are never closed through this layer"),
+    HERO_STREAM_TOLD(NOT_FOR_READING, LAYER, DENIED, "the stream was opened to write, and not to read"),
+    HERO_STREAM_TOLD(NOT_FOR_WRITING, LAYER, DENIED, "the stream was opened to read, and not to write"),
+    HERO_STREAM_TOLD(APPENDS, LAYER, DENIED,
                      "the stream was opened to append, and its file's length changes only by what is written at its end"),
-    HERO_STREAM_TOLD(NO_POSITIONS, LAYER, 0, NOT_SEEKABLE, "the stream has no positions, being no file"),
-    HERO_STREAM_TOLD(NO_STORAGE, LAYER, 0, UNSUPPORTED, "the stream stands on no file, so nothing of it is put on the storage"),
-    HERO_STREAM_TOLD(NO_OPERATION, LAYER, 0, UNSUPPORTED, "the stream has no such operation"),
-    HERO_STREAM_TOLD(ANSWER, LAYER, 0, OTHER,
+    HERO_STREAM_TOLD(NO_POSITIONS, LAYER, NOT_SEEKABLE, "the stream has no positions, being no file"),
+    HERO_STREAM_TOLD(NO_STORAGE, LAYER, UNSUPPORTED, "the stream stands on no file, so nothing of it is put on the storage"),
+    HERO_STREAM_TOLD(NO_OPERATION, LAYER, UNSUPPORTED, "the stream has no such operation"),
+    HERO_STREAM_TOLD(ANSWER, LAYER, OTHER,
                      "the member the stream stands on answered a count outside what was asked, or failed and named no "
                      "reason"),
-    HERO_STREAM_TOLD(ADOPT_FOLDER, ADOPT, 0, IS_A_DIRECTORY,
+    HERO_STREAM_TOLD(ADOPT_FOLDER, ADOPT, IS_A_DIRECTORY,
                      "the descriptor given stands on a folder, which is no stream of bytes"),
-    HERO_STREAM_TOLD(ADOPT_KIND, ADOPT, 0, INVALID,
+    HERO_STREAM_TOLD(ADOPT_KIND, ADOPT, INVALID,
                      "the descriptor given stands on a socket, which `net` hands out, or is open neither to read nor "
                      "to write"),
-    HERO_STREAM_TOLD(ADOPT_STANDARD, ADOPT, 0, EXISTS,
+    HERO_STREAM_TOLD(ADOPT_STANDARD, ADOPT, EXISTS,
                      "the descriptor given is one of the process's own three, which this layer holds already"),
-    HERO_STREAM_TOLD(ADOPT_HELD, ADOPT, 0, EXISTS, "a stream of this layer stands on the descriptor given already"),
+    HERO_STREAM_TOLD(ADOPT_HELD, ADOPT, EXISTS, "a stream of this layer stands on the descriptor given already"),
 #if defined(_WIN32)
-    HERO_STREAM_TOLD(ADOPT_NONE, ADOPT, 0, UNSUPPORTED, "Windows has no descriptor this layer adopts"),
+    HERO_STREAM_TOLD(ADOPT_NONE, ADOPT, UNSUPPORTED, "Windows has no descriptor this layer adopts"),
 
     /* Opening a path: its conversion to UTF-16, `CreateFileW`, and the
      * questions after it. */
@@ -368,9 +374,9 @@ static const hero_layer_reason hero_stream_reasons[] = {
     HERO_STREAM_ROW(OPEN_DENIED, OPEN, ERROR_ACCESS_DENIED, DENIED, true,
                     "this user may not open the file so, or it is marked read-only and this asks to write it (system "
                     "error {number})"),
-    /* `CreateFileW` refuses a folder as access denied; the path is asked
-     * what it is. */
-    HERO_STREAM_TOLD(FOLDER, OPEN, ERROR_ACCESS_DENIED, IS_A_DIRECTORY, "the path names a folder"),
+    /* `CreateFileW` refuses a folder as access denied
+     * (`ERROR_ACCESS_DENIED`); the path is asked what it is. */
+    HERO_STREAM_TOLD(FOLDER, OPEN, IS_A_DIRECTORY, "the path names a folder"),
     HERO_STREAM_ROW(EXISTS, OPEN, ERROR_FILE_EXISTS, EXISTS, true, "the file is there already"),
 
     /* A handle's calls. */
@@ -392,21 +398,21 @@ static const hero_layer_reason hero_stream_reasons[] = {
                       "{number})"),
     HERO_STREAM_EVERY(NO_MEMORY, ERROR_NOT_ENOUGH_MEMORY, LIMIT, true,
                       "the system had no memory left for it (system error {number})"),
-    HERO_STREAM_EVERY(NO_SPACE, ERROR_DISK_FULL, LIMIT, true, HERO_LAYER_REASON_NO_SPACE),
-    HERO_STREAM_EVERY(QUOTA, ERROR_DISK_QUOTA_EXCEEDED, LIMIT, true, HERO_LAYER_REASON_QUOTA),
+    HERO_STREAM_EVERY(NO_SPACE, ERROR_DISK_FULL, LIMIT, true, HERO_REASON_WORDS_NO_SPACE),
+    HERO_STREAM_EVERY(QUOTA, ERROR_DISK_QUOTA_EXCEEDED, LIMIT, true, HERO_REASON_WORDS_QUOTA),
     HERO_STREAM_EVERY(TOO_LARGE, ERROR_FILE_TOO_LARGE, LIMIT, true, HERO_STREAM_TOO_LARGE_WORDS),
     HERO_STREAM_EVERY(REFUSED_ARGUMENT, ERROR_INVALID_PARAMETER, INVALID, true,
                       "the system refused an argument handed to it: a length or a position it does not take, or "
                       "another it reads as wrong (system error {number})"),
     HERO_STREAM_EVERY(UNSUPPORTED, ERROR_NOT_SUPPORTED, UNSUPPORTED, true,
                       "the volume or the device the stream stands on has no such operation (system error {number})"),
-    HERO_STREAM_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+    HERO_STREAM_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
 #else
     /* Opening a path: `open`, and `fstat` of what it opened. */
     HERO_STREAM_ROW(NO_PATH, OPEN, ENOENT, NOT_FOUND, true, "the path names nothing"),
     HERO_STREAM_ROW(THROUGH_FILE, OPEN, ENOTDIR, NOT_A_DIRECTORY, true, "a name on the path's way is a file"),
-    HERO_STREAM_ROW(PATH_LONG, OPEN, ENAMETOOLONG, INVALID, true, HERO_LAYER_REASON_PATH_LONG),
-    HERO_STREAM_ROW(PATH_LOOPS, OPEN, ELOOP, INVALID, true, HERO_LAYER_REASON_PATH_LOOPS),
+    HERO_STREAM_ROW(PATH_LONG, OPEN, ENAMETOOLONG, INVALID, true, HERO_REASON_WORDS_PATH_LONG),
+    HERO_STREAM_ROW(PATH_LOOPS, OPEN, ELOOP, INVALID, true, HERO_REASON_WORDS_PATH_LOOPS),
     HERO_STREAM_ROW(OPEN_DENIED, OPEN, EACCES, DENIED, true,
                     "this user may not open the file so: its permissions refuse it, a folder on its way may not be "
                     "searched, or the folder it would be made in may not be written (system error {number})"),
@@ -443,11 +449,13 @@ static const hero_layer_reason hero_stream_reasons[] = {
                     "the descriptor given is not open in this process (system error {number})"),
     HERO_STREAM_EVERY(UNHELD, EBADF, NOT_OPEN, true,
                       "the stream's descriptor is not open: it was closed beneath this layer (system error {number})"),
-    HERO_STREAM_TOLD(WRONG_WAY_READ, READ, EBADF, DENIED,
+    /* `EBADF` of a descriptor that is open, told from `UNHELD` by asking the
+     * descriptor (`hero_stream_failed_bad`). */
+    HERO_STREAM_TOLD(WRONG_WAY_READ, READ, DENIED,
                      "the stream's descriptor is open to write, and not to read (system error {number})"),
-    HERO_STREAM_TOLD(WRONG_WAY_WRITE, WRITE, EBADF, DENIED,
+    HERO_STREAM_TOLD(WRONG_WAY_WRITE, WRITE, DENIED,
                      "the stream's descriptor is open to read, and not to write (system error {number})"),
-    HERO_STREAM_TOLD(NEITHER_WAY, READ, EBADF, DENIED,
+    HERO_STREAM_TOLD(NEITHER_WAY, READ, DENIED,
                      "the stream's descriptor is open, and the system moves no bytes through it this way: one opened "
                      "for neither reading nor writing, a path's alone (system error {number})"),
     /* The size and the kind judged before it, what is left of ftruncate(2)'s
@@ -495,10 +503,10 @@ static const hero_layer_reason hero_stream_reasons[] = {
     /* What the system, the volume or the process has no more of. */
     HERO_STREAM_EVERY(NO_MEMORY, ENOMEM, LIMIT, true,
                       "the system had no memory left for it, in all or for this user's pipes (system error {number})"),
-    HERO_STREAM_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_LAYER_REASON_NO_DESCRIPTOR),
-    HERO_STREAM_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_LAYER_REASON_NO_OPEN_FILE),
-    HERO_STREAM_EVERY(NO_SPACE, ENOSPC, LIMIT, true, HERO_LAYER_REASON_NO_SPACE),
-    HERO_STREAM_EVERY(QUOTA, EDQUOT, LIMIT, true, HERO_LAYER_REASON_QUOTA),
+    HERO_STREAM_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_REASON_WORDS_NO_DESCRIPTOR),
+    HERO_STREAM_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_REASON_WORDS_NO_OPEN_FILE),
+    HERO_STREAM_EVERY(NO_SPACE, ENOSPC, LIMIT, true, HERO_REASON_WORDS_NO_SPACE),
+    HERO_STREAM_EVERY(QUOTA, EDQUOT, LIMIT, true, HERO_REASON_WORDS_QUOTA),
     HERO_STREAM_EVERY(TOO_LARGE, EFBIG, LIMIT, true, HERO_STREAM_TOO_LARGE_WORDS),
     /* A file's size past `off_t`, which is 64 bits here (above). */
     HERO_STREAM_EVERY(LARGER, EOVERFLOW, OTHER, false,
@@ -506,7 +514,7 @@ static const hero_layer_reason hero_stream_reasons[] = {
                       "{number})"),
 
     /* What the system refuses. */
-    HERO_STREAM_EVERY(READ_ONLY, EROFS, DENIED, true, HERO_LAYER_REASON_READ_ONLY),
+    HERO_STREAM_EVERY(READ_ONLY, EROFS, DENIED, true, HERO_REASON_WORDS_READ_ONLY),
     HERO_STREAM_EVERY(MARKED, EPERM, DENIED, true,
                       "the system refuses it to this program: the file is marked immutable or append-only, or is "
                       "sealed, or a rule of this system's keeps it from this program (system error {number})"),
@@ -533,18 +541,18 @@ static const hero_layer_reason hero_stream_reasons[] = {
     HERO_STREAM_ROW(NO_PACKAGE, PIPE, ENOPKG, UNSUPPORTED, false,
                     "the system has no notification pipes, which this layer never asks (system error {number})"),
 #endif
-    HERO_STREAM_EVERY(INTERRUPTED, EINTR, OTHER, false, HERO_LAYER_REASON_INTERRUPTED),
-    HERO_STREAM_EVERY(FAULT, EFAULT, OTHER, false, HERO_LAYER_REASON_FAULT),
+    HERO_STREAM_EVERY(INTERRUPTED, EINTR, OTHER, false, HERO_REASON_WORDS_INTERRUPTED),
+    HERO_STREAM_EVERY(FAULT, EFAULT, OTHER, false, HERO_REASON_WORDS_FAULT),
     HERO_STREAM_EVERY(REFUSED_ARGUMENT, EINVAL, INVALID, false,
                       "the system refused an argument this layer hands it valid (system error {number})"),
     HERO_STREAM_EVERY(UNSUPPORTED, EOPNOTSUPP, UNSUPPORTED, false,
                       "the volume or the device the stream stands on has no such operation, which this layer does not "
                       "ask of it (system error {number})"),
-    HERO_STREAM_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+    HERO_STREAM_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
 #endif
 };
 
-static const hero_layer_reason_also hero_stream_also[] = {
+static const hero_reason_also hero_stream_also[] = {
 #if defined(_WIN32)
     HERO_STREAM_ALSO(OPEN, ERROR_PATH_NOT_FOUND, NO_PATH),
     HERO_STREAM_ALSO(OPEN, ERROR_INVALID_DRIVE, NO_PATH),
@@ -574,7 +582,7 @@ static const hero_layer_reason_also hero_stream_also[] = {
 #endif
 };
 
-static const hero_layer_reason_table hero_stream_table = {
+static const hero_reason_table hero_stream_table = {
     hero_stream_reasons,
     sizeof hero_stream_reasons / sizeof hero_stream_reasons[0],
     hero_stream_also,
@@ -593,7 +601,7 @@ static void hero_stream_fail(int64_t kind, int64_t os) {
 /* The failure of the reason `why`, the platform's number `os`: its row's
  * kind. */
 static void hero_stream_refused(int64_t why, int64_t os) {
-    const hero_layer_reason *row = hero_layer_reason_row(&hero_stream_table, why);
+    const hero_reason *row = hero_reason_table_row(&hero_stream_table, why);
 
     hero_stream_failed_kind = row != NULL ? row->kind : HERO_STREAM_OTHER;
     hero_stream_failed_os = os;
@@ -602,7 +610,7 @@ static void hero_stream_refused(int64_t why, int64_t os) {
 
 /* The failure the platform's number `code` is at the call `call`. */
 static void hero_stream_failed_at(int64_t call, int64_t code) {
-    hero_stream_refused(hero_layer_reason_of(&hero_stream_table, call, code), code);
+    hero_stream_refused(hero_reason_table_of(&hero_stream_table, call, code), code);
 }
 
 static void hero_stream_clear(void) {
@@ -1850,19 +1858,19 @@ int64_t hero_stream_whys(void) {
 }
 
 int64_t hero_stream_why_at(int64_t row) {
-    return hero_layer_reason_at(&hero_stream_table, row);
+    return hero_reason_table_at(&hero_stream_table, row);
 }
 
 int64_t hero_stream_why_of(int64_t call, int64_t number) {
-    return hero_layer_reason_of(&hero_stream_table, call, number);
+    return hero_reason_table_of(&hero_stream_table, call, number);
 }
 
 int64_t hero_stream_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises) {
-    return hero_layer_reason_kind(&hero_stream_table, why, call, number, arises);
+    return hero_reason_kind(hero_reason_table_row(&hero_stream_table, why), call, number, arises);
 }
 
 int64_t hero_stream_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
-    return hero_layer_reason_words(&hero_stream_table, why, number, buffer, count);
+    return hero_reason_words(hero_reason_table_row(&hero_stream_table, why), number, buffer, count);
 }
 
 /* -- for the other members of the layer ---------------------------------- */

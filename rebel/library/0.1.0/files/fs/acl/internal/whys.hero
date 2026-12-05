@@ -81,10 +81,14 @@ function number_of(why: i64) -> i64
     _ = hero_acl.why_kind(why: why, call: @call, number: @number, arises: @arises)
     return number
 
+# The number `why` is fed and asked with: its row's, or one no row holds for
+# a call's last row, which holds every number no other row does, and for a
+# reason the floor names itself, which no number gives: the two numbers below
+# 0 a row holds, no system's number on this layer.
 function fed_number(why: i64) -> i64
     number = number_of(why)
 
-    if number == -1
+    if number < 0
         return 999999
     return number
 

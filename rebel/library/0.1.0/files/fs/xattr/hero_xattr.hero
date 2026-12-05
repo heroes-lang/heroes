@@ -187,13 +187,15 @@ function why_of(call: i64, number: i64) -> i64
     return hero_xattr_why_of(call: call, number: number)
 
 # The kind of the reason `why` on this platform, and its call, its number
-# (-1 where its row is a call's last) and 1 or 0 for whether a call can meet
-# it; -1, nothing set, where this platform holds no row for it.
+# and 1 or 0 for whether a call can meet it; -1, nothing set, where this
+# platform holds no row for it.
 #
 # - `why`: a `HERO_XATTR_WHY_*`.
 # - `call`: set to the row's `HERO_XATTR_CALL_*`, 0 for every call.
-# - `number`: set to the row's number, the system's or, for the floor's own
-#   refusal, its bound or 0.
+# - `number`: set to the row's number, the system's; the least `i64`,
+#   -9223372036854775808, where the row is a call's last, for every number,
+#   and one more where the floor names the reason itself, its own refusal or
+#   one it tells by asking again, which no number gives.
 # - `arises`: set to 1 where a call of the floor can meet the reason.
 function why_kind(why: i64, @call: i64, @number: i64, @arises: i64) -> i64
     return hero_xattr_why_kind(why: why, call: @call, number: @number, arises: @arises)

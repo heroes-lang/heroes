@@ -432,9 +432,8 @@
  * no member needs libm, which a Linux link carries only where a program names
  * it (named 2026-11-25), and the third the one shape of a member's table of
  * the reasons the system gives its calls, which the network's members read
- * (named 2026-12-04, lane b41-errno-net), and the fourth the shape the file
- * system's members read until they read the third (named the same day, lane
- * b41-errno-files). A member's own files follow it:
+ * (named 2026-12-04, lane b41-errno-net) and the file system's (2026-12-05,
+ * lane b41-errno-files). A member's own files follow it:
  * the CryptoKit member and the AppKit member written in Swift and their C
  * headers, which the layer compiles on an Apple target alone
  * (`compiler/cli/layer_swift.hero`, the names under `platform/` that end in
@@ -459,7 +458,6 @@
 #include "platform/hero_handle_tag.h"
 #include "platform/hero_layer_maths.h"
 #include "platform/hero_layer_reasons.h"
-#include "platform/hero_layer_reason.h"
 #include "hero_audio.h"
 #include "platform/hero_audio.c"
 #include "platform/hero_audio_arm.h"

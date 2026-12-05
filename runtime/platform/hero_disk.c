@@ -89,7 +89,7 @@
 
 /* The shape of the table of why a call failed, and its reading (lane
  * b41-errno-files). */
-#include "hero_layer_reason.h"
+#include "hero_layer_reasons.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -158,7 +158,7 @@ static void hero_disk_clear(void) {
  * header promised something there already, and every refusal of the layer's
  * own, a table of maps full or a link's target past 4,095 bytes, a sentence
  * of the system's. Here each row is one reason, the shape and its reading
- * `hero_layer_reason.h`'s: the call it is met at, the system's number, its
+ * `hero_layer_reasons.h`'s: the call it is met at, the system's number, its
  * kind, whether a door can meet it, and words true of every way the reason
  * arises there. A row the manual names and no door can meet is kept, said so
  * (`arises` false).
@@ -172,41 +172,42 @@ static void hero_disk_clear(void) {
  * its `at` or descriptor twin meets (`unlinkat`, `fchown`) are not this
  * member's. */
 #define HERO_DISK_ROW(why, call, number, kind, arises, words)                                                         \
-    { HERO_DISK_WHY_##why, HERO_DISK_CALL_##call, HERO_DISK_##kind, arises, false, (int64_t)(number), words }
+    { HERO_DISK_WHY_##why, HERO_DISK_CALL_##call, HERO_DISK_##kind, arises, (int64_t)(number), HERO_REASON_NONE, words }
 #define HERO_DISK_EVERY(why, number, kind, arises, words)                                                             \
-    { HERO_DISK_WHY_##why, HERO_LAYER_REASON_EVERY, HERO_DISK_##kind, arises, false, (int64_t)(number), words }
-#define HERO_DISK_TOLD(why, number, kind, words)                                                                      \
-    { HERO_DISK_WHY_##why, HERO_DISK_CALL_LAYER, HERO_DISK_##kind, true, true, (int64_t)(number), words }
+    { HERO_DISK_WHY_##why, HERO_REASON_EVERY, HERO_DISK_##kind, arises, (int64_t)(number), HERO_REASON_NONE, words }
+#define HERO_DISK_TOLD(why, kind, words)                                                                              \
+    { HERO_DISK_WHY_##why, HERO_DISK_CALL_LAYER, HERO_DISK_##kind, true, HERO_REASON_NONE, HERO_REASON_NONE, words }
 #define HERO_DISK_ALSO(call, number, why) { HERO_DISK_CALL_##call, (int64_t)(number), HERO_DISK_WHY_##why }
-#define HERO_DISK_ALSO_EVERY(number, why) { HERO_LAYER_REASON_EVERY, (int64_t)(number), HERO_DISK_WHY_##why }
+#define HERO_DISK_ALSO_EVERY(number, why) { HERO_REASON_EVERY, (int64_t)(number), HERO_DISK_WHY_##why }
 
-/* The layer's own bound of maps, `HERO_DISK_MAPS`, stated where its row
- * needs it. */
-#define HERO_DISK_MAPS_ROOM 4096
+/* The bounds the layer's own rows name in their words, each held there to
+ * the constant the code reads: the longest path, `HERO_DISK_PATH_MOST`, here,
+ * and the table of maps, `HERO_DISK_MAP_SLOTS`, where it is defined. */
+_Static_assert(HERO_DISK_PATH_MOST == 4095, "the rows of a path and of a link too long name 4,095 bytes");
 
-static const hero_layer_reason hero_disk_reasons[] = {
+static const hero_reason hero_disk_reasons[] = {
     /* The layer's own refusals, before or without the system. */
-    HERO_DISK_TOLD(ARGUMENT, 0, INVALID, "the layer refuses the argument: a value outside what it takes"),
-    HERO_DISK_TOLD(EMPTY_PATH, 0, NOT_FOUND, "the path is empty, and names nothing"),
-    HERO_DISK_TOLD(PATH_ROOM, HERO_DISK_PATH_MOST, INVALID, "the path is longer than the {room} bytes this layer takes"),
-    HERO_DISK_TOLD(LOCK_CLOSED, 0, NOT_OPEN, "the stream is closed"),
-    HERO_DISK_TOLD(LOCK_NO_FILE, 0, UNSUPPORTED, "the stream stands on no descriptor, which nothing locks"),
-    HERO_DISK_TOLD(MAPS_FULL, HERO_DISK_MAPS_ROOM, LIMIT, "this layer holds {room} maps already, as many as it can"),
-    HERO_DISK_TOLD(MAP_CLOSED, 0, NOT_OPEN, "the map is closed"),
-    HERO_DISK_TOLD(MAP_RANGE, 0, INVALID, "the bytes asked lie outside the map"),
-    HERO_DISK_TOLD(SHRUNK, 0, SHRUNK, "another program cut the file shorter than its map"),
-    HERO_DISK_TOLD(MAP_READ_ONLY, 0, INVALID, "the map was opened to read, and not to write"),
-    HERO_DISK_TOLD(MAP_NOT_FILE, 0, INVALID, "the path names no file to map: a device, a pipe or a socket"),
-    HERO_DISK_TOLD(LINK_ROOM, HERO_DISK_PATH_MOST, LIMIT, "the link's target is longer than the {room} bytes this layer answers"),
-    HERO_DISK_TOLD(SPACE_COUNT, 0, OTHER, "the volume counts more bytes than 64 bits hold"),
-    HERO_DISK_TOLD(NO_BIRTH, 0, UNSUPPORTED, "the volume, or this system, keeps no time the file was made"),
+    HERO_DISK_TOLD(ARGUMENT, INVALID, "the layer refuses the argument: a value outside what it takes"),
+    HERO_DISK_TOLD(EMPTY_PATH, NOT_FOUND, "the path is empty, and names nothing"),
+    HERO_DISK_TOLD(PATH_ROOM, INVALID, "the path is longer than the 4,095 bytes this layer takes"),
+    HERO_DISK_TOLD(LOCK_CLOSED, NOT_OPEN, "the stream is closed"),
+    HERO_DISK_TOLD(LOCK_NO_FILE, UNSUPPORTED, "the stream stands on no descriptor, which nothing locks"),
+    HERO_DISK_TOLD(MAPS_FULL, LIMIT, "this layer holds 4,096 maps already, as many as it can"),
+    HERO_DISK_TOLD(MAP_CLOSED, NOT_OPEN, "the map is closed"),
+    HERO_DISK_TOLD(MAP_RANGE, INVALID, "the bytes asked lie outside the map"),
+    HERO_DISK_TOLD(SHRUNK, SHRUNK, "another program cut the file shorter than its map"),
+    HERO_DISK_TOLD(MAP_READ_ONLY, INVALID, "the map was opened to read, and not to write"),
+    HERO_DISK_TOLD(MAP_NOT_FILE, INVALID, "the path names no file to map: a device, a pipe or a socket"),
+    HERO_DISK_TOLD(LINK_ROOM, LIMIT, "the link's target is longer than the 4,095 bytes this layer answers"),
+    HERO_DISK_TOLD(SPACE_COUNT, OTHER, "the volume counts more bytes than 64 bits hold"),
+    HERO_DISK_TOLD(NO_BIRTH, UNSUPPORTED, "the volume, or this system, keeps no time the file was made"),
 #if defined(_WIN32)
-    HERO_DISK_TOLD(NOT_TEXT, 0, NOT_TEXT, "the path's bytes are no UTF-8 text, nor a name this layer gave"),
-    HERO_DISK_TOLD(NO_OWNERS, 0, UNSUPPORTED, "this layer reads and sets no owner on Windows"),
-    HERO_DISK_TOLD(NO_FOLDER_SYNC, 0, UNSUPPORTED, "Windows puts no folder on the storage through this layer"),
-    HERO_DISK_TOLD(REPARSE_MALFORMED, 0, OTHER, "the link's data the system answered is cut short or malformed"),
-    HERO_DISK_TOLD(TEMP_ROOM, 0, LIMIT, "the temporary folder's path is longer than this layer holds"),
-    HERO_DISK_TOLD(NAME_ROOM, 0, LIMIT, "a name in the folder is longer than this layer holds"),
+    HERO_DISK_TOLD(NOT_TEXT, NOT_TEXT, "the path's bytes are no UTF-8 text, nor a name this layer gave"),
+    HERO_DISK_TOLD(NO_OWNERS, UNSUPPORTED, "this layer reads and sets no owner on Windows"),
+    HERO_DISK_TOLD(NO_FOLDER_SYNC, UNSUPPORTED, "Windows puts no folder on the storage through this layer"),
+    HERO_DISK_TOLD(REPARSE_MALFORMED, OTHER, "the link's data the system answered is cut short or malformed"),
+    HERO_DISK_TOLD(TEMP_ROOM, LIMIT, "the temporary folder's path is longer than this layer holds"),
+    HERO_DISK_TOLD(NAME_ROOM, LIMIT, "a name in the folder is longer than this layer holds"),
 
     /* What Windows answers, unrun. */
     HERO_DISK_EVERY(NOTHING, ERROR_FILE_NOT_FOUND, NOT_FOUND, true, "nothing is there, or a link on the path names nothing"),
@@ -258,7 +259,7 @@ static const hero_layer_reason hero_disk_reasons[] = {
                     "the system refused a value handed to it (system error {number})"),
     HERO_DISK_EVERY(UNSUPPORTED, ERROR_NOT_SUPPORTED, UNSUPPORTED, true,
                     "the volume has no such operation (system error {number})"),
-    HERO_DISK_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+    HERO_DISK_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
 #else
     /* A path, whichever door is handed it. */
     HERO_DISK_EVERY(NOTHING, ENOENT, NOT_FOUND, true, "nothing is there, or a link on the path names nothing"),
@@ -270,12 +271,12 @@ static const hero_layer_reason hero_disk_reasons[] = {
     /* Where the path itself must be a folder. */
     HERO_DISK_ROW(NOT_A_FOLDER, SCAN, ENOTDIR, NOT_A_DIRECTORY, true,
                   "the path, or a part of it, is not a folder (system error {number})"),
-    HERO_DISK_EVERY(PATH_LONG, ENAMETOOLONG, INVALID, true, HERO_LAYER_REASON_PATH_LONG),
+    HERO_DISK_EVERY(PATH_LONG, ENAMETOOLONG, INVALID, true, HERO_REASON_WORDS_PATH_LONG),
     /* Linux's symlink(2): *target or linkpath was too long*. */
     HERO_DISK_ROW(TARGET_LONG, SYMLINK, ENAMETOOLONG, INVALID, true,
                   "the path, or the target the link would hold, is longer than this system takes, or holds a name "
                   "longer (system error {number})"),
-    HERO_DISK_EVERY(PATH_LOOPS, ELOOP, INVALID, true, HERO_LAYER_REASON_PATH_LOOPS),
+    HERO_DISK_EVERY(PATH_LOOPS, ELOOP, INVALID, true, HERO_REASON_WORDS_PATH_LOOPS),
     HERO_DISK_EVERY(DENIED, EACCES, DENIED, true,
                     "the permissions of the file, or of a folder on its way or holding it, refuse this to this user "
                     "(system error {number})"),
@@ -293,8 +294,8 @@ static const hero_layer_reason hero_disk_reasons[] = {
     /* What the system, the volume or the process has no more of. */
     HERO_DISK_EVERY(NO_MEMORY, ENOMEM, LIMIT, true,
                     "the system had no memory left for it, in all or for this user (system error {number})"),
-    HERO_DISK_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_LAYER_REASON_NO_DESCRIPTOR),
-    HERO_DISK_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_LAYER_REASON_NO_OPEN_FILE),
+    HERO_DISK_EVERY(NO_DESCRIPTOR, EMFILE, LIMIT, true, HERO_REASON_WORDS_NO_DESCRIPTOR),
+    HERO_DISK_EVERY(NO_OPEN_FILE, ENFILE, LIMIT, true, HERO_REASON_WORDS_NO_OPEN_FILE),
     HERO_DISK_EVERY(NO_SPACE, ENOSPC, LIMIT, true,
                     "the volume the path stands on has no room left for it (system error {number})"),
     HERO_DISK_EVERY(QUOTA, EDQUOT, LIMIT, true,
@@ -412,7 +413,7 @@ static const hero_layer_reason hero_disk_reasons[] = {
     HERO_DISK_EVERY(LARGER, EOVERFLOW, OTHER, false,
                     "a size or a count of the file is larger than this system counts, which a count of 64 bits never "
                     "is (system error {number})"),
-    HERO_DISK_EVERY(FAULT, EFAULT, OTHER, false, HERO_LAYER_REASON_FAULT),
+    HERO_DISK_EVERY(FAULT, EFAULT, OTHER, false, HERO_REASON_WORDS_FAULT),
 #if defined(ENOTCAPABLE)
     HERO_DISK_EVERY(NOT_CAPABLE, ENOTCAPABLE, DENIED, false,
                     "the system refused a path reaching outside what this process may reach, a rule this layer never "
@@ -420,11 +421,11 @@ static const hero_layer_reason hero_disk_reasons[] = {
 #endif
     HERO_DISK_EVERY(BAD_DESCRIPTOR, EBADF, OTHER, false,
                     "the system refused a descriptor this layer holds open (system error {number})"),
-    HERO_DISK_EVERY(REFUSED, HERO_LAYER_REASON_ANY, OTHER, true, HERO_LAYER_REASON_REFUSED),
+    HERO_DISK_EVERY(REFUSED, HERO_REASON_ANY, OTHER, true, HERO_REASON_WORDS_REFUSED),
 #endif
 };
 
-static const hero_layer_reason_also hero_disk_also[] = {
+static const hero_reason_also hero_disk_also[] = {
 #if defined(_WIN32)
     HERO_DISK_ALSO_EVERY(ERROR_PATH_NOT_FOUND, NOTHING),
     HERO_DISK_ALSO_EVERY(ERROR_INVALID_DRIVE, NOTHING),
@@ -461,7 +462,7 @@ static const hero_layer_reason_also hero_disk_also[] = {
 #endif
 };
 
-static const hero_layer_reason_table hero_disk_table = {
+static const hero_reason_table hero_disk_table = {
     hero_disk_reasons,
     sizeof hero_disk_reasons / sizeof hero_disk_reasons[0],
     hero_disk_also,
@@ -471,7 +472,7 @@ static const hero_layer_reason_table hero_disk_table = {
 /* The failure of the reason `why`, the platform's number `os`: its row's
  * kind, as the -1 its door answers. */
 static int64_t hero_disk_failed_why(int64_t why, int64_t os) {
-    const hero_layer_reason *row = hero_layer_reason_row(&hero_disk_table, why);
+    const hero_reason *row = hero_reason_table_row(&hero_disk_table, why);
 
     hero_disk_kind = row != NULL ? row->kind : HERO_DISK_OTHER;
     hero_disk_os = os;
@@ -481,7 +482,7 @@ static int64_t hero_disk_failed_why(int64_t why, int64_t os) {
 
 /* The failure a platform's number is at the call `call`. */
 static int64_t hero_disk_failed_with(int64_t call, int64_t code) {
-    return hero_disk_failed_why(hero_layer_reason_of(&hero_disk_table, call, code), code);
+    return hero_disk_failed_why(hero_reason_table_of(&hero_disk_table, call, code), code);
 }
 
 /* The failure the last system call reported, at the call `call`. */
@@ -1691,19 +1692,19 @@ int64_t hero_disk_whys(void) {
 }
 
 int64_t hero_disk_why_at(int64_t row) {
-    return hero_layer_reason_at(&hero_disk_table, row);
+    return hero_reason_table_at(&hero_disk_table, row);
 }
 
 int64_t hero_disk_why_of(int64_t call, int64_t number) {
-    return hero_layer_reason_of(&hero_disk_table, call, number);
+    return hero_reason_table_of(&hero_disk_table, call, number);
 }
 
 int64_t hero_disk_why_kind(int64_t why, int64_t *call, int64_t *number, int64_t *arises) {
-    return hero_layer_reason_kind(&hero_disk_table, why, call, number, arises);
+    return hero_reason_kind(hero_reason_table_row(&hero_disk_table, why), call, number, arises);
 }
 
 int64_t hero_disk_why_words(int64_t why, int64_t number, void *buffer, uint64_t count) {
-    return hero_layer_reason_words(&hero_disk_table, why, number, buffer, count);
+    return hero_reason_words(hero_reason_table_row(&hero_disk_table, why), number, buffer, count);
 }
 
 /* -- round 3 (M-rebel-library, 2026-11-16) -------------------------------
@@ -2312,7 +2313,7 @@ _Static_assert(sizeof(void *) == 8 && sizeof(uintptr_t) == 8, "a map's handle ca
  * system's own bound on open files sooner on most machines (256 descriptors
  * by default on Darwin), since each map keeps its file open. */
 #define HERO_DISK_MAP_SLOTS 4096u
-_Static_assert(HERO_DISK_MAP_SLOTS == HERO_DISK_MAPS_ROOM, "the row of a full table of maps names its size");
+_Static_assert(HERO_DISK_MAP_SLOTS == 4096u, "the row of a full table of maps names 4,096 maps");
 _Static_assert(HERO_DISK_MAP_SLOTS <= HERO_DISK_MAP_INDEX_MASK, "an index plus one fits below a handle's life");
 _Static_assert((HERO_DISK_MAP_LIFE_MOST << HERO_DISK_MAP_INDEX_BITS) < (UINT64_C(1) << HERO_HANDLE_TAG_SHIFT),
                "a life stays below the tag");
