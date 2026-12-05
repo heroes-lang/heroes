@@ -62,7 +62,7 @@ $ heroes add json yaml -C <work>/app
 exit 2
 stdout:
 stderr:
-error: `add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add` once for each
+error: `add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add <package> -C <work>/app` once for each
 $ heroes add json --bogus -C <work>/app
 exit 2
 stdout:

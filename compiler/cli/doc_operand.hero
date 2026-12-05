@@ -95,7 +95,7 @@ function root_note(target: str, root: str) -> str
 # before any root is made. The name is asked as a catalogue's entry is
 # (`module/entry_name`), each part of the path as the lexer reads a name.
 function operand_refused(target: str) -> str
-    opening = "`heroes doc` reads a package's module as a `use` line names it, `<name>/<module>`, and `" + target + "` is none"
+    opening = "`doc` reads a package's module as a `use` line names it, `<name>/<module>`, and `" + target + "` is none"
     close: i64 @= -1
 
     for at in range(from: 0, to: target.len())
@@ -221,13 +221,13 @@ function nested_note(path: str, root: str, folder: str) -> str
     # tree's (defect 3101): the form named here would be refused as an
     # operand no `use` line can write.
     if unwritten.len() > 0
-        return opening + "no `use` line names it as a module of that tree, and no `heroes doc` reads it so: " + unwritten
+        return opening + "no `use` line names it as a module of that tree, and no `doc` reads it so: " + unwritten
 
     for e in listed.entries
         if same_folder(a: packages.rooted(book, e: e).root, b: root)
             return opening + "`heroes doc " + shell_quote.word("<" + e.name + ">/" + module) + "` reads it there, through the entry `" + e.name + "` of `" + listed.file + "`, which names that folder"
 
-    return opening + "`heroes doc` reads such a module as a package's, through the catalogue `" + folder + catalogue.FILE + "` of the folder it runs in: an entry naming that folder, `[dependencies.tree]` with `path = \"" + entry_path(below(root: root, folder: folder)) + "\"`, then `heroes doc " + shell_quote.word("<tree>/" + module) + "`"
+    return opening + "`doc` reads such a module as a package's, through the catalogue `" + folder + catalogue.FILE + "` of the folder it runs in: an entry naming that folder, `[dependencies.tree]` with `path = \"" + entry_path(below(root: root, folder: folder)) + "\"`, then `heroes doc " + shell_quote.word("<tree>/" + module) + "`"
 
 # A folder as a message names it, `.` for the one the command runs in.
 function shown(folder: str) -> str
@@ -305,7 +305,7 @@ test "an operand no use line writes is refused by what it lacks, and the notes' 
     assert operand_refused("<json>/parse") == ""
     assert operand_refused("<json>/text/Parse_2") == ""
     assert operand_refused("<json>/_inner") == ""
-    opening = "`heroes doc` reads a package's module as a `use` line names it, `<name>/<module>`, and "
+    opening = "`doc` reads a package's module as a `use` line names it, `<name>/<module>`, and "
     assert operand_refused("<it's>/x") == opening + "`<it's>/x` is none, since `it's` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter"
     assert operand_refused("<match>/x") == opening + "`<match>/x` is none, since `match` is no entry's name: `match` is a keyword of Heroes, which no `use` writes between `<` `>`"
     assert operand_refused("<json") == opening + "`<json` is none: its `<` is closed by no `>`"
@@ -350,7 +350,7 @@ test "a nested module's refusals name the root its `use` lines start at and the 
     assert said.len() == 1
     assert said[0].code == "unknown_module"
     assert said[0].notes.len() == 1
-    assert said[0].notes[0] == "`" + dir + "kit/` holds every file the `use` lines of `" + leaf + "` name: they start at that folder, so the file is the module `inner/leaf` of the tree rooted there and no root of its own; `heroes doc` reads such a module as a package's, through the catalogue `" + dir + "heroes.toml` of the folder it runs in: an entry naming that folder, `[dependencies.tree]` with `path = \"kit\"`, then `heroes doc '<tree>/inner/leaf'`"
+    assert said[0].notes[0] == "`" + dir + "kit/` holds every file the `use` lines of `" + leaf + "` name: they start at that folder, so the file is the module `inner/leaf` of the tree rooted there and no root of its own; `doc` reads such a module as a package's, through the catalogue `" + dir + "heroes.toml` of the folder it runs in: an entry naming that folder, `[dependencies.tree]` with `path = \"kit\"`, then `heroes doc '<tree>/inner/leaf'`"
 
     # An entry of the folder's catalogue names the tree: its command is named.
     assert !write_file(path: dir + "heroes.toml", text: "[dependencies.kit]\npath = \"./kit\"\n").is_err()

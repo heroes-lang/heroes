@@ -882,7 +882,7 @@ function doc_operands_refused(scratch: str, compiler: str, @r: report.Report)
             folder: dir
         )
 
-        if ran.is_err() || ran.must().code != 2 || ran.must().out.len() > 0 || !strings.has_prefix(s: ran.must().err, prefix: "error: `heroes doc` reads a package's module as a `use` line names it, `<name>/<module>`, and `" + target + "` is none") || strings.contains(s: ran.must().err, substr: "heroes-doc-root.hero")
+        if ran.is_err() || ran.must().code != 2 || ran.must().out.len() > 0 || !strings.has_prefix(s: ran.must().err, prefix: "error: `doc` reads a package's module as a `use` line names it, `<name>/<module>`, and `" + target + "` is none") || strings.contains(s: ran.must().err, substr: "heroes-doc-root.hero")
             wrong @ wrong.push(
                 "  `doc " + target + "` is not refused on the command line at exit 2: " + shell.ending(ran)
             )

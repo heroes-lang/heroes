@@ -26,7 +26,6 @@ use module/fingerprint
 use module/listing
 use module/placed
 use module/program_verbs
-use module/sums
 use module_text
 
 # The entry `inv` asks for, placed where it is fetched and written into the
@@ -251,23 +250,9 @@ function index_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: trans
         )
 
     # The version's shape is the text's alone, so it is asked before the
-    # index is (defect 2540): `json@1.4` was told by the index, which with no
-    # catalogue is the Heroes index over the network, and so `unreachable`
-    # where the shape says what is wrong.
-    if at_sign < asked.len()
-        version = asked.slice(from: at_sign + 1, to: asked.len())
-
-        if version.len() == 0
-            return fail(
-                code: "bad_usage",
-                msg: "`" + asked + "` writes no version after its `@`: a version is exact, three numbers with no leading zero, `" + name + "@1.4.2`, or no `@` for the highest the index lists"
-            )
-
-        if !sums.version_shape(version)
-            return fail(
-                code: "bad_usage",
-                msg: "`" + version + "` is no version: a version is exact, three numbers with no leading zero, `1.4.2`"
-            )
+    # index is (defect 2540), in the words `add` gives a package of an entry
+    # written with a version (defect 3121).
+    verb_place.version_refused(asked)?
 
     # Every index entry of the catalogue is read from the one index its
     # `index` line names, so an entry of this name is this package unless it

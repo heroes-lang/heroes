@@ -1,0 +1,57 @@
+$ cd <work> && heroes add json@1.4/csv -C app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `1.4` is no version: a version is exact, three numbers with no leading zero, `1.4.2`
+$ cd <work> && heroes add json@1.4 -C app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `1.4` is no version: a version is exact, three numbers with no leading zero, `1.4.2`
+$ cd <work> && heroes add json@/csv -C app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `json@` writes no version after its `@`: a version is exact, three numbers with no leading zero, `json@1.4.2`, or no `@` for the highest the index lists
+$ cd <work> && heroes add json@ -C app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `json@` writes no version after its `@`: a version is exact, three numbers with no leading zero, `json@1.4.2`, or no `@` for the highest the index lists
+$ cd <work> && heroes add -C app json@v1/csv
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `v1` is no version: a version is exact, three numbers with no leading zero, `1.4.2`
+$ cd <work> && heroes add json@01.2.3/csv -C app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `01.2.3` is no version: a version is exact, three numbers with no leading zero, `1.4.2`
+$ cd <work> && heroes add json@1.4.2/csv -C app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `json@1.4.2/csv` writes a version inside a package's name, and a package of an entry is placed at the entry's own version: `heroes add json@1.4.2 -C app` writes the entry at that version, and then `heroes add json/csv -C app` adds `csv` to its `packages` line
+$ cd <work> && heroes add json@1.4.2 -C app
+exit 0
+stdout:
+added json 1.4.2
+wrote app/heroes.toml
+stderr:
+$ cd <work> && heroes add json/csv -C app
+exit 0
+stdout:
+added json/csv
+placed json 1.4.2 app/heroes.packages/json@1.4.2-8cc29c5581a00148, 1 of 2 files: what its `packages` line names and the modules those use
+wrote app/heroes.toml
+stderr:
+heroes.toml:
+index = "file://../../../../../tests/golden/fetch/fixedbugs-3121-a-version-of-no-shape-inside-a-packages-name-is-told-as-add-tells-it.case/idx"
+
+[dependencies.json]
+version = "1.4.2"
+sum = "sha256-1dde5d6b2ce9d5dd981c064623c1ec1687aa17d70ca21b8f994cc61288a3a2db"
+packages = ["csv"]
+heroes.packages:
+json@1.4.2-8cc29c5581a00148

@@ -149,7 +149,7 @@ test "an argument that is not UTF-8 is told by what it is to the command (defect
     ran: [str] = ["run", "caf<0xE9>.hero", "--", "a"]
     assert unheld(ran, at: 1)[0] == "error: the name of `caf<0xE9>.hero` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
     misplaced: [str] = ["check", "x.hero", "--", "<0xE9>"]
-    assert unheld(misplaced, at: 3) == ["error: `--` passes arguments to the program, and `check` does not run one — only `heroes run` does"]
+    assert unheld(misplaced, at: 3) == ["error: `--` passes arguments to the program, and `check` does not run one — only `run` does"]
 
 # Feature 2441 (panel 244's R2): a word of `new` or `add` that is not UTF-8 is
 # asked again in UTF-8, where it was told to rename a file.

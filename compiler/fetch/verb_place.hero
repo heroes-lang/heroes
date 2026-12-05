@@ -12,6 +12,7 @@ use cli/placed_files
 use cli/process
 use fetch/index_source
 use fetch/versions
+use module/sums
 
 # The program's folder as a prefix of its files' paths: "" for the current
 # folder, else `-C`'s folder with a `/` after it; refused where `-C` names no
@@ -61,9 +62,36 @@ function at_of(asked: str) -> i64
 
     return asked.len()
 
+# The refusal of the version `asked` writes after its `@`, read by its shape
+# alone and before any index is asked (defect 2540: `json@1.4` was told by the
+# index, `unreachable` where no catalogue names one, when the shape says what
+# is wrong); none where `asked` writes no `@`. `heroes add json@1.4` and
+# `heroes add json@1.4/csv` are told it alike (defect 3121): the second named
+# the first as the form that writes the entry at that version, which typed was
+# refused in these words.
+function version_refused(asked: str) -> ()?
+    at = at_of(asked)
+
+    if at >= asked.len()
+        return ok()
+    version = asked.slice(from: at + 1, to: asked.len())
+
+    if version.len() == 0
+        return fail(
+            code: "bad_usage",
+            msg: "`" + asked + "` writes no version after its `@`: a version is exact, three numbers with no leading zero, `" + asked.slice(from: 0, to: at) + "@1.4.2`, or no `@` for the highest the index lists"
+        )
+
+    if !sums.version_shape(version)
+        return fail(
+            code: "bad_usage",
+            msg: "`" + version + "` is no version: a version is exact, three numbers with no leading zero, `1.4.2`"
+        )
+    return ok()
+
 # The version of `asked` an index lists: the one written after its `@`, its
-# shape asked before the index was (`fetch/add_wanted.hero`, defect 2540),
-# or, with none written, the highest it lists.
+# shape asked before the index was (`version_refused`, defect 2540), or, with
+# none written, the highest it lists.
 function version_picked(listed: [index_source.Listed], asked: str, at: i64, index: str) -> index_source.Listed?
     if listed.len() == 0
         return fail(code: "absent", msg: "the index `" + index + "` lists no version of `" + asked + "`")

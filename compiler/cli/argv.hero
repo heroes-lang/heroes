@@ -154,6 +154,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
 
         return fail(code: "bad_usage", msg: "unknown command `" + word + "` — the commands are " + names.join(", "))
     command = table[found]
+    as_told = argv_told.Told(command: command, folder: argv_told.folder_given(command, given: given))
     file: str? @= fail(code: "none", msg: "no file")
     flags: [FlagHit] @= []
     program_args: [str] @= []
@@ -180,7 +181,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
             if !take
                 return fail(
                     code: "bad_usage",
-                    msg: "`--` passes arguments to the program, and `" + command.name + "` does not run one — only `heroes run` does"
+                    msg: "`--` passes arguments to the program, and `" + command.name + "` does not run one — only `run` does"
                 )
             follow: i64 @= at + 1
 
@@ -215,7 +216,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
                         code: "bad_usage",
                         msg: "`" + w.spelling + "` is no longer a flag of `" + command.name + "` — use `" + retired_f.must() + "`"
                     )
-                return fail(code: "bad_usage", msg: argv_told.unknown_flag(command: command, arg: arg))
+                return fail(code: "bad_usage", msg: argv_told.unknown_flag(as_told, arg: arg))
             wanted = command.flags[known]
             value: str? @= w.attached
 
@@ -223,16 +224,16 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
             # flag that takes none refuses one, and a short one's would be `=x`
             # to getopt and clang and `x` to Rebel's `flags`.
             if !value.is_err() && (!wanted.value || !argv_told.long(wanted))
-                return fail(code: "bad_usage", msg: argv_told.attached_refused(command, flag: wanted, given: arg))
+                return fail(code: "bad_usage", msg: argv_told.attached_refused(as_told, flag: wanted, given: arg))
 
             if value.is_err() && wanted.value
                 if at + 1 >= given.len()
-                    return fail(code: "bad_usage", msg: argv_told.value_missing(command, flag: wanted))
+                    return fail(code: "bad_usage", msg: argv_told.value_missing(as_told, flag: wanted))
 
                 if starts_with_dash(given[at + 1])
                     return fail(
                         code: "bad_usage",
-                        msg: argv_told.value_dashed(command, flag: wanted, next: given[at + 1])
+                        msg: argv_told.value_dashed(as_told, flag: wanted, next: given[at + 1])
                     )
                 at @ at + 1
                 value @ ok(given[at])
@@ -241,7 +242,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
             # is (defect 349): `-o ""` reached the writer, which told it as
             # a link that cannot be followed. `--only=` is the same word.
             if !value.is_err() && value.must().len() == 0
-                return fail(code: "bad_usage", msg: argv_told.value_empty(command, flag: wanted))
+                return fail(code: "bad_usage", msg: argv_told.value_empty(as_told, flag: wanted))
 
             # The one place this parser looks at the machine: a search
             # path that names nothing is the failure clang is SILENT
@@ -269,7 +270,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
                     if f.spelling == wanted.spelling
                         return fail(
                             code: "bad_usage",
-                            msg: argv_told.repeated(command, flag: wanted, first: f.value, second: value)
+                            msg: argv_told.repeated(as_told, flag: wanted, first: f.value, second: value)
                         )
             flags @ flags.push(FlagHit(spelling: wanted.spelling, value: value))
             at @ at + 1
@@ -283,14 +284,14 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
         if no_operand
             return fail(
                 code: "bad_usage",
-                msg: argv_told.no_operand(command, given: operands_from(command, given: given, from: at))
+                msg: argv_told.no_operand(as_told, given: operands_from(command, given: given, from: at))
             )
 
         # An empty word names no file, and is refused as an empty value is
         # (defect 347, as defect 349 for `-o ""`): it reached the reader, which
         # said *cannot read ``* as if a file had been named.
         if arg.len() == 0
-            return fail(code: "bad_usage", msg: argv_told.empty_operand(command))
+            return fail(code: "bad_usage", msg: argv_told.empty_operand(as_told))
 
         # A second operand is refused naming every operand of the line, the
         # words after it read as this loop would read them (defect 3095).
@@ -300,7 +301,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
             for one in operands_from(command, given: given, from: at)
                 words @ words.push(one)
 
-            return fail(code: "bad_usage", msg: argv_told.operands_given(command, words: words))
+            return fail(code: "bad_usage", msg: argv_told.operands_given(as_told, words: words))
         file @ ok(arg)
         at @ at + 1
 
@@ -311,7 +312,7 @@ function parse(given: [str], dir_probe: (function(str) -> bool)) -> Invocation?
         .no_operand | .optional_operand | .package_operand => needs_file @ needs_file
 
     if needs_file && file.is_err()
-        return fail(code: "bad_usage", msg: argv_told.missing_operand(command))
+        return fail(code: "bad_usage", msg: argv_told.missing_operand(as_told))
     return ok(Invocation(tag: command.tag, file: file, program_args: program_args, flags: flags))
 
 ## Tests
@@ -430,11 +431,12 @@ test "an empty value for a flag that takes one is refused, naming the flag (defe
                     .err e => assert e.msg == "`" + f.spelling + "` needs " + argv_told.with_article(f.placeholder) + ", and was given an empty one: `heroes " + c.name + argv_told.operand_said(c) + " " + f.spelling + " <" + f.placeholder + ">`"
 
     # A placeholder that opens with a vowel takes `an` (defect 2541), missing
-    # or empty alike.
-    for given in [["add", "json", "--index"], ["add", "json", "--index", "-C", "app"]]
-        match parse(given, dir_probe: yes_dir)
+    # or empty alike; and a line naming `-C` is told the form ending with its
+    # folder (defect 3122).
+    for pair in [[["add", "json", "--index"], [""]], [["add", "json", "--index", "-C", "app"], [" -C app"]]]
+        match parse(pair[0], dir_probe: yes_dir)
             .ok _  => assert false
-            .err e => assert e.msg == "`--index` needs an address: `heroes add [package] --index <address>`"
+            .err e => assert e.msg == "`--index` needs an address: `heroes add [package] --index <address>" + pair[1][0] + "`"
 
     # A command that takes no file names none in its usage line.
     fetched: [str] = ["fetch", "-C", ""]
@@ -508,7 +510,7 @@ test "a flag the table does not let repeat is refused when given twice, naming b
                     taken @ taken + 1
                 .err e =>
                     assert !f.repeatable && e.code == "bad_usage"
-                    assert e.msg == argv_told.repeated(c, flag: f, first: value_given(f, value: "a1"), second: value_given(f, value: "a2"))
+                    assert e.msg == argv_told.repeated(argv_told.Told(command: c, folder: ""), flag: f, first: value_given(f, value: "a1"), second: value_given(f, value: "a2"))
                     refused @ refused + 1
 
     assert refused > 20 && taken >= 6
@@ -546,7 +548,9 @@ test "the folder new makes and the package add adds are named as what they are (
         [["new", "my", "app"], ["`new` makes one folder, and was given two names, `my` and `app`: `heroes new <name>`"]]
         [
             ["add", "json", "yaml"]
-            ["`add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add` once for each"]
+            [
+                "`add` adds one package at a time, and was given two, `json` and `yaml`: run `heroes add <package>` once for each"
+            ]
         ]
         [
             ["check", "a.hero", "b.hero"]
@@ -561,7 +565,7 @@ test "the folder new makes and the package add adds are named as what they are (
         [["grammar", "x.hero"], ["`grammar` takes nothing after its name, and was given `x.hero`: `heroes grammar`"]]
         [
             ["new", "x", "--", "y"]
-            ["`--` passes arguments to the program, and `new` does not run one — only `heroes run` does"]
+            ["`--` passes arguments to the program, and `new` does not run one — only `run` does"]
         ]
     ]
 
@@ -569,6 +573,31 @@ test "the folder new makes and the package add adds are named as what they are (
         match parse(one[0], dir_probe: yes_dir)
             .ok _  => assert false
             .err e => assert e.code == "bad_usage" && e.msg == one[1][0]
+
+# Defect 3122: a form a refusal of the line names, for a command that takes
+# `-C`, ends with the folder the line's `-C` gives, wherever `-C` stands,
+# before or after the word refused, quoted as a shell takes it whole; a form
+# of `-C` itself names its own `<folder>`, and a line with no `-C`, or one
+# whose `-C` is given no folder, names none.
+test "every form a refused line is told acts on the folder its -C names, wherever -C stands (defect 3122)"
+    told_fetch = "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch -C app` places every package the program's `heroes.toml` names, and `heroes add <package> -C app` adds one"
+
+    for line in [["fetch", "json", "-C", "app"], ["fetch", "-C", "app", "json"]]
+        assert told(line, probe: yes_dir) == told_fetch
+
+    assert told(["fetch", "json", "-C", "my app"], probe: yes_dir) == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch -C 'my app'` places every package the program's `heroes.toml` names, and `heroes add <package> -C 'my app'` adds one"
+    assert told(["fetch", "json"], probe: yes_dir) == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
+    assert told(["fetch", "json", "-C", "-x"], probe: yes_dir) == "`fetch` takes nothing but its flags, and was given `json`: `heroes fetch` places every package the program's `heroes.toml` names, and `heroes add <package>` adds one"
+    assert told(["add", "json", "extra", "-C", "app"], probe: yes_dir) == "`add` adds one package at a time, and was given two, `json` and `extra`: run `heroes add <package> -C app` once for each"
+    assert told(["add", "", "-C", "app"], probe: yes_dir) == "`add` was given an empty package, which names none: `heroes add json -C app`, or `--path` and a folder"
+    assert told(["add", "json", "--index", "-C", "app"], probe: yes_dir) == "`--index` needs an address: `heroes add [package] --index <address> -C app`"
+    assert told(["add", "json", "-C", "app", "--tag"], probe: yes_dir) == "`--tag` needs a tag: `heroes add [package] --tag <tag> -C app`"
+    assert told(["add", "json", "-C", "app", "-C", "app"], probe: yes_dir) == "`-C` takes one folder, and was given two, `app` and `app`: give it once, `heroes add [package] -C <folder>`"
+    assert told(["new", "-C", "my app"], probe: yes_dir) == "`new` needs the name of the folder it makes: `heroes new <name> -C 'my app'`, or `heroes new <name> --package -C 'my app'` for a package"
+    assert told(["new", "my", "app", "-C", "it's"], probe: yes_dir) == "`new` makes one folder, and was given two names, `my` and `app`: `heroes new <name> -C 'it'\\''s'`"
+    assert told(["new", "", "-C", "$HOME"], probe: yes_dir) == "`new` was given an empty name, which names no folder: `heroes new <name> -C '$HOME'`"
+    assert told(["check", "a.hero", "b.hero"], probe: yes_dir) == "`check` takes one file, and was given two, `a.hero` and `b.hero`: `heroes check <file.hero>`"
+    assert argv_told.folder_given(cli_table.commands()[0], given: ["lex", "-C", "app"]) == ""
 
 # Defect 3095: a line given more operands than its command reads is told how
 # many and which, where it was told *two were given* whatever the count, the
@@ -606,12 +635,12 @@ test "a line given more operands than its command reads is told how many and whi
         [
             ["add", "json", "yaml", "toml"]
             [
-                "`add` adds one package at a time, and was given three, `json`, `yaml` and `toml`: run `heroes add` once for each"
+                "`add` adds one package at a time, and was given three, `json`, `yaml` and `toml`: run `heroes add <package>` once for each"
             ]
         ]
         [
             ["doc", "a", "b", "c"]
-            ["`doc` reads one module, and was given three, `a`, `b` and `c`: run `heroes doc` once for each"]
+            ["`doc` reads one module, and was given three, `a`, `b` and `c`: run `heroes doc <module>` once for each"]
         ]
         [
             ["fetch", "json", "yaml"]
@@ -672,6 +701,10 @@ test "a line given more operands than its command reads is told how many and whi
                 alone @ alone.push(operands[placed])
                 placed @ placed + 1
 
+            # A line naming `-C` is told forms ending with its folder (defect
+            # 3122), so the operands alone are given it too.
+            if argv_told.folder_given(c, given: mixed).len() > 0
+                alone @ alone.push("-C").push("v")
             said = told(alone, probe: yes_dir)
             assert said != "" && told(mixed.push("--").push("after"), probe: yes_dir) == said
             asked @ asked + 1
@@ -711,20 +744,20 @@ test "a long flag takes its value after =, every check of the next word's form a
                 long_rows @ long_rows + 1
                 assert value_of(parse(given.push(f.spelling + "=-x"), dir_probe: yes_dir).must(), spelling: f.spelling).must() == "-x"
                 assert value_of(parse(given.push(f.spelling + "=a=b"), dir_probe: yes_dir).must(), spelling: f.spelling).must() == "a=b"
-                assert told(given.push(f.spelling + "="), probe: yes_dir) == argv_told.value_empty(c, flag: f)
+                assert told(given.push(f.spelling + "="), probe: yes_dir) == argv_told.value_empty(argv_told.Told(command: c, folder: ""), flag: f)
                 probed = told(given.push(f.spelling + "=/ghost"), probe: no_dir)
                 assert probed == told(given.push(f.spelling).push("/ghost"), probe: no_dir) && probed != "" == f.directory
 
                 for twice in [given.push(f.spelling + "=a").push(f.spelling).push("b"), given.push(f.spelling).push("a").push(f.spelling + "=b")]
                     match parse(twice, dir_probe: yes_dir)
                         .ok inv => assert f.repeatable && values_of(inv, spelling: f.spelling) == ["a", "b"]
-                        .err e  => assert !f.repeatable && e.msg == argv_told.repeated(c, flag: f, first: ok("a"), second: ok("b"))
+                        .err e  => assert !f.repeatable && e.msg == argv_told.repeated(argv_told.Told(command: c, folder: ""), flag: f, first: ok("a"), second: ok("b"))
 
-                assert told(given.push(f.spelling).push("-x"), probe: yes_dir) == argv_told.value_dashed(c, flag: f, next: "-x")
+                assert told(given.push(f.spelling).push("-x"), probe: yes_dir) == argv_told.value_dashed(argv_told.Told(command: c, folder: ""), flag: f, next: "-x")
             else
                 if f.value
                     short_rows @ short_rows + 1
-                assert told(given.push(f.spelling + "=x"), probe: yes_dir) == argv_told.attached_refused(c, flag: f, given: f.spelling + "=x")
+                assert told(given.push(f.spelling + "=x"), probe: yes_dir) == argv_told.attached_refused(argv_told.Told(command: c, folder: ""), flag: f, given: f.spelling + "=x")
 
     assert long_rows == 18 && short_rows == 6
 

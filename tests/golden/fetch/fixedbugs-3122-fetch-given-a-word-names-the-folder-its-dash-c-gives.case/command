@@ -1,0 +1,6 @@
+cd <work> && fetch json -C app
+cd <work> && fetch -C app json
+cd <work> && fetch -C app
+cd <work> && add json extra -C app
+cd <work> && add json --index -C app
+cd <work> && add json -C app
