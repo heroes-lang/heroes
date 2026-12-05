@@ -1097,6 +1097,24 @@ function walked_calls(why: i64) -> bool
             code: codes.FAILED,
             words: "the system did not tell which process group the child that names the group stands in (system error 0)"
         )
+
+    # The layer's own refusals of the terminal's calls (defect 3112), made
+    # by the face's case (`process.hero`) and fed here as every row is.
+    if why == hero_proc.HERO_PROC_WHY_NO_TERMINAL
+        return fed(
+            why: why,
+            number: 25,
+            code: codes.UNSUPPORTED,
+            words: "the stream is no terminal, and only a terminal has a group in front (system error 25)"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_NOT_CONTROLLING
+        return fed(
+            why: why,
+            number: 25,
+            code: codes.UNSUPPORTED,
+            words: "the stream is a terminal, and not this program's controlling terminal, the one whose group in front alone this program may set or read (system error 25)"
+        )
     print(f"reason {why}: no walk knows it")
     return false
 
@@ -1120,6 +1138,8 @@ function owed_calls() -> [i64]
         hero_proc.HERO_PROC_WHY_TERMINAL_DESCRIPTOR
         hero_proc.HERO_PROC_WHY_TERMINAL_REFUSED
         hero_proc.HERO_PROC_WHY_GROUP_READ_REFUSED
+        hero_proc.HERO_PROC_WHY_NO_TERMINAL
+        hero_proc.HERO_PROC_WHY_NOT_CONTROLLING
     ]
 
 # The row of `why` walked on Windows, unrun on the day it was written: seven
