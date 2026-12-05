@@ -1,0 +1,100 @@
+# Rule 7 of the runtime suite (`suite_runtime.hero`): every member of the
+# platform layer compiles alone on this machine, against this machine's own C
+# library and system headers (defect 3130).
+#
+# **WHY IT IS A CHECK.** A program whose groups say `layer` is built with
+# every member of the layer, whatever it calls of them, so one member that
+# does not compile on a platform refuses every such program there
+# (`compiler/cli/layer_refused.hero`). On 2026-12-05 the Windows box read
+# exactly that at the round's head `7150fee57`: `hero_printing.c`'s reason
+# table held the Windows SDK's `HRESULT_FROM_WIN32`, an inline function in C,
+# in two static rows, and clang refused the member (*initializer element is
+# not a compile-time constant*), so no Rebel driver with a layer built on
+# Windows. The commit that wrote the table had checked its Windows arm with
+# `zig cc` against mingw-w64's headers, where the same name is a constant
+# macro; no Windows leg ran it. A member's arms are judged where they are
+# compiled, by the headers that machine holds, and this rule is that judge on
+# every leg of the CI, Windows' among them, in a second each on this Mac.
+#
+# **THE WORDS** are the dialect and the two definitions every compile of the
+# compiler's carries (`compiler/cli/flags.hero`, `flags()`), the ones that
+# decide whether a text compiles at all; the warnings a build turns into
+# errors are the layer's own compile's to judge, which the compiler's tests
+# make of every member on every leg (`cli/layer.hero`'s archives).
+
+use floors
+use report
+use shell
+use strings
+
+constant WORDS: [str]
+    [
+        "-std=gnu11"
+        "-D_USE_MATH_DEFINES"
+        "-D_CRT_SECURE_NO_WARNINGS"
+        "-fsyntax-only"
+    ]
+
+# Every member of the layer under `layer` among `sources`, each compiled
+# alone with `-I runtime`, a refusal told with the member's path and clang's
+# words; the count held to `floor`, Rule 4's.
+function keep_compiles(@r: report.Report, scratch: str, sources: [str], runtime: str, layer: str, floor: i64)
+    refused: [str] @= []
+    members: i64 @= 0
+
+    for path in sources
+        if !is_member(path: path, layer: layer)
+            continue
+        members @ members + 1
+        words: [str] @= ["clang"]
+
+        for word in WORDS
+            words @ words.push(word)
+
+        words @ words.push("-I")
+        words @ words.push(runtime)
+        words @ words.push(path)
+        ran = shell.attempted(scratch: scratch, program: "clang", words: words)
+
+        if ran.is_err()
+            refused @ refused.push("    " + path + ": clang could not be asked: " + shell.refusal(ran))
+            continue
+
+        if ran.must().code != 0
+            refused @ refused.push(
+                "    " + path + ", `clang " + words.slice(from: 1, to: words.len()).join(" ") + "`:\n" + ran.must().err
+            )
+
+    if refused.len() > 0
+        report.keep_failure(
+            @r,
+            label: "runtime/members",
+            detail: "  a member of the platform layer does not compile alone on this machine, so every program whose groups say `layer` is refused here (defect 3130):\n" + refused.join("\n")
+        )
+    else
+        report.keep_pass(@r)
+
+    floors.check(
+        @r,
+        label: "runtime/members",
+        found: members,
+        floor: floor,
+        what: "members of the platform layer compiled"
+    )
+
+# Whether `path` is a member of the layer under `layer`: a `hero_*.c` directly
+# there, Rule 4's selection.
+function is_member(path: str, layer: str) -> bool
+    if !strings.has_prefix(s: path, prefix: layer)
+        return false
+    name = path.slice(from: layer.len(), to: path.len())
+    return strings.has_suffix(s: name, suffix: ".c") && strings.has_prefix(s: name, prefix: "hero_") && !strings.contains(s: name, substr: "/")
+
+## Tests
+
+test "a member is a hero_*.c directly under the layer's folder, nothing beneath it and no header"
+    assert is_member(path: "runtime/platform/hero_printing.c", layer: "runtime/platform/")
+    assert !is_member(path: "runtime/platform/hero_printing_cups.h", layer: "runtime/platform/")
+    assert !is_member(path: "runtime/platform/sub/hero_x.c", layer: "runtime/platform/")
+    assert !is_member(path: "runtime/parts/alloc.c", layer: "runtime/platform/")
+    assert !is_member(path: "runtime/platform/other.c", layer: "runtime/platform/")
