@@ -44,6 +44,9 @@ first page rather than left for a reader to find.
 [The symbiosis](https://heroes-lang.org/about/symbiosis/), on the site, says
 who does what, how other machines check the machine's work, and why some of
 them must know nothing about the project.
+Heroes tries to follow, as far as it can, the principles of
+[No AI Slop](https://www.slopmanifesto.com/), a manifesto written by the
+speakers and attendees of AIE Code Summit 2026.
 
 ## Why this exists
 
