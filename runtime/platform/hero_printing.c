@@ -484,6 +484,16 @@ int64_t hero_printing_job(const char *printer, int64_t job, void *buffer, uint64
 /* An HRESULT as the number a row holds and `hero_printing_last_os_error`
  * answers: its 32 bits unsigned. */
 #define HERO_PRINTING_HR(hr) ((int64_t)(DWORD)(hr))
+/* A Win32 error as an HRESULT, a constant a static row can hold (defect
+ * 3130). The Windows SDK's `HRESULT_FROM_WIN32` is an inline function in C
+ * (`winerror.h` of 10.0.26100.0, lines 30333 to 30349: *if you still need
+ * the macro, you can use __HRESULT_FROM_WIN32(x)*), which C refuses in a
+ * static initializer, and mingw-w64's is the same macro or an inline function
+ * by `INLINE_HRESULT_FROM_WIN32`; `__HRESULT_FROM_WIN32` is the constant
+ * macro in both (mingw-w64's `winerror.h`, as zig 0.15.2 carries it, line
+ * 3393). The rows and the timeout `hero_printing_await` gives itself are
+ * spelled by it alike, so the number the call answers is the row's. */
+#define HERO_PRINTING_HR_WIN32(code) __HRESULT_FROM_WIN32(code)
 
 /* **EVERY REASON A CALL OF THIS ARM FAILS FOR, ITS KIND AND ITS WORDS, IN ONE
  * TABLE** (lane b41-errno-sys, 2026-12-04; the shape of
@@ -537,7 +547,7 @@ static const hero_reason hero_printing_reasons[] = {
      "the system refuses this to the program: the printer's security does not let it (HRESULT {number}, "
      "E_ACCESSDENIED)"},
     {HERO_PRINTING_WHY_HR_UNKNOWN_PRINTER, HERO_PRINTING_AT_EVERY, HERO_PRINTING_NOT_FOUND, true,
-     HERO_PRINTING_HR(HRESULT_FROM_WIN32(ERROR_INVALID_PRINTER_NAME)), HERO_REASON_NONE,
+     HERO_PRINTING_HR(HERO_PRINTING_HR_WIN32(ERROR_INVALID_PRINTER_NAME)), HERO_REASON_NONE,
      "no printer of that name is known to the spooler, local or connected (HRESULT {number})"},
     {HERO_PRINTING_WHY_CLASS_MISSING, HERO_PRINTING_AT_EVERY, HERO_PRINTING_UNSUPPORTED, true,
      HERO_PRINTING_HR(REGDB_E_CLASSNOTREG), HERO_REASON_NONE,
@@ -635,7 +645,7 @@ static const hero_reason hero_printing_reasons[] = {
     {HERO_PRINTING_WHY_DOCUMENT_REFUSED, HERO_PRINTING_AT_DOCUMENT, HERO_PRINTING_OTHER, true, HERO_REASON_ANY,
      HERO_REASON_NONE, "the system's PDF renderer could not open the document (HRESULT {number})"},
     {HERO_PRINTING_WHY_LOAD_SLOW, HERO_PRINTING_AT_LOAD, HERO_PRINTING_OTHER, true,
-     HERO_PRINTING_HR(HRESULT_FROM_WIN32(ERROR_TIMEOUT)), HERO_REASON_NONE,
+     HERO_PRINTING_HR(HERO_PRINTING_HR_WIN32(ERROR_TIMEOUT)), HERO_REASON_NONE,
      "the system's PDF renderer did not finish reading the document in the 120 seconds this layer waits (HRESULT "
      "{number}, a timeout)"},
     {HERO_PRINTING_WHY_LOAD_CANCELLED, HERO_PRINTING_AT_LOAD, HERO_PRINTING_OTHER, true, HERO_PRINTING_HR(E_ABORT),
@@ -1631,7 +1641,7 @@ static HRESULT hero_printing_await(void *operation, void **result) {
         (void)((HRESULT(STDMETHODCALLTYPE *)(void *, HRESULT *))HERO_SLOT(info, 8))(info, &code);
         hr = FAILED(code) ? code : E_FAIL;
     } else if (SUCCEEDED(hr) && status != 1) {
-        hr = status == 0 ? HRESULT_FROM_WIN32(ERROR_TIMEOUT) : E_ABORT;
+        hr = status == 0 ? HERO_PRINTING_HR_WIN32(ERROR_TIMEOUT) : E_ABORT;
     }
     hero_printing_release(info);
     if (FAILED(hr)) {

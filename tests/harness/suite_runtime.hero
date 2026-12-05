@@ -54,7 +54,13 @@
 #    266's R1, defect 2865): `tests/runtime/hero_printing_cups.c` compiled by
 #    clang on every Darwin and Linux leg, red where CUPS's header is missing,
 #    never a skip, since the member reads no `cups.h` in a program's build.
-#    The one rule here that asks clang; Rule 6 below says why.
+#    The first rule here that asks clang; Rule 6 below says why.
+# 7. Every member of the platform layer compiles alone on this machine,
+#    against its own C library and system headers (defect 3130): the Windows
+#    SDK refused `hero_printing.c` at the round of batch 41, whose Windows arm
+#    had been read by `zig cc` against mingw-w64's headers alone, so every
+#    program whose groups say `layer` was refused on Windows.
+#    `tests/harness/layer_compiles.hero` carries it.
 #
 # COMMENTS AND STRING LITERALS ARE NOT CODE, and this suite would be
 # noise without that. `runtime/parts/run.c:484` contains the sentence
@@ -65,6 +71,7 @@
 # proves it did not blank everything.
 
 use floors
+use layer_compiles
 use report
 use shell
 use strings
@@ -572,6 +579,14 @@ function run_all(scratch: str) -> report.Report?
     keep_layer(@r, sources: sources)
     keep_environment(@r, sources: every)
     keep_cups(@r, scratch: scratch)
+    layer_compiles.keep_compiles(
+        @r,
+        scratch: scratch,
+        sources: sources,
+        runtime: RUNTIME,
+        layer: LAYER,
+        floor: LEAST_LAYER_MEMBERS
+    )
     return ok(r)
 
 # Rule 1: every allocation in the runtime happens in one file.
