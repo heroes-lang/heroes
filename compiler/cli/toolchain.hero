@@ -35,6 +35,7 @@ use cli/deps
 use cli/digest
 use cli/environment
 use cli/flags
+use cli/frozen
 use cli/io
 use cli/link_flags
 use cli/opening
@@ -83,8 +84,13 @@ record Toolchain
     # not a call because the per-module path asks for it once per
     # translation unit: on the compiler's own source that was 157 shell
     # `cat` invocations and 25 MB of hashing (162 KB × 157) for one
-    # answer that cannot change during a build. Located once, here.
+    # answer that cannot change during a build. Located once, here. Since
+    # defect 3110 it is the key of the frozen copy `frozen` maps, the bytes
+    # every compile of the runtime's own files reads (`cli/frozen.hero`).
     runtime_key: str
+    # The overlay mapping the runtime's files to that copy, which each such
+    # compile takes as `frozen.words` gives it; "" where none was made.
+    frozen: str
     # THE C COMPILER AND THE FLAGS EVERY OBJECT IS COMPILED UNDER, hashed
     # (defect 122, panel 182's item 4): what `clang_floor.identity` says this
     # machine's clang will run for the unoptimised build's words
@@ -119,7 +125,7 @@ function locate_toolchain(hint: str, fingerprint: str) -> Toolchain?
 
 # The toolchain over the runtime at `runtime`, whose two files read.
 function toolchain_at(runtime: str, fingerprint: str) -> Toolchain?
-    gathered = runtime_key.each_file(runtime)?
+    kept = frozen.made(runtime: runtime, build: "build")?
 
     # Asked with the unoptimised build's words, its `-g` among them, so the kind
     # `-g` means to this clang (`standalone` on this Mac, `constructor` on
@@ -134,7 +140,8 @@ function toolchain_at(runtime: str, fingerprint: str) -> Toolchain?
             runtime: runtime,
             build: "build",
             fingerprint: fingerprint_of(release: fingerprint, sources: hero_program_sources()),
-            runtime_key: digest.digest(gathered),
+            runtime_key: kept.key,
+            frozen: kept.overlay,
             compiler_key: digest.digest(asked.join(" ") + "|" + answer_text(said)),
             compiler_banner: clang_floor.banner(said.default("")),
             target: clang_floor.target(said.default("")),
@@ -250,12 +257,11 @@ function object_words(t: Toolchain, named: str) -> [str]
 # and keyed, as a unit's opening is, and nothing is served warm without it.
 function runtime_object(t: Toolchain, level: str, sanitize: bool) -> str?
     memo: {str: str} @= {}
-    reach = opening.of_runtime(
-        build: t.build,
-        runtime: t.runtime,
-        words: flags.level_words(level: level, sanitize: sanitize),
-        @memo
+    words = strings.with_all(
+        list: frozen.words(overlay: t.frozen, runtime: t.runtime),
+        more: flags.level_words(level: level, sanitize: sanitize)
     )
+    reach = opening.of_runtime(build: t.build, runtime: t.runtime, words: words, @memo)
     key = digest.digest(
         t.fingerprint + "|" + t.compiler_key + "|" + build_words(level: level, sanitize: sanitize) + "|" + t.runtime_key + "|reaches:" + opening.key_text(reach)
     )
@@ -270,7 +276,7 @@ function runtime_object(t: Toolchain, level: str, sanitize: bool) -> str?
     depfile = publish.private_name(stem + ".d")
     staged = publish.private_name(stem + ".o")
     err_path = publish.private_name(stem + ".clang-stderr.txt")
-    line: [str] @= strings.with_all(list: ["clang"], more: flags.level_words(level: level, sanitize: sanitize))
+    line: [str] @= strings.with_all(list: ["clang"], more: words)
 
     line @ strings.with_all(
         list: line,

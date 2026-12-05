@@ -48,6 +48,7 @@ use cli/deps
 use cli/digest
 use cli/files
 use cli/flags
+use cli/frozen
 use cli/layer_reach
 use cli/layer_refused
 use cli/layer_swift
@@ -70,13 +71,16 @@ use cli/toolchain
 # the runtime has no layer. Compiled once per key, which names those Swift
 # members, then served. A build asks it through `layer_reach.for_build`.
 function archive(t: toolchain.Toolchain, level: str, sanitize: bool, swift: [str]) -> [str]?
-    members = runtime_key.layer_members(t.runtime)?
+    members = frozen.layer_members(overlay: t.frozen, runtime: t.runtime)?
     none: [str] = []
 
     if members.len() == 0
         return ok(none)
     memo: {str: str} @= {}
-    words = flags.level_words(level: level, sanitize: sanitize)
+    words = strings.with_all(
+        list: frozen.words(overlay: t.frozen, runtime: t.runtime),
+        more: flags.level_words(level: level, sanitize: sanitize)
+    )
 
     # `build/` first, where the reach's listings are written: Debian clang
     # 22.1.8 refuses an `-MF` into a folder that is not there (exit 1, *error
@@ -670,3 +674,43 @@ test "an archive stands with the record of what its members need, and is archive
     assert publish.same_bytes(one: a, other: first)
     assert read_file(supplied_kept.layer_needs_path(a)).must() == listed_needs
     assert !process.remove_tree(t.build).is_err()
+
+# Defect 3110, the issue's own shape made deterministic: the key is taken, a
+# member is edited, the archive is built, the member is restored. The restored
+# runtime keys as the first and is served that archive, so it must hold the
+# bytes the key names: until the repair it held the edit, which every later
+# build of the restored bytes linked at exit 0 (`cli/frozen.hero`).
+test "an archive holds the member bytes its key names: a member edited after the key and restored after the archive is never served (defect 3110)"
+    dir = "build/selftest-layer-frozen-3110"
+    copy = dir + "/runtime"
+    assert !process.remove_tree(dir).is_err()
+    assert !runtime_key.copy_made(runtime: "runtime", copy: copy).is_err()
+    t: toolchain.Toolchain @= toolchain.toolchain_at(runtime: copy, fingerprint: "port-test").must()
+    t.build @ dir + "/out"
+    member = copy + "/platform/hero_time.c"
+    kept = read_file(member).must()
+    assert !write_file(path: member, text: kept + "\nint heroes_3110_edited_after_the_key(void) { return 3110; }\n").is_err()
+    a = archive(t, level: "-O0", sanitize: false, swift: layer_reach.no_members()).must()[0]
+    assert !write_file(path: member, text: kept).is_err()
+    u: toolchain.Toolchain @= toolchain.toolchain_at(runtime: copy, fingerprint: "port-test").must()
+    u.build @ t.build
+    assert u.runtime_key == t.runtime_key
+    assert archive(u, level: "-O0", sanitize: false, swift: layer_reach.no_members()).must()[0] == a
+
+    for one in defined_by(t, path: a)
+        assert one.name != "heroes_3110_edited_after_the_key"
+
+    assert !process.remove_tree(dir).is_err()
+
+# The runtime's own object, the same shape (defect 3110): `runtime.c` edited
+# after the key into a text clang refuses is not what the object compiles.
+test "the runtime's object compiles the bytes its key names: runtime.c edited after the key changes nothing it compiles (defect 3110)"
+    dir = "build/selftest-runtime-frozen-3110"
+    copy = dir + "/runtime"
+    assert !process.remove_tree(dir).is_err()
+    assert !runtime_key.copy_made(runtime: "runtime", copy: copy).is_err()
+    t: toolchain.Toolchain @= toolchain.toolchain_at(runtime: copy, fingerprint: "port-test").must()
+    t.build @ dir + "/out"
+    assert !write_file(path: copy + "/runtime.c", text: read_file(copy + "/runtime.c").must() + "#error \"edited after the key (defect 3110)\"\n").is_err()
+    assert !toolchain.runtime_object(t, level: "-O0", sanitize: false).is_err()
+    assert !process.remove_tree(dir).is_err()
