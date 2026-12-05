@@ -8,7 +8,20 @@
  * 7.14 holds `signal` and `raise` alone, read): the Windows target's C
  * refuses this header, so the net builds the case nowhere there
  * (`tests/harness/platform_skips.hero`, `unbuildable_on_windows`). Nothing
- * here allocates or prints. */
+ * here allocates or prints.
+ *
+ * HOW DEEP IS READ FROM THE FRAMES THEMSELVES, `__builtin_frame_address(0)`,
+ * never from a local's address (lane b41-linuxci): where AddressSanitizer's
+ * use-after-return detection is on, Linux's default and Darwin's where
+ * `ASAN_OPTIONS` asks, an instrumented function's locals stand on the
+ * sanitizer's fake stack, one region a frame size, and the distance between
+ * the handler's local and `pc_run`'s was the distance between two regions:
+ * 4097 KiB on the CI's Linux x86-64 leg at `--sanitize` (main at 089476783),
+ * 2048 on this Mac with `detect_stack_use_after_return=1`, where no handler
+ * nested. A frame's own address is the thread's stack under every sanitizer:
+ * read so, the case reads 1 there and at -O0 and -O2, and a handler made to
+ * nest on purpose, 300 deep, reads 374 KiB plain and 375 under the fake
+ * stack (lane b41-linuxci's control, 2026-12-05). */
 #if defined(__APPLE__)
 #define _DARWIN_C_SOURCE 1
 #elif !defined(_GNU_SOURCE)
@@ -28,8 +41,7 @@ static _Atomic uintptr_t pc_low = UINTPTR_MAX;
 
 static void pc_counted(int sig) {
     (void)sig;
-    volatile char here = 0;
-    uintptr_t a = (uintptr_t)&here;
+    uintptr_t a = (uintptr_t)__builtin_frame_address(0);
     uintptr_t was = atomic_load(&pc_low);
     while (a < was && !atomic_compare_exchange_weak(&pc_low, &was, a)) {
     }
@@ -61,8 +73,7 @@ static inline int64_t pc_run(void) {
     sa.sa_flags = SA_NODEFER;
     if (sigaction(SIGPROF, &sa, NULL) != 0) return -1;
     pc_target = pthread_self();
-    volatile char top = 0;
-    uintptr_t from = (uintptr_t)&top;
+    uintptr_t from = (uintptr_t)__builtin_frame_address(0);
     sigset_t prof, was;
     sigemptyset(&prof);
     sigaddset(&prof, SIGPROF);
