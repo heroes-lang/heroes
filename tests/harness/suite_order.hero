@@ -57,6 +57,15 @@ constant MARK: str
 constant WALK: str
     "keys("
 
+# What a count of the keys reads: `keys(m).len()`, or `len(keys(m))`, the
+# same call in its other spelling (UFCS). A count is the same in every order,
+# so a `keys(` whose result goes to it alone observes none (`walks_keys`).
+constant COUNTED: str
+    ".len()"
+
+constant COUNTING: str
+    "len("
+
 # Floors. They exist for the reason `suite_layout`'s does — a sweep that reaches
 # nothing reports green — and they are floors rather than equalities, so deleting
 # a map does not turn a refactor red.
@@ -94,11 +103,20 @@ constant WALK: str
 # **145 marks and 153 walks at M-rebel-library's close, 2026-12-02**, told by
 # this suite as `FLOOR order` at push 6's gate B on this Mac (`eb2fcd4cc`),
 # the one machine whose log read it, past a quarter above both floors.
+#
+# **153 to 150 walks on 2026-12-05**, measured by this suite and by its rule
+# read again by hand over the same tree: the six lines a count of keys stands
+# on, `keys(m).len()` (`fingerprint`, `layer_libraries`, `closure` twice,
+# `bpe`, `written_refusals`), were counted as walks while the check asked the
+# spelling, and are none since it asks whether the keys are walked
+# (`walks_keys`); 156 by the old reading, 150 by the new, no walk of the tree
+# removed. A reading that stops counting what was never a walk is the other
+# reason a walks floor moves down.
 constant LEAST_MARKS: i64
     145
 
 constant LEAST_WALKS: i64
-    153
+    150
 
 function run_all(scratch: str) -> report.Report?
     r: report.Report @= report.empty()
@@ -130,7 +148,7 @@ function run_all(scratch: str) -> report.Report?
             if is_mark(rows[at])
                 marks @ marks + 1
 
-            if code[at] && !is_comment(rows[at]) && strings.contains(s: rows[at], substr: WALK)
+            if code[at] && !is_comment(rows[at]) && walks_keys(rows[at])
                 walks @ walks + 1
 
                 if !marked_above(rows, at: at)
@@ -224,6 +242,103 @@ function is_comment(row: str) -> bool
 function starts_indented(row: str) -> bool
     return row[0] == 32 || row[0] == 9
 
+# Whether `row` walks a map's keys: whether one `keys(` on it hands the keys
+# to anything but a count of them. The check asked the spelling until
+# 2026-12-05, when `check/written_refusals.hero` (defect 3053) wrote `if
+# keys(refused).len() > 0` and was refused a mark for a length, which no order
+# can change; four counts in the tree carried `# ORDER: none` for that alone.
+# So the call's argument is read to its closing bracket, every literal in it
+# skipped whole, and what stands around the call decides: `.len()` after it,
+# or `len(` before it with its `)` after. A call its line does not close is
+# read as a walk, the safe direction, and so is any other use.
+function walks_keys(row: str) -> bool
+    at: i64 @= 0
+
+    while at + WALK.len() <= row.len()
+        if !stands(row: row, at: at, text: WALK)
+            at @ at + 1
+            continue
+        close = closing(row, from: at + WALK.len())
+
+        if close < 0 || !counted(row, opened: at, close: close)
+            return true
+        at @ close + 1
+
+    return false
+
+# Whether the `keys(` call opened at `opened` and closed at `close` is read by
+# a count alone: `.len()` straight after it, or as the one argument of a
+# `len(` that is a word of its own.
+function counted(row: str, opened: i64, close: i64) -> bool
+    if stands(row: row, at: close + 1, text: COUNTED)
+        return true
+    before = opened - COUNTING.len()
+
+    if before < 0 || !stands(row: row, at: before, text: COUNTING) || !stands(row: row, at: close + 1, text: ")")
+        return false
+    return before == 0 || !word_byte(row[before - 1])
+
+# The index of the `)` closing the bracket opened just before `from`, or -1
+# where the line ends first; a string or a character literal is skipped whole,
+# so a bracket inside one is no bracket.
+function closing(row: str, from: i64) -> i64
+    depth: i64 @= 1
+    at: i64 @= from
+
+    while at < row.len()
+        byte = row[at]
+
+        if byte == '"' || byte == '\''
+            at @ past_literal(row, at: at)
+            continue
+
+        if byte == '('
+            depth @ depth + 1
+        else if byte == ')'
+            depth @ depth - 1
+
+            if depth == 0
+                return at
+        at @ at + 1
+
+    return -1
+
+# The index just past the literal whose quote stands at `at`: past its closing
+# quote, an escaped one passed over, or the line's end where nothing closes it.
+function past_literal(row: str, at: i64) -> i64
+    quote = row[at]
+    k: i64 @= at + 1
+
+    while k < row.len()
+        if row[k] == '\\'
+            k @ k + 2
+            continue
+
+        if row[k] == quote
+            return k + 1
+        k @ k + 1
+
+    return row.len()
+
+# Whether `text` stands in `row` at `at`.
+function stands(row: str, at: i64, text: str) -> bool
+    if at < 0 || at + text.len() > row.len()
+        return false
+    k: i64 @= 0
+
+    while k < text.len()
+        if row[at + k] != text[k]
+            return false
+        k @ k + 1
+
+    return true
+
+# Whether `byte` may stand inside a name, `.` with it, so `x.len(` and
+# `strlen(` are no `len(`.
+function word_byte(byte: u8) -> bool
+    letter = byte >= 'a' && byte <= 'z' || byte >= 'A' && byte <= 'Z'
+    return letter || byte >= '0' && byte <= '9' || byte == '_' || byte == '.'
+
 # The modules among the walk's `files`: each `.hero`, but those of a placed
 # tree.
 function modules_of(files: [str]) -> [str]
@@ -294,3 +409,23 @@ test "a placed tree's module is no module of the compiler's walk (feature 2425)"
         "compiler/cli/notes.md"
     ]
     assert modules_of(walked) == ["compiler/main.hero", "compiler/cli/process.hero"]
+
+# A count of the keys observes no order, in either spelling; every other use
+# of them, a second call beside a count, a bracket inside a literal of the
+# argument and a call its line leaves open are walks (2026-12-05).
+test "a count of a map's keys is no walk, and every other use of them is one"
+    assert !walks_keys("    if keys(refused).len() > 0")
+    assert !walks_keys("    return len(keys(seen))")
+    assert !walks_keys("    if keys(left).len() != keys(right).len()")
+    assert !walks_keys("    assert alone.keys().len() == names.keys().len()")
+    assert !walks_keys("    n = keys(m[\")\"]).len()")
+    assert !walks_keys("    for k in values")
+    assert walks_keys("    for word in keys(got)")
+    assert walks_keys("    for k in sort(keys(m))")
+    assert walks_keys("    return keys(m)")
+    assert walks_keys("    if keys(a).len() > 0 && keys(b)[0] == 1")
+    assert walks_keys("    first = keys(m)[0].len()")
+    assert walks_keys("    n = strlen(keys(m))")
+    assert walks_keys("    n = len(keys(m)) + len(keys(m).push(1))")
+    assert walks_keys("    n = keys(m[\").len()\"]).sum()")
+    assert walks_keys("    for k in keys(")
