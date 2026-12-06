@@ -263,7 +263,11 @@ static const hero_reason hero_serial_reasons[] = {
      "(system error {number})"},
     /* Linux's open(2): a file marked immutable or sealed; Darwin's, which
      * lists no EPERM, answered it for a file System Integrity Protection
-     * keeps (measured, `logs/b41/errno-net/probe/`). */
+     * keeps (measured, `logs/b41/errno-net/probe/`) and for one its owner
+     * marked user-immutable (`hero_serial_test_mark`; measured on Darwin
+     * 27.2.1 with SIP on, 2026-12-07, and unrun with SIP off until the CI's
+     * `macos-26-arm64` reads it: defect 3163, where that image answered the
+     * sealed system file EROFS instead). */
     {HERO_SERIAL_WHY_MARKED, HERO_SERIAL_AT_OPEN, HERO_SERIAL_DENIED, true, EPERM, HERO_REASON_NONE,
      "the file at the path is protected so that none may write it, by a mark of its own or a rule of this "
      "system's (system error {number})"},
@@ -2447,6 +2451,33 @@ int64_t hero_serial_pseudo_path(hero_stream *s, void *buffer, uint64_t count) {
 }
 
 #endif
+
+/* -- for a test of the table: a file none may write ------------------------ */
+
+int64_t hero_serial_test_mark(const char *path, int64_t on) {
+    if (path == NULL || (on != 0 && on != 1)) {
+        hero_serial_fail(HERO_SERIAL_INVALID, 0);
+        return -1;
+    }
+#if defined(__APPLE__)
+    struct stat info;
+
+    /* The file's other flags kept: only the user-immutable one moves. */
+    if (stat(path, &info) != 0) {
+        hero_serial_fail(HERO_SERIAL_OTHER, (int64_t)errno);
+        return -1;
+    }
+    if (chflags(path, on == 1 ? (info.st_flags | UF_IMMUTABLE) : (info.st_flags & ~(uint32_t)UF_IMMUTABLE)) != 0) {
+        hero_serial_fail(HERO_SERIAL_OTHER, (int64_t)errno);
+        return -1;
+    }
+    hero_serial_clear();
+    return 0;
+#else
+    hero_serial_fail(HERO_SERIAL_UNSUPPORTED, 0);
+    return -1;
+#endif
+}
 
 int64_t hero_serial_last_why(void) {
     return hero_serial_why;

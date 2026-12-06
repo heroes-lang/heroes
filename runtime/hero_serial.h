@@ -353,6 +353,18 @@ hero_stream *hero_serial_pseudo(void);
  * this member made that is no controlling side, or a count with no buffer. */
 int64_t hero_serial_pseudo_path(hero_stream *s, void *buffer, uint64_t count);
 
+/* FOR A TEST OF THE TABLE: marks the file at `path` so that none may write
+ * it, its owner included, `on` 1, or takes the mark off, `on` 0; answers 0,
+ * or -1. Darwin's user-immutable flag (`UF_IMMUTABLE`, chflags(2)), which the
+ * file's owner sets and clears with no privilege: a port opened on the marked
+ * file is refused `EPERM`, `HERO_SERIAL_WHY_MARKED` (measured with System
+ * Integrity Protection on; the mark is the file system's, not SIP's), which
+ * is how Rebel's walk of the reasons makes that row (defect 3163). -1: `HERO_SERIAL_INVALID` for a NULL path or an `on`
+ * that is neither, `HERO_SERIAL_UNSUPPORTED` on Linux, which gives its own
+ * mark to a privileged process alone, and on Windows, and
+ * `HERO_SERIAL_OTHER` with the system's number where Darwin refuses it. */
+int64_t hero_serial_test_mark(const char *path, int64_t on);
+
 /* The kind of the last call's failure on this thread, `HERO_SERIAL_OK` after a
  * call that did not fail, and the platform's own number for it (0 where the
  * layer itself refused). */

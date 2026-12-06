@@ -7,9 +7,11 @@
 # reason, it is made, and the reason, the code and the whole message a program
 # reads (`failure.last`) are asserted: a path that names nothing, one that runs
 # through a file, one whose links loop, one holding a name too long, a folder,
-# a file of mode 000 (fed where this user is root, who opens it), Darwin's
-# sealed system file (`EPERM`), a pseudo-terminal's modem lines (`ENOTTY`),
-# and on Linux a pseudo-terminal's parity, which it does not keep, and a speed
+# a file of mode 000 (fed where this user is root, who opens it), on Darwin a
+# file of the walk's own marked so that none may write it (`EPERM`) and the
+# sealed system file (`EPERM` where System Integrity Protection keeps it,
+# `EROFS` where the sealed volume answers first; defect 3163), a
+# pseudo-terminal's modem lines (`ENOTTY`), and on Linux a pseudo-terminal's parity, which it does not keep, and a speed
 # its terminals name no number for. Where it cannot, a descriptor table full,
 # a device unplugged, a socket's file (measured by the lane's C probe,
 # `logs/b41/errno-net/probe/`), its number is fed to the classifier
@@ -33,6 +35,9 @@ extern "hero_os.h"
     function hero_dir_remove_tree(path: cstr lent) -> i64
     function hero_fs_set_mode(path: cstr lent, mode: i64) -> i64
     function hero_fs_symlink(target: cstr lent, name: cstr lent) -> i64
+
+extern "hero_serial.h" layer
+    function hero_serial_test_mark(path: cstr lent, on: i64) -> i64
 
 # The number of a row that stands for every number its stage holds no other
 # row for: the smallest `i64`, which no system's number is.
@@ -502,6 +507,44 @@ function linux_setting(why: i64) -> bool
     _ = hero_stream.close(@c)
     return every
 
+# A file of the walk's own marked user-immutable (`hero_serial_test_mark`),
+# opened as a port: Darwin refuses it `EPERM`, the mark being the file
+# system's and not System Integrity Protection's (defect 3163: the walk asked
+# the sealed system file for this row until then, which SIP refuses `EPERM` on
+# this Mac and the CI's `macos-26-arm64` refused `EROFS`). `walked_all` takes
+# the mark off before it removes the folder.
+function marked(at: str) -> bool
+    why = hero_serial.HERO_SERIAL_WHY_MARKED
+    path = at + "/marked"
+
+    if write_file(path: path, text: "x").is_err()
+        print(f"reason {why}: the file \"{path}\" could not be written")
+        return false
+
+    if hero_serial_test_mark(path.cstr(), on: 1) != 0
+        print(f"reason {why}: the file \"{path}\" could not be marked (system error {hero_serial.last_os_error()})")
+        return false
+    return opened_as(path: path, why: why, fed_too: false)
+
+# Darwin's sealed system file opened as a port, which System Integrity
+# Protection refuses `EPERM` where it keeps the file (this Mac, Darwin
+# 27.2.1, SIP on) and the sealed volume `EROFS` where it answers first (the
+# CI's `macos-26-arm64`, Rebel's run 47688533223, 2026-12-07): the reason the
+# call gave is asserted whole, its kind, its code and its words, and any other
+# answer fails as `MARKED`'s.
+function sealed() -> bool
+    path = "/System/Library/CoreServices/SystemVersion.plist"
+    s @= hero_serial.open(path)
+
+    if s != nullptr
+        _ = hero_stream.close(@s)
+        print(f"reason {hero_serial.HERO_SERIAL_WHY_READ_ONLY}: \"{path}\" opened")
+        return false
+
+    if hero_serial.last_why() == hero_serial.HERO_SERIAL_WHY_READ_ONLY
+        return made(hero_serial.HERO_SERIAL_WHY_READ_ONLY)
+    return made(hero_serial.HERO_SERIAL_WHY_MARKED)
+
 # Whether `why` is walked: made where this machine makes it, and fed to the
 # classifier always.
 function walked(why: i64, at: str) -> bool
@@ -539,7 +582,10 @@ function walked(why: i64, at: str) -> bool
         return opened_as(path: at, why: why, fed_too: false)
 
     if why == hero_serial.HERO_SERIAL_WHY_MARKED && !on_linux()
-        return opened_as(path: "/System/Library/CoreServices/SystemVersion.plist", why: why, fed_too: false)
+        return marked(at)
+
+    if why == hero_serial.HERO_SERIAL_WHY_READ_ONLY && !on_linux()
+        return sealed()
 
     if why == hero_serial.HERO_SERIAL_WHY_NO_SUCH_THING
         return no_lines()
@@ -577,6 +623,7 @@ function walked_all() -> bool
             every @ false
 
     _ = hero_fs_set_mode((at + "/closed").cstr(), mode: 420)
+    _ = hero_serial_test_mark((at + "/marked").cstr(), on: 0)
 
     # The walk's folder is removed whatever the walk found, then its answer
     # read (defect 3127, as defect 3120 in `process`'s walk): the removal
