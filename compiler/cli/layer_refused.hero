@@ -2,8 +2,8 @@
 # the machine the program is built on: the machine's refusal told as the
 # machine's, at exit 2, the member named, where clang stopped and its own
 # words, and that nothing the program says can change it; never `internal
-# error` (design.md §1.12, §4.17, §4.19; panel 266's R2, provisional, author
-# ratification pending, decision 3066; defect 2865). As
+# error` (design.md §1.12, §4.17, §4.19; panel 266's R2, ratified by the
+# author's reading of 2026-12-06, decision 3066; defect 2865). As
 # `cli/runtime_refused.hero` tells clang's refusal of the runtime itself.
 #
 # **What it replaces, measured on this Mac on 2026-12-04** with the round's

@@ -59,8 +59,8 @@ run. Inspection is `--dump-<stage>` (design.md §3.5 has the list); `--json` say
 output, not a dump. One argv table parses the arguments and prints the help, so
 the two cannot disagree.
 
-**How a word is read** (panel 267, 2026-12-04, provisional, author
-ratification pending; defect 2575), `compiler/cli/argv.hero` its reader. A
+**How a word is read** (panel 267, 2026-12-04, ratified by the author's
+reading of 2026-12-06; defect 2575), `compiler/cli/argv.hero` its reader. A
 flag that takes a value takes the next word, or, for a long flag, everything
 after the first `=` of its own word, whatever it opens with: `--only=-x`. The
 next word is refused as a value where it opens with `-`, judged by that first
