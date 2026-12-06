@@ -186,6 +186,17 @@ R11, ratified 2026-10-29). The CI
 is the instrument, and no binary is uploaded. The reasoning and the six choices
 are CL-067 and the decision issue of 2026-09-07.
 
+**`v0.7.0` was moved once** (the author's answers of 2026-12-03, meant as
+*no 0.7.1; 0.7.0 is made when everything is finished*, and *1a*). Placed on
+`f4b5f93e7` that morning, its run read the Windows x86-64 leg red on defect
+3043's case (defect 3048) and Rebel's pipeline twenty programs refused on
+Darwin arm64 (defect 3047), so its `release` job never ran and no page was
+made; it was deleted from GitHub and re-created on the commit that closed
+batches 40 and 41 and refreshed the seed, on 2026-12-06. So `VERSION` moved
+in `f4b5f93e7`, a commit no tag carries, the one exception to the sentence
+above; whoever fetched the first `v0.7.0` keeps it until `git fetch --tags
+--force`.
+
 ## The issues
 
 **Every item this project tracks is one issue of `heroes-lang/heroes`, and the

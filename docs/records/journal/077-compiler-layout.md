@@ -129,3 +129,14 @@ written.
 The descriptions of 13 labels that name `selfhost/` are the author's to edit, their commands given;
 the comments of 235 golden cases naming `selfhost/` are task 3046, filed at 11:02 in
 M-rebel-packages-manager; the 48 rows of `TOP` and `index_source.hero`'s comment stand as above.
+
+**Read on 2026-12-06, at batches 40 and 41's gate.** The release this journal names, `v0.7.0` on
+`f4b5f93e7`, was the first placement of that tag: its run, 47080587469, read the Windows x86-64
+leg red on defect 3043's case (defect 3048), and Rebel's pipeline, 47080587161, twenty programs
+refused on Darwin arm64 (defect 3047). By the author's answers of that day the tag waited for
+everything to close: batches 40 and 41 repaired 132 defects on the round `b41-round`, closed at
+its gate on 2026-12-06, and the tag was deleted and re-created on the commit that carries this
+paragraph, which holds those repairs and the seed refreshed; `m-compiler-layout` was placed on
+the same commit over a clean list. The latency ledger's row of 2026-12-03 measured
+`f4b5f93e7`'s compiler (`sources 6b0849574984312f`), and the paragraphs above stand as what was
+read on that tree.
