@@ -794,7 +794,12 @@ jobs:
       # test` bounded by `LIMIT` seconds, or `LIMIT_SANITIZE` under
       # `--sanitize`, and its output by `BYTES`, its whole
       # output kept under build/rebel-logs/, its count line and its skipped
-      # tests printed, and a red one's FAIL lines and last lines with them.
+      # tests printed, and a red one's failing tests and last lines with them.
+      # A failing test is shown with the lines it printed, its `assert failed`
+      # and its place among them, which `heroes test` writes between the result
+      # line before it and its FAIL line (defect 3163: `serial`'s walk failed
+      # first of 1003 tests on Darwin, twice, and the FAIL line alone said
+      # nothing of which row; the last lines stood a thousand lines below it).
       # After a run stopped for time, the test program it started is stopped
       # too: `heroes` gives it a process group of its own and forwards no
       # signal when it is itself killed (defect 425), so it would go on beside
@@ -933,7 +938,9 @@ jobs:
               echo "$name, $run: exit $code, $took s: ${count:-no count line}${said:+ ($said)}"
               grep -E -A1 '^SKIP ' "$log" | head -n 200
               if [ "$code" -ne 0 ]; then
-                grep -E '^FAIL' "$log" | head -n 60
+                awk '/^(ok   |SKIP )/ { n = 0; next }
+                  /^FAIL / { from = n > 80 ? n - 79 : 1; for (i = from; i <= n; i++) print buf[i]; print; n = 0; next }
+                  { buf[++n] = $0 }' "$log" | head -n 600 | cut -c1-400
                 echo "--- the last lines"
                 tail -n 60 "$log" | cut -c1-400
                 red="$red $name/$run"
