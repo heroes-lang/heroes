@@ -806,6 +806,20 @@ word, the touched files' `fmt` and the stage 2 rebuild where `compiler/` or
 round between its merges. The compiler's own tests, the net's own tests and
 every whole form run once, at the round's gate.
 
+**Amended 2026-12-06 by the author's answer *1a*** (lane b41-mainreds'
+proposal, defect 3142): **a repair that moves the words of a message the
+compiler prints**, a diagnostic, a hint or a `Fix`, also greps the old
+wording across every golden form's expectations, `git grep -l -F '<the old
+words>' -- 'tests/golden/**/*expected' 'tests/golden/**/*.applied'
+'tests/golden/**/*.fixed' 'tests/golden/**/expected'`, and runs the cases
+it names, each form narrowed to them by the harness's third word, beside its
+own. Read on 2026-12-05: defects 3105 and 3118 moved `heroes add`'s hint,
+their lanes ran `fetch` alone as the paragraph above asks, and twenty cases
+of `check` quoting the same hint went red on the round and on `main`'s
+Darwin leg; the grep at `da5fdc3ca` named 136 files, `fetch` 114, `check` 21
+and `full` 1. The grep costs seconds, and the cases it names are the ones a
+moved message can turn red.
+
 Author instruction 2026-09-29, in these words (meant as): *it is unsustainable
 to go at the speed we are going; a repair gets its own test, on one platform,
 and is queued; the next repair the same; only at the end of a batch of four or

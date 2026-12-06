@@ -195,7 +195,10 @@ made; it was deleted from GitHub and re-created on the commit that closed
 batches 40 and 41 and refreshed the seed, on 2026-12-06. So `VERSION` moved
 in `f4b5f93e7`, a commit no tag carries, the one exception to the sentence
 above; whoever fetched the first `v0.7.0` keeps it until `git fetch --tags
---force`.
+--force`. **A release whose run reads red after this is repaired by the next
+patch, never by moving its tag** (the author's answer *3a*, 2026-12-06):
+moving `v0.7.0` needed GitHub's ruleset 22525143, *release and milestone
+tags are immovable*, disabled from 03:10:53 to 03:19:24 that night.
 
 ## The issues
 
