@@ -293,3 +293,7 @@ Not convened (§ The lane, above). Nothing is offered.
 **The route is the author's**, answer *7d* of 2026-12-07, and is not put again. R2 to R6 are the coordinator's
 adoption of the seats' conditions, each the author's to turn. The decision issue `Panel 268:` is filed closed with the
 commit that lands R1 to R5 in design.md, a `retro-record`; decision 3169 and task 3009 close on the same commit.
+
+**Filed 2026-12-07 at 18:06** (GitHub's `createdAt`, 17:06:28Z): the decision is https://github.com/heroes-lang/heroes/issues/3184, opened and
+closed on c33c6ea70d39f64c228e4dc3473747d9b3e6aa9f, which landed R1 to R5; decision 3169 and task 3009 closed on the
+same commit.
