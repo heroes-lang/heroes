@@ -176,7 +176,7 @@ working is a calculator, spread over four modules, with its own tests.
 | generics by monomorphisation, function values, `T?`, `test`/`assert` | a compatibility promise, which is why the version stays below `1.0.0` |
 | packages: a catalogue, `heroes.toml`, that names each dependency with the fingerprint of every file it holds, checked at every build, and `heroes add` and `heroes fetch` to fill it | the guide, as a book you would find in a shop, written from `docs/records/book/` |
 | threads, isolated, with a stack guard that speaks on every one | |
-| an FFI that binds raylib, SDL, SQLite and curl with no shim, a callback from C running on a stack of the runtime's own | |
+| an FFI that binds raylib, SDL and SQLite with no shim and curl through a small header of its own, a callback from C running on a stack of the runtime's own | |
 | `read_file`/`write_file`, `args()`, `exit(code)` | |
 | `heroes doc`, a module's reference printed from its own comments, with the call a program writes and its examples | |
 | the documentation, chapter by chapter, in English and Italian, at [heroes-lang.org/docs](https://heroes-lang.org/docs/) | |

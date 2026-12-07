@@ -523,8 +523,9 @@ layer without the word is refused, where it is defined.
    which is precisely the glue we refused to write.
 
 **The accepted cost of choosing level 1:** no access to C++ templates or the STL, and no access to
-anything that only exists inside a managed ecosystem. Modern C++ libraries are reachable only through
-a C shim you write yourself. This is a real limitation and it is accepted.
+anything that only exists inside a managed ecosystem. A modern C++ library is reachable only through
+a C API it ships itself, and one with none is out of reach (§4.19, panel 268; until 2026-12-07 this
+said *only through a C shim you write yourself*). This is a real limitation and it is accepted.
 
 **What "minimal runtime" means, concretely.** Two tiers:
 
@@ -591,8 +592,11 @@ library through a binding it carries where it cannot; it is verified by the chec
 Nothing a program reaches without an entry of its own catalogue is a package's code, and no
 package's source reaches `compiler/library_source.hero` (panel 097's condition 5; panel 234's B5
 veto). The compiler checks every placed tree's fingerprint with the runtime's SHA-256 door and never
-with a package's code, so no package verifies itself. And no package ships C of its own: what a
-package needs of the platform is the runtime's `hero_os.h`, the platform layer archived beside the
+with a package's code, so no package verifies itself. And no package ships platform C of its own (panel 234's
+own words; until 2026-12-07 this said *C of its own*, which that sitting's R8 contradicts, giving a package
+a `static inline` rename in a header of its own): a door in such a header is compiled into the units that read
+it as a program's door is, the package's unit taking its own search path and the program's words (§4.19,
+panel 268), and what a package needs of the platform is the runtime's `hero_os.h`, the platform layer archived beside the
 runtime (panel 234's R6, feature 2295), or a C library it binds by an `extern` group, as Rebel's
 `sql/sqlite` binds SQLite's. Where a member of the layer opens a library at run time, OpenSSL's on
 Linux among them, it types that library's functions by hand, and no header checks them (task 2593).
@@ -645,10 +649,11 @@ tension become:
    What a compiled program means is checked against a second implementation of the language's
    semantics, `tests/harness/gen_eval.hero` (panel 231's R1), over the generator's subset, and
    against every run golden's `.expected`.
-2. **A thin C shim remains standard practice** for C++ libraries and awkward struct-passing: a `.c`
-   file exposing plain functions, compiled by a route §4.19 leaves undecided (panel 036 deferred
-   both `heroes cc` and a `compile "shim.c"` clause; until 2026-12-03 this point said *compiled by
-   `heroes cc`*, which is no verb), linked in. `inline` functions and `#define` constants are now
+2. **A shim is a header of the program's own** (§4.19, panel 268, the author's answer *7d* of
+   2026-12-07): `static inline` doors compiled into every unit that reads the header, for what no group
+   binds, an argument past a `...` or a function-like or `_Generic` macro. Until 2026-12-07 this point
+   said a thin `.c` shim was standard practice for C++ libraries and awkward struct-passing, compiled by a
+   route §4.19 left undecided (and until 2026-12-03 *compiled by `heroes cc`*, which is no verb). `inline` functions and `#define` constants are now
    reachable directly, because clang compiles the C that reaches them, which is why Part 6 refuses
    a second code generator from the IR (panel 265), so shims are for the hard cases only. A
    function-like macro is not: it has no parameter types for clang to hold a declaration to, and it
@@ -2988,7 +2993,10 @@ header named (`cli/agreed_told.hero`), never as `ffi_field_type` against a heade
 the field is right. Where the reading unit's own list does not compile, nothing is compared and the
 unit's compile says why, so panel 204's ruled `ffi_header_refused` of a record whose header compiles
 only after its module's earlier one stands. A build whose units spell no other module's group record
-asks clang nothing more, the compiler's own among them. Until this sitting two other modules'
+asks clang nothing more, the compiler's own among them; such a build is not therefore one program with its
+one file, since an object of static storage a header defines is one object in each unit that reads it and one
+in the one file (panel 268, defect 3175: the sitting's programs print `0` from the units and `42` from the
+one file). Until this sitting two other modules'
 records read in one unit followed the order the modules were walked in: a correct program was
 refused with a false message whose fix led nowhere, four shapes built at exit 0 and printed a wrong
 value, and panel 238's walk by module name made each follow the names instead. **The specification
@@ -3151,39 +3159,68 @@ a pointer C hands back into a read-only lend with its `const` cast away, which i
 171) records as left open for strings.
 
 **The remaining accepted loss:** no automatic binding *generation* — declarations are still written
-by hand, they are merely verified. C++ libraries are still reachable only through a shim.
+by hand, they are merely verified. A C++ library is still reachable only through a C API it ships (below; this said *only through a shim*
+until 2026-12-07, panel 268).
 
-**For C++ and awkward struct-passing, write a thin C shim** (how it is compiled is **undecided** —
-panel 036 deferred both candidates, `heroes cc` and a `compile "shim.c"` clause, on the grounds that
-the acceptance test needs no shim and neither candidate has a test until one does):
-a `.c` file that exposes plain functions taking scalars and opaque pointers.
+**A shim is a header of the program's own** (panel 268, the author's answer *7d* of 2026-12-07 to decision
+3169): its `static inline` functions, its *doors*, take and answer scalars, pointers and the header's own
+structs, by value or by pointer, for what no group binds: an argument past a `...`, a function-like or
+`_Generic` macro, a name Heroes reserves. A record by value in or out, a union, a nested, packed or bit-field
+record and a callback receiving a record bind through an ordinary group and need none (24 shapes, bound by that
+sitting's ffi-pragmatist). The header's text is compiled into every unit whose C reads it: the unit of each
+module whose `extern` group names it or names a header that includes it, and each unit whose C names one of its
+groups' records, a module that only passes such a record along among them; each under its unit's words and the
+region a header's code is held to (a fetched package's unit with the package's own search path), so
+`--sanitize` and `leaks --atExit` judge a door as the program's own C, at `-O0`. Nothing is compiled apart from
+a unit, whatever the file's suffix: no `heroes cc`, no `compile` clause. A C++ library is reachable through a C
+API it ships, bound like any C library (snappy's `snappy-c.h`, run at that sitting); one with none stays out of
+reach until a program the chain owes needs it, and a `compile` clause on a group's head line naming a C++ file
+(panel 036's P2) is the candidate then.
+
+**A door holds no state of its own.** Every object of static or thread storage a header defines, at file scope
+or inside a function, `const` or not, is one object in each unit that reads the header, and so is every function
+it runs at load: a value one module's door writes is not the value another module's door reads (`0` printed for
+`42` at exit 0, the sitting's programs), and the compiler does not yet refuse it (defects 3175 and 3179). State a
+door needs lives in the program and is handed to it by pointer, or in a header one module's group alone names,
+the other modules calling its doors through that module's functions, or in one object a header declares `extern`
+and a second header defines, which one unit alone reads (the route `ffi_missing_link`'s note drafts). **And a
+door's names are its own**: it defines no name the unit declares or binds elsewhere, no other module's function
+and no function a later group binds, and no external name the C library or the runtime defines, since a `static`
+definition takes the calls of a later declaration of its name (defect 3177) and an external one replaces the
+library's for the whole program (defect 3178).
 
 ```c
-/* sqlite_shim.c */
+/* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
+ * variadic, so no group binds it: this door fixes its prototype and writes
+ * its format as a literal. "%Q" is the text as an SQL literal, each ' doubled;
+ * the result is SQLite's to free, NULL when it cannot allocate. */
 #include <sqlite3.h>
-void *hero_sqlite_open(const char *path) {
-    sqlite3 *db = NULL;
-    if (sqlite3_open(path, &db) != SQLITE_OK) return NULL;
-    return db;
-}
-i64 hero_sqlite_exec(void *db, const char *sql) {
-    return sqlite3_exec(db, sql, NULL, NULL, NULL);
+static inline char *sql_quote(const char *text) {
+    return sqlite3_mprintf("%Q", text);
 }
 ```
 
-This solves struct-passing-by-value, out-parameters, and callbacks in one place — and it is the
-only realistic route to C++ libraries, since `extern "C"` wrappers are the same pattern. Budget for
-shims as normal work, not as a workaround — but note they are now for the hard cases only. A
-function-like macro needs no `.c` file at all: a `static inline` function in a header of the
-program's own reaches it and compiles with the program's own unit (panel 185 R1); this sentence
-said *not for every macro* until 2026-10-02, as if a macro needed none.
+```
+extern "sql_quote.h" link "sqlite3"
+    function sql_quote(text: cstr lent) -> cstr owned sqlite3_free
+    function sqlite3_free(p: ptr)
+```
+
+Until 2026-12-07 this paragraph was *For C++ and awkward struct-passing, write a thin C shim*, how it was
+compiled **undecided** (panel 036 having deferred `heroes cc` and a `compile "shim.c"` clause), its example a
+`sqlite_shim.c` whose `hero_sqlite_open` wrapped `sqlite3_open`, which binds directly, and it said the shim
+solved struct-passing by value, out-parameters and callbacks in one place and was the only realistic route to
+C++ libraries; that sitting bound all three, and a C++ library through its C API, with no door. A function-like
+macro needs no `.c` file at all: a `static inline` function in a header of the program's own reaches it and
+compiles with the program's own unit (panel 185 R1); this sentence said *not for every macro* until 2026-10-02,
+as if a macro needed none.
 
 **A binding annotation vocabulary will eventually be needed**, because ownership has to cross the
 boundary somehow. Three cases to cover: a pointer you *must* free (and with which function), a
 borrowed pointer you must not touch, and a buffer that C takes ownership of. Do **not** use `@` for
 these annotations (an earlier draft suggested `@owned`, before `@` was assigned to mutability).
 Reserve a keyword. Until this exists, treat every `ptr` as opaque and free it explicitly through a
-shim function.
+function of its library bound by `extern` (this said *through a shim function* until 2026-12-07, panel 268).
 
 **A fourth case, which the three above do not name, landed first (panel 124, ratified 2026-09-09;
 M-held-bytes).** All three reserved cases are about a pointer **C** made. The case that closed

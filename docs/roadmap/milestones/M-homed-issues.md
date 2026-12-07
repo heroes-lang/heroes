@@ -172,5 +172,11 @@ done on this row. *6c* (decision 3170): the Heroes hooks and their differential
 test are removed, the hooks Python as decision 2610's register holds. *7d*
 (decision 3169): design.md §4.19's *undecided* gives way to route (c), the shim
 a header of the program's own whose `static inline` functions the program's
-unit compiles, through a sitting of the soundness lane.
+unit compiles, through a sitting of the soundness lane. **It sat the same day as panel 268**
+(`docs/panel/268-a-programs-own-c-shim-is-a-header-of-its-own-compiled-in-every-unit-that-reads-it-and-a-door-holds-no-state-of-its-own.md`):
+the route is in design.md with two rules its seats found it needs, a door holds
+no state of its own and a door's names are its own, since an object of static
+storage a header defines is one object per unit that reads it (`0` printed for
+`42` at exit 0, the compiler silent). The sitting filed defects 3175 to 3183 on
+this row, seven of them `blocking`, and 3175's refusal owes a full sitting.
 
