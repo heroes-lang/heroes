@@ -37,6 +37,15 @@ C boundary closes at the round's gate; a leg red on its case files a new
 legs before the push found 4 defects and the CI after it 4, and none made
 a batch go back. The box stays where a Windows defect is reproduced.
 
+**Darwin is arm64 alone** (the author's answer *4c* of 2026-12-07, meant
+as: *we no longer support Intel Macs*). No leg of the CI ever ran Darwin
+x86-64, though GitHub offers one (`macos-26-intel`, `actions/runner-images`'
+README read that day), so the platforms stay the four legs and the refusal
+is the author's choice, not a missing machine. The Darwin x86-64 items of
+tasks 3012, 3013 and 3015 closed with it, and the runtime's branches for
+that platform, compiled and never run there, are feature 3172's: removed,
+and `heroes doctor` on an Intel Mac saying so where it answers `ok` today.
+
 **A case on a header or a library one platform does not have** (the
 author's answer *A*, 2026-10-03): skipped there by name, its build reading
 `ffi_missing_header` or `ffi_pkgconfig`, it is judged on the platforms that

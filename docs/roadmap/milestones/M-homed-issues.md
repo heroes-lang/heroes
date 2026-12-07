@@ -149,3 +149,28 @@ x86-64 is a question, unasked. Their Linux x86-64 items could run on the CI's
 and instruments tasks 3004, 3015 and 3016 name lived in lanes' scratch folders
 that are gone, no tracked file holding them: they are rewritten before the
 runs, from what the records quote of them.
+
+**The author's answers of 2026-12-07** to the re-check's questions, decisions
+3166 to 3170 and two put without an issue. *1b*: the six items of Rebel's
+library and programs (1072, 2630, 2660, 2680, 2714 and 3128) stay on this row
+and are done before it closes, and no row is added for Rebel, which answers the
+recommendation above. *2b* (decision 3168): no list excuses a face; task 2714
+gives each unlisted face the application that uses it in its real mode,
+`main.skips` naming the platform where its demo cannot run
+(`rebel/examples/README.md` § A10). *3a* (decision 3167): task 2680 takes a
+suppression scoped to `libfontconfig.so` and gives the display back to the
+drivers' `sanitize` run, after one run proves it, no ASan or UBSan report and
+no leak outside fontconfig; a run that shows one leaves the native tests off
+the sanitized runs until that is a defect repaired. *4c*, meant as: *we no
+longer support Intel Macs*: Darwin x86-64 is no platform of Heroes
+(`.claude/rules/platforms.md`), so the Darwin x86-64 items of tasks 3012, 3013
+and 3015 close with that reason, the rest of each still owed here, and the
+runtime's branches for it are feature 3172's. *5b* (decision 3166): feature
+1375 closes, routes (b), (f), (g) and the coalescing kept in panel 182's file
+with their conditions, and MemorySanitizer as a Linux x86-64 leg is task 3171,
+done on this row. *6c* (decision 3170): the Heroes hooks and their differential
+test are removed, the hooks Python as decision 2610's register holds. *7d*
+(decision 3169): design.md §4.19's *undecided* gives way to route (c), the shim
+a header of the program's own whose `static inline` functions the program's
+unit compiles, through a sitting of the soundness lane.
+

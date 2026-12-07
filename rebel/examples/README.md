@@ -614,6 +614,10 @@ is something this project measured or the specification states.
   input, it prints `examples/<name>/main.expected` byte for byte.
 - **The applications**, `rebel/examples/<app>/`: programs somebody would use, each doing one
   job through many packages, between them using every face of Rebel (the author, 2026-11-21).
+  No list excuses a face (the author's answer *2b* of 2026-12-07, decision 3168): a face whose
+  demo cannot run on every platform, or would have to reach outside the machine, is listed by
+  the application that uses it in its real mode, its `main.skips` naming the platform where the
+  demo cannot run (below).
 
 **Each twin and each application has a page of its own**, `README.md` in its folder: its header
 comment, the one source of what it is and how it runs for real, then its demo's command, the
