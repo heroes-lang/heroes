@@ -615,9 +615,11 @@ waste these things any more*). Given the day the coordinator found 4 abandoned
 worktrees, 38 merged branches, 25 scratch folders of finished lanes (about 23 GB
 with its own panel copies) and 7 background shell loops waiting 7 to 11 hours on
 runs long finished, every one removed by hand. The executor is
-`.claude/hooks/sweep.py`, its Heroes twin `sweep.hero` held to the same report
-by the twin check (`test_twins.py`). **When**: at every session's start and, at
-most once an hour by the stamp `.claude/worktrees/.sweep-stamp`, on a submitted
+`.claude/hooks/sweep.py`; its Heroes twin `sweep.hero` and the twin check
+`test_twins.py` were removed on 2026-12-07 by the author's answer *6c*
+(decision 3170), the hooks Python as decision 2610's register holds.
+**When**: at every session's start and, at most once an hour by the stamp
+`.claude/worktrees/.sweep-stamp`, on a submitted
 prompt, both `async` in `.claude/settings.json`, so no prompt waits on it and no
 timeout cuts a removal in half; two sweeps never run at once (the lock
 `.claude/worktrees/.sweep-lock`). By hand, `python3 .claude/hooks/sweep.py

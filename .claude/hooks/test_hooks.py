@@ -46,18 +46,10 @@ import provenance  # noqa: E402
 import runs as what_runs  # noqa: E402
 import sweep  # noqa: E402
 import tagged  # noqa: E402
-import twins  # noqa: E402
-
-# Every verdict a test below asks of the guard is asked of the Heroes guard
-# too, and held identical where it judges the command (feature 2082, the
-# author's answer `4a` of 2026-11-12; `twins.py` says how).
-twins.install(guard_bash)
 
 FAKE = r"""#!/bin/sh
 here=$(cd "$(dirname "$0")" && pwd)
-# A call the differential test makes (`twins.py`) is not logged: it asks the
-# same question again, and a test counting the calls counts the hook's own.
-[ -n "$HEROES_HOOKS_TWIN" ] || echo "$PWD|$*" >> "$here/calls.log"
+echo "$PWD|$*" >> "$here/calls.log"
 case "$1" in
 --version)
     echo "heroes 0.0.0"
@@ -2952,41 +2944,6 @@ def commit_in(tree, rel, text):
 
 def branch_names(root):
     return git(root, "for-each-ref", "--format=%(refname:short)", "refs/heads").stdout.split()
-
-
-def sweep_scenario(prefix):
-    """One repository holding every shape the sweep judges at once, so the
-    twin check asks both sweeps of all of them: a lane just made, a quiet
-    merged one, a dirty one, one ahead, a locked one, a record whose folder
-    is gone; a quiet scratch folder, the scratch of a standing lane, a cited
-    one, one holding a repository, a fresh one; a quiet merged branch, a quiet
-    unmerged one, one just made. (its root, its `.claude/worktrees/`)."""
-    root, folder = sweep_repository(prefix)
-    sweep_lane(root, "lane-new")
-    for name in ("lane-done", "lane-dirty", "lane-ahead", "lane-locked"):
-        sweep_lane(root, name)
-    write(os.path.join(folder, "lane-dirty", "compiler", "main.hero"), "function main()\n    return 1\n")
-    commit_in(os.path.join(folder, "lane-ahead"), "a.txt", "1\n")
-    git(root, "worktree", "lock", os.path.join(folder, "lane-locked"))
-    sweep_lane(root, "lane-gone")
-    subprocess.run(["rm", "-rf", os.path.join(folder, "lane-gone")], check=True)
-    write(os.path.join(folder, "old-scratch", "logs", "run.log"), "x" * 4096)
-    write(os.path.join(folder, "lane-new-scratch", "a"), "a\n")
-    commit_in(root, "docs/panel/999-x.md", "the copies stand in .claude/worktrees/p999-scratch/\n")
-    write(os.path.join(folder, "p999-scratch", "copy.md"), "x\n")
-    git(fresh(prefix + "init-"), "init", "-q", os.path.join(folder, "clone-scratch", "inner"))
-    git(root, "branch", "merged-one")
-    git(root, "checkout", "-q", "-b", "unmerged-one")
-    commit_in(root, "u.txt", "u\n")
-    git(root, "checkout", "-q", "main")
-    for name in ("lane-done", "lane-dirty", "lane-ahead", "lane-locked", "old-scratch", "lane-new-scratch",
-                 "p999-scratch", "clone-scratch"):
-        aged(os.path.join(folder, name))
-    for name in ("lane-done", "lane-dirty", "lane-ahead", "lane-locked", "lane-gone", "merged-one", "unmerged-one"):
-        quiet_branch(root, name)
-    git(root, "branch", "just-made")
-    write(os.path.join(folder, "fresh-scratch", "a"), "a\n")
-    return root, folder
 
 
 class Sweep(unittest.TestCase):

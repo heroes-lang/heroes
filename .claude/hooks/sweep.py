@@ -8,8 +8,7 @@ coordinator found 4 abandoned worktrees, 38 merged branches, 25 scratch folders
 of finished lanes (about 23 GB with its own panel copies) and 7 background
 shell loops waiting 7 to 11 hours on runs long finished, and removed them by
 hand. The rule is `.claude/rules/records.md` § Working in lanes, its paragraph
-on the sweep; this file performs it, and `sweep.hero` is its Heroes twin, held
-to the same report by `test_twins.py`.
+on the sweep; this file performs it.
 
 WHEN. On every session's start (`SessionStart`) and on a submitted prompt
 (`UserPromptSubmit`) at most once an hour, the hour read from the stamp
