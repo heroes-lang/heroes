@@ -4959,10 +4959,10 @@ function opens_pending(text: str) -> bool
 # record is not rewritten, so a sitting whose `Pending.` stood until the author
 # answered keeps that line and gains the answer under it, as
 # `.claude/rules/records.md` § A record is never rewritten asks. Only a line
-# that OPENS with the answer and its date counts, the emphasis stepped over as
-# `opens_pending` steps over it: `Ratified,`, `Amended,` or `Overturned,`, in
-# either case, then a digit. A section that only quotes the word keeps its
-# `Pending`, so the question stays whether anybody answered.
+# that OPENS with the answer and holds its day counts, the emphasis stepped
+# over as `opens_pending` steps over it (`answer_line`). A section that only
+# quotes the word keeps its `Pending`, so the question stays whether anybody
+# answered.
 function answered_beneath(text: str) -> bool
     first: bool @= true
 
@@ -4980,20 +4980,72 @@ function answered_beneath(text: str) -> bool
             first @ false
             continue
 
-        for word in ["Ratified,", "RATIFIED,", "Amended,", "AMENDED,", "Overturned,", "OVERTURNED,"]
-            if strings.has_prefix(s: bare, prefix: word) && bare.len() > word.len()
-                next = bare[word.len()]
+        if answer_line(bare: bare)
+            return true
+
+    return false
+
+# **Whether a line, its emphasis and blanks stepped over, opens with the
+# author's answer and holds its day.** The answer is `Ratified`, `Amended` or
+# `Overturned`, in title or upper case, then a comma, or the clause saying who
+# answered and then a comma: `by the author's reading`, which is how CLAUDE.md
+# §4 has a ratification recorded, or `by delegation`, which the ratifications
+# before 2026-09-19 say (`.claude/rules/records.md` § And the record says
+# whose idea it was). An answer to a part opens with the part, `Partly` or a
+# resolution's `R<n>` (`answer_lead`), the word then in lower case. The day is
+# a digit right after the comma, or `YYYY-MM-DD` anywhere in the line, since
+# the project's ratifications name their resolutions before the day,
+# `Ratified, R1 to R8, 2026-11-10`, panels 241 to 246 among them.
+#
+# **The premise, a claim about the records' words and not a guarantee**: every
+# answer written beneath a stub opens with one of these forms. Read 2026-12-07
+# over every line of `docs/panel/` opening with a *ratified by* phrase:
+# *Ratified by the author's reading,* 12, *RATIFIED by delegation,* 2,
+# *Ratified by delegation,* 1, *R2 ratified by the author's reading,* 1,
+# *Partly ratified by the author's reading,* 1. Until that day this reader took
+# the comma alone, so every answer written as §4 asks since panel 254
+# (2026-11-22) went unread, and fourteen sittings read as answers lost once a
+# later answer was legible (defect 3185). A line in another form reads as no
+# answer, the loud direction: its sitting is told, never passed.
+function answer_line(bare: str) -> bool
+    lead = answer_lead(bare: bare)
+    words: [str] @= ["Ratified", "RATIFIED", "Amended", "AMENDED", "Overturned", "OVERTURNED"]
+
+    if lead > 0
+        words @ ["ratified", "amended", "overturned"]
+
+    for word in words
+        if !credit.has_at(text: bare, at: lead, piece: word)
+            continue
+
+        for clause in [",", "bytheauthor'sreading,", "bydelegation,"]
+            end = lead + word.len() + clause.len()
+
+            if credit.has_at(text: bare, at: lead + word.len(), piece: clause) && bare.len() > end
+                next = bare[end]
 
                 if next >= '0' && next <= '9'
                     return true
 
-                # The project's ratifications name their resolutions before
-                # the day, `Ratified, R1 to R8, 2026-11-10`, panels 241 to 246
-                # among them: the line is an answer where it holds a day.
                 if holds_day(text: bare)
                     return true
 
     return false
+
+# How many bytes open `bare` to say which part of a sitting its answer
+# answers: `Partly`, or a resolution's `R` and its digits; 0 where the line
+# opens with the answer itself, `Ratified` being an `R` with no digit after it.
+function answer_lead(bare: str) -> i64
+    if strings.has_prefix(s: bare, prefix: "Partly")
+        return 6
+
+    if strings.has_prefix(s: bare, prefix: "R")
+        digits = credit.digit_run(text: bare, at: 1)
+
+        if digits > 0
+            return 1 + digits
+
+    return 0
 
 # Whether `text` holds a day written `YYYY-MM-DD` anywhere in it.
 function holds_day(text: str) -> bool
@@ -5035,6 +5087,34 @@ test "a verdict answered beneath its stub is answered, and a quoted word is not"
     assert !answered_beneath(text: "Pending.\n\nRatified, R1 to R5, soon.\n")
     assert holds_day(text: "Ratified,R1toR5,2026-11-12")
     assert !holds_day(text: "2026-1-12 and 20261112")
+
+test "an answer recorded as the author's reading or by delegation is answered, and the lines beside it are not (defect 3185)"
+    # The five forms `docs/panel/` holds, each as a sitting wrote it.
+    assert answered_beneath(
+        text: "Pending.\n\n**Ratified by the author's reading, 2026-11-22, late morning**, in conversation.\n"
+    )
+    assert answered_beneath(
+        text: "**Pending.** Decision issue 2758.\n\n**Partly ratified by the author's reading, 2026-11-26, at about 14:06**.\n"
+    )
+    assert answered_beneath(text: "Pending.\n\n**R2 ratified by the author's reading, 2026-11-27, at about 08:25**.\n")
+    assert answered_beneath(text: "Pending.\n\n**RATIFIED by delegation, 2026-09-14**, R1 to R4.\n")
+    assert answered_beneath(text: "*Pending.*\n\n**Ratified by delegation, 2026-09-15**.\n")
+
+    # No day, a clause saying something else, a line that only quotes the
+    # words, the word in lower case with no part before it, a part with no
+    # answer after it, a heading, and the stub's own line.
+    assert !answered_beneath(text: "Pending.\n\n**Ratified by the author's reading**, a day to come.\n")
+    assert !answered_beneath(text: "Pending.\n\nRatified by the author's reading soon, 2026-12-01.\n")
+    assert !answered_beneath(text: "Pending.\n\nRatified by somebody, 2026-12-01.\n")
+    assert !answered_beneath(text: "Pending.\n\nNothing is ratified by the author's reading yet, 2026-12-01.\n")
+    assert !answered_beneath(text: "Pending.\n\nratified by the author's reading, 2026-12-01.\n")
+    assert !answered_beneath(text: "Pending.\n\nPartly read, 2026-12-01.\n")
+    assert !answered_beneath(text: "Pending.\n\nR2 stands, 2026-12-01.\n")
+    assert !answered_beneath(text: "Pending.\n\n### The author's reading of the third amendment, 2026-12-01 at about 18:14\n")
+    assert !answered_beneath(text: "**Ratified by the author's reading, 2026-11-22**.\n")
+    assert answer_lead(bare: "R12ratified,") == 3
+    assert answer_lead(bare: "Ratified,") == 0
+    assert answer_lead(bare: "Partlyamended,") == 6
 
 # **`ROADMAP.md` § Where we are, held to its own ceiling.**
 #

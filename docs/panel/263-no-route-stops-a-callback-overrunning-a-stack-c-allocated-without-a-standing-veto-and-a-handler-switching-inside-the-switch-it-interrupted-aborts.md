@@ -1955,3 +1955,9 @@ green anyway*). So R24's route (b'') is adopted from that green, and decision 29
 **Unread, a question rather than a premise**: whether one of push 6's four reds was a case § Push 4's run names for a
 seat's veto, which would have suspended R24 for that seat until its repair; no job of push 8's run is red, its net
 run on all four platforms with each platform's own skips.
+
+**Ratified by the author's reading, 2026-12-01 at about 18:14**, the third amendment's, as § The author's reading of the
+third amendment above records it in its own words (*the third amendment is ratified, by the author's reading*), R24's
+route (b'') adopted from push 8's green as § The condition read says. Written beneath on 2026-12-07 in the form
+`records/verdicts` reads, whose reader took neither that heading nor those words as an answer (defect 3185); nothing
+above it changes.
