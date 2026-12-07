@@ -50,3 +50,19 @@ two to four days as an index of pointers.
 **Named for the deliverable**, the packages published. The names refused,
 `M-index-service` and `M-package-publishing`, and why a new id rather than a
 second half of M-package-index, are `docs/roadmap/names.md`'s.
+
+**2026-12-07, features 974 and 2460 come to this row** (M-homed-issues step 6,
+their re-check against 7706806e5). Feature 974: `heroes check` exits 0 over a
+module binding `strlen` with a wrong result type, which `heroes build` refuses
+at exit 1 (`ffi_return_type`); panel 237's R4 (ratified 2026-11-08) keeps
+`check` free of clang and leaves the feature its own question, whether a
+binding is verified by a build before it is published. The re-check of
+2026-11-08 sent that question to M-package-index, and the publishing left that
+row for this one on 2026-12-03 (its page). Feature 2460, panel 244's R4
+(ratified 2026-11-11): a package built through a `path` entry builds at exit 0
+and says only that it is unverified, where a fetched build of the same package
+refuses three of its constants at exit 1 (`ffi_constant_type`); the feature has
+the `path` build note each refusal the fetched one will make. Both are what
+*the way a package's author publishes a version*, above, tells that author
+before a consumer's build does, which makes them this row's and not
+M-package-index's, whose deliverable is the fetch.

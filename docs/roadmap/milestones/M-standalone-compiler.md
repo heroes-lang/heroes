@@ -150,3 +150,12 @@ them, a prebuilt binary becoming the honest shape, and whether a release uploads
 it closes, after the launch. *Why here* above stands as the reasoning of 2026-10-26. **And *a second
 backend, which is M-qbe-backend's* holds no longer**: that row left the chain the same day, retired
 into none by the author's answer *never*, so a second backend is no row's.
+
+**Corrected 2026-12-07** (M-homed-issues step 6, the re-check of task 2232):
+*correcting the sentence is the opening sitting's*, above, holds no longer.
+Panel 265 (2026-12-03) found design.md §3.2's *`tcc` is not usable on Apple
+Silicon* contradicted by TinyCC's own CI and by this page, and its landing
+rewrote it (fa301b7ce, 2026-12-04): §3.2 now says that TinyCC builds and passes
+its tests on Apple Silicon by its own CI and names no `__builtin_add_overflow`
+and no `__builtin_classify_type`, both of which the emitter writes, with the
+old sentence quoted beside it. The opening sitting has one question fewer.

@@ -75,3 +75,18 @@ reference, 19,406 and 47,707 vendored tokens against this specification's
 visible. LangArena (github.com/kostya/LangArena) is not a venue before
 M-core-packages: eight of its fifty tasks need Base64, JSON, CSV and regular
 expressions, and it ranks speed, a Part 2 non-goal.
+
+**2026-12-07, issue 2080 is this row's, and this page names it from today**
+(M-homed-issues step 6, its re-check against 7706806e5). It measures the value
+of a diagnostic: a model given the message with its fix, the code and line
+alone, or nothing, on cases drawn from the planted mistakes of `heroes
+mutate`'s frozen plan (`tests/golden/recovery/`, unmoved since a6832251f of
+2026-10-11), so that design.md §4.17's promise is read code by code rather
+than asserted. It came here with the `codex exec` rows of issue 2182 by the
+author's decision of 2026-10-24 (journal 069, *Carried forward*), which this
+page did not record: *Two questions, two experiments* above gives whether the
+design works to M-thesis-harness, closed that day, and the instrument that row
+built answers every refusal with the compiler's own words (`feedback` in
+`tests/harness/thesis_run.hero`), so none of its arms gives the code and line
+alone, or nothing. The run goes through the Batch API, a paid run, and is
+unmade.

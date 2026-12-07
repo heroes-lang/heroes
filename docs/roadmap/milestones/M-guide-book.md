@@ -28,3 +28,14 @@ write Heroes; open it in the middle and you find the thing you were looking for.
 in two languages (`site/src/html/docs/`), chapter for chapter the subjects
 listed above, which is where this book starts. The specification's budget is
 no longer 4096: it was 10240 on 2026-10-14.
+
+**2026-12-07, feature 862 is this row's, and its opening owes a sitting**
+(M-homed-issues step 6, its re-check against 7706806e5). A long signature has
+no continuation: `heroes fmt` joins every signature onto one line whatever its
+width, a comma after the last parameter is refused (`expected_parameter`), and
+`heroes doc`, which entered after the feature was filed, prints a signature on
+one line too. This is the row whose pages are 72 to 80 columns wide, the
+reason the feature's origin gives (panel 110's historian). The route the
+feature names, a trailing comma steering one parameter per line, needs the
+grammar to take that comma first, so this row's opening convenes a sitting on
+it (CLAUDE.md § 4); it is said here, not convened.

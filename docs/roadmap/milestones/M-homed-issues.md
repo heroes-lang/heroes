@@ -114,3 +114,38 @@ until 2026-12-04 this sentence said *a batch of twelve after batch 40*).
 `homed` being the record's own word (`records/homes`). The names refused and
 why a new id rather than a reopening of M-rechecked-issues are
 `docs/roadmap/names.md`'s.
+
+**Step 6, 2026-12-07: the issues open at the start, run again against
+7706806e5.** Of the 103, the 49 defects are closed: every defect open that day,
+24, was filed after the start, and they are batch 42's. Of the 54 features and
+tasks, 5 had closed, and ten had moved with a dated comment at step 3, the nine
+to M-promised-surface and feature 813 here. The other 39, and three filed since
+on M-rebel-packages-manager (3094, 3128 and 3159), were run again, each given
+its comment against that commit: 13 stay on the row that names them, feature
+2315's body corrected to its row's page and the pages that did not name issue
+2080 or feature 862 naming them now; 2 close as no longer applying (925 and
+1103); 2 move to M-published-packages (974 and 2460); task 1375 waits on
+M-deployable-binary for its decision, filed that day, since moving it would
+rewrite its title; and 24 come here: ten runs (2593, 2630, 3004, 3007, 3012,
+3013, 3015, 3016, 3018 and 3159), six repairs (1072, 2619, 2660, 2714, 3046
+and 3128), four sittings (2298, 2358, 3006 and 3094, feature 813's outcome to
+be read in the same one), three decisions (2680, 3009 and 3010), and task
+2313, which closes with this row's journal. M-rebel-packages-manager then
+holds feature 2315 alone among its features and tasks.
+
+**Three things the re-check found that no item holds.** Six of the 24 (1072,
+2630, 2660, 2680, 2714 and 3128) are Rebel's library or its programs, and of
+rows 79 to 93 of the chain one names Rebel, row 80, as the library the package
+manager takes (a `grep` of the rows that day): so they are here because this
+row's rule forbids leaving an item on a row that does not owe it, and a row
+that owns Rebel's library is the author's to place, put to them that day with
+a recommendation. No machine of this project and no leg of the CI is Darwin
+x86-64 (`ci.yml`'s four: Linux x86-64 and arm64, Darwin arm64, Windows
+x86-64), so the item of tasks 3012, 3013 and 3015 that asks one has no machine
+here, and its outcome, a machine found or the item closed with its reason, is
+written before this row closes; whether GitHub still offers a macOS runner on
+x86-64 is a question, unasked. Their Linux x86-64 items could run on the CI's
+`ubuntu-26.04` leg in a job written for them, a route unrun. And the programs
+and instruments tasks 3004, 3015 and 3016 name lived in lanes' scratch folders
+that are gone, no tracked file holding them: they are rewritten before the
+runs, from what the records quote of them.
