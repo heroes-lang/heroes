@@ -26,7 +26,9 @@ const WRITES_TO_THE_BROWSER = ['cookie', 'localStorage', 'sessionStorage', 'inde
 
 // The scripts this site has asked for, by the name each one declares. A script
 // that declares a name not listed here is a script nobody decided on.
-const DECLARED = new Set(['spec-copy']);
+// `spec-copy` copies the specification (src/lib/spec-page.ts); `onpage-here`
+// names in a page's rail the section being read (src/lib/reading.ts).
+const DECLARED = new Set(['spec-copy', 'onpage-here']);
 
 function htmlFiles(dir: string): string[] {
   const out: string[] = [];

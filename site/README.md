@@ -127,12 +127,18 @@ paragraph read *no JavaScript of its own* until 2026-09-10**, when the author
 allowed a little, vanilla, for one thing, and named the rule that replaces the
 old one: a page works in full without scripts, every text readable, selectable
 and copyable and every link followable, and a script may only make one of those
-easier. **One page asks for one**: the specification page carries a script of
+easier. **Two scripts are written here.** The specification page carries one of
 about thirty lines, generated in `src/lib/spec-page.ts` beside the block it
 serves, that copies the specification to the clipboard on a click and, where
 the clipboard is refused, selects the block and says which key to press. Without
 scripts the same block selects itself whole on one click, and the file is a link
-and a `curl` line away, so the script is the only way to nothing. It is inline,
+and a `curl` line away. And every page whose rail lists its own sections, "On
+this page", carries one of under fifty lines, generated in `src/lib/reading.ts`
+beside the rail, that marks the section being read as the reader scrolls (the
+author's instruction of 2026-12-07, meant as: *the aside always highlights the
+section I am in, not only under the mouse, wherever it appears*); without
+scripts the rail is the same list of links, each followed by a click. So each
+script is the only way to nothing. Each is inline,
 sets no cookie, touches no storage, fingerprints nobody, loads nothing and sends
 nothing anywhere, which keeps the sharper rule below true word for word, and
 `src/lib/scripts.ts` reads every page the build writes and refuses a script that

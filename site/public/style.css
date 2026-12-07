@@ -1077,9 +1077,16 @@ p.lede code { white-space: nowrap; }
 .toc li.here::before { color: var(--red); }
 .toc li.here a { opacity: 1; font-weight: 700; }
 .onpage ol { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 1px solid var(--line); }
-.onpage li { font-family: var(--f-display); font-style: italic; font-size: 17px; line-height: 1.3; padding: 6px 0; }
+.onpage li { position: relative; font-family: var(--f-display); font-style: italic; font-size: 17px; line-height: 1.3; padding: 6px 0; }
 .onpage li a { text-decoration: none; color: var(--fg); opacity: .8; }
 .onpage li a:hover { opacity: 1; color: var(--red); }
+/* The section being read, which the rail's script marks as the reader
+   scrolls (src/lib/reading.ts): the hover's colour, and a bar on the list's
+   rule, 17px left of the item (the list's 16px padding and its 1px border). */
+.onpage li a[aria-current] { opacity: 1; color: var(--red); }
+.onpage li a[aria-current]::before {
+  content: ''; position: absolute; left: -18px; top: 6px; bottom: 6px; width: 3px; background: var(--red);
+}
 .onpage li code { font-size: .8em; font-style: normal; background: none; box-shadow: none; }
 
 /* == 7.1 the text ======================================================== */

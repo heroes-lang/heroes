@@ -163,6 +163,83 @@ function sectionRail(kind: string, label: string, list: Section[]): string {
 }
 
 /**
+ * The section being read, named in the rail as the reader scrolls (the
+ * author's instruction of 2026-12-07, meant as: *the aside "On this page"
+ * always highlights the section I am in, not only under the mouse, on the
+ * whole site wherever it appears*). Without it only the mouse marked a link.
+ *
+ * The section being read is the last one whose heading stands above the
+ * reading line: the page's own `scroll-padding-top`, where a followed link
+ * puts its heading, and 20px of slack, so the link followed is the link
+ * marked. The line sits at the top and not lower in the window because the
+ * build log's entries stand 138px apart at the closest (measured in Chrome at
+ * 1600 by 1000): a line a third of the way down marked the entry below the
+ * one followed. At the foot of a page that scrolls a short last section never
+ * reaches the line, so there the section the address names wins where its
+ * heading is in the window, else the last heading in the window. Above the
+ * first heading none is marked.
+ * The link takes `aria-current="location"`, which the stylesheet draws and a
+ * screen reader says, and where the rail is taller than the window its list
+ * scrolls to bring that link to its middle once it nears an edge, the page
+ * standing still (the build log's rail kept it on its bottom edge, half cut,
+ * where it only scrolled the link back into view).
+ *
+ * The rule a script here obeys is `site/README.md`'s *JavaScript is never
+ * the only way*, held by `src/lib/scripts.ts`: inline, declared, writing
+ * nothing to the browser. Without it the rail is the same list of links, each
+ * followed by a click.
+ */
+const HERE_SCRIPT = `<script data-enhances="onpage-here">
+(() => {
+  const rail = document.querySelector('aside.onpage');
+  const nav = rail && rail.querySelector('nav');
+  if (!nav) return;
+  const pairs = [...nav.querySelectorAll('a[href^="#"]')]
+    .map((a) => [a, document.getElementById(decodeURIComponent(a.hash.slice(1)))])
+    .filter((pair) => pair[1] !== null);
+  if (pairs.length === 0) return;
+  const root = document.documentElement;
+  let shown = null;
+  let queued = false;
+  const pick = () => {
+    queued = false;
+    if (rail.offsetParent === null) return;
+    const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    const line = pad + 20;
+    let at = null;
+    for (const [a, h] of pairs) if (h.getBoundingClientRect().top <= line) at = a;
+    const end = root.scrollHeight - innerHeight;
+    if (end > 2 && scrollY >= end - 2) {
+      const seen = (h) => h.getBoundingClientRect().top >= 0 && h.getBoundingClientRect().top < innerHeight;
+      const named = pairs.find(([a]) => a.hash === location.hash);
+      if (named !== undefined && seen(named[1])) at = named[0];
+      else for (const [a, h] of pairs) if (h.getBoundingClientRect().top < innerHeight) at = a;
+    }
+    if (at === shown) return;
+    if (shown !== null) shown.removeAttribute('aria-current');
+    shown = at;
+    if (at === null) return;
+    at.setAttribute('aria-current', 'location');
+    const r = at.getBoundingClientRect();
+    const n = nav.getBoundingClientRect();
+    if (r.top < n.top + 8 || r.bottom > n.bottom - 8) nav.scrollTop += r.top - n.top - (n.height - r.height) / 2;
+  };
+  const soon = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(pick);
+    }
+  };
+  addEventListener('scroll', soon, { passive: true });
+  addEventListener('resize', soon);
+  addEventListener('hashchange', soon);
+  addEventListener('load', soon);
+  pick();
+})();
+</script>
+`;
+
+/**
  * The page in the reading template. `html` is the page's body as the layout
  * holds it, its own `<footer>` already lifted out (`site/src/lib/footer.ts`).
  */
@@ -237,6 +314,7 @@ export function reading(html: string, url: string): string {
     toc +
     `<div class="text">\n${body}</div>\n` +
     onpage +
+    (onpage ? `\n${HERE_SCRIPT}` : '') +
     `</div>\n`
   );
 }
