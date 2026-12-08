@@ -453,16 +453,19 @@ record Guess
 # Otherwise each encoding that reads the bytes with no error gives a reading,
 # and each reading is charged for what text seldom holds: a control, private-use
 # or unassigned character; a symbol touching a letter, or punctuation, a space
-# or a number inside a word; a word that changes script or goes from a small
-# letter to a capital; the letters no single language's alphabet holds, and
-# letters far from that language's proportions, farther than chance leaves so
-# many letters (defect 3076), both measured on macOS's localized text of 28
-# languages, a combining mark being part of the letter
-# before it, composed with it as NFC composes them; a mark no letter carries, or
-# one of another script than its letter's; a Chinese, Japanese or Korean
-# character outside the first level of its standards, the commonest; kana in
-# Chinese or Korean, Hangul in Chinese or Japanese, Japanese with no kana,
-# Hangul words longer than words are, and Chinese characters spaced like words.
+# or a number inside a word; two different punctuation marks or symbols above
+# ASCII side by side, but Chinese, Japanese and Korean's (defect 3078); a word
+# that changes script or goes from a small letter to a capital; the letters no
+# single language's alphabet holds, and letters far from that language's
+# proportions, farther than chance leaves so many letters (defect 3076), both
+# measured on macOS's localized text of 28 languages, a combining mark being
+# part of the letter before it, composed with it as NFC composes them; a mark
+# no letter carries, or one of another script than its letter's, or a Thai
+# mark past what one Thai letter carries (defect 3077); a Chinese, Japanese or
+# Korean character outside the first level of its standards, the commonest;
+# kana in Chinese or Korean, Hangul in Chinese or Japanese, Japanese with no
+# kana, Hangul words longer than words are, and Chinese characters spaced like
+# words.
 # A reading is worth less the more it is charged for each character above ASCII,
 # and its confidence is its share of the worth of every reading, the charges
 # counted against the bytes above ASCII alone, and a language's proportions

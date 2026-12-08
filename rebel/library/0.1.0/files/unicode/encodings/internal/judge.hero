@@ -173,6 +173,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
     half_kana: i64 @= 0
     previous_digit: bool @= false
     previous_point: i64 @= 0
+    previous_stray: bool @= false
 
     # Where the letter the marks after it belong to begins, -1 where no
     # letter stands before them; its script; the entry of `letters` it is
@@ -196,6 +197,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
         mark: bool @= false
         lower: bool @= false
         script: i64 @= 0
+        stray: bool @= false
 
         if b < 0x80
             if b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z'
@@ -208,6 +210,17 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
             above @ above + 1
             kind = unicode.letter_of(unicode.category(text.slice(from: at, to: at + width)))
             major = kind.slice(from: 0, to: 1)
+
+            if (major == "P" || major == "S") && script_of(point) != CJK
+                # Two punctuation marks or symbols side by side cost a half,
+                # not one repeated (defect 3078): the right readings of batch
+                # 41's corpus put 21 side by side in 350,889 characters above
+                # ASCII, a bullet repeated, »… or ”…, and the macintosh
+                # reading of 17 characters of Arabic 7.
+                stray @ true
+
+                if previous_stray && point != previous_point
+                    mess @ mess + 0.5
 
             if kind == "Cc" || kind == "Co" || kind == "Cn" || kind == "Cs" || point == 0xfffd
                 mess @ mess + 3.0
@@ -320,6 +333,7 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
         previous_letter @ letter
         previous_digit @ b >= '0' && b <= '9'
         previous_point @ point
+        previous_stray @ stray
         at @ at + width
 
     mess @ mess + uncovered(letters: letters, own: own)
@@ -857,6 +871,17 @@ test "plausibility: a mark is part of the letter before it, composed as NFC comp
 
     assert plausibility(text: written(most), n: hebrew) == 1.0
     assert plausibility(text: written(most.push(0x5b8)), n: hebrew) < 1.0
+
+# Defect 3078: the macintosh reading of unvowelled Arabic, «·⁄—»Ì… ·€… Ã„Ì·…,
+# put twelve punctuation marks and symbols in runs and paid 1.5 for them.
+# Two of them side by side now cost a half, unless one is repeated or both
+# are Chinese, Japanese or Korean's: `a «· b` pays 0.5 on a weight of 2.4.
+test "plausibility: two punctuation marks or symbols above ASCII side by side are charged, one repeated and CJK's are not (defect 3078)"
+    assert plausibility(text: written(['a', ' ', 0xab, 0xb7, ' ', 'b']), n: registry.UTF_8) == exp_of(-1.25)
+    assert plausibility(text: written(['a', ' ', 0xab, 0xab, ' ', 'b']), n: registry.UTF_8) == 1.0
+    assert plausibility(text: written(['a', ' ', 0x2022, 0x2022, 0x2022, ' ', 'b']), n: registry.UTF_8) == 1.0
+    assert plausibility(text: written(['a', ' ', 0x300c, 0x30fb, ' ', 'b']), n: registry.UTF_8) == 1.0
+    assert plausibility(text: written(['a', ' ', 0xab, ' ', 0xb7, ' ', 'b']), n: registry.UTF_8) == 1.0
 
 # Defect 3077: pointed Hebrew in windows-1255 was guessed windows-874, whose
 # reading stacks two tones on one consonant, and the thanthakhat on sara a,

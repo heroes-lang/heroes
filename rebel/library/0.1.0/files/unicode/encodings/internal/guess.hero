@@ -8,7 +8,9 @@
 # the end of the sample left out; one that fails is no candidate, and readings
 # that give the same text are one, named by the commonest encoding. A reading
 # is charged a mess for each control, private-use or unassigned character; a
-# symbol touching a letter, or punctuation or a number inside a word; a word
+# symbol touching a letter, or punctuation or a number inside a word; two
+# different punctuation marks or symbols above ASCII side by side, but
+# Chinese, Japanese and Korean's (defect 3078); a word
 # that changes script or goes from small letters to capitals; the letters of
 # the alphabetic scripts that no single language's alphabet (`alphabets_table`, read by `judge.hero`)
 # accounts for; a Chinese, Japanese or Korean character outside the first
@@ -27,12 +29,14 @@
 # English or code around Russian do not thin those letters out either
 # (defect 3055); and they are charged only as far as they stand from the
 # language's beyond the floor chance leaves between so many letters and the
-# language nearest by it (`judge.by_chance`), so a short text in one
-# alphabet is not charged what its sample leaves by chance, which a reading
-# in Chinese characters never pays (defect 3076). A combining mark is read as part of the letter before it,
-# composed with it as NFC composes them, the form the alphabets were counted
-# in, and charged only where no letter carries it or it is of another script
-# than its letter's and composes into none (defect 3067).
+# language nearest by it (`judge.by_chance`), so a short text in one alphabet
+# is not charged what its sample leaves by chance, which a reading in Chinese
+# characters never pays (defect 3076). A combining mark is read as part of
+# the letter before it, composed with it as NFC composes them, the form the
+# alphabets were counted in, and charged only where no letter carries it, it
+# is of another script than its letter's and composes into none (defect
+# 3067), or it is Thai's past what one Thai letter carries, one vowel sign and
+# then one tone or the thanthakhat (`judge.thai_carries`, defect 3077).
 # A reading of UTF-8 with no error and a character above ASCII is worth as
 # much as the best, and comes first, being first in the order.
 
@@ -355,6 +359,13 @@ test "ranked: a short Thai sentence is read in windows-874, its letters charged 
 test "ranked: short pointed Hebrew is read in windows-1255, the Thai reading's stacked marks charged (defect 3077)"
     hebrew = registry.number_of("windows-1255").must()
     assert ranked(encoded(text: "שָׁלוֹם עֲלֵיכֶם", n: hebrew))[0].number == hebrew
+
+# Defect 3078: this unvowelled Arabic in windows-1256 was guessed macintosh
+# 0.6055, windows-1256 second at 0.1916, the macintosh reading being twelve
+# punctuation marks and symbols in runs that paid 1.5.
+test "ranked: short unvowelled Arabic is read in windows-1256, the macintosh reading's runs of punctuation charged (defect 3078)"
+    arabic = registry.number_of("windows-1256").must()
+    assert ranked(encoded(text: "العربية لغة جميلة", n: arabic))[0].number == arabic
 
 # `text` written in the encoding numbered `n`; nothing where a character of
 # it has no bytes there, which `ranked` reads as UTF-8 and no case expects.
