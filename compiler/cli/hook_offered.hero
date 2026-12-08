@@ -1,0 +1,234 @@
+# Whether a name a header of the program's own defines with external linkage
+# is a hook the link's libraries offer to be replaced, which
+# `cli/replaced.hero` does not refuse (design.md §4.19, §1.12; panel 268's
+# R3; defect 3178, the six sanitizer cases of round 268's gate).
+#
+# **A weak definition is a library's offer, read from the files the link
+# read, never from a list of names**: AddressSanitizer's runtime defines
+# `__asan_default_options` weak so that a program defines it to set its
+# options, and a program defining it got its options on this Mac and in the
+# `heroes-linux-arm64` image (`verbosity=1` printed its words, 2026-12-08).
+# Refused since defect 3178, six cases of the `run` form that set
+# `detect_stack_use_after_return=1` so stopped building at `--sanitize`. So a
+# name is not refused where every definition of it the files of the
+# platform's probe link hold is weak, the supplier's among them: each file
+# that link read (Apple's map, a POSIX linker's `-t`) is listed by
+# `archiver.symbols_listed_with`, `nm -m` on Darwin, whose words say `weak
+# external` of a Mach-O file and `W` of a `.tbd` stub, and `nm` elsewhere,
+# `W` or `V`; a file the lister cannot read, a linker script, holds none.
+#
+# **An ELF shared file's definition is never one**: glibc's loader binds a
+# weak definition as it binds any, so the program's replaces it for every
+# library's call. Measured in that image: a program's `puts` took a shared
+# library's call where `libc.so.6` exports `puts` weak, and of a weak `foo`
+# in one shared file and a strong one in the next the loader bound the weak
+# one, the strong only under `LD_DYNAMIC_WEAK=1`. And glibc 2.41's
+# `libc.so.6` exports `puts`, `fputs`, `write` and `environ` weak (`nm -D`),
+# AddressSanitizer's archive defines its `puts` and `malloc` weak too, and
+# GNU ld's trace names only the archive's once it took that one. So every
+# `-t` file is read, a shared one by `nm -D`, and any definition there is
+# strong. A Mach-O one is read as dyld read the sanitizer's: it bound the
+# dylib's use to the program's exported definition, above; the SDK's stubs
+# mark weak only names of that kind, libc++'s `operator new` and the C
+# library's one, `_os_debug_log_redirect_func` (`nm -m`). Windows' map names
+# a library by its name and not a file the lister reads, so every name is
+# told there as before; unrun on the box.
+
+use cli/archiver
+use cli/held_text
+use cli/link_flags
+use cli/publish
+use cli/read_back
+use cli/strings
+use cli/supplied_names
+use cli/supplied_read
+use cli/supplied_versions
+use cli/toolchain
+use emit/ffi_lookup
+
+# What one file's listing holds of a name: a weak definition, a definition
+# that is not.
+record Held
+    weak: bool
+    strong: bool
+
+# Whether `name`, which the link took from `supplier`, is defined weak by
+# every one of `files` that defines it, the supplier's file among them.
+function offered(t: toolchain.Toolchain, name: str, supplier: str, files: [str]) -> bool
+    if supplier == "" || link_flags.msvc(t.target)
+        return false
+    own = supplied_names.archive_of(supplier)
+    first = held(t, file: own, name: name)
+
+    if first.strong || !first.weak
+        return false
+    seen: {str: bool} @= {}
+    seen[own] @ true
+
+    for file in files
+        archive = supplied_names.archive_of(file)
+
+        if seen[archive].is_err()
+            seen[archive] @ true
+
+            if held(t, file: archive, name: name).strong
+                return false
+
+    return true
+
+# Every file a probe link read, once each, an archive's object as its
+# archive: Apple's map's files but the linker's own, else the lines of a
+# POSIX linker's `-t` on its standard output, lld's traces left out.
+function files_read(printed: str, listing: str, apple: bool) -> [str]
+    listed: [str] @= []
+
+    if apple
+        files = supplied_read.map_files(listing, needles: [])
+
+        # ORDER: the map's own, by index, as `sort` orders an `i64`.
+        for index in sort(keys(files))
+            if files[index].must() != "linker synthesized"
+                listed @ listed.push(files[index].must())
+    else
+        for row in held_text.rows_of(printed)
+            line = ffi_lookup.trimmed(row)
+
+            if line != "" && !strings.holds(text: line, needle: ": ")
+                listed @ listed.push(line)
+
+    out: [str] @= []
+    seen: {str: bool} @= {}
+
+    for file in listed
+        archive = supplied_names.archive_of(file)
+
+        if seen[archive].is_err()
+            seen[archive] @ true
+            out @ out.push(archive)
+
+    return out
+
+# What `file` holds of `name`, listed under `build/` and removed; nothing
+# where the lister could not read it.
+function held(t: toolchain.Toolchain, file: str, name: str) -> Held
+    apple = link_flags.apple(t.target)
+    shared = !apple && supplied_versions.shared(file)
+    flags: [str] @= []
+
+    if apple
+        flags @ ["-m"]
+    else if shared
+        flags @ ["-D"]
+    listing = publish.private_name(t.build + "/replaced-hook.txt")
+    ran = archiver.symbols_listed_with(t, flags: flags, path: file, out: listing)
+    text = read_back.words(listing)
+    publish.discard(listing)
+
+    if !ran.started || ran.code != 0 || text.is_err()
+        return Held(weak: false, strong: false)
+    return held_in(listing: text.must(), name: name, apple: apple, shared: shared)
+
+# What one listing holds of `name`: Darwin's `nm -m` words, a definition
+# being `external` and weak where `weak` precedes it, never `(undefined)`;
+# else a type letter before the name, `W` and `V` weak, `U`, `w`, `v` and a
+# local's lowercase letter no definition, GNU's `u` and `i` global ones. A
+# `shared` file's definitions are all strong. Darwin's names lose their `_`,
+# an ELF export its `@` version.
+function held_in(listing: str, name: str, apple: bool, shared: bool) -> Held
+    weak: bool @= false
+    strong: bool @= false
+
+    for row in held_text.rows_of(listing)
+        words = ffi_lookup.words(row)
+
+        if words.len() < 2 || strings.holds(text: row, needle: "(undefined)") || strings.holds(text: row, needle: "(indirect")
+            continue
+        said = words[words.len() - 1]
+        symbol: str @= supplied_names.until(text: said, stop: "@")
+
+        if apple
+            if !strings.starts_with(text: symbol, prefix: "_")
+                continue
+            symbol @ symbol.slice(from: 1, to: symbol.len())
+
+        if symbol != name
+            continue
+        kind = binding(words)
+
+        if kind == "weak" && !shared
+            weak @ true
+        else if kind != ""
+            strong @ true
+
+    return Held(weak: weak, strong: strong)
+
+# `weak`, `strong`, or "" for no external definition: Darwin's words where a
+# word opens `(`, else the type letter before the name.
+function binding(words: [str]) -> str
+    darwin: bool @= false
+    external: bool @= false
+    weak: bool @= false
+
+    for word in words
+        if strings.starts_with(text: word, prefix: "(")
+            darwin @ true
+        else if word == "external"
+            external @ true
+        else if word == "weak"
+            weak @ true
+
+    if darwin && !external
+        return ""
+
+    if darwin && weak
+        return "weak"
+
+    if darwin
+        return "strong"
+    letter = words[words.len() - 2]
+
+    if letter == "W" || letter == "V"
+        return "weak"
+
+    if letter == "u" || letter == "i"
+        return "strong"
+
+    if letter.len() != 1 || letter == "U" || letter[0] >= 'a' && letter[0] <= 'z'
+        return ""
+    return "strong"
+
+## Tests
+
+# The listings this Mac's `nm -m` wrote of AddressSanitizer's dylib, the
+# runtime's object and a `.tbd` stub, and GNU nm's of the sanitizer's archive
+# and of `libc.so.6 -D` in the `heroes-linux-arm64` image (2026-12-08).
+test "a definition is weak where its file's listing says so, and an ELF shared file's never is (defect 3178)"
+    dylib = "0000000000012420 (__TEXT,__text) weak external ___asan_default_options\n                 (undefined) weak external ___lsan_default_suppressions (dynamically looked up)\n                 (undefined) external _malloc (from libSystem)\n000000000001a494 (__TEXT,__text) non-external (was a private external) _wrap_writev\n0000000000000010 (__TEXT,__text) external _hero_print_end\n"
+    hook = held_in(listing: dylib, name: "__asan_default_options", apple: true, shared: false)
+    assert hook.weak && !hook.strong
+    lsan = held_in(listing: dylib, name: "__lsan_default_suppressions", apple: true, shared: false)
+    assert !lsan.weak && !lsan.strong
+    assert !held_in(listing: dylib, name: "malloc", apple: true, shared: false).strong
+    assert !held_in(listing: dylib, name: "wrap_writev", apple: true, shared: false).strong
+    assert held_in(listing: dylib, name: "hero_print_end", apple: true, shared: false).strong
+    stub = "/usr/lib/system/libsystem_c.dylib (for architecture arm64):\n0000000000000000 S _putchar\n0000000000000000 W __os_debug_log_redirect_func\n"
+    assert held_in(listing: stub, name: "putchar", apple: true, shared: false).strong
+    assert held_in(listing: stub, name: "_os_debug_log_redirect_func", apple: true, shared: false).weak
+    archive = "asan_flags.cpp.o:\n0000000000000000 W __asan_default_options\n                 w __ubsan_default_options\n\nubsan_flags.cpp.o:\n0000000000000000 W __ubsan_default_options\n0000000000000010 W malloc\n0000000000000020 t local_helper\n"
+    ubsan = held_in(listing: archive, name: "__ubsan_default_options", apple: false, shared: false)
+    assert ubsan.weak && !ubsan.strong
+    assert !held_in(listing: archive, name: "local_helper", apple: false, shared: false).strong
+    glibc = "00000000000977c4 T malloc@@GLIBC_2.17\n0000000000071cc0 W puts@@GLIBC_2.17\n00000000000a0000 i memcpy@@GLIBC_2.17\n                 U __libc_start_main@GLIBC_2.34\n"
+    puts = held_in(listing: glibc, name: "puts", apple: false, shared: true)
+    assert puts.strong && !puts.weak
+    assert held_in(listing: glibc, name: "malloc", apple: false, shared: true).strong
+    assert held_in(listing: glibc, name: "memcpy", apple: false, shared: false).strong
+    assert !held_in(listing: glibc, name: "__libc_start_main", apple: false, shared: true).strong
+
+# The files a probe link read: Apple's map's, the linker's own left out, and
+# GNU ld's `-t`, an archive once and lld's trace lines left out.
+test "every file a probe link read is listed once, an archive's object as its archive (defect 3178)"
+    linked = "# Object files:\n[  0] linker synthesized\n[  1] /b/probe.o\n[  2] /x/libclang_rt.asan_osx_dynamic.dylib\n[  3] /b/layer-1a.a(net.o)\n[  4] /b/layer-1a.a(time.o)\n# Sections:\n"
+    assert files_read(printed: "", listing: linked, apple: true) == ["/b/probe.o", "/x/libclang_rt.asan_osx_dynamic.dylib", "/b/layer-1a.a"]
+    t = "/lib/Scrt1.o\n/x/libclang_rt.asan-aarch64.a\n/w/liba.a(pick_a.o): definition of pick\n/lib/libc.so\n/lib/libc.so.6\n/x/libclang_rt.asan-aarch64.a\n"
+    assert files_read(printed: t, listing: "", apple: false) == ["/lib/Scrt1.o", "/x/libclang_rt.asan-aarch64.a", "/lib/libc.so", "/lib/libc.so.6"]
