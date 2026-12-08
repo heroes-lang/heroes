@@ -136,19 +136,32 @@ function with_new(list: [str], more: [str]) -> [str]
 # did not answer; an error where that link was refused, so nothing is taken
 # from it.
 function platform(t: toolchain.Toolchain, line: [str], names: [str]) -> {str: str}?
-    apple = link_flags.apple(t.target)
-    msvc = link_flags.msvc(t.target)
-    alone = probe(t, line: platform_only(line, apple: apple, msvc: msvc), names: names, tag: "platform", trace: true)
-
-    if !alone.linked
-        return fail(code: "refused", msg: alone.said)
-    answered = supplied_read.taken(said: alone.said, listing: alone.listing, apple: apple, msvc: msvc, names: names)
+    alone = platform_heard(t, line: line, names: names)?
+    answered = supplied_read.taken(
+        said: alone.said,
+        listing: alone.listing,
+        apple: link_flags.apple(t.target),
+        msvc: link_flags.msvc(t.target),
+        names: names
+    )
     out: {str: str} @= {}
 
     for name in names
         out[name] @ answered[name].default("")
 
     return ok(out)
+
+# That link as it answered, each of `names` traced and every file it opened
+# listed, which `cli/replaced.hero` reads beside its suppliers; an error
+# where it was refused.
+function platform_heard(t: toolchain.Toolchain, line: [str], names: [str]) -> Probe?
+    apple = link_flags.apple(t.target)
+    msvc = link_flags.msvc(t.target)
+    alone = probe(t, line: platform_only(line, apple: apple, msvc: msvc), names: names, tag: "platform", trace: true)
+
+    if !alone.linked
+        return fail(code: "refused", msg: alone.said)
+    return ok(alone)
 
 # The line with its `-l` words in the other order, every other word where it
 # stood, the group words of GNU ld included.

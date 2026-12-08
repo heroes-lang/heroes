@@ -44,6 +44,11 @@
 # it by `defined_weak.linkages`, their words `cli/replaced_words.hero`'s:
 # both were told as a strong one, where the link took the runtime's, or
 # this Mac's loader the library's `selectany`, or GNU ld its `common`.
+# **A name every library of the link defines weak is a hook it offers**
+# (`cli/hook_offered.hero`, round 268's gate): AddressSanitizer's
+# `__asan_default_options`, which six `run` cases define, was refused at
+# `--sanitize`; such a definition is the library's contract and is not
+# refused, where a strong one anywhere on the link still is.
 
 use ast
 use cli/compile
@@ -52,6 +57,7 @@ use cli/defined_twice
 use cli/defined_weak
 use cli/digest
 use cli/dump_tops
+use cli/hook_offered
 use cli/io
 use cli/kept
 use cli/libraries
@@ -67,6 +73,7 @@ use cli/stood
 use cli/strings
 use cli/supplied_names
 use cli/supplied_probe
+use cli/supplied_read
 use cli/toolchain
 use cli/two_ways
 use cli/value_run
@@ -122,9 +129,10 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
     refs_read: str @= ""
 
     for name in names
-        supplier = suppliers[name].default("")
+        supplied = suppliers[name].default(Supplied(file: "", offered: false))
+        supplier = supplied.file
 
-        if supplier != "" && supplier != SYNTHESIZED
+        if supplier != "" && supplier != SYNTHESIZED && !supplied.offered
             # The runtime's object's references, listed once and only where
             # a library's name is refused (defect 3197).
             if refs_read == "" && !replaced_told.runtime_file(supplied_names.base_of(supplier))
@@ -170,6 +178,12 @@ constant SYNTHESIZED: str
 constant PROBE: str
     "hero_replaced_probe"
 
+# What the link said of one name: the file it took it from, "" where none,
+# and whether every file it read defines it weak (`hook_offered.offered`).
+record Supplied
+    file: str
+    offered: bool
+
 # Every name a unit of these headers alone defines with external linkage,
 # kept under the words, the unit's text and what the headers resolve to and
 # hold, as `held_twice.stateful` keeps its facts.
@@ -212,9 +226,10 @@ function rows_of(text: str) -> [str]
 # The supplier the link names for each of `names`, where the program's units
 # are a probe object referencing each: the round's own link line, made of the
 # runtime, the platform layer and every other object but the units',
-# without the program's libraries and with unresolved names allowed. Kept by
-# the names and that line.
-function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, names: [str], units: [value_run.Unit], objects: [str]) -> {str: str}?
+# without the program's libraries and with unresolved names allowed; and
+# whether each is a hook every file that link read offers. Kept by the names
+# and that line.
+function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, names: [str], units: [value_run.Unit], objects: [str]) -> {str: Supplied}?
     mine: {str: bool} @= {}
 
     for one in units
@@ -259,19 +274,32 @@ function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.S
 
     if !made.started || made.code != 0
         return fail(code: "failed", msg: "clang did not compile the object that asks the link for " + names.join(", "))
-    answered = supplied_probe.platform(t, line: line, names: names)
+    heard = supplied_probe.platform_heard(t, line: line, names: names)
     publish.discard(object)
 
-    if answered.is_err()
+    if heard.is_err()
         return fail(code: "failed", msg: "the link that asks who supplies " + names.join(", ") + " was refused")
-    out = answered.must()
+    apple = link_flags.apple(t.target)
+    answered = supplied_read.taken(
+        said: heard.must().said,
+        listing: heard.must().listing,
+        apple: apple,
+        msvc: link_flags.msvc(t.target),
+        names: names
+    )
+    files = hook_offered.files_read(printed: heard.must().printed, listing: heard.must().listing, apple: apple)
     rows: [str] @= []
 
     for name in names
-        rows @ rows.push(name + "\t" + out[name].default(""))
+        file = answered[name].default("")
+        offered: str @= ""
+
+        if file != "" && file != SYNTHESIZED && hook_offered.offered(t, name: name, supplier: file, files: files)
+            offered @ OFFERED
+        rows @ rows.push(name + "\t" + file + "\t" + offered)
 
     kept.write(path: kept_path, text: rows.join("\n"))?
-    return ok(out)
+    return ok(suppliers_of(rows.join("\n")))
 
 # The probe's C: each name declared as a function and called, which makes
 # every linker resolve it, an object's name included, and a `main`, the one
@@ -291,16 +319,22 @@ function probe_text(names: [str]) -> str
     lines @ lines.push("int main(void) { return 0; }")
     return lines.join("\n") + "\n"
 
-function suppliers_of(text: str) -> {str: str}
-    out: {str: str} @= {}
+# The kept rows, `name`, its supplier and `offered` or "", by a tab.
+function suppliers_of(text: str) -> {str: Supplied}
+    out: {str: Supplied} @= {}
 
     for row in rows_of(text)
         cut = supplied_names.split_on(field: row, separator: "\t")
 
-        if cut.len() == 2
-            out[cut[0]] @ cut[1]
+        # A row without its third field is no hook, the loud way.
+        if cut.len() >= 2
+            out[cut[0]] @ Supplied(file: cut[1], offered: cut.len() == 3 && cut[2] == OFFERED)
 
     return out
+
+# The third field of a kept row whose name is a hook (`hook_offered`).
+constant OFFERED: str
+    "offered"
 
 ## Tests
 
@@ -309,4 +343,11 @@ test "the probe references every name asked and gives the link a main"
     assert strings.holds(text: text, needle: "extern void putchar(void);\nextern void environ(void);\n")
     assert strings.holds(text: text, needle: "void hero_replaced_probe(void) { putchar(); environ(); }")
     assert strings.ends_with(text: text, suffix: "int main(void) { return 0; }\n")
-    assert suppliers_of("putchar\tlibsystem_c.tbd\ndoor_one\t")["putchar"].default("") == "libsystem_c.tbd"
+    none = Supplied(file: "", offered: false)
+    said = suppliers_of(
+        "putchar\tlibsystem_c.tbd\t\ndoor_one\t\t\n__asan_default_options\tlibclang_rt.asan_osx_dynamic.dylib\toffered"
+    )
+    assert said["putchar"].default(none).file == "libsystem_c.tbd" && !said["putchar"].default(none).offered
+    assert said["door_one"].default(none).file == ""
+    assert said["__asan_default_options"].default(none).offered
+    assert suppliers_of("putchar\tlibsystem_c.tbd")["putchar"].default(none).file == "libsystem_c.tbd"

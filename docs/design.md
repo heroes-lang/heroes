@@ -3251,6 +3251,17 @@ program printed its line ends: glibc's `<bits/stdio.h>` makes `putchar` an inlin
 and the runtime's object then holds no `putchar` (`nm`: `U putc`). The refusal tells the runtime's uses only where the
 object this round compiled refers to the name (`cli/runtime_refers.hero`), and every use the link resolves otherwise.
 
+**Corrected 2026-12-08, defect 3178's six sanitizer cases** (round 268's gate): *that the link also finds in the C
+library or the runtime* refused a name the link finds only as a hook its libraries offer. AddressSanitizer's runtime
+defines `__asan_default_options` weak so that a program defines it to set the sanitizer's options, which the runtime
+then read on this Mac and in the `heroes-linux-arm64` image; six `run` cases defining it stopped building at
+`--sanitize`. A name every definition of which the files the probe link read hold is weak, the supplier's among them, is
+not refused: each file is listed by `nm`, `nm -m` on Darwin, and an ELF shared file's definition counts as strong
+whatever its binding, since glibc's loader binds a weak one as any other and `libc.so.6` exports `puts` and `write`
+weak (`cli/hook_offered.hero`). A strong definition anywhere on the link is refused as before, `puts` and `malloc` at
+`--sanitize` on Linux among them, which the sanitizer's archive defines weak beside glibc's. On Windows, whose map
+names a library and not a file, every name is told as before; unrun on the box.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes
