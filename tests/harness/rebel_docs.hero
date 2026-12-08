@@ -316,7 +316,7 @@ function findings(references: [Printed]) -> [Said]
                     module: p.module,
                     rule: "refused",
                     name: "",
-                    said: "`heroes doc <" + ENTRY + ">/" + p.module + "` exits " + p.exit.to_str() + ": " + first_line(p.told)
+                    said: "`heroes doc <" + ENTRY + ">/" + p.module + "` exits " + p.exit.to_str() + ": " + refusal_line(p.told)
                 )
             )
             continue
@@ -428,8 +428,27 @@ function snake_word(word: str) -> bool
 
     return true
 
-function first_line(text: str) -> str
-    rows = strings.lines(text)
+# The line of what `heroes doc` told on stderr that says why it refused a
+# module: the first that opens `error[` or `error: `, else the first that
+# holds anything and is no `note: `, else the first that holds anything, and
+# "it said nothing" where none does. Through a catalogue's `path` entry
+# `heroes doc` writes its note on the folder first, whether it exits 0 or 1,
+# and the refusal's own error after it, so the first line named the note
+# and never the cause (defect 3138).
+function refusal_line(text: str) -> str
+    rows: [str] @= []
+
+    for row in strings.lines(text)
+        if strings.trimmed(row) != ""
+            rows @ rows.push(strings.trimmed(row))
+
+    for row in rows
+        if strings.has_prefix(s: row, prefix: "error[") || strings.has_prefix(s: row, prefix: "error: ")
+            return row
+
+    for row in rows
+        if !strings.has_prefix(s: row, prefix: "note: ")
+            return row
 
     if rows.len() == 0
         return "it said nothing"
@@ -473,6 +492,30 @@ test "each rule of the docs check fires on its witness, and the shape beside it 
     assert found == ["deep/p comment Pair.right", "deep/p comment Shape.line.length", "deep/p example bad", "deep/p code bad to_sql", "deep/p see-also bad Pair.middle", "deep/p see-also bad gone", "deep/p comment quiet", "deep/p fails quiet", "x/broken refused "]
     assert told(findings(given)[7]) == "deep/p: fails: the function `quiet` answers `T?` and its comment says not when it fails"
     assert told(findings(given)[8]) == "x/broken: refused: `heroes doc <rebel>/x/broken` exits 1: error[doc_missing_parameter]: no line"
+
+# Defect 3138: through a catalogue's `path` entry `heroes doc` writes its
+# note on the folder first, exit 0 and 1 alike, and the check named that note
+# as the reason for a refusal whose four `error[doc_missing_parameter]` stood
+# below it. The shapes beside it: a note and then an `error:` of the command,
+# a warning before the error, a stderr of notes alone, one of a panic's line
+# alone, blank lines, and nothing.
+test "a refused module is told by its first error, past the catalogue's note, and else by its first line that is no note (defect 3138)"
+    note = "note: the package `rebel` is read from the folder `../../rebel/library/0.1.0/files`, a `path` entry of the catalogue: unverified, no fingerprint holds it"
+    given = [
+        Printed(
+            module: "poll/hero_poll",
+            face: false,
+            exit: 1,
+            reference: "",
+            told: note + "\nerror[doc_missing_parameter]: `test_both`'s comment names no parameter `x`\n  --> poll/hero_poll.hero:9\nerror[doc_missing_parameter]: again\n"
+        )
+    ]
+    assert told(findings(given)[0]) == "poll/hero_poll: refused: `heroes doc <rebel>/poll/hero_poll` exits 1: error[doc_missing_parameter]: `test_both`'s comment names no parameter `x`"
+    assert refusal_line(note + "\nerror: no module `x` in the package `rebel`\n") == "error: no module `x` in the package `rebel`"
+    assert refusal_line("warning[unused]: w\nerror[e]: the cause\n") == "error[e]: the cause"
+    assert refusal_line(note + "\n\n  heroes: the stack ran out\n") == "heroes: the stack ran out"
+    assert refusal_line(note + "\n") == note
+    assert refusal_line("\n\n") == "it said nothing" && refusal_line("") == "it said nothing"
 
 test "a catalogue's path climbs from its folder to the source by `../`, forward slashes alone"
     assert climbed(folder: "build/harness-12/rebel-doc", root: "rebel/library/0.1.0/files") == "../../../rebel/library/0.1.0/files"
