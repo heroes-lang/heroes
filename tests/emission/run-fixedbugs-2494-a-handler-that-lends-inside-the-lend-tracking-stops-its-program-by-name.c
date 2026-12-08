@@ -112,6 +112,10 @@
 #undef lender_fill
 #pragma push_macro("lender_install")
 #undef lender_install
+#pragma push_macro("lender_landed")
+#undef lender_landed
+#pragma push_macro("lender_sent")
+#undef lender_sent
 #pragma push_macro("lender_start")
 #undef lender_start
 #pragma push_macro("lender_stop")
@@ -121,6 +125,8 @@
 #include "heroes_standard.h"
 #pragma pop_macro("lender_fill")
 #pragma pop_macro("lender_install")
+#pragma pop_macro("lender_landed")
+#pragma pop_macro("lender_sent")
 #pragma pop_macro("lender_start")
 #pragma pop_macro("lender_stop")
 #pragma pop_macro("lender_touch")
@@ -157,6 +163,8 @@ _Static_assert(HERO_RET_I32(lender_touch(0)), "heroes-ffi-return lender_touch i3
 _Static_assert(HERO_RET_I32(lender_fill((void *)0, (uint64_t)0)), "heroes-ffi-return lender_fill i32");
 _Static_assert(HERO_RET_INT(lender_start()), "heroes-ffi-return lender_start i64");
 _Static_assert(HERO_RET_UNIT(lender_stop()), "heroes-ffi-return lender_stop ()");
+_Static_assert(HERO_RET_INT(lender_sent()), "heroes-ffi-return lender_sent i64");
+_Static_assert(HERO_RET_INT(lender_landed()), "heroes-ffi-return lender_landed i64");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -176,11 +184,16 @@ _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK"
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
 
 HERO_STR_STATIC(hero_str_4da60bc7, "starting a sender aimed at main");
-HERO_STR_STATIC(hero_str_3de6e454, "sender started ");
-HERO_STR_STATIC(hero_str_74ac6024, ", lent ");
-HERO_STR_STATIC(hero_str_519e76c2, " buffers, and no signal met the lend tracking");
+HERO_STR_STATIC(hero_str_cfd40fb, "the sender could not be started, and ");
+HERO_STR_STATIC(hero_str_639db20b, " buffers were lent");
+HERO_STR_STATIC(hero_str_604ad0fe, "no send landed: ");
+HERO_STR_STATIC(hero_str_2fe5df0d, " were sent while ");
+HERO_STR_STATIC(hero_str_1d3bf182, " buffers were lent, and the handler ran for none");
+HERO_STR_STATIC(hero_str_466f899, " of ");
+HERO_STR_STATIC(hero_str_49ae561c, " sends landed while ");
+HERO_STR_STATIC(hero_str_7974fbc7, " buffers were lent, and the thunk refused none");
 
-#line 184 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
+#line 197 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
 /* heroes: a C jump's unwind collects this unit's frames (panel 258's R2) */
 typedef void (*h_0fn_634dc79f)(int32_t);
 typedef struct h_0opt_f87774a {
@@ -223,7 +236,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 33 "tests/golden/run/fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero"
+#line 40 "tests/golden/run/fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_install(h_0fn_634dc79f hero_a0) { (void)(lender_install)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_touch(int32_t * hero_a0) { (void)(lender_touch)((void *)hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_fill(uint8_t * hero_a0, uint64_t hero_a1) { (void)(lender_fill)((void *)hero_a0, hero_a1); }
@@ -236,7 +249,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 240 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
+#line 253 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -350,17 +363,49 @@ __attribute__((__unused__)) static void hero_ccd_h_fixedbugs2494ahandlerthatlend
     ((void (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_stop, hero_c);
     hero_cb_door_close(&hero_h);
 }
+struct hero_ccx_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_sent { void *hero_b; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_sent(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_sent *hero_v = (struct hero_ccx_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_sent *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return lender_sent();
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_sent(void) {
+    if (hero_cb_current == 0) return lender_sent();
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_sent hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_sent, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
+struct hero_ccx_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_landed { void *hero_b; };
+__attribute__((__no_sanitize__("undefined"))) static int64_t hero_ccr_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_landed(void *hero_p) {
+    struct hero_ccx_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_landed *hero_v = (struct hero_ccx_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_landed *)hero_p;
+    (void)hero_v;
+    __asm__ volatile("");
+    return lender_landed();
+}
+__attribute__((__unused__)) static int64_t hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_landed(void) {
+    if (hero_cb_current == 0) return lender_landed();
+    HeroCbDoorSpace hero_h;
+    struct hero_ccx_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_landed hero_v = {0};
+    void *hero_c = hero_cb_door_open(&hero_h, &hero_v);
+    int64_t hero_r = ((int64_t (*)(void *, void *, void *))hero_cb_door_switch)(&hero_v, (void *)hero_ccr_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_landed, hero_c);
+    hero_cb_door_close(&hero_h);
+    return hero_r;
+}
 
 
-#line 40 "tests/golden/run/fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero"
+#line 49 "tests/golden/run/fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero"
 void h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_on_signal(int32_t h0_sig) {
-#line 40
+#line 49
 #define h1_cell (*hero_lend_h1_cell)
-#line 40
+#line 49
     hero_thread_guard("fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.on_signal"); int32_t *const hero_lend_h1_cell = (int32_t *)hero_lend_local(sizeof(int32_t), "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.on_signal", "cell"); HERO_NODEBUG int32_t t1; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = h0_sig; h1_cell = t1;
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.on_signal", 42, 9}; hero_lend_local_name(hero_lend_h1_cell, "lender_touch", "cell"); (void)hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_touch((void *)&h1_cell); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_touch"); hero_unwind_returned(__builtin_frame_address(0)); } hero_lend_local_give(hero_lend_h1_cell); return;
-#line 364 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.on_signal", 51, 9}; hero_lend_local_name(hero_lend_h1_cell, "lender_touch", "cell"); (void)hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_touch((void *)&h1_cell); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_touch"); hero_unwind_returned(__builtin_frame_address(0)); } hero_lend_local_give(hero_lend_h1_cell); return;
+#line 409 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
 }
 #undef h1_cell
 
@@ -379,37 +424,45 @@ __attribute__((__noinline__)) __attribute__((__no_sanitize__("address"))) void h
     ((void (*)(int32_t h0_sig))HERO_CB_IN(hero_cbt_h_0cb_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_on_signal, h_0rcb_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_on_signal))(h0_sig);
 }
 
-#line 45 "tests/golden/run/fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero"
+#line 54 "tests/golden/run/fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero"
 int64_t h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_round(void) { HeroArrayHeader * h0_buf = {0}; int64_t h1_i; HERO_NODEBUG HeroArrayHeader *h2_own2 = {0}, *t1, *t12, *t13; HERO_NODEBUG int64_t t2, t3, t4, t8, t9, t10, t11; HERO_NODEBUG _Bool t5; HERO_NODEBUG uint64_t t6; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = hero_array_new(&hero_desc_u8, 1); t12 = h2_own2; h2_own2 = t1; hero_array_decref(t12); t13 = h0_buf; hero_array_incref(t1); h0_buf = t1; hero_array_decref(t13);
     t2 = ((__INT64_TYPE__)0); h1_i = t2; goto hero_bb1; hero_bb1:
-#line 49
+#line 58
     t3 = h1_i; t4 = ((__INT64_TYPE__)100000); t5 = t3 < t4; if (t5) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t6 = ((__UINT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.round", 50, 13}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(uint8_t *)0), void), "heroes-ffi-buffer lender_fill buf 2280 2283 u8 uint8_t *"); HERO_NODEBUG int64_t hero_lend_e0_0 = hero_lend_count_u64_at((uint64_t)(t6), "lender_fill", "buf", &hero_here); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h0_buf, hero_lend_e0_0, "lender_fill", "buf", &hero_here); (void)hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_fill((void *)hero_lend_b0_0, t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_fill"); hero_unwind_returned(__builtin_frame_address(0)); h0_buf = hero_lend_give_at(h0_buf, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } }
-    t8 = h1_i; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.round", 51, 13); h1_i = t10; goto hero_bb1; hero_bb3:
-#line 53
+    t6 = ((__UINT64_TYPE__)8); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.round", 59, 13}; { _Static_assert((__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned char) && sizeof(unsigned char) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned short) && sizeof(unsigned short) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned int) && sizeof(unsigned int) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned long) && sizeof(unsigned long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), unsigned long long) && sizeof(unsigned long long) == sizeof(uint8_t)) || (__builtin_types_compatible_p(__typeof__(*(uint8_t *)0), char) && (char)-1 > 0) || __builtin_types_compatible_p(__typeof__(*(uint8_t *)0), void), "heroes-ffi-buffer lender_fill buf 2759 2762 u8 uint8_t *"); HERO_NODEBUG int64_t hero_lend_e0_0 = hero_lend_count_u64_at((uint64_t)(t6), "lender_fill", "buf", &hero_here); HERO_NODEBUG void *hero_lend_b0_0 = hero_lend_take_at(h0_buf, hero_lend_e0_0, "lender_fill", "buf", &hero_here); (void)hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_fill((void *)hero_lend_b0_0, t6); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_fill"); hero_unwind_returned(__builtin_frame_address(0)); h0_buf = hero_lend_give_at(h0_buf, hero_lend_b0_0, hero_lend_e0_0, &hero_here); } }
+    t8 = h1_i; t9 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t8, t9, &t10)) hero_panic_overflow_at("fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.round", 60, 13); h1_i = t10; goto hero_bb1; hero_bb3:
+#line 62
     t11 = h1_i;
-#line 393 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
+#line 438 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
     hero_array_release_at(&h0_buf);
     hero_array_release_at(&h2_own2);
     return t11;
 }
 
-#line 55 "tests/golden/run/fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero"
-void h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_main(void) { int64_t h0_started; int64_t h1_total; int64_t h2_r; HERO_NODEBUG h_0fn_634dc79f t1; HERO_NODEBUG HeroStr t3, t16, t18, t20; HERO_NODEBUG int64_t t4, t5, t6, t7, t8, t10, t11, t12, t13, t14, t15, t17, t19; HERO_NODEBUG _Bool t9; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-    t1 = h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_on_signal; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 56, 9}; (void)hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_install((h_0fn_634dc79f)hero_callback_of((void (*)(void))t1)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_install"); hero_unwind_returned(__builtin_frame_address(0)); }
+#line 64 "tests/golden/run/fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero"
+void h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_main(void) { int64_t h0_started; int64_t h1_total; int64_t h2_r; int64_t h3_sent; int64_t h4_landed; HERO_NODEBUG h_0fn_634dc79f t1; HERO_NODEBUG HeroStr t3, t21, t23, t27, t29, t31, t33, t35, t37; HERO_NODEBUG int64_t t4, t5, t6, t7, t8, t10, t11, t12, t13, t14, t15, t16, t17, t18, t19, t22, t24, t25, t28, t30, t32, t34, t36; HERO_NODEBUG _Bool t9, t20, t26; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_on_signal; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 65, 9}; (void)hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_install((h_0fn_634dc79f)hero_callback_of((void (*)(void))t1)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_install"); hero_unwind_returned(__builtin_frame_address(0)); }
     t3 = HERO_STR_LIT(hero_str_4da60bc7); hero_print_str(t3); hero_print_end();
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 58, 15}; t4 = hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_start(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_start"); hero_unwind_returned(__builtin_frame_address(0)); } h0_started = t4;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 67, 15}; t4 = hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_start(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_start"); hero_unwind_returned(__builtin_frame_address(0)); } h0_started = t4;
     t5 = ((__INT64_TYPE__)0); h1_total = t5;
     t6 = ((__INT64_TYPE__)0); h2_r = t6; goto hero_bb1; hero_bb1:
-#line 62
+#line 71
     t7 = h2_r; t8 = ((__INT64_TYPE__)50); t9 = t7 < t8; if (t9) goto hero_bb2; else goto hero_bb3; hero_bb2:
-    t10 = h1_total; t11 = h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_round(); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 63, 17); h1_total = t12;
-    t13 = h2_r; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 64, 13); h2_r = t15; goto hero_bb1; hero_bb3:
-#line 66
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 66, 5}; (void)hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_stop"); hero_unwind_returned(__builtin_frame_address(0)); }
-    t16 = HERO_STR_LIT(hero_str_3de6e454); t17 = h0_started; t18 = HERO_STR_LIT(hero_str_74ac6024); t19 = h1_total; t20 = HERO_STR_LIT(hero_str_519e76c2); hero_print_str(t16); hero_print_int(t17); hero_print_str(t18); hero_print_int(t19); hero_print_str(t20); hero_print_end(); return;
-#line 413 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
+    t10 = h1_total; t11 = h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_round(); if (__builtin_add_overflow(t10, t11, &t12)) hero_panic_overflow_at("fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 72, 17); h1_total = t12;
+    t13 = h2_r; t14 = ((__INT64_TYPE__)1); if (__builtin_add_overflow(t13, t14, &t15)) hero_panic_overflow_at("fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 73, 13); h2_r = t15; goto hero_bb1; hero_bb3:
+#line 75
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 75, 5}; (void)hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_stop(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_stop"); hero_unwind_returned(__builtin_frame_address(0)); }
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 76, 12}; t16 = hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_sent(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_sent"); hero_unwind_returned(__builtin_frame_address(0)); } h3_sent = t16;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.hero", "fixedbugs-2494-a-handler-that-lends-inside-the-lend-tracking-stops-its-program-by-name.main", 77, 14}; t17 = hero_ccd_h_fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname_lender_landed(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "lender_landed"); hero_unwind_returned(__builtin_frame_address(0)); } h4_landed = t17;
+#line 79
+    t18 = h0_started; t19 = ((__INT64_TYPE__)1); t20 = t18 != t19; if (t20) goto hero_bb5; else goto hero_bb6; hero_bb4: return; hero_bb5:
+    t21 = HERO_STR_LIT(hero_str_cfd40fb); t22 = h1_total; t23 = HERO_STR_LIT(hero_str_639db20b); hero_print_str(t21); hero_print_int(t22); hero_print_str(t23); hero_print_end(); goto hero_bb4; hero_bb6:
+    t24 = h4_landed; t25 = ((__INT64_TYPE__)0); t26 = t24 == t25; if (t26) goto hero_bb7; else goto hero_bb8; hero_bb7:
+    t27 = HERO_STR_LIT(hero_str_604ad0fe); t28 = h3_sent; t29 = HERO_STR_LIT(hero_str_2fe5df0d); t30 = h1_total; t31 = HERO_STR_LIT(hero_str_1d3bf182); hero_print_str(t27); hero_print_int(t28); hero_print_str(t29); hero_print_int(t30); hero_print_str(t31); hero_print_end(); goto hero_bb4; hero_bb8:
+#line 84
+    t32 = h4_landed; t33 = HERO_STR_LIT(hero_str_466f899); t34 = h3_sent; t35 = HERO_STR_LIT(hero_str_49ae561c); t36 = h1_total; t37 = HERO_STR_LIT(hero_str_7974fbc7); hero_print_int(t32); hero_print_str(t33); hero_print_int(t34); hero_print_str(t35); hero_print_int(t36); hero_print_str(t37); hero_print_end(); goto hero_bb4;
+#line 466 "fixedbugs2494ahandlerthatlendsinsidethelendtrackingstopsitsprogrambyname.c"
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {
