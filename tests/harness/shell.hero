@@ -2130,7 +2130,7 @@ test "fixedbugs: an argument of the compiler's own that is not UTF-8 is named by
     )
     assert !program.is_err()
     assert program.must().code == 2
-    assert program.must().err == "error: argument 4, `<0xE9>`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)\nnote: build the program with `heroes build`, run it with this argument, and read it with `args_checked()`\n"
+    assert program.must().err == "error: argument 4, `<0xE9>`, is for the program and is not UTF-8, and `run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)\nnote: build the program with `heroes build x.hero`, run it with this argument, and read it with `args_checked()`\n"
     assert !remove_tree(scratch).is_err()
 
 # DEFECT 349, held as a test (2026-10-05): `-o ""` is refused by the argument

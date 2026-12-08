@@ -1058,7 +1058,7 @@ function verb_probes() -> [probe.Probe]
             "corpus: 1 programs under tests/golden/surface-fixtures/empty109/alone\n"
         ).err_empty()
         row(name: "mutate on a file says it is a file and names what to give it, where it said it could not read a file it reads (defect 117)", argv: "mutate examples/adventure/main.hero", code: 2).err_has(
-            "examples/adventure/main.hero is a file, and `heroes mutate` reads a directory of programs"
+            "examples/adventure/main.hero is a file, and `mutate` reads a directory of programs"
         ).out_empty()
         row(name: "and on a path that is not there says so", argv: "mutate examples/no-such-program", code: 2).err_has(
             "no file or directory is named examples/no-such-program"
