@@ -2238,16 +2238,25 @@ static bool hero_proc_runs(const char *path) {
 
 /* Whether the file at `path` stands on a mount that runs nothing: Darwin's
  * `statfs` `MNT_NOEXEC`, Linux's `statvfs` `ST_NOEXEC`; false where the
- * system says neither, and on any other. */
+ * system says neither, and on any other. Asked again where a signal
+ * interrupts it, which statvfs(3) lists (defect 3116). */
 static bool hero_proc_on_noexec(const char *path) {
 #if defined(__APPLE__)
     struct statfs on;
+    int asked;
 
-    return statfs(path, &on) == 0 && (on.f_flags & MNT_NOEXEC) != 0;
+    do {
+        asked = statfs(path, &on);
+    } while (asked != 0 && errno == EINTR);
+    return asked == 0 && (on.f_flags & MNT_NOEXEC) != 0;
 #elif defined(__linux__)
     struct statvfs on;
+    int asked;
 
-    return statvfs(path, &on) == 0 && (on.f_flag & HERO_PROC_ST_NOEXEC) != 0;
+    do {
+        asked = statvfs(path, &on);
+    } while (asked != 0 && errno == EINTR);
+    return asked == 0 && (on.f_flag & HERO_PROC_ST_NOEXEC) != 0;
 #else
     (void)path;
     return false;

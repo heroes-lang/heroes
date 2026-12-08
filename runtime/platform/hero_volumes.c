@@ -785,7 +785,14 @@ static int64_t hero_volumes_linux(hero_volumes_fill *f) {
         hero_volumes_unescape(cut.mount);
         hero_volumes_unescape(cut.source);
         hero_volumes_unescape(cut.kind);
-        if (statvfs(cut.mount, &room) != 0) {
+        /* Asked again where a signal interrupts it, which statvfs(3) lists
+         * (defect 3116): a mount was left out for it. */
+        int asked;
+
+        do {
+            asked = statvfs(cut.mount, &room);
+        } while (asked != 0 && errno == EINTR);
+        if (asked != 0) {
             line = next;
             continue;
         }
