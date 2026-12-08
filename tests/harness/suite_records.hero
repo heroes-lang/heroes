@@ -4580,6 +4580,10 @@ function expectations(@r: report.Report, scratch: str)
 # the record happens to use. This check rests on a fact about the FILE IN HAND:
 # it has exactly one verdict section, and that section does not open with
 # `Pending`. A vocabulary can drift; a section either exists or it does not.
+# **The other half of that fact is asked too since 2026-12-08** (defect 3186):
+# a section that does not open `Pending` opens with the author's answer, or one
+# stands beneath it, from `ANSWER_FORM_FLOOR` up (`opens_neither`); sitting
+# 268's opened with neither and was read as answered.
 #
 # The rule has NO EXCEPTION, deliberately. `080` is a retro-record settled before
 # its own sitting, and rather than teach the check about retro-records it was
@@ -4626,6 +4630,12 @@ function verdicts(@r: report.Report, present: [str], held: github_issues.Listing
         if pieces.len() != 2
             offenders @ offenders.push(
                 "    " + path + ": " + (pieces.len() - 1).to_str() + " verdict sections, want exactly 1"
+            )
+            continue
+
+        if opens_neither(section: pieces[1], number: number.must())
+            offenders @ offenders.push(
+                "    " + path + ": its verdict section opens with neither `Pending` nor the author's answer, and no answer\n      stands beneath it, so nothing says whether it waits (defect 3186): while any part of the sitting is\n      provisional the section opens `Pending` and its decision stays open; the answer is written beneath"
             )
             continue
 
@@ -4699,6 +4709,19 @@ function verdicts(@r: report.Report, present: [str], held: github_issues.Listing
 # because raising it would hide the thing the check exists to find.
 constant VERDICT_FLOOR: i64
     63
+
+# WHERE A VERDICT SECTION MUST SAY WHICH IT IS (defect 3186): from this sitting
+# up, a section opens `Pending` or with the author's answer, or an answer stands
+# beneath it (`opens_neither`). Measured 2026-12-08 over the 206 sittings from
+# `VERDICT_FLOOR` up, the first non-empty line of each section: 51 opened
+# `Pending`, 134 with an answer word, and 21 otherwise, 20 of them answers in the
+# forms of their day (*2026-08-24: ratified*, *SETTLED*, *SUPERSEDED*), the
+# newest sitting 178's, which a record keeps as it was written; from 179 every
+# section opened `Pending` or `Ratified`/`RATIFIED` but sitting 268's. Like
+# `VERDICT_FLOOR`, it moves DOWN with a line naming the sitting that moved it,
+# never up.
+constant ANSWER_FORM_FLOOR: i64
+    179
 
 # The sitting's number, or an error where the name does not start with one.
 function sitting_number(path: str) -> i64?
@@ -4985,6 +5008,55 @@ function answered_beneath(text: str) -> bool
 
     return false
 
+# **Does the section OPEN with the author's answer?** Its first non-empty line,
+# emphasis and blanks stepped over as `opens_pending` steps over them, opens
+# with an answer word (`answer_words`), after the part it answers where it
+# names one (`answer_lead`). No day is asked: a verdict written in place of its
+# stub carries its day in the forms of `answer_line`'s census and in others
+# (`RATIFIED 2026-10-01, on ...`), and what this asks is only which of the two
+# things a verdict section may say it says (defect 3186).
+function opens_answer(text: str) -> bool
+    for line in strings.lines(text: text)
+        bare: str @= ""
+
+        for ch in line.chars()
+            if ch != "*" && ch != " " && ch != "\t" && ch != "_"
+                bare @ bare + ch
+
+        if bare.len() == 0
+            continue
+        lead = answer_lead(bare: bare)
+
+        for word in answer_words(lead: lead)
+            if credit.has_at(text: bare, at: lead, piece: word)
+                return true
+
+        return false
+
+    return false
+
+# **A verdict section that says neither which it is** (defect 3186): it opens
+# with neither the stub nor the author's answer, and no answer stands beneath
+# it, in a sitting from `ANSWER_FORM_FLOOR` up. Such a section was read as
+# answered until 2026-12-08, `verdicts` holding every section that does not
+# open `Pending` answered, and sitting 268's, *The route is the author's*, true
+# of its retro-record half and silent on its provisional half, stood ratified
+# with its decision closed and nobody asked. The loud direction: a sitting
+# whose verdict cannot be read as one or the other is told, never passed.
+function opens_neither(section: str, number: i64) -> bool
+    if opens_pending(text: section) || opens_answer(text: section) || answered_beneath(text: section)
+        return false
+    return number >= ANSWER_FORM_FLOOR
+
+# The words an answer opens with: `Ratified`, `Amended` or `Overturned`, in
+# title or upper case, or in lower case after the part they answer (`lead`
+# above zero, `answer_lead`). One list for the line beneath a stub and for a
+# section's opening, so the two readers cannot disagree about what an answer is.
+function answer_words(lead: i64) -> [str]
+    if lead > 0
+        return ["ratified", "amended", "overturned"]
+    return ["Ratified", "RATIFIED", "Amended", "AMENDED", "Overturned", "OVERTURNED"]
+
 # **Whether a line, its emphasis and blanks stepped over, opens with the
 # author's answer and holds its day.** The answer is `Ratified`, `Amended` or
 # `Overturned`, in title or upper case, then a comma, or the clause saying who
@@ -5009,12 +5081,8 @@ function answered_beneath(text: str) -> bool
 # answer, the loud direction: its sitting is told, never passed.
 function answer_line(bare: str) -> bool
     lead = answer_lead(bare: bare)
-    words: [str] @= ["Ratified", "RATIFIED", "Amended", "AMENDED", "Overturned", "OVERTURNED"]
 
-    if lead > 0
-        words @ ["ratified", "amended", "overturned"]
-
-    for word in words
+    for word in answer_words(lead: lead)
         if !credit.has_at(text: bare, at: lead, piece: word)
             continue
 
@@ -5115,6 +5183,38 @@ test "an answer recorded as the author's reading or by delegation is answered, a
     assert answer_lead(bare: "R12ratified,") == 3
     assert answer_lead(bare: "Ratified,") == 0
     assert answer_lead(bare: "Partlyamended,") == 6
+
+test "a verdict section that opens with neither `Pending` nor the author's answer is told, unless an answer stands beneath it (defect 3186)"
+    # The openings `docs/panel/` holds from sitting 179 up, each as a sitting
+    # wrote it: the author's answer, in the forms of `answer_line`'s census.
+    assert opens_answer(text: "\n**RATIFIED, 2026-10-03, R1 to R4 as adopted**.\n")
+    assert opens_answer(text: "**RATIFIED 2026-10-01, on the author's reading**.\n")
+    assert opens_answer(text: "**Ratified by delegation, 2026-09-15**.\n")
+    assert opens_answer(text: "*Partly ratified by the author's reading, 2026-11-26*.\n")
+    assert opens_answer(text: "**R2 ratified by the author's reading, 2026-11-27**.\n")
+
+    # Sitting 268's opening, the stub, the phrase that holds `ratif` and
+    # denies it, a word that only starts like an answer, the word in lower case
+    # with no part before it, and a section with no line at all.
+    the_route = "**The route is the author's**, answer *7d* of 2026-12-07, and is not put again. R2 to R6 are the coordinator's\nadoption of the seats' conditions, each the author's to turn.\n"
+    assert !opens_answer(text: the_route)
+    assert !opens_answer(text: "Pending. The decision issue is open.\n")
+    assert !opens_answer(text: "No ratification pending.\n")
+    assert !opens_answer(text: "**Amendment** owed by the next sitting.\n")
+    assert !opens_answer(text: "ratified in passing, 2026-12-01.\n")
+    assert !opens_answer(text: "\n\n")
+
+    # Sitting 268 as it stood until 2026-12-08 is told; with the author's
+    # answer written beneath, as fde9b667d wrote it, it is answered; below the
+    # floor the forms of their day stand; and the stub and an answer never are.
+    assert opens_neither(section: the_route, number: 268)
+    ratified = the_route + "\n**Ratified by the author's reading, 2026-12-08 at about 11:47**, the sitting's second half.\n"
+    assert !opens_neither(section: ratified, number: 268)
+    assert !opens_neither(section: "**SUPERSEDED 2026-10-06.** This sitting stood only on its branch.\n", number: 178)
+    assert opens_neither(section: "**SUPERSEDED 2026-12-08.** This sitting stood only on its branch.\n", number: 179)
+    assert !opens_neither(section: "**Pending.** Decision issue 3186.\n", number: 268)
+    assert !opens_neither(section: "**Ratified, 2026-12-08, R1 to R3 as adopted**.\n", number: 268)
+    assert ANSWER_FORM_FLOOR > VERDICT_FLOOR
 
 # **`ROADMAP.md` § Where we are, held to its own ceiling.**
 #
