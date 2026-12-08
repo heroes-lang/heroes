@@ -27,10 +27,13 @@
 #
 # **AND THE CALLS THAT ARE NO START** (lane b41-errno-sys, 2026-12-05, the
 # draft signal-permission-words): a signal to a child or to its group, the
-# terminal handed or taken back or read, a group read. Each row is fed here,
-# since `heroes test` holds no child of another user and no controlling
-# terminal, and each this platform owes is listed (`owed_calls`), so a row
-# left out of the table fails as much as one the walk does not know.
+# terminal handed or taken back or read, a group read; and a wait (defect
+# 3115), a child something else waited for first made by the floor's run
+# case `fixedbugs-3115`, since this package reaps no child behind its back.
+# Each row is fed here, since `heroes test` holds no child of another user
+# and no controlling terminal, and each this platform owes is listed
+# (`owed_calls`), so a row left out of the table fails as much as one the
+# walk does not know.
 
 use io/hero_stream
 use os
@@ -206,6 +209,7 @@ function never() -> [i64]
         hero_proc.HERO_PROC_WHY_SIGNAL_INVALID
         hero_proc.HERO_PROC_WHY_TERMINAL_INVALID
         hero_proc.HERO_PROC_WHY_TERMINAL_DESCRIPTOR
+        hero_proc.HERO_PROC_WHY_WAIT_INVALID
     ]
     out: [i64] @= [hero_proc.HERO_PROC_WHY_START_INVALID, hero_proc.HERO_PROC_WHY_DESCRIPTOR]
 
@@ -1138,6 +1142,31 @@ function walked_calls(why: i64) -> bool
             code: codes.INVALID,
             words: "the child whose group \"./tool\" was to join stands in this program's own process group: a start joins only a group a child of this program was started in as its own"
         )
+
+    # A wait the system refused (defect 3115), each fed here.
+    if why == hero_proc.HERO_PROC_WHY_LOST
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"something else in this program waited for \"./tool\" first, so the system no longer knows it and cannot tell how it ended: a `waitpid` of its own, or SIGCHLD set to be ignored (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_WAIT_INVALID
+        return fed(
+            why: why,
+            number: n,
+            code: codes.FAILED,
+            words: f"the system refused the wait's options, which this layer hands it valid (system error {n})"
+        )
+
+    if why == hero_proc.HERO_PROC_WHY_WAIT_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "the system would not tell how \"./tool\" ended (system error 0)"
+        )
     print(f"reason {why}: no walk knows it")
     return false
 
@@ -1149,6 +1178,7 @@ function owed_calls() -> [i64]
             hero_proc.HERO_PROC_WHY_END_UNDER_WAY
             hero_proc.HERO_PROC_WHY_END_HANDLE
             hero_proc.HERO_PROC_WHY_SIGNAL_REFUSED
+            hero_proc.HERO_PROC_WHY_WAIT_REFUSED
         ]
     return [
         hero_proc.HERO_PROC_WHY_SIGNAL_DENIED
@@ -1165,6 +1195,9 @@ function owed_calls() -> [i64]
         hero_proc.HERO_PROC_WHY_NOT_CONTROLLING
         hero_proc.HERO_PROC_WHY_OWN_GROUP
         hero_proc.HERO_PROC_WHY_JOIN_OWN_GROUP
+        hero_proc.HERO_PROC_WHY_LOST
+        hero_proc.HERO_PROC_WHY_WAIT_INVALID
+        hero_proc.HERO_PROC_WHY_WAIT_REFUSED
     ]
 
 # The row of `why` walked on Windows, unrun on the day it was written: seven
@@ -1411,6 +1444,16 @@ function walked_windows(why: i64, place: str) -> bool
             number: 0,
             code: codes.FAILED,
             words: "Windows refused to end \"./tool\" (system error 0)"
+        )
+
+    # A wait Windows refused (defect 3115), fed, unrun on the day it was
+    # written.
+    if why == hero_proc.HERO_PROC_WHY_WAIT_REFUSED
+        return fed(
+            why: why,
+            number: 0,
+            code: codes.FAILED,
+            words: "Windows would not tell how \"./tool\" ended (system error 0)"
         )
     print(f"reason {why}: no walk knows it")
     return false
