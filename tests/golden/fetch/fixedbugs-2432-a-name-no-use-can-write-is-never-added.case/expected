@@ -7,12 +7,12 @@ $ heroes add --path ../match --as while -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `while` is no entry's name: `while` is a keyword of Heroes, which no `use` writes between `<` `>`; give one with `--as`
+error[bad_usage]: `while`, the name `--as` gives, is no entry's name: `while` is a keyword of Heroes, which no `use` writes between `<` `>`; give `--as` another
 $ heroes add --path ../match --as let -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `let` is no entry's name: `let` is a word of another language that Heroes refuses, which no `use` writes between `<` `>`; give one with `--as`
+error[bad_usage]: `let`, the name `--as` gives, is no entry's name: `let` is a word of another language that Heroes refuses, which no `use` writes between `<` `>`; give `--as` another
 $ heroes add match -C <work>/app
 exit 2
 stdout:
@@ -27,7 +27,7 @@ $ heroes add https://git.example.org/ana/json --tag v1 --as true -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: the entry of `https://git.example.org/ana/json` has no name a `use` writes: `true` is a keyword of Heroes, which no `use` writes between `<` `>`; give one with `--as`
+error[bad_usage]: `true`, the name `--as` gives, is no entry's name: `true` is a keyword of Heroes, which no `use` writes between `<` `>`; give `--as` another
 heroes.toml:
 (none)
 heroes.packages:

@@ -17,7 +17,7 @@ $ heroes add --path=../local/yaml --as=-x -C <work>/app
 exit 2
 stdout:
 stderr:
-error[bad_usage]: `-x` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; give one with `--as`
+error[bad_usage]: `-x`, the name `--as` gives, is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; give `--as` another
 $ heroes add file://../git/yaml --tag=v0.3.1 -C=<work>/app
 exit 2
 stdout:

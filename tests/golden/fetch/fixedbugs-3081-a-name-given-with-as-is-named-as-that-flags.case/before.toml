@@ -1,0 +1,6 @@
+# Defect 3081, 2026-12-08: a name `--as` gives that no `use` writes was told,
+# in the git form, as the address's (*the entry of `file://../git/yaml` has
+# no name a `use` writes*), never naming `9x`, and both forms ended *give one
+# with `--as`*, said to a line that had given one. The name is now named as
+# that flag's and another asked of it; a name read from the folder keeps
+# *give one with `--as`*, and a name a `use` writes is added.
