@@ -151,7 +151,7 @@ function unread_corpus(dir: str) -> str
         return "no file or directory is named " + dir
 
     if !process.is_directory(path: dir)
-        return dir + " is a file, and `heroes mutate` reads a directory of programs: name the directory that holds it"
+        return dir + " is a file, and `mutate` reads a directory of programs: name the directory that holds it"
     return "cannot read the directory " + dir
 
 # The name a corpus file is COMPILED under: itself, unless it sits below a
@@ -250,14 +250,14 @@ function refuse_a_corpus_that_does_not_compile(sources: [score.Program], unread:
     if refused.len() == 0
         return fail(code: "clean", msg: "every program compiles")
     lines: [str] @= [
-        "this corpus does not compile, so its kill rate would be meaningless\n  " + refused.len().to_str() + " of " + (sources.len() + unread.len()).to_str() + " programs are already refused by `heroes check`:\n"
+        "this corpus does not compile, so its kill rate would be meaningless\n  " + refused.len().to_str() + " of " + (sources.len() + unread.len()).to_str() + " programs are already refused by `check`:\n"
     ]
 
     for name in refused
         lines @ lines.push("    " + name + "\n")
 
     return ok(
-        lines.join("") + "  every mutant of a program that is already wrong is killed by the\n  diagnostic that was already there — run `heroes check` on each"
+        lines.join("") + "  every mutant of a program that is already wrong is killed by the\n  diagnostic that was already there — run `check` on each"
     )
 
 function why(got: Corpus?) -> str
@@ -267,7 +267,7 @@ function why(got: Corpus?) -> str
 
 test "a corpus that is not a directory says what it is, where every cause read `cannot read` (defect 117)"
     assert unread_corpus("no/such/place") == "no file or directory is named no/such/place"
-    assert unread_corpus("runtime/runtime.c") == "runtime/runtime.c is a file, and `heroes mutate` reads a directory of programs: name the directory that holds it"
+    assert unread_corpus("runtime/runtime.c") == "runtime/runtime.c is a file, and `mutate` reads a directory of programs: name the directory that holds it"
     walked = process.files_under(dir: "runtime")
     assert !walked.is_err()
 

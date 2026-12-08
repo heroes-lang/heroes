@@ -357,8 +357,9 @@ function reset(p: Place, one: Row) -> ()?
     if one.folder.len() == 0
         return ok()
     at = p.user + "/" + one.folder
-    using = one.state == "needs" || one.state == "uses" || one.state == "nocat-uses" || one.state == "edited"
-    held = one.state == "held" || one.state == "uses" || one.state == "edited"
+    using = one.state == "needs" || one.state == "uses" || one.state == "nocat-uses" || one.state == "edited" || one.state == "placed" || one.state == "beside" || one.state == "badsum" || one.state == "pathown"
+    held = one.state == "held" || one.state == "uses" || one.state == "edited" || one.state == "placed" || one.state == "beside"
+    placing = one.state == "edited" || one.state == "placed" || one.state == "beside"
 
     if using
         write_file(path: at + "/main.hero", text: USING_MAIN)?
@@ -376,7 +377,12 @@ function reset(p: Place, one: Row) -> ()?
     if held
         write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + HELD)?
 
-    if one.state == "edited"
+    # A catalogue whose entry's `sum` has no shape (defect 3125's row of
+    # `module/catalogue.hero`).
+    if one.state == "badsum"
+        write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + SHAPELESS)?
+
+    if placing
         placed = typed_in(p, text: "heroes fetch -C " + surface_values.sh_word(one.folder))?
 
         if placed.code != 0
@@ -385,8 +391,30 @@ function reset(p: Place, one: Row) -> ()?
                 msg: "the tree of `" + one.folder + "` was not placed: " + shell.ending(ok(placed))
             )
 
+    if one.state == "edited"
         for tree in shell.list_directories(scratch: p.scratch, dir: at + "/heroes.packages")?
             write_file(path: tree + "/csv.hero", text: csv_text("2.0.0") + "\n")?
+
+    # A file inside the placed tree that names a package through the tree's
+    # own catalogue, compiled where it stands (defect 3125's row of
+    # `module/unplaced.hero`).
+    if one.state == "placed"
+        for tree in shell.list_directories(scratch: p.scratch, dir: at + "/heroes.packages")?
+            write_file(path: tree + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + HELD)?
+            write_file(path: tree + "/uses.hero", text: USING_MAIN)?
+
+    # A `path` entry whose package names an entry its own catalogue does not
+    # hold (defect 3125's row of `module/package_told.hero`).
+    if one.state == "pathown"
+        write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + PATH_ENTRY)?
+        write_file(path: p.user + "/json/heroes.toml", text: "index = \"" + p.index + "\"\n")?
+        write_file(path: p.user + "/json/csv.hero", text: OWNER_TEXT)?
+
+    # The tree placed, then the catalogue's `sum` changed by hand to another
+    # version's, so the tree stands beside the place its entry names (defect
+    # 3125's row of `module/placed_beside.hero`).
+    if one.state == "beside"
+        write_file(path: at + "/heroes.toml", text: "index = \"" + p.index + "\"\n" + MOVED)?
 
     return ok()
 
@@ -435,6 +463,23 @@ constant SUM_200: str
 # The entry `json` at 2.0.0, as `heroes add json` writes it.
 constant HELD: str
     "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha256-870d8d2193589b9224e7aa52d32b909be9d6fe04c632900d7da553880efda109\"\n"
+
+# The entry `json` at 2.0.0 with 1.4.2's `sum`, a `sum` of the right shape that
+# names another tree than the one placed.
+constant MOVED: str
+    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha256-1dde5d6b2ce9d5dd981c064623c1ec1687aa17d70ca21b8f994cc61288a3a2db\"\n"
+
+# The entry `json` at 2.0.0 with a `sum` of no shape.
+constant SHAPELESS: str
+    "\n[dependencies.json]\nversion = \"2.0.0\"\nsum = \"sha256-x\"\n"
+
+# The entry `json` read from the reader's folder `json/`, where it stands.
+constant PATH_ENTRY: str
+    "\n[dependencies.json]\npath = \"../json\"\n"
+
+# The package `json/`'s module naming `<yaml>`, which its catalogue lacks.
+constant OWNER_TEXT: str
+    "use <yaml>/load\n\n# The value.\nfunction value() -> i64\n    return load.load()\n"
 
 constant PLAIN_MAIN: str
     "function main()\n    print(\"hi\")\n\ntest \"one\"\n    assert true\n"
@@ -624,6 +669,28 @@ function corpus() -> [Row]
             "rm -r app/heroes.packages"
         )
         corpus_row(state: "nocat-uses", folder: "app", line: "heroes build app/main.hero", ends: 1).offline()
+
+        # Defect 3125: the messages the rows above did not reach, each naming a verb in
+        # its prose or handing back a command: a tree placed beside its entry's place,
+        # whose `fetch` answers the `sum` written back and is refused for the one the
+        # corpus changed by hand; a file inside a placed tree compiled; a `sum` of no
+        # shape; a `path` entry's package naming an entry its catalogue lacks, which
+        # the corpus's index does not list; and `mutate` given a file and a corpus
+        # that does not compile.
+        corpus_row(state: "beside", folder: "app", line: "heroes build app/main.hero", ends: 1).allow(
+            code: "sum_mismatch",
+            words: "the package is not the one its entry was written for",
+            reason: "the catalogue's `sum`, changed by hand to 1.4.2's, which the message's first branch answers"
+        )
+        corpus_row(state: "placed", folder: "app", line: "heroes check app/heroes.packages/*/uses.hero", ends: 1)
+        corpus_row(state: "badsum", folder: "app", line: "heroes build app/main.hero", ends: 1)
+        corpus_row(state: "pathown", folder: "app", line: "heroes build app/main.hero", ends: 1).fill(hole: "<package>", value: "yaml").allow(
+            code: "absent",
+            words: "yaml",
+            reason: "the package the fixture's own package names, which the corpus's index does not list"
+        )
+        corpus_row(state: "index", folder: "app", line: "heroes mutate app/main.hero", ends: 2)
+        corpus_row(state: "needs", folder: "app", line: "heroes mutate app", ends: 2)
         corpus_row(state: "index", folder: "app", line: "heroes build app/main.hero -o", ends: 2).fill(hole: "<file.hero>", value: "app/main.hero").fill(
             hole: "<path>",
             value: "app/out"

@@ -56,7 +56,7 @@ HERO_STR_STATIC(hero_str_39d7c22a, "could not write ");
 HERO_STR_STATIC(hero_str_2633b9f3, "does_not_fit");
 HERO_STR_STATIC(hero_str_1744a71f, "`exit(code:)` takes 0 to 255, the statuses a shell reads, and was given ");
 HERO_STR_STATIC(hero_str_3933faa7, "no_runner");
-HERO_STR_STATIC(hero_str_584cbc29, "a test skipped where no `heroes test` runs it, so it stops here instead: ");
+HERO_STR_STATIC(hero_str_2371545f, "a test skipped where `test` does not run it, so it stops here instead: ");
 HERO_STR_STATIC(hero_str_11dc93aa, "skipped\n");
 
 #line 63 "skiptestnostatusreadsasaskip.c"
@@ -197,7 +197,7 @@ void h_library_skip_test(HeroStr h0_reason, const HeroPlace *hero_caller) { h_0o
 #line 243
     t18 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; t19 = hero_args_at(t18); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_args_at"); } t33 = h4_own4; h4_own4 = t19; hero_str_decref(t33); t20 = HERO_STR_LIT(hero_str_11dc93aa); t21 = h0_reason; t22 = hero_str_concat(t20, t21); t34 = h5_own5; h5_own5 = t22; hero_str_decref(t34); t23 = h_library_write_file(t19, t22, hero_caller); t35 = h6_own6; h6_own6 = t23; h_0opt_a8ea2_release(&t35); t36 = h3_f1; h_0opt_a8ea2_retain(&t23); h3_f1 = t23; h_0opt_a8ea2_release(&t36); t24 = h3_f1; t25 = t24.hero_tag; t26 = ((__INT64_TYPE__)0); t27 = t25 == t26; if (t27) goto hero_bb6; else goto hero_bb7; hero_bb2:
 #line 241
-    t4 = HERO_STR_LIT(hero_str_3933faa7); t5 = HERO_STR_LIT(hero_str_584cbc29); t6 = h0_reason; t7 = hero_str_concat(t5, t6); t37 = h7_own7; h7_own7 = t7; hero_str_decref(t37); hero_str_incref(t4); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t7}}; t38 = h8_own8; h8_own8 = t8; h_0opt_e201354_release(&t38); t39 = h1_untold; h_0opt_e201354_retain(&t8); h1_untold = t8; h_0opt_e201354_release(&t39);
+    t4 = HERO_STR_LIT(hero_str_3933faa7); t5 = HERO_STR_LIT(hero_str_2371545f); t6 = h0_reason; t7 = hero_str_concat(t5, t6); t37 = h7_own7; h7_own7 = t7; hero_str_decref(t37); hero_str_incref(t4); hero_str_incref(t7); t8 = (h_0opt_e201354){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t7}}; t38 = h8_own8; h8_own8 = t8; h_0opt_e201354_release(&t38); t39 = h1_untold; h_0opt_e201354_retain(&t8); h1_untold = t8; h_0opt_e201354_release(&t39);
     t9 = h1_untold; t40 = h2_f0; h_0opt_e201354_retain(&t9); h2_f0 = t9; h_0opt_e201354_release(&t40); t10 = h2_f0; t11 = t10.hero_tag; t12 = ((__INT64_TYPE__)0); t13 = t11 == t12; if (t13) goto hero_bb4; else goto hero_bb5; hero_bb3: goto hero_bb1; hero_bb4: goto hero_bb1; hero_bb5: t14 = h2_f0; t15 = t14.hero_as.hero_err;
 #line 203 "skiptestnostatusreadsasaskip.c"
     hero_panic_library_at(t15, HERO_PLACE_PATH(hero_caller), HERO_PLACE_NAME(hero_caller), HERO_PLACE_LINE(hero_caller), HERO_PLACE_COLUMN(hero_caller));

@@ -332,7 +332,7 @@ function incomplete(e: Entry) -> str
             return "has the `commit` `" + e.commit + "`, and a commit is 40 or 64 lowercase hexadecimal digits"
 
     if !sums.sum_shape(e.sum)
-        return "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `heroes add` writes"
+        return "wants its `sum`, `sha256-` then 64 lowercase hexadecimal digits, which `add` writes"
     return ""
 
 # A catalogue that read, refused where two entries name one package (R3),

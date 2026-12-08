@@ -165,12 +165,12 @@ function moved_version(e: catalogue.Entry, at: str, standing: str) -> str
 # The sum moved, or the source names another tree: the tree beside is the
 # package at its version or tag and another sum, never offered.
 function moved_sum(e: catalogue.Entry, at: str, fetch: str) -> str
-    return "the package `" + e.name + "` " + version_said(e) + " is in the catalogue and not placed at its `sum`, `" + e.sum + "`, and a tree of it at that " + field_of(e) + " is placed beside, at `" + at + "`, under another `sum`: the catalogue's `sum` is not the one that tree was placed at, or its source names another tree; where the `sum` was changed by hand, write it back as `heroes add` wrote it, and this tree is read" + fetch
+    return "the package `" + e.name + "` " + version_said(e) + " is in the catalogue and not placed at its `sum`, `" + e.sum + "`, and a tree of it at that " + field_of(e) + " is placed beside, at `" + at + "`, under another `sum`: the catalogue's `sum` is not the one that tree was placed at, or its source names another tree; where the `sum` was changed by hand, write it back as `add` wrote it, and this tree is read" + fetch
 
 # `heroes fetch` named for the tree the catalogue names, with the index it
 # reads where the catalogue writes none (above), for the program's `folder`.
 function fetched(e: catalogue.Entry, index: str, root: str, folder: str) -> str
-    return "; where they are the ones `heroes add` wrote, " + program_verbs.fetch(folder: folder) + " places the tree they name at `" + root + "`" + fetch_from(e, index: index)
+    return "; where they are the ones `add` wrote, " + program_verbs.fetch(folder: folder) + " places the tree they name at `" + root + "`" + fetch_from(e, index: index)
 
 # The index `heroes fetch` reads for `e` where its catalogue writes no `index`
 # line: the Heroes index by its address, and the line that names another;
@@ -193,7 +193,7 @@ function standing_of(name: str, stem: str) -> str
 function written_back(standing: str, tag: bool) -> str
     if !tag || standing.len() < 40 && !has_underscore(standing)
         return "write back `" + standing + "`"
-    return "write back the one `heroes add` wrote"
+    return "write back the one `add` wrote"
 
 function has_underscore(text: str) -> bool
     for at in range(from: 0, to: text.len())
@@ -316,13 +316,13 @@ test "a tree beside an entry's key tells which line moved, and names heroes fetc
     )
 
     # The fetch is named for the program's folder, `p/` (defect 3105).
-    assert told == "the package `json` 1.4.2 is in the catalogue and not placed at its `sum`, `" + other + "`, and a tree of it at that version is placed beside, at `" + where + "`, under another `sum`: the catalogue's `sum` is not the one that tree was placed at, or its source names another tree; where the `sum` was changed by hand, write it back as `heroes add` wrote it, and this tree is read; where they are the ones `heroes add` wrote, `heroes fetch -C p` places the tree they name at `" + root + "`"
+    assert told == "the package `json` 1.4.2 is in the catalogue and not placed at its `sum`, `" + other + "`, and a tree of it at that version is placed beside, at `" + where + "`, under another `sum`: the catalogue's `sum` is not the one that tree was placed at, or its source names another tree; where the `sum` was changed by hand, write it back as `add` wrote it, and this tree is read; where they are the ones `add` wrote, `heroes fetch -C p` places the tree they name at `" + root + "`"
     assert !strings.holds(text: told, needle: sum)
 
-    assert fetched(summed, index: "", root: "r/", folder: "") == "; where they are the ones `heroes add` wrote, `heroes fetch` places the tree they name at `r/`, reading the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads; an `index` line above its entries names another"
+    assert fetched(summed, index: "", root: "r/", folder: "") == "; where they are the ones `add` wrote, `heroes fetch` places the tree they name at `r/`, reading the Heroes index, `" + index_source.HEROES_INDEX + "`, which a catalogue holding no `index` line reads; an `index` line above its entries names another"
     assert fetch_from(summed, index: "file://../packages") == ""
     assert written_back("v0.3.1", tag: true) == "write back `v0.3.1`"
-    assert written_back("v0.3_rc_1", tag: true) == "write back the one `heroes add` wrote"
+    assert written_back("v0.3_rc_1", tag: true) == "write back the one `add` wrote"
 
     # Another package's tree, a folder whose name only opens like this one's,
     # and a `path` entry: none read.
