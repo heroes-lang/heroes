@@ -183,6 +183,24 @@
     "  a copy of its handle the program kept, since a freed object's fields read as zero. This\n" \
     "  runtime raised neither.\n"
 
+/* AND WHAT A WRITE NEAR ZERO SAYS (defect 3194, 2026-12-08): the line said
+ * *read through* whatever the access was, and a door writing a field of a
+ * struct it was handed as null was told a read it never made, panel 173's
+ * rule broken in one word. Where the platform tells a write from a read
+ * (`hero_null_access` below) each is said as it was; where it does not, the
+ * access is said to be a use, which is true of both. */
+#define HERO_NULL_WRITE_TAIL \
+    "  Two things put a null where C wrote through it: a handle or `ptr` holding `nullptr`\n" \
+    "  handed to a C function that writes through it; or a C object already given back,\n" \
+    "  written again through a copy of its handle the program kept, since a freed object's\n" \
+    "  fields read as zero. This runtime raised neither.\n"
+#define HERO_NULL_USE_TAIL \
+    "  Two things put a null where C used it: a handle or `ptr` holding `nullptr` handed to a\n" \
+    "  C function that reads or writes through it; or a C object already given back, used\n" \
+    "  again through a copy of its handle the program kept, since a freed object's fields read\n" \
+    "  as zero. This runtime raised neither.\n"
+enum { HERO_NULL_READ, HERO_NULL_WRITE, HERO_NULL_USED };
+
 /* WHAT A FAULT NO ARM NAMES SAYS (defect 3180, 2026-12-08). The examples are
  * the shapes measured that day on this Mac, each a C door of the program's own
  * that died with both streams empty before this sentence: a write into a
@@ -832,6 +850,62 @@ static void hero_stack_say_hex(uintptr_t v) {
 }
 
 static void hero_stack_handler(int signum, siginfo_t *si, void *ctx);
+
+/* WHETHER AN ACCESS NEAR ZERO READ OR WROTE (defect 3194, 2026-12-08), from
+ * what the processor wrote when it refused it, which the kernel hands the
+ * handler in the context. Darwin arm64: the exception syndrome
+ * (`__es.__esr`), whose class 0x24 or 0x25 is a data abort and whose bit 6,
+ * WnR, is set for a write (this Mac: a read and a write at address 8 read
+ * class 0x24 both, WnR 0 and 1). Linux arm64: the same syndrome, in the
+ * `esr_context` record the kernel writes among the context's records
+ * (`ESR_MAGIC`, 0x45535201), walked by each record's size. x86-64, Linux and
+ * Darwin: the page fault's error code (`REG_ERR`, `__es.__err` under trap
+ * 14), whose bit 1 is set for a write and bit 4 for an instruction fetch;
+ * unrun on both, the CI's Linux x86-64 leg judging the case. Anything else,
+ * or a syndrome that is no data abort (a fetch from a low address), is a use. */
+static int hero_null_access(void *ctx) {
+#if defined(__APPLE__) && defined(__aarch64__)
+    ucontext_t *uc = (ucontext_t *)ctx;
+    uint32_t esr = (uint32_t)uc->uc_mcontext->__es.__esr;
+    uint32_t ec = (esr >> 26) & 0x3f;
+    if (ec != 0x24 && ec != 0x25) return HERO_NULL_USED;
+    return ((esr >> 6) & 1) != 0 ? HERO_NULL_WRITE : HERO_NULL_READ;
+#elif defined(__APPLE__) && defined(__x86_64__)
+    ucontext_t *uc = (ucontext_t *)ctx;
+    if (uc->uc_mcontext->__es.__trapno != 14) return HERO_NULL_USED;
+    unsigned err = (unsigned)uc->uc_mcontext->__es.__err;
+    if ((err & 0x10) != 0) return HERO_NULL_USED;
+    return (err & 2) != 0 ? HERO_NULL_WRITE : HERO_NULL_READ;
+#elif defined(__linux__) && defined(__x86_64__)
+    ucontext_t *uc = (ucontext_t *)ctx;
+    unsigned long long err = (unsigned long long)uc->uc_mcontext.gregs[REG_ERR];
+    if ((err & 0x10) != 0) return HERO_NULL_USED;
+    return (err & 2) != 0 ? HERO_NULL_WRITE : HERO_NULL_READ;
+#elif defined(__linux__) && defined(__aarch64__)
+    ucontext_t *uc = (ucontext_t *)ctx;
+    const unsigned char *at = (const unsigned char *)uc->uc_mcontext.__reserved;
+    const unsigned char *end = at + sizeof uc->uc_mcontext.__reserved;
+    while (end - at >= 8) {
+        uint32_t magic;
+        uint32_t size;
+        memcpy(&magic, at, sizeof magic);
+        memcpy(&size, at + 4, sizeof size);
+        if (magic == 0 || size < 8 || size > (uint32_t)(end - at)) break;
+        if (magic == 0x45535201u && size >= 16) {
+            uint64_t esr;
+            memcpy(&esr, at + 8, sizeof esr);
+            uint32_t ec = (uint32_t)(esr >> 26) & 0x3f;
+            if (ec != 0x24 && ec != 0x25) return HERO_NULL_USED;
+            return ((esr >> 6) & 1) != 0 ? HERO_NULL_WRITE : HERO_NULL_READ;
+        }
+        at += size;
+    }
+    return HERO_NULL_USED;
+#else
+    (void)ctx;
+    return HERO_NULL_USED;
+#endif
+}
 
 /* A HANDLER BEFORE US THAT DECLINES BY GIVING THE SIGNAL AWAY (defect 3189,
  * 2026-12-08). A library that installed its handler before `main`, a crash
@@ -1599,13 +1673,18 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
         if (hero_stack_foreign(sp) && hero_stack_prior_recovered(signum, si, ctx)) return;
         hero_stack_tell_first();
         const char *who = hero_stack_blame(pc, fp, lr);
-        hero_stack_say("panic: a null pointer was read through, at offset ");
+        int access = hero_null_access(ctx);
+        hero_stack_say(access == HERO_NULL_WRITE  ? "panic: a null pointer was written through, at offset "
+                       : access == HERO_NULL_READ ? "panic: a null pointer was read through, at offset "
+                                                  : "panic: a null pointer was used, at offset ");
         hero_stack_say_hex(addr);
         if (who != NULL) {
             hero_stack_say(", called from ");
             hero_stack_say_heroes_name(who);
         }
-        hero_stack_say("\n" HERO_NULL_READ_TAIL);
+        hero_stack_say(access == HERO_NULL_WRITE  ? "\n" HERO_NULL_WRITE_TAIL
+                       : access == HERO_NULL_READ ? "\n" HERO_NULL_READ_TAIL
+                                                  : "\n" HERO_NULL_USE_TAIL);
         hero_abort();
     }
     hero_stack_pass_on(signum, si, ctx, pc, fp, lr, HERO_RAISED_ACCESS);
@@ -1821,9 +1900,18 @@ static LONG WINAPI hero_stack_veh(EXCEPTION_POINTERS *ep) {
          * offset are what a reader may rely on, and `called from` is best
          * effort), so it is written here rather than left to the platform with
          * a frame walk, in the digits both platforms share. */
-        hero_stack_veh_say("panic: a null pointer was read through, at offset ");
+        /* Read or written, the record's first parameter says: 0 a read, 1 a
+         * write, 8 a fetch the data execution prevention refused (Microsoft's
+         * documentation of `EXCEPTION_RECORD`; unrun on the box, the CI's
+         * Windows leg judging the case), a fetch said as a use (defect 3194). */
+        ULONG_PTR how = ep->ExceptionRecord->ExceptionInformation[0];
+        hero_stack_veh_say(how == 1   ? "panic: a null pointer was written through, at offset "
+                           : how == 0 ? "panic: a null pointer was read through, at offset "
+                                      : "panic: a null pointer was used, at offset ");
         hero_stack_veh_say_hex((uintptr_t)ep->ExceptionRecord->ExceptionInformation[1]);
-        hero_stack_veh_say("\n" HERO_NULL_READ_TAIL);
+        hero_stack_veh_say(how == 1   ? "\n" HERO_NULL_WRITE_TAIL
+                           : how == 0 ? "\n" HERO_NULL_READ_TAIL
+                                      : "\n" HERO_NULL_USE_TAIL);
         hero_stack_veh_abort();
     }
     return EXCEPTION_CONTINUE_SEARCH;

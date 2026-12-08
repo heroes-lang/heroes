@@ -1,0 +1,3 @@
+before
+!sanitizer: on unknown address
+!panic: a null pointer was written through, at offset 0x8
