@@ -915,6 +915,21 @@ item's reproducer, depth one, never those beside the shapes; a batch repairs
 at most two `adjacent` items found inline, in its own files; everything else
 found is filed, classed, and left.
 
+**Amended 2026-12-08 by the author's answers**, meant as: *up to five, then
+your conditions come in*, and *from the sixth it asks, and with no answer it
+goes on by its conditions; keep it simple*. **A lane repairs the defects it
+finds**, each filed from its draft and repaired in its own commit:
+
+- **the first five**, always;
+- **from the sixth**, it asks the coordinator, who asks the author; with no
+  answer, it repairs one that stays in the round's files, needs no new
+  diagnostic code or rule of the language, and fits one commit, and files
+  the rest.
+
+CLAUDE.md § 4 binds both: a new diagnostic code or rule is a sitting's. The
+sentence above, *at most two `adjacent` items found inline*, was the rule
+from 2026-10-02 to this day.
+
 **When a round ends**: when its items are repaired and its gate is green,
 not when nothing more can be found in the files it touched. **A milestone is
 tagged** over zero `blocking` and zero `systemic` items (CLAUDE.md §
