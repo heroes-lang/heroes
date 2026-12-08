@@ -1,0 +1,12 @@
+use wr
+
+extern "fixedbugs-3176-rd.h"
+    function rd_get() -> i64
+
+# Reads the counter through another header that includes the first.
+function get() -> i64
+    return rd_get()
+
+# Spells the other module's group record, so this unit reads its header too.
+function unbox(b: wr.Box) -> i64
+    return b.v

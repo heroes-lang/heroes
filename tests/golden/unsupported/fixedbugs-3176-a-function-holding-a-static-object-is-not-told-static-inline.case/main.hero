@@ -1,0 +1,13 @@
+# fixedbugs, defect 3176, lane blk-units, 2026-12-08 (panel 268's R2).
+#
+# A function whose body holds a `static` object, defined in a header two
+# modules name: refused, and until 2026-12-08 its note said *write
+# `bump_slot` `static inline` in the header, so each unit has its own*,
+# which gives each unit its own `slot`, the program that reads `0` for `3`.
+# The note now gives the two routes that keep one object.
+use reader
+use writer
+
+function main()
+    writer.write()
+    print(f"read by the other module: {reader.count()}")

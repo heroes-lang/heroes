@@ -1,0 +1,6 @@
+use writer
+
+# Spells the writer's group record, so this unit reads its header.
+function seen() -> i64
+    t: writer.Tally = writer.zero()
+    return t.n

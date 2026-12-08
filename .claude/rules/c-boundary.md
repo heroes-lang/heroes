@@ -169,6 +169,14 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   (`cli/replaced.hero`); until then `putchar` so defined built at exit 0 and
   took the runtime's calls, and the runtime's own name was `internal
   error: linking failed` at exit 2.
+  **Its note, since defect 3176** (the same day): it says which headers a
+  unit reads, its groups', what they include and every group record's it
+  spells, and gives R2's two routes, a second header one unit alone reads
+  or a header one unit alone reads with the other modules calling through
+  its module; a function holding an object of static storage is never told
+  `static inline`, and one file two lists spell two ways is named once.
+  Until then it said *bind the header from one module* where that was
+  already so, and drafted the two-copy program for such a function.
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads

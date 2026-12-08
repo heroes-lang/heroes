@@ -1,0 +1,16 @@
+# fixedbugs, defect 3176, lane blk-units, 2026-12-08 (panel 268's R2).
+#
+# One module names the header; another names a header that includes it and
+# spells its group's record; `main` only passes that record along. Until
+# 2026-12-08 the file was named twice, *`fixedbugs-3176-st.h` line 5* and
+# *`./fixedbugs-3176-st.h` line 5*, and the note said *bind the header from
+# one module*, which it already is. Now one place, its three modules, and a
+# note that says which headers a unit reads.
+use rd
+use wr
+
+function main()
+    wr.put(v: 42)
+    print(wr.get())
+    print(rd.get())
+    print(rd.unbox(b: wr.boxed(v: 7)))

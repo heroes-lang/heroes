@@ -1,0 +1,12 @@
+# fixedbugs, defect 3176, lane blk-units, 2026-12-08 (panel 268's R2).
+#
+# The route the note now gives a function holding a `static` object: declared
+# in the header both modules read, defined in a second header that includes
+# it, which `writer`'s group alone names. One unit defines `bump_slot`, so
+# the program holds one `slot`: three bumps read back as 3.
+use reader
+use writer
+
+function main()
+    writer.write()
+    print(f"read by the other module: {reader.count()}")

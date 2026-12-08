@@ -3,4 +3,4 @@ error[ffi_defined_twice]: `twice` is defined in `fixedbugs-556-a.h` line 2, whic
      |
   11 |     function twice(x: i64) -> i64  #~ ffi_defined_twice
      |              ^^^^^
-  note: a definition in a header is compiled into every unit that includes it, and each module's unit includes its own groups' headers: write `twice` `static inline` in the header, so each unit has its own, or bind the header from one module
+  note: a definition in a header is compiled into every unit whose C reads the header, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: write `twice` `static inline` in the header, so each unit has its own, or declare `twice` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling it through that module's functions

@@ -1,0 +1,8 @@
+extern "fixedbugs-3176-slot.h"
+    function bump()
+
+# Bumps three times through this module's unit.
+function write()
+    bump()
+    bump()
+    bump()

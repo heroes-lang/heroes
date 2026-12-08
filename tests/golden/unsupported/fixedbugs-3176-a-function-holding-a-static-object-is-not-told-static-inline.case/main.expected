@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `bump_slot` is defined in `fixedbugs-3176-state.h` line 2, which the units of `reader` and `writer` each compile: a C program holds one external definition of a function, and the link would find more
+  at tests/golden/unsupported/fixedbugs-3176-a-function-holding-a-static-object-is-not-told-static-inline.case/reader.hero:1:8
+    |
+  1 | extern "fixedbugs-3176-state.h"  #~ ffi_defined_twice
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^
+  note: a definition in a header is compiled into every unit whose C reads the header, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: `bump_slot` holds an object of static or thread storage, which `static inline` would copy into each unit, so declare `bump_slot` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling it through that module's functions
