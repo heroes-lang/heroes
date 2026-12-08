@@ -1,0 +1,46 @@
+$ heroes add file://../git/yaml --tag v0.3.1 --as 9x -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `9x`, the name `--as` gives, is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; give `--as` another
+$ heroes add file://../git/yaml --tag v0.3.1 --as Bad -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `Bad`, the name `--as` gives, is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; give `--as` another
+$ heroes add file://../git/yaml --tag v0.3.1 --as main -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `main`, the name `--as` gives, is no entry's name: `main` is the entry point every program declares, `function main()`, so a package named so cannot be named from a program: its `use <main>/main` is shadowed by that function; give `--as` another
+$ heroes add --path ../local/yaml --as 9x -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `9x`, the name `--as` gives, is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; give `--as` another
+$ heroes add --path ../local/9x -C <work>/app
+exit 2
+stdout:
+stderr:
+error[bad_usage]: `9x` is no entry's name: a name is lowercase letters, digits and `_`, starting with a letter; give one with `--as`
+$ heroes add file://../git/yaml --tag v0.3.1 --as ok_name -C <work>/app
+exit 0
+stdout:
+added ok_name v0.3.1
+wrote <work>/app/heroes.toml
+stderr:
+heroes.toml:
+# Defect 3081, 2026-12-08: a name `--as` gives that no `use` writes was told,
+# in the git form, as the address's (*the entry of `file://../git/yaml` has
+# no name a `use` writes*), never naming `9x`, and both forms ended *give one
+# with `--as`*, said to a line that had given one. The name is now named as
+# that flag's and another asked of it; a name read from the folder keeps
+# *give one with `--as`*, and a name a `use` writes is added.
+
+[dependencies.ok_name]
+git = "file://../git/yaml"
+tag = "v0.3.1"
+commit = "e45e574b74a1bb7f8a2ba6185f3785fd62409e37"
+sum = "sha256-bfddac11fb7fb73050fbf32002d8bd27031fb4441d191e019eeef29e34957207"
+heroes.packages:
+yaml@v0.3.1-0ee71d7abaa6570f

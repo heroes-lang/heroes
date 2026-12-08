@@ -1,0 +1,6 @@
+add file://../git/yaml --tag v0.3.1 --as 9x -C <work>/app
+add file://../git/yaml --tag v0.3.1 --as Bad -C <work>/app
+add file://../git/yaml --tag v0.3.1 --as main -C <work>/app
+add --path ../local/yaml --as 9x -C <work>/app
+add --path ../local/9x -C <work>/app
+add file://../git/yaml --tag v0.3.1 --as ok_name -C <work>/app

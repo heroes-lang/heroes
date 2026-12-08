@@ -49,6 +49,13 @@ function entry_of(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpor
         return git_entry(@ledger, inv, tools: tools, address_text: asked, program: program, root: root, c: c)
     return index_entry(@ledger, inv, tools: tools, asked: asked, program: program, root: root, c: c)
 
+# The refusal of `name`, given with `--as`, as an entry's name (defect 3081):
+# the name is named as that flag's, and another is asked of it. Until then the
+# git form named the address alone, never the name the line gave, and both
+# forms ended *give one with `--as`*, said to a line that had given one.
+function as_refused(name: str) -> str
+    return "`" + name + "`, the name `--as` gives, is no entry's name: " + entry_name.refused(name) + "; give `--as` another"
+
 # A folder of the author's own, read where it stands (R6).
 function folder_entry(inv: argv.Invocation, program: str, folder: str, c: catalogue.Catalogue) -> catalogue.Entry?
     if !inv.file.is_err() || argv.has(inv, spelling: "--tag") || argv.has(inv, spelling: "--index")
@@ -56,9 +63,12 @@ function folder_entry(inv: argv.Invocation, program: str, folder: str, c: catalo
             code: "bad_usage",
             msg: "`--path` names the package's folder, so `add` takes no package, `--tag` or `--index` beside it"
         )
-    name = argv.value_of(inv, spelling: "--as").default(given_path.last_part(folder))
+    named = argv.value_of(inv, spelling: "--as")
+    name = named.default(given_path.last_part(folder))
 
     if entry_name.refused(name).len() > 0
+        if !named.is_err()
+            return fail(code: "bad_usage", msg: as_refused(name))
         return fail(
             code: "bad_usage",
             msg: "`" + name + "` is no entry's name: " + entry_name.refused(name) + "; give one with `--as`"
@@ -165,9 +175,12 @@ function git_entry(@ledger: staging.Ledger, inv: argv.Invocation, tools: transpo
             msg: "`--index` names where a package is read by its name, and a git address names its own source"
         )
     at = address.judged(address_text, root: root)?
-    name = argv.value_of(inv, spelling: "--as").default(module_text.address_entry(address_text))
+    named = argv.value_of(inv, spelling: "--as")
+    name = named.default(module_text.address_entry(address_text))
 
     if entry_name.refused(name).len() > 0
+        if !named.is_err()
+            return fail(code: "bad_usage", msg: as_refused(name))
         return fail(
             code: "bad_usage",
             msg: "the entry of `" + address_text + "` has no name a `use` writes: " + entry_name.refused(name) + "; give one with `--as`"
