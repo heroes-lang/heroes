@@ -58,3 +58,12 @@ dated notes. Scheduled, no warrant.
 
 **Named for the deliverable** (CLAUDE.md § 14): the toolchain delivered to somebody who has not built it.
 The names refused, `M-standalone-toolchain` and `M-whole-toolchain`, are `docs/roadmap/names.md`'s.
+
+**2026-12-08, later: M-published-packages retired into this row**, by the author's instruction
+meant as *merge step 81 into 80* (`docs/roadmap/scheduling.md`). The row delivers publishing to the
+index beside fetching from it: the way a package's author publishes a version, who holds a name and
+what answers a second claimant, what a withdrawn version does to a build that pinned it, and a version
+published twice with different bytes refused. M-published-packages' page keeps what it inherited from
+M-package-index's, and the engine, a service that takes uploads or an index of pointers a request
+amends, stays the opening sitting's question. The id is kept: the row was opened that day and its
+acceptance is written at its opening, so no promise of it changed shape (CLAUDE.md § 14).

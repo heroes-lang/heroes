@@ -681,6 +681,25 @@ design.md's sentences on the exception go to the opening sitting. § The chain
 holds 90 rows with no gap, by a count over the table: 78 `done`, two
 `**OPEN**` and 10 `scheduled`.
 
+**2026-12-08, later that day, row 81 merged into row 80, by the author's
+instruction**, given in conversation while round 268's lanes ran, meant as:
+*move this note before the table in the roadmap, and merge step 81 into 80*.
+M-published-packages (81) retired into M-delivered-toolchain (80): publishing
+to the index joins fetching from it, both answered by one index whose engine
+the row's opening sitting rules, the one big step the author asked for that
+morning. The id M-delivered-toolchain is kept: the row was opened that day and
+its acceptance is written at its opening, so no promise of it changed shape
+(CLAUDE.md § 14). What keeps its order, each one up: M-compared-languages (81),
+M-deployable-binary (82), M-promised-surface (83), M-online-compiler (84),
+M-served-editors (85), M-publication-gate (86), M-launch-posts (87),
+M-microcontroller-verdict (88) and M-guide-book (89). The note naming the three
+closed milestones with no tag of their own, which stood under the table, stands
+above it, by the same instruction.
+
+No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820).
+§ The chain holds 89 rows with no gap, by a count over the table: 78 `done`, two
+`**OPEN**` and 9 `scheduled`.
+
 ---
 
 **What used to stand under the ROADMAP lives in `docs/roadmap/`** since
