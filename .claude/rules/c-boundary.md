@@ -184,7 +184,12 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   is told as the links read it: two units' weak definitions one object on
   this Mac's link and ELF's and refused on COFF's (lld-link), a lone weak
   one replaced by a strong one on all three without a word. Until then
-  each was told *the link would find more*.
+  each was told *the link would find more*. **And defect 3178's, since
+  defect 3193** (the same day): a weak definition of a C library name is
+  told as each platform's answer, this Mac's loader running the library's
+  where ELF's link runs the program's, and one of the runtime's name as the
+  link taking the runtime's without a word, where each was told that the
+  program's takes the library's place or that the link would find two.
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads
