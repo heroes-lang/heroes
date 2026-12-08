@@ -917,18 +917,22 @@ found is filed, classed, and left.
 
 **Amended 2026-12-08 by the author's answers**, meant as: *up to five, then
 your conditions come in*, and *from the sixth it asks, and with no answer it
-goes on by its conditions; keep it simple*. **A lane repairs the defects it
-finds**, each filed from its draft and repaired in its own commit:
+goes on by its conditions; keep it simple*; and, later that day, meant as:
+*the first five becomes the first thirty-two, half of sixty-four, a batch's
+limit*. **A lane repairs the defects it finds**, each filed from its draft
+and repaired in its own commit:
 
-- **the first five**, always;
-- **from the sixth**, it asks the coordinator, who asks the author; with no
-  answer, it repairs one that stays in the round's files, needs no new
-  diagnostic code or rule of the language, and fits one commit, and files
-  the rest.
+- **the first thirty-two**, always;
+- **from the thirty-third**, it asks the coordinator, who asks the author;
+  with no answer, it repairs one that stays in the round's files, needs no
+  new diagnostic code or rule of the language, and fits one commit, and
+  files the rest.
 
-CLAUDE.md § 4 binds both: a new diagnostic code or rule is a sitting's. The
-sentence above, *at most two `adjacent` items found inline*, was the rule
-from 2026-10-02 to this day.
+The round's sixty-four (§ The batch) bounds them all: a defect found past
+it is filed and left. CLAUDE.md § 4 binds both: a new diagnostic code or
+rule is a sitting's. The sentence above, *at most two `adjacent` items found
+inline*, was the rule from 2026-10-02 to this day, and *the first five* the
+rule of that day's first answer.
 
 **When a round ends**: when its items are repaired and its gate is green,
 not when nothing more can be found in the files it touched. **A milestone is
