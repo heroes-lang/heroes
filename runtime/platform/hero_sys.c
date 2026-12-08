@@ -1966,6 +1966,29 @@ int64_t hero_sys_processor_count(void) {
 #endif
     errno = 0;
     online = sysconf(_SC_NPROCESSORS_ONLN);
+#if defined(__APPLE__)
+    /* Darwin's `sysconf` reads `sysctl`'s `hw.activecpu`, which a sandbox
+     * refusing `sysctl` reads keeps from it, -1 with EPERM; Mach's
+     * `host_info` asks no `sysctl` and tells the processors now available
+     * the same (defect 3114, measured on this Mac on 2026-12-08: 8 and 8
+     * plain, -1 and 8 under `(deny sysctl-read)`). */
+    if (online <= 0) {
+        int refused = errno;
+        host_basic_info_data_t basic;
+        mach_msg_type_number_t words = HOST_BASIC_INFO_COUNT;
+        /* The reference `mach_host_self` adds is given back whatever the
+         * question answered, as in `hero_sys_memory`. */
+        mach_port_t host = mach_host_self();
+        kern_return_t asked = host_info(host, HOST_BASIC_INFO, (host_info_t)&basic, &words);
+
+        (void)mach_port_deallocate(mach_task_self(), host);
+        if (asked == KERN_SUCCESS && basic.avail_cpus > 0) {
+            hero_sys_fine();
+            return (int64_t)basic.avail_cpus;
+        }
+        errno = refused;
+    }
+#endif
     if (online <= 0) {
         return hero_sys_failed_at(HERO_SYS_AT_NUMBERS, (int64_t)errno);
     }
@@ -2652,7 +2675,22 @@ int64_t hero_sys_memory(int64_t *total, int64_t *available) {
         return hero_sys_fail(HERO_SYS_INVALID, 0);
     }
     if (sysctlbyname("hw.memsize", &whole, &whole_size, NULL, 0) != 0) {
-        return hero_sys_failed_at(HERO_SYS_AT_SYSCTL, (int64_t)errno);
+        /* A sandbox refusing `sysctl` reads keeps `hw.memsize` from this
+         * program, EPERM; Mach's `host_info` asks no `sysctl` and tells the
+         * same bytes (defect 3114, measured on this Mac on 2026-12-08:
+         * 25,769,803,776 both, plain and under `(deny sysctl-read)`). */
+        int refused = errno;
+        host_basic_info_data_t basic;
+        mach_msg_type_number_t basic_words = HOST_BASIC_INFO_COUNT;
+        mach_port_t asked_host = mach_host_self();
+        kern_return_t asked = host_info(asked_host, HOST_BASIC_INFO, (host_info_t)&basic, &basic_words);
+
+        (void)mach_port_deallocate(mach_task_self(), asked_host);
+        if (asked != KERN_SUCCESS || basic_words != HOST_BASIC_INFO_COUNT || basic.max_mem == 0) {
+            return hero_sys_failed_at(HERO_SYS_AT_SYSCTL, (int64_t)refused);
+        }
+        whole = (uint64_t)basic.max_mem;
+        whole_size = sizeof whole;
     }
     if (whole_size != sizeof whole) {
         return hero_sys_fail_why(HERO_SYS_WHY_UNREADABLE, 0);
