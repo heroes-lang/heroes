@@ -1,0 +1,102 @@
+# What `cli/replaced.hero` tells of a header's definition of a name the C
+# library or the runtime also defines, where clang gives it a linkage of the
+# object format's, `weak`, `selectany` or `common`, read by
+# `defined_weak.linkages` (design.md §4.19, §4.17; defects 3193 and 3195).
+# Each sentence is what the links did, measured 2026-12-08 with `optind`, a
+# name of the C library's, and an object of a second unit standing for the
+# runtime's, on this Mac's link and loader, ELF's (GNU ld and lld, Debian
+# clang 22.1.8 in the `heroes-linux` image) and COFF's (lld-link beside an
+# import library, the `x86_64-pc-windows-msvc` target); `weak` beside
+# `putchar` too:
+#
+# | linkage | beside the C library's name | beside the runtime's |
+# |---|---|---|
+# | `weak` | this Mac's loader ran the library's; ELF the program's; lld-link either, by the order it read them | the runtime's, on all three |
+# | `selectany` | this Mac's loader ran the library's; ELF and lld-link the program's | the runtime's on this Mac and ELF; lld-link refused the two, *duplicate symbol* |
+# | `common` | GNU ld the library's; this Mac, lld and lld-link the program's | the runtime's, on all three |
+#
+# A `hidden` one is no export, and this Mac's loader never chose against it:
+# beside the C library's name every link took the program's, a `weak` one
+# on lld-link excepted, which still went by the order. Where all three links
+# agree, the words are `cli/replaced.hero`'s own. link.exe and the Windows
+# box unrun.
+
+use cli/strings
+
+# What the definition does, after *as well:*, for its linkage `kind`, beside
+# the runtime's own or a library's, and whether it is `hidden`; "" where
+# every link takes the program's, which `cli/replaced.hero` already tells.
+function replaced_ending(kind: str, runtime: bool, hidden: bool) -> str
+    marked = "`" + kind + "`"
+
+    if runtime && kind == "selectany"
+        return "a C program holds one external definition of a name, and Mach-O's link and ELF's put the runtime's, which is not marked " + marked + ", in the header's place, for every use the program's own C makes of it, without a word, where COFF's refuses the two"
+
+    if runtime
+        return "a C program holds one external definition of a name, and the link puts the runtime's, which is not marked " + marked + ", in the header's place, for every use the program's own C makes of it, without a word"
+    format = marked + " is the object format's and not C's, and which of the two runs is one platform's answer and not another's: "
+
+    if kind == "weak" && hidden
+        return format + "Mach-O's link and ELF's put the program's, which is `hidden`, in the library's place, and COFF's takes either by the order it reads them"
+
+    if kind == "weak"
+        return format + "Mach-O's loader may run the library's for every use, ELF's link puts the program's in its place, and COFF's takes either by the order it reads them"
+
+    if hidden
+        return ""
+
+    if kind == "selectany"
+        return format + "Mach-O's loader may run the library's for every use, and ELF's link and COFF's put the program's in its place"
+    return marked + " is the object format's and not C's, and which of the two runs is one link's answer and not another's: GNU ld runs the library's for every use, where Mach-O's link, lld and COFF's put the program's in its place"
+
+# The note under such a definition: what its mark makes of it, and the
+# route `cli/replaced.hero`'s note gives.
+function replaced_note(kind: str) -> str
+    return "a function or an object a header defines without `static` is an external definition, and one marked `" + kind + "` is one a link or a loader may pass over for another definition of its name, the C library's or the runtime's, for every use the program's objects make of it, the program's own C included: give the door a name of its own, which neither the C library nor the runtime defines"
+
+## Tests
+
+# Defect 3193: beside the runtime's own a weak definition is told as the
+# link taking the runtime's, never as two; beside a library's, as each
+# platform's answer, the hidden one's without the loader.
+test "a weak definition of a library's or the runtime's name is told as each link reads it (defect 3193)"
+    runtime = replaced_ending(kind: "weak", runtime: true, hidden: false)
+    assert strings.holds(
+        text: runtime,
+        needle: "the link puts the runtime's, which is not marked `weak`, in the header's place"
+    )
+    assert replaced_ending(kind: "weak", runtime: true, hidden: true) == runtime
+    assert !strings.holds(text: runtime, needle: "would find")
+    assert strings.holds(
+        text: replaced_ending(kind: "weak", runtime: false, hidden: false),
+        needle: "Mach-O's loader may run the library's"
+    )
+    assert strings.holds(
+        text: replaced_ending(kind: "weak", runtime: false, hidden: true),
+        needle: "Mach-O's link and ELF's put the program's"
+    )
+    assert !strings.holds(text: replaced_note("weak"), needle: "which it refuses")
+
+# Defect 3195: a `selectany` or `common` definition beside the runtime's is
+# told as the link taking the runtime's, COFF's refusal of a `selectany`
+# one named; beside a library's, as each link's answer, and a hidden one in
+# the words every link agrees with.
+test "a selectany or common definition of a library's or the runtime's name is told as each link reads it (defect 3195)"
+    assert strings.holds(
+        text: replaced_ending(kind: "common", runtime: true, hidden: false),
+        needle: "the link puts the runtime's, which is not marked `common`, in the header's place"
+    )
+    assert strings.ends_with(
+        text: replaced_ending(kind: "selectany", runtime: true, hidden: true),
+        suffix: "without a word, where COFF's refuses the two"
+    )
+    assert strings.holds(
+        text: replaced_ending(kind: "common", runtime: false, hidden: false),
+        needle: "GNU ld runs the library's for every use"
+    )
+    assert strings.holds(
+        text: replaced_ending(kind: "selectany", runtime: false, hidden: false),
+        needle: "Mach-O's loader may run the library's"
+    )
+    assert replaced_ending(kind: "common", runtime: false, hidden: true) == ""
+    assert replaced_ending(kind: "selectany", runtime: false, hidden: true) == ""

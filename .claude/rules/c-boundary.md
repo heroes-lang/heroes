@@ -189,7 +189,9 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   told as each platform's answer, this Mac's loader running the library's
   where ELF's link runs the program's, and one of the runtime's name as the
   link taking the runtime's without a word, where each was told that the
-  program's takes the library's place or that the link would find two.
+  program's takes the library's place or that the link would find two;
+  and a `selectany` or `common` one, since defect 3195, as each link reads
+  its linkage.
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads

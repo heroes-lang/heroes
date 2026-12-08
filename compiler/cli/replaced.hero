@@ -36,6 +36,10 @@
 # Mac's loader ran the library's for every use, and a weak `hero_print_end`
 # that the link would find two, where every link put the runtime's in its
 # place without a word (`cli/defined_weak.hero` holds the measurements).
+# **And so are a `selectany` and a `common` one** (defect 3195), read beside
+# it by `defined_weak.linkages`, their words `cli/replaced_words.hero`'s:
+# both were told as a strong one, where the link took the runtime's, or
+# this Mac's loader the library's `selectany`, or GNU ld its `common`.
 
 use ast
 use cli/compile
@@ -52,6 +56,7 @@ use cli/link_flags
 use cli/probing
 use cli/process
 use cli/publish
+use cli/replaced_words
 use cli/settled
 use cli/stood
 use cli/strings
@@ -108,16 +113,16 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
     # alike on every run.
     names @ sort(names)
     suppliers = asked(t, options, site, names: names, units: units, objects: objects)?
-    weak: [{str: bool}] @= []
+    linkage: [{str: defined_weak.Linkage}] @= []
 
     for name in names
         supplier = suppliers[name].default("")
 
         if supplier != "" && supplier != SYNTHESIZED
-            # Each list's weak names, asked once and only where a name is
-            # refused (defect 3193).
-            if weak.len() == 0
-                weak @ defined_weak.of_lists(t, lists)
+            # Each list's names of a linkage of the object format's, asked
+            # once and only where a name is refused (defects 3193, 3195).
+            if linkage.len() == 0
+                linkage @ defined_weak.linkages_of(t, lists)
             list_at = first[name].must()
             out @ out.push(
                 diagnostic(
@@ -125,7 +130,7 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
                     list: lists[list_at],
                     name: name,
                     supplier: supplier,
-                    weak: weak[list_at],
+                    linkage: linkage[list_at],
                     s: s,
                     decls: decls
                 )
@@ -275,11 +280,11 @@ function suppliers_of(text: str) -> {str: str}
     return out
 
 # The diagnostic, on the list's binding or group (`two_ways.side_of`): the
-# file and line clang gives the definition, whether clang defines it `weak`
-# (`weak`, the list's weak names, each true where it is `hidden` too), the
-# modules whose units compile it, and the supplier the link named, the
-# runtime's own object or a library's file.
-function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, weak: {str: bool}, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
+# file and line clang gives the definition, its linkage where it is the
+# object format's (`linkage`, the list's), the modules whose units compile
+# it, and the supplier the link named, the runtime's own object or a
+# library's file.
+function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, linkage: {str: defined_weak.Linkage}, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
     answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
     answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
     side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
@@ -293,7 +298,7 @@ function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, su
 
     if runtime
         found @ ", and the runtime defines `" + name + "` as well: "
-    marked = weak[name]
+    marked = linkage[name]
     ending: str @= "the program's definition takes that one's place, for every use the program's own C and the runtime make of the name"
     note: str @= NOTE
 
@@ -301,9 +306,15 @@ function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, su
         ending @ "a C program holds one external definition of a name, and the link would find two"
 
     if !marked.is_err()
-        compiled @ ", marked `weak`" + compiled
-        ending @ defined_weak.replaced_ending(runtime: runtime, hidden: marked.must())
-        note @ defined_weak.REPLACED_NOTE
+        kind = marked.must().kind
+        compiled @ ", marked `" + kind + "`" + compiled
+        said = replaced_words.replaced_ending(kind: kind, runtime: runtime, hidden: marked.must().hidden)
+        note @ replaced_words.replaced_note(kind)
+
+        # "" where every link takes the program's, as a strong one's words
+        # say.
+        if said != ""
+            ending @ said
     message = "`" + name + "` is defined " + two_ways.where(side) + compiled + found + ending
     d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_defined_twice", message: message, span: side.span)
     d.notes @ d.notes.push(note)
