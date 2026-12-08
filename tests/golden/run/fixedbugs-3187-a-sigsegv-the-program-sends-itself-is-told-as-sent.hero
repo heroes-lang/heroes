@@ -1,0 +1,16 @@
+# DEFECT 3187: a SIGSEGV the program sends itself was told as a null read
+# (lane blk-msg's report, 2026-12-08).
+#
+# The runtime's guard read the signal's address as the address of an access,
+# and a sent signal has none: Linux writes the sender's pid there and Darwin
+# the address of the thread's last exception, 0 after a system call. The
+# guard now asks first what raised the signal, `si_code` on Linux and the
+# thread's own exception state on Darwin, and a sent one is told as sent,
+# with no address, and the process still dies by it.
+extern "fixedbugs-3187-a-sigsegv-the-program-sends-itself-is-told-as-sent.h"
+    function fixedbugs_3187_send(unused: i64)
+
+function main()
+    print("before")
+    fixedbugs_3187_send(unused: 0)
+    print("not reached")
