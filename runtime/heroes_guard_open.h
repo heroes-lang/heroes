@@ -36,12 +36,13 @@
  * writes, which this list leaves out, the last line saves
  * (`heroes_reserved_open.h`, `heroes_reserved_close.h`; defect 2333).
  *
- * AND FOUR SLIPS OF `-Wall` ARE ERRORS IN THE GROUPS' HEADERS (defect 3183,
+ * AND SLIPS OF `-Wall` ARE ERRORS IN THE GROUPS' HEADERS (defect 3183,
  * 2026-12-08; compiler/emit/region_slips.hero holds the list and its test
  * holds these lines to it). The region the compiler opens before this file
  * ignores `-Wall`, a library's own style, and so a door's `if (r = n)`, a
  * line indented as if a branch held it, `n = n;` and `n == 3;` built with no
- * word. The last lines push the diagnostic state and raise the four, so
+ * word, and since defect 3202 a `char` used as an index and `sizeof` of an
+ * array parameter too. The last lines push the diagnostic state and raise them, so
  * every group's header between this file and `heroes_guard_close.h`, which
  * pops it first, is held to them; written here, the region's opening and
  * every unit's C stay as they were, and `runtime.c`, which includes the
@@ -906,3 +907,5 @@
 #pragma clang diagnostic error "-Wmisleading-indentation"
 #pragma clang diagnostic error "-Wself-assign"
 #pragma clang diagnostic error "-Wunused-comparison"
+#pragma clang diagnostic error "-Wchar-subscripts"
+#pragma clang diagnostic error "-Wsizeof-array-argument"

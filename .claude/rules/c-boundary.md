@@ -133,7 +133,9 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   `-Wall`'s are no longer passed over since 2026-12-08** (defect 3183, with no
   sitting, as a widening of this member): `if (r = n)` with the rest of
   `-Wparentheses`, a misleading indentation, `n = n;` and `n == 3;`, raised
-  by the runtime's guard pair (`emit/region_slips.hero`). **Widened
+  by the runtime's guard pair (`emit/region_slips.hero`); and by defect 3202,
+  the same day, a `char` used as an index and `sizeof` of an array
+  parameter. **Widened
   2026-12-08 by defects 3181 and 3190** to a header that only C++ reads, told
   on the group's string with the C API as its route, never the install note
   `ffi_missing_header` gives: a C++ standard header clang finds reading C++

@@ -1,6 +1,6 @@
-# The four slips of `-Wall` a group's header is held to again inside the
-# region it is compiled in (design.md §4.19, §1.12; defect 3183, 2026-12-08;
-# panel 268's compiler-engineer, Q8).
+# The slips of `-Wall` a group's header is held to again inside the region it
+# is compiled in (design.md §4.19, §1.12; defect 3183, 2026-12-08; panel 268's
+# compiler-engineer, Q8; and defect 3202, the same day, two more).
 #
 # **`-Wall`'s ignore took four warnings that name a slip, not a style.** The
 # region quiets `-Wall`, the family a library's own style trips
@@ -12,7 +12,7 @@
 # thesis exists to refuse; outside the region each was already an error,
 # `-Wall` with the unit's line's `-Werror`.
 #
-# **Written by the runtime, not by the opening**: the four are raised by the
+# **Written by the runtime, not by the opening**: the slips are raised by the
 # runtime's own pair around the groups' includes, `heroes_guard_open.h`
 # pushing the diagnostic state and raising each after the names it saves,
 # `heroes_guard_close.h` popping it before it gives any back. So the lines
@@ -28,21 +28,33 @@
 # headers had run under `-w`, which turns every warning off whatever follows
 # it, and read 0 of nothing. Of the 1,106 tracked headers, none draws one of
 # the four compiled alone (the same sitting's `wall_census.tsv`), and none
-# of its critic's 76 census roots builds otherwise.
+# of its critic's 76 census roots builds otherwise. Defect 3202's two,
+# measured the same way at their repair: the same 1,060 headers compile,
+# `jq.h` and `jv.h` among them, the 76 roots build as before, and the
+# tracked census draws neither.
 
 use emit/c_words
 
 # Each the word clang prints for one slip. `-Wparentheses` carries its
 # group's own parts, the other parentheses clang asks for (`a && b || c`,
 # `!a == b`, a dangling `else` among them), none of which a header of the
-# census trips. Not here, by the defect's measure: `-Wunused-function` and
-# the other `-Wall` words that judge nothing a program runs.
+# census trips. And since defect 3202 two that read memory wrong: a `char`
+# used as an index, before its table under the build's `-fsigned-char` for a
+# byte of 0x80 and above, and `sizeof` of an array parameter, a pointer's
+# size taken for the array's. Not here, by each defect's measure (the
+# coordinator's ruling: the words the defect names): `-Wunused-function` and
+# the other `-Wall` words that judge nothing a program runs, and the rest of
+# defect 3202's list, `-Wbool-operation`, `-Wfor-loop-analysis`,
+# `-Wint-in-bool-context`, `-Wstring-plus-int`, `-Wtautological-compare`,
+# `-Wswitch` and `-Wcomment`.
 constant SLIPS: [str]
     [
         "-Wparentheses"
         "-Wmisleading-indentation"
         "-Wself-assign"
         "-Wunused-comparison"
+        "-Wchar-subscripts"
+        "-Wsizeof-array-argument"
     ]
 
 # The line that raises one, as the runtime's open file writes it.
@@ -51,9 +63,9 @@ function raised(word: str) -> str
 
 ## Tests
 
-# The open file pushes once and raises the four in their order, after every
+# The open file pushes once and raises the slips in their order, after every
 # name it saves; the close file's first pragma pops, and it pops once.
-test "the runtime's guard pair raises the four slips of -Wall around the groups' headers and pops them first after (defect 3183)"
+test "the runtime's guard pair raises the slips of -Wall around the groups' headers and pops them first after (defects 3183 and 3202)"
     open = c_words.lines_of(read_file("runtime/heroes_guard_open.h").must())
     close = c_words.lines_of(read_file("runtime/heroes_guard_close.h").must())
     pushed: i64 @= 0
@@ -75,7 +87,7 @@ test "the runtime's guard pair raises the four slips of -Wall around the groups'
     assert pushed == 1
     assert raising == SLIPS
 
-    # After the last name saved, the four in a row behind the push.
+    # After the last name saved, the slips in a row behind the push.
     assert open[at - 1] == "#include \"heroes_reserved_open.h\""
 
     for k in range(from: 0, to: SLIPS.len())

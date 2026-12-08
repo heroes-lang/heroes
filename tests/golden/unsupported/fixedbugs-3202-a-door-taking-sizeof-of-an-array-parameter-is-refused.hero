@@ -1,0 +1,20 @@
+# FIXED DEFECT 3202's second door, 2026-12-08, lane b-tail.
+#
+# SYMPTOM: a door of the program's own header, `fixedbugs-3202-sizeof.h`,
+# holding `sizeof(a)` of a parameter `int64_t a[4]`, a pointer's size taken
+# for the array's, built at exit 0 with no word and answered 8 where 32 was
+# meant, where the same line outside a group's header is an error.
+#
+# CAUSE: the region a group's header is compiled in ignores `-Wall`, and
+# that ignore took the warning that names the slip; defect 3183's repair
+# raised four slips again and not this one.
+#
+# FIX: the runtime's guard pair raises it with defect 3183's four
+# (`emit/region_slips.hero`), so the door is refused at its line with
+# clang's own word for the slip.
+
+extern "fixedbugs-3202-sizeof.h"  #~ ffi_header_refused
+    function door_sizeof(n: i64) -> i64
+
+function main()
+    print(door_sizeof(n: 200))

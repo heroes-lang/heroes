@@ -1,0 +1,20 @@
+# FIXED DEFECT 3202's first door, 2026-12-08, lane b-tail.
+#
+# SYMPTOM: a door of the program's own header, `fixedbugs-3202-subscript.h`,
+# holding a `char` used as an index, negative under the build's
+# `-fsigned-char`, built at exit 0 with no word, where the same line outside a
+# group's header is an error.
+#
+# CAUSE: the region a group's header is compiled in ignores `-Wall`, and
+# that ignore took the warning that names the slip; defect 3183's repair
+# raised four slips again and not this one.
+#
+# FIX: the runtime's guard pair raises it with defect 3183's four
+# (`emit/region_slips.hero`), so the door is refused at its line with
+# clang's own word for the slip.
+
+extern "fixedbugs-3202-subscript.h"  #~ ffi_header_refused
+    function door_subscript(n: i64) -> i64
+
+function main()
+    print(door_subscript(n: 200))

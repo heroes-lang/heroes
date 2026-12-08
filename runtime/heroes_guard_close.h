@@ -37,7 +37,7 @@
  * (`heroes_reserved_open.h`, `heroes_reserved_close.h`; defect 2333).
  *
  * The first line pops the diagnostic state `heroes_guard_open.h` pushed to
- * hold the groups' headers to four slips of `-Wall` (defect 3183,
+ * hold the groups' headers to slips of `-Wall` (defects 3183 and 3202,
  * compiler/emit/region_slips.hero), before any name is given back. */
 #pragma clang diagnostic pop
 #pragma pop_macro("HEROES_RUNTIME_H")
