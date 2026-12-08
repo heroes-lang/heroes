@@ -1,0 +1,21 @@
+# fixedbugs, defect 3193, lane blk-weak2, 2026-12-08 (defect 3192's draft
+# (d)).
+#
+# The header defines `putchar` `weak`, `optind` `weak` and `hidden`, both
+# names the C library defines, and the runtime's own `hero_print_end`
+# `weak`. Until 2026-12-08 the first two were told that the program's
+# definition takes the library's place and the third that the link would
+# find two. Built by the compiler of before defect 3178 the program printed
+# `x`, `7` and `2` on three lines on this Mac: the loader ran the C
+# library's `putchar` for the door's call and the runtime's line ends, the
+# link put the hidden `optind` in the library's place, and the runtime's
+# `hero_print_end` ran for the door's call. On ELF (the seed, in the
+# `heroes-linux-gtk` image) the program's `putchar` ran for every use. Each
+# is told as the links read it; the library file is this Mac's, so the
+# words are judged on Darwin.
+extern "fixedbugs-3193-door.h"  #~ ffi_defined_twice ffi_defined_twice ffi_defined_twice
+    function door_one() -> i64
+
+function main()
+    print(door_one())
+    print(2)

@@ -3221,6 +3221,15 @@ left out and unresolved names allowed, and the link's map or trace names each on
 `putchar` defined beside a door built at exit 0 and the runtime's line ends reached it, and the runtime's own
 `hero_print_end` was `internal error: linking failed` at exit 2.
 
+**Corrected 2026-12-08, defect 3193**: *an external one replaces the library's for the whole program* is false of a
+definition clang gives `weak` linkage. Beside a name the C library defines, this Mac's loader ran the library's
+`putchar` for every use, the door's call and the runtime's line ends, and read the library's `optind`, while ELF's
+link (GNU ld, lld) put the program's in their place and lld-link took either by the order it read the objects and
+the import library; one clang also makes `hidden` this Mac's link put in the library's place, as ELF's does.
+Beside the runtime's own, every link put the runtime's in the header's place, the door's calls included, without a
+word. Still refused, a weak definition is told as the links read it, its linkage read from the list's LLVM text
+(`cli/defined_weak.hero`), never from the header's.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes

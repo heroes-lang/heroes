@@ -28,11 +28,20 @@
 # library, which expires in silence; this asks the one that will link. Asked
 # only where a header of the program's own defines such a name, its answer
 # kept by the names and the line; the compiler's own build defines none.
+#
+# **A weak definition is told as each link reads it** (defect 3193): clang's
+# linkage, read from the list's LLVM text by `defined_weak.weak_names` on
+# the failure path alone, never from the header's text. Until 2026-12-08 a
+# weak `putchar` was told that it takes the library's place, where this
+# Mac's loader ran the library's for every use, and a weak `hero_print_end`
+# that the link would find two, where every link put the runtime's in its
+# place without a word (`cli/defined_weak.hero` holds the measurements).
 
 use ast
 use cli/compile
 use cli/compiling
 use cli/defined_twice
+use cli/defined_weak
 use cli/digest
 use cli/dump_tops
 use cli/io
@@ -99,13 +108,27 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
     # alike on every run.
     names @ sort(names)
     suppliers = asked(t, options, site, names: names, units: units, objects: objects)?
+    weak: [{str: bool}] @= []
 
     for name in names
         supplier = suppliers[name].default("")
 
         if supplier != "" && supplier != SYNTHESIZED
+            # Each list's weak names, asked once and only where a name is
+            # refused (defect 3193).
+            if weak.len() == 0
+                weak @ defined_weak.of_lists(t, lists)
+            list_at = first[name].must()
             out @ out.push(
-                diagnostic(t, list: lists[first[name].must()], name: name, supplier: supplier, s: s, decls: decls)
+                diagnostic(
+                    t,
+                    list: lists[list_at],
+                    name: name,
+                    supplier: supplier,
+                    weak: weak[list_at],
+                    s: s,
+                    decls: decls
+                )
             )
 
     return ok(out)
@@ -252,10 +275,11 @@ function suppliers_of(text: str) -> {str: str}
     return out
 
 # The diagnostic, on the list's binding or group (`two_ways.side_of`): the
-# file and line clang gives the definition, the modules whose units compile
-# it, and the supplier the link named, the runtime's own object or a
-# library's file.
-function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
+# file and line clang gives the definition, whether clang defines it `weak`
+# (`weak`, the list's weak names, each true where it is `hidden` too), the
+# modules whose units compile it, and the supplier the link named, the
+# runtime's own object or a library's file.
+function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, weak: {str: bool}, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
     answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
     answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
     side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
@@ -264,13 +288,25 @@ function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, su
     if list.modules.len() > 1
         compiled @ ", which the units of " + defined_twice.named(s, modules: list.modules) + " each compile"
     file = supplied_names.base_of(supplier)
-    placed = "`" + name + "` is defined " + two_ways.where(side) + compiled
-    message: str @= placed + ", and the link finds `" + name + "` in `" + file + "` as well: the program's definition takes that one's place, for every use the program's own C and the runtime make of the name"
+    runtime = runtime_file(file)
+    found: str @= ", and the link finds `" + name + "` in `" + file + "` as well: "
 
-    if runtime_file(file)
-        message @ placed + ", and the runtime defines `" + name + "` as well: a C program holds one external definition of a name, and the link would find two"
+    if runtime
+        found @ ", and the runtime defines `" + name + "` as well: "
+    marked = weak[name]
+    ending: str @= "the program's definition takes that one's place, for every use the program's own C and the runtime make of the name"
+    note: str @= NOTE
+
+    if runtime
+        ending @ "a C program holds one external definition of a name, and the link would find two"
+
+    if !marked.is_err()
+        compiled @ ", marked `weak`" + compiled
+        ending @ defined_weak.replaced_ending(runtime: runtime, hidden: marked.must())
+        note @ defined_weak.REPLACED_NOTE
+    message = "`" + name + "` is defined " + two_ways.where(side) + compiled + found + ending
     d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_defined_twice", message: message, span: side.span)
-    d.notes @ d.notes.push(NOTE)
+    d.notes @ d.notes.push(note)
     return d
 
 # Whether the link took the name from the runtime's object or its platform

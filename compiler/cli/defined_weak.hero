@@ -1,7 +1,8 @@
 # Which external definitions of a header list clang gives `weak` linkage
 # (design.md §4.19, §4.17; panel 202's C2; defect 3192), so that
 # `cli/defined_twice.hero` tells a weak definition two units hold in words
-# true of it. C has no weak definition; the object format does, and the
+# true of it, and `cli/replaced.hero` one of a name the C library or the
+# runtime defines (defect 3193). C has no weak definition; the object format does, and the
 # formats read it differently, as measured 2026-12-08 with two units each
 # holding `__attribute__((weak))` definitions of one function and one
 # object: this Mac's link and ELF's (GNU ld and lld, Debian clang 22.1.8)
@@ -17,6 +18,23 @@
 # `external _twice`, and two units' copies fail to link, *duplicate
 # symbol*). The list is compiled once more, at `-O0`, on the failure path
 # alone.
+#
+# **Beside a name the C library or the runtime defines, a weak definition
+# is not the one that runs everywhere** (defect 3193, measured 2026-12-08
+# with a header defining `putchar` and `optind` `weak` and the runtime's
+# `hero_print_end` `weak`, built by the compiler of before defect 3178 on
+# this Mac and by the seed in the `heroes-linux-gtk` image, and linked by
+# hand for COFF with lld-link beside an import library): this Mac's loader
+# ran the C library's `putchar` for the door's call and the runtime's line
+# ends, and read the C library's `optind`, while ELF's link (GNU ld, lld)
+# put the program's in their place for every use; lld-link took the
+# program's, or the import library's where an object it read before the
+# program's had pulled the library in. A definition clang also gives
+# `hidden` visibility is no export the loader can choose against, and this
+# Mac's link put it in the library's place as ELF's does. Beside the
+# runtime's own, which is not weak, all three links put the runtime's in
+# the header's place, the door's calls included, without a word, a
+# function's and an object's, hidden or not.
 
 use bytes
 use cli/compiling
@@ -65,9 +83,28 @@ function ending(is_function: bool, strong: i64, marked: i64) -> str
         return "a C program holds one external definition of " + what + ", and the link puts the one not marked `weak` in the weak one's place, without a word"
     return "`weak` is the object format's and not C's, and a weak definition two units hold is one " + noun + " on one platform's link and not on another's: Mach-O, ELF and COFF read a weak symbol differently"
 
+# What a weak definition of a name the C library or the runtime also
+# defines does, after *as well:* (defect 3193): the runtime's takes its
+# place on every link; a library's runs on this Mac's loader's choice where
+# the weak one is exported, the program's on ELF's link, and either on
+# COFF's by the order it reads them.
+function replaced_ending(runtime: bool, hidden: bool) -> str
+    if runtime
+        return "a C program holds one external definition of a name, and the link puts the runtime's, which is not marked `weak`, in the header's place, for every use the program's own C makes of it, without a word"
+
+    if hidden
+        return "`weak` is the object format's and not C's, and which of the two runs is one platform's answer and not another's: Mach-O's link and ELF's put the program's, which is `hidden`, in the library's place, and COFF's takes either by the order it reads them"
+    return "`weak` is the object format's and not C's, and which of the two runs is one platform's answer and not another's: Mach-O's loader may run the library's for every use, ELF's link puts the program's in its place, and COFF's takes either by the order it reads them"
+
+# The note under a weak one (defect 3193), the route `cli/replaced.hero`'s
+# note gives.
+constant REPLACED_NOTE: str
+    "a function or an object a header defines without `static` is an external definition, and one marked `weak` is one a link or a loader may pass over for another definition of its name, the C library's or the runtime's, for every use the program's objects make of it, the program's own C included: give the door a name of its own, which neither the C library nor the runtime defines"
+
 # Every name these headers alone define with `weak` linkage, a function's or
-# an object's. Empty where clang could not compile them, which the probes
-# and the units say first.
+# an object's, each true where clang also gives it `hidden` visibility.
+# Empty where clang could not compile them, which the probes and the units
+# say first.
 function weak_names(t: toolchain.Toolchain, probe: compiling.Probe) -> {str: bool}
     none: {str: bool} = {}
     ir = compiled(t, probe)
@@ -105,8 +142,9 @@ function compiled(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
 
 # The names LLVM's text defines `weak`: a `define` row whose words before
 # the function's `@name` hold `weak`, and an `@name = ...` row whose words
-# before `global` or `constant` hold it. `weak_odr` and a declaration's
-# `extern_weak` are other words.
+# before `global` or `constant` hold it, each true where those words hold
+# `hidden` too. `weak_odr` and a declaration's `extern_weak` are other
+# words.
 function weak_in(ir: str) -> {str: bool}
     out: {str: bool} @= {}
 
@@ -118,8 +156,10 @@ function weak_in(ir: str) -> {str: bool}
             while at < words.len() && !bytes.bytes_at(text: words[at], at: 0, needle: "@")
                 at @ at + 1
 
-            if at < words.len() && holds_weak(words.slice(from: 1, to: at))
-                out @ named(out, word: words[at])
+            linkage = words.slice(from: 1, to: at)
+
+            if at < words.len() && holds(linkage, word: "weak")
+                out @ named(out, word: words[at], hidden: holds(linkage, word: "hidden"))
         else if bytes.bytes_at(text: row, at: 0, needle: "@")
             words = ffi_lookup.words(row)
 
@@ -129,27 +169,29 @@ function weak_in(ir: str) -> {str: bool}
                 while at < words.len() && words[at] != "global" && words[at] != "constant"
                     at @ at + 1
 
-                if holds_weak(words.slice(from: 2, to: at))
-                    out @ named(out, word: words[0])
+                linkage = words.slice(from: 2, to: at)
+
+                if holds(linkage, word: "weak")
+                    out @ named(out, word: words[0], hidden: holds(linkage, word: "hidden"))
 
     return out
 
-# Whether a row's linkage words hold `weak`.
-function holds_weak(words: [str]) -> bool
-    for word in words
-        if word == "weak"
+# Whether a row's linkage words hold `word`.
+function holds(words: [str], word: str) -> bool
+    for one in words
+        if one == word
             return true
 
     return false
 
 # The set with the name `@name(...` or `@name` spells, none for a quoted one.
-function named(set: {str: bool}, word: str) -> {str: bool}
+function named(set: {str: bool}, word: str, hidden: bool) -> {str: bool}
     name = held_text.name_at(word, from: 1)
 
     if name.len() == 0
         return set
     out: {str: bool} @= set
-    out[name] @ true
+    out[name] @ hidden
     return out
 
 ## Tests
@@ -174,6 +216,36 @@ test "the weak names are the ones LLVM's text gives weak linkage (defect 3192)"
     ]
     got = weak_in(rows.join("\n") + "\n")
     assert sort(keys(got)) == ["bump_slot", "counter", "tent", "tl"]
+    assert !got["counter"].must() && !got["bump_slot"].must()
+
+# Defect 3193: a weak definition clang also gives `hidden` visibility, the
+# rows this Mac's clang 21 wrote for `putchar` and `optind` so defined.
+test "a weak definition's hidden visibility is read with it (defect 3193)"
+    got = weak_in(
+        "define weak hidden i32 @putchar(i32 noundef %0) #0 {\n@optind = weak hidden global i32 7, align 4\n@plain = weak global i32 1, align 4\n"
+    )
+    assert got["putchar"].must() && got["optind"].must() && !got["plain"].must()
+
+# Defect 3193: beside the runtime's own a weak definition is told as the
+# link taking the runtime's, never as two; beside a library's, as each
+# platform's answer, the hidden one's without the loader.
+test "a weak definition of a library's or the runtime's name is told as each link reads it (defect 3193)"
+    runtime = replaced_ending(runtime: true, hidden: false)
+    assert strings.holds(
+        text: runtime,
+        needle: "the link puts the runtime's, which is not marked `weak`, in the header's place"
+    )
+    assert replaced_ending(runtime: true, hidden: true) == runtime
+    assert !strings.holds(text: runtime, needle: "would find")
+    assert strings.holds(
+        text: replaced_ending(runtime: false, hidden: false),
+        needle: "Mach-O's loader may run the library's"
+    )
+    assert strings.holds(
+        text: replaced_ending(runtime: false, hidden: true),
+        needle: "Mach-O's link and ELF's put the program's"
+    )
+    assert !strings.holds(text: REPLACED_NOTE, needle: "which it refuses")
 
 # Defect 3192: what the link does is told by how many units hold a strong
 # definition and how many a weak one, and a weak one is never told that the
