@@ -831,18 +831,59 @@ static void hero_stack_say_hex(uintptr_t v) {
     hero_stack_say(buf);
 }
 
+static void hero_stack_handler(int signum, siginfo_t *si, void *ctx);
+
+/* A HANDLER BEFORE US THAT DECLINES BY GIVING THE SIGNAL AWAY (defect 3189,
+ * 2026-12-08). A library that installed its handler before `main`, a crash
+ * reporter's or another language's runtime from its constructor, may decline
+ * a fault it did not make by setting the signal's disposition to the default
+ * and returning, as Go's archive does on a thread it has never seen: its
+ * `sigaction` replaces OURS, which it never knew was there, and the access
+ * runs again with no handler of the runtime's. It died at 138 on this Mac and
+ * 139 in Linux arm64, both streams empty.
+ *
+ * So after the handler before us returns, the disposition is asked again, and
+ * where it is the default our handler is put back, with what the library left
+ * saved as the handler before us. The access then runs again
+ * under the runtime's handler: where it faults, the handler before us is now
+ * nobody and the fault is told as any is (`hero_stack_pass_on`), ended by its
+ * own signal; where the library mended what it faulted on before it stepped
+ * aside, the access succeeds and the program goes on, as it would have with no
+ * runtime. A handler of the library's own left there, or ours, is the chain as
+ * it stands and is left. A sent signal the library declined is consumed, as
+ * with no runtime, the next one told by ours. What it leaves: the handler
+ * before us is rewritten from a handler, and another thread reading it at that
+ * moment may read it half written. */
+static void hero_stack_retake(int signum, struct sigaction *prev) {
+    struct sigaction now;
+    if (sigaction(signum, NULL, &now) != 0) return;
+    if ((now.sa_flags & SA_SIGINFO) != 0) return;
+    if (now.sa_handler != SIG_DFL) return;
+    struct sigaction ours;
+    memset(&ours, 0, sizeof ours);
+    ours.sa_sigaction = hero_stack_handler;
+    ours.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    sigemptyset(&ours.sa_mask);
+    if (sigaction(signum, &ours, NULL) != 0) return;
+    *prev = now;
+}
+
 /* The handler that was there before us, called with what the kernel gave us:
  * 1 where it is a function and was called, and it returned; 0 where the saved
  * disposition is the default or ignore, and there is nobody to call. The one
- * door to it, for a fault this file does not own and for one it may (below). */
+ * door to it, for a fault this file does not own and for one it may (below).
+ * Where it returned having given the signal away, our handler is taken back
+ * (`hero_stack_retake` above). */
 static int hero_stack_call_prior(int signum, siginfo_t *si, void *ctx) {
     struct sigaction *prev = signum == SIGBUS ? &hero_stack_prev_bus : &hero_stack_prev_segv;
     if ((prev->sa_flags & SA_SIGINFO) != 0 && prev->sa_sigaction != NULL) {
         prev->sa_sigaction(signum, si, ctx);
+        hero_stack_retake(signum, prev);
         return 1;
     }
     if (prev->sa_handler != SIG_DFL && prev->sa_handler != SIG_IGN && prev->sa_handler != NULL) {
         prev->sa_handler(signum);
+        hero_stack_retake(signum, prev);
         return 1;
     }
     return 0;
