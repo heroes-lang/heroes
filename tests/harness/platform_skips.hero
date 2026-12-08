@@ -69,7 +69,7 @@ constant SENT_IS_POSIXS: str
     "a SIGSEGV or SIGBUS a process sends is POSIX's: the MSVC target has no `kill` and no SIGBUS, and the runtime's Windows guard is a vectored handler for the system's exceptions, which a `raise` of the C library's does not reach (Microsoft's documentation of `raise`; unrun on the box), so the case is judged on the POSIX platforms (defect 3187)"
 
 constant HANDLER_BEFORE_IS_POSIXS: str
-    "a C library's handler installed before the runtime's with `sigaction`, which gives the signal back to the default, is POSIX's: the MSVC target has no `sigaction` and no SIGBUS, and the runtime's Windows guard is a vectored handler registered last, which a library's own handler does not replace (`runtime/parts/stack.c`'s Windows arm), so the case is judged on the POSIX platforms (defect 3189)"
+    "a C library's handler installed before the runtime's with `sigaction`, which gives the signal back to the default or to ignore, is POSIX's: the MSVC target has no `sigaction` and no SIGBUS, and the runtime's Windows guard is a vectored handler registered last, which a library's own handler does not replace (`runtime/parts/stack.c`'s Windows arm), so the case is judged on the POSIX platforms (defect 3189)"
 
 constant CPP_LIBRARY_ON_THE_C_PATH: str
     "the MSVC target's C++ standard library stands in the folder its C headers are found in, by Microsoft's layout, so clang reading C finds `<string>` there and refuses its C++ in other words, where this Mac's libc++ and Debian's libstdc++ stand apart and clang reading C does not find it (`clang -x c -E`, `-x c++ -E` and `-x c++ -nostdinc++ -E` on this Mac and in the Linux x86-64 image, 2026-12-08); unrun on the box, so the Windows words are a question, and the case is judged where the library stands apart (defect 3181)"
@@ -298,6 +298,7 @@ function windows() -> [Skip]
         Skip(name: "fixedbugs-3187-a-sigbus-the-program-raises-is-told-as-sent", why: SENT_IS_POSIXS)
         Skip(name: "fixedbugs-3180-a-c-write-past-a-local-array-is-told", why: GS_ENDS_UNHEARD)
         Skip(name: "fixedbugs-3189-a-fault-a-library-declines-to-the-default-is-told", why: HANDLER_BEFORE_IS_POSIXS)
+        Skip(name: "fixedbugs-3189-a-fault-a-library-declines-to-ignoring-is-told", why: HANDLER_BEFORE_IS_POSIXS)
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1860,7 +1861,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 35
+    assert windows().len() == 36
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -1915,7 +1916,8 @@ test "every name skipped on Windows is a case or a surface row that exists"
 
     # A library's handler before the runtime's that gives the signal away,
     # POSIX's (defect 3189).
-    assert shell.exists("tests/golden/run/" + windows()[34].name + ".hero")
+    for one in windows().slice(from: 34, to: 36)
+        assert shell.exists("tests/golden/run/" + one.name + ".hero")
 
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).
