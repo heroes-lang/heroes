@@ -1,0 +1,10 @@
+# DEFECT 3190, the shape beside the repair (lane blk-msg2, 2026-12-08): a
+# header of C that defines a struct and names it bare, its typedef in a
+# header found nowhere, was told a header only C++ reads, since C++ reads a
+# struct's tag as a type. The name clang says must take its tag is given its
+# typedef in the C reading now, and the header found nowhere is what is told.
+extern "fixedbugs-3190-tag.h"
+    function fixedbugs_3190_box_count() -> i32  #~ ffi_missing_header
+
+function main()
+    print(fixedbugs_3190_box_count())

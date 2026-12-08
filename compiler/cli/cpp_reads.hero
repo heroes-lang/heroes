@@ -17,15 +17,27 @@
 # every header clang does not find stood in for by an empty file, clang reads
 # it as C and as C++, and where reading it as C stops at an error and reading
 # it as C++ goes past that place, the header is one only C++ reads, whatever
-# is installed. A header of C that uses what the missing header declares
-# stops at the same place both ways, an unknown type the same line in either
-# language, and keeps its telling, `ffi_missing_header`; so does one that
-# reads whole as C.
+# is installed.
+#
+# **And every name clang does not know is stood in for too** (the shape
+# beside, found the same day): the missing header may declare anything, and
+# C++ knows names C learns from a header, `bool` among them, and reads a
+# struct's tag as a type. `cfg.h`, which includes a header found nowhere and
+# declares `bool lib_ready(void);`, stopped as C at `unknown type name
+# 'bool'` where C++ read whole, and was told a header only C++ reads, a false
+# route for a header of C whose configuration is missing. So in each
+# language a name clang calls an unknown type is declared a type, a name it
+# says must take its `struct` tag is given its typedef, and an identifier it
+# calls undeclared is declared an `int`, in a file read before the header,
+# and the reading runs again; where C then stops, it stops at what no
+# declaration mends. A header of C that uses what the missing header
+# declares stops at the same place both ways, or reads whole as C, and keeps
+# its telling, `ffi_missing_header`.
 #
 # Asked on the failure path alone, after `cli/cpp_found.hero`'s two probes
 # found the header neither way: one `-fsyntax-only` of an empty unit
 # including the one header in each language, and one more for each header
-# found nowhere, at most `STAND_INS` more in each.
+# found nowhere and each name stood in for, at most `STAND_INS` more in each.
 
 use cli/clang_first
 use cli/cpp_found
@@ -50,10 +62,11 @@ record Stop
     steps: [clang_place.Place]
     message: str
 
-# How many headers clang does not find are stood in for before the reading
-# is given up: a header including more is told as before.
+# How many headers clang does not find, and names it does not know, are
+# stood in for before the reading is given up: a header needing more is told
+# as before.
 constant STAND_INS: i64
-    16
+    32
 
 # Where clang reading `header`, a path as clang opened it under `words`, a
 # unit's, as C stops at its first error, the stack outermost first from the
@@ -102,8 +115,17 @@ function quiet(words: [str]) -> [str]
 
 # The stack of the first error clang reports reading `header` in
 # `language`, every header it does not find stood in for by an empty file
-# under `dir`; fails `whole` where it reads it with no error.
+# under `dir` and every name it does not know by a declaration read before
+# the header (`declared`); fails `whole` where it reads it with no error.
+# What clang said is its first word on the line it stopped at, so a name it
+# first called unknown there is what the reader is told.
 function stop(dir: str, words: [str], language: str, header: str, unit: str) -> Stop?
+    names = declared(dir: dir, language: language)
+
+    if publish.write_whole(path: names, text: "", keyed: true).is_err()
+        return fail(code: "unasked", msg: "no file for the names")
+    text: str @= ""
+    seen: [Stop] @= []
     round: i64 @= 0
 
     while round <= STAND_INS
@@ -117,13 +139,85 @@ function stop(dir: str, words: [str], language: str, header: str, unit: str) -> 
 
         if missing.is_err()
             steps = from_header(clang_place.stack(stderr: said, line: rows[first.row]))
-            return ok(Stop(steps: steps, message: strings.trimmed(first.message)))
+            here = Stop(steps: steps, message: strings.trimmed(first.message))
+            declaration = declaration_of(first.message)
 
-        if !stand_in(dir: dir, name: missing.must())
+            if declaration.is_err()
+                return ok(said_first(seen, last: here))
+
+            if strings.holds(text: text, needle: declaration.must())
+                return fail(code: "unasked", msg: "a name declared and still unknown")
+            text @ text + declaration.must() + "\n"
+
+            if publish.write_whole(path: names, text: text, keyed: true).is_err()
+                return fail(code: "unasked", msg: "no file for the names")
+            seen @ seen.push(here)
+        else if !stand_in(dir: dir, name: missing.must())
             return fail(code: "unasked", msg: "no stand-in for the header")
         round @ round + 1
 
-    return fail(code: "unasked", msg: "too many headers clang does not find")
+    return fail(code: "unasked", msg: "too many headers and names clang does not know")
+
+# The file of the names stood in for in `language`'s reading.
+function declared(dir: str, language: str) -> str
+    return dir + "/declared-" + language + ".h"
+
+# A declaration that mends what clang said, where it is a name a header
+# could declare: an unknown type name a type, a type that must take its tag
+# the typedef C writes for it, an undeclared identifier an `int`.
+function declaration_of(message: str) -> str?
+    tagged = ["struct", "union", "enum"]
+
+    for tag in tagged
+        prefix = "must use '" + tag + "' tag to refer to type '"
+
+        if strings.starts_with(text: message, prefix: prefix)
+            name = quoted(text: message.slice(from: prefix.len(), to: message.len()))?
+            return ok("typedef " + tag + " " + name + " " + name + ";")
+
+    unknown = "unknown type name '"
+
+    if strings.starts_with(text: message, prefix: unknown)
+        name = quoted(text: message.slice(from: unknown.len(), to: message.len()))?
+        return ok("typedef int " + name + ";")
+    undeclared = "use of undeclared identifier '"
+
+    if strings.starts_with(text: message, prefix: undeclared)
+        name = quoted(text: message.slice(from: undeclared.len(), to: message.len()))?
+        return ok("extern int " + name + ";")
+    return fail(code: "none", msg: "no name a declaration mends")
+
+# The identifier before the next quote of `text`; none where it is not one.
+function quoted(text: str) -> str?
+    at: i64 @= 0
+
+    while at < text.len() && text[at] != '\''
+        byte = text[at]
+        letter = byte >= 'a' && byte <= 'z' || byte >= 'A' && byte <= 'Z' || byte == '_'
+
+        if !letter && !(at > 0 && byte >= '0' && byte <= '9')
+            return fail(code: "none", msg: "not an identifier")
+        at @ at + 1
+
+    if at == 0 || at == text.len()
+        return fail(code: "none", msg: "not an identifier")
+    return ok(text.slice(from: 0, to: at))
+
+# The stop `last`, with what clang first said on its innermost line where an
+# earlier round stopped there for a name it did not know.
+function said_first(seen: [Stop], last: Stop) -> Stop
+    inner = last.steps.len() - 1
+
+    if inner < 0
+        return last
+
+    for one in seen
+        at = one.steps.len() - 1
+
+        if at >= 0 && one.steps[at].path == last.steps[inner].path && one.steps[at].row == last.steps[inner].row
+            return Stop(steps: last.steps, message: one.message)
+
+    return last
 
 # What clang says reading `header` in `language` under `words`: "" where it
 # read it with no error, its words where it refused, none where it could not
@@ -131,7 +225,19 @@ function stop(dir: str, words: [str], language: str, header: str, unit: str) -> 
 function asked(dir: str, words: [str], language: str, header: str, unit: str) -> str?
     said_at = publish.private_name(dir + "/stderr.txt")
     line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)
-    more = ["-idirafter", dir + "/stand-ins", "-x", language, "-fsyntax-only", "-w", "-include", header, unit]
+    more = [
+        "-idirafter"
+        dir + "/stand-ins"
+        "-x"
+        language
+        "-fsyntax-only"
+        "-w"
+        "-include"
+        declared(dir: dir, language: language)
+        "-include"
+        header
+        unit
+    ]
     ran = process.run(
         program: "clang",
         words: strings.with_all(list: line, more: more),
@@ -206,6 +312,20 @@ test "a C++ stop past C's, in the same file or a file it includes later, is furt
     assert further(c: [clang_place.Place(path: "./w.h", row: 1), inner], cpp: [at])
     assert !further(c: [at], cpp: [clang_place.Place(path: "./w.h", row: 1), inner])
     assert !further(c: [at], cpp: [clang_place.Place(path: "./other.h", row: 9)])
+
+test "a name clang does not know is declared as the header that includes it could declare it, and nothing else is (defect 3190)"
+    assert declaration_of("unknown type name 'bool'").must() == "typedef int bool;"
+    assert declaration_of("must use 'struct' tag to refer to type 'lib_box'").must() == "typedef struct lib_box lib_box;"
+    assert declaration_of("must use 'enum' tag to refer to type 'mode'").must() == "typedef enum mode mode;"
+    assert declaration_of("use of undeclared identifier 'true'").must() == "extern int true;"
+    assert declaration_of("expected ';' after top level declarator").is_err()
+    assert declaration_of("unknown type name 'a b'").is_err()
+    assert declaration_of("unknown type name '9lives'").is_err()
+    at = clang_place.Place(path: "./w.h", row: 7)
+    first = Stop(steps: [at], message: "unknown type name 'namespace'")
+    last = Stop(steps: [at], message: "expected ';' after top level declarator")
+    assert said_first([first], last: last).message == "unknown type name 'namespace'"
+    assert said_first([first], last: Stop(steps: [clang_place.Place(path: "./w.h", row: 8)], message: "x")).message == "x"
 
 test "a missing header's name is read from clang's words, and a stand-in never climbs out (defect 3190)"
     assert missing_name("'string' file not found").must() == "string"
