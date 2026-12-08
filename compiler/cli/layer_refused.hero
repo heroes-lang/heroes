@@ -1,10 +1,17 @@
 # What a build says where a member of the platform layer did not compile on
 # the machine the program is built on: the machine's refusal told as the
 # machine's, at exit 2, the member named, where clang stopped and its own
-# words, and that nothing the program says can change it; never `internal
-# error` (design.md §1.12, §4.17, §4.19; panel 266's R2, ratified by the
-# author's reading of 2026-12-06, decision 3066; defect 2865). As
-# `cli/runtime_refused.hero` tells clang's refusal of the runtime itself.
+# words, and that nothing the program calls or leaves uncalled can change it,
+# only groups that no longer say `layer`; never `internal error` (design.md
+# §1.12, §4.17, §4.19; panel 266's R2, ratified by the author's reading of
+# 2026-12-06, decision 3066; defect 2865). As `cli/runtime_refused.hero`
+# tells clang's refusal of the runtime itself.
+#
+# **Said exactly since defect 3097** (2026-12-08): the sentence said *nothing
+# `clock.hero` says can change this*, and three of panel 266's five blind
+# readers noted that taking `layer` out of the program's groups would let the
+# build pass. It names that way out now, as what makes another program, and
+# keeps the machine as what refused.
 #
 # **What it replaces, measured on this Mac on 2026-12-04** with the round's
 # compiler: a member refused, by a `cups.h` foreign to the machine that
@@ -73,7 +80,7 @@ function told(s: source.Source, carried: str) -> str
         carried.slice(from: cut + 1, to: carried.len())
     else
         ""
-    return "error: cannot build `" + s.name + "` on this machine: the platform layer's member `" + name_of(member) + "`, `" + member + "`, does not compile here, and " + stopped(note: note, by: by) + ". A program whose groups say `layer` is built with the layer's members whatever it calls of them, so nothing `" + s.name + "` says can change this: what " + by + " refused is this machine's, a header it found ahead of the system's own, its SDK, its " + by + ", the runtime's files as they stand here or the folder the build writes in, and `heroes doctor` names the " + by + " and the runtime this build uses. `" + by + "` said:\n" + note
+    return "error: cannot build `" + s.name + "` on this machine: the platform layer's member `" + name_of(member) + "`, `" + member + "`, does not compile here, and " + stopped(note: note, by: by) + ". A program whose groups say `layer` is built with the layer's members whatever it calls of them, so nothing `" + s.name + "` calls or leaves uncalled can change this, and only a program whose groups do not say `layer` is built without them: what " + by + " refused is this machine's, a header it found ahead of the system's own, its SDK, its " + by + ", the runtime's files as they stand here or the folder the build writes in, and `heroes doctor` names the " + by + " and the runtime this build uses. `" + by + "` said:\n" + note
 
 # Where `by` stopped, its first error with a place, and what it said there;
 # that it named none, where its words hold no such line.
@@ -118,10 +125,11 @@ test "a member refused here is told as the machine's, wherever clang stopped (pa
     assert strings.holds(text: inside, needle: "clang stopped at `runtime/platform/hero_printing.c:2599`: \"planted\"")
     assert strings.holds(
         text: inside,
-        needle: "nothing `clock.hero` says can change this: what clang refused is this machine's"
+        needle: "nothing `clock.hero` calls or leaves uncalled can change this, and only a program whose groups do not say `layer` is built without them: what clang refused is this machine's"
     )
     assert strings.holds(text: inside, needle: "`clang` said:\ncompiling the platform layer's hero_printing failed:\n")
     assert !strings.holds(text: inside, needle: "internal error")
+    assert !strings.holds(text: inside, needle: "says can change this")
     outside = told(
         s,
         carried: "clang\truntime/platform/hero_serial.c\ncompiling the platform layer's hero_serial failed:\nIn file included from runtime/platform/hero_serial.c:83:\n/elsewhere/termios.h:1:2: error: \"foreign\"\n1 error generated.\n"
