@@ -34,6 +34,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
+#include <pwd.h>
 #include <stdlib.h>
 #include <strings.h>
 #include <sys/file.h>
@@ -804,6 +805,7 @@ typedef struct hero_ui_gtk_functions {
     int (*x_get_input_focus)(void *display, unsigned long *focus, int *revert);
     int (*x_set_input_focus)(void *display, unsigned long focus, int revert, unsigned long time);
     int (*x_query_tree)(void *display, unsigned long window, unsigned long *root, unsigned long *parent, unsigned long **children, unsigned *count);
+    unsigned long (*x_get_selection_owner)(void *display, unsigned long selection);
     void *(*x11_display_get_primary_monitor)(void *display);
     size_t (*wayland_display_get_type)(void);
     unsigned char (*x_keysym_to_keycode)(void *display, unsigned long keysym);
@@ -1334,6 +1336,7 @@ static void hero_ui_gtk_load(void) {
     HERO_UI_GTK_MAY(x_get_input_focus, "XGetInputFocus");
     HERO_UI_GTK_MAY(x_set_input_focus, "XSetInputFocus");
     HERO_UI_GTK_MAY(x_query_tree, "XQueryTree");
+    HERO_UI_GTK_MAY(x_get_selection_owner, "XGetSelectionOwner");
     HERO_UI_GTK_MAY(x11_display_get_primary_monitor, "gdk_x11_display_get_primary_monitor");
     HERO_UI_GTK_MAY(wayland_display_get_type, "gdk_wayland_display_get_type");
     {
@@ -10684,6 +10687,86 @@ static void hero_ui_gtk_tray_hide(hero_ui_native *tray) {
     hero_ui_gtk.object_unref(bus);
 }
 
+/* The machine's id as GIO reads it for `dbus-launch --autolaunch`, into
+ * `id`, by GLib 2.84.4's `_g_dbus_get_machine_id` (`gio/gdbusprivate.c`,
+ * read 2026-12-08 at the tag on GNOME's GitHub mirror): the first of
+ * `/var/lib/dbus/machine-id` and `/etc/machine-id` that can be read, which
+ * must hold thirty-two lowercase hexadecimal digits, not all zero, then one
+ * newline and nothing after it. False where it does not, as GIO then fails
+ * the lookup and launches nothing. */
+static bool hero_ui_gtk_machine_id(char id[33]) {
+    /* Automatic, two pointers made per call: the `runtime` suite's sweep of
+     * what survives between calls reads a `T *const` as mutable on purpose. */
+    const char *const places[] = {"/var/lib/dbus/machine-id", "/etc/machine-id"};
+
+    for (size_t at = 0; at < sizeof places / sizeof places[0]; at++) {
+        char read_in[64];
+        ssize_t got;
+        int fd;
+
+        do {
+            fd = open(places[at], O_RDONLY | O_CLOEXEC);
+        } while (fd < 0 && errno == EINTR);
+        if (fd < 0) {
+            continue;
+        }
+        do {
+            got = read(fd, read_in, sizeof read_in);
+        } while (got < 0 && errno == EINTR);
+        (void)close(fd);
+        if (got < 0) {
+            continue;
+        }
+        /* This file is the one GIO reads: a wrong one is not passed over. */
+        bool whole = got == 33 && read_in[32] == '\n';
+        bool nonzero = false;
+
+        for (size_t i = 0; i < 32 && whole; i++) {
+            char c = read_in[i];
+
+            whole = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+            nonzero = nonzero || c != '0';
+        }
+        if (!whole || !nonzero) {
+            return false;
+        }
+        memcpy(id, read_in, 32);
+        id[32] = '\0';
+        return true;
+    }
+    return false;
+}
+
+/* Whether the X display GTK opened holds an owner of the selection
+ * `dbus-launch --autolaunch` owns for this user on this machine,
+ * `_DBUS_SESSION_BUS_SELECTION_<user>_<machine id>`, the user's name being
+ * the one `getpwuid` gives the real user id, as `dbus-launch` asks it. False
+ * where the display is not X11, Xlib's call was not found, or the user's
+ * name or the machine's id cannot be read. Only the owner is asked: no
+ * property of a window of another client is read, so no X error, which GDK
+ * ends the process on where nothing traps it, can arise here. */
+static bool hero_ui_gtk_bus_autolaunched(void) {
+    void *xd = hero_ui_gtk_xdisplay();
+    struct passwd entry;
+    struct passwd *found = NULL;
+    char words[4096];
+    char id[33];
+    char selection[512];
+
+    if (xd == NULL || hero_ui_gtk.x_get_selection_owner == NULL || !hero_ui_gtk_machine_id(id)) {
+        return false;
+    }
+    if (getpwuid_r(getuid(), &entry, words, sizeof words, &found) != 0 || found == NULL || found->pw_name == NULL || found->pw_name[0] == '\0') {
+        return false;
+    }
+    int wrote = snprintf(selection, sizeof selection, "_DBUS_SESSION_BUS_SELECTION_%s_%s", found->pw_name, id);
+
+    if (wrote <= 0 || (size_t)wrote >= sizeof selection) {
+        return false;
+    }
+    return hero_ui_gtk.x_get_selection_owner(xd, hero_ui_gtk_atom(selection)) != 0;
+}
+
 /* Whether a D-Bus session bus is named, so that GIO finds it without
  * launching one of its own (`dbus-launch`'s autolaunch): a bus it launched
  * would hold no watcher, no session manager and no notification server, and
@@ -10711,7 +10794,25 @@ static void hero_ui_gtk_tray_hide(hero_ui_native *tray) {
  * `gtk_disable_portals` is for portal implementations alone, its documentation
  * says, and leaves the accessibility bus's lookup. A program run on X11 with
  * no session bus named meets the launch every GTK 4 program meets there;
- * `dbus-run-session` names one for it, as the CI's Linux legs do. */
+ * `dbus-run-session` names one for it, as the CI's Linux legs do.
+ *
+ * AND A BUS ALREADY AUTOLAUNCHED FOR THE DISPLAY (defect 3071). Where neither
+ * the variable nor the socket names one, GIO hands the lookup to
+ * `dbus-launch --autolaunch=<machine id>`, which keeps the bus it launches
+ * on the X display as the owner of the selection
+ * `_DBUS_SESSION_BUS_SELECTION_<user>_<machine id>` (a prefix its binary
+ * holds beside `_DBUS_SESSION_BUS_ADDRESS`), and reuses it rather than
+ * launching again.
+ * Measured in Linux arm64 under Xvfb (Debian 13, dbus-x11 1.16.2): on
+ * 2026-12-04 a second GTK program on the display reused the bus the first
+ * autolaunched, the same `dbus-daemon` (lane b41-plat); on 2026-12-08, after
+ * one `dbus-launch --autolaunch`, the selection by that name had an owner,
+ * and none for another user. So an owner of that selection is a bus GIO
+ * reaches with no launch, and the guard took it for none, refusing a tray, a
+ * notification or the session's end `unsupported`. The selection is asked on
+ * the X display GTK opened, as `dbus-launch` asks `DISPLAY`'s; a display that
+ * is not X11 is told no, as before. Unrun: an owner whose address property
+ * `dbus-launch` cannot read, which the guard takes for a bus all the same. */
 static bool hero_ui_gtk_bus_named(void) {
     const char *runtime = getenv("XDG_RUNTIME_DIR");
     char path[4096];
@@ -10719,7 +10820,10 @@ static bool hero_ui_gtk_bus_named(void) {
     if (hero_ui_gtk_named("DBUS_SESSION_BUS_ADDRESS")) {
         return true;
     }
-    return runtime != NULL && runtime[0] == '/' && snprintf(path, sizeof path, "%s/bus", runtime) < (int)sizeof path && access(path, F_OK) == 0;
+    if (runtime != NULL && runtime[0] == '/' && snprintf(path, sizeof path, "%s/bus", runtime) < (int)sizeof path && access(path, F_OK) == 0) {
+        return true;
+    }
+    return hero_ui_gtk_bus_autolaunched();
 }
 
 /* Shows tray icon `tray` in the desktop's tray: a connection of its own, its
