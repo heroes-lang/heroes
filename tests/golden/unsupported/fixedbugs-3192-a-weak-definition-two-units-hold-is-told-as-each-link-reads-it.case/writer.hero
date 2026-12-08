@@ -1,0 +1,12 @@
+extern "fixedbugs-3192-state.h"
+    function bump()
+
+extern "fixedbugs-3192-strong.h"
+    function via_strong(x: i64) -> i64
+
+# Bumps three times through this module's unit.
+function write() -> i64
+    bump()
+    bump()
+    bump()
+    return via_strong(1)

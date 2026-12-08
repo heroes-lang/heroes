@@ -50,10 +50,15 @@
 # module reaches by a record is never told to be bound from one module; and a
 # function holding an object of static storage is never told `static inline`
 # (defect 3176).
+#
+# A definition clang gives `weak` linkage is still refused and told as each
+# link reads it, never as one that would find more (`cli/defined_weak.hero`,
+# defect 3192).
 
 use ast
 use bytes
 use cli/compiling
+use cli/defined_weak
 use cli/digest
 use cli/dump_tops
 use cli/held_text
@@ -102,6 +107,8 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
 
         at @ at + 1
 
+    weak: [{str: bool}] @= []
+
     # ORDER: by name, as `sort` orders a `str` — the diagnostics are staged
     # in this order, so a program's refusals read alike on every run.
     for name in sort(keys(defining))
@@ -112,7 +119,9 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
             count @ count + lists[one.list].modules.len()
 
         if count >= 2 && skip[name].is_err()
-            out @ out.push(diagnostic(t, lists, name: name, found: found, s: s, decls: decls))
+            if weak.len() == 0
+                weak @ defined_weak.of_lists(t, lists)
+            out @ out.push(diagnostic(t, lists, name: name, found: found, weak: weak, s: s, decls: decls))
 
     return out
 
@@ -125,18 +134,28 @@ record Place
     key: str
     side: two_ways.Side
     modules: [str]
+    weak: bool
 
 # The diagnostic: on the first defining list's group, each defining file and
-# its line, and the modules whose units compile it.
-function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str, found: [Defining], s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
+# its line, whether clang defines it `weak`, and the modules whose units
+# compile it.
+function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str, found: [Defining], weak: [{str: bool}], s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
     places: [Place] @= []
+    strong: i64 @= 0
+    marked: i64 @= 0
 
     for one in found
         list = lists[one.list]
         answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
         answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
         side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
-        places @ placed(places, side: side, modules: list.modules)
+        is_weak = !weak[one.list][name].is_err()
+
+        if is_weak
+            marked @ marked + list.modules.len()
+        else
+            strong @ strong + list.modules.len()
+        places @ placed(places, side: side, modules: list.modules, weak: is_weak)
 
     shown: [str] @= []
 
@@ -145,15 +164,14 @@ function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str,
 
         if place.modules.len() > 1
             compiled @ ", which the units of " + named(s, modules: place.modules) + " each compile"
+
+        if place.weak
+            compiled @ ", marked `weak`" + compiled
         shown @ shown.push(two_ways.where(place.side) + compiled)
 
-    what: str @= "a function"
-
-    if !found[0].is_function
-        what @ "an object"
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_defined_twice",
-        message: "`" + name + "` is defined " + shown.join(", and ") + ": a C program holds one external definition of " + what + ", and the link would find more",
+        message: "`" + name + "` is defined " + shown.join(", and ") + ": " + defined_weak.ending(is_function: found[0].is_function, strong: strong, marked: marked),
         span: places[0].side.span
     )
     keeps: bool @= false
@@ -164,17 +182,20 @@ function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str,
         if found[0].is_function && !keeps && keeps_state(t, lists[one.list].probe.must(), name: name)
             keeps @ true
 
-    d.notes @ d.notes.push(note(name, is_function: found[0].is_function, keeps: keeps))
+    d.notes @ d.notes.push(note(name, is_function: found[0].is_function, keeps: keeps, weak: marked > 0))
     return d
 
 # The place list with one more side: its modules added to the place of the
-# same file and line, the file shown as the shorter spelling, else a place of
-# its own.
-function placed(places: [Place], side: two_ways.Side, modules: [str]) -> [Place]
+# same file and line and the same linkage, the file shown as the shorter
+# spelling, else a place of its own.
+function placed(places: [Place], side: two_ways.Side, modules: [str], weak: bool) -> [Place]
     key: str @= side.file + ":" + side.answer.row.to_str()
 
     if side.answer.path.len() > 0
         key @ held_text.canonical(path: side.answer.path, directory: "") + ":" + side.answer.row.to_str()
+
+    if weak
+        key @ key + ":weak"
     out: [Place] @= places
     at: i64 @= 0
 
@@ -189,7 +210,7 @@ function placed(places: [Place], side: two_ways.Side, modules: [str]) -> [Place]
             return out
         at @ at + 1
 
-    return out.push(Place(key: key, side: side, modules: modules))
+    return out.push(Place(key: key, side: side, modules: modules, weak: weak))
 
 # What the program can write instead, by R2's routes for state (panel 268,
 # ratified 2026-12-08): every note says which headers a unit reads, since a
@@ -197,15 +218,20 @@ function placed(places: [Place], side: two_ways.Side, modules: [str]) -> [Place]
 # spells one of its group records, or whose header includes it, and *bind the
 # header from one module* was then already so (defect 3176). A function
 # holding an object of static or thread storage is never told `static inline`,
-# which gives each unit its own copy of the object.
-function note(name: str, is_function: bool, keeps: bool) -> str
+# which gives each unit its own copy of the object, and a `weak` one is told
+# to drop the mark, which clang refuses on a `static` function (defect 3192).
+function note(name: str, is_function: bool, keeps: bool, weak: bool) -> str
     if !is_function
         return "an object a header defines is defined in every unit whose C reads the header, a tentative definition among them, one with no initialiser and no `extern`, which is a definition where no other is, and " + READS + ": declare `" + name + "` `extern` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling its doors through that module's functions; two tentative ones link on some platforms and not on others"
     routes = "declare `" + name + "` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling it through that module's functions"
 
     if keeps
         return "a definition in a header is compiled into every unit whose C reads the header, and " + READS + ": `" + name + "` holds an object of static or thread storage, which `static inline` would copy into each unit, so " + routes
-    return "a definition in a header is compiled into every unit whose C reads the header, and " + READS + ": write `" + name + "` `static inline` in the header, so each unit has its own, or " + routes
+    inline: str @= "write `" + name + "` `static inline` in the header"
+
+    if weak
+        inline @ inline + " and take its `weak` away"
+    return "a definition in a header is compiled into every unit whose C reads the header, and " + READS + ": " + inline + ", so each unit has its own, or " + routes
 
 # Which headers a unit reads, in the words `cli/held_told.hero`'s notes use.
 constant READS: str
@@ -332,17 +358,23 @@ test "one file read through two spellings is one place (defect 3176)"
     first = placed(
         [],
         side: two_ways.Side(span: at, file: "./st.h", bound: false, calls: false, answer: dotted),
-        modules: ["rd"]
+        modules: ["rd"],
+        weak: false
     )
     both = placed(
         first,
         side: two_ways.Side(span: at, file: "st.h", bound: false, calls: false, answer: plain),
-        modules: ["main", "rd", "wr"]
+        modules: ["main", "rd", "wr"],
+        weak: false
     )
     assert both.len() == 1
     assert both[0].modules == ["rd", "main", "wr"]
     assert both[0].side.file == "st.h"
-    assert placed(both, side: two_ways.Side(span: at, file: "./st.h", bound: false, calls: false, answer: other), modules: ["x"]).len() == 2
+    assert placed(both, side: two_ways.Side(span: at, file: "./st.h", bound: false, calls: false, answer: other), modules: ["x"], weak: false).len() == 2
+
+    # Defect 3192: the same line read `weak` by one list and strong by
+    # another, a `#pragma weak` only one unit reads, is two places.
+    assert placed(both, side: two_ways.Side(span: at, file: "st.h", bound: false, calls: false, answer: plain), modules: ["x"], weak: true).len() == 2
 
 # Defect 3176: a function whose body holds an object of static or thread
 # storage, at any depth, is found by its top-level declaration in clang's
@@ -353,8 +385,17 @@ test "a function holding a static object is never told static inline (defect 317
     assert state_in(dumped: dumped, name: "f")
     assert !state_in(dumped: dumped, name: "bump")
     assert bytes.locate(
-        text: note("bump_slot", is_function: true, keeps: true),
+        text: note("bump_slot", is_function: true, keeps: true, weak: false),
         needle: "`static inline` in the header",
         from: 0
     ).is_err()
-    assert !bytes.locate(text: note("bump", is_function: true, keeps: false), needle: "`static inline` in the header", from: 0).is_err()
+    assert !bytes.locate(text: note("bump", is_function: true, keeps: false, weak: false), needle: "`static inline` in the header", from: 0).is_err()
+
+# Defect 3192: the note's `static inline` says to drop `weak`, which clang
+# refuses on a `static` function.
+test "a weak function is told static inline without its mark (defect 3192)"
+    assert strings.holds(
+        text: note("twice", is_function: true, keeps: false, weak: true),
+        needle: "`static inline` in the header and take its `weak` away"
+    )
+    assert !strings.holds(text: note("twice", is_function: true, keeps: false, weak: false), needle: "`weak`")
