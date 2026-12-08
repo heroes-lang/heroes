@@ -4,52 +4,19 @@
 # stream's or a batch's results. A failure the API answered is told by
 # `failures`; the key is in a header and never in a message.
 
-use bytes
 use http
-use io
 use llm/anthropic/internal/failures
 use llm/internal/clients
 use random
 use time
-use tls
 use url
-
-# How every request is sent: what the face's client holds, in the shape
-# this module reads.
-record Settings
-    # The URL the paths are put after, with no `/` at its end.
-    base_url: str
-    # The fields every request carries: the key, the version, the betas.
-    headers: [http.Header]
-    # How many times a request is sent again after its first.
-    max_retries: i64
-    # The longest wait for a retry the client makes itself, in milliseconds;
-    # a longer one is told to the program instead.
-    max_wait_ms: i64
-    # The milliseconds one attempt may take, and a stream may wait for its
-    # next bytes; 0 for no limit.
-    deadline_ms: i64
-    # The PEM of the authorities trusted, "" for the system's own.
-    roots: str
-    # What an answer may hold.
-    limits: http.Limits
-    # The proxies requests go through, as `http.Client`'s `proxy` reads them.
-    proxy: http.Proxy
-
-# A connection held open after the head of its answer was read.
-record Opened
-    # The reader of the connection, holding the bytes read past the head;
-    # `close` closes it.
-    reader: io.Reader
-    # The head of the answer: its status and fields, no body.
-    head: http.Response
 
 # The settings of a client: its fields, and the fields of the header every
 # request carries made from them: `x-api-key` where `api_key` is set, else
 # `Authorization: Bearer` where `auth_token` is, `anthropic-version`, an
 # `anthropic-beta` naming every beta, then the program's own, which replace
 # any of the same name.
-function settings(base_url: str, api_key: str, auth_token: str, version: str, betas: [str], headers: [http.Header], max_retries: i64, max_wait_ms: i64, deadline_ms: i64, roots: str, limits: http.Limits, proxy: http.Proxy) -> Settings
+function settings(base_url: str, api_key: str, auth_token: str, version: str, betas: [str], headers: [http.Header], max_retries: i64, max_wait_ms: i64, deadline_ms: i64, roots: str, limits: http.Limits, proxy: http.Proxy) -> clients.Settings
     every: [http.Header] @= []
 
     if api_key != ""
@@ -69,7 +36,7 @@ function settings(base_url: str, api_key: str, auth_token: str, version: str, be
     while base.len() > 0 && base[base.len() - 1] == '/'
         base @ base.slice(from: 0, to: base.len() - 1)
 
-    return Settings(
+    return clients.Settings(
         base_url: base,
         headers: every,
         max_retries: max_retries,
@@ -79,18 +46,6 @@ function settings(base_url: str, api_key: str, auth_token: str, version: str, be
         limits: limits,
         proxy: proxy
     )
-
-# The request `method` `path` of `s`, with `body` as JSON where it is not "".
-function request_of(s: Settings, method: str, path: str, body: str) -> http.Request?
-    r = http.request(method: method, target: s.base_url + path)?
-    out @= r
-
-    for h in s.headers
-        out.headers @ http.with_header(out.headers, name: h.name, value: h.value)
-
-    if body != ""
-        out @ http.with_body(out, content_type: "application/json", body: bytes.from_text(body))
-    return ok(out)
 
 # A number from 0 to 1 drawn by the system, 0.5 where it draws none: what
 # spreads the waits of clients that failed together.
@@ -148,9 +103,9 @@ function is_transient(code: str) -> bool
 # connection that failed and after a status the API calls transient, each
 # time after the wait `failures.wait_before` says, where it is at most
 # `s.max_wait_ms`.
-function send(s: Settings, method: str, path: str, body: str) -> http.Response?
-    r = request_of(s, method: method, path: path, body: body)?
-    c = client_of(s)?
+function send(s: clients.Settings, method: str, path: str, body: str) -> http.Response?
+    r = clients.request_of(s, method: method, path: path, body: body)?
+    c = clients.client_of(s)?
     attempt: i64 @= 0
 
     while true
@@ -177,100 +132,24 @@ function send(s: Settings, method: str, path: str, body: str) -> http.Response?
                     )
                 )
 
-# The milliseconds of a client's `deadline` as the transport counts them:
-# `time.max_duration()` is 0, none; any other is rounded up to a whole
-# millisecond and is 1 at least, so zero ends every wait within one.
-#
-# - `d`: zero or more, which the face checked.
-function deadline_ms_of(d: time.Duration) -> i64
-    if d == time.max_duration()
-        return 0
-    whole = d.nanoseconds / 1_000_000
-
-    if d.nanoseconds % 1_000_000 != 0
-        return whole + 1
-
-    if whole == 0
-        return 1
-    return whole
-
-# The whole milliseconds of `d`, a part of one counting as a whole one: a
-# client's `max_wait`, zero sleeping never.
-#
-# - `d`: zero or more, which the face checked.
-function wait_ms_of(d: time.Duration) -> i64
-    whole = d.nanoseconds / 1_000_000
-
-    if d.nanoseconds % 1_000_000 != 0
-        return whole + 1
-    return whole
-
-# Moves the deadline of `o`'s connection to `ms` from now; 0 takes it away.
-function set_deadline(o: Opened lent, ms: i64) -> ()?
-    return tls.set_deadline(o.reader.stream, deadline: clients.tls_deadline(ms)?)
-
-# Closes `o`'s connection; a failure closing is no news to its caller.
-function close(@o: Opened)
-    match io.close(@o.reader.stream)
-        .ok _  => _ = 0
-        .err _ => _ = 0
-
-# The rest of `o`'s body, at most `most` bytes. Fails `limit` past them, and
-# as `http.read_piece` fails.
-function read_body(@o: Opened, most: i64) -> [u8]?
-    body @= http.body_reader(o.head, method: "GET", limits: http.default_limits())?
-    out: [u8] @= []
-
-    while true
-        piece = http.read_piece(@o.reader, @body, most: 65_536)?
-
-        if piece.len() == 0
-            return ok(out)
-
-        if out.len() + piece.len() > most
-            return fail(code: "limit", msg: f"the answer's body passes {most} bytes")
-
-        for b in piece
-            out @ out.push(b)
-
-# The client `http` sends a request of `s` with, as `clients.client` makes
-# one of the deadline, the limits, the authorities and the proxies of `s`.
-function client_of(s: Settings) -> http.Client?
-    return clients.client(deadline_ms: s.deadline_ms, limits: s.limits, roots: s.roots, proxy: s.proxy)
-
-# The connection of one attempt, made as `http.open_stream` makes one,
-# through the proxy `s.proxy` names for `r` (defect 2712): the request
-# written and the head of its answer read, the body left on it, every read
-# and write after bounded by `s.deadline_ms` again, which `open_stream`
-# takes away once the head is read.
-function attempt_open(s: Settings, r: http.Request) -> Opened?
-    got = http.open_stream(client_of(s)?, r: r)?
-    o @= Opened(reader: got.reader, head: got.response)
-
-    match set_deadline(o, ms: s.deadline_ms)
-        .ok _ => return ok(o)
-        .err e =>
-            close(@o)
-            return fail(code: e.code, msg: e.msg)
-
 # A connection to `method` `path` with `body`, its head read and its status
 # from 200 to 299, the body left on it: sent again as `send` sends, until
 # the first byte of a body that comes as it is made. The caller closes it.
-function open(s: Settings, method: str, path: str, body: str) -> Opened?
-    r @= request_of(s, method: method, path: path, body: body)?
+function open(s: clients.Settings, method: str, path: str, body: str) -> clients.Opened?
+    r @= clients.request_of(s, method: method, path: path, body: body)?
     r.closing @ true
     attempt: i64 @= 0
 
     while true
         attempt @ attempt + 1
 
-        match attempt_open(s, r: r)
+        match clients.attempt_open(s, r: r)
             .ok o =>
                 if o.head.status >= 200 && o.head.status < 300
                     return ok(o)
                 held @= o
-                text = read_body(@held, most: 1_048_576).default([])
-                close(@held)
+                text = clients.read_body(@held, most: 1_048_576).default([])
+                clients.close(@held)
                 whole @= held.head
                 whole.body @ text
                 f = failure_of(whole, attempt: attempt)
@@ -307,24 +186,6 @@ function query(after_id: str, before_id: str, limit: i64) -> str
     if pairs.len() == 0
         return ""
     return "?" + url.format_query(pairs)
-
-test "request_of: the path after the base, every field, a body typed JSON, and none"
-    s = Settings(
-        base_url: "https://api.example.com",
-        headers: [http.Header(name: "x-api-key", value: "k"), http.Header(name: "anthropic-version", value: "v")],
-        max_retries: 0,
-        max_wait_ms: 0,
-        deadline_ms: 0,
-        roots: "",
-        limits: http.default_limits(),
-        proxy: http.no_proxy()
-    )
-    r = request_of(s, method: "POST", path: "/v1/messages", body: "{}").must()
-    assert url.format(r.url) == "https://api.example.com/v1/messages"
-    assert http.value_of(r.headers, name: "X-Api-Key").must() == "k"
-    assert http.value_of(r.headers, name: "content-type").must() == "application/json" && r.body == bytes.from_text("{}")
-    g = request_of(s, method: "GET", path: "/v1/models?limit=2", body: "").must()
-    assert g.body.len() == 0 && !http.has_header(g.headers, name: "content-type") && g.url.query == "limit=2"
 
 test "is_transient and fraction: the three codes of a connection, and a draw from 0 to 1"
     assert is_transient("closed") && is_transient("timeout") && is_transient("failed") && !is_transient("invalid")

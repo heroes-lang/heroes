@@ -9,7 +9,8 @@
 # says otherwise is the official SDKs'.
 
 use json
-use llm/openai/internal/fields
+use llm/internal/failure_text
+use llm/internal/fields
 use numbers
 use retries
 use strings
@@ -78,20 +79,6 @@ function status_of_kind(kind: str) -> i64
 function is_retryable(status: i64) -> bool
     return status == 408 || status == 409 || status == 429 || status >= 500
 
-# `s` as one word inside the brackets: "-" where it is empty or holds a
-# byte outside ASCII's letters, digits, `_`, `-` and `.`.
-function word(s: str) -> str
-    if s == ""
-        return "-"
-
-    for c in s.chars()
-        fits = c[0] >= 'a' && c[0] <= 'z' || c[0] >= 'A' && c[0] <= 'Z' || c[0] >= '0' && c[0] <= '9' || c[0] == '_' || c[0] == '-' || c[0] == '.'
-
-        if !fits
-            return "-"
-
-    return s
-
 # The message of `f`: `[429 rate_limit_error rate_limit_exceeded req_1
 # 1500] words`, `no` in place of the wait where it is not retryable.
 function message_of(f: Failure) -> str
@@ -99,7 +86,7 @@ function message_of(f: Failure) -> str
 
     if f.retryable
         wait @ f"{f.wait_ms}"
-    return f"[{f.status} {word(f.kind)} {word(f.code)} {word(f.request_id)} {wait}] {f.message}"
+    return f"[{f.status} {failure_text.word(f.kind)} {failure_text.word(f.code)} {failure_text.word(f.request_id)} {wait}] {f.message}"
 
 # The failure `message_of` wrote in `msg`. Fails `not_found` where `msg`
 # does not open with its brackets.
@@ -129,17 +116,6 @@ function read_back(msg: str) -> Failure?
         )
     )
 
-# At most `most` bytes of `s`, cut where a character begins.
-function cut(s: str, most: i64) -> str
-    if s.len() <= most
-        return s
-    at: i64 @= most
-
-    while at > 0 && s[at] >= 0x80 && s[at] < 0xc0
-        at @ at - 1
-
-    return s.slice(from: 0, to: at) + "..."
-
 # A member that may be a text or a number, as text: "" where neither.
 function word_at(v: json.Value, key: str) -> str
     match json.member(v, key: key)
@@ -155,7 +131,7 @@ function word_at(v: json.Value, key: str) -> str
 # write.
 function error_parts(body: str) -> [str]
     match json.parse(body)
-        .err _ => return ["-", "-", cut(s: strings.trim(body), most: 500)]
+        .err _ => return ["-", "-", failure_text.cut(s: strings.trim(body), most: 500)]
         .ok v =>
             e = fields.value_at_key(v, key: "error")
 
@@ -165,7 +141,7 @@ function error_parts(body: str) -> [str]
                 .null_value | .boolean _ | .number _ | .list _ =>
                     if fields.text_at(v, key: "object") == "error" || fields.text_at(v, key: "message") != ""
                         return [word_at(v, key: "type"), word_at(v, key: "code"), word_at(v, key: "message")]
-                    return ["-", "-", cut(s: strings.trim(body), most: 500)]
+                    return ["-", "-", failure_text.cut(s: strings.trim(body), most: 500)]
 
 # The wait before retry `attempt`, 1 for the first: `retry_after_ms` where
 # it is a count, else `retry_after` where it says one (seconds or a date,

@@ -1,0 +1,39 @@
+# The texts of a failure that `llm/anthropic` and `llm/openai` tell alike
+# (defect 3139): a word as the brackets of a message hold it, and a text cut
+# where a character begins. A private module of the folder `llm/`, which
+# holds the two subpackages and no face of its own, so it is each one's
+# (README § A2); no program calls it.
+
+# `s` as one word inside the brackets: "-" where it is empty or holds a
+# space, a `]` or a byte outside ASCII's letters, digits, `_`, `-` and `.`.
+function word(s: str) -> str
+    if s == ""
+        return "-"
+
+    for c in s.chars()
+        fits = c[0] >= 'a' && c[0] <= 'z' || c[0] >= 'A' && c[0] <= 'Z' || c[0] >= '0' && c[0] <= '9' || c[0] == '_' || c[0] == '-' || c[0] == '.'
+
+        if !fits
+            return "-"
+
+    return s
+
+# At most `most` bytes of `s`, cut where a character begins.
+function cut(s: str, most: i64) -> str
+    if s.len() <= most
+        return s
+    at: i64 @= most
+
+    while at > 0 && s[at] >= 0x80 && s[at] < 0xc0
+        at @ at - 1
+
+    return s.slice(from: 0, to: at) + "..."
+
+## Tests
+
+test "word and cut: a word kept, an empty one, one holding a space or a byte outside ASCII, and a text cut where a character begins"
+    assert word("rate_limit_error") == "rate_limit_error" && word("req_1.a-b") == "req_1.a-b"
+    assert word("") == "-" && word("a b") == "-" && word("a]") == "-" && word("caffè") == "-"
+    assert cut(s: "short", most: 10) == "short"
+    assert cut(s: "abcdef", most: 3) == "abc..."
+    assert cut(s: "caffè!", most: 5) == "caff..."

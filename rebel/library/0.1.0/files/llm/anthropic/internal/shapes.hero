@@ -1,0 +1,62 @@
+# The members of this API's answers and requests that only it reads or
+# writes so: the counts of a usage object, a moment, and a tool's name. What it reads and writes as `llm/openai` does is
+# `llm/internal/fields` (defect 3139).
+
+use json
+use llm/internal/fields
+use time
+
+# The four counts of a usage object: input, output, cache creation and cache
+# read tokens, 0 for each it holds none of.
+function usage_counts(v: json.Value) -> [i64]
+    return [
+        fields.int_at(v, key: "input_tokens")
+        fields.int_at(v, key: "output_tokens")
+        fields.int_at(v, key: "cache_creation_input_tokens")
+        fields.int_at(v, key: "cache_read_input_tokens")
+    ]
+
+# Whether `s` is 1 to `most` of ASCII's letters and digits, `_` and `-`: a
+# tool's name, a batch request's `custom_id`.
+function is_name(s: str, most: i64) -> bool
+    if s.len() == 0 || s.len() > most
+        return false
+    at: i64 @= 0
+
+    while at < s.len()
+        c = s[at]
+        fits = c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-'
+
+        if !fits
+            return false
+        at @ at + 1
+
+    return true
+
+# The moment the member `key` of `v` writes in RFC 3339: a failure,
+# `not_found`, where it is absent or "", `invalid` where it is no RFC 3339
+# time.
+#
+# - `v`: the object.
+# - `key`: the member's name.
+function moment_at(v: json.Value, key: str) -> time.Instant?
+    written = fields.text_at(v, key: key)
+
+    if written == ""
+        return fail(code: "not_found", msg: f"the answer said no {key}")
+    return time.parse(written, layout: .rfc3339)
+
+## Tests
+
+test "usage_counts and only: every count, none, and the members kept in order"
+    u = json.parse("{\"input_tokens\":5,\"cache_read_input_tokens\":2,\"output_tokens\":null}").must()
+    assert usage_counts(u) == [5, 0, 0, 2]
+    assert usage_counts(.null_value) == [0, 0, 0, 0]
+    v = json.parse("{\"model\":\"m\",\"max_tokens\":1,\"messages\":[]}").must()
+    assert json.format(fields.only(v, names: ["messages", "model"])).must() == "{\"model\":\"m\",\"messages\":[]}"
+    assert fields.only(.null_value, names: ["a"]) == .null_value
+
+test "is_name: the shortest, the longest, one past, empty, a dot and a character of two bytes"
+    assert is_name("a", most: 64) && is_name(repeat("z", 64), most: 64)
+    assert !is_name(repeat("z", 65), most: 64) && !is_name("", most: 64)
+    assert !is_name("a.b", most: 64) && !is_name("é", most: 64) && is_name("my-id_1", most: 64)

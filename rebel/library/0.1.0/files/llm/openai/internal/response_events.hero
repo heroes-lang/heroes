@@ -8,14 +8,15 @@
 
 use http
 use json
+use llm/internal/clients
+use llm/internal/fields
 use llm/openai/internal/failures
-use llm/openai/internal/fields
 use llm/openai/internal/transport
 
 # A response stream being read: its connection and what has arrived.
 record State
     # The connection, its head read; `close` closes it.
-    opened: transport.Opened
+    opened: clients.Opened
     # The event stream's reader.
     events: http.EventReader
     # The longest wait for the next bytes, in milliseconds, 0 for none.
@@ -47,7 +48,7 @@ record Step
     data: json.Value
 
 # The state of a response stream whose head `o` read.
-function begin(o: transport.Opened, limits: http.Limits, idle_ms: i64) -> State?
+function begin(o: clients.Opened, limits: http.Limits, idle_ms: i64) -> State?
     events = http.event_reader(o.head, limits: limits)?
     return ok(
         State(
@@ -150,7 +151,7 @@ function error_failure(data: json.Value) -> failures.Failure
 function next(@st: State) -> Step?
     if st.ended
         return fail(code: "closed", msg: "the stream has ended: its last event came")
-    transport.set_deadline(st.opened, ms: st.idle_ms)?
+    clients.set_deadline(st.opened, ms: st.idle_ms)?
 
     match http.read_event(@st.opened.reader, @st.events)
         .err e =>
@@ -222,7 +223,7 @@ function response_json(st: State lent) -> json.Value
 
 # Closes the connection of `st`.
 function close(@st: State)
-    transport.close(@st.opened)
+    clients.close(@st.opened)
 
 test "joined: the pieces of one item, and none"
     assert joined(["He", "x", "llo"], owners: [1, 0, 1], owner: 1) == "Hello" && joined(["a"], owners: [0], owner: 2) == ""

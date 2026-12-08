@@ -1,0 +1,69 @@
+# The members of this API's answers and requests that only it reads or
+# writes so: the counts of a usage object, a moment, a message of a role and a tool of Chat Completions. What it reads and writes as `llm/anthropic` does is
+# `llm/internal/fields` (defect 3139).
+
+use json
+use llm/internal/fields
+use time
+
+# A message of `role` holding the text `said`.
+function role_message(role: str, said: str) -> json.Value
+    return fields.object(names: ["role", "content"], values: [.text(v: role), .text(v: said)])
+
+# A function as Chat Completions writes a tool: `{"type": "function",
+# "function": {...}}`, its description, parameters and strictness where set.
+function chat_tool(name: str, description: str, parameters: json.Value, strict: bool) -> json.Value
+    names: [str] @= ["name"]
+    values: [json.Value] @= [.text(v: name)]
+
+    if description != ""
+        names @ names.push("description")
+        values @ values.push(.text(v: description))
+
+    if !json.is_null(parameters)
+        names @ names.push("parameters")
+        values @ values.push(parameters)
+
+    if strict
+        names @ names.push("strict")
+        values @ values.push(.boolean(v: true))
+    inner = fields.object(names: names, values: values)
+    return fields.object(names: ["type", "function"], values: [.text(v: "function"), inner])
+
+# The five counts of a usage of either API: input, output, total, cached and
+# reasoning tokens, Chat Completions' `prompt_tokens` and
+# `completion_tokens` read as input and output; 0 for each it holds none of.
+function usage_counts(u: json.Value) -> [i64]
+    input = fields.int_at(u, key: "prompt_tokens") + fields.int_at(u, key: "input_tokens")
+    output = fields.int_at(u, key: "completion_tokens") + fields.int_at(u, key: "output_tokens")
+    cached = fields.int_at(fields.value_at_key(u, key: "prompt_tokens_details"), key: "cached_tokens") + fields.int_at(fields.value_at_key(u, key: "input_tokens_details"), key: "cached_tokens")
+    reasoning = fields.int_at(fields.value_at_key(u, key: "completion_tokens_details"), key: "reasoning_tokens") + fields.int_at(fields.value_at_key(u, key: "output_tokens_details"), key: "reasoning_tokens")
+    return [input, output, fields.int_at(u, key: "total_tokens"), cached, reasoning]
+
+# The moment the member `key` of `v` writes in seconds since 1970, as the
+# API writes `created`: a failure, `does_not_fit`, past what an instant
+# holds.
+#
+# - `v`: the object.
+# - `key`: the member's name.
+function moment_at(v: json.Value, key: str) -> time.Instant?
+    return time.from_unix(whole_seconds: fields.int_at(v, key: key), extra_nanoseconds: 0)
+
+## Tests
+
+test "usage_counts: Chat Completions' names, Responses' names, and none"
+    chat = json.parse(
+        "{\"prompt_tokens\":9,\"completion_tokens\":12,\"total_tokens\":21,\"prompt_tokens_details\":{\"cached_tokens\":4},\"completion_tokens_details\":{\"reasoning_tokens\":2}}"
+    ).must()
+    assert usage_counts(chat) == [9, 12, 21, 4, 2]
+    responses = json.parse(
+        "{\"input_tokens\":36,\"input_tokens_details\":{\"cached_tokens\":1},\"output_tokens\":87,\"output_tokens_details\":{\"reasoning_tokens\":5},\"total_tokens\":123}"
+    ).must()
+    assert usage_counts(responses) == [36, 87, 123, 1, 5]
+    assert usage_counts(.null_value) == [0, 0, 0, 0, 0]
+
+test "chat_tool and role_message: every member, and only the name"
+    assert json.format(chat_tool(name: "f", description: "", parameters: .null_value, strict: false)).must() == "{\"type\":\"function\",\"function\":{\"name\":\"f\"}}"
+    full = chat_tool(name: "f", description: "d", parameters: json.parse("{\"type\":\"object\"}").must(), strict: true)
+    assert json.format(full).must() == "{\"type\":\"function\",\"function\":{\"name\":\"f\",\"description\":\"d\",\"parameters\":{\"type\":\"object\"},\"strict\":true}}"
+    assert json.format(role_message(role: "user", said: "hé")).must() == "{\"role\":\"user\",\"content\":\"hé\"}"

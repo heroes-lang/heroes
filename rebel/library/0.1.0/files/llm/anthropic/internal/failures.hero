@@ -8,7 +8,8 @@
 # theirs.
 
 use json
-use llm/anthropic/internal/fields
+use llm/internal/failure_text
+use llm/internal/fields
 use numbers
 use retries
 use strings
@@ -79,20 +80,6 @@ function status_of_kind(kind: str) -> i64
 function is_retryable(status: i64) -> bool
     return status == 408 || status == 409 || status == 429 || status >= 500
 
-# `s` as one word inside the brackets: "-" where it is empty or holds a
-# space, a `]` or a byte outside ASCII's letters, digits, `_`, `-` and `.`.
-function word(s: str) -> str
-    if s == ""
-        return "-"
-
-    for c in s.chars()
-        fits = c[0] >= 'a' && c[0] <= 'z' || c[0] >= 'A' && c[0] <= 'Z' || c[0] >= '0' && c[0] <= '9' || c[0] == '_' || c[0] == '-' || c[0] == '.'
-
-        if !fits
-            return "-"
-
-    return s
-
 # The message of `f`: `[429 rate_limit_error req_1 wait 1000] words`, or
 # `retry no` in place of the wait where it is not retryable.
 function message_of(f: Failure) -> str
@@ -100,7 +87,7 @@ function message_of(f: Failure) -> str
 
     if f.retryable
         wait @ f"{f.wait_ms}"
-    return f"[{f.status} {word(f.kind)} {word(f.request_id)} {wait}] {f.message}"
+    return f"[{f.status} {failure_text.word(f.kind)} {failure_text.word(f.request_id)} {wait}] {f.message}"
 
 # The failure `message_of` wrote in `msg`. Fails `not_found` where `msg`
 # does not open with its brackets.
@@ -129,29 +116,18 @@ function read_back(msg: str) -> Failure?
         )
     )
 
-# At most `most` bytes of `s`, cut where a character begins.
-function cut(s: str, most: i64) -> str
-    if s.len() <= most
-        return s
-    at: i64 @= most
-
-    while at > 0 && s[at] >= 0x80 && s[at] < 0xc0
-        at @ at - 1
-
-    return s.slice(from: 0, to: at) + "..."
-
 # The type and the words of an error body: `{"type":"error","error":{...}}`,
 # or the body itself, at most 500 bytes, where it is not that.
 function kind_and_words(body: str) -> [str]
     match json.parse(body)
-        .err _ => return ["-", cut(s: strings.trim(body), most: 500)]
+        .err _ => return ["-", failure_text.cut(s: strings.trim(body), most: 500)]
         .ok v =>
             e = fields.value_at_key(v, key: "error")
             kind = fields.text_at(e, key: "type")
             words = fields.text_at(e, key: "message")
 
             if kind == "" && words == ""
-                return ["-", cut(s: strings.trim(body), most: 500)]
+                return ["-", failure_text.cut(s: strings.trim(body), most: 500)]
             return [kind, words]
 
 # The wait before retry `attempt`, 1 for the first: `retry_after` where it
