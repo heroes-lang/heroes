@@ -1,0 +1,20 @@
+# DEFECT 3189: a fault the library before the runtime declines to the default
+# died with nothing said (lane blk-msg's report, 2026-12-08).
+#
+# The guard hands a fault no arm of its own names to the handler installed
+# before it. A library that declines the fault by putting the default back
+# and returning replaced the runtime's handler, which it never knew was
+# there, and the access ran again under the default: exit 138 on this Mac,
+# 139 in Linux arm64, both streams empty. The guard now asks the disposition
+# after the handler before it returns, and where it is the default or ignore,
+# takes its own handler back, the library's choice saved behind it; the
+# access runs again, faults, and is told and ended by its own signal. Under
+# `--sanitize` the library hands the fault to the handler it found,
+# AddressSanitizer's, which reports it.
+extern "fixedbugs-3189-a-fault-a-library-declines-to-the-default-is-told.h"
+    function fixedbugs_3189_limit_set(v: i64)
+
+function main()
+    print("before")
+    fixedbugs_3189_limit_set(v: 42)
+    print("not reached")
