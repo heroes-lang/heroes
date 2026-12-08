@@ -408,7 +408,10 @@ static const hero_reason hero_disk_reasons[] = {
                   "the volume puts nothing of a folder on the storage (system error {number})"),
     HERO_DISK_EVERY(IO, EIO, OTHER, true,
                     "an input or output error: the volume could not be read or written (system error {number})"),
-    /* `truncate`, `chmod`, `chown` and `statvfs` are not asked again. */
+    /* Every call the pages say a signal interrupts is asked again, `truncate`,
+     * `chmod`, `chown` and `statvfs` since defect 3116; the row stands for a
+     * call no page names that answers it all the same, a volume over the
+     * network among them. */
     HERO_DISK_EVERY(INTERRUPTED, EINTR, OTHER, true,
                     "a signal interrupted the call, which the program may ask again (system error {number})"),
     HERO_DISK_EVERY(NO_CALL, ENOSYS, UNSUPPORTED, true,
@@ -1553,7 +1556,15 @@ int64_t hero_disk_set_length(const char *path, int64_t length) {
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
-    if (truncate(path, (off_t)length) != 0) {
+    /* Asked again where a signal interrupts it (defect 3116), as every call
+     * below whose page lists EINTR: Darwin's truncate(2), chmod(2) and
+     * chown(2), Linux's truncate(2) and statvfs(3). */
+    int done;
+
+    do {
+        done = truncate(path, (off_t)length);
+    } while (done != 0 && errno == EINTR);
+    if (done != 0) {
         return hero_disk_failed(HERO_DISK_CALL_LENGTH);
     }
     return 0;
@@ -1609,7 +1620,12 @@ int64_t hero_disk_space(const char *path, int64_t *available_bytes, int64_t *fre
         return -1;
     }
 #if defined(__APPLE__)
-    if (statfs(path, &info) != 0) {
+    int done;
+
+    do {
+        done = statfs(path, &info);
+    } while (done != 0 && errno == EINTR);
+    if (done != 0) {
         return hero_disk_failed(HERO_DISK_CALL_SPACE);
     }
     if (__builtin_mul_overflow((uint64_t)info.f_bavail, (uint64_t)info.f_bsize, &available) ||
@@ -1618,7 +1634,12 @@ int64_t hero_disk_space(const char *path, int64_t *available_bytes, int64_t *fre
         return hero_disk_refused(HERO_DISK_WHY_SPACE_COUNT);
     }
 #else
-    if (statvfs(path, &info) != 0) {
+    int done;
+
+    do {
+        done = statvfs(path, &info);
+    } while (done != 0 && errno == EINTR);
+    if (done != 0) {
         return hero_disk_failed(HERO_DISK_CALL_SPACE);
     }
     /* Blocks are counted in the fragment size, the block size where a
@@ -1656,7 +1677,12 @@ static int64_t hero_disk_own(const char *path, int64_t user, int64_t group, bool
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
-    if ((follow ? chown(path, owner, owners) : lchown(path, owner, owners)) != 0) {
+    int done;
+
+    do {
+        done = follow ? chown(path, owner, owners) : lchown(path, owner, owners);
+    } while (done != 0 && errno == EINTR);
+    if (done != 0) {
         return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     return 0;
@@ -2187,7 +2213,12 @@ int64_t hero_disk_set_permission(const char *path, int64_t permission) {
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
-    if (chmod(path, (mode_t)permission) != 0) {
+    int done;
+
+    do {
+        done = chmod(path, (mode_t)permission);
+    } while (done != 0 && errno == EINTR);
+    if (done != 0) {
         return hero_disk_failed(HERO_DISK_CALL_CHANGE);
     }
     return 0;
@@ -2201,7 +2232,12 @@ int64_t hero_disk_set_link_permission(const char *path, int64_t permission) {
     if (!hero_disk_path_ok(path)) {
         return -1;
     }
-    if (fchmodat(AT_FDCWD, path, (mode_t)permission, AT_SYMLINK_NOFOLLOW) != 0) {
+    int done;
+
+    do {
+        done = fchmodat(AT_FDCWD, path, (mode_t)permission, AT_SYMLINK_NOFOLLOW);
+    } while (done != 0 && errno == EINTR);
+    if (done != 0) {
         int code = errno;
 
         /* Linux keeps no bits of a link's own, and says so with

@@ -2193,9 +2193,18 @@ hero_ipc_listener *hero_ipc_listen(const char *name, int64_t space, int64_t perm
         return NULL;
     }
     /* The permission before `listen`: until then a connect is refused, so
-     * no client reaches the file at the mask's permission. */
+     * no client reaches the file at the mask's permission. `chmod` is asked
+     * again where a signal interrupts it, which Darwin's chmod(2) lists
+     * (defect 3116). */
     memset(&made, 0, sizeof made);
-    if ((space == HERO_IPC_SPACE_PATH && (chmod(name, (mode_t)perm) != 0 || stat(name, &made) != 0)) || listen(fd, SOMAXCONN) != 0) {
+    int moded = 0;
+
+    if (space == HERO_IPC_SPACE_PATH) {
+        do {
+            moded = chmod(name, (mode_t)perm);
+        } while (moded != 0 && errno == EINTR);
+    }
+    if ((space == HERO_IPC_SPACE_PATH && (moded != 0 || stat(name, &made) != 0)) || listen(fd, SOMAXCONN) != 0) {
         hero_ipc_failed_system();
         int64_t kind = hero_ipc_kind;
         int64_t os = hero_ipc_os;
@@ -2899,7 +2908,17 @@ hero_ipc_memory *hero_ipc_memory_create(const char *name, int64_t size, int64_t 
         hero_ipc_failed_system();
         return NULL;
     }
-    int said = ftruncate(fd, (off_t)size) == 0 ? 0 : errno;
+    /* Asked again where a signal interrupts it, which Darwin's and Linux's
+     * truncate(2) list (defect 3116). */
+    int said = 0;
+
+    while (ftruncate(fd, (off_t)size) != 0) {
+        said = errno;
+        if (said != EINTR) {
+            break;
+        }
+        said = 0;
+    }
 #if defined(__linux__)
     /* The pages reserved now, so a machine with no room fails here and never
      * at a write, which would end the program with SIGBUS; a file system

@@ -1,0 +1,36 @@
+# Fixed 2026-12-08, defect 3116, lane b-platform (round 268): the disk floor
+# asks the system again for each call a signal interrupts, as it asks
+# `open`, `fsync` and `flock` again.
+# Symptom: `hero_disk_set_length` (`truncate`), `hero_disk_set_permission`
+# (`chmod`), `hero_disk_set_link_permission` (`fchmodat`),
+# `hero_disk_set_owner` and `hero_disk_set_link_owner` (`chown`, `lchown`)
+# and `hero_disk_space` (`statfs` on Darwin, `statvfs` on Linux) answered -1
+# with EINTR where a signal landed inside the call, so Rebel's
+# `fs.truncate`, `fs.set_permission`, `fs.set_link_permission`,
+# `fs.set_owner`, `fs.set_link_owner` and `fs.space` failed `failed` for a
+# reason no program caused; measured before the repair with the header
+# beside this file, every line -2.
+# Cause: `runtime/platform/hero_disk.c` asked those calls once, its table's
+# comment saying so.
+# Fix: each is asked again while it answers EINTR, the floor's own idiom.
+# The header beside this file is the floor itself with those calls wrapped
+# to answer EINTR three times before they ask the system; each line prints
+# 1 where the door answered 0, its call was asked four times and what it
+# changes or reads holds, else the step that did not (the header says
+# which). Windows has no EINTR, and the header answers 1 there.
+# MUST RUN, the readings printed.
+extern "fixedbugs-3116-the-disk-floor-asks-again-each-call-a-signal-interrupts.h" layer
+    function eintr_length() -> i64
+    function eintr_permission() -> i64
+    function eintr_link_permission() -> i64
+    function eintr_owner() -> i64
+    function eintr_link_owner() -> i64
+    function eintr_space() -> i64
+
+function main()
+    print(f"a file's length a signal interrupts three times is set: {eintr_length()}")
+    print(f"a file's permission a signal interrupts three times is set: {eintr_permission()}")
+    print(f"a link's own permission a signal interrupts three times is set: {eintr_link_permission()}")
+    print(f"a file's owner a signal interrupts three times is set: {eintr_owner()}")
+    print(f"a link's own owner a signal interrupts three times is set: {eintr_link_owner()}")
+    print(f"a volume's space a signal interrupts three times is read: {eintr_space()}")

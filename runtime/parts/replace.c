@@ -1089,11 +1089,19 @@ static int64_t hero_stage_fill(int fd, HeroStr text, const char *like) {
             hero_fs_why_code = (int64_t)errno;
             return HERO_STAGE_OWNER;
         }
-        if ((now.st_uid != old.st_uid || now.st_gid != old.st_gid) && fchown(fd, old.st_uid, old.st_gid) != 0) {
+        /* `fchown` and `fchmod` asked again where a signal interrupts them,
+         * which Darwin's chown(2) and chmod(2) list (defect 3116). */
+        int owned = 0;
+        if (now.st_uid != old.st_uid || now.st_gid != old.st_gid) {
+            do owned = fchown(fd, old.st_uid, old.st_gid); while (owned != 0 && errno == EINTR);
+        }
+        if (owned != 0) {
             hero_fs_why_code = (int64_t)errno;
             return HERO_STAGE_OWNER;
         }
-        if (fchmod(fd, old.st_mode & 07777) != 0) {
+        int moded;
+        do moded = fchmod(fd, old.st_mode & 07777); while (moded != 0 && errno == EINTR);
+        if (moded != 0) {
             hero_fs_why_code = (int64_t)errno;
             return HERO_STAGE_MODE;
         }
@@ -1515,7 +1523,11 @@ int64_t hero_fs_set_mode(const char *path, int64_t mode) {
     hero_fs_why_code = (int64_t)GetLastError();
     return HERO_OS_FAILED;
 #else
-    if (chmod(path, (mode_t)(mode & 07777)) == 0) return HERO_OS_OK;
+    /* Asked again where a signal interrupts it, which Darwin's chmod(2)
+     * lists (defect 3116). */
+    int moded;
+    do moded = chmod(path, (mode_t)(mode & 07777)); while (moded != 0 && errno == EINTR);
+    if (moded == 0) return HERO_OS_OK;
     hero_fs_why_code = (int64_t)errno;
     return HERO_OS_FAILED;
 #endif
