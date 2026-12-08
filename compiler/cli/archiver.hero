@@ -277,6 +277,11 @@ function archiver_named(name: str, program: str, target: str) -> Archiver
 # layer's archive read as GNU's is: 44 members, `hero_time.o`'s five functions
 # with no leading `_`).
 function symbols_listed(t: toolchain.Toolchain, path: str, out: str) -> process.Ran
+    return symbols_listed_with(t, flags: [], path: path, out: out)
+
+# The same lister told `flags` before `path`: `-m` for Darwin's linkage
+# words, `-D` for an ELF shared file's exports (`cli/hook_offered.hero`).
+function symbols_listed_with(t: toolchain.Toolchain, flags: [str], path: str, out: str) -> process.Ran
     lister: str @= "nm"
 
     if link_flags.msvc(t.target)
@@ -284,7 +289,12 @@ function symbols_listed(t: toolchain.Toolchain, path: str, out: str) -> process.
 
         if lister.len() == 0
             lister @ "llvm-nm"
-    return process.run(program: lister, words: [lister, path], out: out, err: process.discard())
+    return process.run(
+        program: lister,
+        words: strings.with_all(list: strings.with_all(list: [lister], more: flags), more: [path]),
+        out: out,
+        err: process.discard()
+    )
 
 # An archive's suffix: what `link.exe` reads as a library on an MSVC target,
 # which takes a file of another suffix for an object; `.a` elsewhere.

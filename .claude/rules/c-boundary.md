@@ -219,6 +219,11 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   **And defect 3178's runtime's uses, since defect 3197**: claimed only
   where the runtime's object the round compiled refers to the name, since
   glibc makes the runtime's `putchar` an inline `putc` at `-O2`.
+  **And a hook builds, since round 268's gate** (the same day): a name
+  every file the probe link read defines weak, the sanitizer's
+  `__asan_default_options` among them, is the library's offer, not refused;
+  an ELF shared file's definition counts as strong, since glibc's loader
+  reads no weakness (`cli/hook_offered.hero`).
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads

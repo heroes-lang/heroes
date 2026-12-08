@@ -6,7 +6,10 @@
 # **Why another link, and never a reader of each library's symbols**: no
 # linker names an object of an archive it did not load (the sitting's § 1,
 # GNU ld, lld and ld64 alike), and a reader of every library's symbols is a
-# tool the compiler never starts (`nm`, a third on Windows). So:
+# tool each platform answers its own way (`nm`, a third on Windows), where
+# one link answers on all of them; `nm` reads only files a link has named
+# (`cli/supplied_versions.hero`, `cli/runtime_refers.hero`,
+# `cli/hook_offered.hero`). So:
 #
 # - **the libraries in the other order**, where the program names two or
 #   more: a name two of them define reaches the other in one of the orders,
@@ -136,19 +139,32 @@ function with_new(list: [str], more: [str]) -> [str]
 # did not answer; an error where that link was refused, so nothing is taken
 # from it.
 function platform(t: toolchain.Toolchain, line: [str], names: [str]) -> {str: str}?
-    apple = link_flags.apple(t.target)
-    msvc = link_flags.msvc(t.target)
-    alone = probe(t, line: platform_only(line, apple: apple, msvc: msvc), names: names, tag: "platform", trace: true)
-
-    if !alone.linked
-        return fail(code: "refused", msg: alone.said)
-    answered = supplied_read.taken(said: alone.said, listing: alone.listing, apple: apple, msvc: msvc, names: names)
+    alone = platform_heard(t, line: line, names: names)?
+    answered = supplied_read.taken(
+        said: alone.said,
+        listing: alone.listing,
+        apple: link_flags.apple(t.target),
+        msvc: link_flags.msvc(t.target),
+        names: names
+    )
     out: {str: str} @= {}
 
     for name in names
         out[name] @ answered[name].default("")
 
     return ok(out)
+
+# That link as it answered, each of `names` traced and every file it opened
+# listed, which `cli/replaced.hero` reads beside its suppliers; an error
+# where it was refused.
+function platform_heard(t: toolchain.Toolchain, line: [str], names: [str]) -> Probe?
+    apple = link_flags.apple(t.target)
+    msvc = link_flags.msvc(t.target)
+    alone = probe(t, line: platform_only(line, apple: apple, msvc: msvc), names: names, tag: "platform", trace: true)
+
+    if !alone.linked
+        return fail(code: "refused", msg: alone.said)
+    return ok(alone)
 
 # The line with its `-l` words in the other order, every other word where it
 # stood, the group words of GNU ld included.
