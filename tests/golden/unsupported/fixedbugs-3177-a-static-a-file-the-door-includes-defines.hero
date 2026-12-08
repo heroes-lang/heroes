@@ -1,0 +1,19 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08: the shape beside
+# `k-sqrt` reached by an `#include`.
+#
+# SYMPTOM: the `static inline double sqrt` stands in a file the door's header
+# includes, the group above one binding `sqrt` from `math.h`: `sqrt(4.0)`
+# printed `666.0` at exit 0.
+#
+# FIX: the group whose header first makes the name `static` is told, and the
+# note names the file that declares it, which that header includes.
+
+extern "fixedbugs-3177-outer.h"  #~ ffi_header_refused
+    function outer_half(x: f64) -> f64
+
+extern "math.h" link "m"
+    function sqrt(x: f64) -> f64
+
+function main()
+    print(sqrt(4.0))
+    print(outer_half(x: 9.0))

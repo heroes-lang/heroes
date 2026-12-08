@@ -1,0 +1,24 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08 (panel 268's critic,
+# `k-sqrt2`).
+#
+# SYMPTOM: a library's header first and a door defining its function
+# `static` second, `math.h` and `sqrt` in the critic's program, here headers
+# of the program's own so the words hold on every C library: clang refuses
+# the door's `static` after the declaration, and the note said *these
+# compile when `fixedbugs-3177-root-door.h` is included before
+# `fixedbugs-3177-root.h` ... write this group above that one*, the order in
+# which the call reaches the door's function (`666.0` with `math.h`).
+#
+# FIX: a move is told only where no header's `static` takes a name the
+# program binds or a function of the program in that order, so the note is
+# the two modules' route, whose units each read their own headers.
+
+extern "fixedbugs-3177-root.h"
+    function root3177(x: f64) -> f64
+
+extern "fixedbugs-3177-root-door.h"  #~ ffi_header_refused
+    function door_half(x: f64) -> f64
+
+function main()
+    print(root3177(x: 4.0))
+    print(door_half(x: 9.0))

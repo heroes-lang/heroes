@@ -1,0 +1,17 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08: the shape beside `q3c`
+# reached by a record.
+#
+# SYMPTOM: `main` spells `rec.Pair`, so its unit reads `door.h` after its own
+# groups' headers, and calls `other.f`, which its unit only declares; the
+# header's `static inline h_other_f` took the emitter's declaration, and
+# `other.f(a: 7)` printed `666` at exit 0.
+#
+# FIX: the header list of `main`'s unit, the record's header in it, is asked
+# of the functions `main` declares, and the group naming that header is told.
+use other
+use rec
+
+function main()
+    p: rec.Pair = rec.make()
+    print(p.left)
+    print(other.f(a: 7))

@@ -1,0 +1,19 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08 (panel 268's
+# compiler-engineer, `q3c`).
+#
+# SYMPTOM: `main` calls `other.f`, which its unit only declares, and its own
+# door's header defines a `static inline h_other_f`, the C name of that
+# function: the emitter's declaration took the door's internal linkage
+# (C11 6.2.2), and `other.f(a: 7)` printed `666` at exit 0, clang silent.
+#
+# FIX: each function of another module a unit declares is asked where the
+# unit's own C stands whether it is `static`, and refused at the group whose
+# header made it so.
+use other
+
+extern "door.h"  #~ ffi_header_refused
+    function door_twice(n: i64) -> i64
+
+function main()
+    print(other.f(a: 7))
+    print(door_twice(n: 1))

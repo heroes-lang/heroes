@@ -1,0 +1,269 @@
+# A name a unit declares after a group's header, a name a later group binds
+# or another module's function the emitter declares, whose calls a `static`
+# declaration that header makes would take, asked of clang before any unit
+# compiles and refused (design.md §4.19, §4.17; defect 3177, 2026-12-08,
+# found by panel 268's compiler-engineer and its completeness critic): the
+# linkage twin of defect 2056, whose check (`cli/bound_macro.hero`) asks
+# each bound name what a macro makes of it, and which asks this too.
+#
+# **C gives a later declaration of a name the linkage of a visible `static`
+# one** (C11 6.2.2p4 and p5): a door's `static inline double sqrt(double)`,
+# its header named by a group above one binding `sqrt` from `math.h`, made
+# `math.h`'s `extern double sqrt(double);` internal, and `sqrt(4.0)` printed
+# `666.0` at exit 0; a door's `static inline int64_t h_other_f(int64_t)`
+# made the emitter's own declaration of module `other`'s `f` internal, and
+# `other.f(a: 7)` printed `666`. Clang says nothing of either on any of the
+# three targets, the shape being C's own idiom, so the blame rules that act
+# once clang has refused (`cli/own_names.hero`) never see it.
+#
+# **So each such name is asked where the unit's own C stands** whether it
+# is `static` there (`cli/static_ask.hero`), the answer kept so a warm build
+# asks nothing. A name that is, on the failure path alone:
+#
+# - **a name a group binds** is asked again of the unit's opening read up to
+#   each header before its own group's, the first after which it is
+#   `static` being the header blamed; one already `static` with the
+#   compiler's own headers alone is theirs and not judged here, and one its
+#   own header still makes `static` with the blamed header left out (a file
+#   two headers include, read once at the first) is its own;
+# - **a function of another module the unit declares** is asked of the
+#   opening read up to each header, the first after which it is `static`
+#   blamed: the emitter's declaration is never a header's.
+#
+# Told as `ffi_header_refused` at the blamed header's group, never as
+# defect 2056's `ffi_macro_name`, whose words would name a macro where there
+# is none. And a move a refused header's note would tell is asked the same
+# (`keeps`), so no note leads to the order this file refuses: the groups the
+# other way round were told *write this group above that one*, which is the
+# program that printed `666.0`.
+
+use ast
+use cli/bound_ask
+use cli/bound_names
+use cli/bound_told
+use cli/compiling
+use cli/declared_after
+use cli/group_file
+use cli/order_groups
+use cli/order_trial
+use cli/package_reads
+use cli/static_ask
+use cli/static_names
+use cli/toolchain
+use diag
+use emit/c_text
+use emit/clang_place
+use emit/macro_guard
+use source
+use token
+
+# A name refused: the header after which it is first `static`, and where.
+record Capture
+    named: static_names.Named
+    by: str
+    at: static_ask.Static
+
+# The refusals of one header list, `headers` its groups' in the units'
+# order and `emitted` the functions of other modules its units declare.
+function told(t: toolchain.Toolchain, probe: compiling.Probe, under: compiling.Compiling, s: source.Source, decls: [ast.Decl], headers: [str], emitted: [static_names.Named]) -> [diag.Diagnostic]
+    out: [diag.Diagnostic] @= []
+    named = static_names.joined(first: static_names.linked_of(s, decls, headers: headers), then: emitted)
+
+    if named.len() == 0
+        return out
+    at_end = static_ask.kept_asked(t, probe: probe, text: end_text(s, decls, headers: headers, named: named))
+
+    if at_end.len() == 0
+        return out
+
+    for one in captures(t, words: probe.words, headers: headers, named: named, at_end: at_end)
+        out @ out.push(refusal(s, decls, under: under, one: one))
+
+    return out
+
+# Whether `order`, a module's headers in an order a note would tell, keeps
+# every name the program binds from them, and every function of the program
+# by its C name, from a `static` declaration a header before its own makes:
+# a superset of what a unit declares, so a move is never told that this
+# file would refuse.
+function keeps(t: toolchain.Toolchain, words: [str], s: source.Source, decls: [ast.Decl], order: [str]) -> bool
+    named = static_names.joined(
+        first: static_names.linked_of(s, decls, headers: order),
+        then: static_names.every_function(s, decls)
+    )
+    text = end_text(s, decls, headers: order, named: named)
+    at_end = static_ask.asked(t, words: words, text: text)
+
+    if at_end.len() == 0
+        return true
+    answered: {str: bool} @= {}
+
+    # ORDER: none — each name sets one key to true.
+    for name in keys(at_end)
+        answered[name] @ true
+
+    return captures(t, words: words, headers: order, named: named, at_end: answered).len() == 0
+
+# The unit's opening with `headers`, then the questions of `named` where its
+# own C stands, after the guard's close and `heroes_standard.h`.
+function end_text(s: source.Source, decls: [ast.Decl], headers: [str], named: [static_names.Named]) -> str
+    names: [str] @= []
+
+    for one in named
+        names @ names.push(one.name)
+
+    return bound_ask.closed_opening(
+        lines: c_text.includes(headers),
+        bound: macro_guard.bound_names(s, decls),
+        end: static_ask.questions(names)
+    )
+
+# Each name of `named` the unit reads `static` where its own C stands that a
+# header makes `static` before the unit's own declaration of it, and the
+# header after which it first is: the opening read up to each header in
+# turn, a bound name asked only before its own group's header.
+function captures(t: toolchain.Toolchain, words: [str], headers: [str], named: [static_names.Named], at_end: {str: bool}) -> [Capture]
+    out: [Capture] @= []
+    first: {str: i64} @= {}
+    found: {str: static_ask.Static} @= {}
+    place: i64 @= 0
+
+    while place <= headers.len()
+        asking: [str] @= []
+
+        for one in named
+            if !at_end[one.name].is_err() && first[one.name].is_err() && (one.header == "" || place < bound_names.place_of(headers, header: one.header))
+                asking @ asking.push(one.name)
+
+        if asking.len() > 0
+            said = static_ask.asked(
+                t,
+                words: words,
+                text: order_trial.opening(
+                    headers.slice(from: 0, to: place),
+                    question: static_ask.questions(asking).join("\n")
+                )
+            )
+
+            # ORDER: none — each name answered sets its own two keys.
+            for name in keys(said)
+                if first[name].is_err()
+                    first[name] @ place
+                    found[name] @ said[name].must()
+        place @ place + 1
+
+    for one in named
+        at = first[one.name].default(0)
+
+        if at == 0 || own(t, words: words, headers: headers, one: one, by: at)
+            continue
+        out @ out.push(Capture(named: one, by: headers[at - 1], at: found[one.name].must()))
+
+    return out
+
+# Whether a bound name's own header makes it `static` itself, read after
+# the headers before it with the blamed one left out.
+function own(t: toolchain.Toolchain, words: [str], headers: [str], one: static_names.Named, by: i64) -> bool
+    if one.header == ""
+        return false
+    order: [str] @= []
+    k: i64 @= 1
+
+    while k < bound_names.place_of(headers, header: one.header)
+        if k != by
+            order @ order.push(headers[k - 1])
+        k @ k + 1
+
+    order @ order.push(one.header)
+    said = static_ask.asked(
+        t,
+        words: words,
+        text: order_trial.opening(order, question: static_ask.questions([one.name]).join("\n"))
+    )
+    return !said[one.name].is_err()
+
+# The refusal of one capture, on the string of the group naming the header
+# after which the name is first `static`, in the module the name is that
+# module's own.
+function refusal(s: source.Source, decls: [ast.Decl], under: compiling.Compiling, one: Capture) -> diag.Diagnostic
+    group = blamed(s, decls, header: one.by, module: one.named.module)
+    name = one.named.name
+    message: str @= ""
+
+    if one.named.header == ""
+        message @ "`" + one.by + "`, the header this group names, declares `" + name + "` `static`, and the C this compiler writes for this program declares `" + name + "` after the groups' headers to call it: C gives that declaration the linkage of the `static` one (C11 6.2.2), so a call of `" + one.named.called + "` in module `" + one.named.module + "` would run `" + one.by + "`'s function, never this program's `" + one.named.called + "`"
+    else
+        message @ "`" + one.by + "`, the header this group names, declares `" + name + "` `static`, and `" + one.named.header + "`, read after it, declares the `" + name + "` this program binds from it at " + source.elsewhere(s, here: group.start, there: one.named.span.start) + ": C gives that declaration the linkage of the `static` one (C11 6.2.2), so this program would reach `" + one.by + "`'s `" + name + "`, never `" + one.named.header + "`'s"
+    d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_header_refused", message: message, span: group)
+
+    if one.at.row > 0
+        read = where(one.at, by: one.by, folders: package_reads.answered(compiling.search_words(under)))
+
+        if !one.at.quoted.is_err()
+            d.notes @ d.notes.push(read + " reads `" + one.at.quoted.must() + "`")
+        else
+            d.notes @ d.notes.push(read + " declares it")
+    line = declared_after.Line(
+        group: group_file.Group(span: group, header: one.by),
+        row: one.at.row,
+        quoted: one.at.quoted,
+        name: name
+    )
+
+    if one.named.header == ""
+        called = "this program's function `" + one.named.called + "`"
+        d.notes @ d.notes.push(
+            declared_after.EMITTED + name + "` is the name the C it writes gives " + called + ", at " + source.elsewhere(s, here: group.start, there: one.named.span.start)
+        )
+        d.fixes @ [declared_after.renamed(s, line: line, why: "the name this compiler gives " + called)]
+        return d
+    d.notes @ d.notes.push(
+        "a door's names are its own (design.md §4.19): rename `" + name + "` in `" + one.by + "`, or bind `" + name + "` from `" + one.named.header + "` in a module whose groups name no `" + one.by + "`, whose unit then never reads that `static` one"
+    )
+
+    if order_groups.beside_program(under, header: one.by)
+        d.fixes @ [
+            declared_after.renamed(
+                s,
+                line: line,
+                why: "a name this program binds from `" + one.named.header + "` at " + source.elsewhere(s, here: group.start, there: one.named.span.start)
+            )
+        ]
+    return d
+
+# The string of the group naming `header`: the module's own where it names
+# one, else the first group of the program that does.
+function blamed(s: source.Source, decls: [ast.Decl], header: str, module: str) -> token.Span
+    named = order_groups.group_in(s, decls, header: header, module: module)
+
+    if !named.is_err()
+        return named.must()
+    return bound_told.group_at(s, decls, header: header).must()
+
+# The `static` declaration's place as a note names it: the blamed header by
+# the name its group wrote, or a file it includes as an `#include` would name
+# it from the deepest of the unit's search folders holding it, the program's
+# own among them, else as clang printed it (a system header).
+function where(at: static_ask.Static, by: str, folders: [str]) -> str
+    for spelled in clang_place.spellings(at.path)
+        if spelled == by
+            return "`" + by + "` line " + at.row.to_str()
+
+    path = package_reads.lexical(clang_place.slashed(at.path))
+    shown: str @= path
+
+    for folder in folders
+        one = clang_place.shown(path: path, directory: package_reads.lexical(clang_place.slashed(folder)) + "/")
+
+        if one.len() < shown.len()
+            shown @ one
+
+    return "`" + shown + "` line " + at.row.to_str() + ", which `" + by + "` includes,"
+
+## Tests
+
+test "a static declaration's place is named by the header's spelling, or as an include from a search folder names a file it includes"
+    assert where(static_ask.Static(path: "./door.h", row: 4, quoted: ok("x")), by: "door.h", folders: []) == "`door.h` line 4"
+    assert where(static_ask.Static(path: "t/g/inner.h", row: 5, quoted: ok("x")), by: "outer.h", folders: ["rt", "./t/g"]) == "`inner.h` line 5, which `outer.h` includes,"
+    assert where(static_ask.Static(path: "t\\g\\sub\\inner.h", row: 5, quoted: ok("x")), by: "outer.h", folders: ["t", "t/g"]) == "`sub/inner.h` line 5, which `outer.h` includes,"
+    assert where(static_ask.Static(path: "/p/inc/common.h", row: 2, quoted: ok("x")), by: "door.h", folders: ["t/g"]) == "`/p/inc/common.h` line 2, which `door.h` includes,"

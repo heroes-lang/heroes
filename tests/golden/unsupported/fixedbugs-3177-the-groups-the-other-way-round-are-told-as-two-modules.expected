@@ -1,0 +1,9 @@
+error[ffi_header_refused]: `fixedbugs-3177-root-door.h` and `fixedbugs-3177-root.h`, the headers two groups name, cannot be compiled in one unit: clang refuses them together, at `fixedbugs-3177-root-door.h` line 7 and `fixedbugs-3177-root.h` line 6: static declaration of 'root3177' follows non-static declaration
+  at tests/golden/unsupported/fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-modules.hero:19:8
+     |
+  19 | extern "fixedbugs-3177-root-door.h"  #~ ffi_header_refused
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: `fixedbugs-3177-root-door.h` line 7 reads `static inline double root3177(double x) { (void)x; return 666.0; }`
+  note: `fixedbugs-3177-root.h` line 6 reads `double root3177(double x);`
+  note: the other group names `fixedbugs-3177-root.h` at line 16
+  note: each group's header is included in the unit clang compiled before a line of its own, so these two are read together there: bind the two groups from two modules, whose units each read their own groups' headers

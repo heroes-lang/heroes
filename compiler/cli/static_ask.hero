@@ -1,0 +1,240 @@
+# The clang runs `cli/bound_static.hero` asks (design.md §4.19; defect 3177,
+# 2026-12-08): whether each name has internal linkage at the place a
+# question stands, and where its `static` declaration is, read from what
+# clang says of the questions. Split from it the day it was written, along
+# the seam between asking clang and judging what it said, as
+# `cli/two_ways_ask.hero` is from `cli/two_ways.hero`.
+#
+# **The question is C's own rule about inline functions** (C11 6.7.4p3): an
+# inline definition of external linkage shall not refer to a name of
+# internal linkage, so
+#
+#     inline void hero_linkage_0(void) { (void)&(sqrt); }
+#
+# is warned of, `-Wstatic-in-inline`, exactly where `sqrt` is `static`
+# there, and clang's note under the warning names where the name's first
+# declaration stands, which is the `static` one: a name of external linkage
+# can never be declared `static` after (C11 6.2.2p7). The question declares
+# nothing of the name, so it changes the meaning of no line after it; the
+# name in parentheses is never a function-like macro's call. A name no
+# header declares there is clang's error and no answer: an answer is
+# positive evidence only. Each question stands under `#line 1
+# "hero-linkage <name>"`, so its answer names it, between a push of the
+# warning and its pop, so no region's pragma silences it.
+
+use bytes
+use cli/clang_excerpt
+use cli/compiling
+use cli/digest
+use cli/kept
+use cli/libraries
+use cli/order_trial
+use cli/stood
+use cli/toolchain
+use emit/c_text
+use emit/clang_place
+
+constant FILE: str
+    "hero-linkage "
+
+# The words of clang's warning, after the name's kind and its quoted name.
+constant USED: str
+    "' is used in an inline function with external linkage"
+
+constant WORD: str
+    "-Wstatic-in-inline"
+
+# Where a name's `static` declaration stands, as clang's note under the
+# warning names it, and the line as clang quoted it where it did.
+record Static
+    path: str
+    row: i64
+    quoted: str?
+
+# The questions of `names`, each under its own line directive, between the
+# warning's push and its pop.
+function questions(names: [str]) -> [str]
+    out: [str] @= ["#pragma clang diagnostic push", "#pragma clang diagnostic warning \"" + WORD + "\""]
+    index: i64 @= 0
+
+    for name in names
+        out @ out.push(c_text.line_directive(at: 1, file: FILE + name))
+        out @ out.push("inline void hero_linkage_" + index.to_str() + "(void) { (void)&(" + name + "); }")
+        index @ index + 1
+
+    out @ out.push("#pragma clang diagnostic pop")
+    return out
+
+# The words a run adds to the unit's own: every error told, so a name no
+# header declares stops no answer after it, and the warning asked for
+# whatever the words left it.
+function words_of(words: [str]) -> [str]
+    out: [str] @= words
+    out @ out.push("-ferror-limit=0")
+    out @ out.push(WORD)
+    return out
+
+# The names `text` answers `static`, each with its declaration's place, from
+# one `clang -fsyntax-only` of it under `words`; none where clang could not
+# be asked, so nothing is refused that clang did not say.
+function asked(t: toolchain.Toolchain, words: [str], text: str) -> {str: Static}
+    none: {str: Static} = {}
+    ran = order_trial.compiled(t, words: words_of(words), text: text)
+
+    if !ran.asked
+        return none
+    return read(ran.said)
+
+# The same of the questions where the unit's own C stands, kept as the
+# questions of `cli/bound_ask.hero` are, under everything their answer
+# depends on, so a warm build asks clang nothing: one line per name
+# answered, after a first line that is always written.
+function kept_asked(t: toolchain.Toolchain, probe: compiling.Probe, text: str) -> {str: bool}
+    key = digest.digest(
+        t.fingerprint + "|linkage|" + t.compiler_key + "|" + text + "|words:" + libraries.key_text(probe.words) + "|reads:" + probe.read.must() + "|" + t.runtime_key
+    )
+    path = t.build + "/meaning/linkage-" + key + ".txt"
+    known = kept.read(path)
+    out: {str: bool} @= {}
+
+    if !known.is_err()
+        for row in rows_of(known.must())
+            if row != "linkage"
+                out[row] @ true
+
+        return out
+    by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
+    said = asked(t, words: probe.words, text: text)
+    rows: [str] @= ["linkage"]
+
+    # ORDER: ascending name — the rows are the cache file's bytes, the same on
+    # every build of one input.
+    for name in sort(keys(said))
+        rows @ rows.push(name)
+        out[name] @ true
+
+    # Kept only where every file the key names stood still while clang read
+    # it (`cli/stood.hero`, defect 3129).
+    _ = stood.kept_if_held(path: path, text: rows.join("\n"), by: by).is_err()
+    return out
+
+# Each name a question's warning says is `static`, with the note's place
+# under it: the warning's line names the question's file, and its words the
+# name the question asked, so a macro that rewrote the name answers nothing.
+function read(said: str) -> {str: Static}
+    out: {str: Static} @= {}
+    rows = rows_of(said)
+    index: i64 @= 0
+
+    while index < rows.len()
+        row = rows[index]
+        name = asked_name(row)
+
+        if !name.is_err() && warned(row: row, name: name.must())
+            out[name.must()] @ noted(rows, after: index, name: name.must())
+        index @ index + 1
+
+    return out
+
+# The name a row's file asks about, where the row is a question's warning
+# or error.
+function asked_name(row: str) -> str?
+    if !bytes.bytes_at(text: row, at: 0, needle: FILE)
+        return fail(code: "none", msg: "no question's row")
+    at: i64 @= FILE.len()
+
+    while at < row.len() && row[at] != ':'
+        at @ at + 1
+
+    if at == row.len()
+        return fail(code: "none", msg: "no question's row")
+    return ok(row.slice(from: FILE.len(), to: at))
+
+# Whether the row is clang's warning, or the error `-Werror` makes it, that
+# the question's name is `static`: a function's or an object's.
+function warned(row: str, name: str) -> bool
+    for kind in ["static function '", "static variable '"]
+        if !found(text: row, needle: kind + name + USED).is_err()
+            return true
+
+    return false
+
+# The note under the warning at `after` that names where the name is
+# declared, before the next warning or error: the place clang gives, or
+# none.
+function noted(rows: [str], after: i64, name: str) -> Static
+    at: i64 @= after + 1
+    said = ": note: '" + name + "' declared here"
+
+    while at < rows.len()
+        severity = clang_place.place(rows[at])
+
+        if !severity.is_err() && found(text: rows[at], needle: ": note: ").is_err()
+            break
+
+        if !severity.is_err() && !found(text: rows[at], needle: said).is_err()
+            return Static(
+                path: severity.must().path,
+                row: severity.must().row,
+                quoted: clang_excerpt.of(rows, after: at)
+            )
+        at @ at + 1
+
+    return Static(path: "", row: 0, quoted: fail(code: "none", msg: "clang named no place"))
+
+# The lines of a text, each without the `\r` a Windows clang ends it with.
+function rows_of(text: str) -> [str]
+    out: [str] @= []
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at <= text.len()
+        if at == text.len() || text[at] == 10
+            end: i64 @= at
+
+            if end > start && text[end - 1] == 13
+                end @ end - 1
+
+            if at < text.len() || end > start
+                out @ out.push(text.slice(from: start, to: end))
+            start @ at + 1
+        at @ at + 1
+
+    return out
+
+# The byte offset of `needle` in `text`, asked of its bytes.
+function found(text: str, needle: str) -> i64?
+    at: i64 @= 0
+
+    while at + needle.len() <= text.len()
+        if bytes.bytes_at(text: text, at: at, needle: needle)
+            return ok(at)
+        at @ at + 1
+
+    return fail(code: "none", msg: "not found")
+
+## Tests
+
+# Clang's words on this Mac (clang 21), the question's warning, its fix-it
+# note and the note naming the `static` declaration; a name no header
+# declares is an error and no answer, and a name a macro rewrote is warned
+# of under another name and answers nothing.
+test "a question's warning answers its name static, its note the place of the static declaration"
+    said = "hero-linkage sqrt:1:45: warning: static function 'sqrt' is used in an inline function with external linkage [-Wstatic-in-inline]\nhero-linkage sqrt:1:1: note: use 'static' to give inline function 'hero_linkage_0' internal linkage\n./door.h:4:22: note: 'sqrt' declared here\n    4 | static inline double sqrt(double x) { (void)x; return 666.0; }\n      |                      ^\nhero-linkage nope:1:45: error: use of undeclared identifier 'nope'\nhero-linkage LIM:1:45: error: static variable 'LIM' is used in an inline function with external linkage [-Werror,-Wstatic-in-inline]\nhero-linkage fabs:1:45: warning: static function 'my_fabs' is used in an inline function with external linkage [-Wstatic-in-inline]\n"
+    got = read(said)
+    assert got.len() == 2
+    assert got["sqrt"].must().path == "./door.h" && got["sqrt"].must().row == 4
+    assert got["sqrt"].must().quoted.must() == "static inline double sqrt(double x) { (void)x; return 666.0; }"
+    assert got["LIM"].must().row == 0 && got["LIM"].must().quoted.is_err()
+    assert got["nope"].is_err() && got["fabs"].is_err()
+
+    # Clang on Windows ends its lines `\r\n`.
+    assert read("hero-linkage sqrt:1:45: warning: static function 'sqrt' is used in an inline function with external linkage [-Wstatic-in-inline]\r\n.\\door.h:4:22: note: 'sqrt' declared here\r\n")["sqrt"].must().path == ".\\door.h"
+
+test "the questions push the warning, ask each name under its own file, and pop it"
+    got = questions(["sqrt", "h_other_f"])
+    assert got[0] == "#pragma clang diagnostic push"
+    assert got[1] == "#pragma clang diagnostic warning \"-Wstatic-in-inline\""
+    assert got[3] == "inline void hero_linkage_0(void) { (void)&(sqrt); }"
+    assert got[5] == "inline void hero_linkage_1(void) { (void)&(h_other_f); }"
+    assert got[got.len() - 1] == "#pragma clang diagnostic pop"

@@ -8,7 +8,10 @@
 # veto of every sentence reserving a prefix): it acts only once clang has
 # refused, so a header that compiles is never touched, and 26 tracked headers
 # that name their own `hero_mutex` or `h_open` build as before (the critic's
-# 29 programs, 0 moved). A first error in the program's C, under no include,
+# 29 programs, 0 moved); a header that compiles and declares `static` a name
+# the program's C declares after it, which clang never refuses, is refused
+# before any unit compiles (`cli/bound_static.hero`, defect 3177). A first
+# error in the program's C, under no include,
 # at a name of the forms `h_`, `hero_`, `Hero`, `HERO_`, `HEROES_` or `main`
 # that no group binds, is the header's where:
 #

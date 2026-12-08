@@ -1,0 +1,8 @@
+# The module binding the record's header (defect 3177).
+extern "door.h"  #~ ffi_header_refused
+    record Pair
+        left: i64
+        right: i64
+
+function make() -> Pair
+    return Pair(left: 1, right: 2)

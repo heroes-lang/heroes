@@ -1,0 +1,22 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08 (panel 268's critic,
+# `k-sqrt`).
+#
+# SYMPTOM: the door's header, which defines `static inline double sqrt`
+# returning 666 and includes no `<math.h>`, named by a group above one
+# binding `sqrt` from `math.h`: `math.h`'s `extern double sqrt(double);` took
+# the door's internal linkage (C11 6.2.2), and `sqrt(4.0)` printed `666.0`
+# at exit 0, clang silent on all three targets.
+#
+# FIX: each name a group binds is asked where the unit's own C stands
+# whether it is `static`, and where it is so before its own group's header,
+# refused at the group whose header made it so.
+
+extern "fixedbugs-3177-door.h"  #~ ffi_header_refused
+    function door_half(x: f64) -> f64
+
+extern "math.h" link "m"
+    function sqrt(x: f64) -> f64
+
+function main()
+    print(sqrt(4.0))
+    print(door_half(x: 9.0))

@@ -1,0 +1,16 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08: what the repair leaves.
+#
+# The door's header defines `static inline double sqrt` returning 666, and a
+# later group binds `cos` from `math.h`, never `sqrt`: the door's `sqrt` takes
+# `math.h`'s declaration, read after it, and no call of this program, so
+# nothing is refused, and `cos(0.0)` is `math.h`'s, `1.0`.
+
+extern "fixedbugs-3177-door.h"
+    function door_half(x: f64) -> f64
+
+extern "math.h" link "m"
+    function cos(x: f64) -> f64
+
+function main()
+    print(cos(0.0))
+    print(door_half(x: 9.0))

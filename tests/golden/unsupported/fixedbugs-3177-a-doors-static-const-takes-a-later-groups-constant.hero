@@ -1,0 +1,21 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08: the shape beside
+# `k-sqrt` of an object, `const`.
+#
+# SYMPTOM: the door's header defines `static const int64_t LIMIT3177 = 666`,
+# and a later group binds `LIMIT3177` from a header declaring it `extern
+# const`: that declaration took the door's internal linkage, and the
+# constant printed `666` at exit 0, no definition of the header's ever
+# linked.
+#
+# FIX: a bound constant is asked as a bound function is, and refused at the
+# group whose header made it `static`.
+
+extern "fixedbugs-3177-limit-door.h"  #~ ffi_header_refused
+    function door_one() -> i64
+
+extern "fixedbugs-3177-limit.h"
+    constant LIMIT3177: i64
+
+function main()
+    print(LIMIT3177)
+    print(door_one())

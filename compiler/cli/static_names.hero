@@ -1,0 +1,170 @@
+# The names `cli/bound_static.hero` asks whether a `static` declaration of
+# a group's header takes their calls (design.md §4.19; defect 3177,
+# 2026-12-08): every name with linkage a group binds, every function of
+# another module a unit declares, and, for the moves a refused header's
+# note would tell, every function of the program by its C name. Split from
+# it the day it was written, along the seam between which names a unit
+# declares and what clang says of them.
+
+use ast
+use check/state
+use cli/bound_names
+use emit/callback_thunk
+use emit/decls as emit_decls
+use emit/mangle
+use emit/members
+use emit/signature
+use emit/unit_plan
+use ir/containers
+use parse
+use source
+use token
+
+# A name a unit's C declares after a group's header: the header whose group
+# binds it, `""` for a name the emitter declares; where the program says it,
+# the binding's name or the function's declaration; the program's function
+# it is the C name of, `""` for a bound name; and the module whose unit
+# declares it.
+record Named
+    name: str
+    header: str
+    span: token.Span
+    called: str
+    module: str
+
+# Every function and every constant a group whose header is in `headers`
+# binds, each releaser a function's marks name among them, each once and of
+# the first group binding it (`bound_names.bound_of`): the names with
+# linkage, never a record's, its tag's or a field's, which C reads in no
+# namespace a `static` reaches. A name is a function's or a releaser's where
+# the unit calls it, and a constant's where a constant declaration's name
+# stands at its span, asked of one set, so a group record's thousands of
+# fields cost one look each (defect 2319's shape).
+function linked_of(s: source.Source, decls: [ast.Decl], headers: [str]) -> [Named]
+    out: [Named] @= []
+    constants: {i64: bool} @= {}
+
+    for decl in decls
+        match decl.kind
+            .constant_decl                                             => constants[decl.name.start] @ true
+            .function_decl | .record_decl | .variant_decl | .test_decl => continue
+
+    for b in bound_names.bound_of(s, decls, headers: headers)
+        if b.arity >= 0 || !constants[b.span.start].is_err()
+            out @ out.push(
+                Named(
+                    name: b.name,
+                    header: b.header,
+                    span: b.span,
+                    called: "",
+                    module: source.component_at(s, b.span.start)
+                )
+            )
+
+    return out
+
+# The functions of other modules a header list's units declare and never
+# define, as `emit/unit.hero` writes their prototypes: every function a
+# module's unit needs, its twin where it has one, and every function the
+# callback table declares where the program hands C one.
+function emitted_of(plans: [unit_plan.Plan], modules: [str], p: containers.Program, c: state.Checked, s: source.Source, decls: [ast.Decl], whole: members.Whole) -> [Named]
+    out: [Named] @= []
+    seen: {str: bool} @= {}
+
+    for plan in plans
+        if !holds(modules, one: plan.module)
+            continue
+        defined: {i64: bool} @= {}
+
+        for at in plan.mine.defined
+            defined[at] @ true
+
+        wanted: [i64] @= plan.mine.needed
+
+        if whole.callbacks.opened
+            for at in whole.callbacks.functions
+                f = p.functions[at]
+
+                if callback_thunk.is_ordinary(f) && callback_thunk.handed_to_c(c, whole.names, s, decls, f)
+                    wanted @ wanted.push(at)
+
+        # `needed` holds the unit's own functions too, whose prototypes the
+        # same walk writes: a header's `static` of one of those meets its
+        # definition, which clang refuses and `cli/own_names.hero` tells.
+        for at in wanted
+            f = p.functions[at]
+
+            if !defined[at].is_err() || !emit_decls.emitted(f, target: plan.target)
+                continue
+            names: [str] @= [signature.instance_name(f, c, s, decls)]
+
+            if signature.has_twin(s, whole.names, f)
+                names @ names.push(signature.value_name(f, c, s, decls))
+
+            for name in names
+                if seen[name].is_err()
+                    seen[name] @ true
+                    out @ out.push(Named(name: name, header: "", span: f.span, called: f.name, module: plan.module))
+
+    return out
+
+# Every function the program declares, by the C name `emit/mangle.hero`
+# gives it, for the moves a note would tell, where no plan is in hand.
+function every_function(s: source.Source, decls: [ast.Decl]) -> [Named]
+    out: [Named] @= []
+
+    for decl in decls
+        match decl.kind
+            .function_decl fd =>
+                if fd.value.header.is_err() && fd.value.generics.len() == 0 && !source.is_library(s, decl.name.start)
+                    module = source.component_at(s, decl.name.start)
+                    out @ out.push(
+                        Named(
+                            name: mangle.function_name(module: module, name: source.span_text(s, decl.name)),
+                            header: "",
+                            span: decl.name,
+                            called: source.span_text(s, decl.name),
+                            module: module
+                        )
+                    )
+            .constant_decl | .record_decl | .variant_decl | .test_decl => continue
+
+    return out
+
+function joined(first: [Named], then: [Named]) -> [Named]
+    out: [Named] @= first
+
+    for each in then
+        out @ out.push(each)
+
+    return out
+
+function holds(list: [str], one: str) -> bool
+    for each in list
+        if each == one
+            return true
+
+    return false
+
+## Tests
+
+# A name with linkage is a function's, a releaser's or a constant's; a
+# record's, its tag's and a field's are none.
+test "the names asked are the functions, releasers and constants a group binds, never a record's or a field's"
+    text = "extern \"a.h\"\n    function twice(x: i64) -> i64\n    constant LIMIT: i64\n\nextern \"b.h\"\n    record Pair tag pair\n        left: i64\n    function make() -> cstr owned b_free\n\nfunction main()\n    print(twice(x: LIMIT))\n"
+    s = source.new_source(name: "t.hero", text: text)
+    decls = parse.parse_source(s).decls
+    got: [str] @= []
+
+    for one in linked_of(s, decls, headers: ["a.h", "b.h"])
+        got @ got.push(one.name + "/" + one.header)
+
+    assert got == ["twice/a.h", "LIMIT/a.h", "make/b.h", "b_free/b.h"]
+
+    # The program's own functions by their C names, a group's left out.
+    fns: [str] @= []
+
+    for one in every_function(s, decls)
+        fns @ fns.push(one.name + "/" + one.called)
+
+    assert fns == ["h_t_main/main"]

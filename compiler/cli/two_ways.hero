@@ -11,7 +11,9 @@
 # built at exit 0 and printed `4.0` for `twice(4.0)`, and `clang -flto` on
 # ld64 and lld told nothing (panel 202's ffi-pragmatist). A `static`
 # definition is each unit's own, so two of them never meet: `fp`'s two
-# `static inline twice` stay a correct program.
+# `static inline twice` stay a correct program. Inside one unit, one read
+# before a later declaration of its name takes that declaration's calls,
+# refused by `cli/bound_static.hero` (defect 3177).
 #
 # **Every external name two header lists declare, bound or not**: the
 # sitting's widening, taken because it refused no tracked program the bound
