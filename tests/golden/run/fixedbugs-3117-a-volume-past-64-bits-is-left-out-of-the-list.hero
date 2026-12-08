@@ -14,11 +14,20 @@
 # whose free bytes pass 64 bits, one of exactly the largest i64, which is
 # kept. It prints 1 where the list holds every mount but the two past, in
 # the system's order, and the third's size whole, else the step that did
-# not hold (the header says which). Windows: the header answers 1 and asks
-# nothing, unrun there.
+# not hold (the header says which). On Windows the first root that answers
+# is told a size of 2^63 bytes, and the walk of the folders volumes are
+# mounted on, which the system may break off, is broken at its first call:
+# each listing is held to one with nothing altered, the root made past the
+# one entry missing, and every drive letter kept, in order (the box,
+# 2026-12-08). The walk is Windows' alone: elsewhere its line prints 1 and
+# asks nothing.
 # MUST RUN, the readings printed.
 extern "fixedbugs-3117-a-volume-past-64-bits-is-left-out-of-the-list.h" layer
     function vol_past_left_out() -> i64
+    function vol_walk_broken_keeps_letters() -> i64
 
 function main()
     print(f"the volumes past 64 bits are left out and every other is listed: {vol_past_left_out()}")
+    print(
+        f"a walk of the mounted folders the system breaks off keeps every drive letter: {vol_walk_broken_keeps_letters()}"
+    )

@@ -27,15 +27,180 @@
  * case's own room was short. Measured before the repair on this Mac: -1,
  * the reason `HERO_VOLUMES_WHY_FIGURE_PAST`.
  *
- * Windows: its arm asks `GetDiskFreeSpaceExW` of each root and walks the
- * volumes with `FindFirstVolumeW`, which this header does not wrap, so it
- * answers 1 there and asks nothing (unrun on the box). */
+ * WINDOWS (the box, 2026-12-08): its arm asks `GetDiskFreeSpaceExW` of each
+ * root, wrapped here to tell the first root that answers a size of 2^63
+ * bytes, and walks the folders volumes are mounted on with
+ * `FindFirstVolumeW` and `FindNextVolumeW`, a walk the system may break
+ * off: `vol_walk_broken_keeps_letters` makes `FindFirstVolumeW` fail
+ * `ERROR_ACCESS_DENIED`. Each listing is held to one made with nothing
+ * altered: the root made past is the one entry missing, and a broken walk
+ * keeps every drive letter, in order. Until the repair each failed the
+ * whole list (`HERO_VOLUMES_WHY_FIGURE_PAST`, and the walk's call). The
+ * walk is Windows' alone, so on Darwin and Linux that function answers 1
+ * and asks nothing. */
 #include <stdint.h>
 
-#if defined(_WIN32) || !(defined(__APPLE__) || defined(__linux__))
+#if !(defined(_WIN32) || defined(__APPLE__) || defined(__linux__))
 
 static inline int64_t vol_past_left_out(void) {
     return 1;
+}
+
+static inline int64_t vol_walk_broken_keeps_letters(void) {
+    return 1;
+}
+
+#elif defined(_WIN32)
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+#include <wchar.h>
+#include <windows.h>
+
+/* What the two wrappers do on the listing under way: tell the first root
+ * that answers a size past 64 bits, and break the walk at its first call. */
+static bool vol_win_alter;
+static bool vol_win_break;
+static int vol_win_asked;
+static char vol_win_first[MAX_PATH + 1];
+
+static BOOL vol_GetDiskFreeSpaceExW(LPCWSTR root, PULARGE_INTEGER available, PULARGE_INTEGER total,
+                                    PULARGE_INTEGER free) {
+    BOOL said = GetDiskFreeSpaceExW(root, available, total, free);
+
+    if (said && vol_win_alter && vol_win_asked == 0) {
+        size_t i = 0;
+
+        total->QuadPart = (ULONGLONG)1 << 63;
+        /* A drive's root is ASCII: `C:\`. */
+        for (; root[i] != L'\0' && i < MAX_PATH; i += 1) {
+            vol_win_first[i] = (char)root[i];
+        }
+        vol_win_first[i] = '\0';
+    }
+    if (said) {
+        vol_win_asked += 1;
+    }
+    return said;
+}
+
+static HANDLE vol_FindFirstVolumeW(LPWSTR name, DWORD room) {
+    if (vol_win_break) {
+        SetLastError(ERROR_ACCESS_DENIED);
+        return INVALID_HANDLE_VALUE;
+    }
+    return FindFirstVolumeW(name, room);
+}
+
+#define GetDiskFreeSpaceExW(root, available, total, free) vol_GetDiskFreeSpaceExW(root, available, total, free)
+#define FindFirstVolumeW(name, room) vol_FindFirstVolumeW(name, room)
+
+/* The floor's doors under names of the case's own, as on POSIX below. */
+#define hero_volumes_last_error vol_hero_volumes_last_error
+#define hero_volumes_list vol_hero_volumes_list
+#define hero_volumes_last_os_error vol_hero_volumes_last_os_error
+#define hero_volumes_last_why vol_hero_volumes_last_why
+#define hero_volumes_whys vol_hero_volumes_whys
+#define hero_volumes_why_at vol_hero_volumes_why_at
+#define hero_volumes_why_of vol_hero_volumes_why_of
+#define hero_volumes_why_kind vol_hero_volumes_why_kind
+#define hero_volumes_why_words vol_hero_volumes_why_words
+#include "platform/hero_volumes.c"
+#undef GetDiskFreeSpaceExW
+#undef FindFirstVolumeW
+
+#define VOL_WIN_MOST 64
+
+/* The mount folders of one listing, in its order, into `mounts`: their
+ * count, or -1 where the list failed, -5 where the case's room was short. */
+static int vol_win_list(char mounts[VOL_WIN_MOST][MAX_PATH + 1], bool alter, bool broken) {
+    static char answer[1 << 20];
+    int64_t got;
+    size_t at = 0;
+    int count = 0;
+
+    vol_win_alter = alter;
+    vol_win_break = broken;
+    vol_win_asked = 0;
+    vol_win_first[0] = '\0';
+    got = hero_volumes_list(answer, sizeof answer);
+    vol_win_alter = false;
+    vol_win_break = false;
+    if (got < 0) {
+        return -1;
+    }
+    if ((uint64_t)got > sizeof answer) {
+        return -5;
+    }
+    while (at < (size_t)got) {
+        const char *mount = answer + at;
+
+        for (int field = 0; field < HERO_VOLUMES_FIELDS; field += 1) {
+            const char *end = memchr(answer + at, '\0', (size_t)got - at);
+
+            if (end == NULL) {
+                return -5;
+            }
+            at = (size_t)(end - answer) + 1;
+        }
+        if (count >= VOL_WIN_MOST || strlen(mount) > MAX_PATH) {
+            return -5;
+        }
+        (void)snprintf(mounts[count], MAX_PATH + 1, "%s", mount);
+        count += 1;
+    }
+    return count;
+}
+
+static inline int64_t vol_past_left_out(void) {
+    static char plain[VOL_WIN_MOST][MAX_PATH + 1];
+    static char altered[VOL_WIN_MOST][MAX_PATH + 1];
+    int n = vol_win_list(plain, false, false);
+    int m = vol_win_list(altered, true, false);
+    int kept = 0;
+
+    if (n < 0 || m < 0) {
+        return n == -5 || m == -5 ? -5 : -1;
+    }
+    if (vol_win_first[0] == '\0') {
+        return -4;
+    }
+    for (int i = 0; i < n; i += 1) {
+        if (strcmp(plain[i], vol_win_first) == 0) {
+            continue;
+        }
+        if (kept >= m || strcmp(plain[i], altered[kept]) != 0) {
+            return -2;
+        }
+        kept += 1;
+    }
+    return kept == m && m == n - 1 ? 1 : -2;
+}
+
+static inline int64_t vol_walk_broken_keeps_letters(void) {
+    static char plain[VOL_WIN_MOST][MAX_PATH + 1];
+    static char broken[VOL_WIN_MOST][MAX_PATH + 1];
+    int n = vol_win_list(plain, false, false);
+    int m = vol_win_list(broken, false, true);
+    int kept = 0;
+
+    if (n < 0 || m < 0) {
+        return n == -5 || m == -5 ? -5 : -1;
+    }
+    for (int i = 0; i < n; i += 1) {
+        bool letter = strlen(plain[i]) == 3 && plain[i][1] == ':' && plain[i][2] == '\\';
+
+        if (!letter) {
+            continue;
+        }
+        if (kept >= m || strcmp(plain[i], broken[kept]) != 0) {
+            return -2;
+        }
+        kept += 1;
+    }
+    return kept == m && m > 0 ? 1 : -2;
 }
 
 #else
@@ -262,6 +427,11 @@ static inline int64_t vol_past_left_out(void) {
         return -2;
     }
     return largest ? 1 : -3;
+}
+
+/* The walk of the folders volumes are mounted on is Windows' alone. */
+static inline int64_t vol_walk_broken_keeps_letters(void) {
+    return 1;
 }
 
 #endif
