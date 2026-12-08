@@ -297,10 +297,12 @@ function probe(t: toolchain.Toolchain, line: [str], names: [str], tag: str, trac
     )
     map_read = reading.text_of(map_path).default("")
 
-    for path in [binary, map_path, err_path, out_path]
+    for path in [map_path, err_path, out_path]
         publish.discard(path)
 
-    _ = process.remove_tree(binary + ".dSYM").is_err()
+    # The binary with the PDB a Windows link writes beside it, and the
+    # `.dSYM` a Darwin link may (defect 3155).
+    publish.discard_linked(binary)
 
     match asked
         .ok said => return Probe(linked: true, said: printed + said, printed: printed, listing: map_read)
