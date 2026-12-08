@@ -15,9 +15,18 @@ WHEN. On every session's start (`SessionStart`) and on a submitted prompt
 `.claude/worktrees/.sweep-stamp`; both are `async` in `.claude/settings.json`,
 so no prompt waits on a sweep and no timeout cuts a removal in half (Claude
 Code enforces none on an async hook, and delivers its JSON `additionalContext`
-on the session's next turn). Two sweeps never run at once: the folder
-`.claude/worktrees/.sweep-lock` is made before anything is asked and removed
-after, and one older than 30 minutes is a sweep that died. By hand, from any
+on the session's next turn). Two sweeps never run at once: before anything
+is asked a sweep holds `flock`'s exclusive lock on the file
+`.claude/worktrees/.sweep-hold`, which the system releases when the sweep's
+process ends however it ends, and which a sweep suspended by the machine's
+sleep still holds when it wakes (defect 3080: until 2026-12-08 the only lock
+was the folder below, and one older than 30 minutes was read as a dead
+sweep's, so a sweep woken from a sleep longer than that ran beside a second).
+Holding it, the sweep also makes the folder `.claude/worktrees/.sweep-lock`,
+which a sweep older than that repair knows alone, and writes its process id
+inside; a folder standing with an id inside is a dead sweep's, since its
+maker no longer holds the file's lock, and one with none is an older
+sweep's, read as dead past 30 minutes as that sweep reads it. By hand, from any
 checkout of the repository: `python3 .claude/hooks/sweep.py --dry-run` says
 what it would do and does nothing; `--sweep` does it.
 
@@ -61,10 +70,14 @@ freed (`du -sk` before each removal); as a hook, the report is the session's
 context.
 
 Every question is asked of a program, `git`, `find`, `ps`, `lsof`, `du`, as
-the twin asks it, so the two read the same answers: a time is never compared
-here, `find -mmin` and `ps`'s elapsed time compare it.
+the twin asked it until it was removed on 2026-12-07, and the lock of the
+paragraph WHEN, which only the system can hold for a process: a time is never
+compared here, `find -mmin` and `ps`'s elapsed time compare it. The lock's
+`flock` makes the sweep a program of a POSIX system, as its `ps`, `lsof` and
+`find` already did.
 """
 
+import fcntl
 import json
 import os
 import signal
@@ -81,12 +94,19 @@ import trees  # noqa: E402
 RULE = ".claude/rules/records.md § Working in lanes, the sweep"
 FOLDER = os.path.join(".claude", "worktrees")
 STAMP = ".sweep-stamp"
+# The file whose `flock` a running sweep holds; never removed, since a waiter
+# that opened it before a removal would lock a file no later sweep opens.
+HOLD = ".sweep-hold"
+# The folder a sweep older than defect 3080's repair takes as its lock, and the
+# file inside it where a sweep since writes its process id.
 LOCK = ".sweep-lock"
+HOLDER = "holder"
 TRUNK = "main"
 ORIGIN_MAIN = "refs/remotes/origin/main"
 # Minutes: a worktree, a folder or a branch quiet this long may go; a loop's
 # watched path quiet this long no longer keeps it; the stamp's hour; a lock
-# this old belongs to a sweep that died.
+# folder this old, with no process id inside, belongs to an older sweep that
+# died, as that sweep reads it.
 QUIET = 360
 WATCHED = 60
 HOURLY = 60
@@ -876,14 +896,53 @@ def recent_branches(root):
 HELD = "held"
 
 
-def take(lock):
-    """Whether this sweep now holds `lock`: made by `mkdir`, which refuses a
-    folder that stands, after one older than `STALE_LOCK` minutes, a sweep
-    that died, is removed."""
-    if ask(["mkdir", lock]).ok():
-        return True
-    ask(["find", lock, "-maxdepth", "0", "-mmin", "+" + str(STALE_LOCK), "-exec", "rm", "-rf", "{}", ";"])
-    return ask(["mkdir", lock]).ok()
+def take(folder):
+    """The open file whose lock this sweep now holds over `folder`, or None
+    where another sweep holds it (the paragraph WHEN of this file's doc).
+    First `flock`'s exclusive lock on `HOLD`, refused at once where a sweep
+    holds it, a suspended one included; then the folder `LOCK` an older sweep
+    knows, by `mkdir`, which refuses a folder that stands. Such a folder with a
+    process id inside is a sweep's that died, this one holding the file's
+    lock, and is removed; one without is an older sweep's, removed past
+    `STALE_LOCK` minutes as that sweep removes it."""
+    try:
+        held = os.open(os.path.join(folder, HOLD), os.O_RDWR | os.O_CREAT, 0o644)
+    except OSError:
+        return None
+    try:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        os.close(held)
+        return None
+    lock = os.path.join(folder, LOCK)
+    made = ask(["mkdir", lock]).ok()
+    if not made:
+        if os.path.isfile(os.path.join(lock, HOLDER)):
+            ask(["rm", "-rf", lock])
+        else:
+            ask(["find", lock, "-maxdepth", "0", "-mmin", "+" + str(STALE_LOCK), "-exec", "rm", "-rf", "{}", ";"])
+        made = ask(["mkdir", lock]).ok()
+    if not made:
+        release(held, None)
+        return None
+    try:
+        with open(os.path.join(lock, HOLDER), "w", encoding="utf-8") as handle:
+            handle.write(str(os.getpid()) + "\n")
+    except OSError:
+        pass
+    return held
+
+
+def release(held, lock):
+    """`lock`'s folder removed where one is given, then the file's lock let go
+    and the file closed, in that order, so no sweep takes the file's lock
+    while the folder still stands."""
+    if lock is not None:
+        ask(["rm", "-rf", lock])
+    try:
+        fcntl.flock(held, fcntl.LOCK_UN)
+    finally:
+        os.close(held)
 
 
 def sweep(start, dry, stamp="none"):
@@ -897,8 +956,8 @@ def sweep(start, dry, stamp="none"):
     folder = os.path.join(root, FOLDER)
     if not os.path.isdir(folder) or os.path.islink(folder):
         return None
-    lock = os.path.join(folder, LOCK)
-    if not take(lock):
+    held = take(folder)
+    if held is None:
         return HELD
     try:
         stamped = os.path.join(folder, STAMP)
@@ -912,7 +971,7 @@ def sweep(start, dry, stamp="none"):
                 return None
         return swept(root, folder, dry)
     finally:
-        ask(["rm", "-rf", lock])
+        release(held, os.path.join(folder, LOCK))
 
 
 def swept(root, folder, dry):
@@ -1155,7 +1214,8 @@ def by_hand(start, dry):
         return ("sweep: " + start + " is in no checkout of this project with a " + FOLDER
                 + " folder, so nothing was judged.\n")
     if text == HELD:
-        return "sweep: another sweep holds " + LOCK + ", so this one did nothing.\n"
+        return ("sweep: another sweep holds the lock, " + HOLD + "'s or " + LOCK
+                + "'s, so this one did nothing.\n")
     return text
 
 

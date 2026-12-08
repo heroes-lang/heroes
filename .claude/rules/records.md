@@ -622,7 +622,12 @@ runs long finished, every one removed by hand. The executor is
 `.claude/worktrees/.sweep-stamp`, on a submitted
 prompt, both `async` in `.claude/settings.json`, so no prompt waits on it and no
 timeout cuts a removal in half; two sweeps never run at once (the lock
-`.claude/worktrees/.sweep-lock`). By hand, `python3 .claude/hooks/sweep.py
+`.claude/worktrees/.sweep-lock` until 2026-12-08, read as a dead sweep's past
+30 minutes, so a sweep the machine's sleep had suspended ran beside a second
+when it woke, defect 3080; since then the system's `flock` on
+`.claude/worktrees/.sweep-hold`, which a suspended sweep still holds and the
+system lets go when the sweep's process ends, the folder kept beside it for a
+sweep older than that repair). By hand, `python3 .claude/hooks/sweep.py
 --dry-run` says what it would do and does nothing, `--sweep` does it. **What it
 removes**, each only where every condition holds, a question the system does not
 answer keeping the thing:

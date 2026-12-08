@@ -3190,6 +3190,63 @@ class Sweep(unittest.TestCase):
         self.assertFalse(os.path.lexists(lane), said)
         self.assertFalse(os.path.lexists(lock))
 
+    def holder(self):
+        """A process that takes the sweep's lock as a sweep does, says so, and
+        stops itself, as the machine's sleep suspends a sweep."""
+        child = subprocess.Popen(
+            [sys.executable, "-I", "-c",
+             "import os, signal, sys; sys.path.insert(0, sys.argv[1]); import sweep; "
+             "held = sweep.take(sys.argv[2]); print('held' if held is not None else 'refused', flush=True); "
+             "os.kill(os.getpid(), signal.SIGSTOP)", HOOKS, self.folder],
+            stdout=subprocess.PIPE, text=True)
+        self.addCleanup(lambda: (child.poll() is None and child.kill(), child.wait(), child.stdout.close()))
+        self.assertEqual(child.stdout.readline().strip(), "held")
+        return child
+
+    def test_a_suspended_sweep_holds_its_lock_past_thirty_minutes(self):
+        """Defect 3080: a sweep the machine's sleep suspended is alive when it
+        wakes, so its lock is held whatever its age; the system lets it go
+        when the process ends, and the folder it left is taken at once."""
+        lane = aged(sweep_lane(self.root, "lane-sleep"))
+        quiet_branch(self.root, "lane-sleep")
+        child = self.holder()
+        lock = os.path.join(self.folder, sweep.LOCK)
+        self.assertTrue(os.path.isfile(os.path.join(lock, sweep.HOLDER)))
+        aged(lock, hours=1)
+        self.assertEqual(self.run_sweep(), sweep.HELD)
+        self.assertIn("another sweep holds the lock", sweep.by_hand(self.root, dry=True))
+        self.assertTrue(os.path.isdir(lane))
+        child.kill()
+        child.wait()
+        self.assertTrue(os.path.isdir(lock))
+        said = self.run_sweep()
+        self.assertFalse(os.path.lexists(lane), said)
+        self.assertFalse(os.path.lexists(lock))
+        self.assertTrue(os.path.isfile(os.path.join(self.folder, sweep.HOLD)))
+
+    def test_a_dead_sweeps_folder_with_its_id_is_taken_young_and_an_older_sweeps_is_not(self):
+        """The folder alone, as a sweep older than defect 3080's repair takes
+        it: with a process id inside, its maker held the file's lock and no
+        longer does, so it died; with none, an older sweep's, kept until 30
+        minutes as that sweep keeps it."""
+        lock = os.path.join(self.folder, sweep.LOCK)
+        os.mkdir(lock)
+        write(os.path.join(lock, sweep.HOLDER), "1\n")
+        self.assertNotEqual(sweep.sweep(self.root, dry=True), sweep.HELD)
+        self.assertFalse(os.path.lexists(lock))
+        os.mkdir(lock)
+        self.assertEqual(sweep.sweep(self.root, dry=True), sweep.HELD)
+        self.assertTrue(os.path.isdir(lock))
+
+    def test_a_second_take_beside_a_live_one_is_refused_and_takes_after_its_release(self):
+        held = sweep.take(self.folder)
+        self.assertIsNotNone(held)
+        self.assertIsNone(sweep.take(self.folder))
+        sweep.release(held, os.path.join(self.folder, sweep.LOCK))
+        again = sweep.take(self.folder)
+        self.assertIsNotNone(again)
+        sweep.release(again, os.path.join(self.folder, sweep.LOCK))
+
     def test_outside_every_tree_nothing_is_judged(self):
         self.assertIsNone(sweep.sweep(fresh("hooks-sweep-none-"), dry=True))
         self.assertIn("nothing was judged", sweep.by_hand(fresh("hooks-sweep-none-"), dry=True))
