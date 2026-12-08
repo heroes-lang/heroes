@@ -1070,6 +1070,68 @@ static DWORD hero_run_win_slice(int64_t left) {
     return (DWORD)(left < HERO_RUN_WAIT_MOST ? left : HERO_RUN_WAIT_MOST);
 }
 
+/* **A CHILD INHERITS ITS OWN THREE STREAMS AND NOTHING ELSE** (defect 3157,
+ * 2026-12-08). `CreateProcessW` with `bInheritHandles` alone hands the child
+ * every inheritable handle this process holds at that instant, and the C
+ * runtime's `fopen` opens an inheritable one, as `CreateFileA` does each
+ * child's streams below. So while a thread of this process read a file, or
+ * had just opened the streams of its own child, a child another thread
+ * started at that instant held the handle until it exited, and the first
+ * thread's removal of the file, refused for a sharing violation the whole
+ * time, gave up after its retries and left the name: defect 3154's six
+ * builds in one process on the Windows box left
+ * `runtime-reached.d.4436-58.tmp`, a dependency listing clang wrote and
+ * this process read and removed, and in 2 of 22 runs before it the staged
+ * name of the runtime's object. A process of its own, defect 134's six, did
+ * not (0 of 20). So the child is given a list,
+ * `PROC_THREAD_ATTRIBUTE_HANDLE_LIST`, holding inheritable copies of its
+ * three streams, as `platform/hero_proc.c` launches. `given` receives the
+ * copies, which the caller closes with `hero_run_win_streams_free` after the
+ * launch, and `room` holds the list; NULL where a copy or the list cannot be
+ * made, every copy closed, and the caller launches as before: the list is a
+ * guard, as the job is. */
+typedef union {
+    unsigned char bytes[512];
+    void *aligned;
+} HeroRunWinRoom;
+
+static void hero_run_win_streams_free(LPPROC_THREAD_ATTRIBUTE_LIST attributes, HANDLE given[3]) {
+    if (attributes != NULL) DeleteProcThreadAttributeList(attributes);
+    for (int which = 0; which < 3; which += 1) {
+        if (given[which] != NULL) CloseHandle(given[which]);
+        given[which] = NULL;
+    }
+}
+
+static LPPROC_THREAD_ATTRIBUTE_LIST hero_run_win_streams_only(const STARTUPINFOW *startup, HANDLE given[3],
+                                                              HeroRunWinRoom *room) {
+    HANDLE streams[3] = {startup->hStdInput, startup->hStdOutput, startup->hStdError};
+    for (int which = 0; which < 3; which += 1) {
+        given[which] = NULL;
+        if (streams[which] == NULL || streams[which] == INVALID_HANDLE_VALUE ||
+            !DuplicateHandle(GetCurrentProcess(), streams[which], GetCurrentProcess(), &given[which], 0, TRUE,
+                             DUPLICATE_SAME_ACCESS)) {
+            given[which] = NULL;
+            hero_run_win_streams_free(NULL, given);
+            return NULL;
+        }
+    }
+    SIZE_T size = 0;
+    /* Asked for its size first, which fails by design and sets it. */
+    (void)InitializeProcThreadAttributeList(NULL, 1, 0, &size);
+    LPPROC_THREAD_ATTRIBUTE_LIST attributes = (LPPROC_THREAD_ATTRIBUTE_LIST)room->bytes;
+    if (size == 0 || size > sizeof room->bytes || !InitializeProcThreadAttributeList(attributes, 1, 0, &size)) {
+        hero_run_win_streams_free(NULL, given);
+        return NULL;
+    }
+    if (!UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, given, 3 * sizeof given[0],
+                                   NULL, NULL)) {
+        hero_run_win_streams_free(attributes, given);
+        return NULL;
+    }
+    return attributes;
+}
+
 /* **THE WINDOWS WATCHDOG'S WAIT** (defect 2512): `process` waited for at most
  * `limit_ms` on the clock above, 0 waiting for ever, in waits of at most
  * HERO_RUN_WAIT_MOST each; WAIT_TIMEOUT once the clock says the limit has
@@ -2428,16 +2490,33 @@ int64_t hero_run_go(const char *program, const char *in_path,
      * one, NULL for this process's own; the program and its search are read
      * in this process's folder whichever it is (panel 248's R3, measured on
      * the box). */
+    /* The child's own three streams alone, as inheritable copies in a list
+     * (`hero_run_win_streams_only`, defect 3157); as before where the list
+     * cannot be made. */
+    HANDLE given[3] = {NULL, NULL, NULL};
+    HeroRunWinRoom room;
+    LPPROC_THREAD_ATTRIBUTE_LIST attributes = hero_run_win_streams_only(&startup, given, &room);
+    STARTUPINFOEXW listed;
+    memset(&listed, 0, sizeof listed);
+    listed.StartupInfo = startup;
+    listed.StartupInfo.cb = sizeof listed;
+    listed.lpAttributeList = attributes;
+    listed.StartupInfo.hStdInput = given[0];
+    listed.StartupInfo.hStdOutput = given[1];
+    listed.StartupInfo.hStdError = given[2];
     BOOL started = CreateProcessW(NULL, wide_line, NULL, NULL, TRUE,
                                   (job != NULL ? CREATE_SUSPENDED : 0) |
-                                      (env_block != NULL ? CREATE_UNICODE_ENVIRONMENT : 0),
-                                  env_block, folder_wide, &startup, &child);
+                                      (env_block != NULL ? CREATE_UNICODE_ENVIRONMENT : 0) |
+                                      (attributes != NULL ? EXTENDED_STARTUPINFO_PRESENT : 0),
+                                  env_block, folder_wide, attributes != NULL ? &listed.StartupInfo : &startup,
+                                  &child);
     /* **Read on the very next line, because every call below resets it.**
      * `CloseHandle` succeeding sets the thread's last error to 0 on some
      * Windows versions, so a `GetLastError` after the cleanup answers about the
      * cleanup. This is the number the caller wants and the only place it is
      * still true. */
     if (!started) hero_run_why_code = (int64_t)GetLastError();
+    hero_run_win_streams_free(attributes, given);
     /* A folder removed between the question above and the launch is still
      * the folder's refusal: `CreateProcessW` answers ERROR_DIRECTORY for it. */
     bool folder_refused = !started && folder_wide != NULL && hero_run_why_code == (int64_t)ERROR_DIRECTORY;

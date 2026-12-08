@@ -295,10 +295,15 @@ function probe_failed(index: i64, step: str, words: str) -> i64
 # kept, so a run where none raced cannot pass; and no private name is left in
 # the probes' folders, the PDB each probe's link leaves on Windows included
 # since defect 3155's repair (`publish.discard_linked`; until then it was
-# passed over here). One left elsewhere is printed and not judged: the runtime's
-# object, which the six publish beside them, left its private name once on the
-# Windows box after this repair (2026-12-05), a cause of its own.
-test "six builds probing one cold unit's header constants at once over one build/ all succeed, and leave no private name in the probes' folders (defect 3154)"
+# passed over here). One left elsewhere was printed and not judged until
+# defect 3157's repair: the runtime's object, which the six publish beside
+# them, left its private name on the Windows box after this repair
+# (2026-12-05), and a dependency listing clang wrote did too (2026-12-08),
+# each held by a child another of the six had started at that instant, which
+# inherited this process's open handle on it. Since then a child inherits its
+# own three streams alone (`runtime/parts/run.c`), and every private name of
+# the folder is judged.
+test "six builds probing one cold unit's header constants at once over one build/ all succeed, and leave no private name behind (defect 3154)"
     dir = TOGETHER + "-" + process.pid().to_str()
     assert !process.remove_tree(dir).is_err()
     assert !process.remove_tree(dir + "-notes").is_err()
@@ -337,14 +342,12 @@ test "six builds probing one cold unit's header constants at once over one build
     )
     assert values >= 2 && initialisers >= 2
 
-    # No private name in the probes' folders, a probe's PDB included since
-    # defect 3155: until then the box left one per probe run there.
+    # No private name anywhere in the folder: in the probes' folders a
+    # probe's PDB included since defect 3155, and beside them since defect
+    # 3157, the runtime's staged object and a listing clang wrote among them.
     for path in process.files_under(dir).must()
         if strings.holds(text: path, needle: ".tmp")
-            if strings.holds(text: path, needle: "/value-") || strings.holds(text: path, needle: "/init-")
-                print("defect 3155: a private name left in a probe's folder: " + path)
-                assert false
-            else
-                print("defect 3154: a private name left outside the probes' folders, not judged here: " + path)
+            print("defects 3155 and 3157: a private name left: " + path)
+            assert false
 
     assert !process.remove_tree(dir).is_err()
