@@ -28,6 +28,7 @@ trees are records and treats them accordingly, and `records/appended` is what
 makes this section a rule rather than a sentence: it went unperformed until
 2026-09-12, and `5bf3ebdb` had already removed a line from the record with every
 suite green.
+
 ## A tree of entries: one file each, and no map
 
 **A new entry is a NEW FILE**, `YYYY-MM-DD-HHMM-<slug>.md`, in
