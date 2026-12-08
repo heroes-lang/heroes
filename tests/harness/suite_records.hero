@@ -500,6 +500,8 @@ constant REFUSED: [str]
         "M-release-readiness"
         "M-language-server"
         "M-editor-support"
+        "M-standalone-toolchain"
+        "M-whole-toolchain"
     ]
 
 # Measured 2026-08-25: 40 rows in the ROADMAP's alias table (39 until
@@ -813,8 +815,15 @@ constant REFUSED: [str]
 # in its `docs/roadmap/names.md` row: `M-emptied-defects` and `M-zero-issues`;
 # `M-index-service` and `M-package-publishing`; `M-frozen-surface` and
 # `M-release-readiness`; `M-language-server` and `M-editor-support`.
+# **104 -> 105 on 2026-12-08**, the chain's re-ordering, by the author's
+# instructions of that day: `M-delivered-toolchain`, entered and opened at
+# row 80, enclosing `M-rebel-packages-manager`, `M-package-index` and
+# `M-install-channels`, which keep their rows here, retired into it, as
+# `M-standalone-compiler` keeps its own, retired into none. `REFUSED` gains
+# its two runners-up, each refused in its `docs/roadmap/names.md` row:
+# `M-standalone-toolchain` and `M-whole-toolchain`.
 constant ROWS: i64
-    104
+    105
 
 # **`WATCHED` stood here until 2026-09-07 and nothing had read it since
 # 2026-08-19.** It listed `design.md` and `CLAUDE.md` as *"the two documents whose

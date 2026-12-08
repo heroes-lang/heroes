@@ -87,3 +87,13 @@ then the publishing, and this row's opening sitting, which puts the author's var
 beside that choice and rules the engine both rows are built on. `index.heroes-lang.org` still resolved
 to nothing on 2026-12-03 (`host`, NXDOMAIN). The row numbers above are those of their dates:
 M-rebel-packages-manager is row 80 since this day, M-homed-issues having entered at 79.
+
+## Retired into M-delivered-toolchain, 2026-12-08
+
+**Retired 2026-12-08 into M-delivered-toolchain**, by the author's instruction of that day
+(`docs/roadmap/scheduling.md`), meant as: *fuse rows 80, 81 and 91 into one single step at this point*,
+then the installation channels with them and row 91 left out. The index a package is fetched from is
+that row's, at row 80, and so is this page's opening sitting with everything it is handed above: the
+engine, the author's choice of 2026-11-17 beside the variant of 2026-11-23, and the facts of each day.
+This page is read there and keeps its text at its dates. M-published-packages, the publishing split from
+this row on 2026-12-03, is row 81 since this day and waits on the same sitting.

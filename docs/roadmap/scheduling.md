@@ -624,6 +624,63 @@ scheduling: a scheduling changes no language
 design.md says of the QBE backend. § The chain holds 93 rows with no gap, by a
 count over the table: 78 `done`, one `**OPEN**` and 14 `scheduled`.
 
+**2026-12-08, three rows fused into one and one retired, by the author's
+instructions**, given in conversation while row 80, M-rebel-packages-manager,
+was being planned. The coordinator had begun the measurement that row's page
+asks, in a lane, and the author stopped it, meant as: *wait, the package
+manager is a command of the compiler, so it cannot take Rebel, by rule*; and
+then, meant as: *this is a higher-level decision; I need opinions, not big
+measurements: bringing Rebel into the compiler would spare us external
+dependencies, but would break the no-standard-library promise for good*. What
+followed, in the same conversation:
+
+- **Rebel never enters the compiler, the package manager included.** Feature
+  2315 is refused and decision 6's one exception withdrawn
+  (`.claude/rules/rebel.md`): `heroes add` and `heroes fetch` stay as
+  M-package-manager delivered them, over C, `curl` and `git` run as programs.
+- **No second binary.** The author's alternative, the package manager's
+  commands taken out as Cargo stands beside rustc and managing Rebel's
+  versions too, was weighed and left: CLAUDE.md § 10 refuses a second binary,
+  a program's catalogue already pins every package it takes, Rebel among
+  them, and `heroes` is a release tag built from its seed. Whether a package
+  must also name the oldest `heroes` it builds with is unrun, and the opening
+  sitting's.
+- **M-standalone-compiler (91) retired into none**, meant as: *I have only one
+  doubt about the standalone compiler, because those licence questions are
+  paid at once; look quickly at what Go and the others did, whether they took
+  these things in or not, and otherwise we move past that autonomy; we
+  already took clang for granted when we took QBE out*; then, meant as:
+  *retire it, like QBE*. Read on the web that day, each in the project's own
+  documentation: Go's cgo asks for gcc or clang on the machine; Rust's
+  `x86_64-pc-windows-msvc` target asks for the Visual Studio Build Tools and
+  the Windows SDK, under Visual Studio's licence; Nim asks for a C compiler,
+  which its Windows installer downloads as MinGW; of those read, Zig alone
+  carries the headers and stubs of glibc, musl, mingw-w64 and macOS; Apple's
+  SDK is not redistributable, read second-hand, and osxcross and xwin each
+  download it on the user's machine. Unconfirmed that day: Go's own linker,
+  V over TinyCC, Rust on Linux and macOS, and Microsoft's own terms. Task
+  2232, that row's opening, closes with it.
+- **M-rebel-packages-manager (80), M-package-index (81) and
+  M-install-channels (86) fused into M-delivered-toolchain**, which enters at
+  80 and opens there, meant as: *fuse rows 80, 81 and 91 into one single step
+  at this point*; then, meant as: *and perhaps you must fuse in the
+  installation channels too, like brew; but it is the one big step for this
+  matter*; and, once row 91 had left, the three. Its first name,
+  `M-standalone-toolchain`, left with row 91.
+- **The opening sitting's first question**, meant as: *but I would still
+  evaluate doing without git and curl, above all curl*. A question rather
+  than a premise; the row's page carries it beside the index's engine, the
+  channels' shape and design.md's sentences.
+- **What keeps its order**: M-published-packages (81), M-compared-languages
+  (82), M-deployable-binary (83), M-promised-surface (84), M-online-compiler
+  (85), M-served-editors (86), M-publication-gate (87), M-launch-posts (88),
+  M-microcontroller-verdict (89) and M-guide-book (90).
+
+No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820);
+design.md's sentences on the exception go to the opening sitting. § The chain
+holds 90 rows with no gap, by a count over the table: 78 `done`, two
+`**OPEN**` and 10 `scheduled`.
+
 ---
 
 **What used to stand under the ROADMAP lives in `docs/roadmap/`** since
