@@ -40,18 +40,19 @@
 #
 # **A name whose definition stands in a file `clang -M` lists for its
 # group's header read alone** (`declared_ask.listed`, defect 2429's own
-# listing), the two paths read lexically (`package_reads.lexical`) as a
-# header's file is compared elsewhere, is that group's own door wherever it
-# was first read: the program reaches its own group's definition. A name
-# with no definition, a function's `static` declaration alone or an object's
-# tentative ones, has no file, and its capture stands; so does every capture
-# where clang could not be asked. A file reached by two spellings clang
-# keeps apart, a link and its target, is two files here, and the capture
-# stands: a refusal, never a program let through.
+# listing), the two paths asked what file each names (`cli/same_file.hero`),
+# is that group's own door wherever it was first read: the program reaches
+# its own group's definition. A name with no definition, a function's
+# `static` declaration alone or an object's tentative ones, has no file, and
+# its capture stands; so does every capture where clang could not be asked.
+# A file reached by two spellings, a link and its target, a second name of
+# it or a path through `..`, is the one file clang read, as its guard
+# skipping the second include says; until defect 3203 the two paths were
+# read lexically, and a link was two files here.
 
 use cli/declared_ask
 use cli/order_trial
-use cli/package_reads
+use cli/same_file
 use cli/static_ask
 use cli/static_names
 use cli/strings
@@ -102,7 +103,7 @@ function homed(t: toolchain.Toolchain, words: [str], headers: [str], named: [sta
         if listings[one.header].is_err()
             listings[one.header] @ alone(t, words: words, header: one.header)
 
-        if among(listings[one.header].must(), path: place.must())
+        if same_file.among(listings[one.header].must(), path: place.must())
             out[one.name] @ true
 
     return out
@@ -173,16 +174,6 @@ function noted(rows: [str], after: i64) -> str?
 
     return fail(code: "none", msg: "clang named no definition")
 
-# Whether `path` is among `paths`, each read lexically.
-function among(paths: [str], path: str) -> bool
-    wanted = package_reads.lexical(path)
-
-    for one in paths
-        if package_reads.lexical(one) == wanted
-            return true
-
-    return false
-
 ## Tests
 
 # Clang's words on this Mac (clang 21) for `through.h` reaching `lib.h` by
@@ -224,9 +215,10 @@ test "each name is asked static on its line 1 and redeclared with an attribute o
     assert got[got.len() - 1] == "#pragma clang diagnostic pop"
 
 # `clang -M` lists a file a quoted include found beside its includer as
-# `lib.h` and a note names it `./sub/../lib.h`: one file, read lexically.
-test "a definition's file is among a header's files read lexically, two spellings of one path alike"
-    assert among(["lib.h", "/usr/include/stdint.h"], path: "./sub/../lib.h")
-    assert among(["t/g/top.h", "t/g/sub.h"], path: "t\\g\\.\\sub.h")
-    assert !among(["math.h", "/usr/include/math.h"], path: "./door.h")
-    assert !among([], path: "lib.h")
+# `lib.h` and a note names it `./sub/../lib.h`: one file, by its identity
+# where it is there and by its spelling where it is not (`cli/same_file`).
+test "a definition's file is among a header's files, two spellings of one path alike (defect 3203)"
+    assert same_file.among(["lib.h", "/usr/include/stdint.h"], path: "./nowhere/../lib.h")
+    assert same_file.among(["t/g/top.h", "t/g/sub.h"], path: "t\\g\\.\\sub.h")
+    assert !same_file.among(["math.h", "/usr/include/math.h"], path: "./door.h")
+    assert !same_file.among([], path: "lib.h")

@@ -20,8 +20,8 @@ use cli/compiling
 use cli/deps
 use cli/opening
 use cli/package_reads
+use cli/same_file
 use cli/strings
-use emit/clang_place
 
 # The note where `reader`, module `module`'s unit, reads another file of the
 # header of record `decl` than the record's own module does, both named;
@@ -32,14 +32,17 @@ function two_files(a: agreed_layout.Asking, reader: str, module: str, decl: i64,
     here = read_for(a, module: module, header: header, @memo)
     theirs = read_for(a, module: owner, header: header, @memo)
 
-    if here.len() == 0 || theirs.len() == 0 || here == theirs
+    if here.len() == 0 || theirs.len() == 0 || same_file.same(first: here, second: theirs)
         return ""
-    return reader + " reads `" + header + "` as `" + clang_place.slashed(here) + "`, and module `" + agreed_layout.module_name(a, component: owner) + "` reads it as `" + clang_place.slashed(theirs) + "`: two files of one name, not one file read two ways, so what changes the record is the first file, which a folder " + reader + " searches holds before the second's: rename or move it, or name no such folder for this build"
+    return reader + " reads `" + header + "` as `" + package_reads.lexical(here) + "`, and module `" + agreed_layout.module_name(a, component: owner) + "` reads it as `" + package_reads.lexical(theirs) + "`: two files of one name, not one file read two ways, so what changes the record is the first file, which a folder " + reader + " searches holds before the second's: rename or move it, or name no such folder for this build"
 
-# The file `module`'s unit reads for `header`, read lexically: the first row
-# of `clang -M` over a unit opening with that header alone, under the unit's
-# own probe words, whose path is the header's name or ends in it; "" where
-# the build plans no unit for the module or clang lists nothing.
+# The file `module`'s unit reads for `header`, as clang wrote it: the first
+# row of `clang -M` over a unit opening with that header alone, under the
+# unit's own probe words, whose path read lexically is the header's name or
+# ends in it; "" where the build plans no unit for the module or clang lists
+# nothing. Two units' answers are one file where the file system says so
+# (`cli/same_file.hero`, defect 3203), a link or a path through `..` among
+# them, never where their spellings alone agree or differ.
 function read_for(a: agreed_layout.Asking, module: str, header: str, @memo: {str: str}) -> str
     plan = agreed_layout.plan_of(a, module: module)
 
@@ -57,7 +60,8 @@ function read_for(a: agreed_layout.Asking, module: str, header: str, @memo: {str
     return named_row(listing: listing.must(), header: header)
 
 # The first row of a listing, `<digest> <path>` after the digest of them all,
-# whose path read lexically is `header`'s or ends in `/` and it; "" for none.
+# whose path read lexically is `header`'s or ends in `/` and it, as clang
+# wrote it, so the file it names is asked of that path; "" for none.
 function named_row(listing: str, header: str) -> str
     wanted = package_reads.lexical(header)
     first: bool @= true
@@ -72,15 +76,17 @@ function named_row(listing: str, header: str) -> str
             lexical = package_reads.lexical(path.must())
 
             if lexical == wanted || strings.ends_with(text: lexical, suffix: "/" + wanted)
-                return lexical
+                return path.must()
 
     return ""
 
 ## Tests
 
-test "the file a listing names for a header is its first row of that name, the digest line and other files passed over"
+test "the file a listing names for a header is its first row of that name as clang wrote it, the digest line and other files passed over (defect 3203)"
     listing = "0123456789abcdef\n0123456789abcdef /sdk/SDKSettings.json\n0123456789abcdef aainc/fq2636.h\n0123456789abcdef /usr/include/stdint.h\n0123456789abcdef pcinc/fq2636.h\n"
     assert named_row(listing: listing, header: "fq2636.h") == "aainc/fq2636.h"
     assert named_row(listing: listing, header: "stdint.h") == "/usr/include/stdint.h"
     assert named_row(listing: listing, header: "q2636.h") == ""
     assert named_row(listing: "0123456789abcdef\n", header: "fq2636.h") == ""
+    spelled = "0123456789abcdef\n0123456789abcdef ./aa/../aainc/fq2636.h\n"
+    assert named_row(listing: spelled, header: "fq2636.h") == "./aa/../aainc/fq2636.h"

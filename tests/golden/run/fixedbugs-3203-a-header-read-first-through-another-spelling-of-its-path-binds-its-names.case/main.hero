@@ -1,0 +1,24 @@
+# fixedbugs, defect 3203, lane b-ffi2, 2026-12-09.
+#
+# `through.h` defines `lib.h`'s switch and includes it as `sub/../lib.h`, so
+# the unit read `lib.h`'s declarations there, under its guard, before the
+# group naming `lib.h`; `clang -M` lists that file as `sub/../lib.h` and
+# `lib.h` read alone as `lib.h`. Defect 2429's question, whether the opening
+# before the group read the group's own file, compared the two spellings,
+# which read `./` and never `..`, and refused this correct program,
+# `ffi_unknown_name`, *`lib.h` declares no `extra` — `through.h` does*. A
+# file is asked what it is on its device since (`cli/same_file.hero`): one
+# file, and it builds. A link to `lib.h`, a second name of it, a link to its
+# folder and its absolute path are the same shape, held by that module's
+# test, since a link made in a case is one the `emission` form, which builds
+# a case where it stands, would not find. It prints 7 + 1 + 1.
+
+extern "through.h"
+    constant WANT_EXTRA: i64
+
+extern "lib.h"
+    function extra() -> i64
+    function plain() -> i64
+
+function main()
+    print(extra() + plain() + WANT_EXTRA)

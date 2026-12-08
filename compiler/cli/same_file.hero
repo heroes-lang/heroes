@@ -1,0 +1,101 @@
+# Whether two paths clang printed name one file, asked of the file system
+# before their spellings (design.md §4.19, §4.17; defect 3203, 2026-12-09).
+#
+# **Clang names a file by the spelling that reached it, and reads it by what
+# it is.** `#include "sub/../lib.h"` beside a folder `sub`, a symbolic link
+# `lib-link.h` to `lib.h`, a second name `lib-hard.h` of it, `LIB.h` on a
+# volume that folds case, `dirlink/lib.h` through a link to the folder, the
+# absolute path: clang opens `lib.h` each time, the guard of the first
+# reading skipping the second, and `clang -M` lists each spelling as it was
+# written. Read lexically, the first is `lib.h` only where `sub` is no link
+# itself, and every other one is a file of its own: defect 2429's question,
+# whether the opening before a header's rung read the header's own file,
+# refused a correct program with a false message (`cli/declared_again.hero`,
+# measured on this Mac, clang 21, each of the six; `./lib.h` alone built).
+#
+# **So a file is what the file system says it is**: its device and its
+# number on that device, every link followed, `st_dev` and `st_ino` on POSIX
+# and the volume's serial and the file's id on Windows (`hero_fs_identity`,
+# `runtime/parts/replace.c`, which `module/package_folder.hero` asks of a
+# folder), the identity clang's own file manager tells one file from another
+# by. Two paths of one identity are one file and two paths of two identities
+# two files, whatever their spellings say. Only where either cannot be asked,
+# a path that is gone or that names no file, are the two spellings compared,
+# read lexically (`package_reads.lexical`), as every comparison here was
+# until defect 3203. Every path asked is one clang printed, relative to the
+# folder it ran in, which is this compiler's own; asked on a refusal's path
+# alone, a `stat` a path beside the clang runs that path already makes.
+
+use cli/files
+use cli/package_reads
+use cli/process
+
+# `lent`: the call reads the path while it runs and keeps nothing.
+extern "hero_os.h"
+    function hero_fs_identity(path: cstr lent) -> str
+
+# Whether `first` and `second` name one file.
+function same(first: str, second: str) -> bool
+    return among([first], path: second)
+
+# Whether `paths` holds the file `path` names: one of the same identity, or,
+# where the file system cannot answer for one of the two, one of the same
+# spelling read lexically.
+function among(paths: [str], path: str) -> bool
+    wanted = identity(path)
+    spelled = package_reads.lexical(path)
+
+    for one in paths
+        own: str @= ""
+
+        if wanted != ""
+            own @ identity(one)
+
+        if own != "" && own == wanted || own == "" && package_reads.lexical(one) == spelled
+            return true
+
+    return false
+
+# What `path` names on its device, every link followed; "" where the file
+# system will not say.
+function identity(path: str) -> str
+    return hero_fs_identity(path: path.cstr())
+
+## Tests
+
+constant SCRATCH: str
+    "build/selftest-same-file"
+
+# Defect 3203's shapes, made under `build/`: a path through `..`, a second
+# name of the file, a symbolic link to it and one to its folder are one
+# file, and the other case where the volume folds it; another file of the
+# same bytes is another. A shape a system lacks is asked where it has it.
+# Two spellings of a path that names nothing are compared as written.
+test "two paths are one file by its identity, and only a path naming nothing by its spelling (defect 3203)"
+    assert !process.remove_tree(SCRATCH).is_err()
+    assert !process.mkdir_all(SCRATCH + "/sub").is_err()
+    lib = SCRATCH + "/lib.h"
+    assert !write_file(path: lib, text: "#define L 1\n").is_err()
+    assert !write_file(path: SCRATCH + "/copy.h", text: "#define L 1\n").is_err()
+    assert identity(lib) != "" && identity(SCRATCH + "/nothing.h") == ""
+    assert same(first: lib, second: SCRATCH + "/sub/../lib.h") && same(first: SCRATCH + "/./lib.h", second: lib)
+    assert same(first: files.resolved(lib).must(), second: lib)
+    assert !same(first: lib, second: SCRATCH + "/copy.h")
+    assert among([SCRATCH + "/copy.h", SCRATCH + "/sub/../lib.h"], path: lib)
+    assert !among([SCRATCH + "/copy.h"], path: lib) && !among([], path: lib)
+
+    if !files.second_name(existing: lib, name: SCRATCH + "/hard.h").is_err()
+        assert same(first: SCRATCH + "/hard.h", second: lib)
+
+    if !files.symbolic_link(target: "lib.h", name: SCRATCH + "/link.h").is_err()
+        assert same(first: SCRATCH + "/link.h", second: lib)
+
+    if !files.symbolic_link(target: ".", name: SCRATCH + "/here").is_err()
+        assert same(first: SCRATCH + "/here/lib.h", second: lib)
+
+    if files.entry(SCRATCH + "/LIB.h") == .file
+        assert same(first: SCRATCH + "/LIB.h", second: lib)
+    assert among(["nowhere/a.h", "nowhere/./b.h"], path: "nowhere/x/../b.h")
+    assert among(["top.h", "sub.h"], path: "./sub.h") && among(["C:\\nowhere\\b.h"], path: "C:/nowhere/b.h")
+    assert !among(["nowhere/a.h"], path: "nowhere/b.h") && !among(["sub.h"], path: "./other/sub.h")
+    assert !process.remove_tree(SCRATCH).is_err()

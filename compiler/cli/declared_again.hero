@@ -23,7 +23,11 @@
 # which no reading of the header apart can tell, and nothing is refused.
 # Asked by `clang -M`, which lists each file once in the order clang entered
 # it: the header's path is the first file its include alone enters, and the
-# question is whether the files the opening before its rung reads hold it.
+# question is whether the files the opening before its rung reads hold it,
+# each file asked what it is and never how a listing spells it
+# (`cli/same_file.hero`): until defect 3203 the two listings were compared
+# as written, so a header the opening reached as `sub/../lib.h`, through a
+# link or by its absolute path was told it declares nothing it declared.
 #
 # **And one last ask before a refusal stands**: the header read where the
 # unit reads it, every header before it first, each name renamed by a macro
@@ -43,10 +47,9 @@
 use cli/declared_ask
 use cli/declared_ladder as ladder
 use cli/declared_place
-use cli/strings
+use cli/same_file
 use cli/toolchain
 use emit/c_text
-use emit/clang_place
 
 # A name asked again: its binding's index, what is asked, and the rung that
 # first declares it.
@@ -114,7 +117,7 @@ function refused(t: toolchain.Toolchain, words: [str], read: str, q: ladder.Ques
     groups = groups_before(q, at: at)
     opened = declared_ask.listed(t, words: words, text: ladder.opening_text(groups))
 
-    if opened.is_err() || among(opened.must(), path: own.must()[0])
+    if opened.is_err() || same_file.among(opened.must(), path: own.must()[0])
         return none
     left = unrenamed(t, words: words, read: read, q: q, at: at, told: out)
 
@@ -132,7 +135,7 @@ function unplaced(t: toolchain.Toolchain, words: [str], groups: [str], header: s
     for one in told
         place = places[index]
 
-        if place.is_err() || !among(own, path: place.must())
+        if place.is_err() || !same_file.among(own, path: place.must())
             out @ out.push(one)
         index @ index + 1
 
@@ -218,42 +221,6 @@ function declares(candidates: [Candidate], rung: i64) -> bool
 
     return false
 
-# Whether `paths` holds `path`, each read by `normal`.
-function among(paths: [str], path: str) -> bool
-    wanted = normal(path)
-
-    for one in paths
-        if normal(one) == wanted
-            return true
-
-    return false
-
-# A path as two of clang's answers compare: every separator a `/`, and a
-# `./` that names the directory it stands in read as nothing, since `clang
-# -M` lists a file a quoted include found beside its includer as `sub.h`
-# and a note under an error names the same file `./sub.h` (measured
-# 2026-11-10, clang 21).
-function normal(path: str) -> str
-    out: str @= clang_place.slashed(path)
-
-    while strings.starts_with(text: out, prefix: "./")
-        out @ out.slice(from: 2, to: out.len())
-
-    parts: [str] @= []
-    start: i64 @= 0
-    at: i64 @= 0
-
-    while at <= out.len()
-        if at == out.len() || out[at] == '/'
-            part = out.slice(from: start, to: at)
-
-            if part != "."
-                parts @ parts.push(part)
-            start @ at + 1
-        at @ at + 1
-
-    return parts.join("/")
-
 ## Tests
 
 # **Only a group's rung before the header is read again, and never one that
@@ -268,6 +235,3 @@ test "a header is asked again after the groups before it, the declarers and the 
     seeded = [Candidate(index: 0, asked: asked[0], declarer: 1)]
     assert earlier(q, at: 4, candidates: seeded) == ["first.h", "math.h"]
     assert holds([0, 1], state: 1) && !holds([0, 2], state: 1)
-    assert among(["/inc/a.h", "C:\\inc\\b.h"], path: "C:/inc/b.h") && !among(["/inc/a.h"], path: "/inc/b.h")
-    assert among(["top.h", "sub.h"], path: "./sub.h") && among(["/inc/./x.h"], path: "/inc/x.h") && normal("././a/./b.h") == "a/b.h"
-    assert !among(["sub.h"], path: "./other/sub.h")
