@@ -455,8 +455,9 @@ record Guess
 # or unassigned character; a symbol touching a letter, or punctuation, a space
 # or a number inside a word; a word that changes script or goes from a small
 # letter to a capital; the letters no single language's alphabet holds, and
-# letters far from that language's proportions, both measured on macOS's
-# localized text of 28 languages, a combining mark being part of the letter
+# letters far from that language's proportions, farther than chance leaves so
+# many letters (defect 3076), both measured on macOS's localized text of 28
+# languages, a combining mark being part of the letter
 # before it, composed with it as NFC composes them; a mark no letter carries, or
 # one of another script than its letter's; a Chinese, Japanese or Korean
 # character outside the first level of its standards, the commonest; kana in
