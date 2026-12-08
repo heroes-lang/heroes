@@ -110,12 +110,15 @@
 #pragma clang diagnostic ignored "-Wattribute-warning"
 #pragma push_macro("SQLITE_OK")
 #undef SQLITE_OK
+#pragma push_macro("sqlite3_libversion")
+#undef sqlite3_libversion
 #pragma push_macro("sqlite3_open")
 #undef sqlite3_open
 #pragma push_macro("sqlite3_prepare_v2")
 #undef sqlite3_prepare_v2
 #include "heroes_standard.h"
 #pragma pop_macro("SQLITE_OK")
+#pragma pop_macro("sqlite3_libversion")
 #pragma pop_macro("sqlite3_open")
 #pragma pop_macro("sqlite3_prepare_v2")
 
@@ -146,6 +149,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
+_Static_assert(HERO_RET_CSTR(sqlite3_libversion()), "heroes-ffi-return sqlite3_libversion cstr");
 _Static_assert(HERO_RET_INT(sqlite3_open(0, 0)), "heroes-ffi-return sqlite3_open i64");
 _Static_assert(HERO_RET_INT(sqlite3_prepare_v2((void *)0, 0, (int32_t)0, 0, 0)), "heroes-ffi-return sqlite3_prepare_v2 i64");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
@@ -170,7 +174,7 @@ HERO_STR_STATIC(hero_str_41b4cad0, ":memory:");
 HERO_STR_STATIC(hero_str_353a8d65, "no database");
 HERO_STR_STATIC(hero_str_5689c81, "select 1");
 
-#line 174 "ffioutparameterguard.c"
+#line 178 "ffioutparameterguard.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -211,7 +215,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 35 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
+#line 41 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_ffioutparameterguard_sqlite3_open(const char * hero_a0, void * * hero_a1) { (void)(sqlite3_open)(hero_a0, (void *)hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_ffioutparameterguard_sqlite3_prepare_v2(void * hero_a0, const char * hero_a1, int32_t hero_a2, void * * hero_a3, const char * * hero_a4) { (void)(sqlite3_prepare_v2)(hero_a0, hero_a1, hero_a2, (void *)hero_a3, hero_a4); }
 #line 113 "<heroes library>"
@@ -223,7 +227,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 227 "ffioutparameterguard.c"
+#line 231 "ffioutparameterguard.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -242,9 +246,9 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 int64_t h_ffioutparameterguard_SQLITE_OK(void);
 void h_ffioutparameterguard_main(void);
 
-#line 34 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
+#line 39 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
 int64_t h_ffioutparameterguard_SQLITE_OK(void) {
-#line 248 "ffioutparameterguard.c"
+#line 252 "ffioutparameterguard.c"
     _Static_assert(HERO_RET_INT(SQLITE_OK), "heroes-ffi-return SQLITE_OK i64");
     _Static_assert(__builtin_constant_p(SQLITE_OK), "heroes-ffi-const SQLITE_OK");
 #pragma clang diagnostic push
@@ -254,9 +258,9 @@ int64_t h_ffioutparameterguard_SQLITE_OK(void) {
 #pragma clang diagnostic error "-Wshift-sign-overflow"
 #pragma clang diagnostic error "-Winteger-overflow"
 #pragma clang diagnostic error "-Wdivision-by-zero"
-#line 34 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
+#line 39 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
     return SQLITE_OK;
-#line 260 "ffioutparameterguard.c"
+#line 264 "ffioutparameterguard.c"
 #pragma clang diagnostic pop
 }
 #pragma clang diagnostic error "-Wreturn-type"
@@ -272,27 +276,27 @@ int64_t h_ffioutparameterguard_SQLITE_OK(void) {
 #pragma clang diagnostic error "-Wimplicit-function-declaration"
 #pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 
-#line 38 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
+#line 44 "tests/golden/fixedbugs/ffi-out-parameter-guard.hero"
 void h_ffioutparameterguard_main(void) {
-#line 38
+#line 44
 #define h0_db (*hero_lend_h0_db)
-#line 38
+#line 44
 #define h1_stmt (*hero_lend_h1_stmt)
-#line 38
+#line 44
 #define h2_tail (*hero_lend_h2_tail)
-#line 38
+#line 44
     void * *const hero_lend_h0_db = (void * *)hero_lend_local(sizeof(void *), "ffioutparameterguard.main", "db"); void * *const hero_lend_h1_stmt = (void * *)hero_lend_local(sizeof(void *), "ffioutparameterguard.main", "stmt"); const char * *const hero_lend_h2_tail = (const char * *)hero_lend_local(sizeof(const char *), "ffioutparameterguard.main", "tail"); int64_t h3_rc; HERO_NODEBUG void *t1, *t8, *t10; HERO_NODEBUG HeroStr t2, t7, t11; HERO_NODEBUG const char *t3, *t9, *t12; HERO_NODEBUG int64_t t4, t5, t14, t15, t16; HERO_NODEBUG _Bool t6, t17; HERO_NODEBUG int32_t t13; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((void *)0); h0_db = t1;
-#line 41
-    t2 = HERO_STR_LIT(hero_str_41b4cad0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 41, 27}; t3 = hero_str_lend_at(t2, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 41, 8}; hero_lend_local_name(hero_lend_h0_db, "sqlite3_open", "db"); t4 = sqlite3_open(hero_cstr_nonnull_at(t3, &hero_here), (void *)&h0_db); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_open"); } t5 = h_ffioutparameterguard_SQLITE_OK(); t6 = t4 != t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
-#line 44
+#line 47
+    t2 = HERO_STR_LIT(hero_str_41b4cad0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 47, 27}; t3 = hero_str_lend_at(t2, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 47, 8}; hero_lend_local_name(hero_lend_h0_db, "sqlite3_open", "db"); t4 = sqlite3_open(hero_cstr_nonnull_at(t3, &hero_here), (void *)&h0_db); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_open"); } t5 = h_ffioutparameterguard_SQLITE_OK(); t6 = t4 != t5; if (t6) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 50
     t8 = ((void *)0); h1_stmt = t8;
-    t9 = ((void *)0); h2_tail = t9;
-    t10 = h0_db; t11 = HERO_STR_LIT(hero_str_5689c81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 46, 42}; t12 = hero_str_lend_at(t11, &hero_here); } t13 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 46, 10}; hero_lend_local_name(hero_lend_h1_stmt, "sqlite3_prepare_v2", "stmt"); hero_lend_local_name(hero_lend_h2_tail, "sqlite3_prepare_v2", "tail"); t14 = sqlite3_prepare_v2(t10, hero_cstr_nonnull_at(t12, &hero_here), t13, (void *)&h1_stmt, &h2_tail); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_prepare_v2"); } h3_rc = t14;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 51, 19}; t9 = (const char *)sqlite3_libversion(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_libversion"); } h2_tail = t9;
+    t10 = h0_db; t11 = HERO_STR_LIT(hero_str_5689c81); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 52, 42}; t12 = hero_str_lend_at(t11, &hero_here); } t13 = ((__INT64_TYPE__)-1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"ffi-out-parameter-guard.hero", "ffi-out-parameter-guard.main", 52, 10}; hero_lend_local_name(hero_lend_h1_stmt, "sqlite3_prepare_v2", "stmt"); hero_lend_local_name(hero_lend_h2_tail, "sqlite3_prepare_v2", "tail"); t14 = sqlite3_prepare_v2(t10, hero_cstr_nonnull_at(t12, &hero_here), t13, (void *)&h1_stmt, &h2_tail); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_prepare_v2"); } h3_rc = t14;
     t15 = h3_rc; t16 = h_ffioutparameterguard_SQLITE_OK(); t17 = t15 == t16; hero_print_bool(t17); hero_print_end(); goto hero_bb4; hero_bb2:
-#line 42
+#line 48
     t7 = HERO_STR_LIT(hero_str_353a8d65); hero_print_str(t7); hero_print_end(); goto hero_bb4; hero_bb3: goto hero_bb1; hero_bb4: hero_lend_local_give(hero_lend_h2_tail); hero_lend_local_give(hero_lend_h1_stmt); hero_lend_local_give(hero_lend_h0_db); return;
-#line 296 "ffioutparameterguard.c"
+#line 300 "ffioutparameterguard.c"
 }
 #undef h0_db
 #undef h1_stmt

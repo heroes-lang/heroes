@@ -154,7 +154,7 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #define HERO_ENTRY_STOP __asm__ volatile("nop")
 #endif
 
-#line 14 "tests/golden/run/fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero"
+#line 18 "tests/golden/run/fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero"
 _Static_assert(sizeof(struct kinds) - __builtin_offsetof(struct kinds, name) != 0, "heroes-ffi-flex Kinds name"); _Static_assert(_Generic(&((struct kinds *)0)->name, _Bool (*)[8]: (sizeof(_Bool) == sizeof(uint8_t) && (((_Bool)-1 < 0) == ((uint8_t)-1 < 0))), char (*)[8]: (sizeof(char) == sizeof(uint8_t) && (((char)-1 < 0) == ((uint8_t)-1 < 0))), signed char (*)[8]: (sizeof(signed char) == sizeof(uint8_t) && (((signed char)-1 < 0) == ((uint8_t)-1 < 0))), short (*)[8]: (sizeof(short) == sizeof(uint8_t) && (((short)-1 < 0) == ((uint8_t)-1 < 0))), int (*)[8]: (sizeof(int) == sizeof(uint8_t) && (((int)-1 < 0) == ((uint8_t)-1 < 0))), long (*)[8]: (sizeof(long) == sizeof(uint8_t) && (((long)-1 < 0) == ((uint8_t)-1 < 0))), long long (*)[8]: (sizeof(long long) == sizeof(uint8_t) && (((long long)-1 < 0) == ((uint8_t)-1 < 0))), unsigned char (*)[8]: (sizeof(unsigned char) == sizeof(uint8_t) && (((unsigned char)-1 < 0) == ((uint8_t)-1 < 0))), unsigned short (*)[8]: (sizeof(unsigned short) == sizeof(uint8_t) && (((unsigned short)-1 < 0) == ((uint8_t)-1 < 0))), unsigned int (*)[8]: (sizeof(unsigned int) == sizeof(uint8_t) && (((unsigned int)-1 < 0) == ((uint8_t)-1 < 0))), unsigned long (*)[8]: (sizeof(unsigned long) == sizeof(uint8_t) && (((unsigned long)-1 < 0) == ((uint8_t)-1 < 0))), unsigned long long (*)[8]: (sizeof(unsigned long long) == sizeof(uint8_t) && (((unsigned long long)-1 < 0) == ((uint8_t)-1 < 0))), default: 0), "heroes-ffi-field Kinds name");
 _Static_assert(sizeof(struct kinds) - __builtin_offsetof(struct kinds, flags) != 0, "heroes-ffi-flex Kinds flags"); _Static_assert(_Generic(&((struct kinds *)0)->flags, _Bool (*)[2]: 1, default: 0) && sizeof(struct kinds) - __builtin_offsetof(struct kinds, flags) >= sizeof(_Bool[2]), "heroes-ffi-field Kinds flags");
 _Static_assert(sizeof(struct kinds) - __builtin_offsetof(struct kinds, xs) != 0, "heroes-ffi-flex Kinds xs"); _Static_assert(_Generic(&((struct kinds *)0)->xs, float (*)[2]: 1, default: 0) && sizeof(struct kinds) - __builtin_offsetof(struct kinds, xs) >= sizeof(float[2]), "heroes-ffi-field Kinds xs");
@@ -163,7 +163,7 @@ _Static_assert(sizeof(struct kinds) - __builtin_offsetof(struct kinds, labels) !
 _Static_assert(sizeof(struct kinds) - __builtin_offsetof(struct kinds, small) != 0, "heroes-ffi-flex Kinds small"); _Static_assert(_Generic(&((struct kinds *)0)->small, _Bool (*)[3]: (sizeof(_Bool) == sizeof(int16_t) && (((_Bool)-1 < 0) == ((int16_t)-1 < 0))), char (*)[3]: (sizeof(char) == sizeof(int16_t) && (((char)-1 < 0) == ((int16_t)-1 < 0))), signed char (*)[3]: (sizeof(signed char) == sizeof(int16_t) && (((signed char)-1 < 0) == ((int16_t)-1 < 0))), short (*)[3]: (sizeof(short) == sizeof(int16_t) && (((short)-1 < 0) == ((int16_t)-1 < 0))), int (*)[3]: (sizeof(int) == sizeof(int16_t) && (((int)-1 < 0) == ((int16_t)-1 < 0))), long (*)[3]: (sizeof(long) == sizeof(int16_t) && (((long)-1 < 0) == ((int16_t)-1 < 0))), long long (*)[3]: (sizeof(long long) == sizeof(int16_t) && (((long long)-1 < 0) == ((int16_t)-1 < 0))), unsigned char (*)[3]: (sizeof(unsigned char) == sizeof(int16_t) && (((unsigned char)-1 < 0) == ((int16_t)-1 < 0))), unsigned short (*)[3]: (sizeof(unsigned short) == sizeof(int16_t) && (((unsigned short)-1 < 0) == ((int16_t)-1 < 0))), unsigned int (*)[3]: (sizeof(unsigned int) == sizeof(int16_t) && (((unsigned int)-1 < 0) == ((int16_t)-1 < 0))), unsigned long (*)[3]: (sizeof(unsigned long) == sizeof(int16_t) && (((unsigned long)-1 < 0) == ((int16_t)-1 < 0))), unsigned long long (*)[3]: (sizeof(unsigned long long) == sizeof(int16_t) && (((unsigned long long)-1 < 0) == ((int16_t)-1 < 0))), default: 0), "heroes-ffi-field Kinds small");
 #line 165 "fixedbugsafixedarrayelementofeveryfieldkindiswritten.c"
 
-#line 13 "tests/golden/run/fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero"
+#line 17 "tests/golden/run/fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero"
 _Static_assert(__builtin_classify_type(*(struct kinds *)0) != 13, "heroes-ffi-union Kinds name flags xs ps labels small");
 #line 169 "fixedbugsafixedarrayelementofeveryfieldkindiswritten.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
@@ -247,7 +247,7 @@ typedef struct h_0opt_e201354 {
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
-#line 22 "tests/golden/run/fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero"
+#line 26 "tests/golden/run/fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero"
 __attribute__((__unused__)) static void hero_ffi_probe_h_fixedbugsafixedarrayelementofeveryfieldkindiswritten_kinds_check(struct kinds hero_a0) { (void)(kinds_check)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
@@ -278,7 +278,25 @@ HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_fixedbugsafixedarrayelementofeveryfieldkindiswritten_main(void);
 void *hero_pad_nowhere(void);
-__attribute__((__unused__)) static const size_t hero_pad_t_0[] = {0, (__builtin_classify_type(*(struct kinds *)hero_pad_nowhere()) == 13 ? sizeof(struct kinds) : 0), __builtin_offsetof(struct kinds, name), sizeof(((struct kinds *)0)->name), __builtin_offsetof(struct kinds, flags), sizeof(((struct kinds *)0)->flags), __builtin_offsetof(struct kinds, xs), sizeof(((struct kinds *)0)->xs), __builtin_offsetof(struct kinds, ps), sizeof(((struct kinds *)0)->ps), __builtin_offsetof(struct kinds, labels), sizeof(((struct kinds *)0)->labels), __builtin_offsetof(struct kinds, small), sizeof(((struct kinds *)0)->small)};
+#pragma push_macro("flags")
+#undef flags
+#pragma push_macro("labels")
+#undef labels
+#pragma push_macro("name")
+#undef name
+#pragma push_macro("ps")
+#undef ps
+#pragma push_macro("small")
+#undef small
+#pragma push_macro("xs")
+#undef xs
+__attribute__((__unused__)) static const size_t hero_pad_t_0[] = {__builtin_offsetof(struct kinds, name), sizeof(((struct kinds *)0)->name), __builtin_offsetof(struct kinds, flags), sizeof(((struct kinds *)0)->flags), __builtin_offsetof(struct kinds, xs), sizeof(((struct kinds *)0)->xs), __builtin_offsetof(struct kinds, ps), sizeof(((struct kinds *)0)->ps), __builtin_offsetof(struct kinds, labels), sizeof(((struct kinds *)0)->labels), __builtin_offsetof(struct kinds, small), sizeof(((struct kinds *)0)->small)};
+#pragma pop_macro("flags")
+#pragma pop_macro("labels")
+#pragma pop_macro("name")
+#pragma pop_macro("ps")
+#pragma pop_macro("small")
+#pragma pop_macro("xs")
 __attribute__((__unused__)) static size_t hero_pad_g_0[sizeof hero_pad_t_0 / sizeof(size_t) + 2];
 __attribute__((__unused__)) static size_t hero_pad_n_0;
 __attribute__((__constructor__)) static void hero_pad_init(void) {
@@ -286,26 +304,25 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 }
 
 
-#line 24 "tests/golden/run/fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero"
-void h_fixedbugsafixedarrayelementofeveryfieldkindiswritten_main(void) { struct kinds h0_k; HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t28; HERO_NODEBUG _Bool t10, t11, t30; HERO_NODEBUG float t13, t14, t32; HERO_NODEBUG void *t16, *t17, *t34; HERO_NODEBUG const char *t19, *t20, *t36; HERO_NODEBUG int16_t t22, t23, t24, t38; HERO_NODEBUG struct kinds t26, t39; HERO_NODEBUG int64_t t27, t29, t31, t33, t35, t37, t40; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-#line 26
+#line 28 "tests/golden/run/fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero"
+void h_fixedbugsafixedarrayelementofeveryfieldkindiswritten_main(void) { struct kinds h0_k; HERO_NODEBUG uint8_t t1, t2, t3, t4, t5, t6, t7, t8, t25; HERO_NODEBUG _Bool t10, t11, t27; HERO_NODEBUG float t13, t14, t29; HERO_NODEBUG void *t16, *t17, *t31; HERO_NODEBUG int16_t t19, t20, t21, t35; HERO_NODEBUG struct kinds t23, t36; HERO_NODEBUG int64_t t24, t26, t28, t30, t32, t34, t37; HERO_NODEBUG const char *t33; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+#line 30
     t1 = ((__UINT64_TYPE__)0); t2 = ((__UINT64_TYPE__)0); t3 = ((__UINT64_TYPE__)0); t4 = ((__UINT64_TYPE__)0); t5 = ((__UINT64_TYPE__)0); t6 = ((__UINT64_TYPE__)0); t7 = ((__UINT64_TYPE__)0); t8 = ((__UINT64_TYPE__)0);
     t10 = false; t11 = false;
     t13 = 0x0p+0; t14 = 0x0p+0;
     t16 = ((void *)0); t17 = ((void *)0);
-    t19 = ((void *)0); t20 = ((void *)0);
-    t22 = ((__INT64_TYPE__)0); t23 = ((__INT64_TYPE__)0); t24 = ((__INT64_TYPE__)0);
-#line 25
-    t26 = (struct kinds){.name = {t1, t2, t3, t4, t5, t6, t7, t8}, .flags = {t10, t11}, .xs = {t13, t14}, .ps = {t16, t17}, .labels = {t19, t20}, .small = {t22, t23, t24}}; h0_k = t26; hero_pad_fill(&h0_k, sizeof(struct kinds), 1, hero_pad_g_0, hero_pad_n_0);
-#line 33
-    t27 = ((__INT64_TYPE__)0); t28 = ((__UINT64_TYPE__)65); h0_k.name[((uint64_t)(t27) >= ((__UINT64_TYPE__)8) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 33, 5), (int64_t)0) : (t27))] = t28;
-    t29 = ((__INT64_TYPE__)1); t30 = true; h0_k.flags[((uint64_t)(t29) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 34, 5), (int64_t)0) : (t29))] = t30;
-    t31 = ((__INT64_TYPE__)1); t32 = 0x1.4p+1; h0_k.xs[((uint64_t)(t31) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 35, 5), (int64_t)0) : (t31))] = t32;
-    t33 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 36, 15}; t34 = (void *)kinds_pointer(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kinds_pointer"); } h0_k.ps[((uint64_t)(t33) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 36, 5), (int64_t)0) : (t33))] = t34;
-    t35 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 37, 19}; t36 = (const char *)kinds_label(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kinds_label"); } h0_k.labels[((uint64_t)(t35) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 37, 5), (int64_t)0) : (t35))] = t36;
-    t37 = ((__INT64_TYPE__)2); t38 = ((__INT64_TYPE__)-3); h0_k.small[((uint64_t)(t37) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 38, 5), (int64_t)0) : (t37))] = t38;
-    t39 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 39, 11}; t40 = kinds_check(t39); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kinds_check"); } hero_print_int(t40); hero_print_end(); return;
-#line 309 "fixedbugsafixedarrayelementofeveryfieldkindiswritten.c"
+    t19 = ((__INT64_TYPE__)0); t20 = ((__INT64_TYPE__)0); t21 = ((__INT64_TYPE__)0);
+#line 29
+    t23 = (struct kinds){0}; __builtin_memset(&t23, 0, sizeof t23); __builtin_memcpy(t23.name, (__typeof__(t23.name)){t1, t2, t3, t4, t5, t6, t7, t8}, sizeof t23.name); __builtin_memcpy(t23.flags, (__typeof__(t23.flags)){t10, t11}, sizeof t23.flags); __builtin_memcpy(t23.xs, (__typeof__(t23.xs)){t13, t14}, sizeof t23.xs); __builtin_memcpy(t23.ps, (__typeof__(t23.ps)){t16, t17}, sizeof t23.ps); __builtin_memcpy(t23.small, (__typeof__(t23.small)){t19, t20, t21}, sizeof t23.small); h0_k = t23; hero_pad_fill(&h0_k, sizeof(struct kinds), 1, hero_pad_g_0, hero_pad_n_0);
+#line 37
+    t24 = ((__INT64_TYPE__)0); t25 = ((__UINT64_TYPE__)65); h0_k.name[((uint64_t)(t24) >= ((__UINT64_TYPE__)8) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 37, 5), (int64_t)0) : (t24))] = t25;
+    t26 = ((__INT64_TYPE__)1); t27 = true; h0_k.flags[((uint64_t)(t26) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 38, 5), (int64_t)0) : (t26))] = t27;
+    t28 = ((__INT64_TYPE__)1); t29 = 0x1.4p+1; h0_k.xs[((uint64_t)(t28) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 39, 5), (int64_t)0) : (t28))] = t29;
+    t30 = ((__INT64_TYPE__)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 40, 15}; t31 = (void *)kinds_pointer(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kinds_pointer"); } h0_k.ps[((uint64_t)(t30) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 40, 5), (int64_t)0) : (t30))] = t31;
+    t32 = ((__INT64_TYPE__)1); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 41, 19}; t33 = (const char *)kinds_label(); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kinds_label"); } h0_k.labels[((uint64_t)(t32) >= ((__UINT64_TYPE__)2) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 41, 5), (int64_t)0) : (t32))] = t33;
+    t34 = ((__INT64_TYPE__)2); t35 = ((__INT64_TYPE__)-3); h0_k.small[((uint64_t)(t34) >= ((__UINT64_TYPE__)3) ? (hero_panic_at("index out of range for a fixed array", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 42, 5), (int64_t)0) : (t34))] = t35;
+    t36 = h0_k; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.hero", "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.main", 43, 11}; t37 = kinds_check(t36); if (hero_c_watched != 0) hero_c_returned(&hero_here, "kinds_check"); } hero_print_int(t37); hero_print_end(); return;
+#line 326 "fixedbugsafixedarrayelementofeveryfieldkindiswritten.c"
 }
 HERO_TU_LOCAL _Bool h_fixedbugsafixedarrayelementofeveryfieldkindiswritten_0Kinds_eq(const struct kinds *hero_a, const struct kinds *hero_b) {
     if (!((hero_a->name[0] == hero_b->name[0] && hero_a->name[1] == hero_b->name[1] && hero_a->name[2] == hero_b->name[2] && hero_a->name[3] == hero_b->name[3] && hero_a->name[4] == hero_b->name[4] && hero_a->name[5] == hero_b->name[5] && hero_a->name[6] == hero_b->name[6] && hero_a->name[7] == hero_b->name[7]))) return false;

@@ -164,8 +164,12 @@ HERO_STR_STATIC(hero_str_1998f2, "abc");
 HERO_STR_STATIC(hero_str_203132, "zzz");
 HERO_STR_STATIC(hero_str_79, "y");
 HERO_STR_STATIC(hero_str_187ae0ee, "unreachable");
+HERO_STR_STATIC(hero_str_4a05a740, "null_cstr");
+HERO_STR_STATIC(hero_str_5263489, "a null `cstr` holds no text");
+HERO_STR_STATIC(hero_str_34624695, "not_text");
+HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8");
 
-#line 169 "placeanullcstrhandedtocnamesthecall.c"
+#line 173 "placeanullcstrhandedtocnamesthecall.c"
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
     union {
@@ -217,7 +221,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 221 "placeanullcstrhandedtocnamesthecall.c"
+#line 225 "placeanullcstrhandedtocnamesthecall.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v);
@@ -234,15 +238,63 @@ HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_placeanullcstrhandedtocnamesthecall_main(void);
+int64_t h_library_HERO_STR_OK(void);
+h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
+__attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 
 #line 9 "tests/golden/run/place-a-null-cstr-handed-to-c-names-the-call.hero"
-void h_placeanullcstrhandedtocnamesthecall_main(void) { const char * h0_absent; HERO_NODEBUG HeroStr t1, t2, t4, t8, t13; HERO_NODEBUG const char *t3, *t5, *t6, *t7, *t9, *t10, *t11; HERO_NODEBUG _Bool t12; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+void h_placeanullcstrhandedtocnamesthecall_main(void) { const char * h0_absent; HERO_NODEBUG h_0opt_f87774a h1_f0 = {0}, h2_own2 = {0}, t11, t12, t17, t18; HERO_NODEBUG HeroStr t1, t2, t4, t8, t16; HERO_NODEBUG const char *t3, *t5, *t6, *t7, *t9, *t10; HERO_NODEBUG int64_t t13, t14; HERO_NODEBUG _Bool t15; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = HERO_STR_LIT(hero_str_43560e4d); hero_print_str(t1); hero_print_end();
     t2 = HERO_STR_LIT(hero_str_1998f2); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-null-cstr-handed-to-c-names-the-call.hero", "place-a-null-cstr-handed-to-c-names-the-call.main", 11, 31}; t3 = hero_str_lend_at(t2, &hero_here); } t4 = HERO_STR_LIT(hero_str_203132); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-null-cstr-handed-to-c-names-the-call.hero", "place-a-null-cstr-handed-to-c-names-the-call.main", 11, 53}; t5 = hero_str_lend_at(t4, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-null-cstr-handed-to-c-names-the-call.hero", "place-a-null-cstr-handed-to-c-names-the-call.main", 11, 14}; t6 = (const char *)strstr(hero_cstr_nonnull_at(t3, &hero_here), hero_cstr_nonnull_at(t5, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strstr"); } h0_absent = t6;
 #line 13
-    t7 = h0_absent; t8 = HERO_STR_LIT(hero_str_79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-null-cstr-handed-to-c-names-the-call.hero", "place-a-null-cstr-handed-to-c-names-the-call.main", 13, 41}; t9 = hero_str_lend_at(t8, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-null-cstr-handed-to-c-names-the-call.hero", "place-a-null-cstr-handed-to-c-names-the-call.main", 13, 8}; t10 = (const char *)strstr(hero_cstr_nonnull_at(t7, &hero_here), hero_cstr_nonnull_at(t9, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strstr"); } t11 = ((void *)0); t12 = t10 == t11; if (t12) goto hero_bb2; else goto hero_bb3; hero_bb1: return; hero_bb2:
-    t13 = HERO_STR_LIT(hero_str_187ae0ee); hero_print_str(t13); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
-#line 246 "placeanullcstrhandedtocnamesthecall.c"
+    t7 = h0_absent; t8 = HERO_STR_LIT(hero_str_79); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-null-cstr-handed-to-c-names-the-call.hero", "place-a-null-cstr-handed-to-c-names-the-call.main", 13, 41}; t9 = hero_str_lend_at(t8, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-null-cstr-handed-to-c-names-the-call.hero", "place-a-null-cstr-handed-to-c-names-the-call.main", 13, 8}; t10 = (const char *)strstr(hero_cstr_nonnull_at(t7, &hero_here), hero_cstr_nonnull_at(t9, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "strstr"); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"place-a-null-cstr-handed-to-c-names-the-call.hero", "place-a-null-cstr-handed-to-c-names-the-call.main", 13, 8}; t11 = h_library_validated(t10, &hero_here); } t17 = h2_own2; h2_own2 = t11; h_0opt_f87774a_release(&t17); t18 = h1_f0; h_0opt_f87774a_retain(&t11); h1_f0 = t11; h_0opt_f87774a_release(&t18); t12 = h1_f0; t13 = t12.hero_tag; t14 = ((__INT64_TYPE__)1); t15 = t13 == t14; if (t15) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 252 "placeanullcstrhandedtocnamesthecall.c"
+    h_0opt_f87774a_release(hero_slot_escape(&h1_f0));
+    h_0opt_f87774a_release(hero_slot_escape(&h2_own2));
+    return;
+hero_bb2:
+#line 14 "tests/golden/run/place-a-null-cstr-handed-to-c-names-the-call.hero"
+    t16 = HERO_STR_LIT(hero_str_187ae0ee); hero_print_str(t16); hero_print_end(); goto hero_bb1; hero_bb3: goto hero_bb1;
+#line 259 "placeanullcstrhandedtocnamesthecall.c"
+}
+
+#line 122 "<heroes library>"
+int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
+#line 264 "placeanullcstrhandedtocnamesthecall.c"
+}
+
+#line 152 "<heroes library>"
+h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
+#line 152
+#define h1_status (*hero_lend_h1_status)
+#line 152
+    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 155
+    t7 = ((__INT64_TYPE__)0); h1_status = t7;
+    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
+    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
+#line 154
+    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 159
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 158
+    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 284 "placeanullcstrhandedtocnamesthecall.c"
+    t18 = h3_ret0;
+    h_0opt_f87774a_retain(&t18);
+    hero_str_release_at(&h2_text);
+    hero_str_release_at(&h4_own4);
+    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
+    h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
+    hero_lend_local_give(hero_lend_h1_status);
+    return t18;
+}
+#undef h1_status
+__attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    return h_library_validated(h0_c, &hero_here);
 }
 HERO_TU_LOCAL void h_0opt_f87774a_retain(const h_0opt_f87774a *hero_v) {
     if (hero_v->hero_tag == ((__INT64_TYPE__)0)) {

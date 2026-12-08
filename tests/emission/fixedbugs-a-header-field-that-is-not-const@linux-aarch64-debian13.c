@@ -27,6 +27,7 @@
 #pragma float_control(push)
 #include "heroes_guard_open.h"
 #include <pwd.h>
+#include <stdlib.h>
 #include "heroes_guard_close.h"
 #pragma push_macro("clang")
 #undef clang
@@ -110,6 +111,8 @@
 #pragma clang diagnostic ignored "-Wattribute-warning"
 #pragma push_macro("Passwd")
 #undef Passwd
+#pragma push_macro("getenv")
+#undef getenv
 #pragma push_macro("passwd")
 #undef passwd
 #pragma push_macro("pw_dir")
@@ -118,6 +121,7 @@
 #undef pw_name
 #include "heroes_standard.h"
 #pragma pop_macro("Passwd")
+#pragma pop_macro("getenv")
 #pragma pop_macro("passwd")
 #pragma pop_macro("pw_dir")
 #pragma pop_macro("pw_name")
@@ -135,11 +139,11 @@ _Static_assert(HERO_RUNTIME_ABI == 32, "heroes_runtime.h is from another compile
 #line 43 "tests/golden/fixedbugs/a-header-field-that-is-not-const.hero"
 _Static_assert(_Generic(((struct passwd *)0)->pw_name, char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0) && sizeof(((struct passwd *)0)->pw_name) == sizeof(char *), "heroes-ffi-field Passwd pw_name");
 _Static_assert(_Generic(((struct passwd *)0)->pw_dir, char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0) && sizeof(((struct passwd *)0)->pw_dir) == sizeof(char *), "heroes-ffi-field Passwd pw_dir");
-#line 139 "aheaderfieldthatisnotconst.c"
+#line 143 "aheaderfieldthatisnotconst.c"
 
 #line 42 "tests/golden/fixedbugs/a-header-field-that-is-not-const.hero"
 _Static_assert(__builtin_classify_type(*(struct passwd *)0) != 13, "heroes-ffi-union Passwd pw_name pw_dir");
-#line 143 "aheaderfieldthatisnotconst.c"
+#line 147 "aheaderfieldthatisnotconst.c"
 _Static_assert(__builtin_classify_type(*(union { int hero_a; float hero_b; } *)0) == 13, "a union must classify as 13, or every heroes-ffi-union assertion above is vacuous");
 _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)0) == 12, "a struct must classify as 12, or every heroes-ffi-union assertion above refuses every record");
 
@@ -160,6 +164,7 @@ _Static_assert(__builtin_classify_type(*(struct { int hero_a; float hero_b; } *)
 #define HERO_RET_UNIT(c) __builtin_types_compatible_p(__typeof__(c), void)
 #define HERO_RET_PTR(c) (__builtin_classify_type(c) == 5)
 #define HERO_RET_CSTR(c) _Generic((c), char *:1, const char *:1, signed char *:1, const signed char *:1, unsigned char *:1, const unsigned char *:1, default:0)
+_Static_assert(HERO_RET_CSTR(getenv(0)), "heroes-ffi-return getenv cstr");
 _Static_assert(HERO_RET_INT(HERO_OS_OK), "heroes-ffi-return HERO_OS_OK i64");
 _Static_assert(__builtin_constant_p(HERO_OS_OK), "heroes-ffi-const HERO_OS_OK");
 _Static_assert(HERO_RET_INT(HERO_OS_NOT_FOUND), "heroes-ffi-return HERO_OS_NOT_FOUND i64");
@@ -177,6 +182,13 @@ _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exi
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
 _Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+
+HERO_STR_STATIC(hero_str_7d156936, "HEROES_NO_SUCH_VARIABLE");
+HERO_STR_STATIC(hero_str_9baab0b, "HOME");
+HERO_STR_STATIC(hero_str_4a05a740, "null_cstr");
+HERO_STR_STATIC(hero_str_5263489, "a null `cstr` holds no text");
+HERO_STR_STATIC(hero_str_34624695, "not_text");
+HERO_STR_STATIC(hero_str_4bb64adb, "the bytes behind this `cstr` are not UTF-8");
 
 typedef struct h_0opt_f87774a {
     int64_t hero_tag;
@@ -201,11 +213,25 @@ typedef struct h_0opt_e201354 {
     } hero_as;
 } h_0opt_e201354;
 
+#pragma clang diagnostic error "-Wreturn-type"
+#pragma clang diagnostic error "-Wuninitialized"
+#pragma clang diagnostic error "-Wformat"
+#pragma clang diagnostic error "-Wconditional-uninitialized"
+#pragma clang diagnostic error "-Wshorten-64-to-32"
+#pragma clang diagnostic error "-Wsign-conversion"
+#pragma clang diagnostic error "-Wincompatible-pointer-types-discards-qualifiers"
+#pragma clang diagnostic error "-Wincompatible-pointer-types"
+#pragma clang diagnostic error "-Wmacro-redefined"
+#pragma clang diagnostic error "-Wint-conversion"
+#pragma clang diagnostic error "-Wimplicit-function-declaration"
+#pragma clang diagnostic error "-Wincompatible-function-pointer-types"
 #pragma clang diagnostic push
 #pragma clang diagnostic error "-Wdouble-promotion"
 #pragma clang diagnostic error "-Wimplicit-float-conversion"
 #pragma clang diagnostic error "-Wfloat-conversion"
 #pragma clang diagnostic error "-Wimplicit-int-conversion"
+#line 47 "tests/golden/fixedbugs/a-header-field-that-is-not-const.hero"
+__attribute__((__unused__)) static void hero_ffi_probe_h_aheaderfieldthatisnotconst_getenv(const char * hero_a0) { (void)(getenv)(hero_a0); }
 #line 113 "<heroes library>"
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_read_str(HeroStr hero_a0, int64_t * hero_a1) { (void)(hero_file_read_str)(hero_a0, (void *)hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write_str(HeroStr hero_a0, HeroStr hero_a1) { (void)(hero_file_write_str)(hero_a0, hero_a1); }
@@ -215,7 +241,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(i
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
 #line 123
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 219 "aheaderfieldthatisnotconst.c"
+#line 245 "aheaderfieldthatisnotconst.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_aheaderfieldthatisnotconst_0Passwd_eq(const struct passwd *hero_a, const struct passwd *hero_b);
@@ -234,6 +260,9 @@ HERO_TU_LOCAL _Bool h_0opt_e201354_eq(const h_0opt_e201354 *hero_a, const h_0opt
 HERO_TU_LOCAL uint64_t h_0opt_e201354_hash(const void *hero_elem);
 
 void h_aheaderfieldthatisnotconst_main(void);
+int64_t h_library_HERO_STR_OK(void);
+h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller);
+__attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c);
 void *hero_pad_nowhere(void);
 #pragma push_macro("pw_dir")
 #undef pw_dir
@@ -264,29 +293,79 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 }
 
 
-#line 46 "tests/golden/fixedbugs/a-header-field-that-is-not-const.hero"
+#line 49 "tests/golden/fixedbugs/a-header-field-that-is-not-const.hero"
 __attribute__((__noinline__)) void h_aheaderfieldthatisnotconst_main(void) {
-#line 46
-#define h0_empty (*hero_big_h0_empty)
-#line 46
-#define h1_filled (*hero_big_h1_filled)
-#line 46
-#define t3 (*hero_big_t3)
-#line 46
-#define t9 (*hero_big_t9)
-#line 46
-    struct passwd *const hero_big_h0_empty = (struct passwd *)hero_frame_take(sizeof(struct passwd)); struct passwd *const hero_big_h1_filled = (struct passwd *)hero_frame_take(sizeof(struct passwd)); HERO_NODEBUG const char *t1, *t2, *t4, *t5, *t7, *t8, *t10, *t11; HERO_NODEBUG struct passwd *const hero_big_t3 = (struct passwd *)hero_frame_take(sizeof(struct passwd)); HERO_NODEBUG _Bool t6, t12; HERO_NODEBUG struct passwd *const hero_big_t9 = (struct passwd *)hero_frame_take(sizeof(struct passwd)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
-#line 59
-    t1 = ((void *)0); t2 = ((void *)0); t3 = *(struct passwd *)__builtin_memset(&t3, 0, sizeof t3); t3.pw_name = (__typeof__(((struct passwd *)0)->pw_name))t1; t3.pw_dir = (__typeof__(((struct passwd *)0)->pw_dir))t2; h0_empty = t3; hero_pad_fill(&h0_empty, sizeof(struct passwd), 1, hero_pad_g_0, hero_pad_n_0);
-    t4 = h0_empty.pw_name; t5 = ((void *)0); t6 = t4 == t5; hero_print_bool(t6); hero_print_end();
-    t7 = ((void *)0); t8 = ((void *)0); t9 = *(struct passwd *)__builtin_memset(&t9, 0, sizeof t9); t9.pw_name = (__typeof__(((struct passwd *)0)->pw_name))t7; t9.pw_dir = (__typeof__(((struct passwd *)0)->pw_dir))t8; h1_filled = t9; hero_pad_fill(&h1_filled, sizeof(struct passwd), 1, hero_pad_g_0, hero_pad_n_0);
-    t10 = h1_filled.pw_dir; t11 = ((void *)0); t12 = t10 == t11; hero_print_bool(t12); hero_print_end(); hero_frame_give(hero_big_t9); hero_frame_give(hero_big_t3); hero_frame_give(hero_big_h1_filled); hero_frame_give(hero_big_h0_empty); return;
-#line 285 "aheaderfieldthatisnotconst.c"
+#line 49
+#define h1_empty (*hero_big_h1_empty)
+#line 49
+#define h4_filled (*hero_big_h4_filled)
+#line 49
+#define t6 (*hero_big_t6)
+#line 49
+#define t18 (*hero_big_t18)
+#line 49
+    const char * h0_unset; struct passwd *const hero_big_h1_empty = (struct passwd *)hero_frame_take(sizeof(struct passwd)); HERO_NODEBUG h_0opt_f87774a h2_f0 = {0}, h5_f1 = {0}, h6_own6 = {0}, h7_own7 = {0}, t8, t9, t20, t21, t25, t26, t27, t28; const char * h3_home; struct passwd *const hero_big_h4_filled = (struct passwd *)hero_frame_take(sizeof(struct passwd)); HERO_NODEBUG HeroStr t1, t13; HERO_NODEBUG const char *t2, *t3, *t4, *t5, *t7, *t14, *t15, *t16, *t17, *t19; HERO_NODEBUG struct passwd *const hero_big_t6 = (struct passwd *)hero_frame_take(sizeof(struct passwd)); HERO_NODEBUG int64_t t10, t11, t22, t23; HERO_NODEBUG _Bool t12, t24; HERO_NODEBUG struct passwd *const hero_big_t18 = (struct passwd *)hero_frame_take(sizeof(struct passwd)); HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+#line 67
+    t1 = HERO_STR_LIT(hero_str_7d156936); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-header-field-that-is-not-const.hero", "a-header-field-that-is-not-const.main", 67, 26}; t2 = hero_str_lend_at(t1, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-header-field-that-is-not-const.hero", "a-header-field-that-is-not-const.main", 67, 13}; t3 = (const char *)getenv(hero_cstr_nonnull_at(t2, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getenv"); } h0_unset = t3;
+    t4 = h0_unset; t5 = h0_unset; t6 = *(struct passwd *)__builtin_memset(&t6, 0, sizeof t6); t6.pw_name = (__typeof__(((struct passwd *)0)->pw_name))t4; t6.pw_dir = (__typeof__(((struct passwd *)0)->pw_dir))t5; h1_empty = t6; hero_pad_fill(&h1_empty, sizeof(struct passwd), 1, hero_pad_g_0, hero_pad_n_0);
+    t7 = h1_empty.pw_name; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-header-field-that-is-not-const.hero", "a-header-field-that-is-not-const.main", 69, 11}; t8 = h_library_validated(t7, &hero_here); } t25 = h6_own6; h6_own6 = t8; h_0opt_f87774a_release(&t25); t26 = h2_f0; h_0opt_f87774a_retain(&t8); h2_f0 = t8; h_0opt_f87774a_release(&t26); t9 = h2_f0; t10 = t9.hero_tag; t11 = ((__INT64_TYPE__)1); t12 = t10 == t11; hero_print_bool(t12); hero_print_end();
+    t13 = HERO_STR_LIT(hero_str_9baab0b); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-header-field-that-is-not-const.hero", "a-header-field-that-is-not-const.main", 70, 25}; t14 = hero_str_lend_at(t13, &hero_here); } { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-header-field-that-is-not-const.hero", "a-header-field-that-is-not-const.main", 70, 12}; t15 = (const char *)getenv(hero_cstr_nonnull_at(t14, &hero_here)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getenv"); } h3_home = t15;
+    t16 = h3_home; t17 = h3_home; t18 = *(struct passwd *)__builtin_memset(&t18, 0, sizeof t18); t18.pw_name = (__typeof__(((struct passwd *)0)->pw_name))t16; t18.pw_dir = (__typeof__(((struct passwd *)0)->pw_dir))t17; h4_filled = t18; hero_pad_fill(&h4_filled, sizeof(struct passwd), 1, hero_pad_g_0, hero_pad_n_0);
+    t19 = h4_filled.pw_dir; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"a-header-field-that-is-not-const.hero", "a-header-field-that-is-not-const.main", 72, 11}; t20 = h_library_validated(t19, &hero_here); } t27 = h7_own7; h7_own7 = t20; h_0opt_f87774a_release(&t27); t28 = h5_f1; h_0opt_f87774a_retain(&t20); h5_f1 = t20; h_0opt_f87774a_release(&t28); t21 = h5_f1; t22 = t21.hero_tag; t23 = ((__INT64_TYPE__)1); t24 = t22 == t23; hero_print_bool(t24); hero_print_end();
+#line 316 "aheaderfieldthatisnotconst.c"
+    h_0opt_f87774a_release(hero_slot_escape(&h2_f0));
+    h_0opt_f87774a_release(hero_slot_escape(&h5_f1));
+    h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
+    h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
+    hero_frame_give(hero_big_t18);
+    hero_frame_give(hero_big_t6);
+    hero_frame_give(hero_big_h4_filled);
+    hero_frame_give(hero_big_h1_empty);
+    return;
 }
-#undef h0_empty
-#undef h1_filled
-#undef t3
-#undef t9
+#undef h1_empty
+#undef h4_filled
+#undef t6
+#undef t18
+
+#line 122 "<heroes library>"
+int64_t h_library_HERO_STR_OK(void) { return HERO_STR_OK;
+#line 334 "aheaderfieldthatisnotconst.c"
+}
+
+#line 152 "<heroes library>"
+h_0opt_f87774a h_library_validated(const char * h0_c, const HeroPlace *hero_caller) {
+#line 152
+#define h1_status (*hero_lend_h1_status)
+#line 152
+    int64_t *const hero_lend_h1_status = (int64_t *)hero_lend_local(sizeof(int64_t), "library.validated", "status"); HeroStr h2_text = {0}; HERO_NODEBUG h_0opt_f87774a h3_ret0 = {0}, h5_own5 = {0}, h6_own6 = {0}, h7_own7 = {0}, t6, t14, t17, t18, t21, t22, t23; HERO_NODEBUG HeroStr h4_own4 = {0}, t4, t5, t9, t13, t15, t16, t19, t20; HERO_NODEBUG const char *t1, *t2, *t8; HERO_NODEBUG _Bool t3, t12; HERO_NODEBUG int64_t t7, t10, t11; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    t1 = h0_c; t2 = ((void *)0); t3 = t1 == t2; if (t3) goto hero_bb2; else goto hero_bb3; hero_bb1:
+#line 155
+    t7 = ((__INT64_TYPE__)0); h1_status = t7;
+    t8 = h0_c; { HERO_NODEBUG __attribute__((__unused__)) const HeroPlace hero_here = *hero_caller; hero_lend_local_name(hero_lend_h1_status, "hero_str_try_from_cstr", "status"); t9 = hero_str_try_from_cstr(hero_cstr_nonnull_at(t8, &hero_here), (void *)&h1_status); if (hero_c_watched != 0) hero_c_returned(&hero_here, "hero_str_try_from_cstr"); } t19 = h4_own4; h4_own4 = t9; hero_str_decref(t19); t20 = h2_text; hero_str_incref(t9); h2_text = t9; hero_str_decref(t20);
+    t10 = h1_status; t11 = h_library_HERO_STR_OK(); t12 = t10 == t11; if (t12) goto hero_bb5; else goto hero_bb6; hero_bb2:
+#line 154
+    t4 = HERO_STR_LIT(hero_str_4a05a740); t5 = HERO_STR_LIT(hero_str_5263489); hero_str_incref(t4); hero_str_incref(t5); t6 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t4, .hero_msg = t5}}; t21 = h5_own5; h5_own5 = t6; h_0opt_f87774a_release(&t21); h3_ret0 = t6; goto hero_bb7; hero_bb3: goto hero_bb1; hero_bb4:
+#line 159
+    t15 = HERO_STR_LIT(hero_str_34624695); t16 = HERO_STR_LIT(hero_str_4bb64adb); hero_str_incref(t15); hero_str_incref(t16); t17 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)1), .hero_as.hero_err = {.hero_code = t15, .hero_msg = t16}}; t22 = h6_own6; h6_own6 = t17; h_0opt_f87774a_release(&t22); h3_ret0 = t17; goto hero_bb7; hero_bb5:
+#line 158
+    t13 = h2_text; hero_str_incref(t13); t14 = (h_0opt_f87774a){.hero_tag = ((__INT64_TYPE__)0), .hero_as.hero_ok = t13}; t23 = h7_own7; h7_own7 = t14; h_0opt_f87774a_release(&t23); h3_ret0 = t14; goto hero_bb7; hero_bb6: goto hero_bb4; hero_bb7:
+#line 354 "aheaderfieldthatisnotconst.c"
+    t18 = h3_ret0;
+    h_0opt_f87774a_retain(&t18);
+    hero_str_release_at(&h2_text);
+    hero_str_release_at(&h4_own4);
+    h_0opt_f87774a_release(hero_slot_escape(&h5_own5));
+    h_0opt_f87774a_release(hero_slot_escape(&h6_own6));
+    h_0opt_f87774a_release(hero_slot_escape(&h7_own7));
+    hero_lend_local_give(hero_lend_h1_status);
+    return t18;
+}
+#undef h1_status
+__attribute__((__unused__)) h_0opt_f87774a hero_value_h_library_validated(const char * h0_c) {
+    HERO_NODEBUG static const HeroPlace hero_here = {"<heroes library>", "library.validated", 152, 1};
+    return h_library_validated(h0_c, &hero_here);
+}
 HERO_TU_LOCAL _Bool h_aheaderfieldthatisnotconst_0Passwd_eq(const struct passwd *hero_a, const struct passwd *hero_b) {
     hero_panic("h_aheaderfieldthatisnotconst_0Passwd_eq: a partial record has no structural equality");
 }

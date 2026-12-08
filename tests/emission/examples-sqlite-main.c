@@ -257,7 +257,7 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_main_sqlite3_open(const
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_sqlite3_close(sqlite3 * hero_a0) { (void)(sqlite3_close)(hero_a0); }
 #line 79
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_sqlite3_exec(sqlite3 * hero_a0, const char * hero_a1, void * hero_a2, void * hero_a3, void * hero_a4) { (void)(sqlite3_exec)(hero_a0, hero_a1, hero_a2, hero_a3, hero_a4); }
-__attribute__((__unused__)) static void hero_ffi_probe_h_main_sqlite3_prepare_v2(sqlite3 * hero_a0, const char * hero_a1, int32_t hero_a2, sqlite3_stmt * * hero_a3, const char * * hero_a4) { (void)(sqlite3_prepare_v2)(hero_a0, hero_a1, hero_a2, hero_a3, hero_a4); }
+__attribute__((__unused__)) static void hero_ffi_probe_h_main_sqlite3_prepare_v2(sqlite3 * hero_a0, const char * hero_a1, int32_t hero_a2, sqlite3_stmt * * hero_a3, void * * hero_a4) { (void)(sqlite3_prepare_v2)(hero_a0, hero_a1, hero_a2, hero_a3, (void *)hero_a4); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_sqlite3_step(sqlite3_stmt * hero_a0) { (void)(sqlite3_step)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_sqlite3_column_int(sqlite3_stmt * hero_a0, int32_t hero_a1) { (void)(sqlite3_column_int)(hero_a0, hero_a1); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_main_sqlite3_finalize(sqlite3_stmt * hero_a0) { (void)(sqlite3_finalize)(hero_a0); }
@@ -370,7 +370,7 @@ int64_t h_main_first_int(sqlite3 * h0_db, HeroStr h1_sql) {
 #line 92
 #define h3_tail (*hero_lend_h3_tail)
 #line 92
-    sqlite3_stmt * *const hero_lend_h2_statement = (sqlite3_stmt * *)hero_lend_local(sizeof(sqlite3_stmt *), "main.first_int", "statement"); const char * *const hero_lend_h3_tail = (const char * *)hero_lend_local(sizeof(const char *), "main.first_int", "tail"); int64_t h4_rc; int64_t h5_value; HERO_NODEBUG int64_t h6_ret0, t7, t8, t9, t11, t12, t13, t14, t15, t16, t18, t19, t23, t26, t27; HERO_NODEBUG sqlite3_stmt *t1, *t17, *t21, *t24; HERO_NODEBUG const char *t2, *t5; HERO_NODEBUG sqlite3 *t3; HERO_NODEBUG HeroStr t4; HERO_NODEBUG int32_t t6, t22; HERO_NODEBUG _Bool t10, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
+    sqlite3_stmt * *const hero_lend_h2_statement = (sqlite3_stmt * *)hero_lend_local(sizeof(sqlite3_stmt *), "main.first_int", "statement"); void * *const hero_lend_h3_tail = (void * *)hero_lend_local(sizeof(void *), "main.first_int", "tail"); int64_t h4_rc; int64_t h5_value; HERO_NODEBUG int64_t h6_ret0, t7, t8, t9, t11, t12, t13, t14, t15, t16, t18, t19, t23, t26, t27; HERO_NODEBUG sqlite3_stmt *t1, *t17, *t21, *t24; HERO_NODEBUG void *t2; HERO_NODEBUG sqlite3 *t3; HERO_NODEBUG HeroStr t4; HERO_NODEBUG const char *t5; HERO_NODEBUG int32_t t6, t22; HERO_NODEBUG _Bool t10, t20; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     t1 = ((void *)0); h2_statement = t1;
     t2 = ((void *)0); h3_tail = t2;
 #line 96
@@ -378,7 +378,7 @@ int64_t h_main_first_int(sqlite3 * h0_db, HeroStr h1_sql) {
     t4 = h1_sql; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 97, 14}; t5 = hero_str_lend_at(t4, &hero_here); }
     t6 = ((__INT64_TYPE__)-1);
 #line 95
-    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 95, 10}; hero_lend_local_name(hero_lend_h2_statement, "sqlite3_prepare_v2", "statement"); hero_lend_local_name(hero_lend_h3_tail, "sqlite3_prepare_v2", "tail"); hero_handle_alive_at(t3, "the argument `db` of `sqlite3_prepare_v2`", &hero_here); t7 = sqlite3_prepare_v2(t3, hero_cstr_nonnull_at(t5, &hero_here), t6, &h2_statement, &h3_tail); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_prepare_v2"); hero_handle_acquired_at(h2_statement, "sqlite3_finalize", &hero_here); } h4_rc = t7;
+    { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"main.hero", "main.first_int", 95, 10}; hero_lend_local_name(hero_lend_h2_statement, "sqlite3_prepare_v2", "statement"); hero_lend_local_name(hero_lend_h3_tail, "sqlite3_prepare_v2", "tail"); hero_handle_alive_at(t3, "the argument `db` of `sqlite3_prepare_v2`", &hero_here); t7 = sqlite3_prepare_v2(t3, hero_cstr_nonnull_at(t5, &hero_here), t6, &h2_statement, (void *)&h3_tail); if (hero_c_watched != 0) hero_c_returned(&hero_here, "sqlite3_prepare_v2"); hero_handle_acquired_at(h2_statement, "sqlite3_finalize", &hero_here); } h4_rc = t7;
 #line 103
     t8 = h4_rc; t9 = h_main_SQLITE_OK(); t10 = t8 != t9; if (t10) goto hero_bb2; else goto hero_bb3; hero_bb1:
 #line 105

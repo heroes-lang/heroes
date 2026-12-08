@@ -1,6 +1,6 @@
 # Rebel 0.1.0: every package, for a program that uses it
 
-Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,150 functions, 1,064 records, 414 variants and 1,613 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
+Rebel is the library a Heroes program takes or leaves, never the language's own. This index names every face of its version 0.1.0, the modules a program names with `use <rebel>/<face>`: 190 faces in 10 layers, with every one of their 6,150 functions, 1,064 records, 414 variants and 1,614 constants. Every word of it is read from what `heroes doc` prints of each face, so a name it gives is one the face declares, and a call it shows is one the checker accepts: write no name it does not give.
 
 ## How to take Rebel
 
@@ -799,7 +799,7 @@ The process's world: its environment, its working folder, the folders the system
 - `function group_ids() -> [i64]?`, called `os.group_ids()`: The ids of the other groups the process belongs to, in the system's order. Fails `unsupported`.
 - `function host_name() -> str?`, called `os.host_name()`: The machine's host name: the kernel's on POSIX, qualified or not as the machine was set up; the computer's DNS name on Windows, never qualified. Fails `not_text`.
 - `function page_size() -> i64?`, called `os.page_size()`: The bytes of one page of memory. Fails with the system's code where it cannot be read.
-- `function processor_count() -> i64?`, called `os.processor_count()`: How many processors the program may run on at once, at least 1: on Linux the ones its thread is allowed, a container's set heeded and its quota of time not; on Darwin the ones online; on Windows the ones of the process's mask. Fails with the system's code where it cannot be read.
+- `function processor_count() -> i64?`, called `os.processor_count()`: How many processors the program may run on at once, at least 1: on Linux the ones its thread is allowed, a container's set heeded and its quota of time not; on Darwin the ones online, told by Mach where a sandbox refuses `sysctl` reads (defect 3114); on Windows the ones of the process's mask. Fails with the system's code where it cannot be read.
 - `function system() -> System`, called `os.system()`: The system the program runs on, the one it was built for.
 - `function architecture() -> Architecture`, called `os.architecture()`: The processor architecture the program was built for.
 - `function system_version() -> str?`, called `os.system_version()`: The system's version as the system writes it. Fails `not_text`.
@@ -5915,7 +5915,8 @@ Another program run, fed, read and waited for: a command built as a record, run 
 - `constant NOT_FOUND: str`, value `codes.NOT_FOUND`: A program that is not there: a name no folder of PATH holds a file of that runs, or a path that names nothing that runs; a file that is there and whose interpreter is not is `invalid`.
 - `constant FILE_NOT_FOUND: str`, value `codes.FILE_NOT_FOUND`: A command's working folder names nothing.
 - `constant NOT_A_DIRECTORY: str`, value `codes.NOT_A_DIRECTORY`: A command's working folder names what is no folder.
-- `constant PERMISSION: str`, value `codes.PERMISSION`: The system will not run the program for this one: not this user's to run, a folder, on a mount that runs nothing, or a script whose interpreter may not be run, the message naming which.
+- `constant PERMISSION: str`, value `codes.PERMISSION`: The system will not run the program for this one: not this user's to run, on a mount that runs nothing, or a script whose interpreter may not be run, the message naming which.
+- `constant IS_A_DIRECTORY: str`, value `codes.IS_A_DIRECTORY`: The program's path names a folder, which no system runs (defect 3088: it was `permission`, the system's own answer).
 - `constant INVALID: str`, value `codes.INVALID`: The input is not what the function reads: a zero byte in a word, a variable's name that names none, a time limit not above 0, a child given up already, a program's path the system does not take (its links loop, or it or a name in it is longer than the system takes), a file that is no program this system starts, a script whose `#!` line it will not read, and one whose interpreter or loader is missing among them; the message says which.
 - `constant CLOSED: str`, value `codes.CLOSED`: A stream given to a child is closed.
 - `constant TIMEOUT: str`, value `codes.TIMEOUT`: A child ran past its command's time limit and was ended.
@@ -5949,7 +5950,7 @@ Another program run, fed, read and waited for: a command built as a record, run 
 - `function with_time_limit(c: Command, limit: time.Duration) -> Command`, called `process.with_time_limit(c, limit)`: `c` whose child may run `limit` from its start, and is ended at once past it.
 - `function with_own_group(c: Command) -> Command`, called `process.with_own_group(c)`: `c` whose child starts as the leader of a process group of its own (POSIX): Ctrl-C at the terminal no longer reaches it with this process, and `send_group_signal` and `give_terminal` name its group.
 - `function with_group_of(c: Command, leader: Child) -> Command`, called `process.with_group_of(c, leader)`: `c` whose child starts in the process group `leader` stands in (POSIX), as a shell starts a pipeline's later programs in its first one's group.
-- `function run(c: Command) -> Finished?`, called `process.run(c)`: How `c`'s child ended and what it wrote, once it has ended: started, fed, waited for, and what it wrote to its pipes read whole. Fails `not_found`, `file_not_found`, `not_a_directory`, `permission`, `invalid`, `closed`, `limit`, `failed`.
+- `function run(c: Command) -> Finished?`, called `process.run(c)`: How `c`'s child ended and what it wrote, once it has ended: started, fed, waited for, and what it wrote to its pipes read whole. Fails `not_found`, `file_not_found`, `not_a_directory`, `is_a_directory`, `permission`, `invalid`, `closed`, `limit`, `failed`.
 - `function capture(c: Command) -> str?`, called `process.capture(c)`: The text `c`'s child writes to its output, once it has ended with the exit code 0. Fails `failed`, `timeout`, `not_text`.
 - `function start(c: Command) -> Child?`, called `process.start(c)`: A child running `c`, begun and not waited for: the program writes to its input and reads its output and its error through the `io.Stream`s of the answer, then ends it with `wait`, or gives it up with `release`. Fails as `run` does.
 - `function wait(@child: Child) -> Status?`, called `process.wait(@child)`: How `child` ended, waiting for it. Fails `invalid`, `failed`.
