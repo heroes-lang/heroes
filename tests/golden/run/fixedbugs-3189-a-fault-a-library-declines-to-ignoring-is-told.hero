@@ -1,0 +1,12 @@
+# DEFECT 3189, the shape beside the default: a fault the library before the
+# runtime declines by IGNORING the signal ran again for ever on this Mac
+# (exit 124 under `timeout 20`, nothing said) and died at 139 in Linux arm64,
+# silent. The guard takes its handler back from an ignored signal as from a
+# default one, and the fault is told and ended by its own signal.
+extern "fixedbugs-3189-a-fault-a-library-declines-to-ignoring-is-told.h"
+    function fixedbugs_3189i_limit_set(v: i64)
+
+function main()
+    print("before")
+    fixedbugs_3189i_limit_set(v: 42)
+    print("not reached")

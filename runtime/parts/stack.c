@@ -836,15 +836,17 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx);
 /* A HANDLER BEFORE US THAT DECLINES BY GIVING THE SIGNAL AWAY (defect 3189,
  * 2026-12-08). A library that installed its handler before `main`, a crash
  * reporter's or another language's runtime from its constructor, may decline
- * a fault it did not make by setting the signal's disposition to the default
- * and returning, as Go's archive does on a thread it has never seen: its
- * `sigaction` replaces OURS, which it never knew was there, and the access
- * runs again with no handler of the runtime's. It died at 138 on this Mac and
- * 139 in Linux arm64, both streams empty.
+ * a fault it did not make by setting the signal's disposition to the default,
+ * or to ignore, and returning, as Go's archive does on a thread it has never
+ * seen: its `sigaction` replaces OURS, which it never knew was there, and the
+ * access runs again with no handler of the runtime's. With the default it died
+ * at 138 on this Mac and 139 in Linux arm64, both streams empty; ignored, the
+ * fault ran again for ever on this Mac (a plain C program with that handler
+ * alone, `timeout 10` ended it at 124) and died at 139 in Linux arm64, silent.
  *
  * So after the handler before us returns, the disposition is asked again, and
- * where it is the default our handler is put back, with what the library left
- * saved as the handler before us. The access then runs again
+ * where it is the default or ignore our handler is put back, with what the
+ * library left saved as the handler before us. The access then runs again
  * under the runtime's handler: where it faults, the handler before us is now
  * nobody and the fault is told as any is (`hero_stack_pass_on`), ended by its
  * own signal; where the library mended what it faulted on before it stepped
@@ -858,7 +860,7 @@ static void hero_stack_retake(int signum, struct sigaction *prev) {
     struct sigaction now;
     if (sigaction(signum, NULL, &now) != 0) return;
     if ((now.sa_flags & SA_SIGINFO) != 0) return;
-    if (now.sa_handler != SIG_DFL) return;
+    if (now.sa_handler != SIG_DFL && now.sa_handler != SIG_IGN) return;
     struct sigaction ours;
     memset(&ours, 0, sizeof ours);
     ours.sa_sigaction = hero_stack_handler;
