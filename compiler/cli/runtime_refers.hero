@@ -1,0 +1,90 @@
+# Whether the runtime's object, as this build compiled it, refers to a name
+# a header of the program's own defines with external linkage, so that
+# `cli/replaced.hero` tells which of the runtime's uses the program's
+# definition takes (design.md §4.19, §4.17; defect 3197).
+#
+# **Which of the runtime's calls reach a definition is the compile's
+# answer, never the source's**: built at `-O2` in the `heroes-linux-gtk`
+# image (Debian arm64, clang 19.1.7, glibc), defect 3178's `putchar` case
+# printed `1` and `2` on two lines, the runtime's line ends never reaching
+# the program's `putchar`, where the default level printed `12`. glibc's
+# `<bits/stdio.h>` defines `putchar` `extern __inline` once `__OPTIMIZE__`
+# is set, so the runtime's object built at `-O2` refers to `putc` and holds
+# no `putchar` (`nm`: `U putc`, where the default level's reads `U
+# putchar`). So the object the round compiled is asked, by the lister
+# `archiver.symbols_listed` names, `nm` or, on an MSVC target, LLVM's
+# `llvm-nm`: a name it lists as undefined, `U`, is one the link resolves
+# for the runtime. Asked on the failure path alone; a listing that could not
+# be read answers nothing, and the words then claim no use of the runtime's.
+
+use cli/archiver
+use cli/digest
+use cli/held_text
+use cli/link_flags
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/strings
+use cli/supplied_names
+use cli/toolchain
+use emit/ffi_lookup
+
+# The names the runtime's object among `objects` refers to and does not
+# define, the object `toolchain.runtime_object` names, `runtime-<key>.o`;
+# fails where no such object is among them or its listing could not be read.
+function referred(t: toolchain.Toolchain, objects: [str]) -> {str: bool}?
+    for object in objects
+        if strings.starts_with(text: supplied_names.base_of(object), prefix: "runtime-")
+            return undefined_in(t, path: object)
+
+    return fail(code: "unread", msg: "no runtime object among the round's objects")
+
+# The names `path`'s symbols list as undefined, read by
+# `archiver.symbols_listed`.
+function undefined_in(t: toolchain.Toolchain, path: str) -> {str: bool}?
+    dir = t.build + "/replaced"
+    process.mkdir_all(dir)?
+    listing = publish.private_name(dir + "/refers-" + digest.digest(path) + ".txt")
+    ran = archiver.symbols_listed(t, path: path, out: listing)
+
+    if !ran.started || ran.code != 0
+        publish.discard(listing)
+        return fail(code: "unread", msg: "the runtime's object could not be listed")
+    text = read_back.words(listing)
+    publish.discard(listing)
+    return ok(undefined_of(text?, apple: link_flags.apple(t.target)))
+
+# The names an `nm` listing gives the type `U`, the word before a line's
+# last: `                 U _putchar` on Darwin, its `_` taken off where
+# `apple`, and `                 U putchar` in GNU's and LLVM's.
+function undefined_of(text: str, apple: bool) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for row in held_text.rows_of(text)
+        words = ffi_lookup.words(row)
+
+        if words.len() >= 2 && words[words.len() - 2] == "U"
+            name: str @= words[words.len() - 1]
+
+            if apple && strings.starts_with(text: name, prefix: "_")
+                name @ name.slice(from: 1, to: name.len())
+            out[name] @ true
+
+    return out
+
+## Tests
+
+# Defect 3197: the listings of the runtime's object this Mac's `nm` and
+# GNU's wrote, the second for a build at `-O2` on glibc, whose `putchar` is
+# the library's inline `putc`.
+test "the runtime's object refers to the names its listing calls undefined (defect 3197)"
+    darwin = undefined_of(
+        "0000000000000000 T _hero_print_end\n                 U _environ\n                 U _putchar\n",
+        apple: true
+    )
+    assert !darwin["putchar"].is_err() && !darwin["environ"].is_err() && darwin["hero_print_end"].is_err()
+    glibc = undefined_of(
+        "                 U environ\n                 U fputs\n                 U putc\n",
+        apple: false
+    )
+    assert glibc["putchar"].is_err() && !glibc["putc"].is_err()

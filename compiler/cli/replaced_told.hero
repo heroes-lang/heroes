@@ -1,0 +1,82 @@
+# The diagnostic `cli/replaced.hero` stages for a name a header of the
+# program's own defines with external linkage that the link also finds in
+# the C library or the runtime (design.md §4.19, §4.17; defect 3178): the
+# definition's file and line, its linkage where it is the object format's
+# (defects 3193, 3195), the modules whose units compile it, the file the
+# link named, and which of the runtime's uses it takes (defect 3197), in
+# `cli/replaced_words.hero`'s words. Split from `cli/replaced.hero`, which
+# finds the names and asks the link, at defect 3197.
+
+use ast
+use cli/defined_twice
+use cli/defined_weak
+use cli/probing
+use cli/replaced_words
+use cli/strings
+use cli/supplied_names
+use cli/toolchain
+use cli/two_ways
+use cli/two_ways_ask
+use diag
+use source
+
+# The diagnostic, on the list's binding or group (`two_ways.side_of`): the
+# file and line clang gives the definition, its linkage where it is the
+# object format's (`linkage`, the list's), the modules whose units compile
+# it, the supplier the link named, the runtime's own object or a library's
+# file, and whether the runtime's object refers to the name (`refers`,
+# `replaced_words.library_ending`'s).
+function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, linkage: {str: defined_weak.Linkage}, refers: str, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
+    answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
+    answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
+    side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
+    compiled: str @= ", which the unit of " + defined_twice.named(s, modules: list.modules) + " compiles"
+
+    if list.modules.len() > 1
+        compiled @ ", which the units of " + defined_twice.named(s, modules: list.modules) + " each compile"
+    file = supplied_names.base_of(supplier)
+    runtime = runtime_file(file)
+    found: str @= ", and the link finds `" + name + "` in `" + file + "` as well: "
+
+    if runtime
+        found @ ", and the runtime defines `" + name + "` as well: "
+    marked = linkage[name]
+    ending: str @= replaced_words.library_ending(refers)
+    note: str @= NOTE
+
+    if runtime
+        ending @ "a C program holds one external definition of a name, and the link would find two"
+
+    if !marked.is_err()
+        kind = marked.must().kind
+        compiled @ ", " + defined_weak.mark_of(kind) + compiled
+        said = replaced_words.replaced_ending(kind: kind, runtime: runtime, hidden: marked.must().hidden)
+        note @ replaced_words.replaced_note(kind)
+
+        # "" where every link takes the program's, as a strong one's words
+        # say.
+        if said != ""
+            ending @ said
+    message = "`" + name + "` is defined " + two_ways.where(side) + compiled + found + ending
+    d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_defined_twice", message: message, span: side.span)
+    d.notes @ d.notes.push(note)
+    return d
+
+# Whether the link took the name from the runtime's object or its platform
+# layer, both this compiler's (`toolchain.runtime_object`, `cli/layer.hero`).
+function runtime_file(file: str) -> bool
+    return strings.starts_with(text: file, prefix: "runtime-") || strings.starts_with(text: file, prefix: "layer-")
+
+# What an external definition in a header does, and what a door's name is
+# instead (panel 268's R3); the runtime's uses only where its object calls
+# the name (defect 3197).
+constant NOTE: str
+    "a function or an object a header defines without `static` is an external definition, which the link puts in the place of a library's of its name, the C library's among them, for every use of the name it resolves in the program's objects, the runtime's where its object calls the name, and beside the runtime's own, which it refuses: give the door a name of its own, which neither the C library nor the runtime defines"
+
+## Tests
+
+# The runtime's object and its platform layer are the runtime's; a library
+# file of the SDK is not.
+test "the runtime's object and layer are told as the runtime (defect 3178)"
+    assert runtime_file("runtime-3c2d76da626107c9-2be145b42fb2b940.o") && runtime_file("layer-1a.a(net.o)")
+    assert !runtime_file("libsystem_c.tbd")

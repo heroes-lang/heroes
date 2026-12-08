@@ -36,6 +36,10 @@
 # Mac's loader ran the library's for every use, and a weak `hero_print_end`
 # that the link would find two, where every link put the runtime's in its
 # place without a word (`cli/defined_weak.hero` holds the measurements).
+# **Which of the runtime's uses it takes is the runtime's object's answer**
+# (defect 3197, `cli/runtime_refers.hero`): the words claim the runtime's
+# uses only where the object this round compiled refers to the name, since
+# glibc's header makes the runtime's `putchar` an inline `putc` at `-O2`.
 # **And so are a `selectany` and a `common` one** (defect 3195), read beside
 # it by `defined_weak.linkages`, their words `cli/replaced_words.hero`'s:
 # both were told as a strong one, where the link took the runtime's, or
@@ -56,7 +60,8 @@ use cli/link_flags
 use cli/probing
 use cli/process
 use cli/publish
-use cli/replaced_words
+use cli/replaced_told
+use cli/runtime_refers
 use cli/settled
 use cli/stood
 use cli/strings
@@ -64,7 +69,6 @@ use cli/supplied_names
 use cli/supplied_probe
 use cli/toolchain
 use cli/two_ways
-use cli/two_ways_ask
 use cli/value_run
 use diag
 use source
@@ -114,23 +118,42 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
     names @ sort(names)
     suppliers = asked(t, options, site, names: names, units: units, objects: objects)?
     linkage: [{str: defined_weak.Linkage}] @= []
+    refs: {str: bool} @= {}
+    refs_read: str @= ""
 
     for name in names
         supplier = suppliers[name].default("")
 
         if supplier != "" && supplier != SYNTHESIZED
+            # The runtime's object's references, listed once and only where
+            # a library's name is refused (defect 3197).
+            if refs_read == "" && !replaced_told.runtime_file(supplied_names.base_of(supplier))
+                refs_read @ "unread"
+                listed = runtime_refers.referred(t, objects)
+
+                if !listed.is_err()
+                    refs @ listed.must()
+                    refs_read @ "read"
+            refers: str @= ""
+
+            if refs_read == "read" && !refs[name].is_err()
+                refers @ "refers"
+            else if refs_read == "read"
+                refers @ "none"
+
             # Each list's names of a linkage of the object format's, asked
             # once and only where a name is refused (defects 3193, 3195).
             if linkage.len() == 0
                 linkage @ defined_weak.linkages_of(t, lists)
             list_at = first[name].must()
             out @ out.push(
-                diagnostic(
+                replaced_told.diagnostic(
                     t,
                     list: lists[list_at],
                     name: name,
                     supplier: supplier,
                     linkage: linkage[list_at],
+                    refers: refers,
                     s: s,
                     decls: decls
                 )
@@ -279,57 +302,6 @@ function suppliers_of(text: str) -> {str: str}
 
     return out
 
-# The diagnostic, on the list's binding or group (`two_ways.side_of`): the
-# file and line clang gives the definition, its linkage where it is the
-# object format's (`linkage`, the list's), the modules whose units compile
-# it, and the supplier the link named, the runtime's own object or a
-# library's file.
-function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, linkage: {str: defined_weak.Linkage}, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
-    answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
-    answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
-    side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
-    compiled: str @= ", which the unit of " + defined_twice.named(s, modules: list.modules) + " compiles"
-
-    if list.modules.len() > 1
-        compiled @ ", which the units of " + defined_twice.named(s, modules: list.modules) + " each compile"
-    file = supplied_names.base_of(supplier)
-    runtime = runtime_file(file)
-    found: str @= ", and the link finds `" + name + "` in `" + file + "` as well: "
-
-    if runtime
-        found @ ", and the runtime defines `" + name + "` as well: "
-    marked = linkage[name]
-    ending: str @= "the program's definition takes that one's place, for every use the program's own C and the runtime make of the name"
-    note: str @= NOTE
-
-    if runtime
-        ending @ "a C program holds one external definition of a name, and the link would find two"
-
-    if !marked.is_err()
-        kind = marked.must().kind
-        compiled @ ", " + defined_weak.mark_of(kind) + compiled
-        said = replaced_words.replaced_ending(kind: kind, runtime: runtime, hidden: marked.must().hidden)
-        note @ replaced_words.replaced_note(kind)
-
-        # "" where every link takes the program's, as a strong one's words
-        # say.
-        if said != ""
-            ending @ said
-    message = "`" + name + "` is defined " + two_ways.where(side) + compiled + found + ending
-    d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_defined_twice", message: message, span: side.span)
-    d.notes @ d.notes.push(note)
-    return d
-
-# Whether the link took the name from the runtime's object or its platform
-# layer, both this compiler's (`toolchain.runtime_object`, `cli/layer.hero`).
-function runtime_file(file: str) -> bool
-    return strings.starts_with(text: file, prefix: "runtime-") || strings.starts_with(text: file, prefix: "layer-")
-
-# What an external definition in a header does, and what a door's name is
-# instead (panel 268's R3).
-constant NOTE: str
-    "a function or an object a header defines without `static` is an external definition, which the link puts in the place of a library's of its name, the C library's among them, for every use the program's objects make of it, the runtime's included, and beside the runtime's own, which it refuses: give the door a name of its own, which neither the C library nor the runtime defines"
-
 ## Tests
 
 test "the probe references every name asked and gives the link a main"
@@ -337,6 +309,4 @@ test "the probe references every name asked and gives the link a main"
     assert strings.holds(text: text, needle: "extern void putchar(void);\nextern void environ(void);\n")
     assert strings.holds(text: text, needle: "void hero_replaced_probe(void) { putchar(); environ(); }")
     assert strings.ends_with(text: text, suffix: "int main(void) { return 0; }\n")
-    assert runtime_file("runtime-3c2d76da626107c9-2be145b42fb2b940.o") && runtime_file("layer-1a.a(net.o)")
-    assert !runtime_file("libsystem_c.tbd")
     assert suppliers_of("putchar\tlibsystem_c.tbd\ndoor_one\t")["putchar"].default("") == "libsystem_c.tbd"

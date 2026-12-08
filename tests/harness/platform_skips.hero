@@ -1715,6 +1715,10 @@ function darwin_alone() -> [Skip]
             name: "fixedbugs-556-a-tentative-definition-two-modules-units-compile-is-told",
             why: TENTATIVE_IS_COMMON_ON_APPLES
         )
+        Skip(
+            name: "fixedbugs-3197-a-library-name-is-told-the-runtimes-uses-only-where-its-object-calls-it",
+            why: LIBRARY_FILE_IS_THE_PLATFORMS
+        )
     ]
 
 # **An emission that names the platform's own C is that platform's**, blessed
@@ -1958,8 +1962,9 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # lane blk-units (2026-12-08) defect 3178's three, which name a library
     # file of the SDK; and since lane blk-weak2 (the same day) defect 3193's
     # one and defect 3195's, for the same reason, and defect 556's tentative
-    # one, whose definition Apple's clang alone makes `common` (defect 3196).
-    assert darwin_alone().len() == 21
+    # one, whose definition Apple's clang alone makes `common` (defect 3196),
+    # and defect 3197's, which names a library file of the SDK.
+    assert darwin_alone().len() == 22
 
 # On a machine that is not Windows nothing is skipped by name but the cases
 # whose words are Windows' alone, and on Windows those are judged.

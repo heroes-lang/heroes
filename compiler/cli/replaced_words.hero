@@ -57,6 +57,24 @@ function replaced_ending(kind: str, runtime: bool, hidden: bool) -> str
         return format + "Mach-O's loader may run the library's for every use, and ELF's link and COFF's put the program's in its place"
     return marked + " is the object format's and not C's, and which of the two runs is one link's answer and not another's: GNU ld runs the library's for every use, where Mach-O's link, lld and COFF's put the program's in its place"
 
+# What a definition every link takes in a library's place does, after *as
+# well:* (defect 3197): every use of the name the link resolves reaches it,
+# and the runtime's are among them only where the runtime's object refers
+# to the name, `refers` (`cli/runtime_refers.hero`): "refers", "none", or ""
+# where its listing could not be read, which claims nothing of the
+# runtime's. Until 2026-12-08 the words said *for every use the program's
+# own C and the runtime make of the name*, false on glibc at `-O2`, where
+# the runtime's `putchar` is the library's inline `putc`.
+function library_ending(refers: str) -> str
+    said = "the program's definition takes that one's place, for every use of the name the link resolves"
+
+    if refers == "refers"
+        return said + ", the runtime's among them"
+
+    if refers == "none"
+        return said + ", where the runtime's object makes none"
+    return said
+
 # The note under such a definition: what its mark makes of it, and the
 # route `cli/replaced.hero`'s note gives.
 function replaced_note(kind: str) -> str
@@ -109,3 +127,10 @@ test "a selectany or common definition of a library's or the runtime's name is t
     )
     assert replaced_ending(kind: "common", runtime: false, hidden: true) == ""
     assert replaced_ending(kind: "selectany", runtime: false, hidden: true) == ""
+
+# Defect 3197: the runtime's uses are claimed only where its object refers
+# to the name, and nothing of them where its listing was unread.
+test "a definition in a library's place claims the runtime's uses only where its object refers to the name (defect 3197)"
+    assert strings.ends_with(text: library_ending("refers"), suffix: "the link resolves, the runtime's among them")
+    assert strings.ends_with(text: library_ending("none"), suffix: "where the runtime's object makes none")
+    assert !strings.holds(text: library_ending(""), needle: "runtime")
