@@ -171,7 +171,10 @@ minutes, in a `/loop` and everywhere else, whatever a skill advises** (author
 instruction 2026-09-15), and each recap says what advanced, what was already
 closed, and what was deliberately not done and why (CL-010). **An agent an API
 limit stops is resumed by the session itself**, waiting in such wakeups until
-the limit resets, never for the author's word (author, 2026-11-22). **Agents
+the limit resets, never for the author's word (author, 2026-11-22): **a
+recurring scheduled prompt every three minutes, from the first agent to the
+last** (author, 2026-12-08), since a monitor expires and only a turn re-arms
+it. **Agents
 are kept short** (author, 2026-11-22, on a week whose spend was 58% contexts
 read again): a new task goes to a new agent whose brief points at files rather
 than restating them, never to a finished agent's long context; long output goes
