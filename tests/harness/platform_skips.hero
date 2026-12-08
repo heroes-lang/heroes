@@ -62,6 +62,12 @@ record Skip
     name: str
     why: str
 
+constant NO_STACK_CHK_ON_WINDOWS: str
+    "the MSVC target's stack protector is `/GS`'s `__security_check_cookie`, which ends by `__fastfail`, and the target has no `__stack_chk_fail` for the runtime to define or a program to call (`clang -S --target=x86_64-pc-windows-msvc -fstack-protector-strong` on this Mac, 2026-12-08), so the case's door aborts there and the case is judged on the POSIX platforms (defect 3180)"
+
+constant CPP_LIBRARY_ON_THE_C_PATH: str
+    "the MSVC target's C++ standard library stands in the folder its C headers are found in, by Microsoft's layout, so clang reading C finds `<string>` there and refuses its C++ in other words, where this Mac's libc++ and Debian's libstdc++ stand apart and clang reading C does not find it (`clang -x c -E`, `-x c++ -E` and `-x c++ -nostdinc++ -E` on this Mac and in the Linux x86-64 image, 2026-12-08); unrun on the box, so the Windows words are a question, and the case is judged where the library stands apart (defect 3181)"
+
 constant INLINE_ON_WINDOWS: str
     "the Windows target reads C's `inline` as Microsoft's compiler does: a header's `inline` definition is emitted in every unit that calls it, a COMDAT the linker keeps once (clang -S -emit-llvm on the Windows box, 2026-10-11, clang 23.1.1), so a header-only C99 inline links there and the program prints 6, where C11 6.7.4p7 gives no external definition; it is judged on the platforms whose C reads the standard's rule (defect 640)"
 
@@ -182,6 +188,26 @@ constant PACED_SIGNALS_ON_WINDOWS: str
 # reads.
 function windows() -> [Skip]
     return [
+        Skip(
+            name: "fixedbugs-3180-the-stack-protectors-end-is-told-on-every-posix-platform",
+            why: NO_STACK_CHK_ON_WINDOWS
+        )
+        Skip(
+            name: "fixedbugs-3181-a-header-including-a-c-plus-plus-standard-header-does-not-compile-as-c",
+            why: CPP_LIBRARY_ON_THE_C_PATH
+        )
+        Skip(
+            name: "fixedbugs-3181-a-c-plus-plus-standard-header-reached-through-another-is-told-with-the-includes",
+            why: CPP_LIBRARY_ON_THE_C_PATH
+        )
+        Skip(
+            name: "fixedbugs-3181-a-group-naming-a-c-plus-plus-standard-header-is-told-it-is-not-c",
+            why: CPP_LIBRARY_ON_THE_C_PATH
+        )
+        Skip(
+            name: "fixedbugs-3181-a-fetched-packages-header-needing-c-plus-plus-is-told-it-does-not-compile-as-c",
+            why: CPP_LIBRARY_ON_THE_C_PATH
+        )
         Skip(name: "fixedbugs-562-a-header-only-inline-is-told-what-c-wants", why: INLINE_ON_WINDOWS)
         Skip(
             name: "a header-only C99 inline is refused by run as by build, told what C wants (defect 562)",
@@ -1578,6 +1604,9 @@ function with_skips(list: [Skip], more: [Skip]) -> [Skip]
 
     return out
 
+constant PROTECTOR_IS_APPLES: str
+    "Apple's clang compiles a stack protector into a C function holding a local array by default, and this Mac's clang asked for the Linux and Windows targets compiles none (`clang -S` of a door of that shape, 2026-12-08: `___stack_chk_fail` for Darwin, nothing for `x86_64-linux-gnu` or `x86_64-pc-windows-msvc`; the CI's Ubuntu clang unrun), so a write past the array is caught where the protector is the default; the runtime's words for the protector's end are judged on every POSIX platform by `fixedbugs-3180-the-stack-protectors-end-is-told-on-every-posix-platform` (defect 3180)"
+
 constant EMPTY_CPATH_IS_APPLES: str
     "Apple clang 21 reads a `CPATH` set and empty as `.`, the folder clang runs in, and searches it before the platform's, where upstream clang adds nothing for an empty value (Debian clang 22.1.8's `clang -###`, panel 237's compiler-engineer, 2026-11-08): the shape is Darwin's, and its empty elements, `:` and a trailing separator, are judged everywhere (defect 2344)"
 
@@ -1594,6 +1623,7 @@ constant TEXT_STUB_IS_APPLES: str
 # other machine by name, and three surface rows.
 function darwin_alone() -> [Skip]
     return [
+        Skip(name: "fixedbugs-3180-a-c-write-past-a-local-array-is-told", why: PROTECTOR_IS_APPLES)
         Skip(name: "fixedbugs-2344-an-empty-cpath", why: EMPTY_CPATH_IS_APPLES)
         Skip(name: "fixedbugs-2343-a-library-header-only-a-group-reaches", why: UNDERSCORE_STDIO_IS_DARWINS)
         Skip(

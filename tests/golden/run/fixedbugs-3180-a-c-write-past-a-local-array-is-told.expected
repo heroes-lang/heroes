@@ -1,0 +1,3 @@
+before
+!sanitizer: stack-buffer-overflow
+!panic: C's stack protector found a C function's stack overwritten, under

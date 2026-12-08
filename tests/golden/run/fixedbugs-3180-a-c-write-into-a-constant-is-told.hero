@@ -1,0 +1,17 @@
+# DEFECT 3180: a C write into a constant died with nothing said (panel 268's
+# completeness critic, 2026-12-07, `k-constcast`).
+#
+# The runtime's guard names a stack running out, a null read and a null call,
+# and handed every other refused access to the default, which ended the
+# process with both streams empty: a door writing a `const` object through a
+# cast died at 138 on this Mac, where `--sanitize` named the door's line. The
+# guard now tells such an access, the address and the frame it ran under, and
+# the process still dies by its own signal. Under `--sanitize` the sanitizer
+# reports it, and the runtime says nothing after it.
+extern "fixedbugs-3180-a-c-write-into-a-constant-is-told.h"
+    function fixedbugs_3180_limit_set(v: i64)
+
+function main()
+    print("before")
+    fixedbugs_3180_limit_set(v: 42)
+    print("not reached")

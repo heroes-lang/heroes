@@ -1,0 +1,7 @@
+error[ffi_header_refused]: `fixedbugs-3181-wrap.h`, the header this group names, does not compile as C: it includes `string` at line 5, a header of C++'s standard library, which this machine's clang finds only when it reads C++
+  at tests/golden/unsupported/fixedbugs-3181-a-header-including-a-c-plus-plus-standard-header-does-not-compile-as-c.hero:11:8
+     |
+  11 | extern "fixedbugs-3181-wrap.h"  #~ ffi_header_refused
+     |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: `fixedbugs-3181-wrap.h` line 5 reads `#include <string>`
+  note: a Heroes program compiles every unit as C, so a header that needs C++'s standard library compiles in none of them, whatever is installed or named with `--include`: bind the library through the C API it ships, if it ships one, a header of C declarations a group names as it names any C library's; a library that ships none is out of a Heroes program's reach

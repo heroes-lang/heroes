@@ -18,6 +18,12 @@
 # header stays exit 2, the compiler's: the runtime's own headers and the
 # generated C name no group, so a missing header they include is never
 # blamed on the author.
+#
+# **A header of C++'s standard library never reaches here** (defect 3181,
+# 2026-12-08): clang reading C does not find `<string>`, and no install
+# makes it, so `cli/cpp_header.hero` tells it first as the group's header
+# that does not compile as C, `ffi_header_refused`, and this file tells only
+# what clang reading C++ does not find either.
 
 use ast
 use checker

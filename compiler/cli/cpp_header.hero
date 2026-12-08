@@ -1,0 +1,219 @@
+# A header clang did not find that is a header of C++'s standard library,
+# named by a group or reached by a group's header, told as the group's header
+# that does not compile as C (design.md §4.19, §4.17; defect 3181,
+# 2026-12-08). The code is `ffi_header_refused`, as for a header of the
+# program's own holding `namespace`, which clang refuses in C's words: a C++
+# header is a header that does not compile in a C unit, and no install or
+# folder repairs that.
+#
+# Until then `extern "snappy.h" link "snappy"`, snappy's C++ header, was told
+# `ffi_missing_header` for the `<string>` it includes at line 45, *not on
+# this machine's include path*, its note *install the development files that
+# provide `string`*, while libc++'s `<string>` was on the machine (panel
+# 268's ffi-pragmatist, Q6). Asked first of a refusal clang's words make a
+# missing header (`cli/header_told.hero`), so `emit/ffi_build.hero` and
+# `emit/header_reach.hero` tell only what clang reading C++ does not find
+# either. Which headers are C++'s standard library's is clang's answer
+# (`cli/cpp_found.hero`).
+#
+# **The narrowing is the include stack**, as `cli/clang_first.hero` reads it
+# for a header clang refuses: the group whose header is the innermost file
+# of the stack is told, never a file of the compiler's own, the one clang
+# compiled or the runtime's (`group_file.compilers`). Where no group's header
+# is in the stack the unit's own line included the missing header, and the
+# group told is the one that names it.
+
+use ast
+use cli/clang_excerpt
+use cli/clang_first
+use cli/cpp_found
+use cli/group_file
+use cli/runtime_key
+use cli/toolchain
+use diag
+use emit/clang_name
+use emit/clang_place
+use emit/ffi_lookup
+use emit/header_reach
+use parse
+use source
+
+# A header clang did not find, read from its words: the header as clang
+# printed it, the group told, the include stack, the step of the stack that
+# is the group's header (`-1` where the group names the missing header
+# itself), and the `#include` line as clang quoted it.
+record Missing
+    name: str
+    group: group_file.Group
+    steps: [clang_place.Place]
+    at: i64
+    quoted: str?
+
+# What tells clang's refusal as a group's header needing C++'s standard
+# library, under `words`, the refused unit's; nothing where clang's first
+# error is no missing header, the header is no standard library's, or it is
+# a file of the compiler's own that included it.
+function told(stderr: str, s: source.Source, decls: [ast.Decl], t: toolchain.Toolchain, words: [str]) -> [diag.Diagnostic]
+    none: [diag.Diagnostic] = []
+    read = missing(stderr: stderr, s: s, decls: decls, runtime: t.runtime)
+
+    if read.is_err() || !cpp_found.standard(build: t.build, words: words, name: read.must().name)
+        return none
+    return [refusal(read.must())]
+
+# clang's first error read as a header it did not find, with the group whose
+# header reached it or names it; none where it is anything else.
+function missing(stderr: str, s: source.Source, decls: [ast.Decl], runtime: str) -> Missing?
+    rows = ffi_lookup.lines(text: stderr)
+    first = clang_first.first_error(rows)?
+    name = not_found(first.message)?
+    steps = clang_place.stack(stderr: stderr, line: rows[first.row])
+
+    if steps.len() == 0
+        return fail(code: "none", msg: "no place")
+    compiled = steps[0].path
+    own = runtime_key.made_of(runtime)?
+    at: i64 @= steps.len() - 1
+    group: group_file.Group? @= fail(code: "none", msg: "no group's header is in the stack")
+
+    while at >= 0 && group.is_err()
+        if !group_file.compilers(path: steps[at].path, compiled: compiled, runtime: own)
+            group @ group_file.unit_group(s, decls, path: steps[at].path, compiled: compiled)
+
+        if group.is_err()
+            at @ at - 1
+
+    quoted = clang_excerpt.of(rows, after: first.row)
+
+    if group.is_err()
+        # The include is the unit's own, or a file of the compiler's
+        # includes it: told only where it is the compiled file's line and a
+        # group names the header.
+        if steps.len() > 1
+            return fail(code: "none", msg: "a file of the compiler's own includes it")
+        named = group_file.unit_group(s, decls, path: name, compiled: compiled)?
+        return ok(Missing(name: name, group: named, steps: steps, at: -1, quoted: quoted))
+    hop: i64 @= at
+
+    while hop < steps.len()
+        if group_file.compilers(path: steps[hop].path, compiled: compiled, runtime: own)
+            return fail(code: "none", msg: "a file of the compiler's own")
+        hop @ hop + 1
+
+    return ok(Missing(name: name, group: group.must(), steps: steps, at: at, quoted: quoted))
+
+# The header a message of clang's says it did not find, `'string' file not
+# found`, read up to the LAST `' file not found` as `emit/ffi_build.hero`
+# reads it, so a quote in the name stays in it.
+function not_found(message: str) -> str?
+    if message.len() == 0 || message[0] != '\''
+        return fail(code: "none", msg: "not a missing header")
+    return clang_name.before_last(text: message.slice(from: 1, to: message.len()), marker: "' file not found")
+
+# The diagnostic, on the group's string: the group's header, the C++ header
+# and how it is reached, the line clang quoted, the includes clang followed,
+# and the route.
+function refusal(m: Missing) -> diag.Diagnostic
+    standard = "a header of C++'s standard library, which this machine's clang finds only when it reads C++"
+
+    if m.at < 0
+        d: diag.Diagnostic @= diag.new_diagnostic(
+            code: "ffi_header_refused",
+            message: "`" + m.name + "`, the header this group names, is " + standard + ", and every unit of a Heroes program is C",
+            span: m.group.span
+        )
+        d.notes @ d.notes.push(cpp_found.ROUTE)
+        return d
+    directory = clang_place.found_in(path: m.steps[m.at].path, spelled: m.group.header)
+    names: [str] @= [m.group.header]
+    index: i64 @= m.at + 1
+
+    while index < m.steps.len()
+        names @ names.push(clang_place.shown(path: m.steps[index].path, directory: directory))
+        index @ index + 1
+
+    head = "`" + m.group.header + "`, the header this group names, does not compile as C: it includes `" + m.name + "`"
+    message: str @= head + " at line " + m.steps[m.at].row.to_str() + ", " + standard
+
+    if names.len() > 1
+        message @ head + " through " + header_reach.listed(names.slice(from: 1, to: names.len())) + ", " + standard
+    d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_header_refused", message: message, span: m.group.span)
+
+    if !m.quoted.is_err()
+        d.notes @ d.notes.push(
+            "`" + names[names.len() - 1] + "` line " + m.steps[m.steps.len() - 1].row.to_str() + " reads `" + m.quoted.must() + "`"
+        )
+
+    if names.len() > 1
+        hops: [str] @= []
+        hop: i64 @= 0
+
+        while hop < names.len()
+            next: str @= m.name
+
+            if hop + 1 < names.len()
+                next @ names[hop + 1]
+            hops @ hops.push(
+                "`" + names[hop] + "` line " + m.steps[m.at + hop].row.to_str() + " includes `" + next + "`"
+            )
+            hop @ hop + 1
+
+        d.notes @ d.notes.push("the includes clang followed: " + hops.join(", then "))
+    d.notes @ d.notes.push(cpp_found.ROUTE)
+    return d
+
+## Tests
+
+constant TEXT: str
+    "extern \"wrap.h\"\n    function box_area(w: i32, h: i32) -> i32\n\nextern \"outer.h\"\n    function four() -> i32\n\nextern \"vector\"\n    function six() -> i32\n\nfunction main()\n    print(box_area(w: four(), h: six()))\n"
+
+function program() -> source.Source
+    return source.new_source(name: "t.hero", text: TEXT)
+
+# clang's words as this Mac's Apple clang wrote them for the three programs
+# of `tests/golden/unsupported/fixedbugs-3181-*` (2026-12-08), the unit's
+# path shortened: the group's header including a C++ header at its line 3,
+# through a header no group names, and the group naming one itself.
+test "a C++ standard header is told on its group's string, at its line, through the headers between, or named by the group (defect 3181)"
+    s = program()
+    decls = parse.parse(TEXT).decls
+    at_line = "In file included from build/tu-1/t.c:7:\n./wrap.h:3:10: fatal error: 'string' file not found\n    3 | #include <string>\n      |          ^~~~~~~~\n1 error generated.\n"
+    one = missing(stderr: at_line, s: s, decls: decls, runtime: "runtime").must()
+    told_at = refusal(one)
+    assert told_at.code == "ffi_header_refused"
+    assert source.span_text(s, told_at.span) == "\"wrap.h\""
+    assert told_at.message == "`wrap.h`, the header this group names, does not compile as C: it includes `string` at line 3, a header of C++'s standard library, which this machine's clang finds only when it reads C++"
+    assert told_at.notes == ["`wrap.h` line 3 reads `#include <string>`", cpp_found.ROUTE]
+
+    through = "In file included from build/tu-1/t.c:8:\nIn file included from ./outer.h:1:\n./inner_cpp.h:2:10: fatal error: 'memory' file not found\n    2 | #include <memory>\n"
+    two = refusal(missing(stderr: through, s: s, decls: decls, runtime: "runtime").must())
+    assert source.span_text(s, two.span) == "\"outer.h\""
+    assert two.message == "`outer.h`, the header this group names, does not compile as C: it includes `memory` through `inner_cpp.h`, a header of C++'s standard library, which this machine's clang finds only when it reads C++"
+    assert two.notes[0] == "`inner_cpp.h` line 2 reads `#include <memory>`"
+    assert two.notes[1] == "the includes clang followed: `outer.h` line 1 includes `inner_cpp.h`, then `inner_cpp.h` line 2 includes `memory`"
+
+    named = "build/tu-1/t.c:9:10: fatal error: 'vector' file not found\n    9 | #include <vector>\n"
+    three = refusal(missing(stderr: named, s: s, decls: decls, runtime: "runtime").must())
+    assert source.span_text(s, three.span) == "\"vector\""
+    assert three.message == "`vector`, the header this group names, is a header of C++'s standard library, which this machine's clang finds only when it reads C++, and every unit of a Heroes program is C"
+    assert three.notes == [cpp_found.ROUTE]
+
+test "clang's first error is read as a missing header only where it is one a group's header or name reaches (defect 3181)"
+    s = program()
+    decls = parse.parse(TEXT).decls
+    nothing: [str] = [
+        # Another error first, and an error that is no missing header.
+        "In file included from build/tu-1/t.c:7:\n./wrap.h:2:1: error: unknown type name 'namespace'\n./wrap.h:3:10: fatal error: 'string' file not found\n"
+        "In file included from build/tu-1/t.c:7:\n./wrap.h:2:1: error: unknown type name 'namespace'\n"
+        # A header the runtime includes, and the unit's own line naming a
+        # header no group names.
+        "In file included from build/tu-1/t.c:4:\nruntime/hero_os.h:4:10: fatal error: 'string' file not found\n"
+        "build/tu-1/t.c:9:10: fatal error: 'memory' file not found\n"
+        "clang: error: no input files\n"
+    ]
+
+    for text in nothing
+        assert missing(stderr: text, s: s, decls: decls, runtime: "runtime").is_err()
+
+    assert not_found("'a'b.h' file not found with <angled> include; use \"quotes\" instead").must() == "a'b.h"
+    assert not_found("unknown type name 'x'").is_err()

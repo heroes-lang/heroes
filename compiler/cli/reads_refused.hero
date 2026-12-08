@@ -21,9 +21,11 @@
 # names their folders among the places it looks and in its note.
 
 use ast
+use cli/cpp_found
 use cli/package_units
 use cli/strings
 use diag
+use parse
 use source
 use token
 
@@ -31,13 +33,25 @@ use token
 # whose modules' unit is `modules` and reads `reached` through other
 # packages' group records: told on the first binding of theirs a group names
 # a header for, which is where the build tells a header it could not open
-# (`ffi_missing_header`). Never absent: a refusal nobody tells would let the
-# unit compile and read what was refused.
+# (`ffi_missing_header`), or one that needs C++'s standard library
+# (`ffi_header_refused`, defect 3181). Never absent: a refusal nobody tells
+# would let the unit compile and read what was refused.
 function refusal(s: source.Source, decls: [ast.Decl], modules: [str], root: str, reached: [package_units.Reach], failed: ()?) -> diag.Diagnostic
     at = first_binding(s, decls, modules: modules)
     code = code_of(failed)
     said = message_of(failed)
     d: diag.Diagnostic @= diag.new_diagnostic(code: "package_reads_outside", message: said, span: at)
+
+    if code == cpp_found.CODE
+        # A header of C++'s standard library, which no unit's C search finds
+        # and no install or folder makes C (defect 3181).
+        d @ diag.new_diagnostic(
+            code: "ffi_header_refused",
+            message: "`" + said + "`, which a header of the fetched package at `" + root + "` includes, is a header of C++'s standard library, which this machine's clang finds only when it reads C++, and a fetched package's unit is C as every unit of a Heroes program is",
+            span: at
+        )
+        d.notes @ d.notes.push(cpp_found.ROUTE)
+        return d
 
     if code == "unread" && said.len() > 0
         d @ diag.new_diagnostic(
@@ -150,3 +164,24 @@ test "a refusal of a unit holding another package's record names that folder whe
     assert note([qt]) == HOLDING
     assert !strings.holds(text: HOLDING, needle: "or another package's files")
     assert strings.holds(text: HOLDING, needle: "then the folder of each package whose group record it holds")
+
+# Defect 3181: a fetched package's header needing C++'s standard library is
+# told as a header that does not compile as C, on the package's first
+# binding, its note the route, never the development files to install.
+test "a fetched package's header that needs C++'s standard library is told it does not compile as C (defect 3181)"
+    text = "extern \"pk.h\"\n    constant PK_V: i64\n\nfunction main()\n    print(PK_V)\n"
+    s = source.new_source(name: "pk.hero", text: text)
+    decls = parse.parse(text).decls
+    failed: ()? = fail(code: cpp_found.CODE, msg: "string")
+    d = refusal(
+        s,
+        decls,
+        modules: ["pk"],
+        root: "heroes.packages/pk@1.0.0-0123456789abcdef",
+        reached: [],
+        failed: failed
+    )
+    assert d.code == "ffi_header_refused"
+    assert d.message == "`string`, which a header of the fetched package at `heroes.packages/pk@1.0.0-0123456789abcdef` includes, is a header of C++'s standard library, which this machine's clang finds only when it reads C++, and a fetched package's unit is C as every unit of a Heroes program is"
+    assert d.notes == [cpp_found.ROUTE]
+    assert source.span_text(s, d.span) == "constant PK_V: i64"

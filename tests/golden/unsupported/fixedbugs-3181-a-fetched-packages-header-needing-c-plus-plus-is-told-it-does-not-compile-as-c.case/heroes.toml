@@ -1,0 +1,5 @@
+# The package of defect 3181's case, placed in `heroes.packages/`.
+
+[dependencies.pk]
+version = "1.0.0"
+sum = "sha256-672c4b895071663edeb5526c9790d0e4af49166ac1fdfac613e12ffecbb331ed"
