@@ -1,0 +1,13 @@
+# DEFECT 3194: a write through a null pointer in C was told as a read (lane
+# blk-msg2's report, 2026-12-08). The null arm said *a null pointer was read
+# through, at offset 0x8* for the door below, which writes the field at that
+# offset. The platform tells the two apart (on Darwin arm64 the exception
+# syndrome's WnR bit, read in the handler), so a write is told as a write, a
+# read as a read, and an access the platform does not tell as used.
+extern "fixedbugs-3194-a-c-write-through-a-null-pointer-is-told-as-a-write.h"
+    function fixedbugs_3194_limit_set(v: i64)
+
+function main()
+    print("before")
+    fixedbugs_3194_limit_set(v: 42)
+    print("not reached")
