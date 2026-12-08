@@ -1,0 +1,13 @@
+error[ffi_defined_twice]: `beside` is defined in `fixedbugs-3196-strong.h` line 2, which the unit of `holder` compiles, and in `fixedbugs-3196-common.h` line 3, made `common` by clang, which the units of `reader` and `writer` each compile: a C program holds one external definition of an object, and the link puts the one not `common` in the place of the `common` ones, without a word
+  at tests/golden/unsupported/fixedbugs-3196-a-common-object-two-units-hold-is-told-as-each-link-reads-it.case/holder.hero:1:8
+    |
+  1 | extern "fixedbugs-3196-strong.h"  #~ ffi_defined_twice
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an object a header defines is defined in every unit whose C reads the header, a tentative definition among them, one with no initialiser and no `extern`, which is a definition where no other is, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: declare `beside` `extern` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling its doors through that module's functions; two tentative ones link on some platforms and not on others
+
+error[ffi_defined_twice]: `total` is defined in `fixedbugs-3196-common.h` line 2, made `common` by clang, which the units of `reader` and `writer` each compile: `common` is the object format's and not C's, and two units' `common` definitions are one object on Mach-O's, ELF's and COFF's links
+  at tests/golden/unsupported/fixedbugs-3196-a-common-object-two-units-hold-is-told-as-each-link-reads-it.case/reader.hero:1:8
+    |
+  1 | extern "fixedbugs-3196-common.h"  #~ ffi_defined_twice
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an object a header defines is defined in every unit whose C reads the header, a tentative definition among them, one with no initialiser and no `extern`, which is a definition where no other is, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: declare `total` `extern` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling its doors through that module's functions; two tentative ones link on some platforms and not on others

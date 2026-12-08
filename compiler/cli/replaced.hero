@@ -307,7 +307,7 @@ function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, su
 
     if !marked.is_err()
         kind = marked.must().kind
-        compiled @ ", marked `" + kind + "`" + compiled
+        compiled @ ", " + defined_weak.mark_of(kind) + compiled
         said = replaced_words.replaced_ending(kind: kind, runtime: runtime, hidden: marked.must().hidden)
         note @ replaced_words.replaced_note(kind)
 

@@ -1,4 +1,4 @@
-error[ffi_defined_twice]: `counter` is defined in `fixedbugs-556-tentative.h` line 3, which the units of `fixedbugs-556-a-tentative-definition-two-modules-units-compile-is-told` and `fixedbugs556/counts` each compile: a C program holds one external definition of an object, and the link would find more
+error[ffi_defined_twice]: `counter` is defined in `fixedbugs-556-tentative.h` line 3, made `common` by clang, which the units of `fixedbugs-556-a-tentative-definition-two-modules-units-compile-is-told` and `fixedbugs556/counts` each compile: `common` is the object format's and not C's, and two units' `common` definitions are one object on Mach-O's, ELF's and COFF's links
   at tests/golden/unsupported/fixedbugs-556-a-tentative-definition-two-modules-units-compile-is-told.hero:13:8
      |
   13 | extern "fixedbugs-556-tentative.h"  #~ ffi_defined_twice

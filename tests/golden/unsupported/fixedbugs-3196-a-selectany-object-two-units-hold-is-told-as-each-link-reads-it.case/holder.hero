@@ -1,0 +1,6 @@
+extern "fixedbugs-3196-strong.h"  #~ ffi_defined_twice
+    function read_beside() -> i64
+
+# Reads `beside` through this module's unit, which defines it strong.
+function held() -> i64
+    return read_beside()

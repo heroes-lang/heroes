@@ -53,7 +53,10 @@
 #
 # A definition clang gives `weak` linkage is still refused and told as each
 # link reads it, never as one that would find more (`cli/defined_weak.hero`,
-# defect 3192).
+# defect 3192), and so are a `common` and a `selectany` one (defect 3196):
+# two units' `common` definitions, a tentative one on this Mac among them,
+# and two `selectany` ones, were told *the link would find more* where every
+# link keeps one object.
 
 use ast
 use bytes
@@ -107,7 +110,7 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
 
         at @ at + 1
 
-    weak: [{str: bool}] @= []
+    linkage: [{str: defined_weak.Linkage}] @= []
 
     # ORDER: by name, as `sort` orders a `str` — the diagnostics are staged
     # in this order, so a program's refusals read alike on every run.
@@ -119,9 +122,9 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
             count @ count + lists[one.list].modules.len()
 
         if count >= 2 && skip[name].is_err()
-            if weak.len() == 0
-                weak @ defined_weak.of_lists(t, lists)
-            out @ out.push(diagnostic(t, lists, name: name, found: found, weak: weak, s: s, decls: decls))
+            if linkage.len() == 0
+                linkage @ defined_weak.linkages_of(t, lists)
+            out @ out.push(diagnostic(t, lists, name: name, found: found, linkage: linkage, s: s, decls: decls))
 
     return out
 
@@ -134,28 +137,31 @@ record Place
     key: str
     side: two_ways.Side
     modules: [str]
-    weak: bool
+    kind: str
 
 # The diagnostic: on the first defining list's group, each defining file and
-# its line, whether clang defines it `weak`, and the modules whose units
-# compile it.
-function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str, found: [Defining], weak: [{str: bool}], s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
+# its line, its linkage where it is the object format's (`linkage`, each
+# list's), and the modules whose units compile it.
+function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str, found: [Defining], linkage: [{str: defined_weak.Linkage}], s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
     places: [Place] @= []
     strong: i64 @= 0
-    marked: i64 @= 0
+    counts: {str: i64} @= {}
 
     for one in found
         list = lists[one.list]
         answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
         answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
         side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
-        is_weak = !weak[one.list][name].is_err()
+        kind: str @= ""
 
-        if is_weak
-            marked @ marked + list.modules.len()
+        if !linkage[one.list][name].is_err()
+            kind @ linkage[one.list][name].must().kind
+
+        if kind != ""
+            counts[kind] @ counts[kind].default(0) + list.modules.len()
         else
             strong @ strong + list.modules.len()
-        places @ placed(places, side: side, modules: list.modules, weak: is_weak)
+        places @ placed(places, side: side, modules: list.modules, kind: kind)
 
     shown: [str] @= []
 
@@ -165,13 +171,13 @@ function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str,
         if place.modules.len() > 1
             compiled @ ", which the units of " + named(s, modules: place.modules) + " each compile"
 
-        if place.weak
-            compiled @ ", marked `weak`" + compiled
+        if place.kind != ""
+            compiled @ ", " + defined_weak.mark_of(place.kind) + compiled
         shown @ shown.push(two_ways.where(place.side) + compiled)
 
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_defined_twice",
-        message: "`" + name + "` is defined " + shown.join(", and ") + ": " + defined_weak.ending(is_function: found[0].is_function, strong: strong, marked: marked),
+        message: "`" + name + "` is defined " + shown.join(", and ") + ": " + defined_weak.linked_ending(is_function: found[0].is_function, strong: strong, counts: counts),
         span: places[0].side.span
     )
     keeps: bool @= false
@@ -182,20 +188,22 @@ function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str,
         if found[0].is_function && !keeps && keeps_state(t, lists[one.list].probe.must(), name: name)
             keeps @ true
 
-    d.notes @ d.notes.push(note(name, is_function: found[0].is_function, keeps: keeps, weak: marked > 0))
+    d.notes @ d.notes.push(
+        note(name, is_function: found[0].is_function, keeps: keeps, weak: counts["weak"].default(0) > 0)
+    )
     return d
 
 # The place list with one more side: its modules added to the place of the
 # same file and line and the same linkage, the file shown as the shorter
 # spelling, else a place of its own.
-function placed(places: [Place], side: two_ways.Side, modules: [str], weak: bool) -> [Place]
+function placed(places: [Place], side: two_ways.Side, modules: [str], kind: str) -> [Place]
     key: str @= side.file + ":" + side.answer.row.to_str()
 
     if side.answer.path.len() > 0
         key @ held_text.canonical(path: side.answer.path, directory: "") + ":" + side.answer.row.to_str()
 
-    if weak
-        key @ key + ":weak"
+    if kind != ""
+        key @ key + ":" + kind
     out: [Place] @= places
     at: i64 @= 0
 
@@ -210,7 +218,7 @@ function placed(places: [Place], side: two_ways.Side, modules: [str], weak: bool
             return out
         at @ at + 1
 
-    return out.push(Place(key: key, side: side, modules: modules, weak: weak))
+    return out.push(Place(key: key, side: side, modules: modules, kind: kind))
 
 # What the program can write instead, by R2's routes for state (panel 268,
 # ratified 2026-12-08): every note says which headers a unit reads, since a
@@ -359,22 +367,22 @@ test "one file read through two spellings is one place (defect 3176)"
         [],
         side: two_ways.Side(span: at, file: "./st.h", bound: false, calls: false, answer: dotted),
         modules: ["rd"],
-        weak: false
+        kind: ""
     )
     both = placed(
         first,
         side: two_ways.Side(span: at, file: "st.h", bound: false, calls: false, answer: plain),
         modules: ["main", "rd", "wr"],
-        weak: false
+        kind: ""
     )
     assert both.len() == 1
     assert both[0].modules == ["rd", "main", "wr"]
     assert both[0].side.file == "st.h"
-    assert placed(both, side: two_ways.Side(span: at, file: "./st.h", bound: false, calls: false, answer: other), modules: ["x"], weak: false).len() == 2
+    assert placed(both, side: two_ways.Side(span: at, file: "./st.h", bound: false, calls: false, answer: other), modules: ["x"], kind: "").len() == 2
 
     # Defect 3192: the same line read `weak` by one list and strong by
     # another, a `#pragma weak` only one unit reads, is two places.
-    assert placed(both, side: two_ways.Side(span: at, file: "st.h", bound: false, calls: false, answer: plain), modules: ["x"], weak: true).len() == 2
+    assert placed(both, side: two_ways.Side(span: at, file: "st.h", bound: false, calls: false, answer: plain), modules: ["x"], kind: "weak").len() == 2
 
 # Defect 3176: a function whose body holds an object of static or thread
 # storage, at any depth, is found by its top-level declaration in clang's
