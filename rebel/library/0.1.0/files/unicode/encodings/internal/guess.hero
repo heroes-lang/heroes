@@ -349,6 +349,13 @@ test "ranked: a short Thai sentence is read in windows-874, its letters charged 
     thai = registry.number_of("windows-874").must()
     assert ranked(encoded(text: "ไม่สามารถเปิดไฟล์ได้ เนื่องจากไฟล์เสียหาย", n: thai))[0].number == thai
 
+# Defect 3077: this pointed Hebrew in windows-1255 was guessed windows-874
+# 0.5193, windows-1255 second at 0.3500, its Thai reading stacking two tones
+# on one consonant and the thanthakhat on sara a on another, uncharged.
+test "ranked: short pointed Hebrew is read in windows-1255, the Thai reading's stacked marks charged (defect 3077)"
+    hebrew = registry.number_of("windows-1255").must()
+    assert ranked(encoded(text: "שָׁלוֹם עֲלֵיכֶם", n: hebrew))[0].number == hebrew
+
 # `text` written in the encoding numbered `n`; nothing where a character of
 # it has no bytes there, which `ranked` reads as UTF-8 and no case expects.
 function encoded(text: str, n: i64) -> [u8]
