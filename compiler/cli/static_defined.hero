@@ -29,7 +29,8 @@
 # (`-Wignored-attributes`), and clang's note under it names the definition
 # itself, for a function and for an object alike, where *redefinition* and
 # *conflicting types* name the latest declaration, a `static` one after the
-# definition among them (measured 2026-12-08, clang 21). `extern` gives it
+# definition among them (measured 2026-12-08, clang 21; Debian clang 22.1.8
+# and Ubuntu clang 18.1.3 say the same words that day). `extern` gives it
 # the linkage of the `static` declaration before it (C11 6.2.2p4), so it is
 # no error for either kind, and it declares nothing new: the meaning of no
 # line after it changes. It stands under the same line directive as defect
@@ -117,14 +118,12 @@ function alone(t: toolchain.Toolchain, words: [str], header: str) -> [str]
     return listed.must()
 
 # Each name's two questions under its own line directive, defect 3177's on
-# its line 1 and the redeclaration on its line 2, between a push of both
-# warnings and their pop.
+# its line 1 and the redeclaration on its line 2, between a push of the
+# warnings, defect 3177's (`static_ask.pushed`) and this one's, and their
+# pop.
 function questions(names: [str]) -> [str]
-    out: [str] @= [
-        "#pragma clang diagnostic push"
-        "#pragma clang diagnostic warning \"" + static_ask.WORD + "\""
-        "#pragma clang diagnostic warning \"" + WORD + "\""
-    ]
+    out: [str] @= static_ask.pushed()
+    out @ out.push("#pragma clang diagnostic warning \"" + WORD + "\"")
     index: i64 @= 0
 
     for name in names
@@ -201,15 +200,27 @@ test "a definition is placed by the note under its redeclaration's warning, for 
     windows = "hero-linkage extra:1:44: error: static function 'extra' is used in an inline function with external linkage [-Werror,-Wstatic-in-inline]\r\nhero-linkage extra:2:47: error: attribute declaration must precede definition [-Werror,-Wignored-attributes]\r\n.\\lib.h:5:25: note: previous definition is here\r\n"
     assert defined(windows)["extra"].must() == ".\\lib.h"
 
-test "each name is asked static on its line 1 and redeclared with an attribute on its line 2, between the two warnings' push and pop"
+# Debian clang 22.1.8's words, the Linux image's (2026-12-08): line 1's
+# warning worded otherwise and read by its group (`static_ask.read`), line
+# 2's warning and both notes the words clang 21 says, under `-std=gnu11` and
+# `-std=c2y` alike.
+test "a definition is placed under clang 22's words as under clang 21's"
+    said = "hero-linkage extra:1:44: warning: using static function 'extra' in an inline function with external linkage is a C2y extension [-Wstatic-in-inline]\nhero-linkage extra:1:1: note: use 'static' to give inline function 'hero_linkage_0' internal linkage\n./lib.h:1:25: note: 'extra' declared here\nhero-linkage extra:2:47: warning: attribute declaration must precede definition [-Wignored-attributes]\n./lib.h:1:25: note: previous definition is here\nhero-linkage tent:1:44: warning: using static variable 'tent' in an inline function with external linkage is a C2y extension [-Wstatic-in-inline]\n./lib.h:2:12: note: 'tent' declared here\nhero-linkage defd:1:44: warning: using static variable 'defd' in an inline function with external linkage is incompatible with standards before C2y [-Wpre-c2y-compat]\nhero-linkage defd:1:1: note: use 'static' to give inline function 'hero_linkage_2' internal linkage\n./lib.h:3:12: note: 'defd' declared here\nhero-linkage defd:2:45: warning: attribute declaration must precede definition [-Wignored-attributes]\n./lib.h:3:12: note: previous definition is here\n"
+    got = defined(said)
+    assert got.len() == 2
+    assert got["extra"].must() == "./lib.h" && got["defd"].must() == "./lib.h"
+    assert got["tent"].is_err()
+
+test "each name is asked static on its line 1 and redeclared with an attribute on its line 2, between the warnings' push and pop"
     got = questions(["extra", "LIMIT"])
     assert got[0] == "#pragma clang diagnostic push"
     assert got[1] == "#pragma clang diagnostic warning \"-Wstatic-in-inline\""
-    assert got[2] == "#pragma clang diagnostic warning \"-Wignored-attributes\""
-    assert got[4] == "inline void hero_linkage_0(void) { (void)&(extra); }"
-    assert got[5] == "extern __typeof__(extra) extra __attribute__((unused));"
-    assert got[7] == "inline void hero_linkage_1(void) { (void)&(LIMIT); }"
-    assert got[8] == "extern __typeof__(LIMIT) LIMIT __attribute__((unused));"
+    assert got[2] == "#pragma clang diagnostic warning \"-Wpre-c2y-compat\""
+    assert got[3] == "#pragma clang diagnostic warning \"-Wignored-attributes\""
+    assert got[5] == "inline void hero_linkage_0(void) { (void)&(extra); }"
+    assert got[6] == "extern __typeof__(extra) extra __attribute__((unused));"
+    assert got[8] == "inline void hero_linkage_1(void) { (void)&(LIMIT); }"
+    assert got[9] == "extern __typeof__(LIMIT) LIMIT __attribute__((unused));"
     assert got[got.len() - 1] == "#pragma clang diagnostic pop"
 
 # `clang -M` lists a file a quoted include found beside its includer as

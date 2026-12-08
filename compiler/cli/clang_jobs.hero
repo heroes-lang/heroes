@@ -81,6 +81,8 @@ constant WORDS: [str]
         "-Werror=gnu-folding-constant"
         "-Werror=shift-sign-overflow"
         "-Wmicrosoft-redeclare-static"
+        "-Wstatic-in-inline"
+        "-fdiagnostics-show-option"
         "-Xclang"
         "-ast-dump=json"
         "-Xclang"

@@ -20,7 +20,30 @@
 # header declares there is clang's error and no answer: an answer is
 # positive evidence only. Each question stands under `#line 1
 # "hero-linkage <name>"`, so its answer names it, between a push of the
-# warning and its pop, so no region's pragma silences it.
+# warnings and their pop, so no region's pragma silences them.
+#
+# **The answer is read by the group clang names, never by its words**
+# (defect 3177 under clang 22, 2026-12-08). Clang ends a warning with its
+# group, `[-Wstatic-in-inline]`, or `[-Werror,-Wstatic-in-inline]` where an
+# error was made of it (`-fdiagnostics-show-option`, clang's default, which
+# `words_of` asks for all the same): a name build files write, which a
+# release keeps, where the words are prose a release rewrites. Clang 22
+# did. Apple clang 21.0.0, Ubuntu clang 21.1.8 (Ubuntu 26.04's, the release
+# the CI's Linux legs install) and Ubuntu 24.04's 18.1.3 say *static
+# function 'sqrt' is used in an inline function with external linkage*;
+# Debian clang 22.1.8 says *using static function 'sqrt' in an inline
+# function with external linkage is a C2y extension*, and under `-std=c2y`
+# says it under `-Wpre-c2y-compat`, a group off unless asked (all measured
+# 2026-12-08). The first form read the first words alone, so under clang
+# 22 it answered no name, and in the Linux image none of the six
+# `unsupported/fixedbugs-3177-*` cases read its refusal. So the questions
+# turn both groups on, and a clang before 19, which has no
+# `-Wpre-c2y-compat`, warns once that it ignored it, outside every
+# question's file. The name is still read from the words,
+# quoted as every release quotes it (`'sqrt'`), so a macro that rewrote it
+# answers nothing. **What it does not see, said**: an edit of
+# `CCC_OVERRIDE_OPTIONS` putting `-fno-diagnostics-show-option` after the
+# words, under which no warning names its group and nothing is refused.
 
 use bytes
 use cli/clang_excerpt
@@ -37,12 +60,17 @@ use emit/clang_place
 constant FILE: str
     "hero-linkage "
 
-# The words of clang's warning, after the name's kind and its quoted name.
-constant USED: str
-    "' is used in an inline function with external linkage"
-
 constant WORD: str
     "-Wstatic-in-inline"
+
+# The group clang 22 names the answer under where the dialect is C2y, whose
+# rule allows what the question asks.
+constant C2Y_WORD: str
+    "-Wpre-c2y-compat"
+
+# The word that has clang end each warning with its group.
+constant SHOWN: str
+    "-fdiagnostics-show-option"
 
 # Where a name's `static` declaration stands, as clang's note under the
 # warning names it, and the line as clang quoted it where it did.
@@ -52,9 +80,9 @@ record Static
     quoted: str?
 
 # The questions of `names`, each under its own line directive, between the
-# warning's push and its pop.
+# warnings' push and their pop.
 function questions(names: [str]) -> [str]
-    out: [str] @= ["#pragma clang diagnostic push", "#pragma clang diagnostic warning \"" + WORD + "\""]
+    out: [str] @= pushed()
     index: i64 @= 0
 
     for name in names
@@ -65,6 +93,16 @@ function questions(names: [str]) -> [str]
     out @ out.push("#pragma clang diagnostic pop")
     return out
 
+# The lines a text of questions opens with, `cli/static_defined.hero`'s
+# too: the push, and both groups the answer is said under turned on,
+# whatever the words or a region's pragma left them.
+function pushed() -> [str]
+    return [
+        "#pragma clang diagnostic push"
+        "#pragma clang diagnostic warning \"" + WORD + "\""
+        "#pragma clang diagnostic warning \"" + C2Y_WORD + "\""
+    ]
+
 # The question of one name, the `index`th of its text: an inline function of
 # external linkage taking its address, which `cli/static_defined.hero` asks
 # too, on the line above its own.
@@ -72,12 +110,14 @@ function question(name: str, index: i64) -> str
     return "inline void hero_linkage_" + index.to_str() + "(void) { (void)&(" + name + "); }"
 
 # The words a run adds to the unit's own: every error told, so a name no
-# header declares stops no answer after it, and the warning asked for
-# whatever the words left it.
+# header declares stops no answer after it, the warning asked for whatever
+# the words left it, and each warning ending with its group, which `read`
+# reads.
 function words_of(words: [str]) -> [str]
     out: [str] @= words
     out @ out.push("-ferror-limit=0")
     out @ out.push(WORD)
+    out @ out.push(SHOWN)
     return out
 
 # The names `text` answers `static`, each with its declaration's place, from
@@ -125,8 +165,9 @@ function kept_asked(t: toolchain.Toolchain, probe: compiling.Probe, text: str) -
     return out
 
 # Each name a question's warning says is `static`, with the note's place
-# under it: the warning's line names the question's file, and its words the
-# name the question asked, so a macro that rewrote the name answers nothing.
+# under it: the warning's line names the question's file, its group the
+# question's, and its words, quoted, the name the question asked, so a macro
+# that rewrote the name answers nothing.
 function read(said: str) -> {str: Static}
     out: {str: Static} @= {}
     rows = rows_of(said)
@@ -157,13 +198,41 @@ function asked_name(row: str) -> str?
     return ok(row.slice(from: FILE.len(), to: at))
 
 # Whether the row is clang's warning, or the error `-Werror` makes it, that
-# the question's name is `static`: a function's or an object's.
+# the question's name is `static`, a function's or an object's: one of the
+# two groups among those it ends with, and the name quoted in its words.
 function warned(row: str, name: str) -> bool
-    for kind in ["static function '", "static variable '"]
-        if !found(text: row, needle: kind + name + USED).is_err()
-            return true
+    for flag in flags_of(row)
+        if flag == WORD || flag == C2Y_WORD
+            return !found(text: row, needle: "'" + name + "'").is_err()
 
     return false
+
+# The flags a row ends with, the bracket clang closes a warning or an error
+# with parted at its commas (`[-Werror,-Wstatic-in-inline]`, a category
+# after them where one is asked); none where the row ends with no bracket,
+# a note's.
+function flags_of(row: str) -> [str]
+    out: [str] @= []
+
+    if row.len() == 0 || row[row.len() - 1] != ']'
+        return out
+    open: i64 @= row.len() - 1
+
+    while open > 0 && row[open] != '['
+        open @ open - 1
+
+    if row[open] != '['
+        return out
+    start: i64 @= open + 1
+    at: i64 @= start
+
+    while at < row.len()
+        if row[at] == ',' || at == row.len() - 1
+            out @ out.push(row.slice(from: start, to: at))
+            start @ at + 1
+        at @ at + 1
+
+    return out
 
 # The note under the warning at `after` that names where the name is
 # declared, before the next warning or error: the place clang gives, or
@@ -224,7 +293,8 @@ function found(text: str, needle: str) -> i64?
 # Clang's words on this Mac (clang 21), the question's warning, its fix-it
 # note and the note naming the `static` declaration; a name no header
 # declares is an error and no answer, and a name a macro rewrote is warned
-# of under another name and answers nothing.
+# of under another name and answers nothing. Ubuntu clang 21.1.8 and 18.1.3
+# say the same words (2026-12-08).
 test "a question's warning answers its name static, its note the place of the static declaration"
     said = "hero-linkage sqrt:1:45: warning: static function 'sqrt' is used in an inline function with external linkage [-Wstatic-in-inline]\nhero-linkage sqrt:1:1: note: use 'static' to give inline function 'hero_linkage_0' internal linkage\n./door.h:4:22: note: 'sqrt' declared here\n    4 | static inline double sqrt(double x) { (void)x; return 666.0; }\n      |                      ^\nhero-linkage nope:1:45: error: use of undeclared identifier 'nope'\nhero-linkage LIM:1:45: error: static variable 'LIM' is used in an inline function with external linkage [-Werror,-Wstatic-in-inline]\nhero-linkage fabs:1:45: warning: static function 'my_fabs' is used in an inline function with external linkage [-Wstatic-in-inline]\n"
     got = read(said)
@@ -237,10 +307,40 @@ test "a question's warning answers its name static, its note the place of the st
     # Clang on Windows ends its lines `\r\n`.
     assert read("hero-linkage sqrt:1:45: warning: static function 'sqrt' is used in an inline function with external linkage [-Wstatic-in-inline]\r\n.\\door.h:4:22: note: 'sqrt' declared here\r\n")["sqrt"].must().path == ".\\door.h"
 
-test "the questions push the warning, ask each name under its own file, and pop it"
+# Debian clang 22.1.8's words, the Linux image's (2026-12-08): the reference
+# a C2y extension under `-Wstatic-in-inline`, and under `-std=c2y` the same
+# question said under `-Wpre-c2y-compat`; a clang before 19 ignoring that
+# group says so outside every question's file. Read by the group, never the
+# words, the notes under each the same as clang 21's.
+test "clang 22's words answer the same names, read by the group the warning ends with"
+    said = "hero-linkage sqrt:1:44: warning: using static function 'sqrt' in an inline function with external linkage is a C2y extension [-Wstatic-in-inline]\nhero-linkage sqrt:1:1: note: use 'static' to give inline function 'hero_linkage_0' internal linkage\n./door.h:1:22: note: 'sqrt' declared here\n    1 | static inline double sqrt(double x) { (void)x; return 666.0; }\n      |                      ^\nhero-linkage tent:1:44: warning: using static variable 'tent' in an inline function with external linkage is incompatible with standards before C2y [-Wpre-c2y-compat]\nhero-linkage tent:1:1: note: use 'static' to give inline function 'hero_linkage_1' internal linkage\n./door.h:2:12: note: 'tent' declared here\nhero-linkage nope:1:44: error: use of undeclared identifier 'nope'\nhero-linkage fabs:1:44: warning: using static function 'my_fabs' in an inline function with external linkage is a C2y extension [-Wstatic-in-inline]\n"
+    got = read(said)
+    assert got.len() == 2
+    assert got["sqrt"].must().path == "./door.h" && got["sqrt"].must().row == 1
+    assert got["sqrt"].must().quoted.must() == "static inline double sqrt(double x) { (void)x; return 666.0; }"
+    assert got["tent"].must().path == "./door.h" && got["tent"].must().row == 2
+    assert got["nope"].is_err() && got["fabs"].is_err()
+    assert read("t.c:4:34: warning: unknown warning group '-Wpre-c2y-compat', ignored [-Wunknown-warning-option]\n").len() == 0
+
+    # Another group quoting the name answers nothing, and so does the
+    # question's warning with no group shown, the miss the module's doc says.
+    assert read("hero-linkage tent:1:44: warning: 'tent' is deprecated [-Wdeprecated-declarations]\n").len() == 0
+    assert read("hero-linkage tent:1:44: warning: using static variable 'tent' in an inline function with external linkage is a C2y extension\n").len() == 0
+
+test "a row's flags are the bracket it ends with, parted at its commas"
+    assert flags_of("x:1:2: warning: w [-Wstatic-in-inline]") == ["-Wstatic-in-inline"]
+    assert flags_of("x:1:2: error: w 'a[2]' [-Werror,-Wpre-c2y-compat]") == ["-Werror", "-Wpre-c2y-compat"]
+    assert flags_of("x:1:2: warning: w [-Wstatic-in-inline,Semantic Issue]") == ["-Wstatic-in-inline", "Semantic Issue"]
+    assert flags_of("x:1:2: note: 'x' declared here") == []
+    assert flags_of("]") == [] && flags_of("") == []
+    assert warned(row: "x:1:2: warning: w 'LIM' [-Wstatic-in-inline,Semantic Issue]", name: "LIM")
+
+test "the questions push both warnings, ask each name under its own file, and pop them"
     got = questions(["sqrt", "h_other_f"])
     assert got[0] == "#pragma clang diagnostic push"
     assert got[1] == "#pragma clang diagnostic warning \"-Wstatic-in-inline\""
-    assert got[3] == "inline void hero_linkage_0(void) { (void)&(sqrt); }"
-    assert got[5] == "inline void hero_linkage_1(void) { (void)&(h_other_f); }"
+    assert got[2] == "#pragma clang diagnostic warning \"-Wpre-c2y-compat\""
+    assert got[4] == "inline void hero_linkage_0(void) { (void)&(sqrt); }"
+    assert got[6] == "inline void hero_linkage_1(void) { (void)&(h_other_f); }"
     assert got[got.len() - 1] == "#pragma clang diagnostic pop"
+    assert words_of(["-O0"]) == ["-O0", "-ferror-limit=0", "-Wstatic-in-inline", "-fdiagnostics-show-option"]
