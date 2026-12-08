@@ -1,0 +1,2 @@
+GTK is loaded before the program asks anything of the interface: 1
+the GTK arm answers whether a native interface is here: 1

@@ -1,0 +1,26 @@
+# Fixed 2026-12-08, defect 3070, lane b-platform (round 268): GTK is loaded
+# before `main`, so the write of the environment GDK's own constructor makes
+# meets no thread of the program's.
+# Symptom: the first question a program asked of `ui` on Linux loaded GTK by
+# `dlopen`, on whichever thread asked it, and GDK's library constructor then
+# unset `DESKTOP_STARTUP_ID` and `XDG_ACTIVATION_TOKEN` beside whatever the
+# program's other threads read with `os.env`, a write `hero_sys.h`'s NO DOOR
+# WRITES THE ENVIRONMENT keeps out (measured in Linux arm64 before the
+# repair: both set at `main`, both gone after the load, 6 runs of 6).
+# Cause: the arm loaded GTK at its first question, and the write is in GTK's
+# code, which no edit of the arm's calls takes away.
+# Fix: a constructor of the GTK arm's member loads GTK before `main`; the
+# layer is an archive, so only a program that calls the arm loads it. The C
+# is in the header beside this file: `main` asks whether GTK is loaded before
+# any question of `ui`, then asks the arm one, which links the arm in. Each
+# line prints 1 where it held; where GTK is not installed there is nothing
+# to load. Darwin and Windows have no GTK arm: each line prints 1 and asks
+# nothing.
+# MUST RUN, the readings printed.
+extern "fixedbugs-3070-gtk-is-loaded-before-main-so-its-environment-write-meets-no-thread.h" layer
+    function gtk_loaded_before_main() -> i64
+    function gtk_arm_asked() -> i64
+
+function main()
+    print(f"GTK is loaded before the program asks anything of the interface: {gtk_loaded_before_main()}")
+    print(f"the GTK arm answers whether a native interface is here: {gtk_arm_asked()}")

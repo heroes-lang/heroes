@@ -1356,6 +1356,31 @@ static bool hero_ui_gtk_loaded(void) {
     return hero_ui_gtk_found;
 }
 
+/* GTK IS LOADED BEFORE `main` (defect 3070). GDK's own library constructor,
+ * `stash_and_unset_environment` (GTK 4.18.6's `gdk/gdk.c`), takes
+ * `DESKTOP_STARTUP_ID` and `XDG_ACTIVATION_TOKEN` out of the process's
+ * environment the moment the library is loaded: the write `hero_sys.h`'s NO
+ * DOOR WRITES THE ENVIRONMENT keeps out, made by GTK's code and not the arm's,
+ * so no edit of the arm's calls takes it away. Loaded by the first question a
+ * program asked of `ui`, from whichever thread asked it, the write met
+ * whatever another thread read with `os.env` at that moment, which C leaves
+ * undefined. Loaded by this constructor, it is made before `main`, while the
+ * process runs no thread of the program's (a C library's own constructor may
+ * have started one, which nothing here can see), and the first question
+ * finds the load made. The layer is an archive, so this member, and this
+ * constructor with it, is linked only into a program that calls the arm: a
+ * program with no `ui` loads nothing.
+ *
+ * What it costs, measured in Linux arm64 (Debian 13, GTK 4.18.6) on
+ * 2026-12-08: the load, 7 ms (75 ms the first time after the image started)
+ * and 2,476 resident pages, at the start of every program that calls the arm,
+ * which paid them at its first question until then; and the two variables
+ * are gone from the start, so a child started before the first window no
+ * longer inherits them, as GTK means them to be taken. */
+__attribute__((constructor)) static void hero_ui_gtk_load_first(void) {
+    (void)hero_ui_gtk_loaded();
+}
+
 struct hero_ui_native {
     int64_t id;
     int64_t kind;
