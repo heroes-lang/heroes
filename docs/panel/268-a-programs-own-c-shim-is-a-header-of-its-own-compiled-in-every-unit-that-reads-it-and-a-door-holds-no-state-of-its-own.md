@@ -297,3 +297,15 @@ commit that lands R1 to R5 in design.md, a `retro-record`; decision 3169 and tas
 **Filed 2026-12-07 at 18:06** (GitHub's `createdAt`, 17:06:28Z): the decision is https://github.com/heroes-lang/heroes/issues/3184, opened and
 closed on c33c6ea70d39f64c228e4dc3473747d9b3e6aa9f, which landed R1 to R5; decision 3169 and task 3009 closed on the
 same commit.
+
+**Ratified by the author's reading, 2026-12-08 at about 11:47**, the sitting's second half, answered *1a 2a 3a 4a 5a
+6a* to the six items the coordinator put that morning, R2 to R6 having been adopted provisionally and closed with
+decision 3184 unasked: R2 (a door holds no state of its own, and the compiler refuses the per-unit object, defect
+3175), R3 (a door's names are its own, refused in general and not only in the shapes found, defects 3177 and 3178),
+R4 (the `sql_quote` example), R5 (the sentences already amended in c33c6ea70, `README.md:179` among them) and R6's
+class of defect 3181, `blocking`, each as written above. And the sixth, decided that morning on the author's
+instruction *no useless sittings, go faster*: **the full sitting R6 said defect 3175's refusal owes is not convened**,
+its refusals landing as widenings of `ffi_defined_twice` and of defect 2056's check, with no new diagnostic code; a
+lane that finds an existing code's words false for a shape stops and reports rather than coining one. Given up, said
+once: the blind reading of § The lane, whether a model writing a program with a stateful door names its header from
+each module that calls it. Nothing above this line changes.

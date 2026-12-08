@@ -419,3 +419,14 @@ is a full panel.
    prior art stands once; a `retro-record` sitting, the author's call already
    taken, is drafted with its item ticked and that commit, and `file` closes it
    as it opens it.
+
+   **Only a sitting the author's call settles whole.** A sitting `retro-record`
+   in one half and provisional in the other is drafted open, `- [ ]`, its
+   verdict section opening `Pending` and naming the retro-record half beneath
+   the stub, and its decision stays open until the author answers the rest
+   (defect 3186, 2026-12-08: sitting 268's decision, 3184, was filed ticked
+   and closed in three seconds with R2 to R6 provisional, its verdict section
+   opening *The route is the author's*, and `records/verdicts` read it
+   answered; the author was asked the next morning only because they asked for
+   the ratifications). `records/verdicts` refuses a section that opens with
+   neither `Pending` nor the answer, from sitting 179 up.

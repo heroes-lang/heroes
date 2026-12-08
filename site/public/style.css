@@ -666,6 +666,11 @@ main.home { display: block; max-width: none; margin: 0; padding: 0; }
   line-height: 1.1; letter-spacing: -.01em; color: var(--cream);
 }
 .stanza > span { display: block; }
+/* Each half of a line, up to its comma, is one unbroken block: where the
+   whole line does not fit, as on a phone, its second half moves down whole,
+   so the line breaks at its comma and never inside "virtual machine". A half
+   wider than the column still wraps inside itself. */
+.stanza .half { display: inline-block; }
 .stanza .no { color: var(--sun); }
 .coda {
   font-family: var(--f-display); font-style: italic; font-size: var(--fs-lede); line-height: 1.3;
