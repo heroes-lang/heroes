@@ -16,7 +16,10 @@
 # - clang's first error is in no header a group names or reaches: the
 #   generated C, the unit's own lines, a header only the runtime includes;
 # - it is a missing header, `'x.h' file not found`, which is
-#   `ffi_missing_header`'s (`emit/ffi_build.hero`), told there or not at all;
+#   `ffi_missing_header`'s (`emit/ffi_build.hero`), told there or not at all,
+#   save a header of C++'s standard library, a header that does not compile
+#   as C, which `cli/cpp_header.hero` tells as this class before any of
+#   these readers is asked (defect 3181);
 # - a file of its stack, or a file one of its notes names, is the runtime's or
 #   the build's: a group naming `hero_os.h`, as this compiler's own source
 #   does, or a header a macro of the runtime broke, is the runtime's to answer

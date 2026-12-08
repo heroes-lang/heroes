@@ -1,0 +1,147 @@
+# Whether a header clang did not find while it read a unit as C is a header
+# of C++'s standard library (design.md §4.19, §4.17; defect 3181,
+# 2026-12-08). Every unit of a Heroes program is C, a fetched package's
+# among them, so clang searches C's folders for it and never the C++
+# library's: `<string>`, which snappy's C++ header `snappy.h` includes at its
+# line 45, was told `ffi_missing_header`, *not on this machine's include
+# path*, its note *install the development files that provide `string`, or
+# pass `--include <dir>`*, a repair that cannot work. libc++'s `<string>`
+# was on the machine, and no install and no folder makes a C++ header
+# compile as C (panel 268's ffi-pragmatist, Q6).
+#
+# **The narrowing is two of clang's answers, never a list of names**: the
+# header is found when clang reads C++ under the unit's own words, and not
+# found when it reads C++ without the C++ library's folders
+# (`-nostdinc++`). Measured on this Mac's Apple clang, 2026-12-08: `string`,
+# `memory`, `vector` and `cstdint` found as C++, none of them without those
+# folders and none as C; `stdio.h` found in all three. A folder
+# `CPLUS_INCLUDE_PATH` names, which clang searches for C++ and never for C,
+# is searched with `-nostdinc++` too (measured the same day), so a header
+# found there alone is no standard library's and keeps its own telling. A
+# list of the standard's names would be a premise that each edition of C++
+# moves, `<print>` and `<expected>` in C++23 among them.
+#
+# Asked on the failure path alone, of a header clang already did not find,
+# so no build that compiles pays for it: one preprocessing of one
+# `#include` line each way, 0.04 s of user time on this Mac.
+
+use cli/digest
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/response_file
+use cli/strings
+
+# What a C++ standard header's refusal says under it, `cli/cpp_header.hero`'s
+# and `cli/reads_refused.hero`'s alike: the route design.md §4.19 names, a C
+# API the library ships, and no install, folder or `-I`, which leave the
+# header C++.
+constant ROUTE: str
+    "a Heroes program compiles every unit as C, so a header that needs C++'s standard library compiles in none of them, whatever is installed or named with `--include`: bind the library through the C API it ships, if it ships one, a header of C declarations a group names as it names any C library's; a library that ships none is out of a Heroes program's reach"
+
+# The failure code a fetched package's listing carries where the header it
+# did not find is C++'s standard library's (`cli/package_units.hero`'s
+# `read_within`, read by `cli/reads_refused.hero`).
+constant CODE: str
+    "cpp_standard"
+
+# Whether `name`, a header clang did not find under `words`, a unit's, is one
+# of C++'s standard library: found by clang reading C++ under those words,
+# and named not found when it reads C++ without that library's folders. A
+# name an `#include <...>` cannot carry, clang's `<U+XXXX>` among them, is
+# never one; nor is any where clang could not be asked.
+function standard(build: str, words: [str], name: str) -> bool
+    if !includable(name)
+        return false
+    dir = build + "/cpp-found"
+
+    if process.mkdir_all(dir).is_err()
+        return false
+    text = "#include <" + name + ">\n"
+    unit = dir + "/found-" + digest.digest(text) + ".c"
+
+    if publish.write_whole(path: unit, text: text, keyed: true).is_err()
+        return false
+    kept = as_cpp(words)
+    with_library = asked(dir: dir, words: kept, more: [], unit: unit)
+
+    if with_library.is_err() || with_library.must() != ""
+        return false
+    without = asked(dir: dir, words: kept, more: ["-nostdinc++"], unit: unit)
+    return !without.is_err() && strings.holds(text: without.must(), needle: "'" + name + "' file not found")
+
+# What clang says preprocessing `unit` as C++ under `words` and `more`: ""
+# where it preprocessed, its words where it refused, none where it could not
+# be asked.
+function asked(dir: str, words: [str], more: [str], unit: str) -> str?
+    said_at = publish.private_name(dir + "/found-stderr.txt")
+    line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)
+    ran = process.run(
+        program: "clang",
+        words: strings.with_all(list: line, more: strings.with_all(list: more, more: ["-x", "c++", "-E", "-w", unit])),
+        out: process.discard(),
+        err: said_at
+    )
+    said = read_back.words(said_at)
+    publish.discard(said_at)
+
+    if !ran.started || said.is_err()
+        return fail(code: "unasked", msg: "clang could not be asked")
+
+    if ran.code == 0
+        return ok("")
+
+    if said.must() == ""
+        return ok("clang refused and said nothing")
+    return said
+
+# A unit's words as clang reading C++ takes them: its warnings and its
+# language's edition left out, since `-std=gnu11` is refused beside `-x
+# c++` and a C warning's word is told as one C++ does not take; the search,
+# the target and the defines kept, which decide what an `#include` finds.
+function as_cpp(words: [str]) -> [str]
+    out: [str] @= []
+
+    for word in words
+        if !strings.starts_with(text: word, prefix: "-W") && !strings.starts_with(text: word, prefix: "-std=")
+            out @ out.push(word)
+
+    return out
+
+# Whether `name` stands between `<` and `>` as itself: not empty, and no
+# byte that would end the line or the brackets.
+function includable(name: str) -> bool
+    if name.len() == 0
+        return false
+
+    for ch in name.chars()
+        if ch == "<" || ch == ">" || ch == "\"" || ch == "\n" || ch == "\r"
+            return false
+
+    return true
+
+## Tests
+
+test "a unit's words lose their warnings and their edition, and keep the search and the defines (defect 3181)"
+    words = ["-std=gnu11", "-D_USE_MATH_DEFINES", "-Wall", "-Werror=format", "-I", "runtime", "-O2", "-Werror"]
+    assert as_cpp(words) == ["-D_USE_MATH_DEFINES", "-I", "runtime", "-O2"]
+
+test "a name an include cannot carry is never asked (defect 3181)"
+    assert includable("string")
+    assert includable("sys/types.h")
+    assert !includable("")
+    assert !includable("a<U+00E9>.h")
+    assert !includable("a>b")
+    assert !includable("a\"b")
+    assert !includable("a\nb")
+
+# Every leg has a C library, so `stdio.h` is found reading C++ with and
+# without its library's folders, and a header no machine has is found in
+# neither: neither is C++'s standard library's. Which C++ library a leg has
+# is not asked here.
+test "a C header and a header nobody has are no C++ standard header's (defect 3181)"
+    build = "build/selftest-cpp-found"
+    assert !process.remove_tree(build).is_err()
+    assert !standard(build: build, words: [], name: "stdio.h")
+    assert !standard(build: build, words: [], name: "heroes-no-such-header-3181.h")
+    assert !standard(build: build, words: [], name: "a<U+00E9>.h")

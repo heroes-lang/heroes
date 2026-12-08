@@ -1,0 +1,15 @@
+# fixedbugs, defect 3181, lane blk-msg, 2026-12-08.
+#
+# A group naming a C++ header, as `extern "snappy.h" link "snappy"` names
+# snappy's: the header includes `<string>`, which clang finds only when it
+# reads C++, and every unit of a Heroes program is C. It was told
+# `ffi_missing_header`, *`string` is not on this machine's include path*, with
+# a note to install the development files that provide it, a repair no
+# install can make. It is a header that does not compile as C, told on the
+# group's string with the line clang quoted and the C API as the route.
+
+extern "fixedbugs-3181-wrap.h"  #~ ffi_header_refused
+    function box_area(w: i32, h: i32) -> i32
+
+function main()
+    print(box_area(w: 2, h: 3))

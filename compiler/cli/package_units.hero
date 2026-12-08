@@ -50,6 +50,7 @@
 use ast
 use bytes
 use cli/compiling
+use cli/cpp_found
 use cli/deps
 use cli/digest
 use cli/order_trial
@@ -206,7 +207,8 @@ function with_roots(under: compiling.Compiling, s: source.Source) -> compiling.C
 # before any of them compiles; a folder its words search, another package's
 # whose record it reaches among them, is one it may read. A listing clang
 # could not make fails `unread`, its message the header clang did not find
-# there, or `""`.
+# there, or `""`; and `cpp_found.CODE` where that header is C++'s standard
+# library's (defect 3181).
 function read_within(build: str, under: compiling.Compiling, root: str, headers: [str], @memo: {str: str}) -> ()?
     words = compiling.probe_words(under)
 
@@ -214,7 +216,13 @@ function read_within(build: str, under: compiling.Compiling, root: str, headers:
         listing = compiling.reads_text(build: build, words: words, text: text, @memo)
 
         if listing.is_err()
-            return fail(code: "unread", msg: missing(build: build, words: words, text: text))
+            name = missing(build: build, words: words, text: text)
+
+            # A header of C++'s standard library, which no unit of the
+            # program finds, its search being C's (defect 3181).
+            if name != "" && cpp_found.standard(build: build, words: words, name: name)
+                return fail(code: cpp_found.CODE, msg: name)
+            return fail(code: "unread", msg: name)
         compiling.within_root(build: build, under: under, root: root, listing: listing)?
 
     return ok()

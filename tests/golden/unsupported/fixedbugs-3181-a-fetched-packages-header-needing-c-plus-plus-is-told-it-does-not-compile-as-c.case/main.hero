@@ -1,0 +1,13 @@
+# fixedbugs, defect 3181, lane blk-msg, 2026-12-08.
+#
+# A fetched package's header that includes C++'s `<string>`. A fetched
+# package's unit is C, as every unit of a Heroes program is, so clang
+# searches C's folders for it, and `string` stands in C++'s alone. It was
+# told `ffi_missing_header`, *not found where a unit of the fetched package
+# looks for a header*, with a note that a header it needs is installed with
+# its development files; it is a header that does not compile as C, told
+# before anything of the package compiles.
+use <pk>/pk
+
+function main()
+    print(pk.v())

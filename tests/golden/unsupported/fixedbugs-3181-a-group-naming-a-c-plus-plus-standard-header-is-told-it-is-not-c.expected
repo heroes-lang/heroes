@@ -1,0 +1,6 @@
+error[ffi_header_refused]: `vector`, the header this group names, is a header of C++'s standard library, which this machine's clang finds only when it reads C++, and every unit of a Heroes program is C
+  at tests/golden/unsupported/fixedbugs-3181-a-group-naming-a-c-plus-plus-standard-header-is-told-it-is-not-c.hero:8:8
+    |
+  8 | extern "vector"  #~ ffi_header_refused
+    |        ^^^^^^^^
+  note: a Heroes program compiles every unit as C, so a header that needs C++'s standard library compiles in none of them, whatever is installed or named with `--include`: bind the library through the C API it ships, if it ships one, a header of C declarations a group names as it names any C library's; a library that ships none is out of a Heroes program's reach

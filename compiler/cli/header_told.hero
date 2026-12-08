@@ -10,6 +10,7 @@
 use cli/caret_bytes
 use cli/compile
 use cli/compiling
+use cli/cpp_header
 use cli/group_file
 use cli/header_alone
 use cli/header_order
@@ -31,6 +32,15 @@ use source
 # reading tells nothing (`cli/promoted.hero`, panel 245's R1 at its landing).
 function of(message: str, art: compile.Artifact, s: source.Source, t: toolchain.Toolchain, under: compiling.Compiling, unit_headers: [str]) -> [diag.Diagnostic]
     words = compiling.unit_words(under)
+
+    # A header clang did not find that is C++'s standard library's is a
+    # group's header that does not compile as C, never a header to install
+    # (`cli/cpp_header.hero`, defect 3181): asked before `ffi_missing_header`
+    # is, which `cli/whose.hero` asks after this.
+    cpp = cpp_header.told(stderr: message, s: s, decls: art.decls, t: t, words: words)
+
+    if cpp.len() > 0
+        return cpp
     own = promoted.beneath(message: message, words: words, dir: t.build + "/order")
 
     if !own.is_err()
