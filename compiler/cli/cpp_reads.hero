@@ -124,7 +124,7 @@ function stop(dir: str, words: [str], language: str, header: str, unit: str) -> 
 
     if publish.write_whole(path: names, text: "", keyed: true).is_err()
         return fail(code: "unasked", msg: "no file for the names")
-    text: str @= ""
+    lines: [str] @= []
     seen: [Stop] @= []
     round: i64 @= 0
 
@@ -145,11 +145,11 @@ function stop(dir: str, words: [str], language: str, header: str, unit: str) -> 
             if declaration.is_err()
                 return ok(said_first(seen, last: here))
 
-            if strings.holds(text: text, needle: declaration.must())
+            if strings.holds(text: lines.join(""), needle: declaration.must())
                 return fail(code: "unasked", msg: "a name declared and still unknown")
-            text @ text + declaration.must() + "\n"
+            lines @ lines.push(declaration.must() + "\n")
 
-            if publish.write_whole(path: names, text: text, keyed: true).is_err()
+            if publish.write_whole(path: names, text: lines.join(""), keyed: true).is_err()
                 return fail(code: "unasked", msg: "no file for the names")
             seen @ seen.push(here)
         else if !stand_in(dir: dir, name: missing.must())
