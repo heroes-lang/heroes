@@ -1,0 +1,13 @@
+# DEFECT 3187: a SIGBUS the program raises was told as a null read (lane
+# blk-msg's report, 2026-12-08).
+#
+# `raise` sends the signal to the calling thread, and the runtime's guard read
+# its address as an access's. The guard now asks what raised it first, and a
+# sent SIGBUS is told as sent, with no address; the process dies by it.
+extern "fixedbugs-3187-a-sigbus-the-program-raises-is-told-as-sent.h"
+    function fixedbugs_3187_raise(unused: i64)
+
+function main()
+    print("before")
+    fixedbugs_3187_raise(unused: 0)
+    print("not reached")

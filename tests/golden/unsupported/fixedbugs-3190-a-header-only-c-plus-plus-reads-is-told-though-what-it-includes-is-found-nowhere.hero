@@ -1,0 +1,16 @@
+# fixedbugs, defect 3190, lane blk-msg2, 2026-12-08.
+#
+# A group naming a header only C++ reads, which includes a header clang finds
+# neither reading C nor reading C++, as `<string>` is on a machine with no
+# C++ standard library for the target. Defect 3181's repair tells a C++
+# standard header by clang finding it when it reads C++, so here it found
+# nothing and the header was told `ffi_missing_header`, with a note to install
+# what provides it, which would not make the header C. The header itself is
+# asked now: with the missing header stood in for by an empty file, clang
+# reading it as C stops at its `namespace`, and reading it as C++ goes on.
+
+extern "fixedbugs-3190-wrap.h"  #~ ffi_header_refused
+    function box_area(w: i32, h: i32) -> i32
+
+function main()
+    print(box_area(w: 2, h: 3))

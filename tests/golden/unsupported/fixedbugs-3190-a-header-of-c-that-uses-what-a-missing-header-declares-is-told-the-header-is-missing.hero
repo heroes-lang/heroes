@@ -1,0 +1,12 @@
+# fixedbugs, defect 3190, lane blk-msg2, 2026-12-08.
+#
+# The other side of defect 3190's narrowing: a header of C that includes a
+# header clang finds nowhere and uses a type it would declare. Read with the
+# missing header stood in for, C and C++ both stop at that type, so it is no
+# header only C++ reads, and it is told as a header to install, as before.
+
+extern "fixedbugs-3190-c.h"
+    function fixedbugs_3190_width(b: ptr) -> i32  #~ ffi_missing_header
+
+function main()
+    print(fixedbugs_3190_width(b: nullptr))

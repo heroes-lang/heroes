@@ -129,7 +129,14 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   compiled once more at `-O0`, its refusal this member's and its note saying
   that compile made it (`cli/region_level.hero`, `cli/unit_verdict.hero`). And
   by its R2, a door handing on its format alone, `printf(f)`, is this member,
-  `-Wformat-security` kept with `-Wformat` in the region.
+  `-Wformat-security` kept with `-Wformat` in the region. **Widened
+  2026-12-08 by defects 3181 and 3190** to a header that only C++ reads, told
+  on the group's string with the C API as its route, never the install note
+  `ffi_missing_header` gives: a C++ standard header clang finds reading C++
+  and not without that library's folders (`cli/cpp_found.hero`), or, where
+  what the group's header includes is found neither way, a header clang
+  reading it as C stops in and reading it as C++ goes past
+  (`cli/cpp_reads.hero`).
 - **two headers that each compile alone, refused together** in one unit:
   added 2026-10-10 (panel 202; defects 538, 550, 557 and 561, repaired in
   batch 18). Told `ffi_header_refused` on the group whose header sorts first,

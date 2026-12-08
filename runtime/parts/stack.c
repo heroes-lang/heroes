@@ -200,6 +200,17 @@
     "  C makes such an access when it writes into a constant or into the program's code, or\n" \
     "  reads or writes through a wild pointer; `--sanitize` names the C line that made it.\n"
 
+/* WHAT A SIGNAL NO ACCESS RAISED SAYS, AND ONE THE SYSTEM CANNOT PLACE (defect
+ * 3187, 2026-12-08): no address, since a sent signal's is none, and the
+ * senders by name. The second is Darwin's signal from another process over a
+ * leftover state, and Linux's `SI_KERNEL` (`hero_stack_raised`). */
+#define HERO_SENT_TAIL \
+    "  A process sent it, with `kill`, `raise`, `pthread_kill` or `sigqueue`, and no access to\n" \
+    "  memory made it.\n"
+#define HERO_UNTOLD_TAIL \
+    "  This system gives no address an access was refused at, so the runtime cannot say whether\n" \
+    "  an access made it or a process sent it; `--sanitize` names the C line of an access.\n"
+
 /* WHAT A CALL TO ADDRESS ZERO SAYS, one string for every arm that tells it,
  * POSIX's, Windows' and Windows' under the sanitizer (defect 2578). */
 #define HERO_NULL_CALL_SAID \
@@ -913,21 +924,129 @@ static int hero_stack_prior_recovered(int signum, siginfo_t *si, void *ctx) {
     return memcmp(&before, &after, sizeof before) != 0;
 }
 
-/* Whether a process SENT the signal rather than the access raising it: `kill`,
- * `raise` or `pthread_kill` of SIGSEGV or SIGBUS, which no access made. The
- * lease handler's reading (`parts/os.c`, `hero_lease_sent`), for these two
- * signals: Linux writes a `si_code` at or below 0 with the sender, where its
- * `si_addr` overlays `si_pid` and names no address; Darwin keeps `si_pid` in a
- * field of its own, 0 for a fault. What that leaves, said: Darwin delivered
- * `kill(getpid(), SIGSEGV)` with `si_code` 2, `si_pid` 0 and `si_addr` 0 on
- * this Mac (2026-12-08), as it delivers a fault, so there the null arm above
- * claims it, a defect of that arm's witness and not of this function. */
-static int hero_stack_sent(const siginfo_t *si) {
-#if defined(__APPLE__)
-    return si->si_pid != 0;
-#else
-    return si->si_code <= 0;
+/* WHAT RAISED THE SIGNAL, ASKED BEFORE ANY ARM READS ITS ADDRESS (defect 3187,
+ * 2026-12-08). Every arm of the handler below is keyed on `si_addr`, and the
+ * null arm's whole witness is that address under the window; but a SIGSEGV or
+ * SIGBUS no access raised carries an address that is none. `kill(getpid(),
+ * SIGSEGV)` from a door was told *a null pointer was read through, at offset
+ * 0x0* on this Mac and *at offset 0xb* in Linux arm64, a read the program
+ * never made: Linux writes the sender's pid where a fault's address goes, and
+ * Darwin writes the address of the thread's last exception, 0 after a system
+ * call. Three answers, each the platform's own word about this signal:
+ *
+ *   ACCESS  an access the memory refused raised it, at `si_addr`.
+ *   SENT    a process sent it: `kill`, `raise`, `pthread_kill`, `sigqueue`.
+ *   UNTOLD  the platform gives no address that is an access's, and cannot
+ *           say which of the two it was.
+ *
+ * LINUX TELLS IT IN `si_code`: at or below 0 a process sent the signal, the
+ * kernel's own `SI_FROMUSER` (`SI_USER` 0 for `kill`, `SI_TKILL` -6 for
+ * `raise` and `pthread_kill`, `SI_QUEUE` -1 for `sigqueue`, measured in Linux
+ * arm64 2026-12-08, SIGSEGV and SIGBUS alike, with `si_addr` the sender's pid
+ * every time); `SI_KERNEL` is the kernel's own SIGSEGV with no address, which
+ * on x86-64 is a general protection fault, an address the processor refuses
+ * to form (`0x8000000000000000`), whose `si_addr` is 0 (read from the kernel's
+ * `do_general_protection`; unrun, since no x86-64 kernel was at hand and the
+ * emulated image delivers it as `SEGV_MAPERR`). Other POSIX systems name the
+ * two senders in `si_code` itself.
+ *
+ * DARWIN DOES NOT, SO THE THREAD'S OWN EXCEPTION STATE IS ASKED. Its kernel
+ * writes every SIGSEGV and SIGBUS as a fault, whoever sent it: `si_code` 2 and
+ * 1, `si_pid` 0, `si_addr` the fault address register, for `kill`, `raise`,
+ * `pthread_kill` and another process's `kill` as for a real fault (this Mac,
+ * 2026-12-08). What tells them apart is the exception syndrome register the
+ * context carries (`__es.__esr`), which the processor writes at every
+ * exception the thread takes into the kernel: a refused access writes a data
+ * abort (class 0x24, 0x25), an instruction abort (0x20, 0x21) or an alignment
+ * fault (0x22, 0x26), and `__es.__far` equal to `si_addr`. Any other class
+ * means the thread's last way into the kernel was not an access, a system
+ * call's 0x15 for every shape measured, so the signal was sent: `kill`,
+ * `raise` and `pthread_kill` of the thread itself, a signal another thread
+ * sent while it spun with no exception since its last system call, one
+ * another thread or process sent while it slept, and one sent after a page
+ * fault the kernel resolved and a system call since, SIGSEGV and SIGBUS each
+ * class 0x15 three runs of three.
+ *
+ * WHAT THE SYNDROME CANNOT TELL, AND THE TWO THINGS DONE WITH IT. A signal
+ * another process sends while the thread runs its own code can arrive with
+ * the syndrome left over from the processor's last exception, an abort, the
+ * address register 0, and so `si_addr` 0, which is a null read's own address
+ * (2 runs of a first 3 on this Mac, a load from the stack pointer at the pc;
+ * none of 33 after, every one class 0x15). So under the null window an abort is
+ * believed only when the instruction at the pc agrees: a load or store whose
+ * base register holds an address under the window too, which every null
+ * access measured did (a read through `NULL`, at an offset, through an index,
+ * a negative offset, a pair, an atomic, `memcpy`, `memset` and `strlen` of
+ * `NULL`, at `-O0` and `-O2`), where the leftover state's instruction was a
+ * load from the stack pointer. The instruction is read only where `dladdr`
+ * finds the pc in a loaded image, whose code is readable; elsewhere, and for
+ * an instruction with no base register, the syndrome is believed. And a
+ * signal another process sends at the instant the thread comes back from a
+ * page fault the kernel resolved arrives with that fault's whole state, the
+ * address of the page just mapped and the store that touched it, which is a
+ * refused access's state to every question a handler can ask of it (3 runs of
+ * 3 under a loop of page faults); the line beneath says so, and it is the
+ * fall-through's alone, since nothing maps under the null window.
+ *
+ * Darwin on x86-64 keeps the answer it had, ACCESS: no Intel Mac or Rosetta
+ * was at hand to measure its `__trapno`, and the CI has no such leg. */
+enum { HERO_RAISED_ACCESS, HERO_RAISED_SENT, HERO_RAISED_UNTOLD };
+
+static int hero_stack_raised(const siginfo_t *si, void *ctx, uintptr_t pc) {
+#if defined(__APPLE__) && defined(__aarch64__)
+    ucontext_t *uc = (ucontext_t *)ctx;
+    uint32_t ec = ((uint32_t)uc->uc_mcontext->__es.__esr >> 26) & 0x3f;
+    uintptr_t far = (uintptr_t)uc->uc_mcontext->__es.__far;
+    int data = ec == 0x24 || ec == 0x25;
+    int fetch = ec == 0x20 || ec == 0x21;
+    if (!data && !fetch && ec != 0x22 && ec != 0x26) return HERO_RAISED_SENT;
+    if (far != (uintptr_t)si->si_addr) return HERO_RAISED_UNTOLD;
+    if (fetch && pc != far) return HERO_RAISED_UNTOLD;
+    Dl_info image;
+    if (data && (unsigned long long)far < HERO_NULL_WINDOW && (pc & 3) == 0 && dladdr((void *)pc, &image) != 0) {
+        uint32_t ins = *(const uint32_t *)pc;
+        /* The load and store group, less the literal loads, which name no base. */
+        if ((ins & 0x0A000000u) == 0x08000000u && (ins & 0x3B000000u) != 0x18000000u) {
+            unsigned rn = (ins >> 5) & 31;
+            uintptr_t base = rn == 31   ? (uintptr_t)uc->uc_mcontext->__ss.__sp
+                             : rn == 30 ? (uintptr_t)uc->uc_mcontext->__ss.__lr
+                             : rn == 29 ? (uintptr_t)uc->uc_mcontext->__ss.__fp
+                                        : (uintptr_t)uc->uc_mcontext->__ss.__x[rn];
+            if ((unsigned long long)base >= HERO_NULL_WINDOW) return HERO_RAISED_UNTOLD;
+        }
+    }
+    return HERO_RAISED_ACCESS;
+#elif defined(__APPLE__)
+    (void)si;
+    (void)ctx;
+    (void)pc;
+    return HERO_RAISED_ACCESS;
+#elif defined(__linux__)
+    (void)ctx;
+    (void)pc;
+    if (si->si_code <= 0) return HERO_RAISED_SENT;
+#if defined(SI_KERNEL)
+    if (si->si_code == SI_KERNEL) return HERO_RAISED_UNTOLD;
 #endif
+    return HERO_RAISED_ACCESS;
+#else
+    (void)ctx;
+    (void)pc;
+    if (si->si_code == SI_USER || si->si_code == SI_QUEUE) return HERO_RAISED_SENT;
+    return HERO_RAISED_ACCESS;
+#endif
+}
+
+/* The process that sent it, where the platform names one: Linux's `kill`,
+ * `sigqueue` and `tgkill` carry the sender's pid; Darwin's SIGSEGV and SIGBUS
+ * carry none (`si_pid` 0, above). 0 where none is named. */
+static pid_t hero_stack_sender(const siginfo_t *si) {
+#if defined(__linux__) && defined(SI_TKILL)
+    if (si->si_code != SI_USER && si->si_code != SI_QUEUE && si->si_code != SI_TKILL) return 0;
+#elif !defined(__APPLE__)
+    if (si->si_code != SI_USER && si->si_code != SI_QUEUE) return 0;
+#endif
+    return si->si_pid > 0 ? si->si_pid : 0;
 }
 
 /* A FAULT THAT IS NOT OURS goes to whoever was there before us, chained with
@@ -948,6 +1067,15 @@ static int hero_stack_sent(const siginfo_t *si) {
  * FOUND*). Panel 104's wild store, eight kibibytes under the stack, is still
  * never read as the stack running out; it is told here, as an access refused.
  *
+ * A SIGNAL NO ACCESS RAISED IS TOLD WITH NO ADDRESS (defect 3187, 2026-12-08).
+ * `raised` is `hero_stack_raised`'s answer: a sent signal names its sender
+ * where the platform gives one and never an address, which a sent signal does
+ * not have; an untold one says the system gave none it could trust. The
+ * handler sends both here before any arm keyed on the address. What stays
+ * false, said: on Darwin a signal another process sends at the instant the
+ * thread returns from a page fault the kernel resolved is told as an access
+ * refused at the page just mapped, its state being that fault's, whole.
+ *
  * RAISED, NOT RUN AGAIN. The access is not run a second time: a sent signal
  * made no access, and running on past it would leave *dying* above a process
  * that went on, as the default put back and returned to did for a SIGSEGV
@@ -961,33 +1089,15 @@ static int hero_stack_sent(const siginfo_t *si) {
  * SIGSEGV began) ends the process by its signal as before, so no line is
  * written into the middle of another; and a fault after the runtime's own
  * report, which `hero_abort` ends, adds nothing to it. */
-static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t pc, uintptr_t fp, uintptr_t lr) {
+static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t pc, uintptr_t fp, uintptr_t lr,
+                               int raised) {
     if (hero_stack_call_prior(signum, si, ctx)) return;
     if (!atomic_load(&hero_stack_telling) && !hero_runtime_spoke) {
         hero_stack_tell_first();
         const char *who = hero_stack_blame(pc, fp, lr);
         if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
         const char *name = signum == SIGBUS ? "SIGBUS" : "SIGSEGV";
-        if (hero_stack_sent(si)) {
-            hero_stack_say("panic: the process is dying of ");
-            hero_stack_say(name);
-            if (si->si_pid == getpid()) {
-                hero_stack_say(", raised by this process");
-            } else if (si->si_pid > 0) {
-                /* A process's id, above 0 here, in decimal as `kill` takes it. */
-                char pid[24];
-                int at = (int)sizeof pid;
-                pid[--at] = '\0';
-                for (unsigned long u = (unsigned long)si->si_pid; u > 0 && at > 0; u /= 10) pid[--at] = (char)('0' + u % 10);
-                hero_stack_say(", sent by process ");
-                hero_stack_say(pid + at);
-            }
-            if (who != NULL) {
-                hero_stack_say(", under ");
-                hero_stack_say_heroes_name(who);
-            }
-            hero_stack_say(", and this runtime did not raise it.\n");
-        } else {
+        if (raised == HERO_RAISED_ACCESS) {
             hero_stack_say("panic: an access to memory was refused at address ");
             hero_stack_say_hex((uintptr_t)si->si_addr);
             if (who != NULL) {
@@ -997,6 +1107,29 @@ static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t p
             hero_stack_say("\n  The process is dying of ");
             hero_stack_say(name);
             hero_stack_say(", and this runtime did not raise it.\n" HERO_REFUSED_TAIL);
+        } else {
+            /* No address is named: a sent signal's is none, an untold one's
+             * may be none (defect 3187, `hero_stack_raised` above). */
+            hero_stack_say("panic: the process is dying of ");
+            hero_stack_say(name);
+            pid_t sender = raised == HERO_RAISED_SENT ? hero_stack_sender(si) : 0;
+            if (sender == getpid()) {
+                hero_stack_say(", raised by this process");
+            } else if (sender > 0) {
+                /* A process's id, above 0 here, in decimal as `kill` takes it. */
+                char pid[24];
+                int at = (int)sizeof pid;
+                pid[--at] = '\0';
+                for (unsigned long u = (unsigned long)sender; u > 0 && at > 0; u /= 10) pid[--at] = (char)('0' + u % 10);
+                hero_stack_say(", sent by process ");
+                hero_stack_say(pid + at);
+            }
+            if (who != NULL) {
+                hero_stack_say(", under ");
+                hero_stack_say_heroes_name(who);
+            }
+            hero_stack_say(", and this runtime did not raise it.\n");
+            hero_stack_say(raised == HERO_RAISED_SENT ? HERO_SENT_TAIL : HERO_UNTOLD_TAIL);
         }
     }
     struct sigaction dfl;
@@ -1262,6 +1395,15 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
     uintptr_t addr = (uintptr_t)si->si_addr;
     uintptr_t pc, fp, sp, lr;
     hero_stack_regs(ctx, &pc, &fp, &sp, &lr);
+    /* Every arm below is keyed on the address, so it claims only a signal an
+     * access raised: a sent one, or one whose address the platform does not
+     * give, goes to the fall-through's words, which name none (defect 3187,
+     * `hero_stack_raised` above). */
+    int raised = hero_stack_raised(si, ctx, pc);
+    if (raised != HERO_RAISED_ACCESS) {
+        hero_stack_pass_on(signum, si, ctx, pc, fp, lr, raised);
+        return;
+    }
     if (hero_stack_ran_out(addr, sp, pc, hero_stack_lo)) hero_stack_tell_exhausted(pc, fp, lr, hero_stack_lo, hero_stack_hi);
     uintptr_t cb_lo = 0, cb_hi = 0;
     if (hero_cb_guard_hit(addr, sp, &cb_lo, &cb_hi)) hero_stack_tell_exhausted(pc, fp, lr, cb_lo, cb_hi);
@@ -1423,7 +1565,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
         hero_stack_say("\n" HERO_NULL_READ_TAIL);
         hero_abort();
     }
-    hero_stack_pass_on(signum, si, ctx, pc, fp, lr);
+    hero_stack_pass_on(signum, si, ctx, pc, fp, lr, HERO_RAISED_ACCESS);
 }
 
 /* PER THREAD, and nothing here belongs to the process: the bounds are the

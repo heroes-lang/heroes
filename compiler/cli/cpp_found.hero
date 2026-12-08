@@ -51,24 +51,51 @@ constant CODE: str
 # name an `#include <...>` cannot carry, clang's `<U+XXXX>` among them, is
 # never one; nor is any where clang could not be asked.
 function standard(build: str, words: [str], name: str) -> bool
+    return reading(build: build, words: words, name: name) == STANDARD
+
+# What `reading` answers for a header of C++'s standard library.
+constant STANDARD: str
+    "standard"
+
+# What `reading` answers for a header clang reading C++ does not find either
+# (defect 3190): on a machine with no C++ standard library for the target,
+# `<string>` among them, which `cli/cpp_reads.hero` then asks the includer
+# about.
+constant NOWHERE: str
+    "nowhere"
+
+# `STANDARD` where `name` is a header of C++'s standard library, `NOWHERE`
+# where clang reading C++ under `words` names it not found too, and `""`
+# for anything else: found there and outside the library's folders too, or
+# clang could not be asked.
+function reading(build: str, words: [str], name: str) -> str
     if !includable(name)
-        return false
+        return ""
     dir = build + "/cpp-found"
 
     if process.mkdir_all(dir).is_err()
-        return false
+        return ""
     text = "#include <" + name + ">\n"
     unit = dir + "/found-" + digest.digest(text) + ".c"
 
     if publish.write_whole(path: unit, text: text, keyed: true).is_err()
-        return false
+        return ""
     kept = as_cpp(words)
+    not_found = "'" + name + "' file not found"
     with_library = asked(dir: dir, words: kept, more: [], unit: unit)
 
-    if with_library.is_err() || with_library.must() != ""
-        return false
+    if with_library.is_err()
+        return ""
+
+    if with_library.must() != ""
+        if strings.holds(text: with_library.must(), needle: not_found)
+            return NOWHERE
+        return ""
     without = asked(dir: dir, words: kept, more: ["-nostdinc++"], unit: unit)
-    return !without.is_err() && strings.holds(text: without.must(), needle: "'" + name + "' file not found")
+
+    if !without.is_err() && strings.holds(text: without.must(), needle: not_found)
+        return STANDARD
+    return ""
 
 # What clang says preprocessing `unit` as C++ under `words` and `more`: ""
 # where it preprocessed, its words where it refused, none where it could not
@@ -145,3 +172,9 @@ test "a C header and a header nobody has are no C++ standard header's (defect 31
     assert !standard(build: build, words: [], name: "stdio.h")
     assert !standard(build: build, words: [], name: "heroes-no-such-header-3181.h")
     assert !standard(build: build, words: [], name: "a<U+00E9>.h")
+
+    # A header nobody has is found nowhere, reading C++ too; one an include
+    # cannot carry is never asked (defect 3190).
+    assert reading(build: build, words: [], name: "heroes-no-such-header-3181.h") == NOWHERE
+    assert reading(build: build, words: [], name: "stdio.h") == ""
+    assert reading(build: build, words: [], name: "a<U+00E9>.h") == ""
