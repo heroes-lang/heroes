@@ -100,3 +100,12 @@ written because it is the reasoning the row entered with, and
 **What it does not deliver**: a `--target` flag, a fifth CI leg, a board, a
 standard library for the device (§1.11), a form in the language (panel 114 R1),
 or code. What it may become is the sitting's to say.
+
+## Retired into none, 2026-12-08
+
+**Retired 2026-12-08 into none**, by the author's words of that evening, meant as *I doubt the microcontroller belongs in the roadmap; it is a possible future evolution; I would take it out now, otherwise I should put in every future platform*
+(`docs/roadmap/scheduling.md`). The cheaper position this page records the author declining on
+2026-09-10, *a note and no row*, is the one taken now. What the row would have ruled stays here: the
+seven questions above, and the measurements they rest on, 026 and 027, which stand as what they
+measured. Task 1082 closes with it. What would bring it back: a decision to support a class of machine
+beyond the three platforms, or a program somebody needs on a device. Nothing above this line changes.

@@ -39,3 +39,11 @@ reason the feature's origin gives (panel 110's historian). The route the
 feature names, a trailing comma steering one parameter per line, needs the
 grammar to take that comma first, so this row's opening convenes a sitting on
 it (CLAUDE.md § 4); it is said here, not convened.
+
+## Retired into none, 2026-12-08
+
+**Retired 2026-12-08 into none**, by the author's words of that evening, meant as *I will write the guide book outside this repository, as the journey book; if it makes sense, take it out too*
+(`docs/roadmap/scheduling.md`), on M-journey-book's precedent of 2026-12-03: a book the author writes
+outside this repository is no row of its chain. Feature 862, a long signature with no continuation,
+which the printed page made visible, is a question of the language rather than of the book, and moves
+to M-homed-issues to be ruled there. Nothing above this line changes.

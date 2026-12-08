@@ -722,6 +722,25 @@ No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820)
 § The chain holds 87 rows with no gap, by a count over the table: 78 `done`, two
 `**OPEN**` and 7 `scheduled`.
 
+**2026-12-08, later that evening, two rows retired into none, by the author's
+words**: of M-microcontroller-verdict, meant as *I doubt the microcontroller belongs in the roadmap; it is a possible future evolution; I would take it out now, otherwise I should put in every future platform*; and of
+M-guide-book, meant as *I will write the guide book outside this repository, as the journey book; if it makes sense, take it out too*. The author had first asked to swap
+M-launch-posts and M-guide-book; with the book gone the swap is moot.
+
+- **M-microcontroller-verdict (86) retired into none**: a ruling on one future
+  class of machine; its page keeps the seven questions, measurements 026 and
+  027 stand, and task 1082 closes with it. The cheaper position the author
+  declined on 2026-09-10, a note and no row, is the one taken.
+- **M-guide-book (87) retired into none**, on M-journey-book's precedent of
+  2026-12-03: the author writes the book outside this repository. Feature
+  862 moves to M-homed-issues, a question of the language.
+- **What keeps its order**: M-compared-languages (81), M-promised-surface (82),
+  M-reached-compiler (83), M-publication-gate (84) and M-launch-posts (85).
+
+No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820).
+§ The chain holds 85 rows with no gap, by a count over the table: 78 `done`, two
+`**OPEN**` and 5 `scheduled`.
+
 ---
 
 **What used to stand under the ROADMAP lives in `docs/roadmap/`** since
