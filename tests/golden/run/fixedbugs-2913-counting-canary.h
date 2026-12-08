@@ -1,8 +1,19 @@
 /* Defect 2913, panel 263's R13 item 11: the counting canary. A `makecontext` coroutine runs the program's callback on
  * a stack of `kind`'s: 4, 256 KiB C took from `malloc`; 6, the same in a function-static array (shape A). The 256 KiB
  * below the stack are filled with 0xA5 and counted wherever the run ends: where it returns (`canary_below`), and at
- * the runtime's stop, whose last act is `raise` and the sanitizer's `abort`, both of which this header defines, so a
- * told end that wrote below the stack is no told end: it exits 99 saying how many bytes, and the case goes red.
+ * the runtime's stop, which opens with the fault its stack guard takes. `canary_run` first installs a handler of the
+ * canary's own for SIGSEGV and SIGBUS through `sigaction` (`canary_watch`), once and after the runtime's guard and the
+ * sanitizer installed theirs, so it runs first, on the alternate stack: it counts, then hands the fault to the
+ * handler that stood before it, which tells the end as it would with no canary. A told end that wrote below the
+ * stack is no told end: the canary exits 99 saying how many bytes, before the runtime's line is written, and the case
+ * goes red, its expectation asking that line.
+ * Until 2026-12-08 the header defined the C library's `raise` and `abort` and counted there, after the runtime's
+ * line, so a count above 0 ended at 99 beside the very line the case asks, which the harness reads as the abort it
+ * asks (`expectation.unmet`: the words, and a status other than 0); and a door defining a name the C library defines
+ * is refused since defect 3178 (panel 268's R3, `ffi_defined_twice`), which refused all six cases. A stop that opens
+ * with no fault, the room's (`parts/frame.c`) or a refusal before the callback runs (`parts/cbstack.c`), is not
+ * counted: the runtime puts SIGABRT back to its default before its `abort` (`parts/panic.c`, THE STOP IS FINAL), so
+ * no handler of a program's hears it.
  * `canary_again` is C between two levels of the program's, 64 bytes of locals of its own (the critic's alternation);
  * `canary_c_deep` is C's own recursion, the same locals a level (shape D), and `canary_c_alone` runs it on a fresh
  * block with C calling it directly, its outermost frame where the callback's stood, and says how far below the stack
@@ -47,27 +58,64 @@ static size_t canary_count(void) {
     return written;
 }
 
+/* The count at the fault, the block kept for a run that goes on past a fault the handler before ours mends. Every
+ * call here is on the async-signal-safe list but the count's loop, which reads memory and writes none, and the line's
+ * digits, written by hand for that reason. */
 static void canary_judge(void) {
     size_t written = canary_count();
-    canary_block = NULL;
     if (written == 0) return;
-    char line[120];
-    int k = snprintf(line, sizeof line, "canary: %zu bytes below the stack were written before the stop\n", written);
-    if (k > 0) (void)!write(2, line, (size_t)k);
+    char line[96] = "canary: ";
+    size_t at = 8;
+    char digits[24];
+    int n = 0;
+    do {
+        digits[n++] = (char)('0' + written % 10);
+        written /= 10;
+    } while (written > 0);
+    while (n > 0) line[at++] = digits[--n];
+    const char *tail = " bytes below the stack were written before the stop\n";
+    for (size_t i = 0; tail[i] != '\0' && at < sizeof line; i++) line[at++] = tail[i];
+    (void)!write(2, line, at);
     _exit(99);
 }
 
-int raise(int sig) {
+/* The handlers that stood before the canary's, the runtime's stack guard's or the sanitizer's, each called with what
+ * the kernel gave ours. */
+static struct sigaction canary_prior_segv, canary_prior_bus;
+static int canary_watching;
+
+static void canary_on_fault(int sig, siginfo_t *info, void *context) {
     canary_judge();
-    signal(sig, SIG_DFL);
-    return pthread_kill(pthread_self(), sig);
+    struct sigaction *prior = sig == SIGBUS ? &canary_prior_bus : &canary_prior_segv;
+    if ((prior->sa_flags & SA_SIGINFO) != 0 && prior->sa_sigaction != NULL) {
+        prior->sa_sigaction(sig, info, context);
+        return;
+    }
+    if (prior->sa_handler != SIG_DFL && prior->sa_handler != SIG_IGN && prior->sa_handler != NULL) {
+        prior->sa_handler(sig);
+        return;
+    }
+    /* Nobody before ours: the default put back, and the access, run again, dies of it as with no canary. */
+    struct sigaction dfl;
+    memset(&dfl, 0, sizeof dfl);
+    dfl.sa_handler = SIG_DFL;
+    sigemptyset(&dfl.sa_mask);
+    sigaction(sig, &dfl, NULL);
 }
 
-_Noreturn void abort(void) {
-    canary_judge();
-    signal(SIGABRT, SIG_DFL);
-    pthread_kill(pthread_self(), SIGABRT);
-    _exit(134);
+/* Once per process, after the runtime's guard and the sanitizer installed theirs, so ours runs first: on the
+ * alternate stack, since the stack that ran out is no stack to judge on. */
+static int canary_watch(void) {
+    if (canary_watching) return 0;
+    struct sigaction ours;
+    memset(&ours, 0, sizeof ours);
+    ours.sa_sigaction = canary_on_fault;
+    ours.sa_flags = SA_SIGINFO | SA_ONSTACK;
+    sigemptyset(&ours.sa_mask);
+    if (sigaction(SIGSEGV, &ours, &canary_prior_segv) != 0) return -1;
+    if (sigaction(SIGBUS, &ours, &canary_prior_bus) != 0) return -1;
+    canary_watching = 1;
+    return 0;
 }
 
 static void canary_entry(void) {
@@ -84,8 +132,10 @@ static void canary_entry(void) {
     canary_out = canary_fn(canary_arg);
 }
 
-/* `cb(n)` on a coroutine of `kind`'s stack, first using it down to `leave` bytes above its lowest (0: not at all). */
+/* `cb(n)` on a coroutine of `kind`'s stack, first using it down to `leave` bytes above its lowest (0: not at all);
+ * the canary watching the faults first (-4 where it could not, an answer no case expects). */
 static inline int64_t canary_run(int64_t kind, canary_cb cb, int64_t n, int64_t leave) {
+    if (canary_watch() != 0) return -4;
     canary_block = kind == 6 ? canary_static : malloc(2 * CANARY_SIZE);
     if (canary_block == NULL) return -1;
     memset(canary_block, 0xA5, CANARY_SIZE);

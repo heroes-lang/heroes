@@ -12,7 +12,9 @@
 # among them, ran on that stack.
 # Fix: route (b''): every frame of the callback, a helper's as its own, runs on a stack of the runtime's with a guard
 # below it, so running out of it is a fault the stack guard tells, in `walk`'s name, with nothing written below C's
-# stack: the canary judges the told end (`raise` and `abort` count first, and a count above 0 is exit 99).
+# stack: the canary judges the told end (its handler of the fault counts first, before the runtime's line, and a count
+# above 0 is exit 99; until 2026-12-08 the header's own `raise` and `abort` counted after the line, which panel 268's
+# R3 refuses).
 extern "fixedbugs-2913-counting-canary.h"
     function canary_run(kind: i64, cb: (function(i64) -> i64), n: i64, leave: i64) -> i64
 
