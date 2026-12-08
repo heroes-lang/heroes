@@ -650,9 +650,12 @@ answer keeping the thing:
 - a **wait loop**: a shell under Claude Code (its parent's command line names
   `claude`), working inside this repository, over 3 hours old, whose script is
   one `until` or `while` loop whose body only sleeps and prints, sleeping in it
-  now, whose condition reads files and watches no process, and whose watched
-  path, or where it is not there yet the folder that would hold it, changed
-  nothing within the hour; then `SIGTERM`, to it and its `sleep`.
+  now (or between two sleeps, its last `sleep` exited and not yet reaped, which
+  runs nothing; until defect 3201's repair of 2026-12-08 such a loop was kept,
+  *it runs `(sleep)` now*), whose condition reads files and watches no
+  process, and whose watched path, or where it is not there yet the folder
+  that would hold it, changed nothing within the hour; then `SIGTERM`, to it
+  and its `sleep`.
 
 **What it never touches**: the main checkout, a worktree with uncommitted work or
 commits of its own, anything outside `.claude/worktrees/` but local branches and

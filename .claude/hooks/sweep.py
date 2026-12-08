@@ -52,7 +52,8 @@ does not answer keeps the thing it was asked about:
   refuses an unmerged one itself.
 - a WAIT LOOP: a shell whose script, through Claude Code's `eval '...'`, is one
   `until`/`while` loop whose body only sleeps and prints, sleeping in it now
-  (its children are `sleep` alone), over 3 hours old, a child of the Claude
+  (its children are `sleep` alone, or have exited and wait to be reaped,
+  defect 3201), over 3 hours old, a child of the Claude
   Code process (its parent's command line names `claude`), working inside this
   repository, whose condition runs only readers (`[`, `test`, `grep`, `tail`
   and the rest of `READERS`) and watches no process, and whose watched paths,
@@ -707,6 +708,22 @@ def hours(seconds):
     return str(seconds // 3600) + "h" + str(seconds // 60 % 60).rjust(2, "0") + "m"
 
 
+def exited(pid):
+    """Whether the process `pid` has exited, reaped or a zombie its parent has
+    not reaped yet (`ps` state `Z`), which runs nothing whatever its name: a
+    loop's `sleep` that has just ended is printed `(sleep)` by macOS's `ps`
+    and `[sleep] <defunct>` by Linux's, and was told *it runs `(sleep)` now*,
+    the loop kept, until defect 3201. False where `ps` cannot answer, so a
+    child nobody can read keeps its loop, the safe direction."""
+    asked = ask(["ps", "-o", "stat=", "-p", str(pid)])
+    if not asked.started:
+        return False
+    state = asked.out.strip()
+    if asked.code != 0:
+        return state == ""
+    return state.startswith("Z")
+
+
 class Waiting:
     def __init__(self, process, loop, cwd, why):
         self.process = process
@@ -739,9 +756,12 @@ def waiting(shot, root, home):
             continue
         why = ""
         for child in shot.table:
-            if child.ppid == one.pid and os.path.basename(child.command.split(" ")[0]) != "sleep":
-                why = "it runs `" + child.command.split(" ")[0] + "` now"
-                break
+            if child.ppid != one.pid or os.path.basename(child.command.split(" ")[0]) == "sleep":
+                continue
+            if exited(child.pid):
+                continue
+            why = "it runs `" + child.command.split(" ")[0] + "` now"
+            break
         if why == "":
             why = watch(loop, cwd, home)
         out.append(Waiting(one, loop, cwd, why))
