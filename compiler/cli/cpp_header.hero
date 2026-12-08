@@ -24,6 +24,11 @@
 # route (`cli/cpp_reads.hero`). A group naming such a header itself has no
 # includer to ask, and keeps `ffi_missing_header`.
 #
+# **And where the C++ standard library stands among the C headers** (defect
+# 3191, 2026-12-08), as the MSVC target keeps it, clang reading C finds
+# `<string>` and stops inside it, so no header goes missing here: that is
+# `cli/cpp_beside.hero`'s, asked after this tells nothing.
+#
 # **The narrowing is the include stack**, as `cli/clang_first.hero` reads it
 # for a header clang refuses: the group whose header is the innermost file
 # of the stack is told, never a file of the compiler's own, the one clang
@@ -95,16 +100,13 @@ function missing(stderr: str, s: source.Source, decls: [ast.Decl], runtime: str)
         return fail(code: "none", msg: "no place")
     compiled = steps[0].path
     own = runtime_key.made_of(runtime)?
-    at: i64 @= steps.len() - 1
+    found = group_step(steps: steps, s: s, decls: decls, own: own)
+    at: i64 @= -1
     group: group_file.Group? @= fail(code: "none", msg: "no group's header is in the stack")
 
-    while at >= 0 && group.is_err()
-        if !group_file.compilers(path: steps[at].path, compiled: compiled, runtime: own)
-            group @ group_file.unit_group(s, decls, path: steps[at].path, compiled: compiled)
-
-        if group.is_err()
-            at @ at - 1
-
+    if !found.is_err()
+        at @ found.must().at
+        group @ ok(found.must().group)
     quoted = clang_excerpt.of(rows, after: first.row)
 
     if group.is_err()
@@ -123,6 +125,27 @@ function missing(stderr: str, s: source.Source, decls: [ast.Decl], runtime: str)
         hop @ hop + 1
 
     return ok(Missing(name: name, group: group.must(), steps: steps, at: at, quoted: quoted))
+
+# The innermost step of an include stack that is a group's header, and that
+# group: a file of the compiler's own, `own` the runtime's, is never one
+# (`group_file.compilers`). Shared with `cli/cpp_beside.hero` (defect 3191).
+record Step
+    at: i64
+    group: group_file.Group
+
+function group_step(steps: [clang_place.Place], s: source.Source, decls: [ast.Decl], own: [str]) -> Step?
+    compiled = steps[0].path
+    at: i64 @= steps.len() - 1
+
+    while at >= 0
+        if !group_file.compilers(path: steps[at].path, compiled: compiled, runtime: own)
+            group = group_file.unit_group(s, decls, path: steps[at].path, compiled: compiled)
+
+            if !group.is_err()
+                return ok(Step(at: at, group: group.must()))
+        at @ at - 1
+
+    return fail(code: "none", msg: "no group's header is in the stack")
 
 # The header a message of clang's says it did not find, `'string' file not
 # found`, read up to the LAST `' file not found` as `emit/ffi_build.hero`

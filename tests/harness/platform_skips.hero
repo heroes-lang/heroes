@@ -72,7 +72,10 @@ constant HANDLER_BEFORE_IS_POSIXS: str
     "a C library's handler installed before the runtime's with `sigaction`, which gives the signal back to the default or to ignore, is POSIX's: the MSVC target has no `sigaction` and no SIGBUS, and the runtime's Windows guard is a vectored handler registered last, which a library's own handler does not replace (`runtime/parts/stack.c`'s Windows arm), so the case is judged on the POSIX platforms (defect 3189)"
 
 constant CPP_LIBRARY_ON_THE_C_PATH: str
-    "the MSVC target's C++ standard library stands in the folder its C headers are found in, by Microsoft's layout, so clang reading C finds `<string>` there and refuses its C++ in other words, where this Mac's libc++ and Debian's libstdc++ stand apart and clang reading C does not find it (`clang -x c -E`, `-x c++ -E` and `-x c++ -nostdinc++ -E` on this Mac and in the Linux x86-64 image, 2026-12-08); unrun on the box, so the Windows words are a question, and the case is judged where the library stands apart (defect 3181)"
+    "the MSVC target's C++ standard library stands in the folder its C headers are found in, by Microsoft's layout, so clang reading C finds `<string>` there and stops inside it, at `yvals_core.h`'s `#error STL1003` (`clang -x c -fsyntax-only` on the Windows box, 2026-12-08), where this Mac's libc++ and Debian's libstdc++ stand apart and clang reading C does not find it (`clang -x c -E`, `-x c++ -E` and `-x c++ -nostdinc++ -E` on this Mac and in the Linux x86-64 image, 2026-12-08); so the Windows words are told otherwise, by `cli/cpp_beside.hero`, and judged by defect 3191's twin of this case, and this case where the library stands apart (defect 3181)"
+
+constant CPP_LIBRARY_AMONG_C: str
+    "its words are the MSVC target's, whose C++ standard library clang reading C finds among its system headers and stops inside (`yvals_core.h`'s `#error STL1003` on the Windows box, 2026-12-08), told by `cli/cpp_beside.hero`, where this Mac's and Linux's clang reading C does not find it and defect 3181's case judges their words; its mark is judged on every platform (defect 3191)"
 
 constant INLINE_ON_WINDOWS: str
     "the Windows target reads C's `inline` as Microsoft's compiler does: a header's `inline` definition is emitted in every unit that calls it, a COMDAT the linker keeps once (clang -S -emit-llvm on the Windows box, 2026-10-11, clang 23.1.1), so a header-only C99 inline links there and the program prints 6, where C11 6.7.4p7 gives no external definition; it is judged on the platforms whose C reads the standard's rule (defect 640)"
@@ -1604,6 +1607,22 @@ function elsewhere() -> [Skip]
             why: STATIC_ELSEWHERE
         )
         Skip(name: "fixedbugs-2280-a-header-defining-a-static-main-is-told-on-windows", why: STATIC_MAIN_ELSEWHERE)
+        Skip(
+            name: "fixedbugs-3191-a-header-including-a-c-plus-plus-standard-header-is-told-on-windows",
+            why: CPP_LIBRARY_AMONG_C
+        )
+        Skip(
+            name: "fixedbugs-3191-a-c-plus-plus-standard-header-reached-through-another-is-told-on-windows",
+            why: CPP_LIBRARY_AMONG_C
+        )
+        Skip(
+            name: "fixedbugs-3191-a-group-naming-a-c-plus-plus-standard-header-is-told-on-windows",
+            why: CPP_LIBRARY_AMONG_C
+        )
+        Skip(
+            name: "fixedbugs-3191-a-fetched-packages-header-needing-c-plus-plus-is-told-on-windows",
+            why: CPP_LIBRARY_AMONG_C
+        )
     ]
 
 # `list` and then `more`.
@@ -1946,7 +1965,13 @@ test "every name skipped on Windows is a case or a surface row that exists"
     for one in [windows()[2], windows()[3], windows()[4], elsewhere()[0], elsewhere()[1], elsewhere()[2]]
         assert shell.exists("tests/golden/unsupported/" + one.name + ".hero")
 
-    assert elsewhere().len() == 3
+    # And defect 3191's Windows twins of defect 3181's cases, three and a
+    # fetched package's folder case.
+    for one in elsewhere().slice(from: 3, to: 6)
+        assert shell.exists("tests/golden/unsupported/" + one.name + ".hero")
+
+    assert shell.exists("tests/golden/unsupported/" + elsewhere()[6].name + ".case/main.hero")
+    assert elsewhere().len() == 7
 
     # And each case judged on Darwin alone is a folder case that exists, or
     # a row the surface table names (panel 245's R3), or, since defect 3196,

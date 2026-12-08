@@ -1,0 +1,15 @@
+# fixedbugs, defect 3191, lane b-tail, 2026-12-08: defect 3181's fetched
+# package, on the MSVC target.
+#
+# A fetched package's header that includes C++'s `<string>`. On the MSVC
+# target clang reading C finds `<string>` among its system headers and its
+# listing stops inside it, at `yvals_core.h`'s `#error STL1003`, so no header
+# was missing and the package was told `package_reads_outside`, *do not
+# preprocess from its own places, so nothing vouches for the files they
+# read*. It is a header only C++ reads, told before anything of the package
+# compiles (`cli/cpp_beside.hero`). Judged on Windows alone; defect 3181's
+# case judges the other legs' words.
+use <pk>/pk
+
+function main()
+    print(pk.v())

@@ -31,6 +31,7 @@ use cli/publish
 use cli/read_back
 use cli/response_file
 use cli/strings
+use emit/c_words
 
 # What a C++ standard header's refusal says under it, `cli/cpp_header.hero`'s
 # and `cli/reads_refused.hero`'s alike: the route design.md §4.19 names, a C
@@ -122,6 +123,77 @@ function asked(dir: str, words: [str], more: [str], unit: str) -> str?
         return ok("clang refused and said nothing")
     return said
 
+# Whether clang reading C under `words` finds `name` among its system
+# headers (defect 3191): the line its preprocessor writes on entering the
+# file it found carries the flag `3`, as GCC's and clang's line markers do
+# for a file of a system folder, `# 1 "<file>" 1 3`, and a folder the
+# program names with `-I` never gives it. Read from `-E`'s output, which an
+# `#error` inside the header does not stop (MSVC's `<string>` read as C, on
+# the Windows box, 2026-12-08); no where clang could not be asked.
+function among_system(build: str, words: [str], name: str) -> bool
+    if !includable(name)
+        return false
+    dir = build + "/cpp-found"
+
+    if process.mkdir_all(dir).is_err()
+        return false
+    text = "#include <" + name + ">\n"
+    unit = dir + "/found-" + digest.digest(text) + ".c"
+
+    if publish.write_whole(path: unit, text: text, keyed: true).is_err()
+        return false
+    out_at = publish.private_name(dir + "/found-out.txt")
+    line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)
+    ran = process.run(
+        program: "clang",
+        words: strings.with_all(list: line, more: ["-x", "c", "-E", "-w", unit]),
+        out: out_at,
+        err: process.discard()
+    )
+    said = read_back.words(out_at)
+    publish.discard(out_at)
+    return ran.started && !said.is_err() && entered_system(said.must())
+
+# Whether the first file a preprocessed unit enters, past clang's own
+# `<built-in>` and `<command line>`, carries the system flag `3` in its line
+# marker: `# 1 "<file>" 1 3`, or `1 3 4` where C reads it as `extern "C"`.
+function entered_system(text: str) -> bool
+    for line in c_words.lines_of(text)
+        if strings.starts_with(text: line, prefix: "# 1 \"") && !strings.starts_with(text: line, prefix: "# 1 \"<")
+            flags = marker_flags(line)
+
+            if flags.len() > 0 && flags[0] == "1"
+                for flag in flags
+                    if flag == "3"
+                        return true
+
+                return false
+
+    return false
+
+# The flags after a line marker's file name, each a word: what follows its
+# last `"`, cut at its spaces.
+function marker_flags(line: str) -> [str]
+    out: [str] @= []
+    last: i64 @= line.len() - 1
+
+    while last >= 0 && line[last] != 34
+        last @ last - 1
+
+    if last < 5
+        return out
+    start: i64 @= last + 1
+    at: i64 @= last + 1
+
+    while at <= line.len()
+        if at == line.len() || line[at] == 32
+            if at > start
+                out @ out.push(line.slice(from: start, to: at))
+            start @ at + 1
+        at @ at + 1
+
+    return out
+
 # A unit's words as clang reading C++ takes them: its warnings and its
 # language's edition left out, since `-std=gnu11` is refused beside `-x
 # c++` and a C warning's word is told as one C++ does not take; the search,
@@ -152,6 +224,19 @@ function includable(name: str) -> bool
 test "a unit's words lose their warnings and their edition, and keep the search and the defines (defect 3181)"
     words = ["-std=gnu11", "-D_USE_MATH_DEFINES", "-Wall", "-Werror=format", "-I", "runtime", "-O2", "-Werror"]
     assert as_cpp(words) == ["-D_USE_MATH_DEFINES", "-I", "runtime", "-O2"]
+
+# A header entered with the system flag, as the box's `-E` of MSVC's
+# `<string>` read as C begins, and one of the program's own folders, whose
+# marker carries no `3` (defect 3191).
+test "the first file a unit enters is a system header where its line marker carries the flag 3 (defect 3191)"
+    msvc = "# 1 \"u.c\"\n# 1 \"<built-in>\" 1 3\n# 1 \"<command line>\" 1\n# 1 \"u.c\" 2\n# 1 \"C:\\\\Program Files\\\\MSVC\\\\include\\\\string\" 1 3\n# 1 \"C:\\\\Program Files\\\\MSVC\\\\include\\\\yvals_core.h\" 1 3\n"
+    assert entered_system(msvc)
+    own = "# 1 \"u.c\"\n# 1 \"<built-in>\" 1 3\n# 1 \"u.c\" 2\n# 1 \"./lib/helper.h\" 1\n# 1 \"/usr/include/stdio.h\" 1 3 4\n"
+    assert !entered_system(own)
+    assert entered_system("# 1 \"/usr/include/stdio.h\" 1 3 4\n")
+    assert marker_flags("# 1 \"a b.h\" 1 3 4") == ["1", "3", "4"]
+    assert marker_flags("# 1 \"a.c\"").len() == 0
+    assert !entered_system("int x;\n")
 
 test "a name an include cannot carry is never asked (defect 3181)"
     assert includable("string")

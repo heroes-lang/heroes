@@ -1,0 +1,290 @@
+# A header of C++ that a group's header includes, or a group names, which
+# clang reading C finds among its system headers, told as the group's
+# header that does not compile as C (design.md §4.19, §4.17; defect 3191,
+# 2026-12-08).
+#
+# **The MSVC target keeps its C++ standard library among its C headers**, by
+# Microsoft's layout: `<string>` stands in the toolset's `include` folder,
+# which clang searches reading C, so a group's header including it is read
+# into it and stopped there, at `yvals_core.h` line 23, *error STL1003:
+# Unexpected compiler, expected C++ compiler.*, then at `namespace` (clang
+# on the Windows box, 2026-12-08). No header goes missing, so
+# `cli/cpp_header.hero`, which reads a missing one, told nothing, and the
+# refusal went out in the library's own words with the note *repair the
+# header*. `-nostdinc++` leaves that folder searched (measured the same day),
+# so `cli/cpp_found.hero`'s two answers cannot tell it either.
+#
+# **The narrowing is two of clang's answers about one header, never a list
+# of names**: clang reading C finds it among its system headers (its line
+# marker's flag, `cpp_found.among_system`), and reading it alone as C stops
+# where reading it as C++ goes past (`cpp_reads.c_stops`). The header asked
+# is the one the group's header includes on the way to clang's first error,
+# or the group's header itself where the group names a system header. A
+# header of the program's own is no system header, so one of C that only
+# C++ accepts, a file-scope array sized by a `const int`, keeps its telling
+# (lane blk-msg2's caution, 2026-12-08). Asked on the failure path alone,
+# after `cpp_header.told` told nothing.
+
+use ast
+use cli/clang_first
+use cli/cpp_found
+use cli/cpp_header
+use cli/cpp_reads
+use cli/group_file
+use cli/runtime_key
+use cli/strings
+use cli/toolchain
+use diag
+use emit/c_words
+use emit/clang_place
+use emit/ffi_lookup
+use module/reading as file_reading
+use parse
+use source
+
+# The stack clang's first error stands at, outermost first, the step that is
+# the group's header, and the group.
+record Reached
+    group: group_file.Group
+    steps: [clang_place.Place]
+    at: i64
+
+# A header to tell: the group, the stack up to and with the header that
+# includes it, the step that is the group's header (`-1` where the group
+# names it), its name as the `#include` spells it, and that include line.
+record Told
+    group: group_file.Group
+    steps: [clang_place.Place]
+    at: i64
+    name: str
+    line: str
+
+# What tells clang's refusal as a group's header reaching a C++ header that
+# clang reading C finds among its system headers; nothing where clang's first
+# error is not inside one, or clang could not be asked. The group's header
+# is asked first, where the group names a system header itself, then each
+# header on the way to the error, in order, until the first that clang finds
+# among its system headers: a header of the program's own between them is
+# passed through, as `fixedbugs-3181-outer.h` reaches `<memory>`.
+function told(stderr: str, s: source.Source, decls: [ast.Decl], t: toolchain.Toolchain, words: [str]) -> [diag.Diagnostic]
+    none: [diag.Diagnostic] = []
+    read = reached(stderr: stderr, s: s, decls: decls, runtime: t.runtime)
+
+    if read.is_err()
+        return none
+    r = read.must()
+
+    # The group names a system header itself, `extern "vector"`.
+    if cpp_found.among_system(build: t.build, words: words, name: r.group.header)
+        whole = cpp_reads.c_stops(build: t.build, words: words, header: r.steps[r.at].path)
+
+        if whole.is_err()
+            return none
+        named = Told(
+            group: r.group,
+            steps: r.steps.slice(from: 0, to: r.at + 1),
+            at: -1,
+            name: r.group.header,
+            line: ""
+        )
+        return [refusal(named, stop: whole.must())]
+    k: i64 @= r.at + 1
+
+    while k < r.steps.len()
+        line = line_of(path: r.steps[k - 1].path, row: r.steps[k - 1].row)
+
+        if line.is_err() || included(line.must()).is_err()
+            return none
+        name = included(line.must()).must()
+
+        if cpp_found.among_system(build: t.build, words: words, name: name)
+            stop = cpp_reads.c_stops(build: t.build, words: words, header: r.steps[k].path)
+
+            if stop.is_err()
+                return none
+            header = Told(group: r.group, steps: r.steps.slice(from: 0, to: k), at: r.at, name: name, line: line.must())
+            return [refusal(header, stop: stop.must())]
+        k @ k + 1
+
+    return none
+
+# What a fetched package's listing fails with where a header it includes is
+# one of these (`cli/package_units.hero`'s `read_within`, read by
+# `cli/reads_refused.hero`), beside `cpp_found.CODE` for one clang reading C
+# does not find.
+constant CODE: str
+    "cpp_beside"
+
+# The first header on the way to the first error of clang's `stderr` under
+# `words` that clang reading C finds among its system headers, where reading
+# it alone as C stops and reading it as C++ goes past; `""` where the first
+# such header is not one of these, there is none, or clang could not be
+# asked. Every step of the stack is a header to ask, the listing's own unit
+# first: a fetched package's listing names no group (defect 3191's fetched
+# shape, `fixedbugs-3191-a-fetched-packages-header-...-on-windows`).
+function stopped_in(build: str, words: [str], stderr: str) -> str
+    rows = ffi_lookup.lines(text: stderr)
+    first = clang_first.first_error(rows)
+
+    if first.is_err()
+        return ""
+    steps = clang_place.stack(stderr: stderr, line: rows[first.must().row])
+    k: i64 @= 1
+
+    while k < steps.len()
+        line = line_of(path: steps[k - 1].path, row: steps[k - 1].row)
+
+        if line.is_err() || included(line.must()).is_err()
+            return ""
+        name = included(line.must()).must()
+
+        if cpp_found.among_system(build: build, words: words, name: name)
+            if cpp_reads.c_stops(build: build, words: words, header: steps[k].path).is_err()
+                return ""
+            return name
+        k @ k + 1
+
+    return ""
+
+# clang's first error read as one inside a header a group's header reaches,
+# or in the group's header itself; none where a file of the compiler's own
+# stands past the group's header or no group's header is reached.
+function reached(stderr: str, s: source.Source, decls: [ast.Decl], runtime: str) -> Reached?
+    rows = ffi_lookup.lines(text: stderr)
+    first = clang_first.first_error(rows)?
+    steps = clang_place.stack(stderr: stderr, line: rows[first.row])
+
+    if steps.len() < 2
+        return fail(code: "none", msg: "no header between")
+    runtime_files = runtime_key.made_of(runtime)?
+    found = cpp_header.group_step(steps: steps, s: s, decls: decls, own: runtime_files)?
+    hop: i64 @= found.at + 1
+
+    while hop < steps.len()
+        if group_file.compilers(path: steps[hop].path, compiled: steps[0].path, runtime: runtime_files)
+            return fail(code: "none", msg: "a file of the compiler's own")
+        hop @ hop + 1
+
+    return ok(Reached(group: found.group, steps: steps, at: found.at))
+
+# The line `row` of the file at `path`, as clang read it.
+function line_of(path: str, row: i64) -> str?
+    text = file_reading.text_of(path)?
+    lines = c_words.lines_of(text)
+
+    if row < 1 || row > lines.len()
+        return fail(code: "none", msg: "no such line")
+    return ok(strings.trimmed(lines[row - 1]))
+
+# The header an `#include` line names, its brackets or quotes taken off;
+# none for any other line.
+function included(line: str) -> str?
+    named = c_words.includes_of(line)
+
+    if named.len() != 1
+        return fail(code: "none", msg: "not an include")
+    n = strings.trimmed(named[0])
+
+    if n.len() < 3 || !(n[0] == '<' && n[n.len() - 1] == '>' || n[0] == '"' && n[n.len() - 1] == '"')
+        return fail(code: "none", msg: "not a header's name")
+    return ok(n.slice(from: 1, to: n.len() - 1))
+
+# The diagnostic, on the group's string: the header, where clang found it and
+# where reading it as C stops, what clang said there, and the route for a
+# header only C++ reads.
+function refusal(h: Told, stop: cpp_reads.Stop) -> diag.Diagnostic
+    last = stop.steps[stop.steps.len() - 1]
+    stops = "clang reading it alone as C stops at `" + clang_place.shown(path: last.path, directory: "") + "` line " + last.row.to_str() + ", where reading it as C++ goes past it"
+    said = "clang reading it as C says there: " + stop.message
+
+    if h.at < 0
+        d: diag.Diagnostic @= diag.new_diagnostic(
+            code: "ffi_header_refused",
+            message: "`" + h.name + "`, the header this group names, is a header this machine's clang finds among its system headers when it reads C, and " + stops + ", and every unit of a Heroes program is C",
+            span: h.group.span
+        )
+        d.notes @ d.notes.push(said)
+        d.notes @ d.notes.push(cpp_reads.ROUTE)
+        return d
+    m = cpp_header.Missing(name: h.name, group: h.group, steps: h.steps, at: h.at, quoted: ok(h.line))
+    return cpp_header.included(
+        m,
+        said: "a header this machine's clang finds among its system headers when it reads C, and " + stops,
+        more: [said],
+        route: cpp_reads.ROUTE
+    )
+
+## Tests
+
+constant TEXT: str
+    "extern \"wrap.h\"\n    function box_area(w: i32, h: i32) -> i32\n\nextern \"vector\"\n    function six() -> i32\n\nfunction main()\n    print(box_area(w: 2, h: six()))\n"
+
+# clang's words in the shape the box's clang wrote them for a group's header
+# including MSVC's `<string>`, the unit's path and the toolset's shortened:
+# the first error is inside the library, two headers past the group's.
+test "clang's first error past a group's header is read with the group's step, and a file of the compiler's own past it is not (defect 3191)"
+    s = source.new_source(name: "t.hero", text: TEXT)
+    decls = parse.parse(TEXT).decls
+    inner = "In file included from build/tu-1/t.c:7:\nIn file included from ./wrap.h:2:\nIn file included from C:\\MSVC\\include\\string:9:\nC:\\MSVC\\include\\yvals_core.h:23:2: error: error STL1003: Unexpected compiler, expected C++ compiler.\n"
+    r = reached(stderr: inner, s: s, decls: decls, runtime: "runtime").must()
+    assert r.at == 1
+    assert r.group.header == "wrap.h"
+    assert r.steps.len() == 4
+    own = "In file included from build/tu-1/t.c:7:\n./wrap.h:3:1: error: unknown type name 'namespace'\n"
+    assert reached(stderr: own, s: s, decls: decls, runtime: "runtime").must().at == 1
+    named = "In file included from build/tu-1/t.c:8:\nIn file included from C:\\MSVC\\include\\vector:5:\nC:\\MSVC\\include\\yvals_core.h:23:2: error: error STL1003\n"
+    assert reached(stderr: named, s: s, decls: decls, runtime: "runtime").must().group.header == "vector"
+    runtime_past = "In file included from build/tu-1/t.c:7:\nIn file included from ./wrap.h:2:\nruntime/heroes_runtime.h:4:1: error: x\n"
+    assert reached(stderr: runtime_past, s: s, decls: decls, runtime: "runtime").is_err()
+
+# The three words, a header the group's header includes at its line, one it
+# reaches through a header of its own, and the group naming one itself.
+test "a C++ header among the system headers is told at its line, through the headers between, or named by the group (defect 3191)"
+    s = source.new_source(name: "t.hero", text: TEXT)
+    decls = parse.parse(TEXT).decls
+    group = group_file.group_of(s, decls, path: "wrap.h").must()
+    stop = cpp_reads.Stop(
+        steps: [
+            clang_place.Place(path: "C:\\MSVC\\include\\string", row: 9)
+            clang_place.Place(path: "C:\\MSVC\\include\\yvals_core.h", row: 23)
+        ],
+        message: "error STL1003: Unexpected compiler, expected C++ compiler."
+    )
+    at_line = Told(
+        group: group,
+        steps: [clang_place.Place(path: "build/tu-1/t.c", row: 7), clang_place.Place(path: "./wrap.h", row: 2)],
+        at: 1,
+        name: "string",
+        line: "#include <string>"
+    )
+    d = refusal(at_line, stop: stop)
+    assert d.code == "ffi_header_refused"
+    assert source.span_text(s, d.span) == "\"wrap.h\""
+    assert d.message == "`wrap.h`, the header this group names, does not compile as C: it includes `string` at line 2, a header this machine's clang finds among its system headers when it reads C, and clang reading it alone as C stops at `C:/MSVC/include/yvals_core.h` line 23, where reading it as C++ goes past it"
+    want: [str] = [
+        "`wrap.h` line 2 reads `#include <string>`"
+        "clang reading it as C says there: error STL1003: Unexpected compiler, expected C++ compiler."
+        cpp_reads.ROUTE
+    ]
+    assert d.notes == want
+    through = Told(
+        group: group,
+        steps: [
+            clang_place.Place(path: "build/tu-1/t.c", row: 7)
+            clang_place.Place(path: "./wrap.h", row: 1)
+            clang_place.Place(path: "./inner.h", row: 3)
+        ],
+        at: 1,
+        name: "memory",
+        line: "#include <memory>"
+    )
+    assert strings.holds(
+        text: refusal(through, stop: stop).message,
+        needle: "it includes `memory` through `inner.h`, a header this machine's clang finds"
+    )
+    vector = group_file.group_of(s, decls, path: "vector").must()
+    named = refusal(Told(group: vector, steps: [], at: -1, name: "vector", line: ""), stop: stop)
+    assert named.message == "`vector`, the header this group names, is a header this machine's clang finds among its system headers when it reads C, and clang reading it alone as C stops at `C:/MSVC/include/yvals_core.h` line 23, where reading it as C++ goes past it, and every unit of a Heroes program is C"
+    assert included("#include <sys/types.h>").must() == "sys/types.h"
+    assert included("#include \"own.h\"").must() == "own.h"
+    assert included("int x;").is_err()

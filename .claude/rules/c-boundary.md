@@ -140,7 +140,13 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   and not without that library's folders (`cli/cpp_found.hero`), or, where
   what the group's header includes is found neither way, a header clang
   reading it as C stops in and reading it as C++ goes past
-  (`cli/cpp_reads.hero`).
+  (`cli/cpp_reads.hero`). **And by defect 3191, the same day**, to the MSVC
+  target, whose C++ standard library clang reading C finds among its system
+  headers and stops inside: the header a group names or reaches that clang
+  finds there (its line marker's system flag) and that, read alone, C stops
+  in and C++ goes past is told the same way (`cli/cpp_beside.hero`); until
+  then the STL's own `#error STL1003` went out with the note *repair the
+  header*, and `extern "vector"` drafted a `vector_own.h` that could not work.
 - **two headers that each compile alone, refused together** in one unit:
   added 2026-10-10 (panel 202; defects 538, 550, 557 and 561, repaired in
   batch 18). Told `ffi_header_refused` on the group whose header sorts first,
