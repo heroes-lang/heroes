@@ -3230,6 +3230,13 @@ Beside the runtime's own, every link put the runtime's in the header's place, th
 word. Still refused, a weak definition is told as the links read it, its linkage read from the list's LLVM text
 (`cli/defined_weak.hero`), never from the header's.
 
+**Corrected 2026-12-08, defect 3195**: the same sentence is false of a `selectany` or a `common` definition. Beside a
+name the C library defines, this Mac's loader read the library's `selectany` `optind` where ELF's link and lld-link
+read the program's, and GNU ld read the library's `opterr` where the program's was `common`, which this Mac's link,
+lld and lld-link kept; beside the runtime's own, every link took the runtime's `common` object, and lld-link refused a
+`selectany` one beside it, *duplicate symbol*, where this Mac's link and ELF's took the runtime's. Each is told as the
+links read it (`cli/replaced_words.hero`), its linkage read beside `weak`.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes
