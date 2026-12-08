@@ -1,0 +1,3 @@
+# One more than `a` (defect 3177).
+function f(a: i64) -> i64
+    return a + 1

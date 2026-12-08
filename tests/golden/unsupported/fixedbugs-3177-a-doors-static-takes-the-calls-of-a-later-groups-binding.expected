@@ -1,0 +1,8 @@
+error[ffi_header_refused]: `fixedbugs-3177-door.h`, the header this group names, declares `sqrt` `static`, and `math.h`, read after it, declares the `sqrt` this program binds from it at line 18: C gives that declaration the linkage of the `static` one (C11 6.2.2), so this program would reach `fixedbugs-3177-door.h`'s `sqrt`, never `math.h`'s
+  at tests/golden/unsupported/fixedbugs-3177-a-doors-static-takes-the-calls-of-a-later-groups-binding.hero:14:8
+     |
+  14 | extern "fixedbugs-3177-door.h"  #~ ffi_header_refused
+     |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: `fixedbugs-3177-door.h` line 7 reads `static inline double sqrt(double x) { (void)x; return 666.0; }`
+  note: a door's names are its own (design.md §4.19): rename `sqrt` in `fixedbugs-3177-door.h`, or bind `sqrt` from `math.h` in a module whose groups name no `fixedbugs-3177-door.h`, whose unit then never reads that `static` one
+  fix (guess): rename `sqrt` in `fixedbugs-3177-door.h`, a name this program binds from `math.h` at line 18

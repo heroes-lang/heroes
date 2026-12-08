@@ -2847,7 +2847,12 @@ same list, its plan's (`emit/unit_plan.hero`). A
 header that needs another's names compiles only below it: `<jpeglib.h>` declares
 `jpeg_stdio_dest(j_compress_ptr, FILE *)` and includes no `<stdio.h>`, so its group is refused
 above a `stdio.h` group and builds below one, and the prefix is why it fails at `FILE` rather than
-at `size_t`. A header's `#ifndef` default takes an earlier header's definition, so two headers can
+at `size_t`. A header's `static` declaration takes the calls of every later declaration of its name in
+the unit (C11 6.2.2), a later group's binding and the C this compiler writes for another module's function
+alike, which clang never refuses: such a name is refused at the group whose header first makes it `static`,
+`ffi_header_refused`, and no order is told that would put the `static` first (`cli/bound_static.hero`;
+defect 3177, 2026-12-08: a door's `static inline double sqrt` above a `math.h` group binding `sqrt`
+printed `666.0`). A header's `#ifndef` default takes an earlier header's definition, so two headers can
 mean another program in the other order (`cfgone`: `3 50` against `3 10`). Where two headers define
 one macro two ways, which C11 6.10.3p2 forbids and clang only warns of, the unit is refused
 (`-Werror=macro-redefined`, panel 204's R2, `cli/macro_twice.hero`), told what the order it reads

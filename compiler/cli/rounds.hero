@@ -71,9 +71,11 @@ function run(t: toolchain.Toolchain, options: compile.Options, art: compile.Arti
     # A name a group binds whose meaning another group's header gives it, a
     # macro read before or after the group's own (`cli/bound_macro.hero`,
     # defect 2056), or the guard's close changes under a bound macro
-    # (`cli/bound_kept.hero`, defect 2059), told before any unit compiles:
-    # the author's, and no round after it. Asked once, of the build.
-    taken = bound_macro.told(t, planned.probings, s: s, decls: art.decls)
+    # (`cli/bound_kept.hero`, defect 2059), or a name a unit declares after
+    # a header that declares it `static` (`cli/bound_static.hero`, defect
+    # 3177), told before any unit compiles: the author's, and no round after
+    # it. Asked once, of the build.
+    taken = bound_macro.told(t, planned, s: s, decls: art.decls, p: art.program, c: art.checked)
     kept = taken.kept
 
     if taken.diagnostics.len() > 0

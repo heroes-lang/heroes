@@ -1,0 +1,8 @@
+error[ffi_header_refused]: `fixedbugs-3177-limit-door.h`, the header this group names, declares `LIMIT3177` `static`, and `fixedbugs-3177-limit.h`, read after it, declares the `LIMIT3177` this program binds from it at line 17: C gives that declaration the linkage of the `static` one (C11 6.2.2), so this program would reach `fixedbugs-3177-limit-door.h`'s `LIMIT3177`, never `fixedbugs-3177-limit.h`'s
+  at tests/golden/unsupported/fixedbugs-3177-a-doors-static-const-takes-a-later-groups-constant.hero:13:8
+     |
+  13 | extern "fixedbugs-3177-limit-door.h"  #~ ffi_header_refused
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: `fixedbugs-3177-limit-door.h` line 6 reads `static const int64_t LIMIT3177 = 666;`
+  note: a door's names are its own (design.md §4.19): rename `LIMIT3177` in `fixedbugs-3177-limit-door.h`, or bind `LIMIT3177` from `fixedbugs-3177-limit.h` in a module whose groups name no `fixedbugs-3177-limit-door.h`, whose unit then never reads that `static` one
+  fix (guess): rename `LIMIT3177` in `fixedbugs-3177-limit-door.h`, a name this program binds from `fixedbugs-3177-limit.h` at line 17

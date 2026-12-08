@@ -9,8 +9,10 @@
 #
 # - **a move**: each other group of the refused one's module, in the unit's
 #   order, is tried once on the other side of it, the whole unit's opening
-#   compiled (`cli/order_trial.hero`), and the first order that compiles is
-#   told in place of the note it makes false, the headline with it; and
+#   compiled (`cli/order_trial.hero`), and the first order that compiles,
+#   with no header's `static` taking a name's calls in it
+#   (`cli/bound_static.keeps`, defect 3177), is told in place of the note it
+#   makes false, the headline with it; and
 #   where that order makes a bound name read otherwise, the note says which
 #   (`cli/header_meaning.hero`);
 # - **a header of C's own**: where no move compiles and the refusal is one
@@ -123,6 +125,8 @@ function refused(d: diag.Diagnostic, s: source.Source, decls: [ast.Decl], t: too
 
     if !seen.is_err()
         context @ order_search.above(
+            s,
+            decls,
             t,
             under: under,
             written: written,

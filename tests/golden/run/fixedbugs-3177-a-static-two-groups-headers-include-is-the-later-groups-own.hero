@@ -1,0 +1,19 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08: what the repair leaves.
+#
+# `common_helper`, bound from `fixedbugs-3177-second.h`, is a `static` of a
+# file that header includes, read once already through
+# `fixedbugs-3177-first.h`'s group, so it is `static` before its own group's
+# header. Asked again with the first group left out, its own header makes it
+# `static` too, so it is the header's own, `105`, and nothing is refused.
+
+extern "fixedbugs-3177-first.h"
+    function first_one() -> i64
+
+extern "fixedbugs-3177-second.h"
+    function common_helper(x: i64) -> i64
+    function second_two() -> i64
+
+function main()
+    print(first_one())
+    print(common_helper(x: 5))
+    print(second_two())

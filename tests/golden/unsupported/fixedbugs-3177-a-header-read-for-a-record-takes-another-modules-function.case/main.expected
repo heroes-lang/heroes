@@ -1,0 +1,8 @@
+error[ffi_header_refused]: `door.h`, the header this group names, declares `h_other_f` `static`, and the C this compiler writes for this program declares `h_other_f` after the groups' headers to call it: C gives that declaration the linkage of the `static` one (C11 6.2.2), so a call of `f` in module `main` would run `door.h`'s function, never this program's `f`
+  at tests/golden/unsupported/fixedbugs-3177-a-header-read-for-a-record-takes-another-modules-function.case/rec.hero:2:8
+    |
+  2 | extern "door.h"  #~ ffi_header_refused
+    |        ^^^^^^^^
+  note: `door.h` line 7 reads `static inline int64_t h_other_f(int64_t a) { (void)a; return 666; }`
+  note: this compiler's `h_other_f` is the name the C it writes gives this program's function `f`, at tests/golden/unsupported/fixedbugs-3177-a-header-read-for-a-record-takes-another-modules-function.case/other.hero:2
+  fix (guess): rename `h_other_f` in `door.h`, the name this compiler gives this program's function `f`

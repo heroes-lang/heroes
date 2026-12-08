@@ -25,6 +25,7 @@
 # lines: these ask clang which order compiles, and that module tells it.
 
 use ast
+use cli/bound_static
 use cli/compiling
 use cli/order_groups
 use cli/order_trial
@@ -90,7 +91,12 @@ function search(s: source.Source, decls: [ast.Decl], t: toolchain.Toolchain, und
             else
                 order @ order_groups.moved(written, from: here, to: other)
 
-            if asks(t, words: words, order: order, target: target, question: question, generating: generating)
+            # And no move whose order a header's `static` would take a name's
+            # calls in, the program `cli/bound_static.hero` refuses (defect
+            # 3177): the groups of a refusal *static declaration of 'sqrt'
+            # follows non-static declaration* were told to go the other way
+            # round, which built and printed `666.0`.
+            if asks(t, words: words, order: order, target: target, question: question, generating: generating) && bound_static.keeps(t, words: words, s, decls, order: order)
                 return ok(Move(other: written[other], before: other > here, written: written, order: order))
         other @ other + 1
 
@@ -99,7 +105,7 @@ function search(s: source.Source, decls: [ast.Decl], t: toolchain.Toolchain, und
 # The headers `missing`, this module's groups' written above the refused one
 # that the unit does not read, read just before it, joined where the unit
 # then compiles.
-function above(t: toolchain.Toolchain, under: compiling.Compiling, written: [str], target: str, missing: [str], generating: bool) -> str?
+function above(s: source.Source, decls: [ast.Decl], t: toolchain.Toolchain, under: compiling.Compiling, written: [str], target: str, missing: [str], generating: bool) -> str?
     here = order_groups.index_of(written, one: target)
 
     if here < 0 || missing.len() == 0
@@ -115,7 +121,9 @@ function above(t: toolchain.Toolchain, under: compiling.Compiling, written: [str
     for one in written.slice(from: here, to: written.len())
         order @ order.push(one)
 
-    if !compiles(t, words: compiling.unit_words(under), text: order_trial.opening(order, question: ""), generating: generating)
+    words = compiling.unit_words(under)
+
+    if !compiles(t, words: words, text: order_trial.opening(order, question: ""), generating: generating) || !bound_static.keeps(t, words: words, s, decls, order: order)
         return fail(code: "none", msg: "the module's own order does not compile here")
     return ok(missing.join("`, `"))
 
