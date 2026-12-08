@@ -9,9 +9,10 @@
 # corrected — a count in prose is the premise §11 says expires in
 # silence. The reasons ride each flag below; the array is the fact.
 
-# The nineteen — the bootstrap's thirteen in their order but `-g`, then
+# The twenty — the bootstrap's thirteen in their order but `-g`, then
 # panel 103's, then panel 154's, then panel 161's, then panel 199's two, then
-# panel 202's, then panel 204's; the debug word is the level's since panel 197
+# panel 202's, then panel 204's, then defect 3188's; the debug word is the
+# level's since panel 197
 # (`debug_words` below); the frame words are the machine's (`frame_words`):
 # - gnu11 not c11: one predefined macro apart (__STRICT_ANSI__), whose
 #   only effect on glibc is to hide M_PI, strdup, fileno and most of
@@ -125,6 +126,11 @@
 #   50` the other). Refused now, and told in the program's words
 #   (`cli/macro_twice.hero`). Words, so it reaches every probe; the key names
 #   this list, so every key moved once.
+# - **-fstack-protector-strong is defect 3188's** (2026-12-08): `clang -S`
+#   guarded a frame a C door overruns for Apple's target alone. Now the
+#   canary ends in the runtime's `__stack_chk_fail` (defect 3180) and MSVC's
+#   `/GS` in `__fastfail` (unrun on the box); `-strong` guards the frames the
+#   default skips, a local whose address C is handed among them.
 use cli/process
 use emit/unwind_scope
 
@@ -153,6 +159,7 @@ function flags() -> [str]
         "-Wno-infinite-recursion"
         "-fdiagnostics-show-note-include-stack"
         "-Werror=macro-redefined"
+        "-fstack-protector-strong"
     ]
 
 # **THE DEBUG WORD IS THE LEVEL'S** (panel 197, defects 219 and 322,
@@ -279,9 +286,9 @@ function sanitizers(sanitize: bool) -> [str]
 
 ## Tests
 
-test "the array is the fact: nineteen flags, gnu11 named first and panel 204's last"
+test "the array is the fact: twenty flags, gnu11 named first and defect 3188's last"
     got = flags()
-    assert got.len() == 19
+    assert got.len() == 20
     assert got[0] == "-std=gnu11"
     assert got[9] == "-fno-delete-null-pointer-checks"
     assert got[12] == "-Werror=incompatible-pointer-types-discards-qualifiers"
@@ -306,6 +313,9 @@ test "the array is the fact: nineteen flags, gnu11 named first and panel 204's l
 
     # And panel 204's R2: a macro two headers define two ways is refused.
     assert got[18] == "-Werror=macro-redefined"
+
+    # And defect 3188's: a frame C overruns is guarded on every target.
+    assert got[19] == "-fstack-protector-strong"
     assert got[3] == "-Wall"
     assert sanitizers(sanitize: true) == ["-fsanitize=address,undefined", "-fno-sanitize=function"]
     assert sanitizers(sanitize: false).len() == 0
@@ -321,11 +331,11 @@ test "the array is the fact: nineteen flags, gnu11 named first and panel 204's l
     # this machine has one (defect 2253).
     framed = frame_words().len()
     o2 = level_words(level: "-O2", sanitize: true)
-    assert o2.len() == 23 + framed
-    assert o2[19 + framed] == "-O2"
-    assert o2[20 + framed] == "-gline-tables-only"
-    assert o2[21 + framed] == "-fsanitize=address,undefined"
-    assert o2[22 + framed] == "-fno-sanitize=function"
+    assert o2.len() == 24 + framed
+    assert o2[20 + framed] == "-O2"
+    assert o2[21 + framed] == "-gline-tables-only"
+    assert o2[22 + framed] == "-fsanitize=address,undefined"
+    assert o2[23 + framed] == "-fno-sanitize=function"
     plain: [str] @= flags()
 
     for word in frame_words()

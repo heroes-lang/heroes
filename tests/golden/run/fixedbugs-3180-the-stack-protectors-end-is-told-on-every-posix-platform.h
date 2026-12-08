@@ -6,6 +6,11 @@
  * platform: that its own `__stack_chk_fail` is the one the program's objects
  * reach, before the C library's, and that it speaks.
  *
+ * Since defect 3188 (2026-12-08) every unit compiles with
+ * `-fstack-protector-strong`, so the Linux targets carry a protector too and
+ * `fixedbugs-3180-a-c-write-past-a-local-array-is-told` is judged there; this
+ * case stays the end's own witness, whatever a compile guards.
+ *
  * The MSVC target has no such entry point, so there the door aborts and the
  * case is not judged (`platform_skips`). */
 #if defined(_WIN32)

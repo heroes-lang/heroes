@@ -293,6 +293,7 @@ function windows() -> [Skip]
         )
         Skip(name: "fixedbugs-3187-a-sigsegv-the-program-sends-itself-is-told-as-sent", why: SENT_IS_POSIXS)
         Skip(name: "fixedbugs-3187-a-sigbus-the-program-raises-is-told-as-sent", why: SENT_IS_POSIXS)
+        Skip(name: "fixedbugs-3180-a-c-write-past-a-local-array-is-told", why: GS_ENDS_UNHEARD)
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1609,8 +1610,8 @@ function with_skips(list: [Skip], more: [Skip]) -> [Skip]
 
     return out
 
-constant PROTECTOR_IS_APPLES: str
-    "Apple's clang compiles a stack protector into a C function holding a local array by default, and this Mac's clang asked for the Linux and Windows targets compiles none (`clang -S` of a door of that shape, 2026-12-08: `___stack_chk_fail` for Darwin, nothing for `x86_64-linux-gnu` or `x86_64-pc-windows-msvc`; the CI's Ubuntu clang unrun), so a write past the array is caught where the protector is the default; the runtime's words for the protector's end are judged on every POSIX platform by `fixedbugs-3180-the-stack-protectors-end-is-told-on-every-posix-platform` (defect 3180)"
+constant GS_ENDS_UNHEARD: str
+    "every unit compiles with `-fstack-protector-strong` since defect 3188, which the MSVC target compiles as `/GS`'s check, `__security_check_cookie`, whose end is the C library's `__fastfail`, a stop no handler of the program's sees (`clang -S --target=x86_64-pc-windows-msvc -fstack-protector-strong` on this Mac, 2026-12-08; the end unrun on the box), so the door's overwritten frame ends the process there without the runtime's words, and the case is judged on the POSIX platforms (defects 3180, 3188)"
 
 constant EMPTY_CPATH_IS_APPLES: str
     "Apple clang 21 reads a `CPATH` set and empty as `.`, the folder clang runs in, and searches it before the platform's, where upstream clang adds nothing for an empty value (Debian clang 22.1.8's `clang -###`, panel 237's compiler-engineer, 2026-11-08): the shape is Darwin's, and its empty elements, `:` and a trailing separator, are judged everywhere (defect 2344)"
@@ -1628,7 +1629,6 @@ constant TEXT_STUB_IS_APPLES: str
 # other machine by name, and three surface rows.
 function darwin_alone() -> [Skip]
     return [
-        Skip(name: "fixedbugs-3180-a-c-write-past-a-local-array-is-told", why: PROTECTOR_IS_APPLES)
         Skip(name: "fixedbugs-2344-an-empty-cpath", why: EMPTY_CPATH_IS_APPLES)
         Skip(name: "fixedbugs-2343-a-library-header-only-a-group-reaches", why: UNDERSCORE_STDIO_IS_DARWINS)
         Skip(
@@ -1847,7 +1847,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 33
+    assert windows().len() == 34
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -1896,6 +1896,9 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # A sent SIGSEGV and SIGBUS, POSIX's (defect 3187).
     for one in windows().slice(from: 31, to: 33)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
+
+    # A frame `/GS` guards, whose end no handler sees (defects 3180, 3188).
+    assert shell.exists("tests/golden/run/" + windows()[33].name + ".hero")
 
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).

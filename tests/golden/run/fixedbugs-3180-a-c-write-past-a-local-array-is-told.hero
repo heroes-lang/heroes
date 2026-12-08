@@ -8,6 +8,11 @@
 # where the protector is the compiler's default (`platform_skips`); the
 # runtime's words for it are judged on every POSIX platform by
 # `fixedbugs-3180-the-stack-protectors-end-is-told-on-every-posix-platform`.
+#
+# Since defect 3188 (2026-12-08) every unit compiles with
+# `-fstack-protector-strong`, so the write is caught on every POSIX platform
+# and the case is judged on all of them; the MSVC target's `/GS` ends by
+# `__fastfail`, which no handler sees, and skips it there (`platform_skips`).
 extern "fixedbugs-3180-a-c-write-past-a-local-array-is-told.h"
     function fixedbugs_3180_overflow(n: i64) -> i64
 
