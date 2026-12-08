@@ -460,12 +460,12 @@ static int hero_lease_call_prior(int signum, siginfo_t *si, void *ctx) {
  * a process sent it (`hero_lease_sent`, below, defect 2583), a SIGABRT among
  * them since the author's ruling of 2026-11-20; an x86-64 `int3`, whose pc is
  * past it with no sender, is still claimed. */
-static int hero_lease_sent(const siginfo_t *si);
+static int hero_lease_sent(int signum, const siginfo_t *si, void *ctx);
 
 static int hero_lease_prior_recovered(int signum, siginfo_t *si, void *ctx) {
     HeroStackRegfile before;
     int known = hero_stack_regfile(ctx, &before);
-    int sent = hero_lease_sent(si);
+    int sent = hero_lease_sent(signum, si, ctx);
     if (!hero_lease_call_prior(signum, si, ctx)) return 0;
     if (sent) return 1;
     if (!known) return 0;
@@ -512,9 +512,53 @@ static int hero_lease_prior_recovered(int signum, siginfo_t *si, void *ctx) {
  *
  * Nor what arrives with no sender, a trap instruction: Darwin's
  * `raise(SIGILL)` arrives as a `udf` does, `si_code` 2 and no sender, and
- * stays claimed. */
-static int hero_lease_sent(const siginfo_t *si) {
-    if (si == NULL || si->si_pid == 0) return 0;
+ * stays claimed.
+ *
+ * AND ON LINUX X86-64, A SIGTRAP WHOSE THREAD STANDS RIGHT AFTER A `syscall`
+ * (defect 3054, 2026-12-08). The Linux x86-64 image this Mac runs under
+ * emulation hands a `raise(SIGTRAP)` and a `pthread_kill` of it `si_code` 1,
+ * the code of a trap, and a `si_pid` that names no process (-10103140), 3
+ * runs of 3, where a native kernel gives `SI_TKILL`;
+ * an `int3` arrives there with `si_code` 1 too. So the handler before ours
+ * noted the signal and returned, plain C went on at exit 0, and this runtime
+ * ended the program at 133 under *the process is dying of SIGTRAP*, defect
+ * 2583's symptom (3 runs of 3, defect 2583's case in C). What tells the two
+ * apart is the instruction the thread last ran, which `parts/stack.c`'s
+ * `hero_stack_raised` asks too for a fault on Darwin (defect 3187): a system
+ * call leaves the pc past its `syscall`, `0F 05`, and a trap past its `int3`,
+ * `CC`, or its `int $3`, `CD 03` (each measured in that image: `0f 05` for
+ * `raise` and `pthread_kill`, `ff cc`, `cd 03`). So a SIGTRAP whose two bytes
+ * before the pc are `0F 05` was sent by a system call, whatever its code says.
+ * The bytes are copied by the kernel, `process_vm_readv` of this process as
+ * `parts/sigjump_record.c` copies a buffer, never loaded by this thread: an
+ * address nothing maps is a refusal (EFAULT, measured there), read as no,
+ * and the signal stays claimed as before. On a native kernel such a SIGTRAP
+ * already reads as sent by its code, so the bytes are asked only where the
+ * code says a trap: a native `int3` stands past `CC` and stays claimed. */
+#if defined(__linux__) && defined(__x86_64__)
+#include <sys/uio.h>
+
+static int hero_lease_after_syscall(void *ctx) {
+    if (ctx == NULL) return 0;
+    ucontext_t *uc = (ucontext_t *)ctx;
+    uintptr_t pc = (uintptr_t)uc->uc_mcontext.gregs[REG_RIP];
+    unsigned char two[2] = {0, 0};
+    struct iovec into = {two, sizeof two};
+    struct iovec from = {(void *)(pc - sizeof two), sizeof two};
+    if (pc < sizeof two) return 0;
+    if (process_vm_readv(getpid(), &into, 1, &from, 1, 0) != (ssize_t)sizeof two) return 0;
+    return two[0] == 0x0F && two[1] == 0x05;
+}
+#endif
+
+static int hero_lease_sent(int signum, const siginfo_t *si, void *ctx) {
+    (void)signum;
+    (void)ctx;
+    if (si == NULL) return 0;
+#if defined(__linux__) && defined(__x86_64__)
+    if (signum == SIGTRAP && si->si_code > 0 && hero_lease_after_syscall(ctx)) return 1;
+#endif
+    if (si->si_pid == 0) return 0;
 #if defined(__APPLE__)
     return 1;
 #else
