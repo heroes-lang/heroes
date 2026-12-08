@@ -25,7 +25,11 @@
 # take the ASCII letters up to the share the language's own text holds beside
 # its letters above ASCII, and no more (`judge.uncovered`), so lines of
 # English or code around Russian do not thin those letters out either
-# (defect 3055). A combining mark is read as part of the letter before it,
+# (defect 3055); and they are charged only as far as they stand from the
+# language's beyond the floor chance leaves between so many letters and the
+# language nearest by it (`judge.by_chance`), so a short text in one
+# alphabet is not charged what its sample leaves by chance, which a reading
+# in Chinese characters never pays (defect 3076). A combining mark is read as part of the letter before it,
 # composed with it as NFC composes them, the form the alphabets were counted
 # in, and charged only where no letter carries it or it is of another script
 # than its letter's and composes into none (defect 3067).
@@ -294,7 +298,10 @@ test "ranked: ASCII lines after the bytes above ASCII, or before them, leave the
 # Defect 3055: Russian in windows-1251 was told 0.31 sure alone, 0.17 after
 # five ASCII lines and 0.15 after eighty, and Arabic in windows-1256 was
 # guessed macintosh after five, the letters' proportions being read over
-# every letter, the lines' ASCII ones included.
+# every letter, the lines' ASCII ones included. Since defect 3076 the floor
+# chance leaves is taken at the count of every letter, so eighty lines leave
+# a little less of it than five: 0.2823 after five, 0.2788 after eighty,
+# against 0.2789 and 0.2778 before it.
 test "ranked: ASCII lines after Russian or Arabic leave the guess, and the share where the language's own ASCII letters put it (defect 3055)"
     line = "\r\nthe quick brown fox jumps over the lazy dog; one;two;three;four"
     russian = "Заказ подтверждён; доставка книг и мебели"
@@ -311,7 +318,7 @@ test "ranked: ASCII lines after Russian or Arabic leave the guess, and the share
     after_five = ranked(encoded(text: five, n: cyrillic))
     after_eighty = ranked(encoded(text: eighty, n: cyrillic))
     assert alone[0].number == cyrillic && after_five[0].number == cyrillic && after_eighty[0].number == cyrillic
-    assert judge.diff_of(a: after_five[0].confidence, b: after_eighty[0].confidence) < 0.002
+    assert judge.diff_of(a: after_five[0].confidence, b: after_eighty[0].confidence) < 0.005
     assert after_eighty[0].confidence > alone[0].confidence * 0.8
     arabic = registry.number_of("windows-1256").must()
     assert ranked(encoded(text: "تم تأكيد الطلب؛ توصيل الكتب والأثاث" + line + line + line + line + line, n: arabic))[0].number == arabic
@@ -334,6 +341,13 @@ test "ranked: Thai, Vietnamese with combining tones, pointed Hebrew and vowelled
     assert ranked(encoded(text: "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ", n: hebrew))[0].number == hebrew
     arabic = registry.number_of("windows-1256").must()
     assert ranked(encoded(text: "ذَهَبَ الْوَلَدُ إِلَى الْمَدْرَسَةِ", n: arabic))[0].number == arabic
+
+# Defect 3076: this Thai sentence in windows-874 was guessed GBK 0.4739,
+# windows-874 second at 0.2568, its 32 letters charged the share they differ
+# from Thai's proportions by, about half of them by chance alone.
+test "ranked: a short Thai sentence is read in windows-874, its letters charged no more than chance leaves between them and a language (defect 3076)"
+    thai = registry.number_of("windows-874").must()
+    assert ranked(encoded(text: "ไม่สามารถเปิดไฟล์ได้ เนื่องจากไฟล์เสียหาย", n: thai))[0].number == thai
 
 # `text` written in the encoding numbered `n`; nothing where a character of
 # it has no bytes there, which `ranked` reads as UTF-8 and no case expects.
