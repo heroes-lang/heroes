@@ -33,6 +33,11 @@
 # `llm/anthropic` and `llm/openai` each made; took out the row of `headed`,
 # which defect 2712 (2026-12-03) took out of both transports; and kept the
 # four steps `ipc`'s walk and `net`'s write alike over their own tables.
+# Lane b-rebel (2026-12-08, defect 3139) made one copy, in the folder's shared
+# modules `llm/internal/canned`, `failure_text`, `fields` and `clients`, of
+# what `llm/anthropic` and `llm/openai` wrote alike, and took out the thirteen
+# rows that kept their bodies twice for a reason README § A2 no longer holds,
+# with the pairs the move left nothing to share.
 
 # A finding the review keeps: the instrument's check, the key it is kept
 # under (what the readout prints after `under`), and the reason.
@@ -368,7 +373,7 @@ function kept() -> [Kept]
         )
         Kept(
             check: "bodies",
-            key: "dns/internal/canned.told, http/internal/canned.told, jsonrpc/internal/fixture.told, llm/anthropic/internal/canned.told, llm/openai/internal/canned.told, mcp/internal/fixture.told, oauth2/internal/loopback.told",
+            key: "dns/internal/canned.told, http/internal/canned.told, jsonrpc/internal/fixture.told, llm/internal/canned.told, mcp/internal/fixture.told, oauth2/internal/loopback.told",
             why: TEST_FIXTURES
         )
         Kept(
@@ -393,7 +398,7 @@ function kept() -> [Kept]
         )
         Kept(
             check: "bodies",
-            key: "http/internal/policy.ms_of, llm/anthropic/internal/transport.deadline_ms_of, llm/openai/internal/transport.deadline_ms_of, s3/internal/transport.deadline_ms_of, websocket/internal/engine.ms_of",
+            key: "http/internal/policy.ms_of, llm/internal/clients.deadline_ms_of, s3/internal/transport.deadline_ms_of, websocket/internal/engine.ms_of",
             why: SPANS_TO_DOORS
         )
         Kept(
@@ -450,71 +455,6 @@ function kept() -> [Kept]
             why: TEST_FIXTURES
         )
         Kept(check: "bodies", key: "ldap/internal/fake.start, mail/smtp/internal/fake.start", why: TEST_FIXTURES)
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/canned.json_answer, llm/openai/internal/canned.json_answer",
-            why: TEST_FIXTURES
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/canned.events, llm/openai/internal/canned.events",
-            why: TEST_FIXTURES
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/canned.start, llm/openai/internal/canned.start",
-            why: TEST_FIXTURES
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/canned.serve, llm/openai/internal/canned.serve",
-            why: TEST_FIXTURES
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/failures.word, llm/openai/internal/failures.word",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/failures.cut, llm/openai/internal/failures.cut",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/fields.text_at, llm/openai/internal/fields.text_at",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/fields.object, llm/openai/internal/fields.object",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/fields.with_member, llm/openai/internal/fields.with_member",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/fields.only, llm/openai/internal/fields.only",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/transport.request_of, llm/openai/internal/transport.request_of",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/transport.read_body, llm/openai/internal/transport.read_body",
-            why: NO_PUBLIC_HOME
-        )
-        Kept(
-            check: "bodies",
-            key: "llm/anthropic/internal/transport.attempt_open, llm/openai/internal/transport.attempt_open",
-            why: NO_PUBLIC_HOME
-        )
         Kept(
             check: "bodies",
             key: "mail/internal/params.hex_value, mail/internal/transfer.hex_value, mail/internal/words.hex_value, sql/postgres/internal/target.hex_of",
@@ -606,21 +546,12 @@ function kept() -> [Kept]
         Kept(check: "one-layer", key: "jobs/postgres_store & jobs/redis_store", why: EACH_STORE_ITS_CALLS)
         Kept(check: "one-layer", key: "json & xml", why: ONE_LAYER)
         Kept(check: "one-layer", key: "json/jq & time", why: ONE_LAYER)
-        Kept(check: "one-layer", key: "jsonrpc & llm/anthropic", why: TEST_FIXTURES)
-        Kept(check: "one-layer", key: "jsonrpc & llm/openai", why: TEST_FIXTURES)
         Kept(check: "one-layer", key: "jsonrpc & oauth2", why: TEST_FIXTURES)
         Kept(check: "one-layer", key: "kafka & mongodb", why: TEST_FIXTURES)
         Kept(check: "one-layer", key: "ldap & mail/smtp", why: ONE_LAYER)
         Kept(check: "one-layer", key: "ldap & mail/imap", why: SPANS_TO_DOORS)
         Kept(check: "one-layer", key: "ldap & pdf", why: ONE_LAYER)
         Kept(check: "one-layer", key: "ldap & sql/postgres", why: TEST_FIXTURES)
-        Kept(check: "one-layer", key: "llm/anthropic & llm/openai", why: ONE_LAYER)
-        Kept(check: "one-layer", key: "llm/anthropic & oauth2", why: TEST_FIXTURES)
-        Kept(check: "one-layer", key: "llm/anthropic & s3", why: SPANS_TO_DOORS)
-        Kept(check: "one-layer", key: "llm/anthropic & websocket", why: SPANS_TO_DOORS)
-        Kept(check: "one-layer", key: "llm/openai & oauth2", why: TEST_FIXTURES)
-        Kept(check: "one-layer", key: "llm/openai & s3", why: SPANS_TO_DOORS)
-        Kept(check: "one-layer", key: "llm/openai & websocket", why: SPANS_TO_DOORS)
         Kept(check: "one-layer", key: "mail/imap & mail/smtp", why: ONE_LAYER)
         Kept(check: "one-layer", key: "mail/smtp & sql/postgres", why: TEST_FIXTURES)
         Kept(check: "one-layer", key: "mqtt & nats", why: ONE_LAYER)

@@ -10,14 +10,15 @@
 use http
 use json
 use llm/anthropic/internal/failures
-use llm/anthropic/internal/fields
 use llm/anthropic/internal/transport
+use llm/internal/clients
+use llm/internal/fields
 use time
 
 # A stream being read: its connection and what has arrived of its message.
 record State
     # The connection, its head read; `close` closes it.
-    opened: transport.Opened
+    opened: clients.Opened
     # The event stream's reader.
     events: http.EventReader
     # The longest wait for the next bytes, in milliseconds, 0 for none.
@@ -59,7 +60,7 @@ record Step
 
 # The state of a stream whose head `o` read, waiting at most `idle_ms` for
 # each next bytes. Fails as `http.event_reader` fails on the head.
-function begin(o: transport.Opened, limits: http.Limits, idle_ms: i64) -> State?
+function begin(o: clients.Opened, limits: http.Limits, idle_ms: i64) -> State?
     events = http.event_reader(o.head, limits: limits)?
     return ok(
         State(
@@ -266,7 +267,7 @@ function error_failure(data: json.Value) -> failures.Failure
 function next(@st: State) -> Step?
     if st.ended
         return fail(code: "closed", msg: "the stream has ended: its message_stop or its error came")
-    transport.set_deadline(st.opened, ms: st.idle_ms)?
+    clients.set_deadline(st.opened, ms: st.idle_ms)?
 
     match http.read_event(@st.opened.reader, @st.events)
         .err e =>
@@ -291,7 +292,7 @@ function next(@st: State) -> Step?
 
 # Closes the connection of `st`.
 function close(@st: State)
-    transport.close(@st.opened)
+    clients.close(@st.opened)
 
 test "input_value: whole JSON, cut short, an array cut short, and nothing JSON can become"
     assert input_value("{\"a\":1}") == json.parse("{\"a\":1}").must()

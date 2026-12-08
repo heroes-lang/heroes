@@ -1,11 +1,12 @@
 # The members of an answer read leniently, and the members of a request
-# written: what the face reads out of every object the API answers, where a
-# member absent and a member `null` mean the same, and what it writes into
-# every body it sends. Nothing here fails: an answer's shape is checked by
-# the face where it matters, and a member of another kind reads as absent.
+# written, as `llm/anthropic` and `llm/openai` read and write them alike
+# (defect 3139): where a member absent and a member `null` mean the same, a
+# member of another kind reads as absent, and nothing fails, an answer's
+# shape being checked by each face where it matters. A private module of the
+# folder `llm/`, which holds the two subpackages and no face of its own, so
+# it is each one's (README § A2); no program calls it.
 
 use json
-use time
 
 # The text of the member `key` of `v`, "" where `v` holds none, holds `null`
 # or holds another kind there.
@@ -80,16 +81,6 @@ function texts(items: [str]) -> json.Value
 
     return .list(items: out)
 
-# The four counts of a usage object: input, output, cache creation and cache
-# read tokens, 0 for each it holds none of.
-function usage_counts(v: json.Value) -> [i64]
-    return [
-        int_at(v, key: "input_tokens")
-        int_at(v, key: "output_tokens")
-        int_at(v, key: "cache_creation_input_tokens")
-        int_at(v, key: "cache_read_input_tokens")
-    ]
-
 # `v` with only its members named in `names`, in its own order; `v` where
 # it is no object.
 function only(v: json.Value, names: [str]) -> json.Value
@@ -105,35 +96,7 @@ function only(v: json.Value, names: [str]) -> json.Value
             return .object(members: kept)
         .null_value | .boolean _ | .number _ | .text _ | .list _ => return v
 
-# Whether `s` is 1 to `most` of ASCII's letters and digits, `_` and `-`: a
-# tool's name, a batch request's `custom_id`.
-function is_name(s: str, most: i64) -> bool
-    if s.len() == 0 || s.len() > most
-        return false
-    at: i64 @= 0
-
-    while at < s.len()
-        c = s[at]
-        fits = c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '-'
-
-        if !fits
-            return false
-        at @ at + 1
-
-    return true
-
-# The moment the member `key` of `v` writes in RFC 3339: a failure,
-# `not_found`, where it is absent or "", `invalid` where it is no RFC 3339
-# time.
-#
-# - `v`: the object.
-# - `key`: the member's name.
-function moment_at(v: json.Value, key: str) -> time.Instant?
-    written = text_at(v, key: key)
-
-    if written == ""
-        return fail(code: "not_found", msg: f"the answer said no {key}")
-    return time.parse(written, layout: .rfc3339)
+## Tests
 
 test "text_at: present, absent, null, of another kind, and on a list"
     v = json.parse("{\"a\":\"x\",\"b\":null,\"c\":1}").must()
@@ -164,15 +127,7 @@ test "object and with_member: order kept, a member replaced at its place, a list
     l = json.parse("[1]").must()
     assert with_member(v: l, key: "a", value: .null_value) == l
 
-test "usage_counts and only: every count, none, and the members kept in order"
-    u = json.parse("{\"input_tokens\":5,\"cache_read_input_tokens\":2,\"output_tokens\":null}").must()
-    assert usage_counts(u) == [5, 0, 0, 2]
-    assert usage_counts(.null_value) == [0, 0, 0, 0]
-    v = json.parse("{\"model\":\"m\",\"max_tokens\":1,\"messages\":[]}").must()
-    assert json.format(only(v, names: ["messages", "model"])).must() == "{\"model\":\"m\",\"messages\":[]}"
+test "only: the members kept in order, and a value that is no object"
+    v = json.parse("{\"model\":\"m\",\"n\":1,\"input\":[]}").must()
+    assert json.format(only(v, names: ["input", "model"])).must() == "{\"model\":\"m\",\"input\":[]}"
     assert only(.null_value, names: ["a"]) == .null_value
-
-test "is_name: the shortest, the longest, one past, empty, a dot and a character of two bytes"
-    assert is_name("a", most: 64) && is_name(repeat("z", 64), most: 64)
-    assert !is_name(repeat("z", 65), most: 64) && !is_name("", most: 64)
-    assert !is_name("a.b", most: 64) && !is_name("é", most: 64) && is_name("my-id_1", most: 64)

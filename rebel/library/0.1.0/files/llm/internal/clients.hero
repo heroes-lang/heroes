@@ -1,11 +1,109 @@
-# What the transports of `llm/anthropic` and `llm/openai` send with alike,
-# written once (defect 3133): the `http.Client` a client's settings make, and
-# the time a count of milliseconds stands for as `tls` takes it. A private
-# module of the folder `llm/`, which holds the two subpackages and no face of
-# its own, so it is each one's (README § A2); no program calls it.
+# How the transports of `llm/anthropic` and `llm/openai` send alike, written
+# once (defects 3133 and 3139): the settings a client's requests are sent
+# with, the request they make, the `http.Client` a client's settings make,
+# the time a count of milliseconds stands for as `tls` takes it and the
+# milliseconds a client's durations stand for, and a connection held open
+# after the head of its answer, its deadline, its body and its close. A
+# private module of the folder `llm/`, which holds the two
+# subpackages and no face of its own, so it is each one's (README § A2); no
+# program calls it.
 
+use bytes
 use http
+use io
 use time
+use tls
+use url
+
+# How every request of a face is sent: what its client holds, in the shape
+# the transports read.
+record Settings
+    # The URL the paths are put after, with no `/` at its end.
+    base_url: str
+    # The fields every request carries, each face's `settings` making them.
+    headers: [http.Header]
+    # How many times a request is sent again after its first.
+    max_retries: i64
+    # The longest wait for a retry the client makes itself, in milliseconds;
+    # a longer one is told to the program instead.
+    max_wait_ms: i64
+    # The milliseconds one attempt may take, and a stream may wait for its
+    # next bytes; 0 for no limit.
+    deadline_ms: i64
+    # The PEM of the authorities trusted, "" for the system's own.
+    roots: str
+    # What an answer may hold.
+    limits: http.Limits
+    # The proxies requests go through, as `http.Client`'s `proxy` reads them.
+    proxy: http.Proxy
+
+# A connection held open after the head of its answer was read.
+record Opened
+    # The reader of the connection, holding the bytes read past the head;
+    # `close` closes it.
+    reader: io.Reader
+    # The head of the answer: its status and fields, no body.
+    head: http.Response
+
+# The request `method` `path` of `s`, with `body` as JSON where it is not "".
+function request_of(s: Settings, method: str, path: str, body: str) -> http.Request?
+    r = http.request(method: method, target: s.base_url + path)?
+    out @= r
+
+    for h in s.headers
+        out.headers @ http.with_header(out.headers, name: h.name, value: h.value)
+
+    if body != ""
+        out @ http.with_body(out, content_type: "application/json", body: bytes.from_text(body))
+    return ok(out)
+
+# Moves the deadline of `o`'s connection to `ms` from now; 0 takes it away.
+function set_deadline(o: Opened lent, ms: i64) -> ()?
+    return tls.set_deadline(o.reader.stream, deadline: tls_deadline(ms)?)
+
+# Closes `o`'s connection; a failure closing is no news to its caller.
+function close(@o: Opened)
+    match io.close(@o.reader.stream)
+        .ok _  => _ = 0
+        .err _ => _ = 0
+
+# The rest of `o`'s body, at most `most` bytes. Fails `limit` past them, and
+# as `http.read_piece` fails.
+function read_body(@o: Opened, most: i64) -> [u8]?
+    body @= http.body_reader(o.head, method: "GET", limits: http.default_limits())?
+    out: [u8] @= []
+
+    while true
+        piece = http.read_piece(@o.reader, @body, most: 65_536)?
+
+        if piece.len() == 0
+            return ok(out)
+
+        if out.len() + piece.len() > most
+            return fail(code: "limit", msg: f"the answer's body passes {most} bytes")
+
+        for b in piece
+            out @ out.push(b)
+
+# The client `http` sends a request of `s` with, as `clients.client` makes
+# one of the deadline, the limits, the authorities and the proxies of `s`.
+function client_of(s: Settings) -> http.Client?
+    return client(deadline_ms: s.deadline_ms, limits: s.limits, roots: s.roots, proxy: s.proxy)
+
+# The connection of one attempt, made as `http.open_stream` makes one,
+# through the proxy `s.proxy` names for `r` (defect 2712): the request
+# written and the head of its answer read, the body left on it, every read
+# and write after bounded by `s.deadline_ms` again, which `open_stream`
+# takes away once the head is read.
+function attempt_open(s: Settings, r: http.Request) -> Opened?
+    got = http.open_stream(client_of(s)?, r: r)?
+    o @= Opened(reader: got.reader, head: got.response)
+
+    match set_deadline(o, ms: s.deadline_ms)
+        .ok _ => return ok(o)
+        .err e =>
+            close(@o)
+            return fail(code: e.code, msg: e.msg)
 
 # The client `http` sends a request with: no redirect followed and no retry
 # of its own, since each transport's `send` and `open` send again
@@ -36,3 +134,50 @@ function tls_deadline(ms: i64) -> time.Duration?
     if ms == 0
         return ok(time.max_duration())
     return ok(time.milliseconds_checked(ms).default(time.max_duration()))
+
+# The milliseconds of a client's `deadline` as the transport counts them:
+# `time.max_duration()` is 0, none; any other is rounded up to a whole
+# millisecond and is 1 at least, so zero ends every wait within one.
+#
+# - `d`: zero or more, which the face checked.
+function deadline_ms_of(d: time.Duration) -> i64
+    if d == time.max_duration()
+        return 0
+    whole = d.nanoseconds / 1_000_000
+
+    if d.nanoseconds % 1_000_000 != 0
+        return whole + 1
+
+    if whole == 0
+        return 1
+    return whole
+
+# The whole milliseconds of `d`, a part of one counting as a whole one: a
+# client's `max_wait`, zero sleeping never.
+#
+# - `d`: zero or more, which the face checked.
+function wait_ms_of(d: time.Duration) -> i64
+    whole = d.nanoseconds / 1_000_000
+
+    if d.nanoseconds % 1_000_000 != 0
+        return whole + 1
+    return whole
+
+## Tests
+test "request_of: the path after the base, every field, a body typed JSON, and none"
+    s = Settings(
+        base_url: "https://api.example.com",
+        headers: [http.Header(name: "x-api-key", value: "k"), http.Header(name: "anthropic-version", value: "v")],
+        max_retries: 0,
+        max_wait_ms: 0,
+        deadline_ms: 0,
+        roots: "",
+        limits: http.default_limits(),
+        proxy: http.no_proxy()
+    )
+    r = request_of(s, method: "POST", path: "/v1/messages", body: "{}").must()
+    assert url.format(r.url) == "https://api.example.com/v1/messages"
+    assert http.value_of(r.headers, name: "X-Api-Key").must() == "k"
+    assert http.value_of(r.headers, name: "content-type").must() == "application/json" && r.body == bytes.from_text("{}")
+    g = request_of(s, method: "GET", path: "/v1/models?limit=2", body: "").must()
+    assert g.body.len() == 0 && !http.has_header(g.headers, name: "content-type") && g.url.query == "limit=2"
