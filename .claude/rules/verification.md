@@ -432,6 +432,20 @@ it, or where a strided pass has found a failure and its family's seed is judged
 whole to read the class; the paragraphs above stand as the rule of 2026-09-28
 and 2026-10-25.
 
+**Corrected 2026-12-08 by defect 3162's repair** (lane b-tools, round 268):
+*a stride that is a multiple of 3 is refused*, twice above, was right while 3
+was the only count of forms a family writes at every place, and prime. The
+refusal asks the divisor now: `heroes probe` refuses a stride that shares a
+divisor with the forms a family writes at each place in turn, `bracket`'s and
+`paren`'s three and `multi`'s nine (`compiler/probe/stride.hero`'s
+`forms_per_place`, held to the generators by a test that groups every
+family's variants by place); `single`, `ends`, `columns` and `texts`, whose
+count varies with the line or the seed, have no such cycle. The author's
+question of 2026-12-06 is why: with four forms a place, 98 reaches forms 0
+and 2 of each and never 1 and 3, and a multiple of 3 it is not. 97 shares a
+divisor with no count; the two sentences stand as the rules of 2026-10-25 and
+2026-11-10.
+
 ## What may run beside a gate, and what may not
 
 **Free: a pass-or-fail gate.** While a suite is deciding green or red, other
