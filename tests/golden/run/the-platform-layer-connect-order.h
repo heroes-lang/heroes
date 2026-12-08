@@ -24,9 +24,9 @@
  * the case watched no loop at all. So the header now finds the connect in
  * the wait that runs, and answers -2 again the day it waits elsewhere.
  *
- * This header is the layer itself, compiled into the program with five of
- * the system's calls wrapped, so the case does what no program of the layer's
- * doors can:
+ * This header is the layer itself, compiled into the program under names of
+ * its own (defect 3200, below) with five of the system's calls wrapped, so
+ * the case does what no program of the layer's doors can:
  * - `connect`, to know each attempt's socket and the far end it asks;
  * - `poll`, to see the layer wait on every attempt's socket at once (a
  *   `poll` whose time is not 0, asking each to be writable): the connect
@@ -294,6 +294,56 @@ static void order_freeaddrinfo(struct addrinfo *found) {
     }
 }
 
+/* The layer's doors under names of the case's own, every function
+ * `hero_net.h` declares, so the copy compiled here stands beside the
+ * runtime's own and replaces none of them (defect 3200): until 2026-12-08
+ * the copy defined the runtime's names, which the link put in the place of
+ * the runtime's, and a header defining a name the runtime defines is refused
+ * since defect 3178 (`ffi_defined_twice`), which refused this case. A door
+ * added to the header and not to this list is refused so, loudly. The names
+ * stay renamed below, where the case calls the copy. */
+#define hero_net_last_error order_hero_net_last_error
+#define hero_net_last_os_error order_hero_net_last_os_error
+#define hero_net_listen order_hero_net_listen
+#define hero_net_connect order_hero_net_connect
+#define hero_net_accept order_hero_net_accept
+#define hero_net_port order_hero_net_port
+#define hero_net_send order_hero_net_send
+#define hero_net_recv order_hero_net_recv
+#define hero_net_close order_hero_net_close
+#define hero_net_number order_hero_net_number
+#define hero_net_of order_hero_net_of
+#define hero_net_catch_stop order_hero_net_catch_stop
+#define hero_net_stop_asked order_hero_net_stop_asked
+#define hero_net_ask_stop order_hero_net_ask_stop
+#define hero_net_count_signal order_hero_net_count_signal
+#define hero_net_set_deadline order_hero_net_set_deadline
+#define hero_net_last_why order_hero_net_last_why
+#define hero_net_whys order_hero_net_whys
+#define hero_net_why_at order_hero_net_why_at
+#define hero_net_why_of order_hero_net_why_of
+#define hero_net_why_kind order_hero_net_why_kind
+#define hero_net_why_words order_hero_net_why_words
+#define hero_net_udp order_hero_net_udp
+#define hero_net_udp_shared order_hero_net_udp_shared
+#define hero_net_send_to order_hero_net_send_to
+#define hero_net_recv_from order_hero_net_recv_from
+#define hero_net_lookup order_hero_net_lookup
+#define hero_net_name_of order_hero_net_name_of
+#define hero_net_local order_hero_net_local
+#define hero_net_remote order_hero_net_remote
+#define hero_net_connect_within order_hero_net_connect_within
+#define hero_net_shutdown order_hero_net_shutdown
+#define hero_net_set_option order_hero_net_set_option
+#define hero_net_option order_hero_net_option
+#define hero_net_join_group order_hero_net_join_group
+#define hero_net_leave_group order_hero_net_leave_group
+#define hero_net_interfaces order_hero_net_interfaces
+#define hero_net_ping order_hero_net_ping
+#define hero_net_hold order_hero_net_hold
+#define hero_net_unhold order_hero_net_unhold
+#define hero_net_when_stopped order_hero_net_when_stopped
+#define hero_net_adopt order_hero_net_adopt
 #define connect order_connect
 #define poll order_poll
 #define getsockopt order_getsockopt
