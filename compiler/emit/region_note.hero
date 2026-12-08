@@ -78,6 +78,12 @@ function never_for(word: str) -> str
 
     if word == "-Wunused-comparison"
         return "a comparison whose result is never used"
+
+    if word == "-Wchar-subscripts"
+        return "a `char` used as an index"
+
+    if word == "-Wsizeof-array-argument"
+        return "`sizeof` of an array parameter, which is a pointer's"
     return ""
 
 # The note a refusal whose clang words name `-Werror` carries, none for any
@@ -181,7 +187,7 @@ test "a header's -Werror note names every kind its code is held to, and says too
         build_words: words
     )
     assert noted.len() == 1
-    assert noted[0] == "clang's `-Werror` says the warning is one this compiler makes an error in a header's own code too, wherever the header was found: a header's code is passed over for `-Wall`'s other warnings, sign conversions, deprecations and a byte of a literal that is not UTF-8 alone, and a `#warning` or a `#pragma message` there is told and never refused; every other warning clang gives there is an error, and none is passed over for a missing return, an uninitialised read, a format reading an argument it was not given or one of another type, a call to a function nobody declared, a value narrowed to 32 bits, a pointer of another type, a format handed arguments that is not a literal, a `static` definition of a name declared external before it, a declaration with no type, a call the header's own `diagnose_if` warns of, an assignment used as a condition or another parenthesis clang asks for, a line indented as if a branch held it, a value assigned to itself, or a comparison whose result is never used"
+    assert noted[0] == "clang's `-Werror` says the warning is one this compiler makes an error in a header's own code too, wherever the header was found: a header's code is passed over for `-Wall`'s other warnings, sign conversions, deprecations and a byte of a literal that is not UTF-8 alone, and a `#warning` or a `#pragma message` there is told and never refused; every other warning clang gives there is an error, and none is passed over for a missing return, an uninitialised read, a format reading an argument it was not given or one of another type, a call to a function nobody declared, a value narrowed to 32 bits, a pointer of another type, a format handed arguments that is not a literal, a `static` definition of a name declared external before it, a declaration with no type, a call the header's own `diagnose_if` warns of, an assignment used as a condition or another parenthesis clang asks for, a line indented as if a branch held it, a value assigned to itself, a comparison whose result is never used, a `char` used as an index, or `sizeof` of an array parameter, which is a pointer's"
 
     # A word only the line's `-Werror` makes an error (panel 245's R1) is
     # told with the same note.
