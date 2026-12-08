@@ -405,13 +405,17 @@ test "a file of text keys as its text's digest, and a missing file fails as read
 # Defect 484: the key made in C, over the bytes, is the key `keyed` makes from
 # the text, for a file of every shape: none, text holding a U+FFFD, Latin-1, NUL
 # among Latin-1, UTF-16 with no mark, a binary, and the compiler's own sources.
+# The binary is every byte value once, a CRLF, an `é` and a sequence cut at the
+# file's end, a fixture of the tests' own since defect 3069: it was the site's
+# icon, which a push of the site alone may move and which that push's workflow
+# runs no test of the compiler over.
 test "the key made in C is the key made in Heroes, for a file of every shape"
     made = ["build/selftest-reading-empty.h", "build/selftest-reading-held.h"]
     assert !write_file(path: made[0], text: "").is_err()
     assert !write_file(path: made[1], text: "a�b\n").is_err()
     fixtures = "tests/golden/surface-fixtures/"
 
-    for path in [made[0], made[1], fixtures + "notext227/latin1.h", fixtures + "notext227/utf16le-e-acute.txt", fixtures + "notext227/utf16be-e-acute.txt", fixtures + "notext227/nul-and-latin1.txt", fixtures + "notext241/answer-latin1.txt", "site/public/favicon.ico", "runtime/heroes_runtime.h", "compiler/module/reading.hero"]
+    for path in [made[0], made[1], fixtures + "notext227/latin1.h", fixtures + "notext227/utf16le-e-acute.txt", fixtures + "notext227/utf16be-e-acute.txt", fixtures + "notext227/nul-and-latin1.txt", fixtures + "notext241/answer-latin1.txt", fixtures + "notext3069/every-byte.bin", "runtime/heroes_runtime.h", "compiler/module/reading.hero"]
         assert key_of(path).must() == keyed(path).must().key
 
 # Panel 189's R6 at the key: a header holding the byte 0xE9, committed as

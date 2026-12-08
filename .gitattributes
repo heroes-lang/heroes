@@ -49,3 +49,10 @@ packages/** -text
 # that rule's bytes, then moved to `rebel/library/` (the author's 1a of
 # 2026-11-23): a version of it is what an index publishes, file for file.
 rebel/library/** -text
+
+# The binary the compiler's tests key in C and in Heroes (defect 3069): every
+# byte value once, then a CRLF, an `é` and a sequence cut at its end. It stood
+# at the site's `favicon.ico` until 2026-12-08, a path a push of the site
+# alone changes and that push runs no test of the compiler; its bytes are the
+# case, so git never touches them.
+tests/golden/surface-fixtures/notext3069/** binary
