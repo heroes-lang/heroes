@@ -36,7 +36,12 @@
 # **A name is read as the map's command reads it**, the command at the top of
 # `.claude/rules/verification.md`: the code of a module without its `test`
 # blocks and its comments, each literal of it that holds no space and no
-# quote, one trailing `/` dropped. A literal names a path of the texts where a
+# quote, one trailing `/` dropped. **A module of the compiler is read with its
+# `test` blocks** (defect 3069, 2026-12-08): the compiler's own tests run them
+# and texts.yml never does, so a test of the compiler reading a text is the
+# case this check exists for; until then it read the site's `favicon.ico` in
+# `compiler/module/reading.hero`'s test unseen. The harness's `test` blocks are
+# left out, the net's own tests running in texts.yml. A literal names a path of the texts where a
 # pattern covers it, or where it is a directory above a pattern's path, as
 # `"docs"` walks `docs/**`. Unlike the map, the literal need not name a tracked
 # path: a text a later push adds is the case that push would leave to
@@ -123,11 +128,21 @@ constant COMPILER: str
 #   the JSON `heroes mutate` writes and reads back, the offsets of a hunk's
 #   new lines a message about the mistake belongs on (`mutant.Hunk`'s `site`)
 #   and a planted row's column of them; none of them opens a path.
+#
+# Read 2026-12-08, when the compiler's `test` blocks were read (defect 3069):
+#
+# - `pinned.hero`'s test of `run_refresh` hands `"CLAUDE.md"` and
+#   `"ROADMAP.md"` as the paths a refresh is asked of and refused for, text
+#   `"x"` given beside them; the function compares the paths and opens none;
+# - `json_fields.hero`'s test reads the field `"site"` of a JSON text it holds.
 constant NOT_WALKS: [str]
     [
         "tests/harness/suite_rebel.hero docs 2"
         "compiler/measure/judged.hero CLAUDE.md 1"
+        "compiler/measure/pinned.hero CLAUDE.md 2"
+        "compiler/measure/pinned.hero ROADMAP.md 1"
         "compiler/mutate/cut_workers.hero site 1"
+        "compiler/mutate/json_fields.hero site 1"
         "compiler/mutate/mutant.hero site 1"
         "compiler/mutate/plan.hero site 1"
         "compiler/mutate/planted.hero site 1"
@@ -269,7 +284,7 @@ function verdict(present: [str], sources: {str: str}, texts: str, code: str, not
             continue
         walked[path] @ true
 
-        for line in module_refusals(path: path, text: sources[path].must(), reader: reader, patterns: patterns, not_walks: not_walks)
+        for line in module_refusals(path: path, lines: read_of(text: sources[path].must(), compiler: strings.has_prefix(s: path, prefix: COMPILER)), reader: reader, patterns: patterns, not_walks: not_walks)
             refused @ refused.push(line)
 
     for row in not_walks
@@ -284,21 +299,21 @@ function verdict(present: [str], sources: {str: str}, texts: str, code: str, not
 
     return Verdict(refused: refused, heavy: heavy_count, compiler: compiler_count)
 
-# The refusals of one heavy module: each literal of its code that names a path
-# of the texts and no row of `not_walks` holds, a row whose count is not the
-# code's, and a call of the walk of every tracked file.
+# The refusals of one heavy module: each literal of the lines read of it that
+# names a path of the texts and no row of `not_walks` holds, a row whose count
+# is not those lines', and a call of the walk of every tracked file.
 #
 # - `path`: the module's path
-# - `text`: its source
+# - `lines`: the lines read of it, `read_of`'s
 # - `reader`: why a heavy job runs it, for the message
 # - `patterns`: the texts' patterns
 # - `not_walks`: the literals held as no read of the tree
-function module_refusals(path: str, text: str, reader: str, patterns: [str], not_walks: [str]) -> [str]
+function module_refusals(path: str, lines: [str], reader: str, patterns: [str], not_walks: [str]) -> [str]
     refused: [str] @= []
     counts: {str: i64} @= {}
     order: [str] @= []
 
-    for line in code_of(text)
+    for line in lines
         if strings.contains(s: line, substr: "project_files(") && !strings.has_prefix(s: strings.trimmed(line), prefix: "function ")
             refused @ refused.push(
                 "  " + path + " calls `shell.project_files`, the walk of every tracked file, the texts among them, and " + reader
@@ -614,6 +629,21 @@ function used_by(text: str) -> [str]
 
     return out
 
+# The lines of a module this check reads: a module of the compiler's every
+# line but its comments, its `test` blocks being run by the compiler's own
+# tests, which texts.yml never runs (defect 3069); a module of the harness's
+# code, `code_of`, its `test` blocks being the net's own tests, which it runs.
+function read_of(text: str, compiler: bool) -> [str]
+    if !compiler
+        return code_of(text)
+    out: [str] @= []
+
+    for line in strings.lines(text)
+        if !is_comment(line)
+            out @ out.push(line)
+
+    return out
+
 # A module's code as the map's command reads it: its `test` blocks and its
 # comment lines left out, a `test` block ending at the first line that opens
 # with neither a space, a tab nor `#`.
@@ -756,6 +786,22 @@ test "a module of the compiler that names a text is refused, as is a heavy call 
     assert v.compiler == 1
     assert strings.contains(s: v.refused[0], substr: "compiler/measure/x.hero names `CLAUDE.md`")
     assert strings.contains(s: v.refused[1], substr: "tests/harness/shell.hero calls `shell.project_files`")
+
+test "fixedbugs: a test of the compiler that reads a text is refused, and a test of the harness is not (defect 3069)"
+    sources: {str: str} @= {}
+    sources["compiler/module/x.hero"] @ "# reads \"site/public/old.ico\"\nfunction f() -> i64\n    return 1\n\ntest \"keys\"\n    assert key_of(\"site/public/favicon.ico\").is_ok()\n"
+    sources["tests/harness/main.hero"] @ "use shell\n"
+    sources["tests/harness/shell.hero"] @ "function f() -> i64\n    return 1\n\ntest \"reads\"\n    assert read_file(\"docs/notes.md\").is_ok()\n"
+    v = fixture_verdict(sources: sources, not_walks: [])
+    assert v.refused.len() == 1
+    assert strings.contains(
+        s: v.refused[0],
+        substr: "compiler/module/x.hero names `site/public/favicon.ico`, which the text `site/**` matches, and the compiler's own tests"
+    )
+    held = fixture_verdict(sources: sources, not_walks: ["compiler/module/x.hero site/public/favicon.ico 1"])
+    assert held.refused.len() == 0
+    assert read_of(text: "a\n# c\ntest \"t\"\n    x\n", compiler: true) == ["a", "test \"t\"", "    x"]
+    assert read_of(text: "a\n# c\ntest \"t\"\n    x\n", compiler: false) == ["a"]
 
 test "a row of NOT_WALKS holds its literal at its count, and a use added or a row gone stale is refused"
     sources: {str: str} @= {}

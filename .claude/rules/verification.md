@@ -695,6 +695,16 @@ among the texts and `site/**` left to the site's build, leaves `unseen`
 blind to the pages. The two paragraphs above say *beside the site's three*
 and *without the site's lines* as the rule stood on 2026-12-02.
 
+**Amended 2026-12-08 by defect 3069's repair** (lane b-tools): a module of
+the compiler is read with its `test` blocks, since the compiler's own tests run
+them and texts.yml never does; the harness's `test` blocks stay out, the net's
+own tests running there. Read that day: `compiler/module/reading.hero`'s test
+of the key made in C read `site/public/favicon.ico`, which a push of the site
+alone could move with no test of the compiler run, and the check could not see
+it; the test reads a fixture of its own since, and three literals of the
+compiler's tests that open no path joined `NOT_WALKS`. The paragraph above
+saying *the code without its `test` blocks* is the rule as it stood until then.
+
 ## The batch: repairs gated by their cases, one gate for sixteen to sixty-four
 
 **Amended 2026-10-03 by author instruction**, meant as: *here you have to
