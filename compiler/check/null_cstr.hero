@@ -1,0 +1,262 @@
+# `nullptr` where a `cstr` is wanted, told with the route (spec § 3, § 13;
+# design.md §4.19, §4.17; panel 269, defect 3182).
+#
+# WHY IT IS REFUSED. `nullptr` is `ptr`'s null and a handle's, never a
+# `cstr`'s, by the author's decision of 2026-12-08 (panel 269, a
+# retro-record): until then the spec made it *the null of both*, and a
+# literal `nullptr` handed to a C function's `cstr` parameter compiled, built,
+# and panicked at that call on every run, since the runtime refuses a null
+# `cstr` at every call into C (`guard_arguments`), even where the C function's
+# contract takes NULL. In a group record's field it reached C as NULL with no
+# guard at all. So the literal is no `cstr` anywhere, a parameter, a binding,
+# a field, an element or a comparison, and the walk's `check` sends every such
+# position here (`check/mismatch.hero`'s `null_shown`).
+#
+# WHAT IT SAYS. `type_mismatch`, the code the walk gives any form written
+# where another type is wanted, in its words, `expected `cstr`, found `ptr``,
+# which are true once the spec says whose null `nullptr` is. A note names the
+# three routes, since the mistake is one of three: C takes NULL there (bind it
+# `ptr`), a string was meant (lend it with `s.cstr()`), or a `cstr` C handed
+# back was being asked whether it is NULL (`c.validated()`, failing
+# `null_cstr`).
+#
+# THE FIX IS A GUESS, and only where the `cstr` is a written declaration's: a
+# parameter of an `extern` function, its `lent` with it, since `lent` on a
+# `ptr` that counts nothing is refused (`lent_shape`), or a field of a group's
+# record. Whether C takes NULL there is a claim about C nothing here can check,
+# so no `certain` fix exists (`.claude/rules/diagnostics-and-goldens.md`).
+# The site is found from the value in hand, the call or construction whose
+# argument the literal is, never from a premise about how the walk reached it.
+
+use ast
+use check/lend_landing
+use check/state
+use check/table
+use diag
+use parse
+use resolve
+use resolved
+use source
+use token
+use value_errors
+
+# The routes, one note for every position.
+constant ROUTES: str
+    "`nullptr` is the null of `ptr` and of a handle, never of a `cstr` (spec § 3). Where C takes NULL, or writes it back through `@`, bind that parameter, field or cell `ptr` and give it `nullptr`; lend a string with `s.cstr()`, and ask whether a `cstr` C handed back is NULL with `c.validated()`, which fails `null_cstr`"
+
+# The written type a fix rebinds, and what to call its owner in the title.
+record Site
+    span: token.Span
+    owner: str
+
+# The refusal's message and note, at the literal `id`, where a `cstr`,
+# `expected`, was wanted.
+function refusal(c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], id: i64, expected: i64) -> diag.Diagnostic
+    d: diag.Diagnostic @= value_errors.mismatch(
+        expected: state.show(c, s, decls, expected),
+        got: "ptr",
+        span: a.exprs[id].span
+    )
+    d.notes @ d.notes.push(ROUTES)
+    return d
+
+# The refusal, at the literal `id`, checked against `expected`, a `cstr`.
+function told(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, expected: i64)
+    d: diag.Diagnostic @= refusal(c, a, s, decls, id: id, expected: expected)
+    site = declared_site(a, r, s, decls, id: id)
+
+    if !site.is_err()
+        d.fixes @ d.fixes.push(
+            diag.Fix(
+                title: "bind " + site.must().owner + " as `ptr`, if C takes NULL there",
+                replacement: "ptr",
+                span: site.must().span,
+                certainty: .guess
+            )
+        )
+    state.push_diagnostic(@c, d)
+
+# `c == nullptr` or `c != nullptr`, `c` a `cstr`, in either order: told at the
+# literal as every other position tells it, where the operator would tell the
+# two types at the whole comparison and say nothing of the routes; true where
+# told, so the operator says nothing more. `left` and `right` are the operand
+# types the walk gave, and a literal a `cstr` adopted (the library's, in
+# `contextual.adopts_in`) holds the other's type and is no mismatch.
+function compared(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], id: i64, left: i64, right: i64) -> bool
+    if left == right
+        return false
+
+    match a.exprs[id].kind
+        .binary b =>
+            if b.op != .eq && b.op != .ne
+                return false
+
+            if is_null(a, id: b.right) && table.get(c.out.types, left) == .cstr
+                state.push_diagnostic(@c, refusal(c, a, s, decls, id: b.right, expected: left))
+                return true
+
+            if is_null(a, id: b.left) && table.get(c.out.types, right) == .cstr
+                state.push_diagnostic(@c, refusal(c, a, s, decls, id: b.left, expected: right))
+                return true
+            return false
+        .int_lit | .float_lit | .str_lit | .char_lit | .bool_lit | .interp | .null_ptr => return false
+        .name | .hole | .unary | .field | .field_name | .index | .call | .method       => return false
+        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error    => return false
+
+    return false
+
+function is_null(a: ast.Ast, id: i64) -> bool
+    return match a.exprs[id].kind
+        .null_ptr                                                                   => true
+        .name | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit  => false
+        .hole | .unary | .binary | .field | .field_name | .index | .call | .method  => false
+        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => false
+
+# The declaration whose `cstr` the literal was handed to, where one is
+# written: the parameter of an `extern` function the call names, or the field
+# of a group's record the construction names. Absent everywhere else: a
+# binding, an element, a comparison, a function of this program.
+function declared_site(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64) -> Site?
+    call = call_holding(a, id: id)?
+    callee = lend_landing.extern_callee(a, r, decls, call: call)
+
+    if !callee.is_err()
+        return parameter_site(a, r, s, decls, call: call, decl: callee.must(), id: id)
+    return field_site(a, r, s, decls, call: call, id: id)
+
+# The call or dotted call whose argument, or receiver, `id` is.
+function call_holding(a: ast.Ast, id: i64) -> i64?
+    at: i64 @= 0
+
+    while at < a.exprs.len()
+        if holds_argument(a, at: at, id: id)
+            return ok(at)
+        at @ at + 1
+
+    return fail(code: "none", msg: "not an argument")
+
+function holds_argument(a: ast.Ast, at: i64, id: i64) -> bool
+    match a.exprs[at].kind
+        .call cl =>
+            for arg in cl.args
+                if arg.value == id
+                    return true
+
+            return false
+        .method m =>
+            if m.receiver == id
+                return true
+
+            for arg in m.args
+                if arg.value == id
+                    return true
+
+            return false
+        .name | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit  => return false
+        .null_ptr | .hole | .unary | .binary | .field | .field_name | .index        => return false
+        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => return false
+
+function parameter_site(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], call: i64, decl: i64, id: i64) -> Site?
+    position = lend_landing.argument_position(a, r, call: call, arg: id)?
+
+    match decls[decl].kind
+        .function_decl fd =>
+            if position >= fd.value.params.len()
+                return fail(code: "none", msg: "past the signature, which arity refuses")
+            p = fd.value.params[position]
+
+            if p.mutable
+                return fail(code: "none", msg: "an `@` parameter, which `nullptr` cannot meet")
+            written = a.types[p.ty].span
+            end: i64 @= written.end
+
+            if !p.lent_word.is_err()
+                end @ p.lent_word.must().end
+            return ok(
+                Site(
+                    span: token.Span(start: written.start, end: end),
+                    owner: "`" + source.span_text(s, p.name) + "` of `" + source.span_text(s, decls[decl].name) + "`"
+                )
+            )
+        .constant_decl | .record_decl | .variant_decl | .test_decl => return fail(code: "none", msg: "not a function")
+
+    return fail(code: "none", msg: "unreached")
+
+function field_site(a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], call: i64, id: i64) -> Site?
+    match a.exprs[call].kind
+        .call cl =>
+            match r.uses[cl.callee]
+                .top t =>
+                    match decls[t.at].kind
+                        .record_decl rd =>
+                            if rd.header.is_err()
+                                return fail(code: "none", msg: "not a group's record")
+                            label = label_of(cl.args, id: id)?
+                            written = source.span_text(s, label)
+
+                            for f in rd.fields
+                                if source.span_text(s, f.name) == written
+                                    return ok(
+                                        Site(
+                                            span: a.types[f.ty].span,
+                                            owner: "the field `" + written + "` of `" + source.span_text(s, decls[t.at].name) + "`"
+                                        )
+                                    )
+
+                            return fail(code: "none", msg: "a label naming no field, told apart")
+                        .constant_decl | .function_decl | .variant_decl | .test_decl => return fail(
+                            code: "none",
+                            msg: "not a record"
+                        )
+                .builtin | .local | .module | .unresolved => return fail(code: "none", msg: "not a declared name")
+        .method => return fail(code: "none", msg: "a dotted call constructs nothing")
+        .name | .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit => return fail(
+            code: "none",
+            msg: "not a call"
+        )
+        .null_ptr | .hole | .unary | .binary | .field | .field_name | .index => return fail(
+            code: "none",
+            msg: "not a call"
+        )
+        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => return fail(
+            code: "none",
+            msg: "not a call"
+        )
+
+    return fail(code: "none", msg: "unreached")
+
+function label_of(given: [ast.Arg], id: i64) -> token.Span?
+    for arg in given
+        if arg.value == id && !arg.name.is_err()
+            return ok(arg.name.must())
+
+    return fail(code: "none", msg: "no label")
+
+## Tests
+
+# The site of every `nullptr` argument in `text`, as `owner=written`, one per
+# literal that has one, in source order.
+function sites(text: str) -> [str]
+    p = parse.parse(text)
+    s = source.new_source(name: "t.hero", text: text)
+    out = resolve.resolve(p.tree, s, p.decls, p.uses)
+    found: [str] @= []
+    at: i64 @= 0
+
+    while at < p.tree.exprs.len()
+        if is_null(p.tree, id: at)
+            site = declared_site(p.tree, out, s, p.decls, id: at)
+
+            if !site.is_err()
+                found @ found.push(site.must().owner + "=" + source.span_text(s, site.must().span))
+        at @ at + 1
+
+    return found
+
+test "the site: an extern's parameter with its `lent`, a group record's field, and nothing for a function of this program or a binding"
+    text = "extern \"s.h\"\n    record Named\n        name: cstr\n        n: i64\n    function len_of(s: cstr lent) -> i64\n    function size(s: cstr) -> i64\n\nfunction wrap(s: cstr) -> i64\n    return size(s: s)\n\nfunction main()\n    c: cstr = nullptr\n    print(len_of(s: nullptr) + size(s: nullptr) + wrap(s: nullptr) + Named(name: nullptr, n: 0).n + len_of(s: c))\n"
+    assert sites(text) == ["`s` of `len_of`=cstr lent", "`s` of `size`=cstr", "the field `name` of `Named`=cstr"]
+
+test "the site: a dotted call's receiver is its first parameter, and an `@` parameter is no site"
+    text = "extern \"s.h\"\n    function size(s: cstr, k: i64) -> i64\n    function fill(@out: cstr) -> i64\n\nfunction main()\n    print(nullptr.size(1))\n"
+    assert sites(text) == ["`s` of `size`=cstr"]

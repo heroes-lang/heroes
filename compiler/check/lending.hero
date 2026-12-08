@@ -68,6 +68,7 @@ use check/lend_decls
 use check/lend_landing
 use check/lower
 use check/state
+use check/walk
 use field_lend_errors
 use inventory
 use lend_errors
@@ -337,14 +338,22 @@ test "the legal shape stays quiet: a lend as an argument of a `lent` parameter, 
     assert swept("extern \"s.h\"\n    record C\n        name: cstr\n    function n(s: cstr lent) -> u64\n\nfunction f(x: str) -> u64\n    return n(s: x.cstr())\n") == 0
 
 # Panel 171: the default is the pessimistic one. A lend at an unmarked `cstr`
-# parameter is refused; a lease name, `nullptr`, a `cstr` C handed back and any
-# name are admitted there, because none of them is bytes that die with the
-# call — and the pointer C hands back is the shape the sitting wrote down as
-# what the flip leaves standing.
-test "a lend at a parameter not marked lent is refused, and what is not a lend stays quiet"
+# parameter is refused; a lease name, a `cstr` C handed back and any name are
+# admitted there, because none of them is bytes that die with the call — and
+# the pointer C hands back is the shape the sitting wrote down as what the flip
+# leaves standing. Panel 171 admitted `nullptr` there too, and this test held
+# `n(s: nullptr)` quiet; panel 269 (defect 3182, the author's decision of
+# 2026-12-08) reversed that: `nullptr` is no `cstr`, so the whole check refuses
+# it as `type_mismatch` (`check/null_cstr.hero`), while this sweep, which asks
+# only whether a lend lands, still says nothing of it.
+test "a lend at a parameter not marked lent is refused, what is not a lend stays quiet, and nullptr is refused as no cstr"
     assert swept("extern \"s.h\"\n    function n(s: cstr) -> u64\n\nfunction f(x: str) -> u64\n    return n(s: x.cstr())\n") == 1
     assert swept("extern \"s.h\"\n    function n(s: cstr) -> u64\n\nfunction f(x: str) -> u64\n    l: cstr @= x.lease()\n    k = n(s: l)\n    end_lease(@l)\n    return k\n") == 0
-    assert swept("extern \"s.h\"\n    function n(s: cstr) -> u64\n\nfunction f() -> u64\n    return n(s: nullptr)\n") == 0
+    null_text = "extern \"s.h\"\n    function n(s: cstr) -> u64\n\nfunction f() -> u64\n    return n(s: nullptr)\n"
+    assert swept(null_text) == 0
+    whole = walk.checked_program(null_text)
+    assert whole.out.diagnostics.len() == 1
+    assert whole.out.diagnostics[0].code == "type_mismatch"
     assert swept("extern \"s.h\"\n    function n(s: cstr) -> u64\n    function g() -> cstr\n\nfunction f() -> u64\n    return n(s: g())\n") == 0
 
 # And a `cstr` lend handed to a function of this program stops there: the

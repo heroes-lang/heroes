@@ -409,10 +409,10 @@ function check(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.So
         .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => false
 
     if is_null
-        if contextual.adopts(c, a, decls, id: id, offered: expected)
+        if contextual.adopts_in(c, a, s, decls, id: id, offered: expected)
             _ = state.record_expr(@c, at: id, ty: expected)
         else
-            mismatch.shown(@c, s, decls, expected: expected, got: "ptr", span: span)
+            mismatch.null_shown(@c, a, r, s, decls, id: id, expected: expected)
         return
 
     # A number literal, checked against the width the context asked for —
@@ -720,7 +720,7 @@ function operand_type(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: so
 # takes it: an operator of literals at a number, every literal in it held to
 # the width (`context_operands`); else synthesised as it would be.
 function offered_to(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, offered: i64, takes: [{i64: bool}]) -> i64
-    if !contextual.adopts(c, a, decls, id: id, offered: offered)
+    if !contextual.adopts_in(c, a, s, decls, id: id, offered: offered)
         return operand_type(@c, a, r, s, decls, id: id, takes: takes)
 
     if operands.operator(a, id: id)

@@ -21,8 +21,11 @@
 # Text goes to SQLite with `SQLITE_TRANSIENT`, which makes SQLite copy it
 # before the call returns, so nothing SQLite keeps points into the program.
 # What SQLite lends back, a column's text or bytes, is copied out at once,
-# before the next step moves it; the bytes through `memcpy` of `string.h`, the
-# one function this floor binds from another header.
+# before the next step moves it; the bytes through `memcpy` of `string.h`. And
+# the text SQLite leaves after a statement is read through `hero_os.h`'s
+# `hero_str_try_from_cstr`, which answers a status where the pointer is null:
+# its cell is a `ptr`, the null being `ptr`'s and never a `cstr`'s (spec § 3,
+# panel 269). Those two are the functions this floor binds from other headers.
 
 extern "sqlite3.h" link "sqlite3"
     # The answers of a call that did what it was asked.
@@ -103,7 +106,7 @@ extern "sqlite3.h" link "sqlite3"
     #
     # - `p`: memory SQLite allocated.
     function sqlite3_free(p: ptr)
-    function sqlite3_prepare_v2(db: Connection, sql: cstr lent, length: i32, @statement: Compiled acquires sqlite3_finalize, @tail: cstr) -> i64
+    function sqlite3_prepare_v2(db: Connection, sql: cstr lent, length: i32, @statement: Compiled acquires sqlite3_finalize, @tail: ptr) -> i64
     function sqlite3_finalize(statement: Compiled consumes) -> i64
     function sqlite3_step(statement: Compiled) -> i64
     function sqlite3_reset(statement: Compiled) -> i64
@@ -151,6 +154,10 @@ extern "sqlite3.h" link "sqlite3"
 
 extern "string.h"
     function memcpy(@destination: [u8] counted_by n lent, source: ptr, n: u64) -> ptr
+
+extern "hero_os.h"
+    constant HERO_STR_OK: i64
+    function hero_str_try_from_cstr(p: ptr, @status: i64) -> str
 
 ## Connections
 
@@ -279,9 +286,14 @@ function complete(sql: str) -> i64
 # - `rest`: set to the text after the first statement, "" where none follows.
 function prepare(connection: Connection, sql: str, @compiled: Compiled, @rest: str) -> i64
     held: cstr @= sql.lease()
-    tail: cstr @= nullptr
+    tail: ptr @= nullptr
     rc = sqlite3_prepare_v2(db: connection, sql: held, length: -1, statement: @compiled, tail: @tail)
-    rest @ tail.validated().default("")
+    status: i64 @= 0
+    after = hero_str_try_from_cstr(p: tail, @status)
+    rest @ ""
+
+    if status == HERO_STR_OK
+        rest @ after
     end_lease(@held)
     return rc
 

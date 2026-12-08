@@ -1,17 +1,20 @@
 # M-held-bytes, panel 125. The only write a lease cell takes after its
 # declaration is its own `end_lease`: a value stored over it would leak the
 # bytes it held, and a function given `@c` could store anything there — a
-# lend, a literal, a pointer from C — for `end_lease` to free later.
+# lend, a literal, a pointer from C — for `end_lease` to free later. The value
+# stored is a pointer from C since 2026-12-08, where it was `nullptr` (panel
+# 269, defect 3182: `nullptr` is `ptr`'s null and no `cstr`'s).
 
 extern "string.h"
     function strlen(s: cstr) -> u64
+    function strerror(code: i32) -> cstr
 
 function wipe(@x: cstr)
-    x @ nullptr
+    x @ strerror(code: 0)
 
 function main()
     c: cstr @= "abc".lease()
-    c @ nullptr  #~ lease_written
+    c @ strerror(code: 0)  #~ lease_written
     wipe(@c)  #~ lease_written
     print(strlen(s: c))
     end_lease(@c)

@@ -1,0 +1,27 @@
+# Fixed defect 3182, 2026-12-08 (lane b-null; panel 269, the author's
+# decision `4a 5a`): what the refusal carries, which `check --brief` cannot
+# show. The note names the three routes, for the three mistakes one literal
+# can be (C takes NULL there, a string was meant, a `cstr` C handed back was
+# being asked whether it is NULL); the fix is a `guess` and only where a
+# declaration wrote the `cstr`: an `extern` parameter, rebound `ptr` with its
+# `lent` (on a `ptr` that counts nothing `lent` is `lent_shape`), and a group
+# record's field. A binding offers none.
+
+extern "string.h"
+    function strlen(s: cstr lent) -> u64
+
+extern "stdlib.h"
+    function atoi(s: cstr) -> i32
+
+extern "fixedbugs-3182-nullptr-at-a-cstr-names-the-routes-and-guesses-ptr.h"
+    record named
+        name: cstr
+        n: i64
+
+function main()
+    print(strlen(s: nullptr))  #~ type_mismatch
+    print(atoi(s: nullptr))  #~ type_mismatch
+    record_value = named(name: nullptr, n: 0)  #~ type_mismatch
+    print(record_value.n)
+    c: cstr = nullptr  #~ type_mismatch
+    print(strlen(s: c))

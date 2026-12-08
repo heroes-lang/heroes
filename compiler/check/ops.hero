@@ -14,6 +14,7 @@
 # `bool` only, short-circuiting).
 
 use ast
+use check/null_cstr
 use check/operand_must
 use check/partial
 use check/state
@@ -42,6 +43,11 @@ function is_type_parameter(c: state.Checker, ty: i64) -> bool
 # defect 2186), which needs where each operand stands.
 function binary_at(@c: state.Checker, s: source.Source, decls: [ast.Decl], a: ast.Ast, id: i64, left: i64, right: i64) -> i64
     before = c.out.diagnostics.len()
+
+    # `nullptr` against a `cstr` is told at the literal, as every position
+    # tells it (`check/null_cstr.hero`, panel 269).
+    if null_cstr.compared(@c, a, s, decls, id: id, left: left, right: right)
+        return state.error_ty_of(c)
 
     match a.exprs[id].kind
         .binary b =>

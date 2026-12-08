@@ -1,0 +1,30 @@
+error[type_mismatch]: expected `cstr`, found `ptr`
+  at tests/golden/full/fixedbugs-3182-nullptr-at-a-cstr-names-the-routes-and-guesses-ptr.hero:22:21
+     |
+  22 |     print(strlen(s: nullptr))  #~ type_mismatch
+     |                     ^^^^^^^
+  note: `nullptr` is the null of `ptr` and of a handle, never of a `cstr` (spec § 3). Where C takes NULL, or writes it back through `@`, bind that parameter, field or cell `ptr` and give it `nullptr`; lend a string with `s.cstr()`, and ask whether a `cstr` C handed back is NULL with `c.validated()`, which fails `null_cstr`
+  fix (guess): bind `s` of `strlen` as `ptr`, if C takes NULL there (at tests/golden/full/fixedbugs-3182-nullptr-at-a-cstr-names-the-routes-and-guesses-ptr.hero:11:24)
+
+error[type_mismatch]: expected `cstr`, found `ptr`
+  at tests/golden/full/fixedbugs-3182-nullptr-at-a-cstr-names-the-routes-and-guesses-ptr.hero:23:19
+     |
+  23 |     print(atoi(s: nullptr))  #~ type_mismatch
+     |                   ^^^^^^^
+  note: `nullptr` is the null of `ptr` and of a handle, never of a `cstr` (spec § 3). Where C takes NULL, or writes it back through `@`, bind that parameter, field or cell `ptr` and give it `nullptr`; lend a string with `s.cstr()`, and ask whether a `cstr` C handed back is NULL with `c.validated()`, which fails `null_cstr`
+  fix (guess): bind `s` of `atoi` as `ptr`, if C takes NULL there (at tests/golden/full/fixedbugs-3182-nullptr-at-a-cstr-names-the-routes-and-guesses-ptr.hero:14:22)
+
+error[type_mismatch]: expected `cstr`, found `ptr`
+  at tests/golden/full/fixedbugs-3182-nullptr-at-a-cstr-names-the-routes-and-guesses-ptr.hero:24:32
+     |
+  24 |     record_value = named(name: nullptr, n: 0)  #~ type_mismatch
+     |                                ^^^^^^^
+  note: `nullptr` is the null of `ptr` and of a handle, never of a `cstr` (spec § 3). Where C takes NULL, or writes it back through `@`, bind that parameter, field or cell `ptr` and give it `nullptr`; lend a string with `s.cstr()`, and ask whether a `cstr` C handed back is NULL with `c.validated()`, which fails `null_cstr`
+  fix (guess): bind the field `name` of `named` as `ptr`, if C takes NULL there (at tests/golden/full/fixedbugs-3182-nullptr-at-a-cstr-names-the-routes-and-guesses-ptr.hero:18:15)
+
+error[type_mismatch]: expected `cstr`, found `ptr`
+  at tests/golden/full/fixedbugs-3182-nullptr-at-a-cstr-names-the-routes-and-guesses-ptr.hero:26:15
+     |
+  26 |     c: cstr = nullptr  #~ type_mismatch
+     |               ^^^^^^^
+  note: `nullptr` is the null of `ptr` and of a handle, never of a `cstr` (spec § 3). Where C takes NULL, or writes it back through `@`, bind that parameter, field or cell `ptr` and give it `nullptr`; lend a string with `s.cstr()`, and ask whether a `cstr` C handed back is NULL with `c.validated()`, which fails `null_cstr`

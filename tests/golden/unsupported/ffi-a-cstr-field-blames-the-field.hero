@@ -40,6 +40,7 @@ function main()
     # is now `cstr_escapes` at CHECK time — which would preempt the very
     # diagnostic this case exists to prove, because that one comes from clang at
     # build time. The case's subject is the FIELD disagreeing with the header,
-    # and a null field reaches it unchanged (defect 067).
-    t = Tagged(name: nullptr, id: 7)
+    # and a null field reaches it unchanged (defect 067). Left to `rest: zero`
+    # since 2026-12-08, `nullptr` being `ptr`'s null and no `cstr`'s (panel 269).
+    t = Tagged(id: 7, rest: zero)
     print(t.tagged_id().to_i64().must())
