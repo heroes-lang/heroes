@@ -13,6 +13,7 @@
 use cli/archiver
 use cli/clang_floor
 use cli/doctor_asks
+use cli/doctor_fetch
 use cli/io
 use cli/placed_files
 use cli/process
@@ -29,8 +30,8 @@ record Check
     ok: bool
     detail: str
 
-# clang, the linker's home, the architecture, the runtime, and a
-# writable cache. The linker check is named after WHAT IT IS FOR and
+# clang, the linker's home, the architecture, the runtime, git and curl,
+# and a writable cache. The linker check is named after WHAT IT IS FOR and
 # asked in the platform's own words (`linker_home` below): it used to ask
 # xcode-select everywhere, which made doctor exit 1 on Linux — found the
 # day CI first ran on two platforms, which is the whole reason that CI
@@ -87,6 +88,10 @@ function checks(build_dir: str, runtime_hint: str?, aside: str?) -> [Check]
 
     if !tool.is_err()
         out @ out.push(tool.must())
+
+    # The two programs `add` and `fetch` start (defect 3164).
+    for one in doctor_fetch.rows(scratch: scratch)
+        out @ out.push(Check(name: one.program, ok: one.ok, detail: one.detail))
 
     # build/ must be creatable and writable, probed by writing, and never in
     # a placed package's tree, where a build refuses to write it (defect
@@ -334,9 +339,10 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
     got = checks(build_dir: "build", runtime_hint: ok(""), aside: ok("build"))
 
     # Six since panel 103: the clang floor row follows the clang row; seven
-    # since feature 2295, the archiver's row after the runtime's; and on
-    # macOS the swiftc row after the linker's (defect 2626), present and
-    # found on every Mac these tests build on, whose toolchain carries it.
+    # since feature 2295, the archiver's row after the runtime's; on macOS
+    # the swiftc row after the linker's (defect 2626), present and found on
+    # every Mac these tests build on, whose toolchain carries it; and nine
+    # since defect 3164, git's and curl's after the archiver's.
     swift: i64 @= 0
 
     if process.exe_suffix() != ".exe" && doctor_asks.capture(program: "uname", words: ["uname", "-s"], scratch: ok("build")).default("") == "Darwin"
@@ -344,7 +350,7 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
         assert got[3].name == "swiftc"
         assert got[3].ok
         assert strings.holds(text: got[3].detail, needle: "Swift")
-    assert got.len() == 7 + swift
+    assert got.len() == 9 + swift
     assert got[1].name == "clang floor"
     assert got[0].name == "clang"
     assert got[0].ok
@@ -360,8 +366,10 @@ test "doctor finds this machine's toolchain, swiftc on macOS (defect 2626), and 
     assert got[4 + swift].detail == "runtime"
     assert got[5 + swift].name == "archiver"
     assert got[5 + swift].ok
-    assert got[6 + swift].ok
-    assert got[6 + swift].detail == "build/ writable"
+    assert got[6 + swift].name == "git"
+    assert got[7 + swift].name == "curl"
+    assert got[8 + swift].ok
+    assert got[8 + swift].detail == "build/ writable"
 
     # The Zen: twenty laws, pinned byte for byte.
     expected = "The Zen of Heroes\n\n 1. This language begins with a tribute to David Bowie.\n 2. It is made for language models; people can read it too.\n 3. A model may have read everything; each page must still explain itself.\n 4. What the eye can see is all there is: sound and vision.\n 5. There is one way to say each thing; every program sings in the same voice.\n 6. That way may not be obvious at first; the Starman already knows it.\n 7. The semantics are familiar; the syntax is new.\n 8. Turn and face the strange: every strange choice here is deliberate.\n 9. Nothing changes behind your back; every change signs its name.\n10. Every plausible mistake must become a compile error before the program runs.\n11. Unless you mark the gap with ???: an honest hole beats a confident guess.\n12. A compile-time error is an answer; a runtime error is an ambush.\n13. An error should tell you how to fix the program. Anything less is a complaint.\n14. Repeating a word is cheap; forgetting one can cost the whole program.\n15. The specification stays small under pressure; every word must earn its place.\n16. Crashes and leaks are bugs. Ashes to ashes: what Heroes takes, it returns.\n17. When pretty code and safe code disagree, safe code wins.\n18. There is no standard library to obey; there is a Rebel to call, or not.\n19. Never crashing in the same car: what C might keep, Heroes assumes it keeps.\n20. We can be heroes, just for one day.\n"
@@ -521,7 +529,7 @@ test "doctor writes nothing in a placed package's tree, and its other rows are a
             assert one.detail == "not asked: no folder"
             assert !one.ok
 
-    assert unasked.len() == 6 + swift
+    assert unasked.len() == 8 + swift
     assert darwin == (unasked[1].name == "xcode CLT" && unasked[2].name == "swiftc")
     assert !process.path_exists(build)
     assert !process.remove_tree(root).is_err()

@@ -1,0 +1,63 @@
+# The rows `heroes doctor` gives the two programs the package verbs start
+# (defect 3164; design.md §3.5): `git`, which `add` and `fetch` run for a git
+# source, and `curl`, which they run to read an index or an address over the
+# network (`fetch/transport.hero`). Each is named as `transport.path_tools`
+# names it, so the row asks the very program the verbs start, and asked its
+# version as clang is (`cli/doctor_asks.hero`): its first line where it
+# answered, why it gave none in that answer's own words, and the verbs' own
+# way to install it where nothing of its name stood on the PATH.
+#
+# **Until defect 3164** `doctor` printed its rows at exit 0 whatever the
+# machine held of either, so a channel's install judged by `doctor` on its
+# platform could not say whether `add` and `fetch` can run there. A row of
+# either that fails is a `FAIL`, as the swiftc row is for a program that
+# reaches the layer's Swift: a toolchain the compiler's own verbs start.
+
+use cli/doctor_asks
+use fetch/transport
+
+# One row: the program as the verbs name it, whether it answered, and its
+# words.
+record Asked
+    program: str
+    ok: bool
+    detail: str
+
+# The two rows, git's then curl's, their answers written in `scratch`.
+function rows(scratch: str?) -> [Asked]
+    tools = transport.path_tools()
+    return [
+        asked(program: tools.git, what: "for a git source", scratch: scratch)
+        asked(program: tools.curl, what: "to read an index or an address over the network", scratch: scratch)
+    ]
+
+# `program`'s row, `what` the verbs start it for.
+function asked(program: str, what: str, scratch: str?) -> Asked
+    said = doctor_asks.capture(program: program, words: [program, "--version"], scratch: scratch)
+    return Asked(
+        program: program,
+        ok: !said.is_err(),
+        detail: doctor_asks.told(
+            said,
+            otherwise: "not found — `add` and `fetch` start it " + what + ": install " + program + ", or put it on the PATH"
+        )
+    )
+
+## Tests
+
+# Defect 3164: a program not on this machine is a failed row that says what
+# the verbs start it for and how to install it, in the verbs' own words; one
+# on it answers its version's first line. The two rows are named as the
+# verbs name the programs they start.
+test "doctor's rows ask git and curl, the programs add and fetch start, and say how to install one not found (defect 3164)"
+    missing = asked(program: "heroes-no-such-git", what: "for a git source", scratch: ok("build"))
+    assert !missing.ok
+    assert missing.program == "heroes-no-such-git"
+    assert missing.detail == "not found — `add` and `fetch` start it for a git source: install heroes-no-such-git, or put it on the PATH"
+    got = rows(scratch: ok("build"))
+    assert got.len() == 2
+    assert got[0].program == transport.path_tools().git
+    assert got[1].program == transport.path_tools().curl
+
+    for one in got
+        assert one.detail.len() > 0
