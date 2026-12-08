@@ -93,7 +93,7 @@ function in_tree_said(package: reached.Package, e: catalogue.Entry, program: str
 
     if opened.len() == 0
         opened @ "./"
-    return "the package `" + e.name + "` is not placed at `" + package.root + "`, and `heroes fetch` places nothing there: the folder of the file you compile, `" + folder + "`, names a place under `" + placed_use.FOLDER + "/`" + placed_files.shown(opened) + " in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead"
+    return "the package `" + e.name + "` is not placed at `" + package.root + "`, and `fetch` places nothing there: the folder of the file you compile, `" + folder + "`, names a place under `" + placed_use.FOLDER + "/`" + placed_files.shown(opened) + " in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead"
 
 # A refusal's words and its code, "" where there is none.
 function said(refused: ()?) -> str
@@ -174,7 +174,7 @@ test "a package not placed for a folder in a placed tree is told so, and nothing
         code: "",
         unverified: false
     )
-    told = "the package `text` is not placed at `" + tree + "heroes.packages/text@2.0.0-k/`, and `heroes fetch` places nothing there: the folder of the file you compile, `" + tree + "`, names a place under `heroes.packages/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead"
+    told = "the package `text` is not placed at `" + tree + "heroes.packages/text@2.0.0-k/`, and `fetch` places nothing there: the folder of the file you compile, `" + tree + "`, names a place under `heroes.packages/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead"
 
     for one in [refusal(missing, e: indexed, index: "file://../idx", program: tree, named: tree), refusal(missing, e: git, index: "", program: tree, named: tree), refusal(missing, e: indexed, index: "https://index.example.org/heroes", program: tree, named: tree)]
         assert said(one) == told && code(one) == ""

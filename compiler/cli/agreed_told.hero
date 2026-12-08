@@ -123,7 +123,7 @@ function in_one_file(a: agreed_layout.Asking, tried: agreed_layout.Tried) -> dia
         names @ names.push("`" + record_name(a, decl: decl) + "`")
 
     d.notes @ d.notes.push(
-        "`--emit-c` writes the program as one file, which reads every module's headers, and in no order of them does each of " + names.join(", ") + " read as its own module reads it; `heroes build` and `heroes run` read each module's own headers and build it"
+        "`--emit-c` writes the program as one file, which reads every module's headers, and in no order of them does each of " + names.join(", ") + " read as its own module reads it; `build` and `run` read each module's own headers and build it"
     )
     return d
 

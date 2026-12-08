@@ -49,7 +49,7 @@ function refused(span: token.Span) -> diag.Diagnostic
         span: span
     )
     d.notes @ d.notes.push(
-        "only a `test` block's own lines name `skip_test`, so `heroes test` can say which test skipped and why; return a failure from this function, and let the test that calls it skip"
+        "only a `test` block's own lines name `skip_test`, so `test` can say which test skipped and why; return a failure from this function, and let the test that calls it skip"
     )
     return d
 

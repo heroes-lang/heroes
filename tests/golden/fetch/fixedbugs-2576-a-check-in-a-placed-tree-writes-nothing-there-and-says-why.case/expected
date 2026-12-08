@@ -9,7 +9,7 @@ $ heroes check <work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/parse.hero
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<strings>` cannot be read: the package `strings` is not placed at `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/heroes.packages/strings@1.0.0-14b3e38486cae6b3/`, and `heroes fetch` places nothing there: the folder of the file you compile, `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/`, names a place under `heroes.packages/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead
+error[package_unread]: `<strings>` cannot be read: the package `strings` is not placed at `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/heroes.packages/strings@1.0.0-14b3e38486cae6b3/`, and `fetch` places nothing there: the folder of the file you compile, `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/`, names a place under `heroes.packages/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead
   at <work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/parse.hero:3:5
     |
   3 | use <strings>/cut
@@ -18,7 +18,7 @@ $ cd <work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e && heroes check pars
 exit 1
 stdout:
 stderr:
-error[package_unread]: `<strings>` cannot be read: the package `strings` is not placed at `heroes.packages/strings@1.0.0-14b3e38486cae6b3/`, and `heroes fetch` places nothing there: the folder of the file you compile, `./`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead
+error[package_unread]: `<strings>` cannot be read: the package `strings` is not placed at `heroes.packages/strings@1.0.0-14b3e38486cae6b3/`, and `fetch` places nothing there: the folder of the file you compile, `./`, names a place under `heroes.packages/` as the filesystem resolves it, `<work>/app/heroes.packages/json@1.0.0-3d4a445349d2866e/`, in the placed packages' trees, and a placed package's modules are compiled by the program that placed them, whose catalogue holds every package of the build — check that program instead
   at parse.hero:3:5
     |
   3 | use <strings>/cut

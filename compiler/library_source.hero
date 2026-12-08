@@ -278,7 +278,7 @@ constant LINES: [str]
         "# the file `heroes test` names as the test's second argument, then exit 0. Run with no file named, or one it cannot write, it stops there."
         "function skip_test(reason: str)"
         "    if hero_args_count() < 2"
-        "        untold: i64? = fail(code: \"no_runner\", msg: \"a test skipped where no `heroes test` runs it, so it stops here instead: \" + reason)"
+        "        untold: i64? = fail(code: \"no_runner\", msg: \"a test skipped where `test` does not run it, so it stops here instead: \" + reason)"
         "        _ = untold.must()"
         "    write_file(path: hero_args_at(1), text: \"skipped\\n\" + reason).must()"
         "    hero_exit(0)"

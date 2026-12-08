@@ -7,6 +7,7 @@
 # one tells a line no `str` can hold.
 
 use cli/argv
+use cli/shell_quote
 use cli/table as cli_table
 
 # A command line holding an argument that is not UTF-8, told by what that
@@ -48,8 +49,8 @@ function unheld(given: [str], at: i64) -> [str]
 
             if inv.tag == .run_cmd && dash > 0 && at > dash
                 return [
-                    "error: argument " + (at + 1).to_str() + ", `" + given[at] + "`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)"
-                    "note: build the program with `heroes build`, run it with this argument, and read it with `args_checked()`"
+                    "error: argument " + (at + 1).to_str() + ", `" + given[at] + "`, is for the program and is not UTF-8, and `run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)"
+                    "note: build the program with `" + built(given, dash: dash) + "`, run it with this argument, and read it with `args_checked()`"
                 ]
 
             w = argv.written(given[at])
@@ -70,6 +71,21 @@ function unheld(given: [str], at: i64) -> [str]
             return [
                 "error: the name of `" + given[at] + "` is not UTF-8, and this compiler opens a file by a name it can hold: rename it"
             ]
+
+# The command that builds what `given`, a `run` line whose `--` stands at
+# `dash`, runs: `heroes build` and the line's words before `--`, each quoted as
+# a shell reads it, a command handed back that typed where the line ran builds
+# the program with the line's own flags (defect 3125). Until then the note named
+# `heroes build` bare, which typed as printed is refused for the file it lacks.
+function built(given: [str], dash: i64) -> str
+    words: [str] @= ["heroes", "build"]
+    k: i64 @= 1
+
+    while k < dash
+        words @ words.push(given[k])
+        k @ k + 1
+
+    return shell_quote.line(words)
 
 # The refusal of the word at `at` as a flag's value where the table makes it
 # one, "" where it does not (defect 3103): the word after a flag of the
@@ -142,7 +158,14 @@ test "an argument that is not UTF-8 is told by what it is to the command (defect
     flag: [str] = ["check", "x.hero", "--<0xE9>"]
     assert unheld(flag, at: 2) == ["error: `check` does not accept `--<0xE9>` — it accepts " + argv.flag_list(name: "check")]
     program: [str] = ["run", "x.hero", "--", "-o", "<0xE9>"]
-    assert unheld(program, at: 4) == ["error: argument 5, `<0xE9>`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)", "note: build the program with `heroes build`, run it with this argument, and read it with `args_checked()`"]
+    assert unheld(program, at: 4) == ["error: argument 5, `<0xE9>`, is for the program and is not UTF-8, and `run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)", "note: build the program with `heroes build x.hero`, run it with this argument, and read it with `args_checked()`"]
+
+    # The note hands back the build of the line it was given, its flags before
+    # `--` kept and each word quoted as a shell reads it, never `heroes build`
+    # bare, which typed as printed is refused for the file it lacks (defect
+    # 3125).
+    flagged: [str] = ["run", "my app.hero", "-O0", "--include", "inc", "--", "<0xE9>"]
+    assert unheld(flagged, at: 6)[1] == "note: build the program with `heroes build 'my app.hero' -O0 --include inc`, run it with this argument, and read it with `args_checked()`"
 
     # The file `run` runs is the compiler's own, and `--` anywhere else is the
     # parser's refusal.
@@ -188,7 +211,7 @@ test "a dashed value that is not UTF-8 is asked again in UTF-8, never told a for
 
     assert asked > 20
     program: [str] = ["run", "x.hero", "--", "-o", "-caf<0xE9>"]
-    assert unheld(program, at: 4)[0] == "error: argument 5, `-caf<0xE9>`, is for the program and is not UTF-8, and `heroes run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)"
+    assert unheld(program, at: 4)[0] == "error: argument 5, `-caf<0xE9>`, is for the program and is not UTF-8, and `run` passes a program's arguments as Heroes `str`s, which are UTF-8 (spec § 3 Types)"
     assert unheld(["build", "x.hero", "-o=-caf<0xE9>"], at: 2) == ["error: `-o` takes its path as the next word, never after `=`, which getopt reads as part of it: `heroes build <file.hero> -o <path>`"]
     assert unheld(["build", "x.hero", "-caf<0xE9>"], at: 2)[0] == "error: `build` does not accept `-caf<0xE9>` — it accepts " + argv.flag_list(name: "build")
 
