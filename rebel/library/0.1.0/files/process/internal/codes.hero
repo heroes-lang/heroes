@@ -28,6 +28,9 @@ constant NOT_A_DIRECTORY: str
 constant PERMISSION: str
     "permission"
 
+constant IS_A_DIRECTORY: str
+    "is_a_directory"
+
 constant INVALID: str
     "invalid"
 
@@ -189,10 +192,16 @@ function said(why: i64, number: i64, program: str, found: str, dir: str) -> str
 # interpreter cannot be reached, and a path the system does not take, are
 # `invalid`; what the system has no more of is `limit`; a working folder the
 # child cannot start in `not_a_directory`, which `folder` makes
-# `file_not_found` where it names nothing.
+# `file_not_found` where it names nothing; and a program's path that names a
+# folder `is_a_directory`, the path of the other kind (defect 3088: it was
+# `permission`, the system's own answer, which sends a program to ask for
+# rights a folder will not be given).
 function code_of(kind: i64) -> str
     if kind == hero_proc.HERO_PROC_NOT_FOUND
         return NOT_FOUND
+
+    if kind == hero_proc.HERO_PROC_IS_A_DIRECTORY
+        return IS_A_DIRECTORY
 
     if kind == hero_proc.HERO_PROC_NOT_A_DIRECTORY
         return NOT_A_DIRECTORY
@@ -443,4 +452,37 @@ test "last: a program whose interpreter's path loops or holds a name too long fa
                     assert hero_proc.last_os_error() == ENAMETOOLONG
                     assert e.msg == "t: " + stranded(program: long, found: found_file(), os_number: ENAMETOOLONG)
 
+    assert fixture.cleared(place)
+
+# Defect 3088: a program's path that names a folder fails `is_a_directory`,
+# the path of the other kind, by its path and with a working folder, and so
+# does a folder this user may not search, which the search refuses before any
+# start: never `permission`, the system's own answer, which sends a program to
+# ask for rights a folder will not be given. By name, a folder on the PATH is
+# passed over by the search, `not_found`. POSIX's here: Windows' half, the
+# start asking the folder after `ERROR_ACCESS_DENIED`, is unrun.
+test "last: a program's path that names a folder fails `is_a_directory`, never `permission` (defect 3088)"
+    if fixture.on_windows()
+        return
+    place = fixture.scratch("codes-folder")
+    open_one = place + "/a-folder"
+    closed = place + "/closed"
+    assert hero_disk.make_folder(open_one, permission: 493) == 0
+    assert hero_disk.make_folder(closed, permission: 493) == 0
+    assert hero_disk.set_permission(closed, permission: 0) == 0
+
+    for program in [open_one, closed]
+        for dir in ["", fixture.a_folder()]
+            match refused_start(program: program, dir: dir)
+                .ok _ => assert false
+                .err e =>
+                    assert e.code == IS_A_DIRECTORY
+                    assert hero_proc.last_error() == hero_proc.HERO_PROC_IS_A_DIRECTORY
+                    assert hero_proc.last_why() == hero_proc.HERO_PROC_WHY_IS_FOLDER
+                    assert fixture.ends_with(
+                        text: e.msg,
+                        tail: "is a folder, and the system runs no folder (system error 13)"
+                    )
+
+    assert hero_disk.set_permission(closed, permission: 493) == 0
     assert fixture.cleared(place)

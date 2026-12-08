@@ -61,14 +61,20 @@ constant FILE_NOT_FOUND: str
 constant NOT_A_DIRECTORY: str
     codes.NOT_A_DIRECTORY
 
-# The system will not run the program for this one: not this user's to run, a
-# folder, on a mount that runs nothing, or a script whose interpreter may not
-# be run, the message naming which. Or it will not let this one signal a child,
+# The system will not run the program for this one: not this user's to run,
+# on a mount that runs nothing, or a script whose interpreter may not be run,
+# the message naming which. Or it will not let this one signal a child,
 # or its group, or hand the terminal to that group: the child runs as another
 # user now, the group stands in another session, or a rule of the system's
 # keeps it, the message naming which.
 constant PERMISSION: str
     codes.PERMISSION
+
+# The program's path names a folder, which no system runs (defect 3088: it
+# was `permission`, the system's own answer). By name, a folder on PATH is
+# passed over, and nothing of that name there is `not_found`.
+constant IS_A_DIRECTORY: str
+    codes.IS_A_DIRECTORY
 
 # The input is not what the function reads: a zero byte in a word, a
 # variable's name that names none, a time limit not above 0, a child given up
@@ -546,8 +552,9 @@ function with_group_of(c: Command, leader: Child) -> Command
 #   written there is answered.
 #
 # Fails `not_found` where the program is not there; `file_not_found` or
-# `not_a_directory` for its working folder; `permission` where the system
-# will not run it, or the interpreter its `#!` line names; `invalid` where a
+# `not_a_directory` for its working folder; `is_a_directory` where its path
+# names a folder; `permission` where the system will not run it, or the
+# interpreter its `#!` line names; `invalid` where a
 # word holds a zero byte, a variable's name names none, the time limit is not
 # above 0, the program's path is one the system does not take, or the file is
 # no program this system starts, its `#!` line unread or its interpreter or
