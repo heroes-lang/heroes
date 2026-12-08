@@ -193,6 +193,27 @@ function not_published(staged: str, path: str, keyed: bool) -> ()?
 function discard(path: str)
     _ = process.remove_file(path).is_err()
 
+# A binary this process linked under a private name and is finished with,
+# and what its link wrote beside it that nobody will read (defect 3155).
+# On Windows the PDB: clang's driver hands the linker `-debug` whenever its
+# line carries any word of the `-g` family, `-g0` among them (`clang -###`
+# on the box, 2026-12-08), and the linker names it after the binary's stem,
+# `probe.<pid>-<n>.tmp.pdb` beside `probe.<pid>-<n>.tmp.exe`, about 7 MiB
+# each; link.exe's incremental state, `.ilk`, is named the same way. On
+# Darwin the `.dSYM` a link with debug information may leave. Each is asked
+# of every platform, a name that is not there being no failure, so no
+# premise about which linker ran is kept; each answer is dropped, as
+# `discard`'s.
+function discard_linked(binary: str)
+    discard(binary)
+    stem: str @= binary
+
+    if strings.ends_with(text: binary, suffix: ".exe")
+        stem @ binary.slice(from: 0, to: binary.len() - 4)
+    discard(stem + ".pdb")
+    discard(stem + ".ilk")
+    _ = process.remove_tree(binary + ".dSYM").is_err()
+
 # The last part of a path, and a sibling of it: `-o same` has no directory
 # at all, and a sibling of it is a name in the working directory. Cut at `/`
 # alone, which every platform takes: `\` is Windows' separator and a byte of
@@ -316,6 +337,30 @@ test "a keyed file with these bytes stands, one with other bytes is replaced, an
     for name in process.files_under(dir).must()
         assert !strings.ends_with(text: name, suffix: ".tmp")
 
+    assert !process.remove_tree(dir).is_err()
+
+# A private binary goes with what its link wrote beside it, each platform's
+# names asked of every platform (defect 3155): the box's probes left a PDB
+# per run, 159 of them in one worktree's `build/`.
+test "a private binary is discarded with the PDB, the incremental state and the debug folder its link wrote (defect 3155)"
+    dir = "build/selftest-publish-linked"
+    assert !process.remove_tree(dir).is_err()
+    assert !process.mkdir_all(dir + "/probe.1-2.tmp.exe.dSYM/Contents").is_err()
+    stem = dir + "/probe.1-2.tmp"
+
+    for name in [stem + ".exe", stem + ".pdb", stem + ".ilk", stem + ".exe.dSYM/Contents/Info.plist"]
+        assert !write_file(path: name, text: "linked").is_err()
+
+    discard_linked(stem + ".exe")
+    assert process.files_under(dir).must().len() == 0
+    assert !process.path_exists(stem + ".exe.dSYM")
+
+    # A binary with no suffix, as POSIX names one: its PDB is asked by the
+    # whole name, and a name that is not there is no failure.
+    assert !write_file(path: stem, text: "linked").is_err()
+    assert !write_file(path: stem + ".pdb", text: "linked").is_err()
+    discard_linked(stem)
+    assert process.files_under(dir).must().len() == 0
     assert !process.remove_tree(dir).is_err()
 
 test "an author's destination is never kept that way: the failure names it and says why"

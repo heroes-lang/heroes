@@ -226,7 +226,7 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
     publish.discard(errors)
 
     if !linked.started || linked.code != 0
-        publish.discard(binary)
+        publish.discard_linked(binary)
         undefined = value_told.undefined_symbol(said_by_linker, apple: link_flags.apple(t.target))
 
         if undefined.is_err()
@@ -236,7 +236,7 @@ function linked_and_run(t: toolchain.Toolchain, dir: str, object: str, total: i6
             )
         return ok("unlinked " + undefined.must() + "\n")
     findings = runs_of(binary: binary, dir: dir, total: total)
-    publish.discard(binary)
+    publish.discard_linked(binary)
     return canaries_said(findings?)
 
 # Every run of the probe until one finishes, read into findings; a run that
