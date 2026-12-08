@@ -1,0 +1,21 @@
+# Fixed defect 3182, 2026-12-08 (lane b-null; panel 269, the author's
+# decision `4a 5a`): the field shape. A group record whose `cstr` field was
+# built `nullptr` reached C as NULL by value, with no guard at all, where the
+# same NULL at a parameter panicked (b-tail's `s5`, which printed -1). Since
+# `nullptr` is no `cstr`, the construction is `type_mismatch` at the literal,
+# with a guess binding the field `ptr`; `tagged` below is that route, a field
+# C reads NULL from declared `ptr`, and checks clean.
+
+extern "fixedbugs-3182-a-group-records-cstr-field-given-nullptr-is-refused.h"
+    record named
+        name: cstr
+        n: i64
+    record tagged
+        name: ptr
+        n: i64
+    function name_len(v: named) -> i64
+    function tag_len(v: tagged) -> i64
+
+function main()
+    print(name_len(v: named(name: nullptr, n: 0)))  #~ type_mismatch
+    print(tag_len(v: tagged(name: nullptr, n: 0)))

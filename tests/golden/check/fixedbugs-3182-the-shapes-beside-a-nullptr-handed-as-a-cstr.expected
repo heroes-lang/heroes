@@ -1,0 +1,6 @@
+tests/golden/check/fixedbugs-3182-the-shapes-beside-a-nullptr-handed-as-a-cstr.hero:25:16: error[type_mismatch]: expected `cstr`, found `ptr`
+tests/golden/check/fixedbugs-3182-the-shapes-beside-a-nullptr-handed-as-a-cstr.hero:26:11: error[type_mismatch]: expected `cstr`, found `ptr`
+tests/golden/check/fixedbugs-3182-the-shapes-beside-a-nullptr-handed-as-a-cstr.hero:36:19: error[type_mismatch]: expected `cstr`, found `ptr`
+tests/golden/check/fixedbugs-3182-the-shapes-beside-a-nullptr-handed-as-a-cstr.hero:40:19: error[type_mismatch]: expected `cstr`, found `ptr`
+tests/golden/check/fixedbugs-3182-the-shapes-beside-a-nullptr-handed-as-a-cstr.hero:44:9: error[type_mismatch]: expected `cstr`, found `ptr`
+tests/golden/check/fixedbugs-3182-the-shapes-beside-a-nullptr-handed-as-a-cstr.hero:51:24: error[type_mismatch]: expected `cstr`, found `ptr`

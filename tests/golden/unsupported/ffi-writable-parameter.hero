@@ -45,4 +45,4 @@ extern "string.h"
     function strtok(s1: cstr lent, s2: cstr lent) -> cstr  #~ ffi_writable_parameter
 
 function main()
-    print(strtok(s1: "a,b".cstr(), s2: ",".cstr()) == nullptr)
+    print(strtok(s1: "a,b".cstr(), s2: ",".cstr()).validated().is_err())

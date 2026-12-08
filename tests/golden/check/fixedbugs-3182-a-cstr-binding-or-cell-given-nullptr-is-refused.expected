@@ -1,0 +1,2 @@
+tests/golden/check/fixedbugs-3182-a-cstr-binding-or-cell-given-nullptr-is-refused.hero:18:15: error[type_mismatch]: expected `cstr`, found `ptr`
+tests/golden/check/fixedbugs-3182-a-cstr-binding-or-cell-given-nullptr-is-refused.hero:22:19: error[type_mismatch]: expected `cstr`, found `ptr`

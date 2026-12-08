@@ -41,8 +41,12 @@ function contextual(a: ast.Ast, id: i64) -> bool
         .map entries          => entries.entries.len() == 0
         # `nullptr` joined at panel 053, for the reason the other members
         # share: the value exists and the TYPE does not — C's null inhabits
-        # `ptr` and `cstr` alike, so fixing it at `ptr` made `v == nullptr`
-        # unwritable for a `cstr`.
+        # `ptr` and every handle alike. Panel 053 counted `cstr` among them,
+        # so that `v == nullptr` was writable for one; panel 269 (defect
+        # 3182, the author's decision of 2026-12-08) took it out, a literal
+        # null handed to a `cstr` parameter having panicked at every call,
+        # and `v.validated()` failing `null_cstr` is how a `cstr` C handed
+        # back is asked whether it is null.
 
         .null_ptr => true
         .int_lit | .char_lit | .float_lit | .unary => number_literal(a, id) || float_literal(a, id)
@@ -89,7 +93,8 @@ function float_literal(a: ast.Ast, id: i64) -> bool
 # A number literal adopts an integer width and nothing else — without
 # this, `1.5 & 1` produced TWO diagnostics. A float literal adopts a
 # float width and nothing else, disjoint by construction. `nullptr`
-# adopts a pointer and nothing else. The other contextual forms adopt
+# adopts a `ptr` or a handle and nothing else, a `cstr` not among them
+# since panel 269 (`check/null_cstr.hero`). The other contextual forms adopt
 # anything: they have no type at all, so the expectation is the only
 # information there is.
 function adopts(c: state.Checker, a: ast.Ast, decls: [ast.Decl], id: i64, offered: i64) -> bool
@@ -115,17 +120,44 @@ function adopts(c: state.Checker, a: ast.Ast, decls: [ast.Decl], id: i64, offere
 
     if is_null
         return match table.get(c.out.types, offered)
-            .ptr | .cstr => true
+            .ptr => true
             # A HANDLE is a pointer to what the header leaves opaque, so
             # `nullptr` is its null exactly as it is a `ptr`'s; an ordinary
             # record is a value and has none (`handles.hero`, panel 145).
 
-            .named n                                            => handles.is_handle(decls[n.decl])
+            .named n => handles.is_handle(decls[n.decl])
+            # A `cstr` is a C string, and `nullptr` is none (spec § 3; panel
+            # 269): a C parameter that takes NULL is bound `ptr`.
+
+            .cstr                                               => false
             .int_ty | .float_ty | .bool | .str | .unit | .array => false
             .thread_ty | .mailbox_ty                            => false
             .fixed | .map | .fallible | .function_ty            => false
             .case_ty | .failure | .generic | .error             => false
     return true
+
+# `adopts`, asked where the expression stands. Inside the Heroes library, and
+# only there, a `cstr` adopts `nullptr` as well: the library's `validated` is
+# where the language asks whether a `cstr` C handed back is null, the question
+# `null_cstr` answers (panel 089), in Heroes because the runtime's guard aborts
+# on a null `cstr` before any C could ask it. No program reaches that text, and
+# keeping it byte for byte keeps the library every program compiles in
+# unchanged (panel 269). The route not taken, a runtime door reading the
+# `cstr` through its place, rewrites the library's text, which 1,511 of the
+# 1,512 blessed emissions and every `emit` golden carry (`git grep -l`,
+# 2026-12-08).
+function adopts_in(c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], id: i64, offered: i64) -> bool
+    if adopts(c, a, decls, id: id, offered: offered)
+        return true
+
+    if !source.is_library(s, a.exprs[id].span.start) || table.get(c.out.types, offered) != .cstr
+        return false
+
+    return match a.exprs[id].kind
+        .null_ptr                                                                   => true
+        .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit | .name  => false
+        .hole | .unary | .binary | .field | .field_name | .index | .call | .method  => false
+        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => false
 
 ## The value a literal denotes
 
@@ -223,7 +255,9 @@ test "number and float literals adopt disjoint width sets"
     assert !adopts(c, a, no_decls(), id: half, offered: u8_id)
     assert !adopts(c, a, no_decls(), id: one, offered: table.str_ty(c.out.types))
 
-test "nullptr is contextual between ptr and cstr, and nothing else"
+# Panel 053 wrote this test with `cstr` adopting `nullptr`; panel 269 (defect
+# 3182) reversed that half, and the assertion on `cstr` flipped with it.
+test "nullptr is contextual, adopted by a ptr and never by a cstr"
     a: ast.Ast @= ast.new_ast()
     null_id = lit(@a, kind: .null_ptr, start: 0, end: 7)
     assert contextual(a, null_id)
@@ -231,7 +265,7 @@ test "nullptr is contextual between ptr and cstr, and nothing else"
     c: state.Checker @= state.new_checker(out_of: r, expr_count: 1)
     cstr_id = table.intern(@c.out.types, .cstr)
     ptr_id = table.intern(@c.out.types, .ptr)
-    assert adopts(c, a, no_decls(), id: null_id, offered: cstr_id)
+    assert !adopts(c, a, no_decls(), id: null_id, offered: cstr_id)
     assert adopts(c, a, no_decls(), id: null_id, offered: ptr_id)
     assert !adopts(c, a, no_decls(), id: null_id, offered: table.str_ty(c.out.types))
 

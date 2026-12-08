@@ -8,10 +8,12 @@
 
 use ast
 use check/generic_runs
+use check/null_cstr
 use check/state
 use check/table
 use check/type_fit
 use diag
+use resolved
 use source
 use token
 use value_errors
@@ -72,3 +74,13 @@ function shown(@c: state.Checker, s: source.Source, decls: [ast.Decl], expected:
         return
     a_text = state.show(c, s, decls, expected)
     state.push_diagnostic(@c, value_errors.mismatch(expected: a_text, got: got, span: span))
+
+# `nullptr` where the position does not adopt it, told as a `ptr`, which is
+# whose null it is. At a `cstr` the message carries the routes and, where a
+# declaration wrote the `cstr`, a guess rebinding it (`check/null_cstr.hero`,
+# panel 269); a `cstr` is never poisoned, so the order of the two asks is free.
+function null_shown(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Source, decls: [ast.Decl], id: i64, expected: i64)
+    if table.get(c.out.types, expected) == .cstr
+        null_cstr.told(@c, a, r, s, decls, id: id, expected: expected)
+        return
+    shown(@c, s, decls, expected: expected, got: "ptr", span: a.exprs[id].span)

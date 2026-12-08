@@ -8,6 +8,10 @@
 # every one shows in the single number it returns: 65 for the byte, 1000 for the
 # flag, 25 for 2.5, 20000 for the pointer, 300000 for the label, -3 for the
 # signed element.
+#
+# The labels begin null under `rest: zero` since 2026-12-08, where they were
+# built `[nullptr, nullptr]` (panel 269, defect 3182: `nullptr` is `ptr`'s null
+# and no `cstr`'s), so the label's 300000 is still the write's alone.
 
 extern "fixedbugs-a-fixed-array-element-of-every-field-kind-is-written.h"
     record Kinds tag kinds
@@ -27,8 +31,8 @@ function main()
         flags: [false, false],
         xs: [0.0, 0.0],
         ps: [nullptr, nullptr],
-        labels: [nullptr, nullptr],
-        small: [0, 0, 0]
+        small: [0, 0, 0],
+        rest: zero
     )
     k.name[0] @ 65
     k.flags[1] @ true

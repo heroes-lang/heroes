@@ -1,0 +1,22 @@
+# Fixed defect 3182, 2026-12-08 (lane b-null; panel 269, the author's
+# decision `4a 5a`; found by panel 268's ffi-pragmatist). Symptom: a literal
+# `nullptr` handed to a C function's `cstr` parameter was `check` 0 and
+# `build` 0, and the run panicked at that call every time, *a null `cstr` was
+# passed to a C function*, exit 134, even where the C function takes NULL
+# (`len_of` answers -1 for it). Cause: the spec made `nullptr` the null of
+# both `ptr` and `cstr` (panel 053), while the runtime refuses a null `cstr`
+# at every call into C. Repair: `nullptr` is `ptr`'s null, never a `cstr`'s
+# (spec § 3), so the literal is `type_mismatch` where a `cstr` parameter wants
+# it, marked `lent` or not, with a guess binding the parameter `ptr`, the
+# route a C parameter that takes NULL is bound by (spec § 13): `is_null`
+# below, which checks clean.
+
+extern "fixedbugs-3182-a-literal-nullptr-handed-to-a-cstr-parameter-is-no-cstr.h"
+    function len_of(s: cstr lent) -> i64
+    function len_or_none(s: cstr) -> i64
+    function is_null(p: ptr) -> i64
+
+function main()
+    print(len_of(s: nullptr))  #~ type_mismatch
+    print(len_or_none(s: nullptr))  #~ type_mismatch
+    print(is_null(p: nullptr))

@@ -13,6 +13,15 @@
 # What this case pins is the **refusal**, because that is the half a widening
 # breaks first: `nullptr` adopts a pointer and nothing else, so pushing it at a
 # `str` or an `i64` is still one diagnostic rather than two.
+#
+# **Reversed in its `cstr` half on 2026-12-08** (panel 269, the author's
+# decision `4a 5a`, defect 3182), and the case renamed from
+# `ffi-nullptr-is-a-cstr`: `nullptr` is `ptr`'s null and a handle's, never a
+# `cstr`'s, since a literal null handed to a `cstr` parameter compiled and then
+# panicked at that call on every run. `v == nullptr` on a `cstr` is
+# `type_mismatch` again, told at the literal; the choice above is gone all the
+# same, since `v.validated()` asks for null and reads the string in one step,
+# failing `null_cstr` (panel 089). A `ptr` still compares with `nullptr`.
 
 extern "stdlib.h"
     function getenv(name: cstr lent) -> cstr
@@ -20,9 +29,14 @@ extern "stdlib.h"
 function main()
     v = getenv("HOME".cstr())
 
-    # Both comparisons are legal, and neither was before.
-    if v == nullptr
+    # A `cstr` is no longer compared with `nullptr`; `validated` asks instead.
+    if v == nullptr  #~ type_mismatch
         print("unset")
+
+    match v.validated()
+        .ok home => print(home)
+        .err e   => print(e.code)
+
     p: ptr = nullptr
 
     if p == nullptr

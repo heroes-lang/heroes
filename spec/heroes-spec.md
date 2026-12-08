@@ -105,7 +105,7 @@ packages = ["csv", "json"]
 | `{K: V}` | map |
 | `T?` | fallible: a `T`, or an error |
 | `()` | nothing: what a function with no `->` returns |
-| `ptr` `cstr` | an opaque pointer and a C string; `nullptr` is the null of both |
+| `ptr` `cstr` | an opaque pointer and a C string; `nullptr` is `ptr`'s null, never a `cstr`'s |
 | `(function(A) -> B)` | a function value, of any arity; the parentheses are mandatory |
 | `(thread T)` | a running thread whose function answers a `T`; a handle (section 13) with no null, which its `wait` ends |
 | `(mailbox T)` | a queue of `T`s, which every copy of it reaches (section 11) |
@@ -464,7 +464,7 @@ one tag but `void`.
 A group's `constant` has no body: the header holds the value, in a package named by `version` or `git` never a float, a record or one read through an enumerator or object.
 
 `s.cstr()` lends a `str` to C and, like `s.lease()`, aborts on one holding a
-zero byte; outside a group nothing answers `cstr` and no record holds one. `c.validated()` copies one back as a `str?`, and a
+zero byte; outside a group nothing answers `cstr` and no record holds one, and a parameter or field C takes NULL at is a `ptr`. `c.validated()` copies one back as a `str?`, and a
 null one fails `null_cstr`; `f.validated_bytes()` does the same for a field of
 bytes, reading to its first zero or the whole field, and for a `[u8]` every
 byte, and either fails `not_text`.

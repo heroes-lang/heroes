@@ -53,7 +53,7 @@ function look_maybe(p: kinds.Pointed?) -> i64
     return 1
 
 function look_text(c: cstr) -> i64
-    if c == nullptr
+    if c.validated().is_err()
         return 0
     return 1
 

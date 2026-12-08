@@ -1,0 +1,34 @@
+# Fixed defect 3182, 2026-12-08 (lane b-null; panel 269, the author's
+# decision `4a 5a`): the binding shape. `c: cstr = nullptr` handed on to C
+# panicked at the call exactly as the literal did, where only the run could
+# know (b-tail's `s3`); and the cell C writes a pointer into through `@`,
+# `tail: cstr @= nullptr`, the shape eight tracked files held that day, is the
+# same literal at a `cstr`. Both are `type_mismatch` at the literal, with the note
+# naming the routes and no fix: a binding names no declaration of C's to
+# rebind. The route is `round_trip`'s: the out-parameter bound `@tail: ptr`,
+# its cell `ptr`, and the reader of what C wrote taking a `ptr` too.
+
+extern "fixedbugs-3182-a-cstr-binding-or-cell-given-nullptr-is-refused.h"
+    function len_of(s: cstr) -> i64
+    function tail_after(s: cstr lent, @tail: cstr)
+    function len_of_any(s: ptr) -> i64
+    function tail_after_any(s: cstr lent, @tail: ptr)
+
+function bound()
+    c: cstr = nullptr  #~ type_mismatch
+    print(len_of(s: c))
+
+function a_cell_c_writes()
+    tail: cstr @= nullptr  #~ type_mismatch
+    tail_after(s: "abc".cstr(), tail: @tail)
+    print(len_of(s: tail))
+
+function round_trip()
+    tail: ptr @= nullptr
+    tail_after_any(s: "abc".cstr(), tail: @tail)
+    print(len_of_any(s: tail))
+
+function main()
+    bound()
+    a_cell_c_writes()
+    round_trip()

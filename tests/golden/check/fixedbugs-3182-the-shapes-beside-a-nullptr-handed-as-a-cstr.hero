@@ -1,0 +1,61 @@
+# Fixed defect 3182, 2026-12-08 (lane b-null; panel 269, the author's
+# decision `4a 5a`): the shapes beside its reproducer, each one cause, a
+# `cstr` offered to `nullptr`, each checked clean before the repair. A `cstr`
+# C handed back compared with `nullptr`, in either order, panel 053's reason
+# for making `nullptr` the null of both, told at the literal as every other
+# position tells it; an array's element; a parameter of a function of this
+# program; an `if`'s branch; a generic's argument whose type the other
+# argument settles at `cstr`. The route for the comparison is `asked`'s:
+# `c.validated()`, which fails `null_cstr`. A `ptr` compared with `nullptr`
+# stays quiet.
+
+extern "fixedbugs-3182-the-shapes-beside-a-nullptr-handed-as-a-cstr.h"
+    function name_or_null(k: i64) -> cstr
+    function len_of(s: cstr) -> i64
+
+function wrap(s: cstr) -> i64
+    return len_of(s: s)
+
+function first<T>(x: T, y: T) -> T
+    _ = y
+    return x
+
+function compared()
+    c = name_or_null(k: 0)
+    print(c == nullptr)  #~ type_mismatch
+    print(nullptr != c)  #~ type_mismatch
+    p: ptr = nullptr
+    print(p == nullptr)
+
+function asked()
+    match name_or_null(k: 0).validated()
+        .ok text => print(text)
+        .err e   => print(e.code)
+
+function an_element()
+    xs: [cstr] = [nullptr]  #~ type_mismatch
+    print(len_of(s: xs[0]))
+
+function a_parameter_of_this_program()
+    print(wrap(s: nullptr))  #~ type_mismatch
+
+function a_branch(k: i64)
+    c: cstr = if k > 5
+        nullptr  #~ type_mismatch
+    else
+        name_or_null(k: 1)
+    print(len_of(s: c))
+
+function a_generic()
+    l: cstr @= "a".lease()
+    c: cstr = first(x: nullptr, y: l)  #~ type_mismatch
+    print(len_of(s: c))
+    end_lease(@l)
+
+function main()
+    compared()
+    asked()
+    an_element()
+    a_parameter_of_this_program()
+    a_branch(k: args().len())
+    a_generic()

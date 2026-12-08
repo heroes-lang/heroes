@@ -21,7 +21,7 @@ extern "string.h"
     function strtok(target: cstr lent, sep: cstr lent, pad: cstr lent) -> cstr  #~ ffi_call_shape
 
 function main()
-    print(strtok(target: "a,b".cstr(), sep: ",".cstr(), pad: "".cstr()) == nullptr)
+    print(strtok(target: "a,b".cstr(), sep: ",".cstr(), pad: "".cstr()).validated().is_err())
 
 # NOTE, 2026-10-07 (lane b13-w411): this binding carries a second mistake,
 # and it is told after the first, on purpose. C11's `strtok` writes its first

@@ -43,6 +43,9 @@ extern "pwd.h"
         pw_name: cstr
         pw_dir: cstr
 
+extern "stdlib.h"
+    function getenv(name: cstr lent) -> cstr
+
 function main()
     # Two shapes: a null field, and a record with two non-const members rather
     # than one, since the repair is per field.
@@ -56,7 +59,14 @@ function main()
     # on a lend and a lease name, not on every `cstr`. The refused shape lives
     # in `tests/golden/check/ffi-a-lend-parked-in-a-group-record.hero` now, and
     # the emitted cast this case guards is what the two lines below still show.
-    empty = Passwd(pw_name: nullptr, pw_dir: nullptr)
-    print(empty.pw_name == nullptr)
-    filled = Passwd(pw_name: nullptr, pw_dir: nullptr)
-    print(filled.pw_dir == nullptr)
+    #
+    # **AND THE NULL FIELD COMES FROM C SINCE 2026-12-08** (panel 269, defect
+    # 3182): `nullptr` is `ptr`'s null and no `cstr`'s, so the fields take what
+    # `getenv` hands back, null for a name nobody sets, each still written
+    # through the cast; `validated` asks the null that `== nullptr` asked.
+    unset = getenv(name: "HEROES_NO_SUCH_VARIABLE".cstr())
+    empty = Passwd(pw_name: unset, pw_dir: unset)
+    print(empty.pw_name.validated().is_err())
+    home = getenv(name: "HOME".cstr())
+    filled = Passwd(pw_name: home, pw_dir: home)
+    print(filled.pw_dir.validated().is_err())

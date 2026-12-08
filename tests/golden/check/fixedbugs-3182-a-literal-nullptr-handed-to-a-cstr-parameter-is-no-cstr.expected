@@ -1,0 +1,2 @@
+tests/golden/check/fixedbugs-3182-a-literal-nullptr-handed-to-a-cstr-parameter-is-no-cstr.hero:20:21: error[type_mismatch]: expected `cstr`, found `ptr`
+tests/golden/check/fixedbugs-3182-a-literal-nullptr-handed-to-a-cstr-parameter-is-no-cstr.hero:21:26: error[type_mismatch]: expected `cstr`, found `ptr`

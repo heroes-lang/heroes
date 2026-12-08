@@ -2,12 +2,18 @@
 # keep. A cell that does not hold a lease, `nullptr` or a parameter, is still
 # told it is not such a cell, with its `@` or without it, since the `@` is not
 # what is wrong there. This case pins it; it was not red on the base.
+#
+# The cell holds a `cstr` C hands back since 2026-12-08, where it held
+# `nullptr` (panel 269, defect 3182: `nullptr` is `ptr`'s null and no `cstr`'s).
+
+extern "string.h"
+    function strerror(code: i32) -> cstr
 
 function free(@p: cstr)
     end_lease(@p)  #~ end_lease_of_no_lease
 
 function main()
-    d: cstr @= nullptr
+    d: cstr @= strerror(code: 0)
     end_lease(@d)  #~ end_lease_of_no_lease
     end_lease(d)  #~ end_lease_of_no_lease
     free(@d)

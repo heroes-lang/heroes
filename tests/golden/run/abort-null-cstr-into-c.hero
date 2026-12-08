@@ -13,6 +13,11 @@
 # `nullptr` takes the type its context asks for — the other half of the same
 # sitting. This case deliberately omits it, which is what makes it an abort case.
 # Fixed defect: `docs/panel/053`, 2026-08-14.
+#
+# Corrected 2026-12-08 (panel 269, defect 3182): `nullptr` is `ptr`'s null and
+# no `cstr`'s, so the check the author should write is `absent.validated()`,
+# failing `null_cstr`, and the line at the end asks it of the second call's
+# answer, which the abort comes before.
 
 extern "string.h"
     function strstr(haystack: cstr lent, needle: cstr lent) -> cstr
@@ -30,5 +35,5 @@ function main()
     # `__attribute_pure__`, so `_ = strstr(…)` is `-Wunused-value` on Linux and
     # not on Darwin — a warning the harness forbids, and one more fact about this
     # project that only two platforms together could have told it.
-    if strstr(haystack: absent, needle: "y".cstr()) == nullptr
+    if strstr(haystack: absent, needle: "y".cstr()).validated().is_err()
         print("unreachable")

@@ -10,5 +10,5 @@ function main()
     print("before")
     absent = strstr(haystack: "abc".cstr(), needle: "zzz".cstr())
 
-    if strstr(haystack: absent, needle: "y".cstr()) == nullptr
+    if strstr(haystack: absent, needle: "y".cstr()).validated().is_err()
         print("unreachable")

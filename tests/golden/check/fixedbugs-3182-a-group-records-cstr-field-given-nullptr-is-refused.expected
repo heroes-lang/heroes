@@ -1,0 +1,1 @@
+tests/golden/check/fixedbugs-3182-a-group-records-cstr-field-given-nullptr-is-refused.hero:20:35: error[type_mismatch]: expected `cstr`, found `ptr`
