@@ -11,8 +11,15 @@
 #
 # **Asked only where a unit reads other headers than the one file**: a
 # program whose modules' units read the one file's headers, every program
-# of one module among them, is the units' program by construction, and costs
-# nothing more. Elsewhere, two questions, each clang's:
+# of one module among them, costs nothing more. It is not the units' program
+# by construction, as this said until 2026-12-08: an object of static or
+# thread storage a header defines is one object in each unit that reads it
+# and one in the file, so two modules' doors over one printed `0` from the
+# units and `42` from the file (panel 268, defect 3175). That program is
+# refused, `--emit-c` included, whose rounds refuse a declaration two units'
+# `-O0` code holds (`cli/held_twice.hero`); what is left between the two is
+# a `static const` object's address, and code a header runs at load.
+# Elsewhere, two questions, each clang's:
 #
 # - **the file compiles**, `-fsyntax-only` under the units' own words; where
 #   clang refuses two groups' headers together, the two modules and their

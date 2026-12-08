@@ -1,0 +1,20 @@
+extern "fixedbugs-3175-st.h"
+    record Box
+        v: i64
+    function st_set(v: i64)
+    function st_get() -> i64
+
+extern "fixedbugs-3175-st-def.h"
+    function st_def_present() -> i64
+
+# Writes the header's counter through this module's unit.
+function put(v: i64)
+    st_set(v: v)
+
+# Reads it through this module's unit.
+function get() -> i64
+    return st_get()
+
+# A record of this module's group.
+function boxed(v: i64) -> Box
+    return Box(v: v)

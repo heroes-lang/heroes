@@ -3189,6 +3189,17 @@ and no function a later group binds, and no external name the C library or the r
 definition takes the calls of a later declaration of its name (defect 3177) and an external one replaces the
 library's for the whole program (defect 3178).
 
+**Corrected 2026-12-08, defect 3175**: *the compiler does not yet refuse it* is false of the objects since that
+day. Once the units compile and before anything links, `--emit-c`'s round included, a unit whose header list
+defines an object of static or thread storage is compiled once more at `-O0` with its debug information, and a
+declaration, its file and line, that the code of two units holds as a modifiable object of internal linkage is
+refused `ffi_defined_twice`, the object, its storage and the modules named, the note giving the three routes above
+(`cli/held_twice.hero`, `cli/held_ir.hero`). Keyed by the declaration, so two headers each defining a `static` of
+one name build; asked of the code, so an object no unit's code keeps builds; and a `static const` object, which
+each unit holds as a constant of one value, builds too, its address the one thing two units see differently
+(`k-ident`, the residue panel 268's compiler-engineer wrote down). The function a header runs at load is still
+defect 3179's.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes

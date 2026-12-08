@@ -1,0 +1,15 @@
+# fixedbugs, defect 3175, lane blk-units, 2026-12-08 (panel 268's R2; the
+# compiler-engineer's `q2b`).
+#
+# `rd` names no header holding the object: its header includes the one that
+# does, so `rd`'s unit reads it all the same and holds a copy where its door
+# reaches it. Until 2026-12-08 it built at exit 0 and printed `0` for `42`.
+# Told on the group naming the file that defines the object.
+use rd
+
+extern "fixedbugs-3175-st.h"  #~ ffi_defined_twice
+    function st_set(v: i64)
+
+function main()
+    st_set(v: 42)
+    print(rd.get())

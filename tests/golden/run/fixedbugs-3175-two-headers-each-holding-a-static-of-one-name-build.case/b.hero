@@ -1,0 +1,6 @@
+extern "fixedbugs-3175-b.h"
+    function b_bump() -> i64
+
+# Bumps the second header's own counter.
+function bump() -> i64
+    return b_bump()

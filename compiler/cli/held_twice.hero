@@ -1,0 +1,284 @@
+# A header's own state that two modules' units each hold a copy of, told
+# once the units compile and before anything links, as `ffi_defined_twice`
+# (design.md §4.19, §1.12; panel 268's R2 and its paragraph on defect 3175's
+# refusal, provisional, author ratification pending; the author's words of
+# 2026-12-08, *no useless sittings*, which make it a widening of that code
+# and no new one; defect 3175).
+#
+# **A header's text is compiled into every unit that reads it** (panel 268's
+# R1): the unit of each module whose group names it or a header that
+# includes it, and of each module that spells one of its groups' records. So
+# an object of static or thread storage it defines, at file scope or inside a
+# function, is one object in each, and two modules' doors over `static
+# int64_t counter;` printed `0` for `42` under `build`, `run`, `-O2` and
+# `--sanitize`, at exit 0, while `--emit-c`'s one file, holding one copy,
+# printed `42`: two programs. Panel 202's checks passed it by ruling
+# (`cli/two_ways.hero`, a `static` definition each unit's own) and by reach
+# (`cli/defined_twice.hero`, which reads external definitions alone).
+#
+# **What is refused is a declaration two units' `-O0` code holds**
+# (`cli/held_ir.hero`), never a name and never a reach: the panel's census,
+# 108 root builds of the tracked programs, found two programs whose header
+# holding such an object two units read, `releaser108` and `structtag`,
+# each with one live copy and correct, and the reach by bound bodies refused
+# the first. **Asked only where it can be true**: where two or more units
+# read headers of the program's own and clang's dump of a list of them holds
+# a declaration of static or thread storage at any depth, its answer kept
+# under everything it depends on as `cli/two_ways_ask.hero` keeps a list;
+# the compiler's own build reads no such header and pays nothing
+# (`holds_state`).
+
+use ast
+use bytes
+use cli/compile
+use cli/compiling
+use cli/defined_twice
+use cli/digest
+use cli/dump_tops
+use cli/held_ir
+use cli/held_text
+use cli/io
+use cli/kept
+use cli/libraries
+use cli/probing
+use cli/process
+use cli/settled
+use cli/stood
+use cli/strings
+use cli/toolchain
+use cli/two_ways
+use cli/value_run
+use diag
+use emit/externs as emit_externs
+use source
+use token
+
+# The round's verdict: `ok()` where no declaration is held twice, the
+# diagnostics staged where one is, the compiler's own failure where a unit
+# could not be read again.
+function judged(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, planned: probing.Planned, units: [value_run.Unit]) -> ()?
+    found = told(t, options, art, s, site, planned: planned, units: units)
+
+    match found
+        .err e =>
+            io.eprint(text: "internal error: " + e.msg)
+            return fail(code: "failed", msg: "reading what each unit holds is the compiler's own failure")
+        .ok list =>
+            if list.len() > 0
+                _ = compile.stage(list, s, permissive: false).is_err()
+                return fail(code: "diagnostics", msg: "a header's own state is held by two units")
+
+    return ok()
+
+# One diagnostic per declaration two or more units hold, in the order of the
+# declarations' keys.
+function told(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, planned: probing.Planned, units: [value_run.Unit]) -> [diag.Diagnostic]?
+    out: [diag.Diagnostic] @= []
+    gate = gated(t, planned.probings)
+
+    if keys(gate).len() < 2
+        return ok(out)
+    holders: {str: [str]} @= {}
+    first: {str: held_ir.Held} @= {}
+
+    for one in units
+        if gate[one.module].is_err()
+            continue
+
+        for plan in planned.plans
+            if plan.module == one.module
+                under = settled.unit_under(t, options, site, s: s, decls: art.decls, plan: plan)
+                list = held_ir.held(t, tu_text: one.text, object: one.reads, under: under, read: read_of(planned.probings, module: one.module))?
+
+                for each in list
+                    key = held_ir.key_of(each)
+
+                    if first[key].is_err()
+                        first[key] @ each
+                    holders[key] @ holders[key].default([]).push(one.module)
+
+    # ORDER: by key, as `sort` orders a `str`, so a program's refusals read
+    # alike on every run.
+    for key in sort(keys(holders))
+        modules = holders[key].must()
+
+        if modules.len() >= 2
+            out @ out.push(diagnostic(s, decls: art.decls, one: first[key].must(), modules: modules))
+
+    return ok(out)
+
+# The rows of what the headers of `module`'s unit reach (`compiling.reads`).
+function read_of(probings: [probing.Probing], module: str) -> str
+    for one in probings
+        for each in one.modules
+            if each == module && !one.probe.is_err()
+                return one.probe.must().read.default("")
+
+    return ""
+
+# The modules whose units read a header of the program's own that holds
+# state, where two or more units read such headers at all.
+function gated(t: toolchain.Toolchain, probings: [probing.Probing]) -> {str: bool}
+    out: {str: bool} @= {}
+    lists = two_ways.own_headers(probings)
+    units: i64 @= 0
+
+    for one in lists
+        units @ units + one.modules.len()
+
+    if units < 2
+        return out
+
+    for one in lists
+        if stateful(t, probe: one.probe.must())
+            for module in one.modules
+                out[module] @ true
+
+    return out
+
+# Whether clang's dump of a unit of these headers alone holds a declaration
+# of static or thread storage, kept under the words, the unit's text and
+# what the headers resolve to and hold.
+function stateful(t: toolchain.Toolchain, probe: compiling.Probe) -> bool
+    text = compiling.include_lines(probe.headers)
+    key = digest.digest(
+        t.fingerprint + "|held|" + t.compiler_key + "|" + text + "|words:" + libraries.key_text(probe.words) + "|reads:" + probe.read.must() + "|" + t.runtime_key
+    )
+    dir = t.build + "/held-" + key
+    path = dir + "/facts.txt"
+    known = kept.read(path)
+
+    if !known.is_err()
+        return known.must() == "state"
+    by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
+    dumped = defined_twice.dump_of(t, probe)
+
+    if dumped.is_err() || process.mkdir_all(dir).is_err()
+        return !dumped.is_err() && holds_state(dumped.must())
+    said = facts_of(dumped.must())
+
+    # Kept only where the files the key names stood still (defect 3129).
+    _ = stood.kept_if_held(path: path, text: said, by: by).is_err()
+    return said == "state"
+
+function facts_of(dumped: str) -> str
+    if holds_state(dumped)
+        return "state"
+    return "none"
+
+# Whether a dump holds a `VarDecl` of static or thread storage a unit
+# defines for itself, at any depth: clang writes `static` after its type,
+# beside `tls` for thread storage. A `tls` alone is external, `extern` or a
+# definition every unit names alike, which `cli/defined_twice.hero` reads:
+# the compiler's own `hero_compiler.h` declares `hero_cb_current` so, and
+# with `tls` counted the compiler's build compiled 26 units once more.
+function holds_state(dumped: str) -> bool
+    start: i64 @= 0
+
+    while true
+        at = bytes.locate(text: dumped, needle: "-VarDecl ", from: start)
+
+        if at.is_err()
+            return false
+        stop: i64 @= at.must()
+
+        while stop < dumped.len() && dumped[stop] != '\n'
+            stop @ stop + 1
+
+        if at.must() > 0
+            for word in dump_tops.top_of(dumped.slice(from: at.must() - 1, to: stop)).flags
+                if word == "static"
+                    return true
+        start @ stop
+
+    return false
+
+# The diagnostic, on a group whose header names the file, of a module that
+# holds a copy where one does.
+function diagnostic(s: source.Source, decls: [ast.Decl], one: held_ir.Held, modules: [str]) -> diag.Diagnostic
+    group = group_for(s, decls, path: one.path, modules: modules)
+    named: str @= "`" + one.name + "`"
+
+    if one.scope != ""
+        named @ "`" + one.name + "`, inside `" + one.scope + "`,"
+    storage: str @= "static"
+
+    if one.marked
+        storage @ "thread"
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_defined_twice",
+        message: named + " is defined in `" + shown(s, decls, one: one) + "` line " + one.row.to_str() + ", an object of " + storage + " storage, and the units of " + defined_twice.named(s, modules: modules) + " each hold a copy of their own: a value one module's C writes there is not the value another module's C reads",
+        span: group
+    )
+    d.notes @ d.notes.push(STATE_NOTE)
+    return d
+
+# What a header's state is, and where the state a door needs lives instead
+# (panel 268's R2): the note of every object two units hold.
+constant STATE_NOTE: str
+    "an object of static or thread storage a header defines, at file scope or inside a function, is one object in each unit whose C reads the header, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: the state a door needs lives in the program, handed to the door by pointer, or in a header one unit alone reads, the other modules calling its doors through that module's functions, or in one object the header declares `extern` and a second header defines, which one unit alone reads"
+
+# The file as a group spells it where a group's header is that file, else as
+# clang named it.
+function shown(s: source.Source, decls: [ast.Decl], one: held_ir.Held) -> str
+    for group in groups(s, decls)
+        spelled = emit_externs.unquoted(s, span: group.span)
+
+        if spells(path: one.path, spelled: spelled)
+            return spelled
+
+    return one.shown
+
+# Whether a group's header string names the file at `path`.
+function spells(path: str, spelled: str) -> bool
+    whole = held_text.canonical(path: spelled, directory: "")
+    return path == whole || strings.ends_with(text: path, suffix: "/" + whole)
+
+# One group of the program: its header string's span and its module.
+record Group
+    span: token.Span
+    module: str
+
+# Every group's header string, each function's and constant's, in the order
+# the source holds them.
+function groups(s: source.Source, decls: [ast.Decl]) -> [Group]
+    out: [Group] @= []
+
+    for decl in decls
+        header: token.Span? @= fail(code: "none", msg: "no group")
+
+        match decl.kind
+            .function_decl fd                         => header @ fd.value.header
+            .constant_decl k                          => header @ k.header
+            .record_decl | .variant_decl | .test_decl => continue
+
+        if !header.is_err()
+            out @ out.push(Group(span: header.must(), module: source.component_at(s, offset: header.must().start)))
+
+    return out
+
+# The group a refusal stands on: one naming the file in a module that holds
+# a copy, else one naming it anywhere, else any group of such a module,
+# else the first group.
+function group_for(s: source.Source, decls: [ast.Decl], path: str, modules: [str]) -> token.Span
+    every = groups(s, decls)
+
+    for mine in [true, false]
+        for group in every
+            if (!mine || holds(modules, one: group.module)) && spells(path: path, spelled: emit_externs.unquoted(s, span: group.span))
+                return group.span
+
+    for group in every
+        if holds(modules, one: group.module)
+            return group.span
+
+    if every.len() > 0
+        return every[0].span
+    return token.Span(start: 0, end: 0)
+
+function holds(list: [str], one: str) -> bool
+    for each in list
+        if each == one
+            return true
+
+    return false

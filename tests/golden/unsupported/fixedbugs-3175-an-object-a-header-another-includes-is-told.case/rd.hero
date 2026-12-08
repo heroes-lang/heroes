@@ -1,0 +1,6 @@
+extern "fixedbugs-3175-rd.h"
+    function rd_get() -> i64
+
+# Reads the counter through a header that includes the one defining it.
+function get() -> i64
+    return rd_get()

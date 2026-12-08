@@ -152,6 +152,15 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   and modules named (`cli/defined_twice.hero`); until then the link said
   *duplicate symbol* at exit 2, and a tentative one linked on this Mac and
   not on Linux.
+  **Widened 2026-12-08 by defect 3175** (panel 268's R2, with no new code),
+  moving the line between accepted and refused on robustness's rank: an
+  object of static or thread storage a header defines, at file scope or
+  inside a function, that the `-O0` code of two units holds as a modifiable
+  object of internal linkage, keyed by its declaration's file and line read
+  from each unit's debug information (`cli/held_twice.hero`,
+  `cli/held_ir.hero`); until then it built at exit 0 and one module's door
+  read `0` where another's had written `42`. A `static const` object passes,
+  its address the one difference (design.md §4.19).
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads

@@ -1,0 +1,6 @@
+extern "fixedbugs-3175-lease.h"
+    function lease_name()
+
+# Names the lease through this module's unit.
+function name()
+    lease_name()

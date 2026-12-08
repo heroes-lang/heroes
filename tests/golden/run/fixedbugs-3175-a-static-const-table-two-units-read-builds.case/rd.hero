@@ -1,0 +1,6 @@
+extern "fixedbugs-3175-table.h"
+    function table_at(i: i64) -> i64
+
+# Reads the header's table through this module's unit.
+function at(i: i64) -> i64
+    return table_at(i: i)

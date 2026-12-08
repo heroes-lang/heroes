@@ -1,0 +1,7 @@
+extern "fixedbugs-3175-st.h"
+    function st_get() -> i64
+    function st_bump() -> i64
+
+# Bumps the counter inside `st_bump`; `st_get` is bound here and never called.
+function bump() -> i64
+    return st_bump()

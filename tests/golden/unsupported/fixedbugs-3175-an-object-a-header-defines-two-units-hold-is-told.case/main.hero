@@ -1,0 +1,20 @@
+# fixedbugs, defect 3175, lane blk-units, 2026-12-08 (panel 268's R2; the
+# compiler-engineer's `q2a`).
+#
+# A header holds `static int64_t counter;` at file scope and a `static` object
+# inside `st_bump`, and two modules reach both through doors: each module's
+# unit holds a copy of each, so `wr.put(v: 42)` wrote one `counter` and
+# `st_get` read the other. Until 2026-12-08 the program built at exit 0 and
+# printed `0` and `2` for `42` and `3`, under `build`, `run`, `-O2` and
+# `--sanitize`, while `--emit-c`'s one file printed `42` and `3`. Told before
+# anything links, each object by its declaration.
+use wr
+
+extern "fixedbugs-3175-st.h"  #~ ffi_defined_twice ffi_defined_twice
+    function st_get() -> i64
+    function st_bump() -> i64
+
+function main()
+    wr.put(v: 42)
+    print(st_get())
+    print(wr.bump() + st_bump())

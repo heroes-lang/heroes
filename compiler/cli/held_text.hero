@@ -1,0 +1,188 @@
+# The pieces of LLVM's text `cli/held_ir.hero` reads, and the paths it
+# compares (design.md §4.19; defect 3175): a line's words, a metadata node's
+# fields, its quoted text unescaped, and a file named relative to the
+# directory clang compiled in or whole, read as one path. Split out of
+# `cli/held_ir.hero` along the seam between reading LLVM's words and asking
+# what a unit holds.
+
+use bytes
+use cli/strings
+
+# A text's lines, each without its `\n` or a `\r` before it.
+function rows_of(text: str) -> [str]
+    out: [str] @= []
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at <= text.len()
+        if at == text.len() || text[at] == '\n'
+            stop: i64 @= at
+
+            if stop > start && text[stop - 1] == '\r'
+                stop @ stop - 1
+            out @ out.push(text.slice(from: start, to: stop))
+            start @ at + 1
+        at @ at + 1
+
+    return out
+
+# The parts of `row` between each `cut` byte, empty ones kept.
+function parts_of(row: str, cut: u8) -> [str]
+    out: [str] @= []
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at <= row.len()
+        if at == row.len() || row[at] == cut
+            out @ out.push(row.slice(from: start, to: at))
+            start @ at + 1
+        at @ at + 1
+
+    return out
+
+# A name of LLVM's text from `from`: up to a byte no name holds.
+function name_at(row: str, from: i64) -> str
+    stop: i64 @= from
+
+    while stop < row.len() && (bytes.is_alnum(row[stop]) || row[stop] == '_' || row[stop] == '.' || row[stop] == '$')
+        stop @ stop + 1
+
+    return row.slice(from: from, to: stop)
+
+# The metadata a line attaches as its `!dbg`, `""` where it attaches none.
+function dbg_of(row: str) -> str
+    at = bytes.locate(text: row, needle: "!dbg !", from: 0)
+
+    if at.is_err()
+        return ""
+    stop: i64 @= at.must() + 5
+
+    while stop + 1 < row.len() && bytes.is_digit(row[stop + 1])
+        stop @ stop + 1
+
+    return row.slice(from: at.must() + 5, to: stop + 1)
+
+# A field of a metadata node, `name: value`: a quoted one unescaped, a
+# reference or a number as written; `""` where the node has none.
+function field(node: str, name: str) -> str
+    start: i64 @= -1
+
+    for opening in ["(", " "]
+        at = bytes.locate(text: node, needle: opening + name + ": ", from: 0)
+
+        if start < 0 && !at.is_err()
+            start @ at.must() + name.len() + 3
+
+    if start < 0
+        return ""
+
+    if start < node.len() && node[start] == '"'
+        stop: i64 @= start + 1
+
+        while stop < node.len() && node[stop] != '"'
+            stop @ stop + 1
+
+        return unescaped(node.slice(from: start + 1, to: stop))
+    stop: i64 @= start
+
+    while stop < node.len() && node[stop] != ',' && node[stop] != ')'
+        stop @ stop + 1
+
+    return node.slice(from: start, to: stop)
+
+# LLVM's quoted text, each `\XX` the byte it writes.
+function unescaped(text: str) -> str
+    out: [u8] @= []
+    at: i64 @= 0
+
+    while at < text.len()
+        if text[at] == '\\' && at + 2 < text.len() && hex(text[at + 1]) && hex(text[at + 2])
+            out @ out.push((hex_value(text[at + 1]) * 16 + hex_value(text[at + 2])).to_u8().must())
+            at @ at + 3
+        else
+            out @ out.push(text[at])
+            at @ at + 1
+
+    return out.validated_bytes().default(text)
+
+function hex(b: u8) -> bool
+    return b >= '0' && b <= '9' || b >= 'a' && b <= 'f' || b >= 'A' && b <= 'F'
+
+function hex_value(b: u8) -> i64
+    if b >= '0' && b <= '9'
+        return (b - '0').to_i64().must()
+
+    if b >= 'a' && b <= 'f'
+        return (b - 'a').to_i64().must() + 10
+    return (b - 'A').to_i64().must() + 10
+
+# A path with `/` between its parts, `.` parts gone and each `..` taking the
+# part before it, joined to `directory` where it is relative and one is
+# given: a file clang names relative to the directory it compiled in and one
+# it names whole are then one.
+function canonical(path: str, directory: str) -> str
+    whole: str @= slashed(path)
+
+    if directory != "" && !absolute(whole)
+        whole @ slashed(directory) + "/" + whole
+    parts: [str] @= []
+
+    for part in parts_of(whole, cut: '/')
+        if part == "." || part == "" && parts.len() > 0
+            continue
+
+        if part == ".." && parts.len() > 0 && parts[parts.len() - 1] != ".." && parts[parts.len() - 1] != ""
+            parts @ parts.slice(from: 0, to: parts.len() - 1)
+        else
+            parts @ parts.push(part)
+
+    return parts.join("/")
+
+function absolute(path: str) -> bool
+    return path.len() > 0 && path[0] == '/' || path.len() > 2 && path[1] == ':' && path[2] == '/'
+
+function slashed(path: str) -> str
+    out: [str] @= []
+
+    for ch in path.chars()
+        if ch == "\\"
+            out @ out.push("/")
+        else
+            out @ out.push(ch)
+
+    return out.join("")
+
+# A path's last part.
+function base_name(path: str) -> str
+    cut: i64 @= path.len()
+
+    while cut > 0 && path[cut - 1] != '/'
+        cut @ cut - 1
+
+    return path.slice(from: cut, to: path.len())
+
+# `path` from `directory` where it stands under it, else whole.
+function under(path: str, directory: str) -> str
+    if directory != "" && path.len() > directory.len() + 1 && strings.starts_with(text: path, prefix: directory + "/")
+        return path.slice(from: directory.len() + 1, to: path.len())
+    return path
+
+## Tests
+
+test "a path named from the directory clang compiled in and one named whole are one"
+    assert canonical(path: "./st.h", directory: "/w/p") == "/w/p/st.h"
+    assert canonical(path: "/w/p/./sub/../st.h", directory: "") == "/w/p/st.h"
+    assert canonical(path: "sub\\st.h", directory: "C:\\w") == "C:/w/sub/st.h"
+    assert canonical(path: "../x.h", directory: "") == "../x.h"
+    assert under(path: "/w/p/st.h", directory: "/w/p") == "st.h"
+    assert under(path: "/q/st.h", directory: "/w/p") == "/q/st.h"
+
+test "a metadata node's fields are read, a quoted one unescaped"
+    node = "distinct !DIGlobalVariable(name: \"n\", scope: !20, file: !21, line: 9, isLocal: true)"
+    assert field(node: node, name: "name") == "n"
+    assert field(node: node, name: "scope") == "!20"
+    assert field(node: node, name: "line") == "9"
+    assert field(node: node, name: "type") == ""
+    assert field(node: "!DIFile(filename: \"C:\\5Cw\\5Cst.h\", directory: \"\")", name: "filename") == "C:\\w\\st.h"
+    assert dbg_of("@counter = internal global i64 0, align 8, !dbg !33") == "!33"
+    assert name_at("ptr @st_init, ptr null", from: 5) == "st_init"

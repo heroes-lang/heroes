@@ -1,0 +1,15 @@
+# fixedbugs, defect 3175, lane blk-units, 2026-12-08 (panel 268's R2; the
+# compiler-engineer's `q2tls`).
+#
+# The header's object is `static _Thread_local`, an object of thread storage:
+# one per thread, and one per unit too, so on the one thread `main` runs the
+# value `wr` writes is not the value `main` reads. Until 2026-12-08 it built
+# at exit 0 and printed `0` for `7`. Told as an object of thread storage.
+use wr
+
+extern "fixedbugs-3175-tls.h"  #~ ffi_defined_twice
+    function tls_get() -> i64
+
+function main()
+    wr.put(v: 7)
+    print(tls_get())

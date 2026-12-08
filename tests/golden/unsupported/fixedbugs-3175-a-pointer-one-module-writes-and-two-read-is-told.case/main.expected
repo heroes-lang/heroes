@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `label` is defined in `fixedbugs-3175-lease.h` line 5, an object of static storage, and the units of `main`, `th` and `wr` each hold a copy of their own: a value one module's C writes there is not the value another module's C reads
+  at tests/golden/unsupported/fixedbugs-3175-a-pointer-one-module-writes-and-two-read-is-told.case/main.hero:11:8
+     |
+  11 | extern "fixedbugs-3175-lease.h"  #~ ffi_defined_twice
+     |        ^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an object of static or thread storage a header defines, at file scope or inside a function, is one object in each unit whose C reads the header, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: the state a door needs lives in the program, handed to the door by pointer, or in a header one unit alone reads, the other modules calling its doors through that module's functions, or in one object the header declares `extern` and a second header defines, which one unit alone reads

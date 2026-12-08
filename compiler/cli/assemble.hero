@@ -28,6 +28,7 @@
 # reaches the second round and pays nothing.
 
 use cli/compile
+use cli/held_twice
 use cli/probing
 use cli/round_link
 use cli/settled
@@ -243,6 +244,14 @@ function per_module(t: toolchain.Toolchain, options: compile.Options, art: compi
 
     if values.is_err()
         return Round(verdict: values, refusals: [], binary: "", modules: [], units: [])
+
+    # A header's own state two units each hold a copy of, read from each
+    # unit's `-O0` code (`cli/held_twice.hero`, defect 3175): told once the
+    # units compile and before anything links, `--emit-c`'s round included.
+    held = held_twice.judged(t, options, art, s, site, planned: planned, units: asked)
+
+    if held.is_err()
+        return Round(verdict: held, refusals: [], binary: "", modules: [], units: [])
 
     # Every TU compiled and none refused: for a build that does not link, that
     # IS the verdict, and the refusals it met are what a tag round reads.

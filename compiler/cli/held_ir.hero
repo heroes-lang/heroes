@@ -1,0 +1,249 @@
+# What one unit's code holds of a header's own state, read from the unit
+# compiled at `-O0` to LLVM's text (design.md §4.19, §1.12; panel 268's R2
+# and its paragraph on defect 3175's refusal, provisional, author
+# ratification pending; defect 3175). `cli/held_twice.hero` asks it of each
+# unit a header with state reaches, and tells a declaration two units hold.
+#
+# **Why the `-O0` code, and why the declaration**: the panel's seats measured
+# that a unit whose door never writes a header's `static` object reads it at
+# `-O2` as the constant `0`, its copy folded away and the wrong value kept,
+# so the objects a unit holds change with the level and only `-O0`'s answer
+# is one answer; and that two headers each holding their own `static n`
+# (`k-samename`) are two objects, so a name alone would refuse a correct
+# program. A unit's `-O0` words carry `-g` (`flags.debug_words`), so each
+# object clang emits names its declaration's file and line: an object is
+# held where the unit's code reaches it or its attribute keeps it, and a
+# door bound and never called, `releaser108`'s, holds none.
+#
+# **Which objects**: every one of static or thread storage the unit defines
+# with internal linkage and clang does not emit as `constant`, at file scope
+# or inside a function (`@st_bump.n`), and none the compiler's own C defines:
+# a declaration counts only where its file is one the unit's groups' headers
+# read (`compiling.Probe.read`), the compiler's own headers aside, so an
+# object the emitter writes under a `#line` naming a `.hero` file is never
+# one. A `static const` object is passed over: two copies of it differ only
+# by address (the panel's `k-ident`, its residue).
+#
+# What a unit holds is kept beside its object, which is named by every word
+# and every file its compile read (`cli/units.hero`), so a warm build reads
+# it back and compiles nothing.
+
+use bytes
+use cli/compiling
+use cli/flags
+use cli/held_text
+use cli/kept
+use cli/process
+use cli/publish
+use cli/response_file
+use cli/strings
+use cli/toolchain
+use digits
+use emit/externs as emit_externs
+
+# One declaration a unit's code holds: its kind, `object`; its file as a
+# path from the root, and as clang named it from the directory it compiled
+# in; its line; its name; the function it stands in where it does (`""` at
+# file scope); and `marked` for an object of thread storage.
+record Held
+    kind: str
+    path: str
+    shown: str
+    row: i64
+    name: str
+    scope: str
+    marked: bool
+
+# The key two units' declarations meet by: the declaration, never its name.
+function key_of(one: Held) -> str
+    return one.kind + "\t" + one.path + "\t" + one.row.to_str() + "\t" + one.name
+
+# What the unit at `object`, whose text is `tu_text`, holds, compiled under
+# `under` at `-O0`, `read` the rows of what its groups' headers reach; kept
+# beside the object where its name is its own and not a private one.
+function held(t: toolchain.Toolchain, tu_text: str, object: str, under: compiling.Compiling, read: str) -> [Held]?
+    kept_path = beside(object)
+
+    if kept_path != ""
+        known = kept.read(kept_path)
+
+        if !known.is_err()
+            return ok(rows_held(known.must()))
+    ir = compiled(t, tu_text: tu_text, object: object, under: under)?
+    found = of_ir(ir: ir, read: read)
+
+    if kept_path != ""
+        kept.write(path: kept_path, text: text_of(found))?
+    return ok(found)
+
+# The kept file beside a unit's object, `""` for an object of a private name,
+# which serves its own build alone (`units.tu_object`).
+function beside(object: str) -> str
+    if !strings.ends_with(text: object, suffix: ".o") || strings.holds(text: object, needle: ".tmp")
+        return ""
+    return object.slice(from: 0, to: object.len() - 2) + ".held.txt"
+
+# The unit compiled at `-O0` with no sanitizer to LLVM's text, under its own
+# words else, the text written beside its object under a private name, whose
+# `.tmp` ending is why clang is told the file is C.
+function compiled(t: toolchain.Toolchain, tu_text: str, object: str, under: compiling.Compiling) -> str?
+    zero: compiling.Compiling @= under
+    zero.level @ "-O0"
+    zero.sanitize @ false
+    c_file = publish.private_name(publish.beside(path: object, name: "held.c"))
+    ir_path = publish.private_name(publish.beside(path: object, name: "held.ll"))
+    publish.write_whole(path: c_file, text: tu_text, keyed: false)?
+    words = strings.with_all(list: compiling.unit_words(zero), more: flags.unwind_words(tu_text))
+    line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: t.build + "/words")
+    ran = process.run(
+        program: "clang",
+        words: strings.with_all(
+            list: line,
+            more: ["-S", "-emit-llvm", "-fno-crash-diagnostics", "-x", "c", c_file, "-o", ir_path]
+        ),
+        out: process.discard(),
+        err: process.discard()
+    )
+    publish.discard(c_file)
+
+    if !ran.started || ran.code != 0
+        publish.discard(ir_path)
+        return fail(code: "failed", msg: "clang did not compile the unit at -O0 to read what it holds")
+    text = read_file(ir_path)
+    publish.discard(ir_path)
+    return text
+
+# What an `-O0` unit's LLVM text holds, each object whose file is among
+# `read`'s and none of the compiler's own.
+function of_ir(ir: str, read: str) -> [Held]
+    meta: {str: str} @= {}
+    objects: [str] @= []
+
+    for row in held_text.rows_of(ir)
+        if row.len() > 1 && row[0] == '!' && bytes.is_digit(row[1])
+            at = bytes.locate(text: row, needle: " = ", from: 0)
+
+            if !at.is_err()
+                meta[row.slice(from: 0, to: at.must())] @ row.slice(from: at.must() + 3, to: row.len())
+        else if row.len() > 0 && row[0] == '@' && modifiable(row)
+            objects @ objects.push(row)
+
+    files = files_of(read: read, directory: directory_of(meta))
+    out: [Held] @= []
+
+    for row in objects
+        one = declared(meta, id: held_text.dbg_of(row), kind: "object", files: files)
+
+        if !one.is_err()
+            found: Held @= one.must()
+            found.marked @ strings.holds(text: row, needle: " thread_local")
+            out @ out.push(found)
+
+    return out
+
+# Whether a global's line defines an object of internal linkage clang does
+# not emit as `constant`: `@n = internal [thread_local] [unnamed_addr] global`.
+function modifiable(row: str) -> bool
+    at = bytes.locate(text: row, needle: " = internal ", from: 0)
+
+    if at.is_err()
+        return false
+
+    for word in held_text.parts_of(row.slice(from: at.must() + 12, to: row.len()), cut: ' ')
+        if word == "global"
+            return true
+
+        if !qualifier(word)
+            return false
+
+    return false
+
+# A word LLVM writes between an object's linkage and `global`; `constant`
+# is none, so an object clang emits as one ends the walk.
+function qualifier(word: str) -> bool
+    return word == "thread_local" || strings.starts_with(text: word, prefix: "thread_local(") || word == "unnamed_addr" || word == "local_unnamed_addr" || word == "externally_initialized" || word == "dso_local" || strings.starts_with(text: word, prefix: "addrspace(")
+
+# The declaration metadata `id` names, through a global's expression where it
+# is one, where its file is among `files`.
+function declared(meta: {str: str}, id: str, kind: str, files: {str: bool}) -> Held?
+    node: str @= meta[id].default("")
+
+    if strings.starts_with(text: node, prefix: "!DIGlobalVariableExpression(")
+        node @ meta[held_text.field(node: node, name: "var")].default("")
+    named = held_text.field(node: node, name: "name")
+    file = meta[held_text.field(node: node, name: "file")].default("")
+    row = digits.decode_int(held_text.field(node: node, name: "line"))
+
+    if named == "" || file == "" || row.is_err()
+        return fail(code: "none", msg: "no declaration named")
+    filename = held_text.field(node: file, name: "filename")
+    path = held_text.canonical(path: filename, directory: held_text.field(node: file, name: "directory"))
+    shown: str @= path
+
+    if !held_text.absolute(held_text.slashed(filename))
+        shown @ held_text.canonical(path: filename, directory: "")
+
+    if files[path].is_err() || emit_externs.is_own(held_text.base_name(path))
+        return fail(code: "none", msg: "not a file a group's header reads")
+    scope = meta[held_text.field(node: node, name: "scope")].default("")
+    within: str @= ""
+
+    if strings.holds(text: scope, needle: "!DISubprogram(")
+        within @ held_text.field(node: scope, name: "name")
+    return ok(Held(kind: kind, path: path, shown: shown, row: row.must(), name: named, scope: within, marked: false))
+
+# The files `read` names, its first row a digest and each after it
+# `<digest> <path>` (`deps.pointer_text`), each a path joined to the
+# directory clang compiled in where it is relative, as a `DIFile` is read.
+function files_of(read: str, directory: str) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for row in held_text.rows_of(read)
+        if row.len() > 17 && row[16] == ' '
+            out[held_text.canonical(path: row.slice(from: 17, to: row.len()), directory: directory)] @ true
+
+    return out
+
+# The directory clang compiled the unit in, its compile unit's file's.
+function directory_of(meta: {str: str}) -> str
+    # ORDER: none — every compile unit of one compile names one directory.
+    for id in keys(meta)
+        node = meta[id].must()
+
+        if strings.holds(text: node, needle: "!DICompileUnit(")
+            return held_text.field(node: meta[held_text.field(node: node, name: "file")].default(""), name: "directory")
+
+    return ""
+
+# What is kept of a unit: a row per declaration, its fields between tabs.
+function text_of(found: [Held]) -> str
+    rows: [str] @= []
+
+    for one in found
+        rows @ rows.push(key_of(one) + "\t" + one.shown + "\t" + one.scope + "\t" + strings.bool_text(one.marked))
+
+    return rows.join("\n")
+
+function rows_held(text: str) -> [Held]
+    out: [Held] @= []
+
+    for row in held_text.rows_of(text)
+        fields = held_text.parts_of(row, cut: '\t')
+
+        if fields.len() == 7
+            line = digits.decode_int(fields[2])
+
+            if !line.is_err()
+                out @ out.push(
+                    Held(
+                        kind: fields[0],
+                        path: fields[1],
+                        shown: fields[4],
+                        row: line.must(),
+                        name: fields[3],
+                        scope: fields[5],
+                        marked: fields[6] == "true"
+                    )
+                )
+
+    return out
