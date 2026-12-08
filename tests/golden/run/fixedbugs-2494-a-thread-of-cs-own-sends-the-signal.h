@@ -39,7 +39,17 @@ __attribute__((noinline, disable_tail_calls)) static int storm_down(int left, in
     return below + 1;
 }
 
-static void storm_handler(int sig) { (void)storm_down(DEEP_FRAMES, sig); }
+/* What the case prints where it was not stopped (defect 3152): the sends
+ * made and the handlers begun, each counted before what it starts, so a
+ * line can say *no send landed* apart from *a send landed and was not
+ * refused*. Lock-free counters, which a handler may touch. */
+static atomic_long storm_sends = 0;
+static atomic_long storm_landings = 0;
+
+static void storm_handler(int sig) {
+    atomic_fetch_add(&storm_landings, 1);
+    (void)storm_down(DEEP_FRAMES, sig);
+}
 
 /* The handler, installed for SIGUSR1 with `sigaction`: 0, or -1 where the
  * system refused it. */
@@ -62,7 +72,11 @@ static void *storm_send(void *unused) {
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &began);
     for (long sent = 1; !atomic_load(&storm_done); sent += 1) {
-        if (pthread_kill(storm_target, SIGUSR1) != 0) break;
+        atomic_fetch_add(&storm_sends, 1);
+        if (pthread_kill(storm_target, SIGUSR1) != 0) {
+            atomic_fetch_sub(&storm_sends, 1);
+            break;
+        }
         if ((sent & 1023) == 0) {
             clock_gettime(CLOCK_MONOTONIC, &now);
             if (now.tv_sec - began.tv_sec >= 20) break;
@@ -92,3 +106,9 @@ static inline int64_t storm_start(void) {
 static inline void storm_stop(void) {
     atomic_store(&storm_done, 1);
 }
+
+/* The sends made so far, read by `main` once it has stopped the sender. */
+static inline int64_t storm_sent(void) { return (int64_t)atomic_load(&storm_sends); }
+
+/* The handlers begun so far, each one a send that landed. */
+static inline int64_t storm_landed(void) { return (int64_t)atomic_load(&storm_landings); }

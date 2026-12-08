@@ -28,6 +28,13 @@
 # reached, in words true of the program: C called it from inside a signal
 # handler. The expectation moved with it; the guard stays beneath, for a
 # handler no route sees (defect 2522's rows).
+# Told apart 2026-12-08, defect 3152: every outcome but the stop printed one
+# line, *no signal met the lend tracking*, whether no send had landed or one had
+# and the thunk had not refused it, so a red could not say which, the shape
+# defect 3147 repaired in 2522's two. The sender counts its sends and the
+# handler its landings, and `main` prints its numbers once it has stopped the
+# sender, each outcome in its own words. MUST STOP, by name, at the first send
+# that lands.
 
 extern "fixedbugs-2494-a-thread-of-cs-own-sends-the-signal-to-a-lender.h"
     function lender_install(called: (function(i32) -> ())) -> i32
@@ -35,6 +42,8 @@ extern "fixedbugs-2494-a-thread-of-cs-own-sends-the-signal-to-a-lender.h"
     function lender_fill(@buf: [u8] counted_by n lent, n: u64) -> i32
     function lender_start() -> i64
     function lender_stop()
+    function lender_sent() -> i64
+    function lender_landed() -> i64
 
 # Lends a local to C, as a handler's `write(@b)` does, and builds nothing.
 function on_signal(sig: i32)
@@ -64,4 +73,12 @@ function main()
         r @ r + 1
 
     lender_stop()
-    print("sender started ", started, ", lent ", total, " buffers, and no signal met the lend tracking")
+    sent = lender_sent()
+    landed = lender_landed()
+
+    if started != 1
+        print("the sender could not be started, and ", total, " buffers were lent")
+    else if landed == 0
+        print("no send landed: ", sent, " were sent while ", total, " buffers were lent, and the handler ran for none")
+    else
+        print(landed, " of ", sent, " sends landed while ", total, " buffers were lent, and the thunk refused none")

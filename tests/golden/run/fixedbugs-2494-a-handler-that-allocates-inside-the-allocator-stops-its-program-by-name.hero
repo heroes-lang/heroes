@@ -31,11 +31,20 @@
 # reached, in words true of the program: C called it from inside a signal
 # handler. The expectation moved with it; the guard stays beneath, for a
 # handler no route sees (defect 2522's rows).
+# Told apart 2026-12-08, defect 3152: every outcome but the stop printed one
+# line, *no signal met the allocator*, whether no send had landed or one had
+# and the thunk had not refused it, so a red could not say which, the shape
+# defect 3147 repaired in 2522's two. The sender counts its sends and the
+# handler its landings, and `main` prints its numbers once it has stopped the
+# sender, each outcome in its own words. MUST STOP, by name, at the first send
+# that lands.
 
 extern "fixedbugs-2494-a-thread-of-cs-own-sends-the-signal.h"
     function storm_install(called: (function(i32) -> ())) -> i32
     function storm_start() -> i64
     function storm_stop()
+    function storm_sent() -> i64
+    function storm_landed() -> i64
 
 # Builds an array and drops it, as any function a handler calls that keeps a
 # value does.
@@ -66,4 +75,12 @@ function main()
         r @ r + 1
 
     storm_stop()
-    print("sender started ", started, ", built ", total, " rows, and no signal met the allocator")
+    sent = storm_sent()
+    landed = storm_landed()
+
+    if started != 1
+        print("the sender could not be started, and ", total, " rows were built")
+    else if landed == 0
+        print("no send landed: ", sent, " were sent while ", total, " rows were built, and the handler ran for none")
+    else
+        print(landed, " of ", sent, " sends landed while ", total, " rows were built, and the thunk refused none")

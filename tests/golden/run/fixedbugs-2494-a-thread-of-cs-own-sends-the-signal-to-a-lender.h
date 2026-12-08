@@ -36,7 +36,17 @@ __attribute__((noinline, disable_tail_calls)) static int lender_down(int left, i
     return below + 1;
 }
 
-static void lender_handler(int sig) { (void)lender_down(DEEP_FRAMES, sig); }
+/* What the case prints where it was not stopped (defect 3152): the sends
+ * made and the handlers begun, each counted before what it starts, so a
+ * line can say *no send landed* apart from *a send landed and was not
+ * refused*. Lock-free counters, which a handler may touch. */
+static atomic_long lender_sends = 0;
+static atomic_long lender_landings = 0;
+
+static void lender_handler(int sig) {
+    atomic_fetch_add(&lender_landings, 1);
+    (void)lender_down(DEEP_FRAMES, sig);
+}
 
 /* The handler, installed for SIGUSR1 with `sigaction`: 0, or -1 where the
  * system refused it. */
@@ -71,7 +81,11 @@ static void *lender_send(void *unused) {
     struct timespec now;
     clock_gettime(CLOCK_MONOTONIC, &began);
     for (long sent = 1; !atomic_load(&lender_done); sent += 1) {
-        if (pthread_kill(lender_target, SIGUSR1) != 0) break;
+        atomic_fetch_add(&lender_sends, 1);
+        if (pthread_kill(lender_target, SIGUSR1) != 0) {
+            atomic_fetch_sub(&lender_sends, 1);
+            break;
+        }
         if ((sent & 1023) == 0) {
             clock_gettime(CLOCK_MONOTONIC, &now);
             if (now.tv_sec - began.tv_sec >= 20) break;
@@ -101,3 +115,9 @@ static inline int64_t lender_start(void) {
 static inline void lender_stop(void) {
     atomic_store(&lender_done, 1);
 }
+
+/* The sends made so far, read by `main` once it has stopped the sender. */
+static inline int64_t lender_sent(void) { return (int64_t)atomic_load(&lender_sends); }
+
+/* The handlers begun so far, each one a send that landed. */
+static inline int64_t lender_landed(void) { return (int64_t)atomic_load(&lender_landings); }
