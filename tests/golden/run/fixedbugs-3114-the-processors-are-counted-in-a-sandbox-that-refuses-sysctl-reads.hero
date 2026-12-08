@@ -1,0 +1,92 @@
+# Fixed 2026-12-08, defect 3114, lane b-platform (round 268): a program run
+# in a Darwin sandbox that refuses every `sysctl` read is told how many
+# processors it may run on, and how much memory the machine has. The program
+# starts itself again with the word `child` under `sandbox-exec -p '(version
+# 1)(allow default)(deny sysctl-read)'`, and the child asks the platform
+# layer's two doors, the ones Rebel's `os.processor_count` and `os.memory`
+# read; Linux and Windows have no such
+# sandbox, and AddressSanitizer's own start stops under the rule (defect
+# 3108's case), so there, and under `--sanitize`, the program asks the same
+# question of itself, unsandboxed, and prints the same lines.
+# Symptom: on this Mac (Darwin 27.2.1) under that rule the door answered -1,
+# `HERO_SYS_WHY` of a refused `sysconf`, *the system refused to tell the
+# number asked of sysconf (system error 1)*, and the child printed false;
+# the memory, the shape beside it, was refused by `sysctl` the same way.
+# Cause: the Darwin arm asked `sysconf(_SC_NPROCESSORS_ONLN)` alone, which
+# reads `hw.activecpu` by `sysctl` and answers -1 with EPERM under the rule,
+# and the memory's total asked `sysctl`'s `hw.memsize` alone.
+# Fix: where `sysconf` answers none, the arm asks Mach's `host_info` with
+# `HOST_BASIC_INFO`, its `avail_cpus`, which asks no `sysctl`: 8 under the
+# rule on this Mac, as `sysconf` answers 8 without it; and where `sysctl`
+# refuses `hw.memsize`, the same answer's `max_mem`, the same bytes.
+# MUST RUN, the readings printed.
+extern "fixedbugs-3114-the-processors-are-counted-in-a-sandbox-that-refuses-sysctl-reads.h"
+    function cpus_sanitized() -> i64
+
+extern "hero_os.h"
+    function hero_run_reset()
+    function hero_run_arg(word: str)
+    function hero_run_env(name: str, value: str)
+    function hero_run_limit(seconds: i64)
+    function hero_run_go(program: cstr lent, in_path: cstr lent, out_path: cstr lent, err_path: cstr lent, @status: i64) -> i64
+    function hero_exe_path_shown(@status: i64, @marks: i64) -> str
+
+extern "hero_sys.h" layer
+    constant HERO_SYS_SYSTEM_DARWIN: i64
+    function hero_sys_system() -> i64
+    function hero_sys_processor_count() -> i64
+    function hero_sys_memory(@total: i64, @available: i64) -> i64
+    function hero_sys_last_why() -> i64
+
+# The rule: every `sysctl` read refused, everything else allowed.
+constant RULE: str
+    "(version 1)(allow default)(deny sysctl-read)"
+
+function on_darwin() -> bool
+    return hero_sys_system() == HERO_SYS_SYSTEM_DARWIN
+
+function itself() -> str
+    status: i64 @= 0
+    marks: i64 @= 0
+    return hero_exe_path_shown(status: @status, marks: @marks)
+
+# What the program finds of its processors and of the machine's memory.
+function child()
+    counted = hero_sys_processor_count()
+    print(f"the processors this program may run on are counted, at least one: {counted >= 1}")
+    print(f"and no reason of a failure is left: {counted >= 1 && hero_sys_last_why() == 0}")
+    total: i64 @= 0
+    available: i64 @= 0
+    read = hero_sys_memory(total: @total, available: @available)
+    print(
+        f"the machine's memory is read, at least one byte, none above the whole available: {read == 0 && total >= 1 && available <= total}"
+    )
+    print(f"and no reason of a failure is left: {read == 0 && hero_sys_last_why() == 0}")
+
+# This program again with `child`, under the rule's sandbox; its exit code.
+# The child is started with no library inserted into it, as defect 3108's
+# case starts its own, for the reason that case gives.
+function under_the_rule() -> i64
+    program = "/usr/bin/sandbox-exec"
+    hero_run_env(name: "DYLD_INSERT_LIBRARIES", value: "")
+    hero_run_arg(word: program)
+    hero_run_arg(word: "-p")
+    hero_run_arg(word: RULE)
+    hero_run_arg(word: itself())
+    hero_run_arg(word: "child")
+    hero_run_limit(seconds: 60)
+    status: i64 @= 0
+    code = hero_run_go(program: program.cstr(), in_path: "".cstr(), out_path: "".cstr(), err_path: "".cstr(), @status)
+    hero_run_reset()
+    return code
+
+function main()
+    if args().len() > 0 && args()[0] == "child"
+        child()
+        return
+
+    if on_darwin() && cpus_sanitized() == 0
+        print(f"the program run under that rule ended with the exit code {under_the_rule()}")
+        return
+    child()
+    print("the program run under that rule ended with the exit code 0")

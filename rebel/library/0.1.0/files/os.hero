@@ -508,8 +508,9 @@ function page_size() -> i64?
 
 # How many processors the program may run on at once, at least 1: on Linux
 # the ones its thread is allowed, a container's set heeded and its quota of
-# time not; on Darwin the ones online; on Windows the ones of the process's
-# mask. Fails with the system's code where it cannot be read.
+# time not; on Darwin the ones online, told by Mach where a sandbox refuses
+# `sysctl` reads (defect 3114); on Windows the ones of the process's mask.
+# Fails with the system's code where it cannot be read.
 function processor_count() -> i64?
     return codes.sys_number(hero_sys.processor_count(), asked: "the count of processors")
 

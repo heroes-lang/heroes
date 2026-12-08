@@ -358,9 +358,11 @@ int64_t hero_sys_page_size(void);
 /* How many processors the program may run on at once, at least 1. On Linux
  * the ones the calling thread is allowed (`sched_getaffinity`, so `taskset`
  * and a container's set of processors are heeded; a container's quota of
- * time is not read), on Darwin, which has no such set, the ones online, and
- * on Windows the ones in the process's affinity mask, or every active one
- * where the process spans more than one group of processors. */
+ * time is not read), on Darwin, which has no such set, the ones online
+ * (`sysconf`, and Mach's `host_info` where a sandbox refuses `sysctl` reads,
+ * defect 3114), and on Windows the ones in the process's affinity mask, or
+ * every active one where the process spans more than one group of
+ * processors. */
 int64_t hero_sys_processor_count(void);
 
 /* The user's home folder, by the fill form. On POSIX `$HOME`, or where that
@@ -547,7 +549,8 @@ int64_t hero_sys_load_average(int64_t *one, int64_t *five, int64_t *fifteen);
  * manages into `*total`, and what it could give programs now without
  * writing anything out to disk into `*available`, never above `*total`.
  * Answers 0, or -1 with the two left as they were.
- * On Darwin the total is `sysctl`'s `hw.memsize` and the available the
+ * On Darwin the total is `sysctl`'s `hw.memsize`, or Mach's `host_info`
+ * where a sandbox refuses `sysctl` reads (defect 3114), and the available the
  * free and inactive pages `host_statistics64` counts, times the kernel's
  * page; the pages the compressor holds are not counted as available. On
  * Linux both are `/proc/meminfo`'s, `MemTotal` and `MemAvailable` (the

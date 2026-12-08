@@ -1,0 +1,5 @@
+the processors this program may run on are counted, at least one: true
+and no reason of a failure is left: true
+the machine's memory is read, at least one byte, none above the whole available: true
+and no reason of a failure is left: true
+the program run under that rule ended with the exit code 0
