@@ -67,3 +67,9 @@ published twice with different bytes refused. M-published-packages' page keeps w
 M-package-index's, and the engine, a service that takes uploads or an index of pointers a request
 amends, stays the opening sitting's question. The id is kept: the row was opened that day and its
 acceptance is written at its opening, so no promise of it changed shape (CLAUDE.md § 14).
+
+**2026-12-08, that evening: M-deployable-binary retired into this row**, by the author's answer *1a*
+(`docs/roadmap/scheduling.md`). The row also delivers what the machine that RUNS a Heroes program
+needs, read with `otool` and `ldd` on the three platforms, and which `-O` a shipped artifact carries,
+M-deployable-binary's page holding what it measured and asked; the `-O` decision joins the opening
+sitting's questions. The id is kept, for the reason above.

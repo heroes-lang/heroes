@@ -118,3 +118,11 @@ seed is 1,400,548 lines at `612e686d8`, not 733,838. This row moves from 78 to
 entry at row 68 on 2026-10-18, which made this row 83; M-standalone-compiler's
 entry at row 82 makes it 84, and M-package-index's at row 78 on 2026-11-07
 makes it 85.
+
+## Retired into M-reached-compiler, 2026-12-08
+
+**Retired 2026-12-08 into M-reached-compiler**, at row 83, by the author's answer *3b* of that evening,
+with M-served-editors (`docs/roadmap/scheduling.md`). What this row delivers is that row's half for
+the visitor who installs nothing; its opening question, the engine and whether a wasm build of `heroes`
+is a second binary, is that row's opening sitting's. Nothing above this line changes, and the row
+numbers above are those of their dates.

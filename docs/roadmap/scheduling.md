@@ -700,6 +700,28 @@ No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820)
 § The chain holds 89 rows with no gap, by a count over the table: 78 `done`, two
 `**OPEN**` and 9 `scheduled`.
 
+**2026-12-08, that evening, two more fusions and the gate's first part, by
+the author's answers**, given in conversation to the coordinator's questions,
+the author having asked to see whether other rows could be fused to shorten
+the chain; a reader's report read seven candidates against the pages and
+recommended one. The answers, meant as: *merge M-deployable-binary into M-delivered-toolchain* (1a), *keep the gate and the first posts apart* (2a), *merge the online compiler and the served editors* (3b), and, of a cleaning the author asked for that evening, *the first part of M-publication-gate* (1b), *the living files alone, the records kept* (2a, the author turning a first 2b once a sitting's ruling on the records was recalled).
+
+- **M-deployable-binary (82) retired into M-delivered-toolchain (80)**, the id
+  kept: the row is open and its acceptance is written at its opening.
+- **M-online-compiler (84) and M-served-editors (85) retired into
+  M-reached-compiler**, a new id entering at 83, against the report's
+  recommendation to keep them apart; its page records the reasons.
+- **M-publication-gate (84) takes the tree made definitive as its first part**:
+  every living file says only what is true at publication, the records kept
+  (`.claude/rules/records.md` § A record is never rewritten).
+- **What keeps its order**: M-compared-languages (81), M-promised-surface (82),
+  M-reached-compiler (83), M-publication-gate (84), M-launch-posts (85),
+  M-microcontroller-verdict (86) and M-guide-book (87).
+
+No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820).
+§ The chain holds 87 rows with no gap, by a count over the table: 78 `done`, two
+`**OPEN**` and 7 `scheduled`.
+
 ---
 
 **What used to stand under the ROADMAP lives in `docs/roadmap/`** since

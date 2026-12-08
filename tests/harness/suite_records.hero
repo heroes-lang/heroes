@@ -502,6 +502,8 @@ constant REFUSED: [str]
         "M-editor-support"
         "M-standalone-toolchain"
         "M-whole-toolchain"
+        "M-browser-compiler"
+        "M-reached-editors"
     ]
 
 # Measured 2026-08-25: 40 rows in the ROADMAP's alias table (39 until
@@ -822,8 +824,14 @@ constant REFUSED: [str]
 # `M-standalone-compiler` keeps its own, retired into none. `REFUSED` gains
 # its two runners-up, each refused in its `docs/roadmap/names.md` row:
 # `M-standalone-toolchain` and `M-whole-toolchain`.
+# **105 -> 106 the same evening**, by the author's answers 1a and 3b:
+# `M-reached-compiler`, entered at row 83, enclosing `M-online-compiler`
+# and `M-served-editors`, which keep their rows here, retired into it;
+# `M-deployable-binary` keeps its row, retired into `M-delivered-toolchain`.
+# `REFUSED` gains the new row's two refused names: `M-browser-compiler` and
+# `M-reached-editors`.
 constant ROWS: i64
-    105
+    106
 
 # **`WATCHED` stood here until 2026-09-07 and nothing had read it since
 # 2026-08-19.** It listed `design.md` and `CLAUDE.md` as *"the two documents whose
@@ -5427,7 +5435,7 @@ function homed(@r: report.Report, present: [str], held: github_issues.Listing)
 
             if into.is_err()
                 offenders @ offenders.push("    " + own + ": a page and no row in § The chain")
-            else if is_open[into.must()].is_err()
+            else if is_open[retired_home(name: into.must(), chain: is_open, depth: 8)].is_err()
                 offenders @ offenders.push(
                     "    " + own + ": retired into " + into.must() + ", which has no row in § The chain"
                 )
@@ -5462,6 +5470,29 @@ function homed(@r: report.Report, present: [str], held: github_issues.Listing)
         report.keep_pass(@r)
 
 # The one milestone list, and the tree that holds it.
+# **Where a retired page's work went at last** (the evening of 2026-12-08):
+# M-lsp-server and M-vscode-extension were retired into M-served-editors on
+# 2026-12-03, and M-served-editors into M-reached-compiler that evening, so a
+# check that read one retirement found their milestone rowless. A milestone
+# with no row in § The chain whose own page is retired into another is
+# followed to the next, at most `depth` steps, and the last name reached is
+# answered, row or not; a page that says nothing of a retirement stops it.
+function retired_home(name: str, chain: {str: bool}, depth: i64) -> str
+    if depth == 0 || !chain[name].is_err()
+        return name
+    page = read_file(MILESTONES + "/" + name + ".md").default("")
+    next = superseded.retired_into(page)
+
+    if next.is_err()
+        return name
+    return retired_home(name: next.must(), chain: chain, depth: depth - 1)
+
+test "a page retired into a milestone retired in turn is followed to the row that stands"
+    chain = cards.chain_states(read_file("ROADMAP.md").must()).must()
+    assert retired_home(name: "M-served-editors", chain: chain, depth: 8) == "M-reached-compiler"
+    assert retired_home(name: "M-reached-compiler", chain: chain, depth: 8) == "M-reached-compiler"
+    assert retired_home(name: "M-served-editors", chain: chain, depth: 0) == "M-served-editors"
+
 constant MILESTONES: str
     "docs/roadmap/milestones"
 
