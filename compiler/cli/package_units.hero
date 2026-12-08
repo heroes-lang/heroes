@@ -50,6 +50,7 @@
 use ast
 use bytes
 use cli/compiling
+use cli/cpp_beside
 use cli/cpp_found
 use cli/deps
 use cli/digest
@@ -216,22 +217,31 @@ function read_within(build: str, under: compiling.Compiling, root: str, headers:
         listing = compiling.reads_text(build: build, words: words, text: text, @memo)
 
         if listing.is_err()
-            name = missing(build: build, words: words, text: text)
+            said = said_by(build: build, words: words, text: text)
+            name = not_found(said)
 
             # A header of C++'s standard library, which no unit of the
             # program finds, its search being C's (defect 3181).
             if name != "" && cpp_found.standard(build: build, words: words, name: name)
                 return fail(code: cpp_found.CODE, msg: name)
+
+            # And one clang reading C finds among its system headers and
+            # stops inside, as on the MSVC target (defect 3191).
+            if name == ""
+                beside = cpp_beside.stopped_in(build: build, words: words, stderr: said)
+
+                if beside != ""
+                    return fail(code: cpp_beside.CODE, msg: beside)
             return fail(code: "unread", msg: name)
         compiling.within_root(build: build, under: under, root: root, listing: listing)?
 
     return ok()
 
-# The first header `clang -M` over `text` under `words` says it did not find,
-# `""` where it says none: what clang said is read for that name alone and
-# never printed, since a header may have opened a file of the machine's
-# before it stopped.
-function missing(build: str, words: [str], text: str) -> str
+# What `clang -M` over `text` under `words` says, `""` where it could not be
+# asked: read for the header it did not find (`not_found`) and the system
+# header it stopped in (`cpp_beside.stopped_in`) alone, and never printed,
+# since a header may have opened a file of the machine's before it stopped.
+function said_by(build: str, words: [str], text: str) -> str
     dir = build + "/package-reads"
 
     if process.mkdir_all(dir).is_err()
@@ -250,7 +260,7 @@ function missing(build: str, words: [str], text: str) -> str
     )
     said = read_back.words(err).default("")
     publish.discard(err)
-    return not_found(said)
+    return said
 
 # The name a line of clang's says it did not find, `fatal error: 'X' file not
 # found`, the first such line's; `""` where none says it.

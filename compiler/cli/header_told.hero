@@ -10,6 +10,7 @@
 use cli/caret_bytes
 use cli/compile
 use cli/compiling
+use cli/cpp_beside
 use cli/cpp_header
 use cli/group_file
 use cli/header_alone
@@ -41,6 +42,15 @@ function of(message: str, art: compile.Artifact, s: source.Source, t: toolchain.
 
     if cpp.len() > 0
         return cpp
+
+    # And one clang reading C finds among its system headers, as the MSVC
+    # target keeps C++'s standard library, where no header goes missing
+    # (`cli/cpp_beside.hero`, defect 3191); its system paths named as an
+    # include names them.
+    beside = cpp_beside.told(stderr: message, s: s, decls: art.decls, t: t, words: words)
+
+    if beside.len() > 0
+        return system_paths.shown(t, under: under, told: beside)
     own = promoted.beneath(message: message, words: words, dir: t.build + "/order")
 
     if !own.is_err()

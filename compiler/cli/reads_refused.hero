@@ -21,7 +21,9 @@
 # names their folders among the places it looks and in its note.
 
 use ast
+use cli/cpp_beside
 use cli/cpp_found
+use cli/cpp_reads
 use cli/package_units
 use cli/strings
 use diag
@@ -51,6 +53,18 @@ function refusal(s: source.Source, decls: [ast.Decl], modules: [str], root: str,
             span: at
         )
         d.notes @ d.notes.push(cpp_found.ROUTE)
+        return d
+
+    if code == cpp_beside.CODE
+        # One clang reading C finds among its system headers and stops
+        # inside, as the MSVC target keeps C++'s standard library (defect
+        # 3191).
+        d @ diag.new_diagnostic(
+            code: "ffi_header_refused",
+            message: "`" + said + "`, which a header of the fetched package at `" + root + "` includes, is a header this machine's clang finds among its system headers when it reads C, which clang reading it alone as C stops in and reading it as C++ goes past, and a fetched package's unit is C as every unit of a Heroes program is",
+            span: at
+        )
+        d.notes @ d.notes.push(cpp_reads.ROUTE)
         return d
 
     if code == "unread" && said.len() > 0
@@ -185,3 +199,18 @@ test "a fetched package's header that needs C++'s standard library is told it do
     assert d.message == "`string`, which a header of the fetched package at `heroes.packages/pk@1.0.0-0123456789abcdef` includes, is a header of C++'s standard library, which this machine's clang finds only when it reads C++, and a fetched package's unit is C as every unit of a Heroes program is"
     assert d.notes == [cpp_found.ROUTE]
     assert source.span_text(s, d.span) == "constant PK_V: i64"
+
+    # Defect 3191: one clang reading C finds among its system headers and
+    # stops inside, as on the MSVC target, told in its own words.
+    beside: ()? = fail(code: cpp_beside.CODE, msg: "string")
+    msvc = refusal(
+        s,
+        decls,
+        modules: ["pk"],
+        root: "heroes.packages/pk@1.0.0-0123456789abcdef",
+        reached: [],
+        failed: beside
+    )
+    assert msvc.code == "ffi_header_refused"
+    assert msvc.message == "`string`, which a header of the fetched package at `heroes.packages/pk@1.0.0-0123456789abcdef` includes, is a header this machine's clang finds among its system headers when it reads C, which clang reading it alone as C stops in and reading it as C++ goes past, and a fetched package's unit is C as every unit of a Heroes program is"
+    assert msvc.notes == [cpp_reads.ROUTE]
