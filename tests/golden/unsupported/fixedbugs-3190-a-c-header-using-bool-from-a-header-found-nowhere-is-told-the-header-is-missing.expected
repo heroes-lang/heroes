@@ -1,0 +1,6 @@
+error[ffi_missing_header]: `fixedbugs_3190_config_found_nowhere.h` is not on this machine's include path, and `fixedbugs-3190-bool.h`, the header this group names, includes it at line 7
+  at tests/golden/unsupported/fixedbugs-3190-a-c-header-using-bool-from-a-header-found-nowhere-is-told-the-header-is-missing.hero:8:5
+    |
+  8 |     function fixedbugs_3190_count() -> i32  #~ ffi_missing_header
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: the group's header is on this machine and a header it includes is not: install the development files that provide `fixedbugs_3190_config_found_nowhere.h`, or pass `--include <dir>` with the directory that holds it; `pkgconfig` asks the machine where it is when the library ships a `.pc`, and `CPATH` works too

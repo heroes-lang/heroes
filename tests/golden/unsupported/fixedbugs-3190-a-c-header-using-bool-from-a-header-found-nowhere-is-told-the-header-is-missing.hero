@@ -1,0 +1,11 @@
+# DEFECT 3190, the shape beside the repair (lane blk-msg2, 2026-12-08): a
+# header of C that includes a header found nowhere and uses `bool` and
+# `true`, which C++ has built in, was told a header only C++ reads, its
+# route the C API, where the header is C and its configuration is missing.
+# Every name clang does not know is stood in for in both readings now, so C
+# reads it whole and the header found nowhere is what is told.
+extern "fixedbugs-3190-bool.h"
+    function fixedbugs_3190_count() -> i32  #~ ffi_missing_header
+
+function main()
+    print(fixedbugs_3190_count())
