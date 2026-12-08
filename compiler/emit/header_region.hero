@@ -121,7 +121,9 @@
 # which met no tracked program. A trial that tells an order compiles under
 # the same words (`cli/compiling.hero`'s `unit_words`), and a unit above
 # `-O0` is judged at `-O0` too (`cli/region_level.hero`), so a program has
-# one verdict; the note a refusal carries is `emit/region_note.hero`'s.
+# one verdict; the note a refusal carries is `emit/region_note.hero`'s. Four
+# slips of `-Wall`, `if (r = n)` first, are errors there again since defect
+# 3183, raised by the runtime's guard pair (`emit/region_slips.hero`).
 
 use emit/checks_raised
 

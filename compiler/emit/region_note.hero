@@ -5,14 +5,16 @@
 # **Built from the region's own lists and the build's words, never written
 # out**: until defect 2054 the note was a sentence, and a kind added to the
 # region was missing from it in silence. Each word of `emit/header_region.hero`'s
-# `KEPT`, `LITERAL`, `EXTENDED` and `HELD`, and each `-Werror=` word of the
-# build's own flags the region does not quiet, has its words here
+# `KEPT`, `LITERAL`, `EXTENDED` and `HELD`, each of `emit/region_slips.hero`'s
+# `SLIPS` (defect 3183), and each `-Werror=` word of the build's own flags the
+# region does not quiet, has its words here
 # (`never_for`), which the compiler's tests ask of every one of them.
 #
 # **Since panel 245's R1 the note says the rule whole**: every warning clang
 # gives in a header's code is an error but those the region passes over,
-# `-Wall`'s, sign conversions, deprecations and a byte of a literal that is
-# not UTF-8 (`header_region.ADVICE`), and a `#warning` or a
+# `-Wall`'s (its four slips held since defect 3183, `emit/region_slips.hero`,
+# so the note says *other*), sign conversions, deprecations and a byte of a
+# literal that is not UTF-8 (`header_region.ADVICE`), and a `#warning` or a
 # `#pragma message`, told and never refused; the kinds it lists are what
 # the author most often meets, never the whole of what is refused. Split out
 # of `emit/header_region.hero` at the landing, which took that module past
@@ -21,6 +23,7 @@
 
 use bytes
 use emit/header_region
+use emit/region_slips
 
 # What a header's code is never passed over for, as a refused header's
 # `-Werror` note names it (defect 2054): each word the region keeps an error
@@ -63,6 +66,18 @@ function never_for(word: str) -> str
 
     if word == "-Wuser-defined-warnings"
         return "a call the header's own `diagnose_if` warns of"
+
+    if word == "-Wparentheses"
+        return "an assignment used as a condition or another parenthesis clang asks for"
+
+    if word == "-Wmisleading-indentation"
+        return "a line indented as if a branch held it"
+
+    if word == "-Wself-assign"
+        return "a value assigned to itself"
+
+    if word == "-Wunused-comparison"
+        return "a comparison whose result is never used"
     return ""
 
 # The note a refusal whose clang words name `-Werror` carries, none for any
@@ -96,12 +111,14 @@ function werror_notes(message: str, build_words: [str]) -> [str]
     if holds(header_region.LITERAL, one: flag)
         head @ "clang's `-Werror` says the warning is one this compiler makes an error in a header's own code alone, wherever the header was found: a format the header's code hands arguments to is written there as a literal, so clang reads each conversion against its argument, and the C this compiler writes binds no argument past a `...`"
     return [
-        head + ": a header's code is passed over for `-Wall`'s warnings, sign conversions, deprecations and a byte of a literal that is not UTF-8 alone, and a `#warning` or a `#pragma message` there is told and never refused; every other warning clang gives there is an error, and none is passed over for " + listed
+        head + ": a header's code is passed over for `-Wall`'s other warnings, sign conversions, deprecations and a byte of a literal that is not UTF-8 alone, and a `#warning` or a `#pragma message` there is told and never refused; every other warning clang gives there is an error, and none is passed over for " + listed
     ]
 
 # Every word a note names that a header's code is held to: `KEPT`, the
 # build's `-Werror=` words the region does not quiet, then `LITERAL`,
-# `EXTENDED` and `HELD`; every other warning is held too, by `LINE_WORDS`.
+# `EXTENDED`, `HELD` and the slips of `-Wall` the runtime's guard pair raises
+# (`region_slips.SLIPS`, defect 3183); every other warning is held too, by
+# `LINE_WORDS`.
 function never_words(build_words: [str]) -> [str]
     out: [str] @= header_region.KEPT
 
@@ -119,6 +136,9 @@ function never_words(build_words: [str]) -> [str]
         out @ out.push(word)
 
     for word in header_region.HELD
+        out @ out.push(word)
+
+    for word in region_slips.SLIPS
         out @ out.push(word)
 
     return out
@@ -161,7 +181,7 @@ test "a header's -Werror note names every kind its code is held to, and says too
         build_words: words
     )
     assert noted.len() == 1
-    assert noted[0] == "clang's `-Werror` says the warning is one this compiler makes an error in a header's own code too, wherever the header was found: a header's code is passed over for `-Wall`'s warnings, sign conversions, deprecations and a byte of a literal that is not UTF-8 alone, and a `#warning` or a `#pragma message` there is told and never refused; every other warning clang gives there is an error, and none is passed over for a missing return, an uninitialised read, a format reading an argument it was not given or one of another type, a call to a function nobody declared, a value narrowed to 32 bits, a pointer of another type, a format handed arguments that is not a literal, a `static` definition of a name declared external before it, a declaration with no type, or a call the header's own `diagnose_if` warns of"
+    assert noted[0] == "clang's `-Werror` says the warning is one this compiler makes an error in a header's own code too, wherever the header was found: a header's code is passed over for `-Wall`'s other warnings, sign conversions, deprecations and a byte of a literal that is not UTF-8 alone, and a `#warning` or a `#pragma message` there is told and never refused; every other warning clang gives there is an error, and none is passed over for a missing return, an uninitialised read, a format reading an argument it was not given or one of another type, a call to a function nobody declared, a value narrowed to 32 bits, a pointer of another type, a format handed arguments that is not a literal, a `static` definition of a name declared external before it, a declaration with no type, a call the header's own `diagnose_if` warns of, an assignment used as a condition or another parenthesis clang asks for, a line indented as if a branch held it, a value assigned to itself, or a comparison whose result is never used"
 
     # A word only the line's `-Werror` makes an error (panel 245's R1) is
     # told with the same note.
@@ -196,4 +216,8 @@ test "a header's -Werror note names every kind its code is held to, and says too
         assert never_for(word) != ""
 
     for word in header_region.HELD
+        assert never_for(word) != ""
+
+    # And each slip of `-Wall` the runtime's guard pair raises (defect 3183).
+    for word in region_slips.SLIPS
         assert never_for(word) != ""

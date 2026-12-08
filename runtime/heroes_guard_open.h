@@ -34,7 +34,18 @@
  *
  * And the names C reserves for the implementation that the compiler's own C
  * writes, which this list leaves out, the last line saves
- * (`heroes_reserved_open.h`, `heroes_reserved_close.h`; defect 2333). */
+ * (`heroes_reserved_open.h`, `heroes_reserved_close.h`; defect 2333).
+ *
+ * AND FOUR SLIPS OF `-Wall` ARE ERRORS IN THE GROUPS' HEADERS (defect 3183,
+ * 2026-12-08; compiler/emit/region_slips.hero holds the list and its test
+ * holds these lines to it). The region the compiler opens before this file
+ * ignores `-Wall`, a library's own style, and so a door's `if (r = n)`, a
+ * line indented as if a branch held it, `n = n;` and `n == 3;` built with no
+ * word. The last lines push the diagnostic state and raise the four, so
+ * every group's header between this file and `heroes_guard_close.h`, which
+ * pops it first, is held to them; written here, the region's opening and
+ * every unit's C stay as they were, and `runtime.c`, which includes the
+ * two files with nothing between, is held to nothing more. */
 #pragma push_macro("HEROES_RUNTIME_H")
 #pragma push_macro("HERO_ARRAY_ELEM_AT")
 #pragma push_macro("HERO_ARRAY_ELEM_SIZE")
@@ -890,3 +901,8 @@
 #pragma push_macro("word")
 #pragma push_macro("x")
 #include "heroes_reserved_open.h"
+#pragma clang diagnostic push
+#pragma clang diagnostic error "-Wparentheses"
+#pragma clang diagnostic error "-Wmisleading-indentation"
+#pragma clang diagnostic error "-Wself-assign"
+#pragma clang diagnostic error "-Wunused-comparison"

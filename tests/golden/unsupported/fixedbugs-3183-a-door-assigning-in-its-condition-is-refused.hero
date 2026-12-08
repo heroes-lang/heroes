@@ -1,0 +1,19 @@
+# FIXED DEFECT 3183's first door, 2026-12-08, lane b-tail.
+#
+# SYMPTOM: a door of the program's own header, `fixedbugs-3183-assign.h`,
+# holding `if (r = n)` where it meant `==`, built at exit 0 with no word and
+# printed `3` (panel 268's compiler-engineer, Q8).
+#
+# CAUSE: the region a group's header is compiled in ignores `-Wall`, the
+# family a library's own style trips, and that ignore took the warning that
+# names the slip; on every line the compiler writes it was already an error.
+#
+# FIX: four slips of `-Wall` are errors in the groups' headers again, raised
+# by the runtime's guard pair (`emit/region_slips.hero`), so the door is
+# refused at its line with clang's own word for the slip.
+
+extern "fixedbugs-3183-assign.h"  #~ ffi_header_refused
+    function door_assign(n: i64) -> i64
+
+function main()
+    print(door_assign(n: 3))

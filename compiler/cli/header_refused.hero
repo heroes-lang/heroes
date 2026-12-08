@@ -60,7 +60,8 @@
 # which since panel 205 is judged by one region wherever the header was found
 # (`emit/header_region.hero`, defect 569), and since panel 245's R1 passes
 # over `-Wall`'s warnings, sign conversions, deprecations and a byte of a
-# literal that is not UTF-8 alone there, every other warning an error.
+# literal that is not UTF-8 alone there, every other warning an error; and
+# since defect 3183 not four slips of `-Wall` (`emit/region_slips.hero`).
 
 use ast
 use checker

@@ -394,6 +394,14 @@ header (`cli/units.hero`).
   The 207 headers two folders deep under `/opt/homebrew/include` draw none
   (`tmp/lib_census.tsv`: 150 compile alone, 0 warn). The Homebrew count is
   partial: `find` did not follow the links.
+  **Corrected 2026-12-08** (lane b-tail, defect 3183's repair): that count
+  was never a measurement. `tmp/lib_census.sh` puts `-w` before the four
+  groups, and clang's `-w` turns every warning off whatever follows it, so
+  every header read 0. Re-run in the region's shape over the 2,392 headers
+  `find -L` lists two folders deep: 1,060 compile, and with every `-Wall` word
+  made an error only `jq.h` and `jv.h` move, each by `-Wunused-function`;
+  none trips one of the four. The sitting's file carries the same correction
+  under its item 11.
 - **Proposal, for a sitting**: `-Wparentheses`, `-Wmisleading-indentation`,
   `-Wself-assign` and `-Wunused-value` join `KEPT`. That is 4 lines plus
   `header_region`'s test, a widening of `ffi_header_refused`.

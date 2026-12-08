@@ -34,7 +34,12 @@
  *
  * And the names C reserves for the implementation that the compiler's own C
  * writes, which this list leaves out, the last line gives back
- * (`heroes_reserved_open.h`, `heroes_reserved_close.h`; defect 2333). */
+ * (`heroes_reserved_open.h`, `heroes_reserved_close.h`; defect 2333).
+ *
+ * The first line pops the diagnostic state `heroes_guard_open.h` pushed to
+ * hold the groups' headers to four slips of `-Wall` (defect 3183,
+ * compiler/emit/region_slips.hero), before any name is given back. */
+#pragma clang diagnostic pop
 #pragma pop_macro("HEROES_RUNTIME_H")
 #pragma pop_macro("HERO_ARRAY_ELEM_AT")
 #pragma pop_macro("HERO_ARRAY_ELEM_SIZE")

@@ -2783,7 +2783,10 @@ on each unit's line, but those the region passes over as a library's style, `-Wa
 conversions, and a deprecation, quiet there as after the region, so a door calling a deprecated
 `sprintf` builds silent; and those it tells and never refuses, a `#warning` (defect 248) and a
 `#pragma message`. `-Wimplicit-int` and `-Wuser-defined-warnings`, which the region's `-Wall` ignore
-took, are errors again after it. Until then the region was a list of what stays an error, and every
+took, are errors again after it, and so, since defect 3183 (2026-12-08), are four slips of `-Wall`
+that are no library's style: `if (r = n)` with the rest of `-Wparentheses`, a line indented as if a
+branch held it, `n = n;` and `n == 3;`, raised by the runtime's own pair around the groups' includes
+(`emit/region_slips.hero`), while a library's unused `static` function stays quiet. Until then the region was a list of what stays an error, and every
 other warning clang gave in a door's body printed at exit 0: an `int` shifted by 40 printed `2`, a
 call its header's `diagnose_if` warns of built silent (both at batch 31's base, 9febdd6c3), and the
 sitting measured a `strncat` sized wrong dying of SIGTRAP, a `free` of no heap object of SIGABRT,
