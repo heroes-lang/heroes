@@ -1,0 +1,13 @@
+error[ffi_defined_twice]: `putchar` is defined in `fixedbugs-3197-door.h` line 7, which the unit of `main` compiles, and the link finds `putchar` in `libsystem_c.tbd` as well: the program's definition takes that one's place, for every use of the name the link resolves, the runtime's among them
+  at tests/golden/unsupported/fixedbugs-3197-a-library-name-is-told-the-runtimes-uses-only-where-its-object-calls-it.case/main.hero:12:8
+     |
+  12 | extern "fixedbugs-3197-door.h"  #~ ffi_defined_twice ffi_defined_twice
+     |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a function or an object a header defines without `static` is an external definition, which the link puts in the place of a library's of its name, the C library's among them, for every use of the name it resolves in the program's objects, the runtime's where its object calls the name, and beside the runtime's own, which it refuses: give the door a name of its own, which neither the C library nor the runtime defines
+
+error[ffi_defined_twice]: `puts` is defined in `fixedbugs-3197-door.h` line 8, which the unit of `main` compiles, and the link finds `puts` in `libsystem_c.tbd` as well: the program's definition takes that one's place, for every use of the name the link resolves, where the runtime's object makes none
+  at tests/golden/unsupported/fixedbugs-3197-a-library-name-is-told-the-runtimes-uses-only-where-its-object-calls-it.case/main.hero:12:8
+     |
+  12 | extern "fixedbugs-3197-door.h"  #~ ffi_defined_twice ffi_defined_twice
+     |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a function or an object a header defines without `static` is an external definition, which the link puts in the place of a library's of its name, the C library's among them, for every use of the name it resolves in the program's objects, the runtime's where its object calls the name, and beside the runtime's own, which it refuses: give the door a name of its own, which neither the C library nor the runtime defines

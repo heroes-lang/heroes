@@ -1,0 +1,16 @@
+# fixedbugs, defect 3197, lane blk-weak2, 2026-12-08 (found beside defect
+# 3193).
+#
+# The header defines `putchar` and `puts`. Until 2026-12-08 each was told
+# that the program's definition takes the library's place *for every use
+# the program's own C and the runtime make of the name*: built at `-O2` on
+# glibc, defect 3178's `putchar` case printed its line ends, the runtime's
+# object calling glibc's inline `putc`. The runtime's uses are claimed
+# where its object refers to the name, `putchar` on this Mac, and denied
+# where it holds none, `puts`. The library file is this Mac's, so the words
+# are judged on Darwin.
+extern "fixedbugs-3197-door.h"  #~ ffi_defined_twice ffi_defined_twice
+    function door_one() -> i64
+
+function main()
+    print(door_one())

@@ -3232,6 +3232,12 @@ lld and lld-link kept; beside the runtime's own, every link took the runtime's `
 `selectany` one beside it, *duplicate symbol*, where this Mac's link and ELF's took the runtime's. Each is told as the
 links read it (`cli/replaced_words.hero`), its linkage read beside `weak`.
 
+**Corrected 2026-12-08, defect 3197**: *for the whole program* is false of the runtime's uses where its object does not
+call the name through the link. Built at `-O2` on glibc (the `heroes-linux-gtk` image), defect 3178's `putchar`
+program printed its line ends: glibc's `<bits/stdio.h>` makes `putchar` an inline `putc` once the compile optimises,
+and the runtime's object then holds no `putchar` (`nm`: `U putc`). The refusal tells the runtime's uses only where the
+object this round compiled refers to the name (`cli/runtime_refers.hero`), and every use the link resolves otherwise.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes
