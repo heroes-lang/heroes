@@ -23,9 +23,12 @@
 # - **a name a group binds** is asked again of the unit's opening read up to
 #   each header before its own group's, the first after which it is
 #   `static` being the header blamed; one already `static` with the
-#   compiler's own headers alone is theirs and not judged here, and one its
+#   compiler's own headers alone is theirs and not judged here, one its
 #   own header still makes `static` with the blamed header left out (a file
-#   two headers include, read once at the first) is its own;
+#   two headers include, read once at the first) is its own, and so is one
+#   whose definition stands in a file its own header reads alone, wherever
+#   it is first read (`cli/static_defined.hero`; the three
+#   `run/fixedbugs-2429-*` programs the first form refused, 2026-12-08);
 # - **a function of another module the unit declares** is asked of the
 #   opening read up to each header, the first after which it is `static`
 #   blamed: the emitter's declaration is never a header's.
@@ -48,6 +51,7 @@ use cli/order_groups
 use cli/order_trial
 use cli/package_reads
 use cli/static_ask
+use cli/static_defined
 use cli/static_names
 use cli/toolchain
 use diag
@@ -158,6 +162,26 @@ function captures(t: toolchain.Toolchain, words: [str], headers: [str], named: [
         if at == 0 || own(t, words: words, headers: headers, one: one, by: at)
             continue
         out @ out.push(Capture(named: one, by: headers[at - 1], at: found[one.name].must()))
+
+    return foreign(t, words: words, headers: headers, captured: out)
+
+# The captures but those of a bound name whose `static` definition stands in
+# a file its own group's header reads alone, read first through another
+# header: that group's own door (`cli/static_defined.hero`).
+function foreign(t: toolchain.Toolchain, words: [str], headers: [str], captured: [Capture]) -> [Capture]
+    if captured.len() == 0
+        return captured
+    named: [static_names.Named] @= []
+
+    for one in captured
+        named @ named.push(one.named)
+
+    homed = static_defined.homed(t, words: words, headers: headers, named: named)
+    out: [Capture] @= []
+
+    for one in captured
+        if homed[one.named.name].is_err()
+            out @ out.push(one)
 
     return out
 

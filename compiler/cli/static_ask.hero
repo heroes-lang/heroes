@@ -59,11 +59,17 @@ function questions(names: [str]) -> [str]
 
     for name in names
         out @ out.push(c_text.line_directive(at: 1, file: FILE + name))
-        out @ out.push("inline void hero_linkage_" + index.to_str() + "(void) { (void)&(" + name + "); }")
+        out @ out.push(question(name: name, index: index))
         index @ index + 1
 
     out @ out.push("#pragma clang diagnostic pop")
     return out
+
+# The question of one name, the `index`th of its text: an inline function of
+# external linkage taking its address, which `cli/static_defined.hero` asks
+# too, on the line above its own.
+function question(name: str, index: i64) -> str
+    return "inline void hero_linkage_" + index.to_str() + "(void) { (void)&(" + name + "); }"
 
 # The words a run adds to the unit's own: every error told, so a name no
 # header declares stops no answer after it, and the warning asked for

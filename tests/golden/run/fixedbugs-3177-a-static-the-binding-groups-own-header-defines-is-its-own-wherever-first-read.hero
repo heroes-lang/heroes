@@ -1,0 +1,21 @@
+# fixedbugs, defect 3177, lane b-fix, 2026-12-08: the narrowing of its
+# refusal, beside the three `run/fixedbugs-2429-*` programs it refused.
+#
+# `fixedbugs-3177-own-switch.h` defines a switch and includes
+# `./fixedbugs-3177-own-limit.h`, which defines the `static const`
+# `OWN_LIMIT` and the `static` `own_twice` under it, once, under its guard;
+# the second group binds both from `own-limit.h`. They are `static` before
+# their own group's header, and `own-limit.h` read alone declares neither,
+# but clang says each definition stands in `own-limit.h`'s own file,
+# reached by another spelling of its path, so they are that group's own:
+# `9`, and nothing is refused. An object and a function alike.
+
+extern "fixedbugs-3177-own-switch.h"
+    constant WANT_OWN_LIMIT: i64
+
+extern "fixedbugs-3177-own-limit.h"
+    constant OWN_LIMIT: i64
+    function own_twice(x: i64) -> i64
+
+function main()
+    print(own_twice(x: OWN_LIMIT) + WANT_OWN_LIMIT)

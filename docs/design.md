@@ -2857,7 +2857,10 @@ the unit (C11 6.2.2), a later group's binding and the C this compiler writes for
 alike, which clang never refuses: such a name is refused at the group whose header first makes it `static`,
 `ffi_header_refused`, and no order is told that would put the `static` first (`cli/bound_static.hero`;
 defect 3177, 2026-12-08: a door's `static inline double sqrt` above a `math.h` group binding `sqrt`
-printed `666.0`). A header's `#ifndef` default takes an earlier header's definition, so two headers can
+printed `666.0`). A bound name whose `static` definition stands in a file its own group's header reads
+alone is that group's own door wherever the unit first reads it, the file asked of clang and never of the
+order (`cli/static_defined.hero`, 2026-12-08: `lib.h`'s one `extra`, read first through a header that
+defines its switch and includes it, was refused at that header). A header's `#ifndef` default takes an earlier header's definition, so two headers can
 mean another program in the other order (`cfgone`: `3 50` against `3 10`). Where two headers define
 one macro two ways, which C11 6.10.3p2 forbids and clang only warns of, the unit is refused
 (`-Werror=macro-redefined`, panel 204's R2, `cli/macro_twice.hero`), told what the order it reads

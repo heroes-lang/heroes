@@ -1,0 +1,221 @@
+# Where a `static` a capture names is defined, and whether that file is one
+# the binding group's own header reads alone (design.md §4.19; defect 3177's
+# narrowing, 2026-12-08, the three `run/fixedbugs-2429-*` programs its first
+# form refused): the last ask `cli/bound_static.hero` makes before a bound
+# name's capture stands.
+#
+# **A `static` read first through another header can be the group's own.**
+# `fixedbugs-2429-through.h` defines a switch and includes
+# `fixedbugs-2429-lib.h`, which defines `static inline long long
+# extra(void)` once, under its guard and that switch; a group naming
+# `lib.h` binds `extra`. The opening read up to `through.h` makes `extra`
+# `static`, and `lib.h` read after the headers before it with `through.h`
+# left out declares no `extra`, so the first form blamed `through.h`: a
+# correct program, printing the right value, refused. Nothing was taken:
+# the one definition stands in `lib.h`'s own file, read earlier. The same
+# of a `static` declaration read first and the definition in the group's
+# header after it (`fixedbugs-2429-switch-and-extra.h` above `lib.h`), and
+# of a definition in a file the group's header includes, read first through
+# another that includes it too (`sub.h`, which `earlier.h` and `top.h` both
+# include).
+#
+# **So clang is asked where the definition stands**, and that file is
+# compared with the files the group's header reads alone. A redeclaration
+# carrying an attribute after the definition,
+#
+#     extern __typeof__(extra) extra __attribute__((unused));
+#
+# is warned of, *attribute declaration must precede definition*
+# (`-Wignored-attributes`), and clang's note under it names the definition
+# itself, for a function and for an object alike, where *redefinition* and
+# *conflicting types* name the latest declaration, a `static` one after the
+# definition among them (measured 2026-12-08, clang 21). `extern` gives it
+# the linkage of the `static` declaration before it (C11 6.2.2p4), so it is
+# no error for either kind, and it declares nothing new: the meaning of no
+# line after it changes. It stands under the same line directive as defect
+# 3177's own question (`static_ask.question`), on the next line, and is read
+# only for a name that question answers `static` under its own name, so a
+# macro that rewrote the name answers nothing here either.
+#
+# **A name whose definition stands in a file `clang -M` lists for its
+# group's header read alone** (`declared_ask.listed`, defect 2429's own
+# listing), the two paths read lexically (`package_reads.lexical`) as a
+# header's file is compared elsewhere, is that group's own door wherever it
+# was first read: the program reaches its own group's definition. A name
+# with no definition, a function's `static` declaration alone or an object's
+# tentative ones, has no file, and its capture stands; so does every capture
+# where clang could not be asked. A file reached by two spellings clang
+# keeps apart, a link and its target, is two files here, and the capture
+# stands: a refusal, never a program let through.
+
+use cli/declared_ask
+use cli/order_trial
+use cli/package_reads
+use cli/static_ask
+use cli/static_names
+use cli/strings
+use cli/toolchain
+use emit/c_text
+use emit/clang_place
+
+# The warning the redeclaration is asked for, and its words.
+constant WORD: str
+    "-Wignored-attributes"
+
+constant PRECEDES: str
+    "attribute declaration must precede definition"
+
+constant DEFINED: str
+    ": note: previous definition is here"
+
+# The bound names of `named` whose `static` definition, read after every
+# header of `headers`, stands in a file their own group's header reads
+# alone; none where clang could not be asked.
+function homed(t: toolchain.Toolchain, words: [str], headers: [str], named: [static_names.Named]) -> {str: bool}
+    out: {str: bool} @= {}
+    names: [str] @= []
+
+    for one in named
+        if one.header != ""
+            names @ names.push(one.name)
+
+    if names.len() == 0
+        return out
+    ran = order_trial.compiled(
+        t,
+        words: static_ask.words_of(words),
+        text: order_trial.opening(headers, question: questions(names).join("\n"))
+    )
+
+    if !ran.asked
+        return out
+    places = defined(ran.said)
+    listings: {str: [str]} @= {}
+
+    for one in named
+        place = places[one.name]
+
+        if one.header == "" || place.is_err()
+            continue
+
+        if listings[one.header].is_err()
+            listings[one.header] @ alone(t, words: words, header: one.header)
+
+        if among(listings[one.header].must(), path: place.must())
+            out[one.name] @ true
+
+    return out
+
+# The files `header` reads alone, its own first; none where it does not
+# preprocess.
+function alone(t: toolchain.Toolchain, words: [str], header: str) -> [str]
+    none: [str] = []
+    listed = declared_ask.listed(t, words: words, text: c_text.includes([header]).join("\n") + "\n")
+
+    if listed.is_err()
+        return none
+    return listed.must()
+
+# Each name's two questions under its own line directive, defect 3177's on
+# its line 1 and the redeclaration on its line 2, between a push of both
+# warnings and their pop.
+function questions(names: [str]) -> [str]
+    out: [str] @= [
+        "#pragma clang diagnostic push"
+        "#pragma clang diagnostic warning \"" + static_ask.WORD + "\""
+        "#pragma clang diagnostic warning \"" + WORD + "\""
+    ]
+    index: i64 @= 0
+
+    for name in names
+        out @ out.push(c_text.line_directive(at: 1, file: static_ask.FILE + name))
+        out @ out.push(static_ask.question(name: name, index: index))
+        out @ out.push("extern __typeof__(" + name + ") " + name + " __attribute__((unused));")
+        index @ index + 1
+
+    out @ out.push("#pragma clang diagnostic pop")
+    return out
+
+# The file of each name's definition: the note under its line 2's warning,
+# for a name its line 1 answers `static` under its own name.
+function defined(said: str) -> {str: str}
+    statics = static_ask.read(said)
+    rows = static_ask.rows_of(said)
+    out: {str: str} @= {}
+    index: i64 @= 0
+
+    while index < rows.len()
+        name = static_ask.asked_name(rows[index])
+        place = clang_place.place(rows[index])
+
+        if !name.is_err() && !statics[name.must()].is_err() && !place.is_err() && place.must().row == 2 && strings.holds(text: rows[index], needle: PRECEDES) && out[name.must()].is_err()
+            file = noted(rows, after: index)
+
+            if !file.is_err()
+                out[name.must()] @ file.must()
+        index @ index + 1
+
+    return out
+
+# The file of the note under the warning at `after` that names the
+# definition, before the next warning or error.
+function noted(rows: [str], after: i64) -> str?
+    at: i64 @= after + 1
+
+    while at < rows.len()
+        place = clang_place.place(rows[at])
+
+        if !place.is_err() && !strings.holds(text: rows[at], needle: ": note: ")
+            break
+
+        if !place.is_err() && strings.holds(text: rows[at], needle: DEFINED)
+            return ok(place.must().path)
+        at @ at + 1
+
+    return fail(code: "none", msg: "clang named no definition")
+
+# Whether `path` is among `paths`, each read lexically.
+function among(paths: [str], path: str) -> bool
+    wanted = package_reads.lexical(path)
+
+    for one in paths
+        if package_reads.lexical(one) == wanted
+            return true
+
+    return false
+
+## Tests
+
+# Clang's words on this Mac (clang 21) for `through.h` reaching `lib.h` by
+# `sub/../`: each name's line 1 warned `static` and its line 2's note naming
+# the definition; a name no header declares is two errors and no answer,
+# and a name a macro rewrote, warned of under another name, answers nothing.
+test "a definition is placed by the note under its redeclaration's warning, for a name answered static under its own name"
+    said = "hero-linkage extra:1:44: warning: static function 'extra' is used in an inline function with external linkage [-Wstatic-in-inline]\nhero-linkage extra:1:1: note: use 'static' to give inline function 'hero_linkage_0' internal linkage\n./switch.h:6:25: note: 'extra' declared here\nhero-linkage extra:2:47: warning: attribute declaration must precede definition [-Wignored-attributes]\n./sub/../lib.h:5:25: note: previous definition is here\nhero-linkage nope:1:44: error: use of undeclared identifier 'nope'\nhero-linkage nope:2:19: error: use of undeclared identifier 'nope'\nhero-linkage fabs:1:44: warning: static function 'my_fabs' is used in an inline function with external linkage [-Wstatic-in-inline]\nhero-linkage fabs:2:47: warning: attribute declaration must precede definition [-Wignored-attributes]\n./door.h:3:20: note: previous definition is here\nhero-linkage tent:1:44: warning: static variable 'tent' is used in an inline function with external linkage [-Wstatic-in-inline]\n./objs.h:2:18: note: 'tent' declared here\n"
+    got = defined(said)
+    assert got.len() == 1
+    assert got["extra"].must() == "./sub/../lib.h"
+    assert got["nope"].is_err() && got["fabs"].is_err() && got["tent"].is_err()
+
+    # Clang on Windows ends its lines `\r\n`, and `-Werror` makes the warning an error.
+    windows = "hero-linkage extra:1:44: error: static function 'extra' is used in an inline function with external linkage [-Werror,-Wstatic-in-inline]\r\nhero-linkage extra:2:47: error: attribute declaration must precede definition [-Werror,-Wignored-attributes]\r\n.\\lib.h:5:25: note: previous definition is here\r\n"
+    assert defined(windows)["extra"].must() == ".\\lib.h"
+
+test "each name is asked static on its line 1 and redeclared with an attribute on its line 2, between the two warnings' push and pop"
+    got = questions(["extra", "LIMIT"])
+    assert got[0] == "#pragma clang diagnostic push"
+    assert got[1] == "#pragma clang diagnostic warning \"-Wstatic-in-inline\""
+    assert got[2] == "#pragma clang diagnostic warning \"-Wignored-attributes\""
+    assert got[4] == "inline void hero_linkage_0(void) { (void)&(extra); }"
+    assert got[5] == "extern __typeof__(extra) extra __attribute__((unused));"
+    assert got[7] == "inline void hero_linkage_1(void) { (void)&(LIMIT); }"
+    assert got[8] == "extern __typeof__(LIMIT) LIMIT __attribute__((unused));"
+    assert got[got.len() - 1] == "#pragma clang diagnostic pop"
+
+# `clang -M` lists a file a quoted include found beside its includer as
+# `lib.h` and a note names it `./sub/../lib.h`: one file, read lexically.
+test "a definition's file is among a header's files read lexically, two spellings of one path alike"
+    assert among(["lib.h", "/usr/include/stdint.h"], path: "./sub/../lib.h")
+    assert among(["t/g/top.h", "t/g/sub.h"], path: "t\\g\\.\\sub.h")
+    assert !among(["math.h", "/usr/include/math.h"], path: "./door.h")
+    assert !among([], path: "lib.h")
