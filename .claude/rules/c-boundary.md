@@ -199,6 +199,11 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   program's takes the library's place or that the link would find two;
   and a `selectany` or `common` one, since defect 3195, as each link reads
   its linkage.
+  **And two units' `common` or `selectany` definitions, since defect 3196**
+  (the same day): one object on this Mac's link, ELF's and COFF's, a
+  tentative definition Apple's clang makes `common` by default among them,
+  and beside a strong one taken as each link takes it, where each was told
+  *the link would find more*.
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads

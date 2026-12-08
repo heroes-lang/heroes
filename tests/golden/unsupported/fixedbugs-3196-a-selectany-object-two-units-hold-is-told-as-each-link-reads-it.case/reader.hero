@@ -1,0 +1,6 @@
+extern "fixedbugs-3196-selectany.h"  #~ ffi_defined_twice
+    function count() -> i64
+
+# Reads through this module's unit.
+function read() -> i64
+    return count()

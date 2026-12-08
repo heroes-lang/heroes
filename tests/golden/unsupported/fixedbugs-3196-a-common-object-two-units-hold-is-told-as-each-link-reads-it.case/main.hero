@@ -1,0 +1,17 @@
+# fixedbugs, defect 3196, lane blk-weak2, 2026-12-08 (found beside defect
+# 3193).
+#
+# Objects clang makes `common`, in a header two modules name: `total`, in
+# both units, and `beside`, in both units beside a strong definition a
+# second header gives a third module's unit. Each is refused, and until 2026-12-08
+# each was told *the link would find more*, while this Mac's link, ELF's
+# (GNU ld, lld) and COFF's (lld-link) keep one `common` object, and put a
+# strong definition in the place of `common` ones, without a word: linked by
+# hand, the reader saw the writer's value on all three.
+use holder
+use reader
+use writer
+
+function main()
+    writer.write()
+    print(f"{reader.read()} {holder.held()}")

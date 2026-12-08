@@ -88,6 +88,53 @@ function linkages_of(t: toolchain.Toolchain, lists: [probing.Probing]) -> [{str:
 
     return out
 
+# **Two units' `common` or `selectany` definitions are told as the links
+# read them too** (defect 3196, measured 2026-12-08 with two and three C
+# units on this Mac's link, ELF's, GNU ld and lld, and COFF's, lld-link):
+# two `common` ones, or two `selectany` ones, are one object on all three;
+# beside one strong definition, all three take the strong one in a `common`
+# one's place, and this Mac's link and ELF's in a `selectany` one's, which
+# lld-link refuses, *duplicate symbol*. Apple's clang makes a tentative
+# definition, `int counter;`, `common` by default where Debian's makes it
+# a definition of its own, so its words are the platform's compile's.
+#
+# What the definitions of one name come to, by how many units hold a strong
+# one and how many one of each linkage `Linkage` names (`counts`, by kind):
+# `weak` alone is `ending`'s; two kinds at once are told as the formats'
+# own, which no measurement here reads further (defect 3196).
+function linked_ending(is_function: bool, strong: i64, counts: {str: i64}) -> str
+    kinds: [str] @= []
+
+    # ORDER: by kind, so the words are one text for one program.
+    for kind in sort(keys(counts))
+        if counts[kind].must() > 0
+            kinds @ kinds.push(kind)
+
+    if strong >= 2 || kinds.len() == 0
+        return ending(is_function: is_function, strong: strong, marked: 0)
+
+    if kinds.len() > 1
+        return "`weak`, `selectany` and `common` are the object format's and not C's, and Mach-O's, ELF's and COFF's links each read them their own way"
+    kind = kinds[0]
+
+    if kind == "weak"
+        return ending(is_function: is_function, strong: strong, marked: counts[kind].must())
+
+    if strong == 1 && kind == "selectany"
+        return "a C program holds one external definition of an object, and Mach-O's link and ELF's put the one not marked `selectany` in its place, without a word, where COFF's refuses the two"
+
+    if strong == 1
+        return "a C program holds one external definition of an object, and the link puts the one not `common` in the place of the `common` ones, without a word"
+    return "`" + kind + "` is the object format's and not C's, and two units' `" + kind + "` definitions are one object on Mach-O's, ELF's and COFF's links"
+
+# How a definition of a linkage `Linkage` names is shown beside its file and
+# line: `weak` and `selectany` as the source marks them, `common` as clang
+# makes it, a tentative definition's default on Apple's clang included.
+function mark_of(kind: str) -> str
+    if kind == "common"
+        return "made `common` by clang"
+    return "marked `" + kind + "`"
+
 # What the link does with the definitions, by how many units hold one clang
 # defines `weak` and how many one it does not (measured on this Mac, ELF and
 # COFF as the module's opening says): two strong ones are a
@@ -277,6 +324,32 @@ test "a selectany or common definition's linkage is read with its visibility (de
     assert got["optind"].must().kind == "selectany" && got["hero_obj"].must().kind == "common"
     assert got["hid"].must().hidden && !got["optind"].must().hidden && got["plain"].is_err()
     assert weak_in("@optind = weak_odr global i32 7, align 4\n").len() == 0
+
+# Defect 3196: two units' `common` or `selectany` definitions are one
+# object, never a link that would find more, and one beside a strong one is
+# told as the links take the strong one, COFF's refusal of a `selectany` one
+# named.
+test "a common or selectany definition two units hold is told as each link reads it (defect 3196)"
+    one: {str: i64} = {"common": 2}
+    assert strings.holds(
+        text: linked_ending(is_function: false, strong: 0, counts: one),
+        needle: "two units' `common` definitions are one object on Mach-O's, ELF's and COFF's links"
+    )
+    assert strings.holds(
+        text: linked_ending(is_function: false, strong: 1, counts: one),
+        needle: "the link puts the one not `common` in the place of the `common` ones"
+    )
+    two: {str: i64} = {"selectany": 1}
+    assert strings.ends_with(
+        text: linked_ending(is_function: false, strong: 1, counts: two),
+        suffix: "where COFF's refuses the two"
+    )
+    assert strings.holds(text: linked_ending(is_function: false, strong: 2, counts: two), needle: "would find more")
+    weak: {str: i64} = {"weak": 2}
+    assert linked_ending(is_function: true, strong: 0, counts: weak) == ending(is_function: true, strong: 0, marked: 2)
+    none: {str: i64} = {"weak": 0}
+    assert strings.holds(text: linked_ending(is_function: false, strong: 2, counts: none), needle: "would find more")
+    assert mark_of("common") == "made `common` by clang" && mark_of("weak") == "marked `weak`"
 
 # Defect 3192: what the link does is told by how many units hold a strong
 # definition and how many a weak one, and a weak one is never told that the
