@@ -624,6 +624,123 @@ scheduling: a scheduling changes no language
 design.md says of the QBE backend. § The chain holds 93 rows with no gap, by a
 count over the table: 78 `done`, one `**OPEN**` and 14 `scheduled`.
 
+**2026-12-08, three rows fused into one and one retired, by the author's
+instructions**, given in conversation while row 80, M-rebel-packages-manager,
+was being planned. The coordinator had begun the measurement that row's page
+asks, in a lane, and the author stopped it, meant as: *wait, the package
+manager is a command of the compiler, so it cannot take Rebel, by rule*; and
+then, meant as: *this is a higher-level decision; I need opinions, not big
+measurements: bringing Rebel into the compiler would spare us external
+dependencies, but would break the no-standard-library promise for good*. What
+followed, in the same conversation:
+
+- **Rebel never enters the compiler, the package manager included.** Feature
+  2315 is refused and decision 6's one exception withdrawn
+  (`.claude/rules/rebel.md`): `heroes add` and `heroes fetch` stay as
+  M-package-manager delivered them, over C, `curl` and `git` run as programs.
+- **No second binary.** The author's alternative, the package manager's
+  commands taken out as Cargo stands beside rustc and managing Rebel's
+  versions too, was weighed and left: CLAUDE.md § 10 refuses a second binary,
+  a program's catalogue already pins every package it takes, Rebel among
+  them, and `heroes` is a release tag built from its seed. Whether a package
+  must also name the oldest `heroes` it builds with is unrun, and the opening
+  sitting's.
+- **M-standalone-compiler (91) retired into none**, meant as: *I have only one
+  doubt about the standalone compiler, because those licence questions are
+  paid at once; look quickly at what Go and the others did, whether they took
+  these things in or not, and otherwise we move past that autonomy; we
+  already took clang for granted when we took QBE out*; then, meant as:
+  *retire it, like QBE*. Read on the web that day, each in the project's own
+  documentation: Go's cgo asks for gcc or clang on the machine; Rust's
+  `x86_64-pc-windows-msvc` target asks for the Visual Studio Build Tools and
+  the Windows SDK, under Visual Studio's licence; Nim asks for a C compiler,
+  which its Windows installer downloads as MinGW; of those read, Zig alone
+  carries the headers and stubs of glibc, musl, mingw-w64 and macOS; Apple's
+  SDK is not redistributable, read second-hand, and osxcross and xwin each
+  download it on the user's machine. Unconfirmed that day: Go's own linker,
+  V over TinyCC, Rust on Linux and macOS, and Microsoft's own terms. Task
+  2232, that row's opening, closes with it.
+- **M-rebel-packages-manager (80), M-package-index (81) and
+  M-install-channels (86) fused into M-delivered-toolchain**, which enters at
+  80 and opens there, meant as: *fuse rows 80, 81 and 91 into one single step
+  at this point*; then, meant as: *and perhaps you must fuse in the
+  installation channels too, like brew; but it is the one big step for this
+  matter*; and, once row 91 had left, the three. Its first name,
+  `M-standalone-toolchain`, left with row 91.
+- **The opening sitting's first question**, meant as: *but I would still
+  evaluate doing without git and curl, above all curl*. A question rather
+  than a premise; the row's page carries it beside the index's engine, the
+  channels' shape and design.md's sentences.
+- **What keeps its order**: M-published-packages (81), M-compared-languages
+  (82), M-deployable-binary (83), M-promised-surface (84), M-online-compiler
+  (85), M-served-editors (86), M-publication-gate (87), M-launch-posts (88),
+  M-microcontroller-verdict (89) and M-guide-book (90).
+
+No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820);
+design.md's sentences on the exception go to the opening sitting. § The chain
+holds 90 rows with no gap, by a count over the table: 78 `done`, two
+`**OPEN**` and 10 `scheduled`.
+
+**2026-12-08, later that day, row 81 merged into row 80, by the author's
+instruction**, given in conversation while round 268's lanes ran, meant as:
+*move this note before the table in the roadmap, and merge step 81 into 80*.
+M-published-packages (81) retired into M-delivered-toolchain (80): publishing
+to the index joins fetching from it, both answered by one index whose engine
+the row's opening sitting rules, the one big step the author asked for that
+morning. The id M-delivered-toolchain is kept: the row was opened that day and
+its acceptance is written at its opening, so no promise of it changed shape
+(CLAUDE.md § 14). What keeps its order, each one up: M-compared-languages (81),
+M-deployable-binary (82), M-promised-surface (83), M-online-compiler (84),
+M-served-editors (85), M-publication-gate (86), M-launch-posts (87),
+M-microcontroller-verdict (88) and M-guide-book (89). The note naming the three
+closed milestones with no tag of their own, which stood under the table, stands
+above it, by the same instruction.
+
+No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820).
+§ The chain holds 89 rows with no gap, by a count over the table: 78 `done`, two
+`**OPEN**` and 9 `scheduled`.
+
+**2026-12-08, that evening, two more fusions and the gate's first part, by
+the author's answers**, given in conversation to the coordinator's questions,
+the author having asked to see whether other rows could be fused to shorten
+the chain; a reader's report read seven candidates against the pages and
+recommended one. The answers, meant as: *merge M-deployable-binary into M-delivered-toolchain* (1a), *keep the gate and the first posts apart* (2a), *merge the online compiler and the served editors* (3b), and, of a cleaning the author asked for that evening, *the first part of M-publication-gate* (1b), *the living files alone, the records kept* (2a, the author turning a first 2b once a sitting's ruling on the records was recalled).
+
+- **M-deployable-binary (82) retired into M-delivered-toolchain (80)**, the id
+  kept: the row is open and its acceptance is written at its opening.
+- **M-online-compiler (84) and M-served-editors (85) retired into
+  M-reached-compiler**, a new id entering at 83, against the report's
+  recommendation to keep them apart; its page records the reasons.
+- **M-publication-gate (84) takes the tree made definitive as its first part**:
+  every living file says only what is true at publication, the records kept
+  (`.claude/rules/records.md` § A record is never rewritten).
+- **What keeps its order**: M-compared-languages (81), M-promised-surface (82),
+  M-reached-compiler (83), M-publication-gate (84), M-launch-posts (85),
+  M-microcontroller-verdict (86) and M-guide-book (87).
+
+No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820).
+§ The chain holds 87 rows with no gap, by a count over the table: 78 `done`, two
+`**OPEN**` and 7 `scheduled`.
+
+**2026-12-08, later that evening, two rows retired into none, by the author's
+words**: of M-microcontroller-verdict, meant as *I doubt the microcontroller belongs in the roadmap; it is a possible future evolution; I would take it out now, otherwise I should put in every future platform*; and of
+M-guide-book, meant as *I will write the guide book outside this repository, as the journey book; if it makes sense, take it out too*. The author had first asked to swap
+M-launch-posts and M-guide-book; with the book gone the swap is moot.
+
+- **M-microcontroller-verdict (86) retired into none**: a ruling on one future
+  class of machine; its page keeps the seven questions, measurements 026 and
+  027 stand, and task 1082 closes with it. The cheaper position the author
+  declined on 2026-09-10, a note and no row, is the one taken.
+- **M-guide-book (87) retired into none**, on M-journey-book's precedent of
+  2026-12-03: the author writes the book outside this repository. Feature
+  862 moves to M-homed-issues, a question of the language.
+- **What keeps its order**: M-compared-languages (81), M-promised-surface (82),
+  M-reached-compiler (83), M-publication-gate (84) and M-launch-posts (85).
+
+No sitting for the scheduling (https://github.com/heroes-lang/heroes/issues/820).
+§ The chain holds 85 rows with no gap, by a count over the table: 78 `done`, two
+`**OPEN**` and 5 `scheduled`.
+
 ---
 
 **What used to stand under the ROADMAP lives in `docs/roadmap/`** since

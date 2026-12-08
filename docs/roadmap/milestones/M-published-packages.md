@@ -66,3 +66,18 @@ the `path` build note each refusal the fetched one will make. Both are what
 *the way a package's author publishes a version*, above, tells that author
 before a consumer's build does, which makes them this row's and not
 M-package-index's, whose deliverable is the fetch.
+
+**2026-12-08, row 81, and the sitting it waits on is M-delivered-toolchain's.** M-package-index was
+retired that day into M-delivered-toolchain, row 80 (`docs/roadmap/scheduling.md`), with the index a
+package is fetched from and its opening sitting, so *M-package-index's opening sitting*, above, is that
+row's since. What this row inherits is still read on M-package-index's page, which keeps its text at its
+dates. The row numbers above are those of their dates.
+
+## Retired into M-delivered-toolchain, 2026-12-08
+
+**Retired 2026-12-08 into M-delivered-toolchain**, at row 80, by the author's instruction of that day,
+meant as *merge step 81 into 80* (`docs/roadmap/scheduling.md`). What this row was to deliver, the way
+a package's author publishes a version, who holds a name, what a withdrawn version does and a version
+published twice with different bytes refused, is that row's, beside the index a package is fetched
+from; the engine is still the opening sitting's. Nothing above this line changes, and the row numbers
+above are those of their dates.

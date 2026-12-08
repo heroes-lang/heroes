@@ -20,10 +20,15 @@ is written is `rebel/examples/README.md`.
 of a Rebel function under another name. What the compiler needs it writes
 itself, in its own tree, and design.md §1.11 says why: the language must be
 whole without a library, and the compiler is the program that proves it.
-Decision 6 names the one exception it foresees, **the package manager written
-with Rebel**, on its own row of the chain, M-rebel-packages-manager; until that
-row lands nothing under `compiler/` reaches the library, and when it lands
-panel 242's ruler binds what it takes (design.md §1.11).
+Decision 6 named the one exception it foresaw, **the package manager written
+with Rebel**, on its own row of the chain, M-rebel-packages-manager, under
+panel 242's ruler (design.md §1.11). **Withdrawn 2026-12-08 by the author's
+decision**, meant as: *bringing Rebel into the compiler would spare us external
+dependencies, but would break the no-standard-library promise for good*.
+`heroes add` and `heroes fetch` are verbs of the compiler, so they take no
+library either: feature 2315 is refused, and the row was retired into
+M-delivered-toolchain (`docs/roadmap/scheduling.md`). Nothing under `compiler/`
+reaches the library, with no exception.
 
 ## The examples are two groups
 

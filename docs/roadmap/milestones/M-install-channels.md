@@ -59,3 +59,14 @@ and the shape of the channels is read again when M-standalone-compiler closes,
 after it. Between this row and the gate stand M-online-compiler and
 M-served-editors, the row M-lsp-server and M-vscode-extension were retired
 into.
+
+## Retired into M-delivered-toolchain, 2026-12-08
+
+**Retired 2026-12-08 into M-delivered-toolchain**, by the author's instruction of that day
+(`docs/roadmap/scheduling.md`), meant as: *perhaps you must fuse in the installation channels too,
+like brew; but it is the one big step for this matter*. The channels are that row's, at row 80, as this
+page describes them: built from the seed with the one clang line and no prebuilt binary, each installed
+and `heroes doctor` run on its platform in private, the outward act the gate's. **And *a binary on its
+own would be a decoy* now has no row to turn it**: M-standalone-compiler, whose delivery would have made
+it false, was retired into none the same day, so the shape of the channels is no longer read again after
+it. Tasks 810 and 2084 move to that row's GitHub milestone.

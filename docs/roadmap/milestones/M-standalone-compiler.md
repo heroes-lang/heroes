@@ -159,3 +159,17 @@ rewrote it (fa301b7ce, 2026-12-04): §3.2 now says that TinyCC builds and passes
 its tests on Apple Silicon by its own CI and names no `__builtin_add_overflow`
 and no `__builtin_classify_type`, both of which the emitter writes, with the
 old sentence quoted beside it. The opening sitting has one question fewer.
+
+## Retired into none, 2026-12-08
+
+**Retired 2026-12-08 into none**, by the author's instruction of that day
+(`docs/roadmap/scheduling.md`), meant as: *I have only one doubt about the standalone compiler, because
+those licence questions are paid at once; look quickly at what Go and the others did, whether they took
+these things in or not, and otherwise we move past that autonomy; we already took clang for granted when
+we took QBE out*, and then *retire it, like QBE*. Of the languages read on the web that day, whose
+findings that file's entry carries, Zig alone carries the C libraries' headers and stubs beside its
+binary, the part *The part no embedded compiler removes* above found no embedded compiler removes; Go,
+Rust and Nim ask for the machine's C toolchain. No milestone takes this row's work, so the page has no
+row and owes none (`records/homes`). Measurement 055 stands as what it measured, and task 2232, the
+row's opening, closes with the row. The channels M-delivered-toolchain delivers are built over the
+machine's clang, as M-install-channels' page said they were.

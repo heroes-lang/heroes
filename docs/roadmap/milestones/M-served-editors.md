@@ -59,3 +59,10 @@ estimate of its own day and counted no code action and no definition.
 **Named for the deliverable**, the editors served, VS Code first. The names
 refused, `M-language-server` and `M-editor-support`, and why a new id
 enclosing two, are `docs/roadmap/names.md`'s.
+
+## Retired into M-reached-compiler, 2026-12-08
+
+**Retired 2026-12-08 into M-reached-compiler**, at row 83, by the author's answer *3b* of that evening,
+with M-online-compiler (`docs/roadmap/scheduling.md`). `heroes lsp` and the VS Code extension are that
+row's half for the developer who arrives with the launch, and § 10's stopping rule is still asked of
+the server first. Nothing above this line changes, and the row numbers above are those of their dates.

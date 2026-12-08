@@ -60,3 +60,17 @@ numbers, and the row then closes on a written refusal of 2315 and the fact
 that would bring it back. Its size is about a day that way and about a week
 the other, an inference from the dates of closed rows and never a
 measurement.
+
+## Retired into M-delivered-toolchain, 2026-12-08
+
+**Retired 2026-12-08 into M-delivered-toolchain**, by the author's decision of that day
+(`docs/roadmap/scheduling.md`), meant as: *bringing Rebel into the compiler would spare us external
+dependencies, but would break the no-standard-library promise for good*. `heroes add` and `heroes
+fetch` are verbs of the compiler, and Rebel never enters it, so the row's one deliverable, feature
+2315, is refused, and decision 6's one exception is withdrawn (`.claude/rules/rebel.md`). The
+measurement *Its opening is a measurement before it is a build* asked was begun in a lane that day and
+stopped before it counted anything, the question it would have answered being gone. What stays of this
+page is read on `docs/roadmap/milestones/M-delivered-toolchain.md`: the parts panel 250 named, `git` and
+`curl` launched as programs and the index read over HTTP, are that row's opening question, whether the
+compiler can do without them, `curl` above all. The 22 defects open on this row's GitHub milestone that
+day, 3054 to 3162, are given their row by task 3049.

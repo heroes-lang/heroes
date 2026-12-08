@@ -113,3 +113,14 @@ M-launch-posts is row 90. Of the four rows the author put behind the gate on
 2026-09-15, M-qbe-backend and M-journey-book left the chain this day and
 M-microcontroller-verdict and M-guide-book remain, at 92 and 93, with
 M-standalone-compiler ahead of them at 91.
+
+**2026-12-08: the tree made definitive is this row's first part**, by the author's answers *1b* and
+*2a* that evening (`docs/roadmap/scheduling.md`), meant as: *a step, or part of one, that cleans the
+whole repository of obsolete things, comments no longer valid and useless redundancies, so that the
+image of the repository I publish holds definitive things; the evidence stays in git's history*. Before
+the gate is read, every living file (the code and its comments, CLAUDE.md and the rules, design.md, the
+roadmap's pages, the README, the site) says only what is true at publication: a sentence that narrates
+its own history, a rule superseded, a redundancy, each removed, the history left to git. **The records
+are kept** (`.claude/rules/records.md` § A record is never rewritten): the author's first answer, *2b*,
+compacted them too, and was turned to *2a* minutes later, once a sitting's ruling on the records was
+recalled. Nothing above this line changes, and the row numbers above are those of their dates.
