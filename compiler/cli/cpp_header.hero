@@ -16,6 +16,14 @@
 # either. Which headers are C++'s standard library's is clang's answer
 # (`cli/cpp_found.hero`).
 #
+# **And where clang reading C++ does not find it either** (defect 3190,
+# 2026-12-08), on a machine with no C++ standard library for the target,
+# the header that includes it is asked instead: where clang reading it as C
+# stops at a place reading it as C++ goes past, it is a header only C++
+# reads, told on the group's string with the place C stops at and the same
+# route (`cli/cpp_reads.hero`). A group naming such a header itself has no
+# includer to ask, and keeps `ffi_missing_header`.
+#
 # **The narrowing is the include stack**, as `cli/clang_first.hero` reads it
 # for a header clang refuses: the group whose header is the innermost file
 # of the stack is told, never a file of the compiler's own, the one clang
@@ -27,8 +35,10 @@ use ast
 use cli/clang_excerpt
 use cli/clang_first
 use cli/cpp_found
+use cli/cpp_reads
 use cli/group_file
 use cli/runtime_key
+use cli/strings
 use cli/toolchain
 use diag
 use emit/clang_name
@@ -57,9 +67,21 @@ function told(stderr: str, s: source.Source, decls: [ast.Decl], t: toolchain.Too
     none: [diag.Diagnostic] = []
     read = missing(stderr: stderr, s: s, decls: decls, runtime: t.runtime)
 
-    if read.is_err() || !cpp_found.standard(build: t.build, words: words, name: read.must().name)
+    if read.is_err()
         return none
-    return [refusal(read.must())]
+    m = read.must()
+    answer = cpp_found.reading(build: t.build, words: words, name: m.name)
+
+    if answer == cpp_found.STANDARD
+        return [refusal(m)]
+
+    if answer != cpp_found.NOWHERE || m.at < 0
+        return none
+    stop = cpp_reads.c_stops(build: t.build, words: words, header: m.steps[m.at].path)
+
+    if stop.is_err()
+        return none
+    return [only_cpp(m, stop: stop.must())]
 
 # clang's first error read as a header it did not find, with the group whose
 # header reached it or names it; none where it is anything else.
@@ -124,6 +146,26 @@ function refusal(m: Missing) -> diag.Diagnostic
         )
         d.notes @ d.notes.push(cpp_found.ROUTE)
         return d
+    return included(m, said: standard, more: [], route: cpp_found.ROUTE)
+
+# A group's header only C++ reads, which includes a header clang finds
+# neither reading C nor reading C++ (defect 3190): told as `refusal` tells
+# a C++ standard header, with the place clang reading it as C stops at, what
+# clang said there, and the route for a header only C++ reads.
+function only_cpp(m: Missing, stop: cpp_reads.Stop) -> diag.Diagnostic
+    directory = clang_place.found_in(path: stop.steps[0].path, spelled: m.group.header)
+    last = stop.steps[stop.steps.len() - 1]
+    where: str @= "at its line " + last.row.to_str()
+
+    if stop.steps.len() > 1
+        where @ "at `" + clang_place.shown(path: last.path, directory: directory) + "` line " + last.row.to_str()
+    said = "which this machine's clang finds neither when it reads C nor when it reads C++, and clang reading `" + m.group.header + "` as C stops " + where + ", where reading it as C++ goes past it"
+    return included(m, said: said, more: ["clang reading it as C says there: " + stop.message], route: cpp_reads.ROUTE)
+
+# The diagnostic for a header a group's header includes, at its line or
+# through the headers between: `said` after the header's name, the line
+# clang quoted, the includes clang followed, `more`, and `route`.
+function included(m: Missing, said: str, more: [str], route: str) -> diag.Diagnostic
     directory = clang_place.found_in(path: m.steps[m.at].path, spelled: m.group.header)
     names: [str] @= [m.group.header]
     index: i64 @= m.at + 1
@@ -133,10 +175,10 @@ function refusal(m: Missing) -> diag.Diagnostic
         index @ index + 1
 
     head = "`" + m.group.header + "`, the header this group names, does not compile as C: it includes `" + m.name + "`"
-    message: str @= head + " at line " + m.steps[m.at].row.to_str() + ", " + standard
+    message: str @= head + " at line " + m.steps[m.at].row.to_str() + ", " + said
 
     if names.len() > 1
-        message @ head + " through " + header_reach.listed(names.slice(from: 1, to: names.len())) + ", " + standard
+        message @ head + " through " + header_reach.listed(names.slice(from: 1, to: names.len())) + ", " + said
     d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_header_refused", message: message, span: m.group.span)
 
     if !m.quoted.is_err()
@@ -159,7 +201,11 @@ function refusal(m: Missing) -> diag.Diagnostic
             hop @ hop + 1
 
         d.notes @ d.notes.push("the includes clang followed: " + hops.join(", then "))
-    d.notes @ d.notes.push(cpp_found.ROUTE)
+
+    for note in more
+        d.notes @ d.notes.push(note)
+
+    d.notes @ d.notes.push(route)
     return d
 
 ## Tests
@@ -217,3 +263,31 @@ test "clang's first error is read as a missing header only where it is one a gro
 
     assert not_found("'a'b.h' file not found with <angled> include; use \"quotes\" instead").must() == "a'b.h"
     assert not_found("unknown type name 'x'").is_err()
+
+# The place clang reading the group's header as C stops at, as
+# `cli/cpp_reads.hero` reads it from a probe that includes the header with
+# `-include`, in the header itself or in a header it includes.
+test "a header only C++ reads is told with the place C stops at and its route (defect 3190)"
+    s = program()
+    decls = parse.parse(TEXT).decls
+    at_line = "In file included from build/tu-1/t.c:7:\n./wrap.h:3:10: fatal error: 'string' file not found\n    3 | #include <string>\n"
+    m = missing(stderr: at_line, s: s, decls: decls, runtime: "runtime").must()
+    own = cpp_reads.Stop(
+        steps: [clang_place.Place(path: "././wrap.h", row: 4)],
+        message: "unknown type name 'namespace'"
+    )
+    told_own = only_cpp(m, stop: own)
+    assert told_own.code == "ffi_header_refused"
+    assert source.span_text(s, told_own.span) == "\"wrap.h\""
+    assert told_own.message == "`wrap.h`, the header this group names, does not compile as C: it includes `string` at line 3, which this machine's clang finds neither when it reads C nor when it reads C++, and clang reading `wrap.h` as C stops at its line 4, where reading it as C++ goes past it"
+    want: [str] = [
+        "`wrap.h` line 3 reads `#include <string>`"
+        "clang reading it as C says there: unknown type name 'namespace'"
+        cpp_reads.ROUTE
+    ]
+    assert told_own.notes == want
+    inner = cpp_reads.Stop(
+        steps: [clang_place.Place(path: "././wrap.h", row: 1), clang_place.Place(path: "././inner.h", row: 2)],
+        message: "unknown type name 'class'"
+    )
+    assert strings.holds(text: only_cpp(m, stop: inner).message, needle: "as C stops at `inner.h` line 2, where")

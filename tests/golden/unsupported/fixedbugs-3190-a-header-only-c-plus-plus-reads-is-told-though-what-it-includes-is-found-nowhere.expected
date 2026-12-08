@@ -1,0 +1,8 @@
+error[ffi_header_refused]: `fixedbugs-3190-wrap.h`, the header this group names, does not compile as C: it includes `fixedbugs_3190_found_nowhere` at line 6, which this machine's clang finds neither when it reads C nor when it reads C++, and clang reading `fixedbugs-3190-wrap.h` as C stops at its line 7, where reading it as C++ goes past it
+  at tests/golden/unsupported/fixedbugs-3190-a-header-only-c-plus-plus-reads-is-told-though-what-it-includes-is-found-nowhere.hero:12:8
+     |
+  12 | extern "fixedbugs-3190-wrap.h"  #~ ffi_header_refused
+     |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: `fixedbugs-3190-wrap.h` line 6 reads `#include <fixedbugs_3190_found_nowhere>`
+  note: clang reading it as C says there: unknown type name 'namespace'
+  note: a Heroes program compiles every unit as C, so a header only C++ reads compiles in none of them, whatever is installed or named with `--include`: bind the library through the C API it ships, if it ships one, a header of C declarations a group names as it names any C library's; a library that ships none is out of a Heroes program's reach

@@ -1,0 +1,216 @@
+# Whether a group's header that includes a header clang finds neither reading
+# C nor reading C++ is a header only C++ reads (design.md §4.19, §4.17;
+# defect 3190, 2026-12-08). Defect 3181's repair tells a header of C++'s
+# standard library by clang's two answers about the header that was not
+# found (`cli/cpp_found.hero`); on a machine with no C++ standard library for
+# the target neither answer finds it, and `extern "wrap.h"`, whose `wrap.h`
+# includes `<string>` and then opens a `namespace`, was told
+# `ffi_missing_header` again, its note *install the development files that
+# provide `string`*: in the Linux arm64 image with libstdc++'s headers taken
+# away, clang reading C++ listed no folder of a C++ library and found
+# `string` nowhere. Installing it would not make `wrap.h` C.
+#
+# **The narrowing asks the includer, never the name.** A list of C++'s
+# header names would be a premise each edition moves, and a name's shape
+# is no better: `<swift/bridging>`, which has no extension, compiles as C on
+# this Mac. What is asked is the header that includes the missing one: with
+# every header clang does not find stood in for by an empty file, clang reads
+# it as C and as C++, and where reading it as C stops at an error and reading
+# it as C++ goes past that place, the header is one only C++ reads, whatever
+# is installed. A header of C that uses what the missing header declares
+# stops at the same place both ways, an unknown type the same line in either
+# language, and keeps its telling, `ffi_missing_header`; so does one that
+# reads whole as C.
+#
+# Asked on the failure path alone, after `cli/cpp_found.hero`'s two probes
+# found the header neither way: one `-fsyntax-only` of an empty unit
+# including the one header in each language, and one more for each header
+# found nowhere, at most `STAND_INS` more in each.
+
+use cli/clang_first
+use cli/cpp_found
+use cli/digest
+use cli/process
+use cli/publish
+use cli/read_back
+use cli/response_file
+use cli/strings
+use emit/clang_place
+use emit/ffi_lookup
+
+# What a header only C++ reads is told under (`cli/cpp_header.hero`): the
+# route design.md §4.19 names, as `cpp_found.ROUTE` names it for a header
+# of C++'s standard library.
+constant ROUTE: str
+    "a Heroes program compiles every unit as C, so a header only C++ reads compiles in none of them, whatever is installed or named with `--include`: bind the library through the C API it ships, if it ships one, a header of C declarations a group names as it names any C library's; a library that ships none is out of a Heroes program's reach"
+
+# Where clang reading a header as C stopped: the stack of its first error,
+# outermost first from the header itself, and what clang said there.
+record Stop
+    steps: [clang_place.Place]
+    message: str
+
+# How many headers clang does not find are stood in for before the reading
+# is given up: a header including more is told as before.
+constant STAND_INS: i64
+    16
+
+# Where clang reading `header`, a path as clang opened it under `words`, a
+# unit's, as C stops at its first error, the stack outermost first from the
+# header itself, where reading it as C++ goes past that place; none where C++
+# stops first or at the same place, where C reads it whole, or where clang
+# could not be asked.
+function c_stops(build: str, words: [str], header: str) -> Stop?
+    dir = build + "/cpp-reads/" + digest.digest(header + "\n" + words.join("\n"))
+
+    if process.mkdir_all(dir + "/stand-ins").is_err()
+        return fail(code: "unasked", msg: "no folder for the reading")
+    unit = dir + "/empty.c"
+
+    if publish.write_whole(path: unit, text: "", keyed: true).is_err()
+        return fail(code: "unasked", msg: "no unit for the reading")
+    as_c = stop(dir: dir, words: quiet(words), language: "c", header: header, unit: unit)?
+    as_cpp = stop(dir: dir, words: cpp_found.as_cpp(words), language: "c++", header: header, unit: unit)
+    code = code_of(as_cpp)
+
+    if code == "whole"
+        return ok(as_c)
+
+    if code != ""
+        return fail(code: code, msg: "clang could not read it as C++")
+
+    if !further(c: as_c.steps, cpp: as_cpp.must().steps)
+        return fail(code: "same", msg: "reading it as C++ stops no further")
+    return ok(as_c)
+
+# The code a reading failed with, `""` where it did not.
+function code_of(read: Stop?) -> str
+    match read
+        .ok    => return ""
+        .err e => return e.code
+
+# A unit's words less its warnings, so an error is the language's and never
+# a warning the list makes one.
+function quiet(words: [str]) -> [str]
+    out: [str] @= []
+
+    for word in words
+        if !strings.starts_with(text: word, prefix: "-W")
+            out @ out.push(word)
+
+    return out
+
+# The stack of the first error clang reports reading `header` in
+# `language`, every header it does not find stood in for by an empty file
+# under `dir`; fails `whole` where it reads it with no error.
+function stop(dir: str, words: [str], language: str, header: str, unit: str) -> Stop?
+    round: i64 @= 0
+
+    while round <= STAND_INS
+        said = asked(dir: dir, words: words, language: language, header: header, unit: unit)?
+
+        if said == ""
+            return fail(code: "whole", msg: "clang read it with no error")
+        rows = ffi_lookup.lines(text: said)
+        first = clang_first.first_error(rows)?
+        missing = missing_name(first.message)
+
+        if missing.is_err()
+            steps = from_header(clang_place.stack(stderr: said, line: rows[first.row]))
+            return ok(Stop(steps: steps, message: strings.trimmed(first.message)))
+
+        if !stand_in(dir: dir, name: missing.must())
+            return fail(code: "unasked", msg: "no stand-in for the header")
+        round @ round + 1
+
+    return fail(code: "unasked", msg: "too many headers clang does not find")
+
+# What clang says reading `header` in `language` under `words`: "" where it
+# read it with no error, its words where it refused, none where it could not
+# be asked.
+function asked(dir: str, words: [str], language: str, header: str, unit: str) -> str?
+    said_at = publish.private_name(dir + "/stderr.txt")
+    line = response_file.carried(line: strings.with_all(list: ["clang"], more: words), dir: dir)
+    more = ["-idirafter", dir + "/stand-ins", "-x", language, "-fsyntax-only", "-w", "-include", header, unit]
+    ran = process.run(
+        program: "clang",
+        words: strings.with_all(list: line, more: more),
+        out: process.discard(),
+        err: said_at
+    )
+    said = read_back.words(said_at)
+    publish.discard(said_at)
+
+    if !ran.started || said.is_err()
+        return fail(code: "unasked", msg: "clang could not be asked")
+
+    if ran.code == 0
+        return ok("")
+
+    if said.must() == ""
+        return ok("clang refused and said nothing")
+    return said
+
+# The header a message says clang did not find, `'string' file not found`.
+function missing_name(message: str) -> str?
+    if message.len() == 0 || message[0] != '\''
+        return fail(code: "none", msg: "not a missing header")
+    cut = clang_place.offset_of(text: message, needle: "' file not found")?
+    return ok(message.slice(from: 1, to: cut))
+
+# An empty file standing in for `name` under the reading's folder, refused
+# for a name that would climb out of it or stand nowhere in it.
+function stand_in(dir: str, name: str) -> bool
+    if !cpp_found.includable(name) || name[0] == '/' || name[0] == '\\' || strings.holds(text: name, needle: "..")
+        return false
+    path = dir + "/stand-ins/" + name
+    cut: i64 @= path.len() - 1
+
+    while cut > 0 && path[cut] != '/'
+        cut @ cut - 1
+
+    if process.mkdir_all(path.slice(from: 0, to: cut)).is_err()
+        return false
+    return !publish.write_whole(path: path, text: "", keyed: true).is_err()
+
+# A stack less the `<built-in>` step `-include` puts above the header.
+function from_header(steps: [clang_place.Place]) -> [clang_place.Place]
+    if steps.len() > 0 && steps[0].path == "<built-in>"
+        return steps.slice(from: 1, to: steps.len())
+    return steps
+
+# Whether the stack `cpp` stands past `c` in the order clang reads: at the
+# first depth where they part, in the same file, a later line; never where
+# they part into two files, which clang read no line of in common.
+function further(c: [clang_place.Place], cpp: [clang_place.Place]) -> bool
+    depth: i64 @= 0
+
+    while depth < c.len() && depth < cpp.len()
+        if c[depth].path != cpp[depth].path
+            return false
+
+        if c[depth].row != cpp[depth].row
+            return cpp[depth].row > c[depth].row
+        depth @ depth + 1
+
+    return false
+
+## Tests
+
+test "a C++ stop past C's, in the same file or a file it includes later, is further, and nothing else is (defect 3190)"
+    at = clang_place.Place(path: "./w.h", row: 4)
+    inner = clang_place.Place(path: "./inner.h", row: 2)
+    assert further(c: [at], cpp: [clang_place.Place(path: "./w.h", row: 9)])
+    assert !further(c: [at], cpp: [at])
+    assert !further(c: [at], cpp: [clang_place.Place(path: "./w.h", row: 3)])
+    assert further(c: [clang_place.Place(path: "./w.h", row: 1), inner], cpp: [at])
+    assert !further(c: [at], cpp: [clang_place.Place(path: "./w.h", row: 1), inner])
+    assert !further(c: [at], cpp: [clang_place.Place(path: "./other.h", row: 9)])
+
+test "a missing header's name is read from clang's words, and a stand-in never climbs out (defect 3190)"
+    assert missing_name("'string' file not found").must() == "string"
+    assert missing_name("'bits/c++config.h' file not found").must() == "bits/c++config.h"
+    assert missing_name("unknown type name 'namespace'").is_err()
+    assert !stand_in(dir: "build/selftest-cpp-reads", name: "../escape.h")
+    assert !stand_in(dir: "build/selftest-cpp-reads", name: "/etc/escape.h")
+    assert from_header([clang_place.Place(path: "<built-in>", row: 1), clang_place.Place(path: "./w.h", row: 3)]).len() == 1
