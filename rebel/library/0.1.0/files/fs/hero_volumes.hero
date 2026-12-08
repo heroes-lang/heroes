@@ -33,7 +33,6 @@ extern "hero_volumes.h" layer
     constant HERO_VOLUMES_CALL_MOUNTS: i64
     constant HERO_VOLUMES_CALL_MOUNT_TABLE: i64
     constant HERO_VOLUMES_CALL_DRIVES: i64
-    constant HERO_VOLUMES_CALL_VOLUMES: i64
     # Why a call failed: one row each of the floor's one table, the same
     # number on every platform, each with its kind and its words.
     constant HERO_VOLUMES_WHY_ARGUMENT: i64
@@ -42,7 +41,6 @@ extern "hero_volumes.h" layer
     constant HERO_VOLUMES_WHY_CALL_ROOM: i64
     constant HERO_VOLUMES_WHY_LAYER_MEMORY: i64
     constant HERO_VOLUMES_WHY_RETRIES: i64
-    constant HERO_VOLUMES_WHY_FIGURE_PAST: i64
     constant HERO_VOLUMES_WHY_TABLE_LONG: i64
     constant HERO_VOLUMES_WHY_NO_TABLE: i64
     constant HERO_VOLUMES_WHY_NOT_A_FOLDER: i64
