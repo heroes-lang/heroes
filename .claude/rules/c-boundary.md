@@ -177,6 +177,14 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   `static inline`, and one file two lists spell two ways is named once.
   Until then it said *bind the header from one module* where that was
   already so, and drafted the two-copy program for such a function.
+  **Its words for a `weak` definition, since defect 3192** (the same day):
+  still refused, a definition clang gives `weak` linkage, read from the
+  list's LLVM text and never from the dump's `WeakAttr`, which a `#pragma
+  weak` after the definition sets on a strong one (`cli/defined_weak.hero`),
+  is told as the links read it: two units' weak definitions one object on
+  this Mac's link and ELF's and refused on COFF's (lld-link), a lone weak
+  one replaced by a strong one on all three without a word. Until then
+  each was told *the link would find more*.
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads

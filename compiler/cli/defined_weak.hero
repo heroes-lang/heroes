@@ -1,0 +1,199 @@
+# Which external definitions of a header list clang gives `weak` linkage
+# (design.md §4.19, §4.17; panel 202's C2; defect 3192), so that
+# `cli/defined_twice.hero` tells a weak definition two units hold in words
+# true of it. C has no weak definition; the object format does, and the
+# formats read it differently, as measured 2026-12-08 with two units each
+# holding `__attribute__((weak))` definitions of one function and one
+# object: this Mac's link and ELF's (GNU ld and lld, Debian clang 22.1.8)
+# keep one of each and the program runs; COFF's (lld-link, the
+# `x86_64-pc-windows-msvc` target) refuses them, *duplicate symbol*. One
+# definition without `weak` beside one weak one is taken in its place on all
+# three, without a word; beside two weak ones, lld-link refuses again.
+#
+# **The answer is the linkage clang gives, read from the list's LLVM text,
+# never clang's `WeakAttr` in its dump**: a `#pragma weak` written after the
+# definition puts an implicit `WeakAttr` on it in the dump while clang has
+# already emitted it external and strong (this Mac's clang 21: `nm` reads
+# `external _twice`, and two units' copies fail to link, *duplicate
+# symbol*). The list is compiled once more, at `-O0`, on the failure path
+# alone.
+
+use bytes
+use cli/compiling
+use cli/digest
+use cli/held_text
+use cli/probing
+use cli/process
+use cli/publish
+use cli/response_file
+use cli/strings
+use cli/toolchain
+use emit/ffi_lookup
+
+# Each list's names clang defines `weak`, asked on the failure path alone.
+function of_lists(t: toolchain.Toolchain, lists: [probing.Probing]) -> [{str: bool}]
+    out: [{str: bool}] @= []
+
+    for one in lists
+        none: {str: bool} = {}
+
+        if one.probe.is_err()
+            out @ out.push(none)
+        else
+            out @ out.push(weak_names(t, one.probe.must()))
+
+    return out
+
+# What the link does with the definitions, by how many units hold one clang
+# defines `weak` and how many one it does not (measured on this Mac, ELF and
+# COFF as the module's opening says): two strong ones are a
+# failed link everywhere; one strong beside one weak is taken in its place
+# everywhere; two weak ones, with or without a strong one, are one on one
+# format's link and refused on another's.
+function ending(is_function: bool, strong: i64, marked: i64) -> str
+    what: str @= "a function"
+    noun: str @= "function"
+
+    if !is_function
+        what @ "an object"
+        noun @ "object"
+
+    if strong >= 2 || marked == 0
+        return "a C program holds one external definition of " + what + ", and the link would find more"
+
+    if strong == 1 && marked == 1
+        return "a C program holds one external definition of " + what + ", and the link puts the one not marked `weak` in the weak one's place, without a word"
+    return "`weak` is the object format's and not C's, and a weak definition two units hold is one " + noun + " on one platform's link and not on another's: Mach-O, ELF and COFF read a weak symbol differently"
+
+# Every name these headers alone define with `weak` linkage, a function's or
+# an object's. Empty where clang could not compile them, which the probes
+# and the units say first.
+function weak_names(t: toolchain.Toolchain, probe: compiling.Probe) -> {str: bool}
+    none: {str: bool} = {}
+    ir = compiled(t, probe)
+
+    if ir.is_err()
+        return none
+    return weak_in(ir.must())
+
+# A unit of these headers alone compiled to LLVM's text under the probe's
+# words, the unit file the one `cli/defined_twice.hero`'s dump reads.
+function compiled(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
+    text = compiling.include_lines(probe.headers)
+    dir = t.build + "/defined"
+    process.mkdir_all(dir)?
+    unit = dir + "/defined-" + digest.digest(text) + ".c"
+    publish.write_whole(path: unit, text: text, keyed: true)?
+    ir_path = publish.private_name(dir + "/weak.ll")
+    line = response_file.carried(
+        line: strings.with_all(list: ["clang", "-fno-color-diagnostics", "-fno-crash-diagnostics"], more: probe.words),
+        dir: dir
+    )
+    ran = process.run(
+        program: "clang",
+        words: strings.with_all(list: line, more: ["-O0", "-S", "-emit-llvm", unit, "-o", ir_path]),
+        out: process.discard(),
+        err: process.discard()
+    )
+
+    if !ran.started || ran.code != 0
+        publish.discard(ir_path)
+        return fail(code: "unread", msg: "clang did not compile the headers to LLVM's text")
+    said = read_file(ir_path)
+    publish.discard(ir_path)
+    return said
+
+# The names LLVM's text defines `weak`: a `define` row whose words before
+# the function's `@name` hold `weak`, and an `@name = ...` row whose words
+# before `global` or `constant` hold it. `weak_odr` and a declaration's
+# `extern_weak` are other words.
+function weak_in(ir: str) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for row in held_text.rows_of(ir)
+        if bytes.bytes_at(text: row, at: 0, needle: "define ")
+            words = ffi_lookup.words(row)
+            at: i64 @= 1
+
+            while at < words.len() && !bytes.bytes_at(text: words[at], at: 0, needle: "@")
+                at @ at + 1
+
+            if at < words.len() && holds_weak(words.slice(from: 1, to: at))
+                out @ named(out, word: words[at])
+        else if bytes.bytes_at(text: row, at: 0, needle: "@")
+            words = ffi_lookup.words(row)
+
+            if words.len() > 2 && words[1] == "="
+                at: i64 @= 2
+
+                while at < words.len() && words[at] != "global" && words[at] != "constant"
+                    at @ at + 1
+
+                if holds_weak(words.slice(from: 2, to: at))
+                    out @ named(out, word: words[0])
+
+    return out
+
+# Whether a row's linkage words hold `weak`.
+function holds_weak(words: [str]) -> bool
+    for word in words
+        if word == "weak"
+            return true
+
+    return false
+
+# The set with the name `@name(...` or `@name` spells, none for a quoted one.
+function named(set: {str: bool}, word: str) -> {str: bool}
+    name = held_text.name_at(word, from: 1)
+
+    if name.len() == 0
+        return set
+    out: {str: bool} @= set
+    out[name] @ true
+    return out
+
+## Tests
+
+# The rows this Mac's clang 21 and the `x86_64-pc-windows-msvc` target wrote
+# for a header of each shape: a weak function holding a `static` object, a
+# weak object, a weak tentative one, a weak object of thread storage, and a
+# definition a `#pragma weak` follows, which the dump calls weak and clang
+# emits strong.
+test "the weak names are the ones LLVM's text gives weak linkage (defect 3192)"
+    rows: [str] = [
+        "@bump_slot.slot = internal global i64 0, align 8"
+        "@counter = weak global i64 5, align 8"
+        "@tent = weak dso_local global i64 0, align 8"
+        "@tl = weak thread_local global i64 0, align 8"
+        "@plain_object = global i64 4, align 8"
+        "@odr = weak_odr dso_local global i64 1, comdat, align 8"
+        "define weak dso_local ptr @bump_slot() #0 {"
+        "define i64 @pa(i64 noundef %0) #0 {"
+        "declare extern_weak i64 @maybe(i64 noundef)"
+        "define weak i64 @\"\\01renamed\"(i64 noundef %0) #0 {"
+    ]
+    got = weak_in(rows.join("\n") + "\n")
+    assert sort(keys(got)) == ["bump_slot", "counter", "tent", "tl"]
+
+# Defect 3192: what the link does is told by how many units hold a strong
+# definition and how many a weak one, and a weak one is never told that the
+# link would find more.
+test "a weak definition two units hold is told as each link reads it (defect 3192)"
+    more = "and the link would find more"
+    assert strings.holds(text: ending(is_function: true, strong: 2, marked: 0), needle: more)
+    assert strings.holds(text: ending(is_function: true, strong: 2, marked: 1), needle: more)
+    assert strings.holds(
+        text: ending(is_function: false, strong: 1, marked: 1),
+        needle: "an object, and the link puts the one not marked `weak` in the weak one's place"
+    )
+    assert strings.holds(
+        text: ending(is_function: true, strong: 0, marked: 2),
+        needle: "is one function on one platform's link and not on another's"
+    )
+    assert strings.holds(
+        text: ending(is_function: false, strong: 1, marked: 3),
+        needle: "is one object on one platform's link"
+    )
+
+    for count in [2, 3]
+        assert !strings.holds(text: ending(is_function: true, strong: 0, marked: count), needle: more)

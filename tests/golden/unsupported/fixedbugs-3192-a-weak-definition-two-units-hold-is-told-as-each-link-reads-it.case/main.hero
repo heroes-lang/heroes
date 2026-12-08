@@ -1,0 +1,18 @@
+# fixedbugs, defect 3192, lane blk-weak, 2026-12-08 (panel 268's critic,
+# finding 17).
+#
+# Definitions clang gives `weak` linkage, in headers two modules name: a
+# function holding a `static` object and an object, each in both units, and
+# a function one unit holds `weak` and the other strong. Each is refused,
+# and until 2026-12-08 each was told *the link would find more*, while this
+# Mac's link and ELF's keep one weak definition and COFF's (lld-link)
+# refuses two, and every one of the three puts a strong definition in a
+# lone weak one's place without a word: linked by hand at `-O0` and `-O2`,
+# the program printed `333 3`, one `slot`, one `total` and `via_weak`
+# reaching the strong `twice`.
+use reader
+use writer
+
+function main()
+    first = writer.write()
+    print(f"{reader.count()} {first}")

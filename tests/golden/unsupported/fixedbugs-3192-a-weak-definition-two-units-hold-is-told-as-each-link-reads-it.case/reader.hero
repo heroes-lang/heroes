@@ -1,0 +1,9 @@
+extern "fixedbugs-3192-state.h"  #~ ffi_defined_twice ffi_defined_twice
+    function bump_count() -> i64
+
+extern "fixedbugs-3192-weak.h"  #~ ffi_defined_twice
+    function via_weak(x: i64) -> i64
+
+# Reads through this module's unit.
+function count() -> i64
+    return bump_count() + via_weak(100)
