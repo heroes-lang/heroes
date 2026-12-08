@@ -6,7 +6,10 @@
 # **Why another link, and never a reader of each library's symbols**: no
 # linker names an object of an archive it did not load (the sitting's § 1,
 # GNU ld, lld and ld64 alike), and a reader of every library's symbols is a
-# tool the compiler never starts (`nm`, a third on Windows). So:
+# tool each platform answers its own way (`nm`, a third on Windows), where
+# one link answers on all of them; `nm` reads only files a link has named
+# (`cli/supplied_versions.hero`, `cli/runtime_refers.hero`,
+# `cli/hook_offered.hero`). So:
 #
 # - **the libraries in the other order**, where the program names two or
 #   more: a name two of them define reaches the other in one of the orders,
