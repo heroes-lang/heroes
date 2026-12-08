@@ -610,10 +610,12 @@ function space(path: str) -> Space?
 # last and whose label is not asked; on Linux it is `/proc/self/mountinfo`,
 # every mount of this process's view, each asked its space as `df` asks it,
 # so a share whose server does not answer holds the call as it holds `df`; on
-# Windows every drive letter, then every folder a volume is mounted on. A
+# Windows every drive letter, then every folder a volume is mounted on, a walk
+# of the volumes the system breaks off leaving the folders after it out. A
 # mount the system will not tell the size of (a drive with no medium, a share
-# that does not answer, a folder this user may not enter) is left out, never
-# made up. A program that wants the volume one path stands on asks `space`.
+# that does not answer, a folder this user may not enter), or one whose size
+# passes what an `i64` holds, is left out, never made up (defect 3117). A
+# program that wants the volume one path stands on asks `space`.
 #
 # Fails `not_text` where a mount folder is not UTF-8, as a folder's entry
 # fails, `permission` where the system keeps its table of mounts from this

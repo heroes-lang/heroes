@@ -1,0 +1,24 @@
+# Fixed 2026-12-08, defect 3117, lane b-platform (round 268): the list of
+# volumes leaves out a volume whose figures pass what 64 bits hold, as it
+# leaves out one whose size the system will not tell, and lists the rest.
+# Symptom: one mount whose size, free or available bytes passed the largest
+# i64 made `hero_volumes_list` answer -1, `HERO_VOLUMES_WHY_FIGURE_PAST`, so
+# Rebel's `fs.volumes` failed `limit` for the whole machine; measured before
+# the repair with the header beside this file, -1.
+# Cause: the Darwin and Linux arms returned the refusal at the first such
+# mount, and the Windows arm marked the answer failed.
+# Fix: such a mount is skipped, never made up; the reason left the floor's
+# table, which holds no row for a failure that leaves a volume out.
+# The header beside this file is the floor itself under names of its own,
+# the system's answer about three mounts altered: one of 2^63 bytes, one
+# whose free bytes pass 64 bits, one of exactly the largest i64, which is
+# kept. It prints 1 where the list holds every mount but the two past, in
+# the system's order, and the third's size whole, else the step that did
+# not hold (the header says which). Windows: the header answers 1 and asks
+# nothing, unrun there.
+# MUST RUN, the readings printed.
+extern "fixedbugs-3117-a-volume-past-64-bits-is-left-out-of-the-list.h" layer
+    function vol_past_left_out() -> i64
+
+function main()
+    print(f"the volumes past 64 bits are left out and every other is listed: {vol_past_left_out()}")

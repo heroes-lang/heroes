@@ -98,13 +98,16 @@
  *
  * A mount whose size the system will not tell (a share that does not answer
  * within the system's own wait, a drive with no medium in it, a folder this
- * user may not enter) is not in the answer: never an entry is made up for
+ * user may not enter), or one of whose figures passes what an `int64_t`
+ * holds (defect 3117), is not in the answer: never an entry is made up for
  * one. On Darwin the list is `getfsstat` with `MNT_NOWAIT`, so a network
  * volume that does not answer holds no call, its figures the system's last;
  * on Linux it is `/proc/self/mountinfo`, each mount asked `statvfs`, which a
  * share that does not answer holds as it holds `df`; on Windows it is every
  * drive letter (`GetLogicalDriveStringsW`) and then every folder a local
- * volume is mounted on (`FindFirstVolumeW`, `GetVolumePathNamesForVolumeNameW`).
+ * volume is mounted on (`FindFirstVolumeW`, `GetVolumePathNamesForVolumeNameW`),
+ * a walk of the volumes the system breaks off leaving the folders after it
+ * out and the drive letters in (defect 3117).
  * On a POSIX system neither Darwin nor Linux, -1 with
  * `HERO_VOLUMES_UNSUPPORTED`. */
 int64_t hero_volumes_list(void *buffer, uint64_t count);
@@ -135,7 +138,6 @@ int64_t hero_volumes_last_os_error(void);
 #define HERO_VOLUMES_CALL_MOUNTS 2
 #define HERO_VOLUMES_CALL_MOUNT_TABLE 3
 #define HERO_VOLUMES_CALL_DRIVES 4
-#define HERO_VOLUMES_CALL_VOLUMES 5
 
 /* The reasons. Each says, in its row's words, the cause. */
 #define HERO_VOLUMES_WHY_ARGUMENT 1
@@ -144,7 +146,9 @@ int64_t hero_volumes_last_os_error(void);
 #define HERO_VOLUMES_WHY_CALL_ROOM 4
 #define HERO_VOLUMES_WHY_LAYER_MEMORY 5
 #define HERO_VOLUMES_WHY_RETRIES 6
-#define HERO_VOLUMES_WHY_FIGURE_PAST 7
+/* 7 was `HERO_VOLUMES_WHY_FIGURE_PAST`, a volume whose figure passed 64 bits,
+ * which failed the whole list until defect 3117 left such a volume out; the
+ * number is given to no other reason. */
 #define HERO_VOLUMES_WHY_TABLE_LONG 8
 #define HERO_VOLUMES_WHY_NO_TABLE 9
 #define HERO_VOLUMES_WHY_NOT_A_FOLDER 10

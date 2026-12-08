@@ -21,8 +21,9 @@
  * returns.
  *
  * ONE ENTRY IS BUILT WHOLE BEFORE IT IS WRITTEN: a mount the platform lists
- * and then will not tell the size of is left out and never half-written, so
- * the fill form's answer is a whole number of entries.
+ * and then will not tell the size of, or whose figure passes 64 bits, is left
+ * out and never half-written, so the fill form's answer is a whole number of
+ * entries.
  */
 
 #include "hero_volumes.h"
@@ -90,7 +91,11 @@ static _Thread_local int64_t hero_volumes_why;
  * pages of GetLogicalDriveStringsW, FindFirstVolumeW and FindNextVolumeW,
  * which name no failure's code, and the codes the arm classed until then,
  * unrun. The calls whose failure leaves a volume out, or a label empty, fail
- * nothing and hold no row. */
+ * nothing and hold no row; nor does a volume whose figure passes 64 bits,
+ * left out since defect 3117 (the row `FIGURE_PAST`, 7, failed the whole list
+ * for it until then), nor, on Windows, the walk of the volumes mounted on a
+ * folder, whose failure leaves the folders after it out and keeps the drive
+ * letters (the same defect). */
 #define HERO_VOLUMES_ROW(why, call, number, kind, arises, words)                                                      \
     { HERO_VOLUMES_WHY_##why, HERO_VOLUMES_CALL_##call, HERO_VOLUMES_##kind, arises,                                   \
       (int64_t)(number), HERO_REASON_NONE, words }
@@ -113,7 +118,6 @@ static const hero_reason hero_volumes_reasons[] = {
     HERO_VOLUMES_TOLD(ARGUMENT, INVALID, "the list of volumes was asked with a count and no room"),
     HERO_VOLUMES_TOLD(ANSWER_ROOM, LIMIT, "the list of volumes is longer than 64 bits count"),
     HERO_VOLUMES_TOLD(LAYER_MEMORY, LIMIT, "this layer had no memory left for the list"),
-    HERO_VOLUMES_TOLD(FIGURE_PAST, LIMIT, "a volume counts more bytes than 64 bits hold"),
 #if defined(__APPLE__)
     HERO_VOLUMES_TOLD(CALL_ROOM, LIMIT,
                       "the system holds more mounts than one call of Darwin's lists, its room counted in 31 bits"),
@@ -260,8 +264,6 @@ typedef struct {
     uint64_t used;
     /* The answer's count no longer fits 64 bits. */
     bool over;
-    /* A volume's figure no longer fits 64 bits (Windows). */
-    bool figure_past;
 } hero_volumes_fill;
 
 /* `n` more bytes of the answer: written where all of them fit behind the ones
@@ -340,9 +342,6 @@ static void hero_volumes_emit_facts(hero_volumes_fill *f, const hero_volumes_fac
 
 /* What a fill form answers: the bytes of the whole answer. */
 static int64_t hero_volumes_filled(const hero_volumes_fill *f) {
-    if (f->figure_past) {
-        return hero_volumes_refused(HERO_VOLUMES_WHY_FIGURE_PAST);
-    }
     if (f->over || f->used > (uint64_t)INT64_MAX) {
         return hero_volumes_refused(HERO_VOLUMES_WHY_ANSWER_ROOM);
     }
@@ -449,11 +448,12 @@ static int64_t hero_volumes_darwin(hero_volumes_fill *f) {
         char label[HERO_VOLUMES_NAME];
 
         memset(&facts, 0, sizeof facts);
+        /* A figure past 64 bits leaves this mount out, as one whose size the
+         * system will not tell (defect 3117): the whole list failed for it. */
         if (!hero_volumes_bytes(s->f_blocks, s->f_bsize, &facts.total) ||
             !hero_volumes_bytes(s->f_bfree, s->f_bsize, &facts.free) ||
             !hero_volumes_bytes(s->f_bavail, s->f_bsize, &facts.available)) {
-            hero_layer_free(table);
-            return hero_volumes_refused(HERO_VOLUMES_WHY_FIGURE_PAST);
+            continue;
         }
         facts.read_only = (s->f_flags & MNT_RDONLY) != 0;
         facts.network = (s->f_flags & MNT_LOCAL) == 0;
@@ -798,12 +798,13 @@ static int64_t hero_volumes_linux(hero_volumes_fill *f) {
         }
         memset(&facts, 0, sizeof facts);
         unit = room.f_frsize != 0 ? room.f_frsize : room.f_bsize;
+        /* A figure past 64 bits leaves this mount out, as one whose size the
+         * system will not tell (defect 3117): the whole list failed for it. */
         if (!hero_volumes_bytes((uint64_t)room.f_blocks, (uint64_t)unit, &facts.total) ||
             !hero_volumes_bytes((uint64_t)room.f_bfree, (uint64_t)unit, &facts.free) ||
             !hero_volumes_bytes((uint64_t)room.f_bavail, (uint64_t)unit, &facts.available)) {
-            hero_layer_free(named);
-            hero_layer_free(text);
-            return hero_volumes_refused(HERO_VOLUMES_WHY_FIGURE_PAST);
+            line = next;
+            continue;
         }
         facts.read_only = (room.f_flag & ST_RDONLY) != 0;
         facts.network = hero_volumes_is_network(cut.kind);
@@ -880,8 +881,9 @@ static void hero_volumes_wide(hero_volumes_fill *f, const WCHAR *wide, int64_t u
 
 /* The volume mounted at `root`, a drive's root or a folder ending in `\`,
  * written as one entry; nothing where the system will not tell its size (a
- * drive with no medium, a share that does not answer). `named` is the
- * volume's own name where the list of folders gave it, else NULL. */
+ * drive with no medium, a share that does not answer) or a figure of it
+ * passes 64 bits (defect 3117). `named` is the volume's own name where the
+ * list of folders gave it, else NULL. */
 static void hero_volumes_root(hero_volumes_fill *f, const WCHAR *root, const WCHAR *named, WCHAR *share) {
     UINT type = GetDriveTypeW(root);
     WCHAR label[MAX_PATH + 1];
@@ -906,7 +908,6 @@ static void hero_volumes_root(hero_volumes_fill *f, const WCHAR *root, const WCH
     memset(&facts, 0, sizeof facts);
     if (total.QuadPart > (ULONGLONG)INT64_MAX || free.QuadPart > (ULONGLONG)INT64_MAX ||
         available.QuadPart > (ULONGLONG)INT64_MAX) {
-        f->figure_past = true;
         return;
     }
     facts.total = total.QuadPart;
@@ -944,7 +945,11 @@ static void hero_volumes_root(hero_volumes_fill *f, const WCHAR *root, const WCH
 
 /* Every drive letter, then every folder a local volume is mounted on that is
  * not a drive's root, the system's dialogs for a drive with no medium kept
- * from the screen while it asks. */
+ * from the screen while it asks. A walk of the volumes the system breaks off,
+ * `FindFirstVolumeW` or `FindNextVolumeW` failing, leaves the folders after it
+ * out and keeps every entry written (defect 3117: the drive letters were
+ * thrown away, the whole list failing); a memory the layer has not stops the
+ * list as it stops it everywhere. */
 static int64_t hero_volumes_windows(hero_volumes_fill *f) {
     WCHAR letters[26 * 4 + 2];
     DWORD written = GetLogicalDriveStringsW((DWORD)(sizeof letters / sizeof letters[0]), letters);
@@ -969,13 +974,7 @@ static int64_t hero_volumes_windows(hero_volumes_fill *f) {
         hero_volumes_root(f, root, NULL, share);
     }
     volumes = FindFirstVolumeW(volume, MAX_PATH + 1);
-    if (volumes == INVALID_HANDLE_VALUE) {
-        DWORD why = GetLastError();
-
-        if (why != ERROR_NO_MORE_FILES) {
-            answer = hero_volumes_failed_at(HERO_VOLUMES_CALL_VOLUMES, (int64_t)why);
-        }
-    } else {
+    if (volumes != INVALID_HANDLE_VALUE) {
         for (;;) {
             DWORD need = 0;
             WCHAR *paths = NULL;
@@ -999,11 +998,6 @@ static int64_t hero_volumes_windows(hero_volumes_fill *f) {
                 hero_layer_free(paths);
             }
             if (!FindNextVolumeW(volumes, volume, MAX_PATH + 1)) {
-                DWORD why = GetLastError();
-
-                if (why != ERROR_NO_MORE_FILES) {
-                    answer = hero_volumes_failed_at(HERO_VOLUMES_CALL_VOLUMES, (int64_t)why);
-                }
                 break;
             }
         }
@@ -1032,7 +1026,6 @@ int64_t hero_volumes_list(void *buffer, uint64_t count) {
     f.count = count;
     f.used = 0;
     f.over = false;
-    f.figure_past = false;
 #if defined(__APPLE__)
     return hero_volumes_darwin(&f);
 #elif defined(__linux__)

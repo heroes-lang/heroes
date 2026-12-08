@@ -8,8 +8,9 @@
 # alone gives, and its code and its words asserted, fed by its number. No
 # row is made here: a count with no room the binding never hands, since it
 # sizes the buffer to the count, and the rest need a table of mounts that
-# grows on every reading, a volume past 64 bits, no `/proc`, which a test does
-# not make. The floor's own tests list the volumes this machine has. Windows'
+# grows on every reading, no `/proc`, which a test does not make; a volume
+# past 64 bits is left out of the list and fails nothing (defect 3117). The
+# floor's own tests list the volumes this machine has. Windows'
 # rows are fed, unrun on the day this was written.
 
 use fs/hero_volumes
@@ -105,9 +106,6 @@ function owed_of(why: i64, number: i64) -> Owed
             code: codes.FAILED,
             words: "mounts were added while the list was read, on each of 8 readings, so it was not read whole"
         )
-
-    if why == hero_volumes.HERO_VOLUMES_WHY_FIGURE_PAST
-        return Owed(code: codes.LIMIT, words: "a volume counts more bytes than 64 bits hold")
 
     if why == hero_volumes.HERO_VOLUMES_WHY_TABLE_LONG
         return Owed(
