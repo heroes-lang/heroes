@@ -577,6 +577,21 @@ function under_roots(path: str) -> bool
 function old_names_only(path: str) -> bool
     return strings.has_suffix(s: path, suffix: ".frozen")
 
+# Why `git grep`, which ran or was asked to, gave no lines to read, "" where it
+# answered: 0 where a line matched and 1 where none did are its two answers,
+# and any other exit is its refusal, told with what it wrote on stderr; a
+# start that failed is told by the system's reason, as `shell.unstarted` tells
+# it, `found` being the file a start of git would find (defect 3068). Until
+# then a start that failed ended its sentence on a colon, the reason dropped,
+# and a refusal, a tree git does not know among them, read as no citation.
+function grep_unread(got: shell.Run, found: str) -> str
+    if !got.started
+        return shell.unstarted(program: "git", why: got.why, found: found)
+
+    if got.code != 0 && got.code != 1
+        return "`git grep` refused, it exited " + got.code.to_str() + shell.said_on_stderr(got.err)
+    return ""
+
 # Every `defect NNN` under the cited roots, or under `only` where it names a
 # path there, resolved among `names`, the defects' names `from` gave (GitHub's
 # listing, or the copy of it the last full run kept); the whole walk's count
@@ -591,12 +606,19 @@ function defects_cited(@r: report.Report, scratch: str, names: {i64: bool}, from
         words @ words.push(only)
     ran = shell.attempted(scratch: scratch, program: "git", words: words)
 
-    if ran.is_err() || !ran.must().started
-        report.keep_failure(
-            @r,
-            label: LABEL_CITED,
-            detail: "  git could not be started, so no citation was read: " + shell.refusal(ran)
-        )
+    # A refusal of the run, a git that ran and wrote what is not UTF-8 among
+    # them, is told in its own words, which name git and how it ended.
+    if ran.is_err()
+        report.keep_failure(@r, label: LABEL_CITED, detail: "  no citation was read: " + shell.ending(ran))
+        return
+    found: str @= ""
+
+    if !ran.must().started
+        found @ shell.on_path("git")
+    unread = grep_unread(got: ran.must(), found: found)
+
+    if unread.len() > 0
+        report.keep_failure(@r, label: LABEL_CITED, detail: "  no citation was read: " + unread)
         return
     offences: [str] @= []
     resolved: i64 @= 0
@@ -755,6 +777,19 @@ test "fixedbugs: a cited span past a thousand numbers is its two ends, and a nar
     assert numbers_cited(text: "def" + "ects 100 to 1100", wide: true) == [100, 1100]
     assert numbers_cited(text: "def" + "ects 001 to 999", wide: false).len() == 999
     assert numbers_cited(text: "def" + "ects 2044 to 2053 and 2060", wide: true).len() == 11
+
+test "fixedbugs: a git grep that did not start or refused is told by its reason, and its two answers by none (defect 3068)"
+    matched = shell.Run(code: 0, out: "compiler/x.hero:1:x\n", err: "", started: true, why: 0)
+    unmatched = shell.Run(code: 1, out: "", err: "", started: true, why: 0)
+    assert grep_unread(got: matched, found: "") == ""
+    assert grep_unread(got: unmatched, found: "") == ""
+    absent = shell.Run(code: -1, out: "", err: "", started: false, why: 2)
+    assert grep_unread(got: absent, found: "") == "git is not on this machine, the operating system's own reason is 2"
+    assert grep_unread(got: absent, found: "/opt/git") == shell.unstarted(program: "git", why: 2, found: "/opt/git")
+    refused = shell.Run(code: 128, out: "", err: "fatal: not a git repository\n", started: true, why: 0)
+    assert grep_unread(got: refused, found: "") == "`git grep` refused, it exited 128, and on stderr:\n    fatal: not a git repository"
+    silent = shell.Run(code: 2, out: "", err: "", started: true, why: 0)
+    assert grep_unread(got: silent, found: "") == "`git grep` refused, it exited 2, with nothing on stderr"
 
 test "the cited roots are the compiler, the runtime, the seed and the tests"
     assert under_roots("tests/golden/check/x.hero")
