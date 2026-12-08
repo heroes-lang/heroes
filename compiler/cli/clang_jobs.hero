@@ -119,6 +119,11 @@ constant WORDS: [str]
         "cpp-output"
         "-x"
         "c"
+        "-nostdinc++"
+        "-idirafter"
+        "build/stand-ins"
+        "-include"
+        "build/declared.h"
     ]
 
 # What the edits add to a line of every job's words over `words`, the

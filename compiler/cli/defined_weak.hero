@@ -55,6 +55,7 @@ use cli/response_file
 use cli/strings
 use cli/toolchain
 use emit/ffi_lookup
+use module/reading
 
 # A definition's linkage where the object format's is not plain external:
 # `kind` is `weak`, `selectany` (LLVM's `weak_odr`) or `common`, and
@@ -208,7 +209,7 @@ function compiled(t: toolchain.Toolchain, probe: compiling.Probe) -> str?
     if !ran.started || ran.code != 0
         publish.discard(ir_path)
         return fail(code: "unread", msg: "clang did not compile the headers to LLVM's text")
-    said = read_file(ir_path)
+    said = reading.text_of(ir_path)
     publish.discard(ir_path)
     return said
 

@@ -43,6 +43,7 @@ use cli/strings
 use cli/toolchain
 use digits
 use emit/externs as emit_externs
+use module/reading
 
 # One declaration a unit's code holds: its kind, `object` or `load`; its
 # file as a path from the root, and as clang named it from the directory it
@@ -113,7 +114,7 @@ function compiled(t: toolchain.Toolchain, tu_text: str, object: str, under: comp
     if !ran.started || ran.code != 0
         publish.discard(ir_path)
         return fail(code: "failed", msg: "clang did not compile the unit at -O0 to read what it holds")
-    text = read_file(ir_path)
+    text = reading.text_of(ir_path)
     publish.discard(ir_path)
     return text
 
