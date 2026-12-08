@@ -1,0 +1,14 @@
+# fixedbugs, defect 3179, lane blk-units, 2026-12-08 (panel 268's R2,
+# *and so is every function it runs at load*; the completeness critic's
+# `k-ctor`).
+#
+# `fixedbugs-3179-st.h` marks `st_init` `constructor` and holds the record
+# `Box`; `wr` alone names it, and `rd` and `main` spell `wr.Box`, so all
+# three units read the header and each runs `st_init` at load. Until
+# 2026-12-08 it built at exit 0 and printed `st_init ran` three times before
+# `7`. Told on `wr`'s group, the three modules named.
+use rd
+use wr
+
+function main()
+    print(rd.unbox(b: wr.boxed(v: 7)))

@@ -160,7 +160,9 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   from each unit's debug information (`cli/held_twice.hero`,
   `cli/held_ir.hero`); until then it built at exit 0 and one module's door
   read `0` where another's had written `42`. A `static const` object passes,
-  its address the one difference (design.md §4.19).
+  its address the one difference (design.md §4.19). **And by defect 3179**,
+  the same day: a function the `-O0` code of two units runs at load or at
+  exit, a header's `constructor` or `destructor`, which ran once per unit.
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads

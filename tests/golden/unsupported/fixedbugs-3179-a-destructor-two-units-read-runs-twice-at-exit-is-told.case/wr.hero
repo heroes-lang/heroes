@@ -1,0 +1,6 @@
+extern "fixedbugs-3179-st.h"
+    function st_one() -> i64
+
+# One, through this module's unit.
+function one() -> i64
+    return st_one()

@@ -1,9 +1,10 @@
 # The pieces of LLVM's text `cli/held_ir.hero` reads, and the paths it
-# compares (design.md §4.19; defect 3175): a line's words, a metadata node's
-# fields, its quoted text unescaped, and a file named relative to the
-# directory clang compiled in or whole, read as one path. Split out of
-# `cli/held_ir.hero` along the seam between reading LLVM's words and asking
-# what a unit holds.
+# compares (design.md §4.19; defects 3175 and 3179): a line's words, a
+# metadata node's fields, its quoted text unescaped, whether a global is an
+# object C may write, the files a unit's headers read, and a file named
+# relative to the directory clang compiled in or whole, read as one path.
+# Split out of `cli/held_ir.hero` along the seam between reading LLVM's words
+# and asking what a unit holds.
 
 use bytes
 use cli/strings
@@ -166,6 +167,51 @@ function under(path: str, directory: str) -> str
     if directory != "" && path.len() > directory.len() + 1 && strings.starts_with(text: path, prefix: directory + "/")
         return path.slice(from: directory.len() + 1, to: path.len())
     return path
+
+# Whether a global's line defines an object of internal linkage clang does
+# not emit as `constant`: `@n = internal [thread_local] [unnamed_addr] global`.
+function modifiable(row: str) -> bool
+    at = bytes.locate(text: row, needle: " = internal ", from: 0)
+
+    if at.is_err()
+        return false
+
+    for word in parts_of(row.slice(from: at.must() + 12, to: row.len()), cut: ' ')
+        if word == "global"
+            return true
+
+        if !qualifier(word)
+            return false
+
+    return false
+
+# A word LLVM writes between an object's linkage and `global`; `constant`
+# is none, so an object clang emits as one ends the walk.
+function qualifier(word: str) -> bool
+    return word == "thread_local" || strings.starts_with(text: word, prefix: "thread_local(") || word == "unnamed_addr" || word == "local_unnamed_addr" || word == "externally_initialized" || word == "dso_local" || strings.starts_with(text: word, prefix: "addrspace(")
+
+# The files `read` names, its first row a digest and each after it
+# `<digest> <path>` (`deps.pointer_text`), each a path joined to the
+# directory clang compiled in where it is relative, as a `DIFile` is read.
+function files_of(read: str, directory: str) -> {str: bool}
+    out: {str: bool} @= {}
+
+    for row in rows_of(read)
+        if row.len() > 17 && row[16] == ' '
+            out[canonical(path: row.slice(from: 17, to: row.len()), directory: directory)] @ true
+
+    return out
+
+# The directory clang compiled the unit in, its compile unit's file's.
+function directory_of(meta: {str: str}) -> str
+    # ORDER: none — every compile unit of one compile names one directory.
+    for id in keys(meta)
+        node = meta[id].must()
+
+        if strings.holds(text: node, needle: "!DICompileUnit(")
+            return field(node: meta[field(node: node, name: "file")].default(""), name: "directory")
+
+    return ""
 
 ## Tests
 

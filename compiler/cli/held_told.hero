@@ -1,0 +1,129 @@
+# How a header's own state two units hold is told, as `ffi_defined_twice`
+# (design.md §4.19, §4.17; panel 268's R2; defects 3175 and 3179): the
+# message names the declaration, its file as a group spells it, its line and
+# the modules whose units hold it, on a group that names the file, and the
+# note says where the state or the work lives instead. Split from
+# `cli/held_twice.hero`, which asks what each unit holds, along the seam
+# between asking and telling.
+
+use ast
+use cli/defined_twice
+use cli/held_ir
+use cli/held_text
+use cli/strings
+use diag
+use emit/externs as emit_externs
+use source
+use token
+
+# The diagnostic, on a group whose header names the file, of a module that
+# holds a copy where one does: an object's words, or a function's run at load
+# or at exit, with the note that says where each lives instead.
+function diagnostic(s: source.Source, decls: [ast.Decl], one: held_ir.Held, modules: [str]) -> diag.Diagnostic
+    group = group_for(s, decls, path: one.path, modules: modules)
+    named: str @= "`" + one.name + "`"
+
+    if one.scope != ""
+        named @ "`" + one.name + "`, inside `" + one.scope + "`,"
+    placed = named + " is defined in `" + shown(s, decls, one: one) + "` line " + one.row.to_str()
+    units = defined_twice.named(s, modules: modules)
+
+    if one.kind == "load"
+        when: str @= "at load, marked `constructor`"
+
+        if one.marked
+            when @ "at exit, marked `destructor`"
+        d: diag.Diagnostic @= diag.new_diagnostic(
+            code: "ffi_defined_twice",
+            message: placed + ", a function C runs " + when + ", and the units of " + units + " each compile a copy of their own: it runs " + modules.len().to_str() + " times in one program, once for each",
+            span: group
+        )
+        d.notes @ d.notes.push(LOAD_NOTE)
+        return d
+    storage: str @= "static"
+
+    if one.marked
+        storage @ "thread"
+    d: diag.Diagnostic @= diag.new_diagnostic(
+        code: "ffi_defined_twice",
+        message: placed + ", an object of " + storage + " storage, and the units of " + units + " each hold a copy of their own: a value one module's C writes there is not the value another module's C reads",
+        span: group
+    )
+    d.notes @ d.notes.push(STATE_NOTE)
+    return d
+
+# What a header's code run at load or at exit is, and where the work it does
+# once lives instead (panel 268's R2, *and so is every function it runs at
+# load*): the note of every such function two units hold.
+constant LOAD_NOTE: str
+    "a function a header marks `constructor` or `destructor` is compiled into each unit whose C reads the header, as an object it defines is, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: work the program needs done once at load or at exit is a door the program calls once, or a `constructor` or `destructor` in a header one unit alone reads, the other modules calling its doors through that module's functions"
+
+# What a header's state is, and where the state a door needs lives instead
+# (panel 268's R2): the note of every object two units hold.
+constant STATE_NOTE: str
+    "an object of static or thread storage a header defines, at file scope or inside a function, is one object in each unit whose C reads the header, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: the state a door needs lives in the program, handed to the door by pointer, or in a header one unit alone reads, the other modules calling its doors through that module's functions, or in one object the header declares `extern` and a second header defines, which one unit alone reads"
+
+# The file as a group spells it where a group's header is that file, else as
+# clang named it.
+function shown(s: source.Source, decls: [ast.Decl], one: held_ir.Held) -> str
+    for group in groups(s, decls)
+        spelled = emit_externs.unquoted(s, span: group.span)
+
+        if spells(path: one.path, spelled: spelled)
+            return spelled
+
+    return one.shown
+
+# Whether a group's header string names the file at `path`.
+function spells(path: str, spelled: str) -> bool
+    whole = held_text.canonical(path: spelled, directory: "")
+    return path == whole || strings.ends_with(text: path, suffix: "/" + whole)
+
+# One group of the program: its header string's span and its module.
+record Group
+    span: token.Span
+    module: str
+
+# Every group's header string, each function's and constant's, in the order
+# the source holds them.
+function groups(s: source.Source, decls: [ast.Decl]) -> [Group]
+    out: [Group] @= []
+
+    for decl in decls
+        header: token.Span? @= fail(code: "none", msg: "no group")
+
+        match decl.kind
+            .function_decl fd                         => header @ fd.value.header
+            .constant_decl k                          => header @ k.header
+            .record_decl | .variant_decl | .test_decl => continue
+
+        if !header.is_err()
+            out @ out.push(Group(span: header.must(), module: source.component_at(s, offset: header.must().start)))
+
+    return out
+
+# The group a refusal stands on: one naming the file in a module that holds
+# a copy, else one naming it anywhere, else any group of such a module,
+# else the first group.
+function group_for(s: source.Source, decls: [ast.Decl], path: str, modules: [str]) -> token.Span
+    every = groups(s, decls)
+
+    for mine in [true, false]
+        for group in every
+            if (!mine || holds(modules, one: group.module)) && spells(path: path, spelled: emit_externs.unquoted(s, span: group.span))
+                return group.span
+
+    for group in every
+        if holds(modules, one: group.module)
+            return group.span
+
+    if every.len() > 0
+        return every[0].span
+    return token.Span(start: 0, end: 0)
+
+function holds(list: [str], one: str) -> bool
+    for each in list
+        if each == one
+            return true
+
+    return false

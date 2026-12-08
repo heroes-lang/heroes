@@ -1,0 +1,8 @@
+extern "fixedbugs-3179-st.h"  #~ ffi_defined_twice
+    record Box
+        v: i64
+    function st_box(v: i64) -> Box
+
+# A record of this module's group, made by its door.
+function boxed(v: i64) -> Box
+    return st_box(v: v)

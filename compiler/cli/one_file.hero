@@ -17,8 +17,9 @@
 # and one in the file, so two modules' doors over one printed `0` from the
 # units and `42` from the file (panel 268, defect 3175). That program is
 # refused, `--emit-c` included, whose rounds refuse a declaration two units'
-# `-O0` code holds (`cli/held_twice.hero`); what is left between the two is
-# a `static const` object's address, and code a header runs at load.
+# `-O0` code holds (`cli/held_twice.hero`), an object or, since defect 3179,
+# a function run at load or at exit; what is left between the two is a
+# `static const` object's address.
 # Elsewhere, two questions, each clang's:
 #
 # - **the file compiles**, `-fsyntax-only` under the units' own words; where

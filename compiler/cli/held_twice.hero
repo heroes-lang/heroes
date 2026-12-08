@@ -1,9 +1,10 @@
-# A header's own state that two modules' units each hold a copy of, told
-# once the units compile and before anything links, as `ffi_defined_twice`
-# (design.md §4.19, §1.12; panel 268's R2 and its paragraph on defect 3175's
-# refusal, provisional, author ratification pending; the author's words of
-# 2026-12-08, *no useless sittings*, which make it a widening of that code
-# and no new one; defect 3175).
+# A header's own state that two modules' units each hold a copy of, an
+# object or a function C runs at load or at exit, told once the units compile
+# and before anything links, as `ffi_defined_twice` (design.md §4.19, §1.12;
+# panel 268's R2, ratified by the author's reading of 2026-12-08, and its
+# paragraph on defect 3175's refusal; the author's words of that day, *no
+# useless sittings*, which make it a widening of that code and no new one;
+# defects 3175 and 3179).
 #
 # **A header's text is compiled into every unit that reads it** (panel 268's
 # R1): the unit of each module whose group names it or a header that
@@ -28,7 +29,6 @@
 # the compiler's own build reads no such header and pays nothing
 # (`holds_state`).
 
-use ast
 use bytes
 use cli/compile
 use cli/compiling
@@ -36,7 +36,7 @@ use cli/defined_twice
 use cli/digest
 use cli/dump_tops
 use cli/held_ir
-use cli/held_text
+use cli/held_told
 use cli/io
 use cli/kept
 use cli/libraries
@@ -44,14 +44,11 @@ use cli/probing
 use cli/process
 use cli/settled
 use cli/stood
-use cli/strings
 use cli/toolchain
 use cli/two_ways
 use cli/value_run
 use diag
-use emit/externs as emit_externs
 use source
-use token
 
 # The round's verdict: `ok()` where no declaration is held twice, the
 # diagnostics staged where one is, the compiler's own failure where a unit
@@ -89,13 +86,19 @@ function told(t: toolchain.Toolchain, options: compile.Options, art: compile.Art
             if plan.module == one.module
                 under = settled.unit_under(t, options, site, s: s, decls: art.decls, plan: plan)
                 list = held_ir.held(t, tu_text: one.text, object: one.reads, under: under, read: read_of(planned.probings, module: one.module))?
+                mine: {str: bool} @= {}
 
                 for each in list
                     key = held_ir.key_of(each)
 
                     if first[key].is_err()
                         first[key] @ each
-                    holders[key] @ holders[key].default([]).push(one.module)
+
+                    # A function `@llvm.global_ctors` names twice is one
+                    # unit's still.
+                    if mine[key].is_err()
+                        holders[key] @ holders[key].default([]).push(one.module)
+                    mine[key] @ true
 
     # ORDER: by key, as `sort` orders a `str`, so a program's refusals read
     # alike on every run.
@@ -103,7 +106,7 @@ function told(t: toolchain.Toolchain, options: compile.Options, art: compile.Art
         modules = holders[key].must()
 
         if modules.len() >= 2
-            out @ out.push(diagnostic(s, decls: art.decls, one: first[key].must(), modules: modules))
+            out @ out.push(held_told.diagnostic(s, decls: art.decls, one: first[key].must(), modules: modules))
 
     return ok(out)
 
@@ -171,8 +174,11 @@ function facts_of(dumped: str) -> str
 # beside `tls` for thread storage. A `tls` alone is external, `extern` or a
 # definition every unit names alike, which `cli/defined_twice.hero` reads:
 # the compiler's own `hero_compiler.h` declares `hero_cb_current` so, and
-# with `tls` counted the compiler's build compiled 26 units once more.
+# with `tls` counted the compiler's build compiled 26 units once more. Or a
+# function a header marks `constructor` or `destructor` (defect 3179).
 function holds_state(dumped: str) -> bool
+    if !bytes.locate(text: dumped, needle: "-ConstructorAttr ", from: 0).is_err() || !bytes.locate(text: dumped, needle: "-DestructorAttr ", from: 0).is_err()
+        return true
     start: i64 @= 0
 
     while true
@@ -190,95 +196,5 @@ function holds_state(dumped: str) -> bool
                 if word == "static"
                     return true
         start @ stop
-
-    return false
-
-# The diagnostic, on a group whose header names the file, of a module that
-# holds a copy where one does.
-function diagnostic(s: source.Source, decls: [ast.Decl], one: held_ir.Held, modules: [str]) -> diag.Diagnostic
-    group = group_for(s, decls, path: one.path, modules: modules)
-    named: str @= "`" + one.name + "`"
-
-    if one.scope != ""
-        named @ "`" + one.name + "`, inside `" + one.scope + "`,"
-    storage: str @= "static"
-
-    if one.marked
-        storage @ "thread"
-    d: diag.Diagnostic @= diag.new_diagnostic(
-        code: "ffi_defined_twice",
-        message: named + " is defined in `" + shown(s, decls, one: one) + "` line " + one.row.to_str() + ", an object of " + storage + " storage, and the units of " + defined_twice.named(s, modules: modules) + " each hold a copy of their own: a value one module's C writes there is not the value another module's C reads",
-        span: group
-    )
-    d.notes @ d.notes.push(STATE_NOTE)
-    return d
-
-# What a header's state is, and where the state a door needs lives instead
-# (panel 268's R2): the note of every object two units hold.
-constant STATE_NOTE: str
-    "an object of static or thread storage a header defines, at file scope or inside a function, is one object in each unit whose C reads the header, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: the state a door needs lives in the program, handed to the door by pointer, or in a header one unit alone reads, the other modules calling its doors through that module's functions, or in one object the header declares `extern` and a second header defines, which one unit alone reads"
-
-# The file as a group spells it where a group's header is that file, else as
-# clang named it.
-function shown(s: source.Source, decls: [ast.Decl], one: held_ir.Held) -> str
-    for group in groups(s, decls)
-        spelled = emit_externs.unquoted(s, span: group.span)
-
-        if spells(path: one.path, spelled: spelled)
-            return spelled
-
-    return one.shown
-
-# Whether a group's header string names the file at `path`.
-function spells(path: str, spelled: str) -> bool
-    whole = held_text.canonical(path: spelled, directory: "")
-    return path == whole || strings.ends_with(text: path, suffix: "/" + whole)
-
-# One group of the program: its header string's span and its module.
-record Group
-    span: token.Span
-    module: str
-
-# Every group's header string, each function's and constant's, in the order
-# the source holds them.
-function groups(s: source.Source, decls: [ast.Decl]) -> [Group]
-    out: [Group] @= []
-
-    for decl in decls
-        header: token.Span? @= fail(code: "none", msg: "no group")
-
-        match decl.kind
-            .function_decl fd                         => header @ fd.value.header
-            .constant_decl k                          => header @ k.header
-            .record_decl | .variant_decl | .test_decl => continue
-
-        if !header.is_err()
-            out @ out.push(Group(span: header.must(), module: source.component_at(s, offset: header.must().start)))
-
-    return out
-
-# The group a refusal stands on: one naming the file in a module that holds
-# a copy, else one naming it anywhere, else any group of such a module,
-# else the first group.
-function group_for(s: source.Source, decls: [ast.Decl], path: str, modules: [str]) -> token.Span
-    every = groups(s, decls)
-
-    for mine in [true, false]
-        for group in every
-            if (!mine || holds(modules, one: group.module)) && spells(path: path, spelled: emit_externs.unquoted(s, span: group.span))
-                return group.span
-
-    for group in every
-        if holds(modules, one: group.module)
-            return group.span
-
-    if every.len() > 0
-        return every[0].span
-    return token.Span(start: 0, end: 0)
-
-function holds(list: [str], one: str) -> bool
-    for each in list
-        if each == one
-            return true
 
     return false

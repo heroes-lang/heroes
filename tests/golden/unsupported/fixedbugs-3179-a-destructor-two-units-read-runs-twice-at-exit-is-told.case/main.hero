@@ -1,0 +1,12 @@
+# fixedbugs, defect 3179, lane blk-units, 2026-12-08 (panel 268's R2).
+#
+# A `destructor` runs at exit, and each unit whose C reads its header runs
+# its own: `wr` and `rd` both name it. Until 2026-12-08 it built at exit 0
+# and printed `st_fini ran` twice after `2`. On this Mac clang registers it
+# with `__cxa_atexit` from a function of its own at load; on Linux it stands
+# in `@llvm.global_dtors`: both are read. Told as a function run at exit.
+use rd
+use wr
+
+function main()
+    print(wr.one() + rd.one())

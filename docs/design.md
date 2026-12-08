@@ -3200,6 +3200,13 @@ each unit holds as a constant of one value, builds too, its address the one thin
 (`k-ident`, the residue panel 268's compiler-engineer wrote down). The function a header runs at load is still
 defect 3179's.
 
+**Corrected 2026-12-08, defect 3179**: the sentence above is false of the function since that day. A function the
+`-O0` code of two units runs at load or at exit, a header's `constructor` or `destructor`, is refused
+`ffi_defined_twice` by its declaration, the times it runs named: each one `@llvm.global_ctors` or
+`@llvm.global_dtors` names, and each one a function of clang's own registers with `atexit` at load, as clang does a
+`destructor` on Darwin (`cli/held_ir.hero`'s `loaded`). Its note names the routes for work done once: a door the
+program calls once, or a `constructor` or `destructor` in a header one unit alone reads.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes

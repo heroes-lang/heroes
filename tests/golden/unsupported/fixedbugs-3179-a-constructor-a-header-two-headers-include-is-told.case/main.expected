@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `base_init` is defined in `tests/golden/unsupported/fixedbugs-3179-a-constructor-a-header-two-headers-include-is-told.case/fixedbugs-3179-base.h` line 4, a function C runs at load, marked `constructor`, and the units of `wa` and `wb` each compile a copy of their own: it runs 2 times in one program, once for each
+  at tests/golden/unsupported/fixedbugs-3179-a-constructor-a-header-two-headers-include-is-told.case/wa.hero:1:8
+    |
+  1 | extern "fixedbugs-3179-a.h"  #~ ffi_defined_twice
+    |        ^^^^^^^^^^^^^^^^^^^^
+  note: a function a header marks `constructor` or `destructor` is compiled into each unit whose C reads the header, as an object it defines is, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: work the program needs done once at load or at exit is a door the program calls once, or a `constructor` or `destructor` in a header one unit alone reads, the other modules calling its doors through that module's functions

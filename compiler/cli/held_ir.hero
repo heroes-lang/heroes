@@ -1,8 +1,11 @@
 # What one unit's code holds of a header's own state, read from the unit
-# compiled at `-O0` to LLVM's text (design.md §4.19, §1.12; panel 268's R2
-# and its paragraph on defect 3175's refusal, provisional, author
-# ratification pending; defect 3175). `cli/held_twice.hero` asks it of each
-# unit a header with state reaches, and tells a declaration two units hold.
+# compiled at `-O0` to LLVM's text (design.md §4.19, §1.12; panel 268's R2,
+# ratified by the author's reading of 2026-12-08, and its paragraph on defect
+# 3175's refusal; defects 3175 and 3179). `cli/held_twice.hero` asks
+# it of each unit a header with state reaches, and tells a declaration two
+# units hold: an object, or a function C runs at load or at exit, a
+# `constructor` or a `destructor`, which runs once for each unit that holds
+# it (`loaded`).
 #
 # **Why the `-O0` code, and why the declaration**: the panel's seats measured
 # that a unit whose door never writes a header's `static` object reads it at
@@ -41,10 +44,11 @@ use cli/toolchain
 use digits
 use emit/externs as emit_externs
 
-# One declaration a unit's code holds: its kind, `object`; its file as a
-# path from the root, and as clang named it from the directory it compiled
-# in; its line; its name; the function it stands in where it does (`""` at
-# file scope); and `marked` for an object of thread storage.
+# One declaration a unit's code holds: its kind, `object` or `load`; its
+# file as a path from the root, and as clang named it from the directory it
+# compiled in; its line; its name; the function it stands in where it does
+# (`""` at file scope); and `marked` for an object of thread storage or a
+# function run at exit.
 record Held
     kind: str
     path: str
@@ -113,22 +117,23 @@ function compiled(t: toolchain.Toolchain, tu_text: str, object: str, under: comp
     publish.discard(ir_path)
     return text
 
-# What an `-O0` unit's LLVM text holds, each object whose file is among
-# `read`'s and none of the compiler's own.
+# What an `-O0` unit's LLVM text holds, each object and each function run at
+# load or at exit whose file is among `read`'s and none of the compiler's own.
 function of_ir(ir: str, read: str) -> [Held]
     meta: {str: str} @= {}
     objects: [str] @= []
+    rows = held_text.rows_of(ir)
 
-    for row in held_text.rows_of(ir)
+    for row in rows
         if row.len() > 1 && row[0] == '!' && bytes.is_digit(row[1])
             at = bytes.locate(text: row, needle: " = ", from: 0)
 
             if !at.is_err()
                 meta[row.slice(from: 0, to: at.must())] @ row.slice(from: at.must() + 3, to: row.len())
-        else if row.len() > 0 && row[0] == '@' && modifiable(row)
+        else if row.len() > 0 && row[0] == '@' && held_text.modifiable(row)
             objects @ objects.push(row)
 
-    files = files_of(read: read, directory: directory_of(meta))
+    files = held_text.files_of(read: read, directory: held_text.directory_of(meta))
     out: [Held] @= []
 
     for row in objects
@@ -139,29 +144,90 @@ function of_ir(ir: str, read: str) -> [Held]
             found.marked @ strings.holds(text: row, needle: " thread_local")
             out @ out.push(found)
 
+    return appended(list: out, more: loaded(meta, rows: rows, files: files))
+
+function appended(list: [Held], more: [Held]) -> [Held]
+    out: [Held] @= list
+
+    for one in more
+        out @ out.push(one)
+
     return out
 
-# Whether a global's line defines an object of internal linkage clang does
-# not emit as `constant`: `@n = internal [thread_local] [unnamed_addr] global`.
-function modifiable(row: str) -> bool
-    at = bytes.locate(text: row, needle: " = internal ", from: 0)
+# What C runs at load or at exit (defect 3179): each function
+# `@llvm.global_ctors` and `@llvm.global_dtors` name, `marked` for one run at
+# exit; and where one is clang's own, `DIFlagArtificial` with no name or line
+# (Darwin registers a `destructor` with `__cxa_atexit` from such a function at
+# load), each function a row of its body hands on as `ptr @name`, `marked`
+# where that row registers it with `atexit`.
+function loaded(meta: {str: str}, rows: [str], files: {str: bool}) -> [Held]
+    defines: {str: str} @= {}
+    bodies: {str: [str]} @= {}
+    entries: [str] @= []
+    exits: {str: bool} @= {}
+    current: str @= ""
 
-    if at.is_err()
-        return false
+    for row in rows
+        if strings.starts_with(text: row, prefix: "define ")
+            at = bytes.locate(text: row, needle: " @", from: 0)
+            current @ ""
 
-    for word in held_text.parts_of(row.slice(from: at.must() + 12, to: row.len()), cut: ' ')
-        if word == "global"
-            return true
+            if !at.is_err()
+                current @ held_text.name_at(row, from: at.must() + 2)
 
-        if !qualifier(word)
-            return false
+            if current != ""
+                defines[current] @ held_text.dbg_of(row)
+                bodies[current] @ []
+        else if row == "}"
+            current @ ""
+        else if current != ""
+            bodies[current] @ bodies[current].default([]).push(row)
+        else if strings.starts_with(text: row, prefix: "@llvm.global_ctors = ") || strings.starts_with(text: row, prefix: "@llvm.global_dtors = ")
+            for name in referenced(row)
+                entries @ entries.push(name)
 
-    return false
+                if strings.starts_with(text: row, prefix: "@llvm.global_dtors")
+                    exits[name] @ true
 
-# A word LLVM writes between an object's linkage and `global`; `constant`
-# is none, so an object clang emits as one ends the walk.
-function qualifier(word: str) -> bool
-    return word == "thread_local" || strings.starts_with(text: word, prefix: "thread_local(") || word == "unnamed_addr" || word == "local_unnamed_addr" || word == "externally_initialized" || word == "dso_local" || strings.starts_with(text: word, prefix: "addrspace(")
+    out: [Held] @= []
+
+    for name in entries
+        id = defines[name].default("")
+        one = declared(meta, id: id, kind: "load", files: files)
+
+        if !one.is_err()
+            found: Held @= one.must()
+            found.marked @ !exits[name].is_err()
+            out @ out.push(found)
+        else if strings.holds(text: meta[id].default(""), needle: "DIFlagArtificial")
+            for row in bodies[name].default([])
+                for inner in referenced(row)
+                    each = declared(meta, id: defines[inner].default(""), kind: "load", files: files)
+
+                    if !each.is_err()
+                        found: Held @= each.must()
+                        found.marked @ !exits[name].is_err() || strings.holds(text: row, needle: "atexit")
+                        out @ out.push(found)
+
+    return out
+
+# The names a row hands on as `ptr @name`.
+function referenced(row: str) -> [str]
+    out: [str] @= []
+    start: i64 @= 0
+
+    while true
+        at = bytes.locate(text: row, needle: "ptr @", from: start)
+
+        if at.is_err()
+            return out
+        name = held_text.name_at(row, from: at.must() + 5)
+
+        if name != ""
+            out @ out.push(name)
+        start @ at.must() + 5
+
+    return out
 
 # The declaration metadata `id` names, through a global's expression where it
 # is one, where its file is among `files`.
@@ -191,29 +257,6 @@ function declared(meta: {str: str}, id: str, kind: str, files: {str: bool}) -> H
     if strings.holds(text: scope, needle: "!DISubprogram(")
         within @ held_text.field(node: scope, name: "name")
     return ok(Held(kind: kind, path: path, shown: shown, row: row.must(), name: named, scope: within, marked: false))
-
-# The files `read` names, its first row a digest and each after it
-# `<digest> <path>` (`deps.pointer_text`), each a path joined to the
-# directory clang compiled in where it is relative, as a `DIFile` is read.
-function files_of(read: str, directory: str) -> {str: bool}
-    out: {str: bool} @= {}
-
-    for row in held_text.rows_of(read)
-        if row.len() > 17 && row[16] == ' '
-            out[held_text.canonical(path: row.slice(from: 17, to: row.len()), directory: directory)] @ true
-
-    return out
-
-# The directory clang compiled the unit in, its compile unit's file's.
-function directory_of(meta: {str: str}) -> str
-    # ORDER: none — every compile unit of one compile names one directory.
-    for id in keys(meta)
-        node = meta[id].must()
-
-        if strings.holds(text: node, needle: "!DICompileUnit(")
-            return held_text.field(node: meta[held_text.field(node: node, name: "file")].default(""), name: "directory")
-
-    return ""
 
 # What is kept of a unit: a row per declaration, its fields between tabs.
 function text_of(found: [Held]) -> str
@@ -247,3 +290,39 @@ function rows_held(text: str) -> [Held]
                 )
 
     return out
+
+## Tests
+
+test "a constructor, a destructor and one Darwin registers at load are read with their declarations"
+    files = {"/w/st.h": true}
+    meta = {
+        "!7": "distinct !DISubprogram(name: \"st_init\", scope: !2, file: !2, line: 7, spFlags: DISPFlagLocalToUnit)"
+        "!8": "distinct !DISubprogram(name: \"st_fini\", scope: !2, file: !2, line: 8, spFlags: DISPFlagLocalToUnit)"
+        "!9": "distinct !DISubprogram(linkageName: \"__GLOBAL_init_65535\", scope: !2, file: !2, flags: DIFlagArtificial)"
+        "!2": "!DIFile(filename: \"st.h\", directory: \"/w\")"
+    }
+    darwin = [
+        "@llvm.global_ctors = appending global [2 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @st_init, ptr null }, { i32, ptr, ptr } { i32 65535, ptr @__GLOBAL_init_65535, ptr null }]"
+        "define internal void @st_init() #0 !dbg !7 {"
+        "  ret void"
+        "}"
+        "define internal void @st_fini() #0 !dbg !8 {"
+        "  ret void"
+        "}"
+        "define internal void @__GLOBAL_init_65535() #2 !dbg !9 {"
+        "  %1 = call i32 @__cxa_atexit(ptr @st_fini, ptr null, ptr @__dso_handle) #3, !dbg !9"
+        "  ret void"
+        "}"
+    ]
+    found = loaded(meta, rows: darwin, files: files)
+    assert found.len() == 2
+    assert key_of(found[0]) == "load\t/w/st.h\t7\tst_init" && !found[0].marked
+    assert key_of(found[1]) == "load\t/w/st.h\t8\tst_fini" && found[1].marked
+    linux = [
+        "@llvm.global_dtors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 65535, ptr @st_fini, ptr null }]"
+        "define internal void @st_fini() #0 !dbg !8 {"
+        "}"
+    ]
+    exits = loaded(meta, rows: linux, files: files)
+    assert exits.len() == 1 && exits[0].marked
+    assert loaded(meta, rows: darwin, files: {"/q/other.h": true}).len() == 0
