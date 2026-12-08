@@ -17,6 +17,7 @@ use print/guard
 use probe/lines
 use probe/reader
 use probe/seed
+use probe/stride as stride_rule
 use probe/tokens
 use source
 
@@ -149,14 +150,13 @@ function asked(families: [str], stride: str?, offset: str?) -> Run?
                 msg: "`--stride` takes a whole number of variants from 1 up, and was given `" + stride.must() + "`"
             )
 
-        # `bracket` and `paren` write three forms of each place in turn, so a
-        # stride that is a multiple of 3 judges one form of each place in
-        # every seed: defect 506 holds in its `O` form (panel 229's R3).
-        if every % 3 == 0
-            return fail(
-                code: "stride",
-                msg: "`--stride` " + stride.must() + " is a multiple of 3: `bracket` and `paren` write three forms of each place, so it would judge one form of each place in every seed; take one that is not"
-            )
+        # A stride sharing a divisor with a family's forms per place judges
+        # the same forms of each place in every seed (panel 229's R3), asked
+        # by the divisor since defect 3162 (`probe/stride.hero`).
+        shared = stride_rule.refused(given: stride.must(), every: every, families: FAMILIES)
+
+        if shared.len() > 0
+            return fail(code: "stride", msg: shared)
     from: i64 @= 0
 
     if !offset.is_err()
@@ -327,6 +327,62 @@ test "every family holds over a comment after the parenthesis around a map's key
     assert r.failures.len() == 0
     assert parsing(r, family: "bracket") >= 42
     assert parsing(r, family: "paren") >= 9
+
+# Every family's variants of `seeds` grouped by place (`stride_rule.place_of`),
+# each group's size: the counts a family writes at its places.
+function place_sizes(seeds: [str], family: str) -> [i64]
+    sizes: [i64] @= []
+
+    for text in seeds
+        done = guard.checked(path: "t.hero", s: source.new_source(name: "t.hero", text: text))
+        places: [str] @= []
+        counts: [i64] @= []
+
+        for e in edits(seed.read(path: "t.hero", text: text, tokens: done.input.tokens), family: family)
+            key = stride_rule.place_of(e.name)
+            at: i64 @= -1
+
+            for k in range(from: 0, to: places.len())
+                if places[k] == key
+                    at @ k
+
+            if at < 0
+                places @ places.push(key)
+                counts @ counts.push(1)
+            else
+                counts[at] @ counts[at] + 1
+
+        for count in counts
+            sizes @ sizes.push(count)
+
+    return sizes
+
+# Defect 3162's falsifier: `stride_rule.forms_per_place` is a premise about
+# the generators, so every family's variants are grouped by place over seeds
+# of nested lines, comments, blanks and brackets. A family it counts writes
+# exactly that many at every place; one it leaves at 0 writes counts that
+# differ from place to place, so a generator that came to write one count
+# everywhere, or another, is read here before a stride judges it in part.
+test "each family writes the forms per place this table says (defect 3162)"
+    seeds = [
+        "# header\nuse zeta  # the last\n\nfunction main()\n    m = {\"ziggy\": 42, \"mars\": 7}\n    if m.len() > 1\n        print(f(1, 2) + zeta.two())\n\n# the doc of f\nfunction f(a: i64, b: i64) -> i64\n    return (a + b) * 2\n"
+        "function main()\n    xs = [1, 2, 3]\n    for x in xs\n        print(x)\n"
+        "function main()\n    print(zeta.two())\n\nuse zeta\n"
+    ]
+
+    for family in FAMILIES
+        sizes = place_sizes(seeds, family: family)
+        assert sizes.len() > 0
+        forms = stride_rule.forms_per_place(family)
+        differ: bool @= false
+
+        for size in sizes
+            assert forms == 0 || size == forms
+
+            if size != sizes[0]
+                differ @ true
+
+        assert forms > 0 || differ
 
 # Panel 238: `fmt` writes a file's `use` lines as one block in one order
 # before its printer reads the file, and the reader pairs the text the

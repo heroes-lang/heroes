@@ -1,0 +1,128 @@
+# Which `--stride` `heroes probe` refuses (panel 229's R3; defect 3162;
+# design.md §4.15): a stride sharing a divisor with the count of forms a
+# family writes at each place, in turn, judges the same forms of each place
+# in every seed and never the others, so defect 506 holds in its `O` form.
+# Out of `probe/judge.hero`, which asks it of `--stride` before a run starts.
+#
+# **The question is the divisor, never the multiple** (defect 3162,
+# 2026-12-08). It asked `every % 3`, right while 3 was the only count and
+# prime: with four forms a place, 98 reaches forms 0 and 2 of each and never
+# 1 and 3, and is no multiple of 3.
+
+# The forms `family` writes at each place where every place holds the same
+# count, in turn: `bracket`'s three, a comment after a token, under it and
+# both; `paren`'s three, a comment in three places of a parenthesis around a
+# value; `multi`'s nine shapes, its place a whole seed. 0 for a family whose
+# count varies from one place to the next with the line or the seed,
+# `single`, `ends`, `columns` and `texts`, which no stride holds to one form
+# of each. A premise about the generators: its falsifier is `judge.hero`'s
+# test *each family writes the forms per place this table says*, which
+# groups every family's variants by place.
+function forms_per_place(family: str) -> i64
+    if family == "bracket" || family == "paren"
+        return 3
+
+    if family == "multi"
+        return 9
+    return 0
+
+# Why `--stride` `given`, read as `every`, is refused over `families`, ""
+# where it is taken: the family of the fewest forms per place it shares a
+# divisor with, the first of them in `families`.
+function refused(given: str, every: i64, families: [str]) -> str
+    named: str @= ""
+    fewest: i64 @= 0
+
+    for family in families
+        forms = forms_per_place(family)
+
+        if forms > 1 && shared_divisor(a: every, b: forms) > 1 && (fewest == 0 || forms < fewest)
+            named @ family
+            fewest @ forms
+
+    if fewest == 0
+        return ""
+    return "`--stride` " + given + " shares the divisor " + shared_divisor(a: every, b: fewest).to_str() + " with the " + fewest.to_str() + " forms `" + named + "` writes at each place, in turn, so it would judge the same forms of each place in every seed and never the others; take one that shares none with " + counts_said(families) + ", a prime above them such as 97"
+
+# The counts above 1 the families write at every place, each once, from the
+# fewest up, as a message says them: `3 and 9`.
+function counts_said(families: [str]) -> str
+    counts: [str] @= []
+
+    for forms in range(from: 2, to: MOST + 1)
+        if writes(families, forms: forms)
+            counts @ counts.push(forms.to_str())
+
+    if counts.len() < 2
+        return counts.join("")
+    return counts.slice(from: 0, to: counts.len() - 1).join(", ") + " and " + counts[counts.len() - 1]
+
+# The most forms `forms_per_place` gives a family, `multi`'s nine.
+constant MOST: i64
+    9
+
+function writes(families: [str], forms: i64) -> bool
+    for family in families
+        if forms_per_place(family) == forms
+            return true
+
+    return false
+
+# The greatest divisor `a` and `b` share, `a` from 1 up; `a` where `b` is 0.
+function shared_divisor(a: i64, b: i64) -> i64
+    x: i64 @= a
+    y: i64 @= b
+
+    while y > 0
+        rest = x % y
+        x @ y
+        y @ rest
+
+    return x
+
+# The place a variant named `name` stands at: the digits after its leading
+# capitals, up to a `_`, the line or the token it is written at (`12` of
+# `T12`, `O12_4` and `C12_6`), or "" for a whole seed (`ALLT_crlf`,
+# `ENDNONL_4`) and a seed's end (`END_0`).
+function place_of(name: str) -> str
+    at: i64 @= 0
+
+    while at < name.len() && name[at] >= 'A' && name[at] <= 'Z'
+        at @ at + 1
+
+    end: i64 @= at
+
+    while end < name.len() && name[end] >= '0' && name[end] <= '9'
+        end @ end + 1
+
+    return name.slice(from: at, to: end)
+
+## Tests
+
+# Defect 3162: refused by the divisor, never by a multiple of 3 alone. A
+# stride sharing none is taken whatever its size, 97, 98 and 100 beside
+# three and nine forms; 98 shares 2 with four, the count of a family that
+# gained a form, and is refused by the divisor as 3 and 9 are by theirs.
+test "a stride is refused by the divisor it shares with a family's forms per place, never by a multiple of 3 alone (defect 3162)"
+    families = ["single", "multi", "bracket", "paren", "ends", "columns", "texts"]
+
+    for taken in [1, 2, 4, 97, 98, 100, 9999998]
+        assert refused(given: taken.to_str(), every: taken, families: families) == ""
+
+    for no in [3, 9, 21, 99, 9999999]
+        assert refused(given: no.to_str(), every: no, families: families) != ""
+
+    assert refused(given: "6", every: 6, families: families) == "`--stride` 6 shares the divisor 3 with the 3 forms `bracket` writes at each place, in turn, so it would judge the same forms of each place in every seed and never the others; take one that shares none with 3 and 9, a prime above them such as 97"
+    assert refused(given: "9", every: 9, families: ["multi"]) == "`--stride` 9 shares the divisor 9 with the 9 forms `multi` writes at each place, in turn, so it would judge the same forms of each place in every seed and never the others; take one that shares none with 9, a prime above them such as 97"
+
+    for family in families
+        assert forms_per_place(family) <= MOST
+
+    assert refused(given: "6", every: 6, families: ["single", "columns"]) == ""
+    assert shared_divisor(a: 98, b: 4) == 2
+    assert shared_divisor(a: 97, b: 4) == 1
+    assert shared_divisor(a: 9, b: 9) == 9
+    assert shared_divisor(a: 5, b: 0) == 5
+    assert counts_said(["bracket", "multi", "paren"]) == "3 and 9"
+    assert place_of("T12") == "12" && place_of("O12_4") == "12" && place_of("C12_6") == "12"
+    assert place_of("ALLT_crlf") == "" && place_of("ENDNONL_4") == "" && place_of("END_0") == ""
