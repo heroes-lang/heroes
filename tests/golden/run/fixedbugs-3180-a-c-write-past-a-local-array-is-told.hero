@@ -1,0 +1,16 @@
+# DEFECT 3180: a C write past a local array, caught by C's stack protector,
+# died with nothing said (panel 268's ffi-pragmatist, 2026-12-07, `q7`).
+#
+# Darwin's `__stack_chk_fail` ends the process without a signal any handler
+# sees, exit 134 and both streams empty. The runtime now defines it, hidden
+# from every shared library, and tells the overwritten stack and the frame it
+# ran under before its own abort, exit 134 still. Judged on Darwin alone,
+# where the protector is the compiler's default (`platform_skips`); the
+# runtime's words for it are judged on every POSIX platform by
+# `fixedbugs-3180-the-stack-protectors-end-is-told-on-every-posix-platform`.
+extern "fixedbugs-3180-a-c-write-past-a-local-array-is-told.h"
+    function fixedbugs_3180_overflow(n: i64) -> i64
+
+function main()
+    print("before")
+    print(fixedbugs_3180_overflow(n: 8))

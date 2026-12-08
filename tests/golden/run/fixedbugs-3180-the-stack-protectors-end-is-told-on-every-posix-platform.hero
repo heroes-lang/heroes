@@ -1,0 +1,15 @@
+# DEFECT 3180: the stack protector's end is the runtime's on every POSIX
+# platform (lane blk-msg, 2026-12-08).
+#
+# glibc's `__stack_chk_fail` prints its own line and aborts, and Darwin's ends
+# the process in silence; the runtime's definition, hidden, binds every call
+# the program's own objects make, and tells the overwritten stack before its
+# abort. Not on Windows, whose target has no such entry point
+# (`platform_skips`).
+extern "fixedbugs-3180-the-stack-protectors-end-is-told-on-every-posix-platform.h"
+    function fixedbugs_3180_guard_failed()
+
+function main()
+    print("before")
+    fixedbugs_3180_guard_failed()
+    print("not reached")

@@ -182,6 +182,11 @@
  * from hero_args_set, in os.c below. */
 #include "parts/stack.c"
 
+/* C's stack protector, which the C library ends in silence on Darwin, told
+ * through the runtime (defect 3180): stack.c's walk and writer above it, and
+ * panic.c's `hero_abort`. */
+#include "parts/stack_check.c"
+
 /* The calls that led to an abort, told beneath its report (panel 253's R5):
  * the frame walk and the names of the two above it. Called by panic.c's
  * `hero_abort`, by place.c's place line and by os.c's `hero_args_set`. */

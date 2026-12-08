@@ -1,0 +1,13 @@
+# DEFECT 3180, beside it: a C read of memory already given back to the system
+# died with nothing said (lane blk-msg, 2026-12-08, the shapes beside the
+# defect).
+#
+# The same fall-through as a write into a constant: no arm of the guard names
+# an address nothing maps, and the default ended the process at 139 with both
+# streams empty. Told now as an access refused, by its own signal still.
+extern "fixedbugs-3180-a-c-read-of-memory-given-back-to-the-system-is-told.h"
+    function fixedbugs_3180_read_given_back() -> i64
+
+function main()
+    print("before")
+    print(fixedbugs_3180_read_given_back())

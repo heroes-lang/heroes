@@ -183,6 +183,23 @@
     "  a copy of its handle the program kept, since a freed object's fields read as zero. This\n" \
     "  runtime raised neither.\n"
 
+/* WHAT A FAULT NO ARM NAMES SAYS (defect 3180, 2026-12-08). The examples are
+ * the shapes measured that day on this Mac, each a C door of the program's own
+ * that died with both streams empty before this sentence: a write into a
+ * `const` object through a cast and into a string literal (SIGBUS, 138), into
+ * the program's code (SIGBUS, 138), and a read and a write through an address
+ * nothing maps (SIGSEGV, 139). Darwin tells a write the mapping refuses as
+ * SIGBUS, where Linux is documented to tell it as SIGSEGV and Windows as an
+ * access violation (both unrun for this repair), and Darwin's `si_code` read 1
+ * (`BUS_ADRALN`) for the write into a constant and 2 (`SEGV_ACCERR`) for an
+ * address nothing maps, so neither code is a witness of why and neither is
+ * said: the line names the signal and the address, and names the shapes that
+ * reach it by example, panel 173's rule for the lease line. One string for
+ * both platforms' arms, above the split. */
+#define HERO_REFUSED_TAIL \
+    "  C makes such an access when it writes into a constant or into the program's code, or\n" \
+    "  reads or writes through a wild pointer; `--sanitize` names the C line that made it.\n"
+
 /* WHAT A CALL TO ADDRESS ZERO SAYS, one string for every arm that tells it,
  * POSIX's, Windows' and Windows' under the sanitizer (defect 2578). */
 #define HERO_NULL_CALL_SAID \
@@ -896,15 +913,101 @@ static int hero_stack_prior_recovered(int signum, siginfo_t *si, void *ctx) {
     return memcmp(&before, &after, sizeof before) != 0;
 }
 
-/* A fault that is not ours goes to whoever was there before us — chained with
- * the saved disposition, so a library's write barrier keeps working — and a
- * saved default is restored so the fault re-executes and dies as it would have. */
-static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx) {
+/* Whether a process SENT the signal rather than the access raising it: `kill`,
+ * `raise` or `pthread_kill` of SIGSEGV or SIGBUS, which no access made. The
+ * lease handler's reading (`parts/os.c`, `hero_lease_sent`), for these two
+ * signals: Linux writes a `si_code` at or below 0 with the sender, where its
+ * `si_addr` overlays `si_pid` and names no address; Darwin keeps `si_pid` in a
+ * field of its own, 0 for a fault. What that leaves, said: Darwin delivered
+ * `kill(getpid(), SIGSEGV)` with `si_code` 2, `si_pid` 0 and `si_addr` 0 on
+ * this Mac (2026-12-08), as it delivers a fault, so there the null arm above
+ * claims it, a defect of that arm's witness and not of this function. */
+static int hero_stack_sent(const siginfo_t *si) {
+#if defined(__APPLE__)
+    return si->si_pid != 0;
+#else
+    return si->si_code <= 0;
+#endif
+}
+
+/* A FAULT THAT IS NOT OURS goes to whoever was there before us, chained with
+ * the saved disposition, so a library's write barrier keeps working; what that
+ * handler does is its own, a return included, as before.
+ *
+ * WITH NOBODY BEFORE US IT IS TOLD, THEN ENDED BY ITS OWN SIGNAL (defect 3180,
+ * 2026-12-08). Until then the default was put back and the access ran again
+ * and died by it, with nothing said: a C door writing a `const` object through
+ * a cast died at 138 with both streams empty where `--sanitize` named the
+ * door's line, beside a runtime that names a null read and a SIGTRAP. No arm
+ * above can say why such an access was refused, so the line says what the
+ * handler holds, the signal, the address and the Heroes frame it ran under
+ * (`under`, never `in`, for the lease line's reason: the walk names the
+ * nearest Heroes frame on the stack, which an optimised C caller may skip), and
+ * the status stays the signal's, 128 and its number, as the lease handler
+ * keeps a death it did not raise (`parts/os.c`, *DROP THE DISPOSITION IT
+ * FOUND*). Panel 104's wild store, eight kibibytes under the stack, is still
+ * never read as the stack running out; it is told here, as an access refused.
+ *
+ * RAISED, NOT RUN AGAIN. The access is not run a second time: a sent signal
+ * made no access, and running on past it would leave *dying* above a process
+ * that went on, as the default put back and returned to did for a SIGSEGV
+ * another process sent, exit 0 (measured as C alone on this Mac, 2026-12-08).
+ * So the default is put back, the signal let through, and raised, the lease
+ * handler's own end (`parts/os.c`, defect 2585), and the process ends inside
+ * this handler by the signal it is dying of, as plain C does with no handler.
+ *
+ * NOTHING WHERE THE RUNTIME HAS SPOKEN OR THIS THREAD IS TELLING. A second
+ * fault inside another arm's report on this thread (a SIGBUS met in a walk a
+ * SIGSEGV began) ends the process by its signal as before, so no line is
+ * written into the middle of another; and a fault after the runtime's own
+ * report, which `hero_abort` ends, adds nothing to it. */
+static void hero_stack_pass_on(int signum, siginfo_t *si, void *ctx, uintptr_t pc, uintptr_t fp, uintptr_t lr) {
     if (hero_stack_call_prior(signum, si, ctx)) return;
+    if (!atomic_load(&hero_stack_telling) && !hero_runtime_spoke) {
+        hero_stack_tell_first();
+        const char *who = hero_stack_blame(pc, fp, lr);
+        if (who != NULL && !hero_stack_is_heroes(who)) who = NULL;
+        const char *name = signum == SIGBUS ? "SIGBUS" : "SIGSEGV";
+        if (hero_stack_sent(si)) {
+            hero_stack_say("panic: the process is dying of ");
+            hero_stack_say(name);
+            if (si->si_pid == getpid()) {
+                hero_stack_say(", raised by this process");
+            } else if (si->si_pid > 0) {
+                /* A process's id, above 0 here, in decimal as `kill` takes it. */
+                char pid[24];
+                int at = (int)sizeof pid;
+                pid[--at] = '\0';
+                for (unsigned long u = (unsigned long)si->si_pid; u > 0 && at > 0; u /= 10) pid[--at] = (char)('0' + u % 10);
+                hero_stack_say(", sent by process ");
+                hero_stack_say(pid + at);
+            }
+            if (who != NULL) {
+                hero_stack_say(", under ");
+                hero_stack_say_heroes_name(who);
+            }
+            hero_stack_say(", and this runtime did not raise it.\n");
+        } else {
+            hero_stack_say("panic: an access to memory was refused at address ");
+            hero_stack_say_hex((uintptr_t)si->si_addr);
+            if (who != NULL) {
+                hero_stack_say(", under ");
+                hero_stack_say_heroes_name(who);
+            }
+            hero_stack_say("\n  The process is dying of ");
+            hero_stack_say(name);
+            hero_stack_say(", and this runtime did not raise it.\n" HERO_REFUSED_TAIL);
+        }
+    }
     struct sigaction dfl;
     memset(&dfl, 0, sizeof dfl);
     dfl.sa_handler = SIG_DFL;
     sigaction(signum, &dfl, NULL);
+    sigset_t one;
+    sigemptyset(&one);
+    sigaddset(&one, signum);
+    pthread_sigmask(SIG_UNBLOCK, &one, NULL);
+    raise(signum);
 }
 
 /* THE RECURSION, NOT ONLY THE FRAME THAT RAN OUT (defect 521, panel 199's
@@ -1320,7 +1423,7 @@ static void hero_stack_handler(int signum, siginfo_t *si, void *ctx) {
         hero_stack_say("\n" HERO_NULL_READ_TAIL);
         hero_abort();
     }
-    hero_stack_pass_on(signum, si, ctx);
+    hero_stack_pass_on(signum, si, ctx, pc, fp, lr);
 }
 
 /* PER THREAD, and nothing here belongs to the process: the bounds are the
@@ -1541,6 +1644,48 @@ static LONG WINAPI hero_stack_veh(EXCEPTION_POINTERS *ep) {
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
+/* A FAULT NO ARM NAMES, ON WINDOWS (defect 3180, 2026-12-08): the POSIX arm's
+ * `hero_stack_pass_on`, in this platform's vocabulary. An access violation no
+ * arm above claims, and an in-page error, the platform's SIGBUS (a page of a
+ * mapped file that could not be read), fell to `EXCEPTION_CONTINUE_SEARCH` and
+ * ended the process with nothing said.
+ *
+ * TOLD BY THE FILTER OF LAST RESORT, NEVER BY THE VECTORED HANDLER, for
+ * `parts/os.c`'s reason with a trap: a vectored handler runs before any
+ * `__try` in C, and a `__try` may recover an access violation (a library
+ * probing memory it may not own), so *dying* said there could stand above a
+ * process that goes on; the filter runs only when nothing did. It calls the
+ * filter it found first, as that file's does, and says nothing where that
+ * filter sent the thread on. Then `EXCEPTION_CONTINUE_SEARCH`, so the process
+ * ends with the exception's own status, as it did. No frame is named, for the
+ * walk's reason at this arm's head. `parts/os.c` installs its filter after
+ * this one and calls it first, so a trap's line and this one never meet.
+ *
+ * Unrun on the box: written from the POSIX arm and from `parts/os.c`'s
+ * filter, which the box measured for a trap (2026-09-24); compiled for the
+ * Windows target by `zig cc` on this Mac. */
+static LPTOP_LEVEL_EXCEPTION_FILTER hero_stack_prev_filter = NULL;
+
+static LONG WINAPI hero_stack_last_chance(EXCEPTION_POINTERS *ep) {
+    LONG verdict = EXCEPTION_CONTINUE_SEARCH;
+    if (hero_stack_prev_filter != NULL) verdict = hero_stack_prev_filter(ep);
+    if (verdict == EXCEPTION_CONTINUE_EXECUTION) return verdict;
+    DWORD code = ep->ExceptionRecord->ExceptionCode;
+    if (code != EXCEPTION_ACCESS_VIOLATION && code != EXCEPTION_IN_PAGE_ERROR) return verdict;
+    if (hero_runtime_spoke || atomic_load(&hero_stack_telling)) return verdict;
+    hero_stack_tell_first();
+    hero_stack_veh_say("panic: an access to memory was refused");
+    if (ep->ExceptionRecord->NumberParameters >= 2) {
+        hero_stack_veh_say(" at address ");
+        hero_stack_veh_say_hex((uintptr_t)ep->ExceptionRecord->ExceptionInformation[1]);
+    }
+    hero_stack_veh_say(code == EXCEPTION_ACCESS_VIOLATION
+                           ? "\n  The process is dying of exception 0xC0000005, an access violation, and this runtime did not raise it.\n"
+                           : "\n  The process is dying of exception 0xC0000006, a page that could not be read in, and this runtime did not raise it.\n");
+    hero_stack_veh_say(HERO_REFUSED_TAIL);
+    return verdict;
+}
+
 /* PER THREAD, like the POSIX arm above and for the same reason: the guarantee
  * reserves stack for the handler to run in, and it is asked for on the thread
  * that will need it. There is no alternate stack to give back, so `leave` is
@@ -1568,6 +1713,7 @@ static void hero_stack_guard_install(void) {
     done = 1;
     hero_stack_guard_enter();
     AddVectoredExceptionHandler(0, hero_stack_veh);
+    hero_stack_prev_filter = SetUnhandledExceptionFilter(hero_stack_last_chance);
 }
 
 #endif
