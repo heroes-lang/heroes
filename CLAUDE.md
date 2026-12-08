@@ -308,7 +308,8 @@ got there first** are in `.claude/rules/records.md` (CL-003, CL-058, CL-067,
 CL-082); a defect's number is its name for ever, 001 to 677 their own and each
 later one its issue's (CL-083).
 Records are append-only: a falsified sentence is corrected underneath, with its
-date, never deleted.
+date, never deleted, until M-publication-gate compacts the tree (author,
+2026-12-08; `.claude/rules/records.md` § A record is never rewritten).
 
 ## 15. Working instructions that lived in the assistant's memory until 2026-09-03
 Kept as a heading because the records cite it; each instruction now sits in the

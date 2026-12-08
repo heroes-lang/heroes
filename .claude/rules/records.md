@@ -29,6 +29,18 @@ makes this section a rule rather than a sentence: it went unperformed until
 2026-09-12, and `5bf3ebdb` had already removed a line from the record with every
 suite green.
 
+**Until M-publication-gate's first part, and no longer** (the author's
+answers *1b 2b* of 2026-12-08, meant as: *a step, or part of one, that
+cleans the whole repository of obsolete things, comments no longer valid and
+useless redundancies, so that the image of the repository I publish holds
+definitive things; the evidence stays in git's history*). That part makes the
+tree definitive: every living file and every record, the dated ones above
+included, is compacted to what is true at publication, a sentence that
+narrates its own history, a rule superseded and a redundancy removed, and the
+history is left to git, which keeps every version. `records/appended` is
+amended in that part to judge the compacted tree. Until it runs, this section
+binds as written.
+
 ## A tree of entries: one file each, and no map
 
 **A new entry is a NEW FILE**, `YYYY-MM-DD-HHMM-<slug>.md`, in
