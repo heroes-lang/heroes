@@ -105,6 +105,13 @@ true of the compiler was part of each seat's question.
 11. **Warnings** (the compiler-engineer's Q8): an unused plain `static` function stays silent, which is right; four of
    `-Wall`'s members pass silently inside a door, `if (r = n)`, a misleading indentation, `n = n;` and `n == 3;`, which
    no tracked header and no Homebrew header that compiles alone draws (defect 3183).
+   **Corrected 2026-12-08** (lane b-tail, defect 3183's repair): the Homebrew half was never measured. The seat's
+   `lib_census.sh` compiled each header under `-w` before the four groups, and clang's `-w` turns every warning off
+   whatever follows it, so its *150 compile alone, 0 warn* read 0 by construction (a file holding all three shapes
+   reads no warning under `-w -Wparentheses -Wself-assign -Wunused-value` and three without the `-w`). Re-run in the
+   region's shape on this Mac, the 2,392 headers `find -L /opt/homebrew/include -maxdepth 2 -name '*.h'` lists: 1,060
+   compile today, and with every `-Wall` word made an error only two of them move, `jq.h` and `jv.h`, each by
+   `-Wunused-function`; none trips one of the four. The tracked half (`wall_census.tsv`, `-Wall` with no `-w`) stands.
 12. **The example**: the draft door over `sqlite3_mprintf` builds and prints `'it''s'`; its comment's *NULL as NULL*
    describes an arm no Heroes value reaches (a literal `nullptr` panics at the call, defect 3182), and its result is
    held by `owned sqlite3_free`, which needs `sqlite3_free` bound. The ffi-pragmatist's corrected text is R4's.

@@ -1,0 +1,95 @@
+# The four slips of `-Wall` a group's header is held to again inside the
+# region it is compiled in (design.md §4.19, §1.12; defect 3183, 2026-12-08;
+# panel 268's compiler-engineer, Q8).
+#
+# **`-Wall`'s ignore took four warnings that name a slip, not a style.** The
+# region quiets `-Wall`, the family a library's own style trips
+# (`emit/header_region.hero`), and so a door of the program's own header
+# with `if (r = n)`, a line indented as if a branch held it, `n = n;` or
+# `n == 3;` built at exit 0 with no word, and its program ran the slip: the
+# probes printed `3`, `11`, `3` and `3`. A door is the program's own C
+# (design.md §4.19's route (c)), and `=` written for `==` is the slip the
+# thesis exists to refuse; outside the region each was already an error,
+# `-Wall` with the unit's line's `-Werror`.
+#
+# **Written by the runtime, not by the opening**: the four are raised by the
+# runtime's own pair around the groups' includes, `heroes_guard_open.h`
+# pushing the diagnostic state and raising each after the names it saves,
+# `heroes_guard_close.h` popping it before it gives any back. So the lines
+# the compiler writes, and the 1,041 blessed emissions that hold them, stay as
+# they were, and `runtime.c`, which includes the pair with nothing between,
+# is held to nothing more. The test below holds the two files to the list.
+#
+# **Measured at the repair, on this Mac**: of the 2,392 headers under
+# `/opt/homebrew/include`, links followed two folders deep, read in the
+# region's shape, the 1,060 that compile today trip none of the four; with
+# every `-Wall` word made an error only two move, `jq.h` and `jv.h`, each by
+# `-Wunused-function`, which stays quiet. Panel 268's own census of those
+# headers had run under `-w`, which turns every warning off whatever follows
+# it, and read 0 of nothing. Of the 1,106 tracked headers, none draws one of
+# the four compiled alone (the same sitting's `wall_census.tsv`), and none
+# of its critic's 76 census roots builds otherwise.
+
+use emit/c_words
+
+# Each the word clang prints for one slip. `-Wparentheses` carries its
+# group's own parts, the other parentheses clang asks for (`a && b || c`,
+# `!a == b`, a dangling `else` among them), none of which a header of the
+# census trips. Not here, by the defect's measure: `-Wunused-function` and
+# the other `-Wall` words that judge nothing a program runs.
+constant SLIPS: [str]
+    [
+        "-Wparentheses"
+        "-Wmisleading-indentation"
+        "-Wself-assign"
+        "-Wunused-comparison"
+    ]
+
+# The line that raises one, as the runtime's open file writes it.
+function raised(word: str) -> str
+    return "#pragma clang diagnostic error \"" + word + "\""
+
+## Tests
+
+# The open file pushes once and raises the four in their order, after every
+# name it saves; the close file's first pragma pops, and it pops once.
+test "the runtime's guard pair raises the four slips of -Wall around the groups' headers and pops them first after (defect 3183)"
+    open = c_words.lines_of(read_file("runtime/heroes_guard_open.h").must())
+    close = c_words.lines_of(read_file("runtime/heroes_guard_close.h").must())
+    pushed: i64 @= 0
+    at: i64 @= -1
+    raising: [str] @= []
+    index: i64 @= 0
+
+    for line in open
+        if line == "#pragma clang diagnostic push"
+            pushed @ pushed + 1
+            at @ index
+
+        for word in SLIPS
+            if line == raised(word)
+                raising @ raising.push(word)
+
+        index @ index + 1
+
+    assert pushed == 1
+    assert raising == SLIPS
+
+    # After the last name saved, the four in a row behind the push.
+    assert open[at - 1] == "#include \"heroes_reserved_open.h\""
+
+    for k in range(from: 0, to: SLIPS.len())
+        assert open[at + 1 + k] == raised(SLIPS[k])
+
+    popped: i64 @= 0
+    first: str @= ""
+
+    for line in close
+        if line == "#pragma clang diagnostic pop"
+            popped @ popped + 1
+
+        if first == "" && c_words.holds_at(text: line, at: 0, word: "#pragma")
+            first @ line
+
+    assert popped == 1
+    assert first == "#pragma clang diagnostic pop"
