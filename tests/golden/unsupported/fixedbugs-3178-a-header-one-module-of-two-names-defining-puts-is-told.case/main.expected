@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `puts` is defined in `fixedbugs-3178-door.h` line 5, which the unit of `wr` compiles, and the link finds `puts` in `libsystem_c.tbd` as well: the program's definition takes that one's place, for every use the program's own C and the runtime make of the name
+  at tests/golden/unsupported/fixedbugs-3178-a-header-one-module-of-two-names-defining-puts-is-told.case/wr.hero:1:8
+    |
+  1 | extern "fixedbugs-3178-door.h"  #~ ffi_defined_twice
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a function or an object a header defines without `static` is an external definition, which the link puts in the place of a library's of its name, the C library's among them, for every use the program's objects make of it, the runtime's included, and beside the runtime's own, which it refuses: give the door a name of its own, which neither the C library nor the runtime defines

@@ -1,0 +1,12 @@
+# fixedbugs, defect 3178, lane blk-units, 2026-12-08 (panel 268's R3).
+#
+# An object is a name the link supplies too: the header defines `environ`,
+# which the C library defines, and `door_count`, which nothing else does.
+# Until 2026-12-08 it built at exit 0, the program's `environ` in the
+# library's place. Told for `environ` alone; the library file is this
+# Mac's, so the words are judged on Darwin.
+extern "fixedbugs-3178-door.h"  #~ ffi_defined_twice
+    function door_one() -> i64
+
+function main()
+    print(door_one())

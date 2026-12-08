@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `hero_print_end` is defined in `fixedbugs-3178-door.h` line 5, which the unit of `main` compiles, and the runtime defines `hero_print_end` as well: a C program holds one external definition of a name, and the link would find two
+  at tests/golden/unsupported/fixedbugs-3178-a-header-defining-the-runtimes-own-name-is-told.case/main.hero:7:8
+    |
+  7 | extern "fixedbugs-3178-door.h"  #~ ffi_defined_twice
+    |        ^^^^^^^^^^^^^^^^^^^^^^^
+  note: a function or an object a header defines without `static` is an external definition, which the link puts in the place of a library's of its name, the C library's among them, for every use the program's objects make of it, the runtime's included, and beside the runtime's own, which it refuses: give the door a name of its own, which neither the C library nor the runtime defines

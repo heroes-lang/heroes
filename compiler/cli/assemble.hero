@@ -28,7 +28,9 @@
 # reaches the second round and pays nothing.
 
 use cli/compile
+use cli/held_twice
 use cli/probing
+use cli/replaced
 use cli/round_link
 use cli/settled
 use cli/toolchain
@@ -244,10 +246,28 @@ function per_module(t: toolchain.Toolchain, options: compile.Options, art: compi
     if values.is_err()
         return Round(verdict: values, refusals: [], binary: "", modules: [], units: [])
 
+    # A header's own state two units each hold a copy of, read from each
+    # unit's `-O0` code (`cli/held_twice.hero`, defect 3175): told once the
+    # units compile and before anything links, `--emit-c`'s round included.
+    held = held_twice.judged(t, options, art, s, site, planned: planned, units: asked)
+
+    if held.is_err()
+        return Round(verdict: held, refusals: [], binary: "", modules: [], units: [])
+
     # Every TU compiled and none refused: for a build that does not link, that
     # IS the verdict, and the refusals it met are what a tag round reads.
     if !site.link
         return Round(verdict: ok(), refusals: refusals, binary: "", modules: [], units: [])
+
+    # A name a header of the program's own defines that the link also finds
+    # in the C library or the runtime, asked of a link of its own in the
+    # program's place (`cli/replaced.hero`, defect 3178): told before the
+    # program's own link, which would take the program's in the library's
+    # place or refuse it beside the runtime's.
+    replacing = replaced.judged(t, options, art, s, site, planned: planned, units: asked, objects: objects)
+
+    if replacing.is_err()
+        return Round(verdict: replacing, refusals: [], binary: "", modules: [], units: [])
 
     # The link over the round's objects (`cli/round_link.hero`), and the round
     # it makes: its verdict, the refusal that verdict is, and where the binary

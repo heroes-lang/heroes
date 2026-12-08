@@ -1,0 +1,17 @@
+# fixedbugs, defect 3175, lane blk-units, 2026-12-08 (panel 268's paragraph on
+# the refusal; the critic's `k-samename`).
+#
+# Two headers each hold their own `static int64_t n;`, each named by one
+# module: two declarations, one copy each, a correct program. Two units hold
+# an object named `n`, so a refusal keyed by the name would refuse it; the
+# refusal is keyed by the declaration.
+use b
+
+extern "fixedbugs-3175-a.h"
+    function a_bump() -> i64
+
+function main()
+    print(a_bump())
+    print(b.bump())
+    print(a_bump())
+    print(b.bump())

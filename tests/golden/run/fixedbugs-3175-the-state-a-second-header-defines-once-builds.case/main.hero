@@ -1,0 +1,16 @@
+# fixedbugs, defect 3175, lane blk-units, 2026-12-08 (panel 268's R2, the
+# route its note names; the compiler-engineer's `q2e`).
+#
+# One object two modules' doors share, with no `.c` file: the doors' header
+# declares it `extern`, and a second header, which `wr`'s group alone names
+# and no other unit reads, defines it. Every door reaches the one object.
+use wr
+
+extern "fixedbugs-3175-st.h"
+    function st_get() -> i64
+
+function main()
+    wr.put(v: 42)
+    print(wr.get())
+    print(st_get())
+    print(wr.boxed(v: 7).v)

@@ -1,0 +1,13 @@
+# fixedbugs, defect 3175, lane blk-units, 2026-12-08 (panel 268's R2 and its
+# open question on `static char *const`).
+#
+# Two units read a header's `static const` table and a `static char *const`,
+# each holding a copy: no door can write either, so the copies agree, and the
+# program is correct. Only an object clang emits as writable is refused.
+use rd
+
+extern "fixedbugs-3175-table.h"
+    function table_at(i: i64) -> i64
+
+function main()
+    print(table_at(i: 1) + rd.at(i: 2))

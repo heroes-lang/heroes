@@ -1,0 +1,13 @@
+# fixedbugs, defect 3179, lane blk-units, 2026-12-08 (panel 268's R2, the
+# route the refusal's note names).
+#
+# A `constructor` in a header one unit alone reads runs once: `rd` alone
+# names `fixedbugs-3179-st.h` and spells no other module's record, and `wr`
+# reads another header, so the check compiles `rd`'s unit at `-O0`, finds
+# one holder, and the program builds and prints `1` and `2`.
+use rd
+use wr
+
+function main()
+    print(rd.loads())
+    print(wr.two())

@@ -1,0 +1,11 @@
+# fixedbugs, defect 3178, lane blk-units, 2026-12-08 (panel 268's R3).
+#
+# The header defines `hero_print_end`, the runtime's own: until 2026-12-08
+# the link refused it, *duplicate symbol*, told as `internal error: linking
+# failed` at exit 2, the author's header blamed on the compiler. Told before
+# the link, the runtime named as the second definition.
+extern "fixedbugs-3178-door.h"  #~ ffi_defined_twice
+    function door_one() -> i64
+
+function main()
+    print(door_one())

@@ -1,0 +1,17 @@
+# fixedbugs, defect 3175, lane blk-units, 2026-12-08 (panel 268's census; the
+# critic's `k-uncalled`, `releaser108`'s shape).
+#
+# Two modules read a header holding `static int64_t counter;`, and `rd` binds
+# its reader and never calls it: `rd`'s unit holds no copy of `counter`, and
+# `st_bump`'s object only `rd`'s does. One live copy of each, a correct
+# program, which the refusal of two copies must still build.
+use rd
+
+extern "fixedbugs-3175-st.h"
+    function st_set(v: i64)
+    function st_get() -> i64
+
+function main()
+    st_set(v: 42)
+    print(st_get())
+    print(rd.bump())

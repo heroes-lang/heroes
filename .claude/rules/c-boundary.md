@@ -152,6 +152,31 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   and modules named (`cli/defined_twice.hero`); until then the link said
   *duplicate symbol* at exit 2, and a tentative one linked on this Mac and
   not on Linux.
+  **Widened 2026-12-08 by defect 3175** (panel 268's R2, with no new code),
+  moving the line between accepted and refused on robustness's rank: an
+  object of static or thread storage a header defines, at file scope or
+  inside a function, that the `-O0` code of two units holds as a modifiable
+  object of internal linkage, keyed by its declaration's file and line read
+  from each unit's debug information (`cli/held_twice.hero`,
+  `cli/held_ir.hero`); until then it built at exit 0 and one module's door
+  read `0` where another's had written `42`. A `static const` object passes,
+  its address the one difference (design.md §4.19). **And by defect 3179**,
+  the same day: a function the `-O0` code of two units runs at load or at
+  exit, a header's `constructor` or `destructor`, which ran once per unit.
+  **And by defect 3178**, the same day: a name a header of the program's
+  own defines with external linkage that the link also finds in the C
+  library or the runtime, asked of a probe link in the program's place
+  (`cli/replaced.hero`); until then `putchar` so defined built at exit 0 and
+  took the runtime's calls, and the runtime's own name was `internal
+  error: linking failed` at exit 2.
+  **Its note, since defect 3176** (the same day): it says which headers a
+  unit reads, its groups', what they include and every group record's it
+  spells, and gives R2's two routes, a second header one unit alone reads
+  or a header one unit alone reads with the other modules calling through
+  its module; a function holding an object of static storage is never told
+  `static inline`, and one file two lists spell two ways is named once.
+  Until then it said *bind the header from one module* where that was
+  already so, and drafted the two-copy program for such a function.
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads

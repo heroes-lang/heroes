@@ -1,0 +1,11 @@
+extern "fixedbugs-3175-st.h"
+    function st_set(v: i64)
+    function st_bump() -> i64
+
+# Writes the header's counter through this module's unit.
+function put(v: i64)
+    st_set(v: v)
+
+# Bumps the counter inside `st_bump` through this module's unit.
+function bump() -> i64
+    return st_bump()

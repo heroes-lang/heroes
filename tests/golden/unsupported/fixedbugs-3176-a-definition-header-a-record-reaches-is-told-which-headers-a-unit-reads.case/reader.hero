@@ -1,0 +1,6 @@
+extern "fixedbugs-3176-state-decl.h"
+    function bump_count() -> i64
+
+# Reads through this module's unit.
+function count() -> i64
+    return bump_count()

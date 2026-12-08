@@ -1,0 +1,17 @@
+# fixedbugs, defect 3175, lane blk-units, 2026-12-08 (panel 268's R2; the
+# ffi-pragmatist's label, `examples/gallery/13-lease.h`'s shape).
+#
+# `static const char *label;` is a pointer to constant characters, the
+# pointer itself an object any door may write, and three modules reach it:
+# `wr` writes its copy, `th` and `main` read theirs. Until 2026-12-08 it built
+# at exit 0 and printed `-1` twice for `5`. Told with the three modules.
+use th
+use wr
+
+extern "fixedbugs-3175-lease.h"  #~ ffi_defined_twice
+    function lease_length() -> i64
+
+function main()
+    wr.name()
+    print(th.length())
+    print(lease_length())

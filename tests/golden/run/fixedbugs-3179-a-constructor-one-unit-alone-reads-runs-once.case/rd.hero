@@ -1,0 +1,6 @@
+extern "fixedbugs-3179-st.h"
+    function st_loads() -> i64
+
+# How many times the header's constructor ran.
+function loads() -> i64
+    return st_loads()

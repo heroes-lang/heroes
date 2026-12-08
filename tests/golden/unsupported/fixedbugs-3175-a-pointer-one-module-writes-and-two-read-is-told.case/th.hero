@@ -1,0 +1,6 @@
+extern "fixedbugs-3175-lease.h"
+    function lease_length() -> i64
+
+# Reads the lease's name through this module's unit.
+function length() -> i64
+    return lease_length()

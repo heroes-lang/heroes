@@ -1,0 +1,14 @@
+# fixedbugs, defect 3176, lane blk-units, 2026-12-08 (panel 268's R2).
+#
+# The split route: the object declared `extern` in one header and defined in
+# a second, which `writer`'s group alone names; `third` spells that group's
+# record, so its unit reads the definition too. Until 2026-12-08 the note
+# said *define it once, or bind the header from one module*, both already
+# so. Now it says a unit reads the header of every group record it spells.
+use reader
+use third
+use writer
+
+function main()
+    writer.write()
+    print(f"read by the other module: {reader.count()} {third.seen()}")

@@ -1,0 +1,14 @@
+extern "fixedbugs-3176-state-def.h"  #~ ffi_defined_twice
+    record Tally
+        n: i64
+    function bump()
+
+# Bumps three times through this module's unit.
+function write()
+    bump()
+    bump()
+    bump()
+
+# A record of the group, for a module that spells it.
+function zero() -> Tally
+    return Tally(n: 0)

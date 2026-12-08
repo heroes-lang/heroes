@@ -1,0 +1,6 @@
+extern "fixedbugs-3175-tls.h"
+    function tls_set(v: i64)
+
+# Writes the header's per-thread depth through this module's unit.
+function put(v: i64)
+    tls_set(v: v)

@@ -1,0 +1,6 @@
+error[ffi_defined_twice]: `bumps` is defined in `fixedbugs-3176-state-def.h` line 4, which the units of `third` and `writer` each compile: a C program holds one external definition of an object, and the link would find more
+  at tests/golden/unsupported/fixedbugs-3176-a-definition-header-a-record-reaches-is-told-which-headers-a-unit-reads.case/writer.hero:1:8
+    |
+  1 | extern "fixedbugs-3176-state-def.h"  #~ ffi_defined_twice
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: an object a header defines is defined in every unit whose C reads the header, a tentative definition among them, one with no initialiser and no `extern`, which is a definition where no other is, and a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells: declare `bumps` `extern` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling its doors through that module's functions; two tentative ones link on some platforms and not on others

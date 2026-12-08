@@ -43,12 +43,20 @@
 #
 # Where two units' definitions meet, clang's note under a refused `static`
 # redeclaration says where the header defines the name
-# (`cli/two_ways_ask.hero`), and what is told names it and the modules.
+# (`cli/two_ways_ask.hero`), and what is told names it and the modules, one
+# file read through two spellings once. The note gives panel 268's R2 routes
+# and says which headers a unit reads, its groups', their includes and every
+# group record's it spells, so a header one module's group names and another
+# module reaches by a record is never told to be bound from one module; and a
+# function holding an object of static storage is never told `static inline`
+# (defect 3176).
 
 use ast
+use bytes
 use cli/compiling
 use cli/digest
 use cli/dump_tops
+use cli/held_text
 use cli/probing
 use cli/process
 use cli/publish
@@ -60,6 +68,7 @@ use cli/two_ways
 use cli/two_ways_ask
 use diag
 use source
+use token
 
 # One list's definition of a name: whether it is a function's, an object's
 # else.
@@ -107,25 +116,36 @@ function told(t: toolchain.Toolchain, probings: [probing.Probing], s: source.Sou
 
     return out
 
+# One file and line a name is defined at, and the modules whose units compile
+# it. Two lists reading one file through two spellings, `st.h` from a group
+# and `./st.h` from a header that includes it, are one place (defect 3176):
+# the key is the path clang gave with its `.` and `..` parts resolved, and the
+# file is shown as its shorter spelling.
+record Place
+    key: str
+    side: two_ways.Side
+    modules: [str]
+
 # The diagnostic: on the first defining list's group, each defining file and
 # its line, and the modules whose units compile it.
 function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str, found: [Defining], s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
-    places: [str] @= []
-    first: two_ways.Side? @= fail(code: "none", msg: "no side yet")
+    places: [Place] @= []
 
     for one in found
         list = lists[one.list]
         answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
         answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
         side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
+        places @ placed(places, side: side, modules: list.modules)
 
-        if first.is_err()
-            first @ ok(side)
-        compiled: str @= ", which the unit of " + named(s, modules: list.modules) + " compiles"
+    shown: [str] @= []
 
-        if list.modules.len() > 1
-            compiled @ ", which the units of " + named(s, modules: list.modules) + " each compile"
-        places @ places.push(two_ways.where(side) + compiled)
+    for place in places
+        compiled: str @= ", which the unit of " + named(s, modules: place.modules) + " compiles"
+
+        if place.modules.len() > 1
+            compiled @ ", which the units of " + named(s, modules: place.modules) + " each compile"
+        shown @ shown.push(two_ways.where(place.side) + compiled)
 
     what: str @= "a function"
 
@@ -133,19 +153,98 @@ function diagnostic(t: toolchain.Toolchain, lists: [probing.Probing], name: str,
         what @ "an object"
     d: diag.Diagnostic @= diag.new_diagnostic(
         code: "ffi_defined_twice",
-        message: "`" + name + "` is defined " + places.join(", and ") + ": a C program holds one external definition of " + what + ", and the link would find more",
-        span: first.must().span
+        message: "`" + name + "` is defined " + shown.join(", and ") + ": a C program holds one external definition of " + what + ", and the link would find more",
+        span: places[0].side.span
     )
+    keeps: bool @= false
 
-    if found[0].is_function
-        d.notes @ d.notes.push(
-            "a definition in a header is compiled into every unit that includes it, and each module's unit includes its own groups' headers: write `" + name + "` `static inline` in the header, so each unit has its own, or bind the header from one module"
-        )
-    else
-        d.notes @ d.notes.push(
-            "an object a header defines is defined in every unit that includes it, a tentative definition among them, one with no initialiser and no `extern`, which is a definition where no other is, and each module's unit includes its own groups' headers: declare `" + name + "` `extern` in the header and define it once, or bind the header from one module; two tentative ones link on some platforms and not on others"
-        )
+    # Any definition holding state is enough: two headers may define the name
+    # two ways, and the note must be true of each.
+    for one in found
+        if found[0].is_function && !keeps && keeps_state(t, lists[one.list].probe.must(), name: name)
+            keeps @ true
+
+    d.notes @ d.notes.push(note(name, is_function: found[0].is_function, keeps: keeps))
     return d
+
+# The place list with one more side: its modules added to the place of the
+# same file and line, the file shown as the shorter spelling, else a place of
+# its own.
+function placed(places: [Place], side: two_ways.Side, modules: [str]) -> [Place]
+    key: str @= side.file + ":" + side.answer.row.to_str()
+
+    if side.answer.path.len() > 0
+        key @ held_text.canonical(path: side.answer.path, directory: "") + ":" + side.answer.row.to_str()
+    out: [Place] @= places
+    at: i64 @= 0
+
+    for place in places
+        if place.key == key
+            for module in modules
+                if !two_ways.holds(out[at].modules, one: module)
+                    out[at].modules @ out[at].modules.push(module)
+
+            if side.file.len() < place.side.file.len()
+                out[at].side.file @ side.file
+            return out
+        at @ at + 1
+
+    return out.push(Place(key: key, side: side, modules: modules))
+
+# What the program can write instead, by R2's routes for state (panel 268,
+# ratified 2026-12-08): every note says which headers a unit reads, since a
+# header one module's group alone names is still read by a module whose C
+# spells one of its group records, or whose header includes it, and *bind the
+# header from one module* was then already so (defect 3176). A function
+# holding an object of static or thread storage is never told `static inline`,
+# which gives each unit its own copy of the object.
+function note(name: str, is_function: bool, keeps: bool) -> str
+    if !is_function
+        return "an object a header defines is defined in every unit whose C reads the header, a tentative definition among them, one with no initialiser and no `extern`, which is a definition where no other is, and " + READS + ": declare `" + name + "` `extern` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling its doors through that module's functions; two tentative ones link on some platforms and not on others"
+    routes = "declare `" + name + "` in the header and define it in a second header one unit alone reads, or keep it in a header one unit alone reads, the other modules calling it through that module's functions"
+
+    if keeps
+        return "a definition in a header is compiled into every unit whose C reads the header, and " + READS + ": `" + name + "` holds an object of static or thread storage, which `static inline` would copy into each unit, so " + routes
+    return "a definition in a header is compiled into every unit whose C reads the header, and " + READS + ": write `" + name + "` `static inline` in the header, so each unit has its own, or " + routes
+
+# Which headers a unit reads, in the words `cli/held_told.hero`'s notes use.
+constant READS: str
+    "a module's unit reads the headers its groups name, the headers they include, and the header of every group record it spells"
+
+# Whether the function `name`, as these headers define it, holds an object of
+# static or thread storage in its body (defect 3176): clang's dump of the list
+# read again, on the failure path alone.
+function keeps_state(t: toolchain.Toolchain, probe: compiling.Probe, name: str) -> bool
+    dumped = dump_of(t, probe)
+
+    if dumped.is_err()
+        return false
+    return state_in(dumped: dumped.must(), name: name)
+
+# Whether a top-level `FunctionDecl` of `name` holds, at any depth under it,
+# a `VarDecl` whose flags hold `static`: clang writes it after the type,
+# beside `tls` for thread storage.
+function state_in(dumped: str, name: str) -> bool
+    inside: bool @= false
+    start: i64 @= 0
+    at: i64 @= 0
+
+    while at <= dumped.len()
+        if at == dumped.len() || dumped[at] == 10
+            row = dumped.slice(from: start, to: at)
+
+            if bytes.bytes_at(text: row, at: 0, needle: "|-") || bytes.bytes_at(text: row, at: 0, needle: "`-")
+                top = dump_tops.top_of(row)
+                inside @ top.kind == "FunctionDecl" && top.name == name
+            else if inside
+                found = bytes.locate(text: row, needle: "-VarDecl ", from: 0)
+
+                if !found.is_err() && found.must() > 0 && dump_tops.holds(dump_tops.top_of(row.slice(from: found.must() - 1, to: row.len())).flags, word: "static")
+                    return true
+            start @ at + 1
+        at @ at + 1
+
+    return false
 
 # Modules named as a `use` line spells them, `a` and `b`, or `a`, `b` and
 # `c`: each component by the module its first file is.
@@ -221,3 +320,41 @@ test "modules are named as their use lines spell them"
     s = source.new_source(name: "t.hero", text: "")
     assert named(s, modules: ["left"]) == "`left`"
     assert named(s, modules: ["a", "b", "c"]) == "`a`, `b` and `c`"
+
+# Defect 3176: one file two lists read through two spellings is one place,
+# its modules joined and its file shown as the shorter spelling; another line
+# of it is a place of its own.
+test "one file read through two spellings is one place (defect 3176)"
+    at = token.Span(start: 0, end: 0)
+    plain = two_ways_ask.Answer(type: "", external: true, path: "st.h", row: 5)
+    dotted = two_ways_ask.Answer(type: "", external: true, path: "./st.h", row: 5)
+    other = two_ways_ask.Answer(type: "", external: true, path: "./st.h", row: 9)
+    first = placed(
+        [],
+        side: two_ways.Side(span: at, file: "./st.h", bound: false, calls: false, answer: dotted),
+        modules: ["rd"]
+    )
+    both = placed(
+        first,
+        side: two_ways.Side(span: at, file: "st.h", bound: false, calls: false, answer: plain),
+        modules: ["main", "rd", "wr"]
+    )
+    assert both.len() == 1
+    assert both[0].modules == ["rd", "main", "wr"]
+    assert both[0].side.file == "st.h"
+    assert placed(both, side: two_ways.Side(span: at, file: "./st.h", bound: false, calls: false, answer: other), modules: ["x"]).len() == 2
+
+# Defect 3176: a function whose body holds an object of static or thread
+# storage, at any depth, is found by its top-level declaration in clang's
+# dump, and its note never says `static inline`.
+test "a function holding a static object is never told static inline (defect 3176)"
+    dumped = "|-FunctionDecl 0x1 <a.h:2:1, col:85> col:32 used bump_slot 'int64_t *(void)'\n| `-CompoundStmt 0x2 <col:48, col:85>\n|   |-DeclStmt 0x3 <col:50, col:66>\n|   | `-VarDecl 0x4 <col:50, col:65> col:65 used slot 'int64_t':'long long' static\n|-FunctionDecl 0x5 <line:3:1, col:52> col:20 bump 'void (void)' static inline\n| `-CompoundStmt 0x6 <col:32, col:52>\n`-FunctionDecl 0x7 <line:4:1, col:83> col:9 f 'int64_t (void)'\n  `-CompoundStmt 0x8 <col:17, col:83>\n    | `-VarDecl 0x9 <col:19, col:48> col:48 used t 'int64_t':'long long' static tls\n"
+    assert state_in(dumped: dumped, name: "bump_slot")
+    assert state_in(dumped: dumped, name: "f")
+    assert !state_in(dumped: dumped, name: "bump")
+    assert bytes.locate(
+        text: note("bump_slot", is_function: true, keeps: true),
+        needle: "`static inline` in the header",
+        from: 0
+    ).is_err()
+    assert !bytes.locate(text: note("bump", is_function: true, keeps: false), needle: "`static inline` in the header", from: 0).is_err()

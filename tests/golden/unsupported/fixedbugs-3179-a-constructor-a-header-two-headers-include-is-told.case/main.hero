@@ -1,0 +1,12 @@
+# fixedbugs, defect 3179, lane blk-units, 2026-12-08 (panel 268's R2).
+#
+# No group names `fixedbugs-3179-base.h`: `wa`'s header and `wb`'s each
+# include it, so both units read its `constructor` and each runs it. Until
+# 2026-12-08 it built at exit 0 and printed `base_init ran` twice before
+# `3`. Told on the first group of a module that holds a copy, the file named
+# as clang names it.
+use wa
+use wb
+
+function main()
+    print(wa.one() + wb.one())

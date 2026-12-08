@@ -1,0 +1,5 @@
+use wr
+
+# Spells the other module's group record; names no header.
+function unbox(b: wr.Box) -> i64
+    return b.v

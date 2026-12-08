@@ -3194,6 +3194,33 @@ and no function a later group binds, and no external name the C library or the r
 definition takes the calls of a later declaration of its name (defect 3177) and an external one replaces the
 library's for the whole program (defect 3178).
 
+**Corrected 2026-12-08, defect 3175**: *the compiler does not yet refuse it* is false of the objects since that
+day. Once the units compile and before anything links, `--emit-c`'s round included, a unit whose header list
+defines an object of static or thread storage is compiled once more at `-O0` with its debug information, and a
+declaration, its file and line, that the code of two units holds as a modifiable object of internal linkage is
+refused `ffi_defined_twice`, the object, its storage and the modules named, the note giving the three routes above
+(`cli/held_twice.hero`, `cli/held_ir.hero`). Keyed by the declaration, so two headers each defining a `static` of
+one name build; asked of the code, so an object no unit's code keeps builds; and a `static const` object, which
+each unit holds as a constant of one value, builds too, its address the one thing two units see differently
+(`k-ident`, the residue panel 268's compiler-engineer wrote down). The function a header runs at load is still
+defect 3179's.
+
+**Corrected 2026-12-08, defect 3179**: the sentence above is false of the function since that day. A function the
+`-O0` code of two units runs at load or at exit, a header's `constructor` or `destructor`, is refused
+`ffi_defined_twice` by its declaration, the times it runs named: each one `@llvm.global_ctors` or
+`@llvm.global_dtors` names, and each one a function of clang's own registers with `atexit` at load, as clang does a
+`destructor` on Darwin (`cli/held_ir.hero`'s `loaded`). Its note names the routes for work done once: a door the
+program calls once, or a `constructor` or `destructor` in a header one unit alone reads.
+
+**Refused since 2026-12-08, defect 3178**: a name a header of the program's own defines with external linkage
+that the link also finds in the C library or the runtime, told `ffi_defined_twice` before the program's link,
+the definition's file and line, the modules and the file the link finds the name in named (`cli/replaced.hero`).
+Which names the link finds is the link's answer: a probe object referencing each such name is linked in the
+program's place with the runtime, the platform layer and the platform's libraries, the program's own libraries
+left out and unresolved names allowed, and the link's map or trace names each one's supplier. Until then
+`putchar` defined beside a door built at exit 0 and the runtime's line ends reached it, and the runtime's own
+`hero_print_end` was `internal error: linking failed` at exit 2.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes

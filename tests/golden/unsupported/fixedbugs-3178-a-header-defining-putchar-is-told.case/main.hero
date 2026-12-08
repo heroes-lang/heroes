@@ -1,0 +1,15 @@
+# fixedbugs, defect 3178, lane blk-units, 2026-12-08 (panel 268's R3; the
+# completeness critic's `k-putchar`).
+#
+# The module's header defines `putchar` with external linkage beside its
+# door: the link took the program's in the C library's place, the runtime's
+# `hero_print_end` called it for every line's end, and until 2026-12-08 the
+# program built at exit 0 and printed `12` with no newline for `1` and `2` on
+# two lines. Told before the link, the library file the link names beside
+# the definition; the file is this Mac's, so the words are judged on Darwin.
+extern "fixedbugs-3178-door.h"  #~ ffi_defined_twice
+    function door_one() -> i64
+
+function main()
+    print(door_one())
+    print(2)
