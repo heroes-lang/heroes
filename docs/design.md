@@ -3207,6 +3207,15 @@ defect 3179's.
 `destructor` on Darwin (`cli/held_ir.hero`'s `loaded`). Its note names the routes for work done once: a door the
 program calls once, or a `constructor` or `destructor` in a header one unit alone reads.
 
+**Refused since 2026-12-08, defect 3178**: a name a header of the program's own defines with external linkage
+that the link also finds in the C library or the runtime, told `ffi_defined_twice` before the program's link,
+the definition's file and line, the modules and the file the link finds the name in named (`cli/replaced.hero`).
+Which names the link finds is the link's answer: a probe object referencing each such name is linked in the
+program's place with the runtime, the platform layer and the platform's libraries, the program's own libraries
+left out and unresolved names allowed, and the link's map or trace names each one's supplier. Until then
+`putchar` defined beside a door built at exit 0 and the runtime's line ends reached it, and the runtime's own
+`hero_print_end` was `internal error: linking failed` at exit 2.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes

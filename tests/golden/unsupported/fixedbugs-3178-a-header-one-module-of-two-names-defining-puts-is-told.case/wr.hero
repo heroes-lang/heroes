@@ -1,0 +1,6 @@
+extern "fixedbugs-3178-door.h"  #~ ffi_defined_twice
+    function door_one() -> i64
+
+# One, through this module's unit.
+function one() -> i64
+    return door_one()

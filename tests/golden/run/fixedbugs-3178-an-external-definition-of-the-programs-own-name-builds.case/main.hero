@@ -1,0 +1,11 @@
+# fixedbugs, defect 3178, lane blk-units, 2026-12-08 (panel 268's R3, the
+# route the refusal's note names).
+#
+# A header's external definition of a name of its own, which neither the C
+# library nor the runtime defines: the link that asks finds `door_twice`
+# nowhere else, so the program builds and prints `42`.
+extern "fixedbugs-3178-door.h"
+    function door_twice(x: i64) -> i64
+
+function main()
+    print(door_twice(x: 21))

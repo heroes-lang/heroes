@@ -1,0 +1,295 @@
+# A name a header of the program's own defines with external linkage that
+# the link also finds in the C library or the runtime, told before anything
+# links as `ffi_defined_twice` (design.md §4.19, §1.12; panel 268's R3,
+# ratified by the author's reading of 2026-12-08, *no external name the C
+# library or the runtime defines*; the author's words of that day, *no
+# useless sittings*, which make it a widening of that code; defect 3178).
+#
+# **A definition takes the library's place**: `door.h`'s `int putchar(int c)
+# { return c; }`, named by one module, built at exit 0, and the runtime's
+# `hero_print_end`, which calls `putchar('\n')`, reached the program's: the
+# binary printed `12` for `1` and `2` on two lines. One named
+# `hero_print_end`, the runtime's own, was the link's *duplicate symbol* and
+# `internal error` at exit 2. No check read a header's external definition
+# against the names the link supplies; `cli/defined_twice.hero` asks only
+# whether two units define one.
+#
+# **Which names the link supplies is the link's answer**, never a list: the
+# names each list of the program's own headers defines with external linkage
+# (clang's dump, `dump_tops`, kept as `cli/held_twice.hero` keeps its facts)
+# are referenced from a probe object of their own, linked in the program's
+# place with the runtime, the platform layer and the platform's libraries,
+# the program's own libraries left out and unresolved names allowed
+# (`supplied_probe.platform`), and the link names each one's supplier: the
+# map on Apple's linker and on Windows', the trace on GNU ld and lld
+# (`supplied_read.taken`). A name it finds is refused; one it does not,
+# `door_one` and any name the program alone defines, is the program's. A
+# list of the C library's names would be a premise about every platform's
+# library, which expires in silence; this asks the one that will link. Asked
+# only where a header of the program's own defines such a name, its answer
+# kept by the names and the line; the compiler's own build defines none.
+
+use ast
+use cli/compile
+use cli/compiling
+use cli/defined_twice
+use cli/digest
+use cli/dump_tops
+use cli/io
+use cli/kept
+use cli/libraries
+use cli/link
+use cli/link_flags
+use cli/probing
+use cli/process
+use cli/publish
+use cli/settled
+use cli/stood
+use cli/strings
+use cli/supplied_names
+use cli/supplied_probe
+use cli/toolchain
+use cli/two_ways
+use cli/two_ways_ask
+use cli/value_run
+use diag
+use source
+
+# The verdict before the link: `ok()` where no name is the link's elsewhere,
+# the diagnostics staged where one is, the compiler's own failure where the
+# probe could not be linked.
+function judged(t: toolchain.Toolchain, options: compile.Options, art: compile.Artifact, s: source.Source, site: settled.Site, planned: probing.Planned, units: [value_run.Unit], objects: [str]) -> ()?
+    found = told(t, options, s, decls: art.decls, site, probings: planned.probings, units: units, objects: objects)
+
+    match found
+        .err e =>
+            io.eprint(text: "internal error: " + e.msg)
+            return fail(
+                code: "failed",
+                msg: "asking the link which names it finds elsewhere is the compiler's own failure"
+            )
+        .ok list =>
+            if list.len() > 0
+                _ = compile.stage(list, s, permissive: false).is_err()
+                return fail(code: "diagnostics", msg: "a header defines a name the link finds elsewhere")
+
+    return ok()
+
+# One diagnostic per name a header of the program's own defines that the
+# link finds elsewhere, in the order of the names.
+function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source, decls: [ast.Decl], site: settled.Site, probings: [probing.Probing], units: [value_run.Unit], objects: [str]) -> [diag.Diagnostic]?
+    out: [diag.Diagnostic] @= []
+    lists = two_ways.own_headers(probings)
+    first: {str: i64} @= {}
+    names: [str] @= []
+    at: i64 @= 0
+
+    for one in lists
+        for name in externals(t, probe: one.probe.must())
+            if first[name].is_err() && name != "main" && name != PROBE
+                first[name] @ at
+                names @ names.push(name)
+
+        at @ at + 1
+
+    if names.len() == 0
+        return ok(out)
+
+    # ORDER: by name, as `sort` orders a `str`, so a program's refusals read
+    # alike on every run.
+    names @ sort(names)
+    suppliers = asked(t, options, site, names: names, units: units, objects: objects)?
+
+    for name in names
+        supplier = suppliers[name].default("")
+
+        if supplier != "" && supplier != SYNTHESIZED
+            out @ out.push(
+                diagnostic(t, list: lists[first[name].must()], name: name, supplier: supplier, s: s, decls: decls)
+            )
+
+    return ok(out)
+
+# What Apple's map names as the file of a name nothing supplied, which
+# `-undefined dynamic_lookup` leaves to the loader.
+constant SYNTHESIZED: str
+    "linker synthesized"
+
+# The probe's own function, which references every name asked.
+constant PROBE: str
+    "hero_replaced_probe"
+
+# Every name a unit of these headers alone defines with external linkage,
+# kept under the words, the unit's text and what the headers resolve to and
+# hold, as `held_twice.stateful` keeps its facts.
+function externals(t: toolchain.Toolchain, probe: compiling.Probe) -> [str]
+    none: [str] = []
+    text = compiling.include_lines(probe.headers)
+    key = digest.digest(
+        t.fingerprint + "|replaced|" + t.compiler_key + "|" + text + "|words:" + libraries.key_text(probe.words) + "|reads:" + probe.read.must() + "|" + t.runtime_key
+    )
+    dir = t.build + "/replaced-" + key
+    path = dir + "/names.txt"
+    known = kept.read(path)
+
+    if !known.is_err()
+        return rows_of(known.must())
+    by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
+    dumped = defined_twice.dump_of(t, probe)
+
+    if dumped.is_err()
+        return none
+    defined = dump_tops.merged(dump_tops.tops_of(dumped.must()), comdat_inline: dump_tops.microsoft(t.target)).external
+
+    # ORDER: by name, so the kept text is one text for one answer.
+    said = sort(keys(defined))
+
+    if !process.mkdir_all(dir).is_err()
+        # Kept only where the files the key names stood still (defect 3129).
+        _ = stood.kept_if_held(path: path, text: said.join("\n"), by: by).is_err()
+    return said
+
+function rows_of(text: str) -> [str]
+    out: [str] @= []
+
+    for row in supplied_names.byte_lines(text: text, needles: [], stops: [])
+        if row != ""
+            out @ out.push(row)
+
+    return out
+
+# The supplier the link names for each of `names`, where the program's units
+# are a probe object referencing each: the round's own link line, made of the
+# runtime, the platform layer and every other object but the units',
+# without the program's libraries and with unresolved names allowed. Kept by
+# the names and that line.
+function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, names: [str], units: [value_run.Unit], objects: [str]) -> {str: str}?
+    mine: {str: bool} @= {}
+
+    for one in units
+        mine[one.reads] @ true
+
+    others: [str] @= []
+
+    for object in objects
+        if mine[object].is_err()
+            others @ others.push(object)
+
+    dir = t.build + "/replaced"
+    process.mkdir_all(dir)?
+    source_text = probe_text(names)
+    c_file = dir + "/probe-" + digest.digest(source_text) + ".c"
+    object = dir + "/probe-" + digest.digest(source_text) + ".o"
+    line = link.link_line(
+        objects: others.push(object),
+        level: options.level,
+        sanitize: options.sanitize,
+        target: t.target,
+        search_library: options.library,
+        pkgconfig_flags: site.pkgconfig_flags,
+        link_names: site.link_names,
+        layer: site.layer
+    )
+    kept_path = dir + "/said-" + digest.digest(t.fingerprint + "|" + t.compiler_key + "|" + t.runtime_key + "|" + names.join(" ") + "|" + line.join(" ")) + ".txt"
+    known = kept.read(kept_path)
+
+    if !known.is_err()
+        return ok(suppliers_of(known.must()))
+    publish.write_whole(path: c_file, text: source_text, keyed: true)?
+    made = process.run(
+        program: "clang",
+        words: strings.with_all(
+            list: strings.with_all(list: ["clang", "-c", "-w"], more: link_flags.target_words(t.target)),
+            more: [c_file, "-o", object]
+        ),
+        out: process.discard(),
+        err: process.discard()
+    )
+
+    if !made.started || made.code != 0
+        return fail(code: "failed", msg: "clang did not compile the object that asks the link for " + names.join(", "))
+    answered = supplied_probe.platform(t, line: line, names: names)
+    publish.discard(object)
+
+    if answered.is_err()
+        return fail(code: "failed", msg: "the link that asks who supplies " + names.join(", ") + " was refused")
+    out = answered.must()
+    rows: [str] @= []
+
+    for name in names
+        rows @ rows.push(name + "\t" + out[name].default(""))
+
+    kept.write(path: kept_path, text: rows.join("\n"))?
+    return ok(out)
+
+# The probe's C: each name declared as a function and called, which makes
+# every linker resolve it, an object's name included, and a `main`, the one
+# name a link of a program needs before any.
+function probe_text(names: [str]) -> str
+    lines: [str] @= []
+
+    for name in names
+        lines @ lines.push("extern void " + name + "(void);")
+
+    calls: [str] @= []
+
+    for name in names
+        calls @ calls.push(name + "();")
+
+    lines @ lines.push("void " + PROBE + "(void) { " + calls.join(" ") + " }")
+    lines @ lines.push("int main(void) { return 0; }")
+    return lines.join("\n") + "\n"
+
+function suppliers_of(text: str) -> {str: str}
+    out: {str: str} @= {}
+
+    for row in rows_of(text)
+        cut = supplied_names.split_on(field: row, separator: "\t")
+
+        if cut.len() == 2
+            out[cut[0]] @ cut[1]
+
+    return out
+
+# The diagnostic, on the list's binding or group (`two_ways.side_of`): the
+# file and line clang gives the definition, the modules whose units compile
+# it, and the supplier the link named, the runtime's own object or a
+# library's file.
+function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
+    answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
+    answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
+    side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
+    compiled: str @= ", which the unit of " + defined_twice.named(s, modules: list.modules) + " compiles"
+
+    if list.modules.len() > 1
+        compiled @ ", which the units of " + defined_twice.named(s, modules: list.modules) + " each compile"
+    file = supplied_names.base_of(supplier)
+    placed = "`" + name + "` is defined " + two_ways.where(side) + compiled
+    message: str @= placed + ", and the link finds `" + name + "` in `" + file + "` as well: the program's definition takes that one's place, for every use the program's own C and the runtime make of the name"
+
+    if runtime_file(file)
+        message @ placed + ", and the runtime defines `" + name + "` as well: a C program holds one external definition of a name, and the link would find two"
+    d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_defined_twice", message: message, span: side.span)
+    d.notes @ d.notes.push(NOTE)
+    return d
+
+# Whether the link took the name from the runtime's object or its platform
+# layer, both this compiler's (`toolchain.runtime_object`, `cli/layer.hero`).
+function runtime_file(file: str) -> bool
+    return strings.starts_with(text: file, prefix: "runtime-") || strings.starts_with(text: file, prefix: "layer-")
+
+# What an external definition in a header does, and what a door's name is
+# instead (panel 268's R3).
+constant NOTE: str
+    "a function or an object a header defines without `static` is an external definition, which the link puts in the place of a library's of its name, the C library's among them, for every use the program's objects make of it, the runtime's included, and beside the runtime's own, which it refuses: give the door a name of its own, which neither the C library nor the runtime defines"
+
+## Tests
+
+test "the probe references every name asked and gives the link a main"
+    text = probe_text(["putchar", "environ"])
+    assert strings.holds(text: text, needle: "extern void putchar(void);\nextern void environ(void);\n")
+    assert strings.holds(text: text, needle: "void hero_replaced_probe(void) { putchar(); environ(); }")
+    assert strings.ends_with(text: text, suffix: "int main(void) { return 0; }\n")
+    assert runtime_file("runtime-3c2d76da626107c9-2be145b42fb2b940.o") && runtime_file("layer-1a.a(net.o)")
+    assert !runtime_file("libsystem_c.tbd")
+    assert suppliers_of("putchar\tlibsystem_c.tbd\ndoor_one\t")["putchar"].default("") == "libsystem_c.tbd"

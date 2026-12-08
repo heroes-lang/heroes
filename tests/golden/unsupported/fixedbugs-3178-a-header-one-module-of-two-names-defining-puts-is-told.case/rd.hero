@@ -1,0 +1,3 @@
+# Two, with no header.
+function two() -> i64
+    return 2

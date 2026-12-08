@@ -1,0 +1,12 @@
+# fixedbugs, defect 3178, lane blk-units, 2026-12-08 (panel 268's R3).
+#
+# One module of two names the header defining `puts`, the route a state
+# rule gives for a definition read by one unit alone: one unit defines it,
+# and the link still takes it in the C library's place for the whole
+# program. Until 2026-12-08 it built at exit 0. Told on `wr`'s group; the
+# library file is this Mac's, so the words are judged on Darwin.
+use rd
+use wr
+
+function main()
+    print(wr.one() + rd.two())
