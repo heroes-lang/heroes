@@ -727,9 +727,11 @@ function start(c: Command) -> Child?
 #
 # - `child`: the child to wait for. Asked again, it answers the same at once.
 #
-# Fails `invalid` where `child` was given up by `release`, and `failed` with
-# the system's number where it cannot be waited for; the child is then still
-# the program's, to `kill` and `release`.
+# Fails `invalid` where `child` was given up by `release`, and `failed` where
+# it cannot be waited for, the message saying why: something else in this
+# program waited for it first (a `waitpid` of its own, SIGCHLD set to be
+# ignored), which the system then no longer knows (defect 3115). The child is
+# then still the program's, to `kill` and `release`.
 #
 # Read the child's pipes to their end before waiting: they are closed here,
 # so a read after `wait` fails `closed`, and a child that fills a pipe nobody
@@ -1487,8 +1489,8 @@ test "run: a program whose interpreter's path cannot be followed fails invalid, 
 # and asserts each code and each message whole (`process/internal/whys`).
 # Lane b41-errno-sys (2026-12-05, the draft signal-permission-words): and
 # every reason the system refuses a signal, the terminal or a group read for,
-# each fed, and each this platform owes listed.
-test "the floor's one table: every reason a start, a signal, the terminal or a group read fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lanes b41-proctable, b41-errno-sys)"
+# each fed, and each this platform owes listed; and a wait's (defect 3115).
+test "the floor's one table: every reason a start, a signal, the terminal, a group read or a wait fails for is walked, made where this machine makes it and fed to the classifier where it cannot, its code and words asserted (lanes b41-proctable, b41-errno-sys)"
     assert whys.walked_all()
 
 # Defect 3090: a program whose own path the system does not take fails

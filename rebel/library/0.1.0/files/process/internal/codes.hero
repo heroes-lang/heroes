@@ -72,9 +72,11 @@ function of<T>(code: str, asked: str, why: str) -> T?
 # request*, which is Windows' alone. **And a group that is this process's
 # own** (defect 3113), named by a child or joined by a start, by its row;
 # their kind alone said *the system's process layer refused what it was
-# handed*. The words below by kind alone are the floor's own refusals, a
-# wait's, and a start's that failed before the launch on a stream or a
-# group's leader.
+# handed*. **And a wait the system refused** (defect 3115), a child something
+# else in the program waited for first above all, by its row; its kind alone
+# said *the system refused* with a number. The words below by kind alone are
+# the floor's own refusals and a start's that failed before the launch on a
+# stream or a group's leader.
 function last<T>(asked: str, program: str, dir: str) -> T?
     kind = hero_proc.last_error()
     os_number = hero_proc.last_os_error()

@@ -449,9 +449,9 @@ static void hero_proc_clear(void) {
  * THE CALLS THAT ARE NO START, below the start's rows (lane b41-errno-sys,
  * 2026-12-05, the draft signal-permission-words): a signal to the process or
  * to its group, the terminal handed or taken back or read, a group read, each
- * its stage, every number its system gives them a row. A wait's number is
- * not yet one (the system no longer knowing the child, `lost`): a draft of
- * that lane's, `logs/b41/errno-sys/proc/draft-wait-lost-words.md`.
+ * its stage, every number its system gives them a row. And a wait's number
+ * since defect 3115 (that lane's draft wait-lost-words): the system no longer
+ * knowing the child, `lost`, was `HERO_PROC_OTHER` alone until then.
  *
  * THE SOURCES, READ 2026-12-04: on Darwin the macOS 27.2.1 SDK's execve(2)
  * (dated January 24, 1994), posix_spawn(2) (November 2, 2010), fork(2) (June
@@ -602,6 +602,13 @@ static const hero_proc_reason hero_proc_reasons[] = {
                   "process's handle is held until it is released (system error {number})"),
     HERO_PROC_ROW(SIGNAL_REFUSED, SIGNAL, HERO_PROC_ANY, OTHER, true,
                   "Windows refused to end \"{program}\" (system error {number})"),
+
+    /* The wait (defect 3115): `WaitForSingleObject` failing, or
+     * `GetExitCodeProcess` on a process it saw end, on the handle
+     * `CreateProcessW` gave, held until it is released; Microsoft's pages
+     * name no failure of either, so the stage's last row alone, unrun. */
+    HERO_PROC_ROW(WAIT_REFUSED, WAIT, HERO_PROC_ANY, OTHER, true,
+                  "Windows would not tell how \"{program}\" ended (system error {number})"),
 #else
     HERO_PROC_ROW(PATH_ROOM, LAYER, HERO_PROC_PATH_ROOM, INVALID, true,
                   "the path \"{program}\" is {length} bytes, and this system takes a path of fewer than {room} "
@@ -938,6 +945,25 @@ static const hero_proc_reason hero_proc_reasons[] = {
     HERO_PROC_ROW(JOIN_OWN_GROUP, LAYER, 0, INVALID, true,
                   "the child whose group \"{program}\" was to join stands in this program's own process group: "
                   "a start joins only a group a child of this program was started in as its own"),
+
+    /* The wait (defect 3115): `waitid` and `wait4`, read 2026-12-08 in
+     * Darwin's wait(2) (the macOS 27.2.1 SDK) and Linux's wait(2) of
+     * man-pages. ECHILD, *the process specified by pid does not exist or is
+     * not a child of the calling process*: of this layer's child, something
+     * else in the program took its status first, a C `waitpid` or SIGCHLD
+     * set to SIG_IGN (measured on this Mac that day, a child reaped by
+     * `waitpid` behind the layer). EINVAL, the options, which this layer
+     * hands valid. EINTR is asked again; EFAULT, an address outside the
+     * process, falls to the stage's last row, as a status that is neither
+     * an exit nor a signal's end does (its number 0). */
+    HERO_PROC_ROW(LOST, WAIT, ECHILD, OTHER, true,
+                  "something else in this program waited for \"{program}\" first, so the system no longer knows it "
+                  "and cannot tell how it ended: a `waitpid` of its own, or SIGCHLD set to be ignored (system error "
+                  "{number})"),
+    HERO_PROC_ROW(WAIT_INVALID, WAIT, EINVAL, OTHER, false,
+                  "the system refused the wait's options, which this layer hands it valid (system error {number})"),
+    HERO_PROC_ROW(WAIT_REFUSED, WAIT, HERO_PROC_ANY, OTHER, true,
+                  "the system would not tell how \"{program}\" ended (system error {number})"),
 #endif
 };
 
@@ -3315,7 +3341,7 @@ int64_t hero_proc_wait(hero_proc *p, int64_t *code, int64_t *by_signal) {
         return -1;
     }
     if (state != HERO_PROC_STATE_ENDED) {
-        hero_proc_fail(HERO_PROC_OTHER, lost);
+        hero_proc_failed_at(HERO_PROC_AT_WAIT, lost);
         return -1;
     }
     if (code != NULL) {
@@ -3393,7 +3419,7 @@ int64_t hero_proc_state(hero_proc *p, int64_t waits, int64_t *stop_signal) {
         return 1;
     }
     if (state != HERO_PROC_STATE_RUNNING) {
-        hero_proc_fail(HERO_PROC_OTHER, lost);
+        hero_proc_failed_at(HERO_PROC_AT_WAIT, lost);
         return -1;
     }
     hero_proc_clear();
@@ -3653,7 +3679,7 @@ int64_t hero_proc_heed(hero_proc *p, int64_t limit_ns, int64_t *stop_signal) {
         return 1;
     }
     if (state != HERO_PROC_STATE_RUNNING) {
-        hero_proc_fail(HERO_PROC_OTHER, lost);
+        hero_proc_failed_at(HERO_PROC_AT_WAIT, lost);
         return -1;
     }
     hero_proc_clear();
@@ -4003,8 +4029,14 @@ int64_t hero_proc_cpu(hero_proc *p, int64_t *user_ns, int64_t *system_ns) {
         hero_proc_fail(HERO_PROC_RUNNING, 0);
         return -1;
     }
-    if (state != HERO_PROC_STATE_ENDED || in_user < 0 || in_system < 0) {
-        hero_proc_fail(HERO_PROC_OTHER, lost);
+    if (state != HERO_PROC_STATE_ENDED) {
+        hero_proc_failed_at(HERO_PROC_AT_WAIT, lost);
+        return -1;
+    }
+    /* Windows' `GetProcessTimes` did not answer for a process seen to end:
+     * the end is known, its time is not, and no row says so. */
+    if (in_user < 0 || in_system < 0) {
+        hero_proc_fail(HERO_PROC_OTHER, 0);
         return -1;
     }
     if (user_ns != NULL) {

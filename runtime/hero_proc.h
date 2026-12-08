@@ -183,6 +183,11 @@ typedef struct hero_proc hero_proc;
  * `hero_proc_signal` with `group` 1, `hero_proc_give_terminal` and a start
  * that joins a group. */
 #define HERO_PROC_AT_GROUP_READ 9
+/* A wait for the process, or a look at whether it has ended: `waitid` and
+ * `wait4` (POSIX), `WaitForSingleObject` and `GetExitCodeProcess` (Windows),
+ * by `hero_proc_wait`, `hero_proc_state`, `hero_proc_heed` and
+ * `hero_proc_cpu` (defect 3115). */
+#define HERO_PROC_AT_WAIT 10
 
 /* The reasons. Each says, in its row's words, the file and the cause. */
 #define HERO_PROC_WHY_ARGUMENTS 1
@@ -274,6 +279,13 @@ typedef struct hero_proc hero_proc;
  * start (defect 3113). */
 #define HERO_PROC_WHY_OWN_GROUP 82
 #define HERO_PROC_WHY_JOIN_OWN_GROUP 83
+/* A wait the system refused (defect 3115): the child something else in this
+ * program waited for first, which the system no longer knows (POSIX's
+ * ECHILD), the wait's options refused, and the stage's last row. Each was
+ * `HERO_PROC_OTHER` alone, which the face told as *the system refused*. */
+#define HERO_PROC_WHY_LOST 84
+#define HERO_PROC_WHY_WAIT_INVALID 85
+#define HERO_PROC_WHY_WAIT_REFUSED 86
 
 /* What each of the child's input, output and error is, for
  * `hero_proc_start`. */
@@ -404,7 +416,9 @@ hero_stream *hero_proc_pipe(hero_proc *p, int64_t which);
  * is 1 and for one that crashed the exception's code, above 3,221,225,471.
  *
  * It fails `HERO_PROC_OTHER` where the system no longer knows the child:
- * something else in the process waited for it first (POSIX's `ECHILD`). */
+ * something else in the process waited for it first (POSIX's `ECHILD`), its
+ * reason `HERO_PROC_WHY_LOST` (defect 3115); and where the system will not
+ * say how it ended for another reason, `HERO_PROC_WHY_WAIT_REFUSED`. */
 int64_t hero_proc_wait(hero_proc *p, int64_t *code, int64_t *by_signal);
 
 /* 1 where the process has ended, 0 where it still runs, without waiting; or

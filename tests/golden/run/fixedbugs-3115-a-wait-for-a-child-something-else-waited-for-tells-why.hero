@@ -1,0 +1,30 @@
+# Fixed 2026-12-08, defect 3115, lane b-platform (round 268): a wait for a
+# child something else in the program waited for first fails and says why.
+# Symptom: the process layer's wait, its look at a child's state, its wait a
+# counted signal ends and its CPU time, asked of a child a C `waitpid` had
+# reaped behind it, failed `HERO_PROC_OTHER` with ECHILD and no reason, so
+# Rebel's `process.wait` said `failed: waiting for "/bin/sh": the system
+# refused (system error 10)`, naming neither the cause nor the child
+# (measured on this Mac before the repair, a probe of `process`).
+# Cause: the four calls failed by kind alone, the wait being the one call of
+# the layer no row of its table held.
+# Fix: a stage of its own, `HERO_PROC_AT_WAIT`, its rows ECHILD's
+# `HERO_PROC_WHY_LOST`, EINVAL's and the stage's last, and the four calls
+# fail by them; Rebel's words are the row's: something else in this program
+# waited for "/bin/sh" first, so the system no longer knows it and cannot
+# tell how it ended: a `waitpid` of its own, or SIGCHLD set to be ignored
+# (system error 10). The C is in the header beside this file; each line
+# prints 1 where every step held, else the step that did not. Windows reaps
+# no child behind a handle: there each line prints 1 and asks nothing, unrun.
+# MUST RUN, the readings printed.
+extern "fixedbugs-3115-a-wait-for-a-child-something-else-waited-for-tells-why.h" layer
+    function lost_wait() -> i64
+    function lost_looks() -> i64
+    function lost_words() -> i64
+
+function main()
+    print(
+        f"the wait for a child something else waited for first fails, its reason told, and the same asked again: {lost_wait()}"
+    )
+    print(f"its state looked at, waited for, heeded, and its time asked fail the same: {lost_looks()}")
+    print(f"the reason's words name the child and the cause: {lost_words()}")
