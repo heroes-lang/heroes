@@ -3476,6 +3476,36 @@ class SweepStopsALoop(unittest.TestCase):
         time.sleep(0.3)
         self.assertFalse(alive(pid))
 
+    def test_a_child_that_has_exited_runs_nothing_and_a_live_one_keeps_its_loop(self):
+        """Defect 3201: a loop sampled between two sleeps has a `sleep` that
+        exited and is not reaped, `(sleep)` in macOS's `ps`; it runs nothing,
+        so the loop is judged on its condition, while a child still running
+        keeps it whatever its name."""
+        import time
+
+        aged(self.watched, hours=2)
+        script = "until [ -f " + self.watched + "/done ]; do sleep 1; done"
+        ended = subprocess.Popen(["sleep", "0"])
+        time.sleep(0.5)
+        self.assertTrue(sweep.exited(ended.pid))
+        running = subprocess.Popen(["sleep", "30"])
+        try:
+            self.assertFalse(sweep.exited(running.pid))
+            for child, kept in ((ended.pid, ""), (running.pid, "it runs `(grep)` now")):
+                shot = sweep.Snapshot(
+                    [sweep.Process(4000001, 4000000, 99999, "/bin/sh -c " + script),
+                     sweep.Process(4000000, 1, 99999, "claude"),
+                     sweep.Process(child, 4000001, 0, "(grep)" if kept else "(sleep)")],
+                    {4000001: self.root})
+                with mock.patch.object(sweep, "LOOP_AGE", 0):
+                    got = sweep.waiting(shot, self.root, "/h")
+                self.assertEqual(len(got), 1)
+                self.assertEqual(got[0].why, kept)
+        finally:
+            running.kill()
+            running.wait()
+            ended.wait()
+
     def test_a_loop_whose_folder_moves_is_kept_and_said(self):
         pid = self.loop(self.root, "until [ -f " + self.watched + "/done ]; do sleep 1; done")
         with mock.patch.object(sweep, "LOOP_AGE", 0):
