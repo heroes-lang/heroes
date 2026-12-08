@@ -147,8 +147,10 @@ function plausibility(text: str, n: i64) -> f64
 # and its marks compose into one letter, as Vietnamese's tones written apart
 # in windows-1258 do, that letter is the one counted; a mark of the letter's
 # own script that composes into none, as Thai's, Hebrew's points and
-# Arabic's vowel signs, costs nothing; a mark no letter carries, or one of
-# another script than its letter's that composes into none, costs 1, as a
+# Arabic's vowel signs, costs nothing, but for a Thai mark past what one
+# consonant carries in Thai text (`thai_carries`, defect 3077); a mark no
+# letter carries, or one of another script than its letter's that composes
+# into none, costs 1, as a
 # letter no language uses does, and so does a mark past the `MOST_MARKS` one
 # letter carries (defect 3067). Counted as letters of their own, the marks
 # charged Thai in windows-874 so much that GBK read it first.
@@ -174,11 +176,15 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
 
     # Where the letter the marks after it belong to begins, -1 where no
     # letter stands before them; its script; the entry of `letters` it is
-    # counted under, -1 where it is not counted; how many marks it carries.
+    # counted under, -1 where it is not counted; how many marks it carries;
+    # for a Thai letter, the vowel sign and the sign above it carries, 0 for
+    # none.
     cluster_at: i64 @= -1
     cluster_script: i64 @= 0
     counted: i64 @= -1
     carried: i64 @= 0
+    thai_vowel: i64 @= 0
+    thai_top: i64 @= 0
     at: i64 @= 0
 
     while at < text.len()
@@ -243,6 +249,8 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
                 cluster_script @ script
                 counted @ counted_as(point)
                 carried @ 0
+                thai_vowel @ 0
+                thai_top @ 0
 
                 if counted >= 0
                     letters[counted] @ letters[counted].default(0) + 1
@@ -265,6 +273,13 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
                         letters[counted] @ letters[counted].default(0) + 1
                 else if script_of(point) == OTHER || script_of(point) != cluster_script
                     mess @ mess + 1.0
+                else if cluster_script == THAI
+                    if !thai_carries(vowel: thai_vowel, top: thai_top, mark: point)
+                        mess @ mess + 1.0
+                    else if is_thai_vowel_sign(point)
+                        thai_vowel @ point
+                    else
+                        thai_top @ point
 
             if is_han(point)
                 han @ han + 1
@@ -332,6 +347,32 @@ function exponent(text: str, n: i64, own: Own lent) -> f64
 # proportion to its length and not to its square.
 constant MOST_MARKS: i64
     30
+
+# Whether a Thai letter that carries the vowel sign `vowel` and the sign
+# above it `top`, each 0 for none, carries the Thai mark `mark` after them in
+# Thai text: one vowel sign, before any other mark; then one tone, though not
+# on maitaikhu, or the thanthakhat, alone or on sara i or sara u; nikhahit
+# and yamakkan alone. In macOS 27's Thai strings, 278,333 letters (the
+# `.strings` files of `/System/Applications` and `/System/Library/CoreServices`,
+# counted 2026-12-08), no letter carries another sequence: none two tones, two
+# vowel signs, a tone and the thanthakhat, or the thanthakhat on sara a, as a
+# reading in windows-874 of pointed Hebrew stacks them (defect 3077); one
+# nikhahit stands there, alone, and no yamakkan.
+function thai_carries(vowel: i64, top: i64, mark: i64) -> bool
+    if is_thai_vowel_sign(mark)
+        return vowel == 0 && top == 0
+
+    if mark >= 0xe48 && mark <= 0xe4b
+        return top == 0 && vowel != 0xe47
+
+    if mark == 0xe4c
+        return top == 0 && (vowel == 0 || vowel == 0xe34 || vowel == 0xe38)
+    return vowel == 0 && top == 0
+
+# Whether the Thai mark `n` is a vowel sign above or below its letter: sara
+# a, i, ii, ue, uee, u, uu, phinthu and maitaikhu.
+function is_thai_vowel_sign(n: i64) -> bool
+    return n == 0xe31 || n >= 0xe34 && n <= 0xe3a || n == 0xe47
 
 # The entry of a reading's letters that the letter `n` is counted under: its
 # small form, or -1 for a letter of a script whose letters are not counted,
@@ -808,13 +849,38 @@ test "plausibility: a mark is part of the letter before it, composed as NFC comp
     assert plausibility(text: written(['a', ' ', 0x301]), n: vietnamese) < 1.0
     assert plausibility(text: written(['q', 0x301]), n: vietnamese) < 1.0
     assert plausibility(text: written(['a', 0xe31]), n: thai) < 1.0
-    most: [i64] @= [0xe01]
+    hebrew = registry.number_of("windows-1255").must()
+    most: [i64] @= [0x5e9]
 
     for _ in range(from: 0, to: MOST_MARKS)
-        most @ most.push(0xe48)
+        most @ most.push(0x5b8)
 
-    assert plausibility(text: written(most), n: thai) == 1.0
-    assert plausibility(text: written(most.push(0xe48)), n: thai) < 1.0
+    assert plausibility(text: written(most), n: hebrew) == 1.0
+    assert plausibility(text: written(most.push(0x5b8)), n: hebrew) < 1.0
+
+# Defect 3077: pointed Hebrew in windows-1255 was guessed windows-874, whose
+# reading stacks two tones on one consonant, and the thanthakhat on sara a,
+# each costing nothing. The stacks of `MOST_MARKS` above are Hebrew's qamats
+# since, the thirty Thai tones they were written in until then being charged.
+test "thai_carries and plausibility: one vowel sign, then one tone or the thanthakhat, on a Thai letter, and a mark past them charged (defect 3077)"
+    assert thai_carries(vowel: 0, top: 0, mark: 0xe35) && thai_carries(vowel: 0xe35, top: 0, mark: 0xe48)
+    assert thai_carries(vowel: 0, top: 0, mark: 0xe4c) && thai_carries(vowel: 0xe34, top: 0, mark: 0xe4c)
+    assert thai_carries(vowel: 0xe38, top: 0, mark: 0xe4c) && thai_carries(vowel: 0xe31, top: 0, mark: 0xe49)
+    assert thai_carries(vowel: 0, top: 0, mark: 0xe47) && thai_carries(vowel: 0, top: 0, mark: 0xe4d)
+    assert !thai_carries(vowel: 0, top: 0xe49, mark: 0xe4b)
+    assert !thai_carries(vowel: 0xe31, top: 0, mark: 0xe4c)
+    assert !thai_carries(vowel: 0xe35, top: 0, mark: 0xe34)
+    assert !thai_carries(vowel: 0, top: 0xe48, mark: 0xe35)
+    assert !thai_carries(vowel: 0xe47, top: 0, mark: 0xe48)
+    assert !thai_carries(vowel: 0xe34, top: 0xe4c, mark: 0xe48)
+    assert !thai_carries(vowel: 0xe31, top: 0, mark: 0xe4d)
+    assert is_thai_vowel_sign(0xe31) && is_thai_vowel_sign(0xe3a) && is_thai_vowel_sign(0xe47)
+    assert !is_thai_vowel_sign(0xe48) && !is_thai_vowel_sign(0xe4c) && !is_thai_vowel_sign(0xe32)
+    thai = registry.number_of("windows-874").must()
+    assert plausibility(text: "ศักดิ์สิทธิ์", n: thai) == 1.0
+    assert plausibility(text: written([0xe25, 0xe35, 0xe49]), n: thai) == 1.0
+    assert plausibility(text: written([0xe25, 0xe49, 0xe4b]), n: thai) == exp_of(-2.0)
+    assert plausibility(text: written([0xe28, 0xe31, 0xe4c]), n: thai) == exp_of(-2.0)
 
 # The text whose code points are `points`, so that a test shows each mark it
 # writes apart.
