@@ -1565,31 +1565,43 @@ test "walk, walk_following_links and glob: the empty folder, entries with their 
 
     assert fixture.cleared(dir)
 
+# Defect 3165: the walk of a folder shut at 0 was asserted before the folder
+# was opened again, so a walk that failed left under `build/` a folder at mode
+# 0 holding a folder and a file, which `git worktree remove` cannot delete.
+# Every answer is taken first, the folder opened and cleared, and only then
+# are the answers asserted, as defects 3120 and 3127 did in the walks of the
+# floors' reasons.
 test "walk_to_depth: the root's own entries, two levels, deeper than the tree, an unreadable folder below the bound left unread, and a depth below 1"
     dir = fixture.folder("face-walk-depth")
-    assert !make_dir_all(dir + "/a/b/c").is_err()
-    assert !write_file(path: dir + "/top.txt", text: "x").is_err()
-    assert !write_file(path: dir + "/a/b/c/deep.txt", text: "y").is_err()
+    made = !make_dir_all(dir + "/a/b/c").is_err() && !write_file(path: dir + "/top.txt", text: "x").is_err()
+    filled = made && !write_file(path: dir + "/a/b/c/deep.txt", text: "y").is_err()
     sep = paths.sep()
-    assert walk_to_depth(dir, depth: 1).must() == [Entry(name: "a", kind: .directory), Entry(name: "top.txt", kind: .file)]
-    two = walk_to_depth(dir, depth: 2).must()
-    assert two == [Entry(name: "a", kind: .directory), Entry(name: "a" + sep + "b", kind: .directory), Entry(name: "top.txt", kind: .file)]
-    assert walk_to_depth(dir, depth: 9).must() == walk(dir).must()
+    one = walk_to_depth(dir, depth: 1)
+    two = walk_to_depth(dir, depth: 2)
+    nine = walk_to_depth(dir, depth: 9)
+    walked_all = walk(dir)
+    shut: [Entry]? @= two
+    closed @= true
+    opened @= true
 
     if !fixture.windows()
-        assert !set_permission(dir + "/a/b", permission: 0).is_err()
-
         # A folder this user may not read stands at the bound: listed, and
         # never read, so the walk does not fail on it.
-        assert walk_to_depth(dir, depth: 2).must() == two
-        assert !set_permission(dir + "/a/b", permission: 0o755).is_err()
+        closed @ !set_permission(dir + "/a/b", permission: 0).is_err()
+        shut @ walk_to_depth(dir, depth: 2)
+        opened @ !set_permission(dir + "/a/b", permission: 0o755).is_err()
+
+    gone = fixture.cleared(dir)
+    assert filled && closed && opened && gone
+    assert one.must() == [Entry(name: "a", kind: .directory), Entry(name: "top.txt", kind: .file)]
+    assert two.must() == [Entry(name: "a", kind: .directory), Entry(name: "a" + sep + "b", kind: .directory), Entry(name: "top.txt", kind: .file)]
+    assert nine.must() == walked_all.must()
+    assert shut.must() == two.must()
 
     for bad in [0, -1]
         match walk_to_depth(dir, depth: bad)
             .ok _  => assert false
             .err e => assert e.code == INVALID && e.msg == f"walking \"{dir}\" to a depth of {bad}: a depth is 1 or more"
-
-    assert fixture.cleared(dir)
 
 test "copy_file and copy_tree: bytes and their count, a tree, onto itself, and onto a folder there"
     dir = fixture.folder("face-copy")
