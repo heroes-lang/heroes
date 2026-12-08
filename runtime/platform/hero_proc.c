@@ -221,6 +221,7 @@ _Static_assert(HERO_PROC_SLOTS <= HERO_PROC_INDEX_MASK, "an index plus one fits 
  * numbers, and the three streams are numbered as it numbers them. */
 _Static_assert(HERO_PROC_INVALID == HERO_STREAM_INVALID && HERO_PROC_NOT_OPEN == HERO_STREAM_NOT_OPEN &&
                    HERO_PROC_NOT_FOUND == HERO_STREAM_NOT_FOUND && HERO_PROC_DENIED == HERO_STREAM_DENIED &&
+                   HERO_PROC_IS_A_DIRECTORY == HERO_STREAM_IS_A_DIRECTORY &&
                    HERO_PROC_LIMIT == HERO_STREAM_LIMIT && HERO_PROC_UNSUPPORTED == HERO_STREAM_UNSUPPORTED &&
                    HERO_PROC_OTHER == HERO_STREAM_OTHER,
                "a kind both headers have is one number");
@@ -559,7 +560,12 @@ static const hero_proc_reason hero_proc_reasons[] = {
     HERO_PROC_ROW(PATH_LONG, START, ERROR_FILENAME_EXCED_RANGE, INVALID, true,
                   "the path \"{program}\", or a name in it, is longer than Windows takes (system error {number})"),
     HERO_PROC_ROW(NOT_RUNNABLE, START, ERROR_ACCESS_DENIED, DENIED, true,
-                  "\"{program}\" is not this user's to run, or is a folder (system error {number})"),
+                  "\"{program}\" is not this user's to run (system error {number})"),
+    /* `ERROR_ACCESS_DENIED` of a path that names a folder, which the start
+     * asks the folder of (`hero_proc_names_folder`; defect 3088): the row
+     * above until then, *or is a folder*. */
+    HERO_PROC_BY_FILE(IS_FOLDER, ERROR_ACCESS_DENIED, IS_A_DIRECTORY,
+                      "\"{program}\" is a folder, and Windows runs no folder (system error {number})"),
     HERO_PROC_ROW(ELEVATION, START, ERROR_ELEVATION_REQUIRED, DENIED, true,
                   "\"{program}\" asks to run as an administrator, and this program does not run as one (system "
                   "error {number})"),
@@ -676,7 +682,11 @@ static const hero_proc_reason hero_proc_reasons[] = {
                   "\"{program}\"{at} may be run, and the system will not start it: what it names to start it, a "
                   "script's interpreter or a program's loader, may not be run, or a rule of this system's keeps "
                   "it from running (system error {number})"),
-    HERO_PROC_BY_FILE(IS_FOLDER, EACCES, DENIED,
+    /* A folder is its own kind, `is_a_directory` to a program (defect 3088:
+     * it was `DENIED`, the system's EACCES, which a program matching
+     * `permission` reads as rights to ask for); told at the search too, where
+     * the folder is not this user's to search (`hero_proc_resolve`). */
+    HERO_PROC_BY_FILE(IS_FOLDER, EACCES, IS_A_DIRECTORY,
                       "\"{program}\"{at} is a folder, and the system runs no folder (system error {number})"),
     HERO_PROC_BY_FILE(NOT_A_FILE, EACCES, DENIED,
                       "\"{program}\"{at} is no ordinary file, and the system runs only files (system error "
@@ -2028,6 +2038,25 @@ static bool hero_proc_block(const unsigned char *environment, uint64_t count, wc
     return true;
 }
 
+/* Whether `program` is a path, a `\` or a `/` in it, that names a folder:
+ * `CreateProcessW` answers `ERROR_ACCESS_DENIED` for one as for a file this
+ * user may not run, so the start asks (defect 3088). A name is searched by
+ * the system, which tries `.exe`, and is never asked. The path is read from
+ * this process's folder, as `CreateProcessW` reads the program's. */
+static bool hero_proc_names_folder(const char *program) {
+    wchar_t path[HERO_PROC_FOLDER_UNITS];
+
+    if (strchr(program, '\\') == NULL && strchr(program, '/') == NULL) {
+        return false;
+    }
+    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, program, -1, path, HERO_PROC_FOLDER_UNITS) <= 0) {
+        return false;
+    }
+    DWORD is = GetFileAttributesW(path);
+
+    return is != INVALID_FILE_ATTRIBUTES && (is & FILE_ATTRIBUTE_DIRECTORY) != 0;
+}
+
 /* Starts the program in `slot`'s name: true with the slot's process, id and
  * pipes set, or false with the error set and nothing started or left open. */
 static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const unsigned char *arguments,
@@ -2174,6 +2203,10 @@ static bool hero_proc_launch(hero_proc_slot *slot, const char *program, const un
     }
     hero_proc_stdio_shut_all(io, failed == 0);
     if (failed != 0) {
+        if (failed == ERROR_ACCESS_DENIED && hero_proc_names_folder(program)) {
+            hero_proc_fail_why(HERO_PROC_WHY_IS_FOLDER, (int64_t)failed);
+            return false;
+        }
         hero_proc_failed_at(HERO_PROC_AT_START, (int64_t)failed);
         return false;
     }
@@ -2313,7 +2346,13 @@ static bool hero_proc_resolve(const char *program, bool whole, char *out, size_t
 
             /* A file there that this user may not run is told by the file
              * (`hero_proc_unrunnable`): its mount among them, which Linux's
-             * `faccessat` answers EACCES for as for a mark. */
+             * `faccessat` answers EACCES for as for a mark. And a folder this
+             * user may not search is a folder (defect 3088), as the start
+             * tells one it may. */
+            if (failed == EACCES && stat(program, &is) == 0 && S_ISDIR(is.st_mode)) {
+                hero_proc_fail_why(HERO_PROC_WHY_IS_FOLDER, (int64_t)failed);
+                return false;
+            }
             if (failed == EACCES && stat(program, &is) == 0 && S_ISREG(is.st_mode) &&
                 hero_proc_unrunnable(program, &is) == HERO_PROC_WHY_NO_EXEC_MOUNT) {
                 hero_proc_fail_why(HERO_PROC_WHY_NO_EXEC_MOUNT, (int64_t)failed);

@@ -174,12 +174,11 @@ constant NAMED: str
     "the interpreter it names, a script's `#!` program or a program's loader,"
 
 # The reasons the start tells by asking the file again, which their number
-# alone, fed to the classifier, never gives; Windows asks no file again, its
-# rows each one number's.
+# alone, fed to the classifier, never gives; Windows asks only whether a path
+# names a folder (defect 3088), its other rows each one number's.
 function by_file() -> [i64]
     if fixture.on_windows()
-        none: [i64] = []
-        return none
+        return [hero_proc.HERO_PROC_WHY_IS_FOLDER]
     return [
         hero_proc.HERO_PROC_WHY_IS_FOLDER
         hero_proc.HERO_PROC_WHY_NOT_A_FILE
@@ -638,12 +637,13 @@ function walked(why: i64, place: str) -> bool
             words: f"\"./tool\" may be run, and the system will not start it: what it names to start it, a script's interpreter or a program's loader, may not be run, or a rule of this system's keeps it from running (system error {eacces})"
         )
 
+    # A folder is `is_a_directory` (defect 3088), never `permission`.
     if why == hero_proc.HERO_PROC_WHY_IS_FOLDER
         p = at(place: place, name: "a-folder")
         return made(
             tried(program: p, dir: ""),
             why: why,
-            code: codes.PERMISSION,
+            code: codes.IS_A_DIRECTORY,
             words: f"\"{p}\" is a folder, and the system runs no folder (system error {eacces})"
         )
 
@@ -1319,7 +1319,18 @@ function walked_windows(why: i64, place: str) -> bool
             why: why,
             number: n,
             code: codes.PERMISSION,
-            words: f"\"./tool\" is not this user's to run, or is a folder (system error {n})"
+            words: f"\"./tool\" is not this user's to run (system error {n})"
+        )
+
+    # A path that names a folder, which the start asks after
+    # `ERROR_ACCESS_DENIED` (defect 3088); fed, unrun on the day it was
+    # written.
+    if why == hero_proc.HERO_PROC_WHY_IS_FOLDER
+        return fed(
+            why: why,
+            number: n,
+            code: codes.IS_A_DIRECTORY,
+            words: f"\"./tool\" is a folder, and Windows runs no folder (system error {n})"
         )
 
     if why == hero_proc.HERO_PROC_WHY_ELEVATION

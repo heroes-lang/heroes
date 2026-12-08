@@ -33,6 +33,7 @@ extern "hero_proc.h" layer
     constant HERO_PROC_NOT_FOUND: i64
     constant HERO_PROC_DENIED: i64
     constant HERO_PROC_NOT_A_DIRECTORY: i64
+    constant HERO_PROC_IS_A_DIRECTORY: i64
     constant HERO_PROC_LIMIT: i64
     constant HERO_PROC_UNSUPPORTED: i64
     constant HERO_PROC_OTHER: i64

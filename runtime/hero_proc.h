@@ -83,13 +83,19 @@ typedef struct hero_proc hero_proc;
  * platform, never by a child that ends quietly. A file that is there and
  * whose interpreter is not is `HERO_PROC_NO_INTERPRETER`. */
 #define HERO_PROC_NOT_FOUND 3
-/* The system refused: the file is not this user's to run, it is a folder, the
- * interpreter it names may not be run, it stands on a mount that runs
- * nothing, or the process is not this user's to stop. */
+/* The system refused: the file is not this user's to run, the interpreter it
+ * names may not be run, it stands on a mount that runs nothing, or the process
+ * is not this user's to stop. */
 #define HERO_PROC_DENIED 5
 /* The working folder is none the child can start in: not there, a file, or
  * not this user's to enter. The platform's number says which. */
 #define HERO_PROC_NOT_A_DIRECTORY 6
+/* The program's path names a folder, which no system runs (defect 3088: it
+ * was `HERO_PROC_DENIED`, the system's own answer, EACCES on POSIX and
+ * `ERROR_ACCESS_DENIED` on Windows, which the start then asks the folder
+ * of). By name, a folder on the PATH is passed over by the search, and
+ * nothing of that name there is `HERO_PROC_NOT_FOUND`. */
+#define HERO_PROC_IS_A_DIRECTORY 7
 /* The process or the machine has no process, descriptor, handle or memory
  * left; the layer holds as many processes as it can (4,096); a list is longer
  * than the layer takes (4,096 arguments or variables); or the arguments and
