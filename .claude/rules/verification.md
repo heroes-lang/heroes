@@ -1037,6 +1037,23 @@ those touched run once, together, four at a time, `cache` last and alone
 in the same command. No suite is read to check one answer while another
 is still to come.
 
+**Every round's gate writes its durations down** (author instruction
+2026-12-08, meant as: *put a rule to write the durations of these full nets
+in a record, so we have statistics*). Each step of the gate, steps 1 to 4
+above and the push's own checks, runs under `/usr/bin/time -p`, and the
+round's closing commit appends one row to
+`docs/measurements/063-the-gate-ledger.md`: the round, its head, the defects
+it carries, and for each step its `real`, `user` and `sys`, how many
+processes ran side by side, and the load average read as it started and as
+it ended. **These are the gate's cost, never the compiler's speed**: the
+gate runs its suites in parallel beside other work, so its `real` is what a
+round cost the author's clock that day, a statistic to plan by, and no claim
+that the compiler got faster or slower rests on it, which is the latency
+ledger's, on a still machine (§ The latency ceiling's instrument). The
+sentence of § What may run beside a gate, *its duration is not a number
+anyone writes down while it does*, stands for that claim and is narrowed to
+it.
+
 **CL-054 is discharged at the batch, not per repair**: *run the suite you did
 not expect to move* is what the full net is, and a repair defers it knowingly,
 in writing. **CL-063's half about the sub-step is superseded by this section**;
