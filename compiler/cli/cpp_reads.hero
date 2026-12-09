@@ -34,6 +34,15 @@
 # declares stops at the same place both ways, or reads whole as C, and keeps
 # its telling, `ffi_missing_header`.
 #
+# **And a name is stood in for alike in the two readings** (defect 3213,
+# 2026-12-09): inside a body clang reading C calls a type it does not know an
+# undeclared identifier, `sigset_t pending;`, `pid_t *who`, and clang reading
+# C++ an unknown type name, so C took it for an `int` and stopped at that
+# line where C++, which took it for a type, went on. On Windows, whose C
+# library has no `unistd.h` and no `pthread.h`, nine POSIX headers of the
+# tracked cases were told headers only C++ reads. So C++ is read first, and a
+# name C calls undeclared that C++ stood in for as a type is a type in C too.
+#
 # Asked on the failure path alone, after `cli/cpp_found.hero`'s two probes
 # found the header neither way: one `-fsyntax-only` of an empty unit
 # including the one header in each language, and one more for each header
@@ -82,19 +91,21 @@ function c_stops(build: str, words: [str], header: str) -> Stop?
 
     if publish.write_whole(path: unit, text: "", keyed: true).is_err()
         return fail(code: "unasked", msg: "no unit for the reading")
-    as_c = stop(dir: dir, words: quiet(words), language: "c", header: header, unit: unit)?
-    as_cpp = stop(dir: dir, words: cpp_found.as_cpp(words), language: "c++", header: header, unit: unit)
-    code = code_of(as_cpp)
+    none: [str] = []
+    as_cpp = stop(dir: dir, words: cpp_found.as_cpp(words), language: "c++", header: header, unit: unit, types: none)?
+    as_c = stop(dir: dir, words: quiet(words), language: "c", header: header, unit: unit, types: as_cpp.types)?
+    c_stop = as_c.stopped?
+    code = code_of(as_cpp.stopped)
 
     if code == "whole"
-        return ok(as_c)
+        return ok(c_stop)
 
     if code != ""
         return fail(code: code, msg: "clang could not read it as C++")
 
-    if !further(c: as_c.steps, cpp: as_cpp.must().steps)
+    if !further(c: c_stop.steps, cpp: as_cpp.stopped.must().steps)
         return fail(code: "same", msg: "reading it as C++ stops no further")
-    return ok(as_c)
+    return ok(c_stop)
 
 # The code a reading failed with, `""` where it did not.
 function code_of(read: Stop?) -> str
@@ -113,26 +124,35 @@ function quiet(words: [str]) -> [str]
 
     return out
 
+# One language's reading of a header: where clang stopped, failing `whole`
+# where it read the header with no error, and the names it stood in for as
+# types, which the C reading takes for types too (defect 3213).
+record Reading
+    stopped: Stop?
+    types: [str]
+
 # The stack of the first error clang reports reading `header` in
 # `language`, every header it does not find stood in for by an empty file
 # under `dir` and every name it does not know by a declaration read before
-# the header (`declared`); fails `whole` where it reads it with no error.
-# What clang said is its first word on the line it stopped at, so a name it
-# first called unknown there is what the reader is told.
-function stop(dir: str, words: [str], language: str, header: str, unit: str) -> Stop?
+# the header (`declared`), a name of `types` it calls undeclared by a type;
+# its `stopped` fails `whole` where it reads it with no error. What clang
+# said is its first word on the line it stopped at, so a name it first
+# called unknown there is what the reader is told.
+function stop(dir: str, words: [str], language: str, header: str, unit: str, types: [str]) -> Reading?
     names = declared(dir: dir, language: language)
 
     if publish.write_whole(path: names, text: "", keyed: true).is_err()
         return fail(code: "unasked", msg: "no file for the names")
     lines: [str] @= []
     seen: [Stop] @= []
+    typed: [str] @= []
     round: i64 @= 0
 
     while round <= STAND_INS
         said = asked(dir: dir, words: words, language: language, header: header, unit: unit)?
 
         if said == ""
-            return fail(code: "whole", msg: "clang read it with no error")
+            return ok(Reading(stopped: fail(code: "whole", msg: "clang read it with no error"), types: typed))
         rows = ffi_lookup.lines(text: said)
         first = clang_first.first_error(rows)?
         missing = missing_name(first.message)
@@ -140,14 +160,15 @@ function stop(dir: str, words: [str], language: str, header: str, unit: str) -> 
         if missing.is_err()
             steps = from_header(clang_place.stack(stderr: said, line: rows[first.row]))
             here = Stop(steps: steps, message: strings.trimmed(first.message))
-            declaration = declaration_of(first.message)
+            declaration = declaration_of(first.message, types: types)
 
             if declaration.is_err()
-                return ok(said_first(seen, last: here))
+                return ok(Reading(stopped: ok(said_first(seen, last: here)), types: typed))
 
             if strings.holds(text: lines.join(""), needle: declaration.must())
                 return fail(code: "unasked", msg: "a name declared and still unknown")
             lines @ lines.push(declaration.must() + "\n")
+            typed @ with_type(typed, declaration: declaration.must())
 
             if publish.write_whole(path: names, text: lines.join(""), keyed: true).is_err()
                 return fail(code: "unasked", msg: "no file for the names")
@@ -162,10 +183,21 @@ function stop(dir: str, words: [str], language: str, header: str, unit: str) -> 
 function declared(dir: str, language: str) -> str
     return dir + "/declared-" + language + ".h"
 
+# The names stood in for as types, with the one `declaration` makes a type,
+# `typedef int <name>;`, where it is one.
+function with_type(typed: [str], declaration: str) -> [str]
+    head = "typedef int "
+
+    if !strings.starts_with(text: declaration, prefix: head) || !strings.ends_with(text: declaration, suffix: ";")
+        return typed
+    return typed.push(declaration.slice(from: head.len(), to: declaration.len() - 1))
+
 # A declaration that mends what clang said, where it is a name a header
 # could declare: an unknown type name a type, a type that must take its tag
-# the typedef C writes for it, an undeclared identifier an `int`.
-function declaration_of(message: str) -> str?
+# the typedef C writes for it, an undeclared identifier an `int`, or a type
+# where it is one of `types`, a name the C++ reading took for one (defect
+# 3213).
+function declaration_of(message: str, types: [str]) -> str?
     tagged = ["struct", "union", "enum"]
 
     for tag in tagged
@@ -184,6 +216,11 @@ function declaration_of(message: str) -> str?
 
     if strings.starts_with(text: message, prefix: undeclared)
         name = quoted(text: message.slice(from: undeclared.len(), to: message.len()))?
+
+        for one in types
+            if one == name
+                return ok("typedef int " + name + ";")
+
         return ok("extern int " + name + ";")
     return fail(code: "none", msg: "no name a declaration mends")
 
@@ -314,18 +351,32 @@ test "a C++ stop past C's, in the same file or a file it includes later, is furt
     assert !further(c: [at], cpp: [clang_place.Place(path: "./other.h", row: 9)])
 
 test "a name clang does not know is declared as the header that includes it could declare it, and nothing else is (defect 3190)"
-    assert declaration_of("unknown type name 'bool'").must() == "typedef int bool;"
-    assert declaration_of("must use 'struct' tag to refer to type 'lib_box'").must() == "typedef struct lib_box lib_box;"
-    assert declaration_of("must use 'enum' tag to refer to type 'mode'").must() == "typedef enum mode mode;"
-    assert declaration_of("use of undeclared identifier 'true'").must() == "extern int true;"
-    assert declaration_of("expected ';' after top level declarator").is_err()
-    assert declaration_of("unknown type name 'a b'").is_err()
-    assert declaration_of("unknown type name '9lives'").is_err()
+    none: [str] = []
+    assert declaration_of("unknown type name 'bool'", types: none).must() == "typedef int bool;"
+    assert declaration_of("must use 'struct' tag to refer to type 'lib_box'", types: none).must() == "typedef struct lib_box lib_box;"
+    assert declaration_of("must use 'enum' tag to refer to type 'mode'", types: none).must() == "typedef enum mode mode;"
+    assert declaration_of("use of undeclared identifier 'true'", types: none).must() == "extern int true;"
+    assert declaration_of("expected ';' after top level declarator", types: none).is_err()
+    assert declaration_of("unknown type name 'a b'", types: none).is_err()
+    assert declaration_of("unknown type name '9lives'", types: none).is_err()
     at = clang_place.Place(path: "./w.h", row: 7)
     first = Stop(steps: [at], message: "unknown type name 'namespace'")
     last = Stop(steps: [at], message: "expected ';' after top level declarator")
     assert said_first([first], last: last).message == "unknown type name 'namespace'"
     assert said_first([first], last: Stop(steps: [clang_place.Place(path: "./w.h", row: 8)], message: "x")).message == "x"
+
+# Defect 3213: a name the C++ reading stood in for as a type is a type to the
+# C reading where C calls it undeclared, as C does a type inside a body; any
+# other undeclared name stays an `int`, and only `typedef int` gives a type.
+test "a name C calls undeclared is a type where the C++ reading took it for one (defect 3213)"
+    types = ["sigset_t", "pid_t"]
+    assert declaration_of("use of undeclared identifier 'sigset_t'", types: types).must() == "typedef int sigset_t;"
+    assert declaration_of("use of undeclared identifier 'errno_value'", types: types).must() == "extern int errno_value;"
+    assert declaration_of("unknown type name 'stack_t'", types: types).must() == "typedef int stack_t;"
+    none: [str] = []
+    assert with_type(none, declaration: "typedef int stack_t;") == ["stack_t"]
+    assert with_type(["a"], declaration: "extern int b;") == ["a"]
+    assert with_type(none, declaration: "typedef struct box box;").len() == 0
 
 test "a missing header's name is read from clang's words, and a stand-in never climbs out (defect 3190)"
     assert missing_name("'string' file not found").must() == "string"

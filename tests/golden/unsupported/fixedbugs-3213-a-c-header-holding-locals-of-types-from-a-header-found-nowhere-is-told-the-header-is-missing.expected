@@ -1,0 +1,6 @@
+error[ffi_missing_header]: `fixedbugs_3213_found_nowhere.h` is not on this machine's include path, and `fixedbugs-3213-local.h`, the header this group names, includes it at line 8
+  at tests/golden/unsupported/fixedbugs-3213-a-c-header-holding-locals-of-types-from-a-header-found-nowhere-is-told-the-header-is-missing.hero:20:5
+     |
+  20 |     function fixedbugs_3213_pending(sig: i32) -> i32  #~ ffi_missing_header
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  note: the group's header is on this machine and a header it includes is not: install the development files that provide `fixedbugs_3213_found_nowhere.h`, or pass `--include <dir>` with the directory that holds it; `pkgconfig` asks the machine where it is when the library ships a `.pc`, and `CPATH` works too

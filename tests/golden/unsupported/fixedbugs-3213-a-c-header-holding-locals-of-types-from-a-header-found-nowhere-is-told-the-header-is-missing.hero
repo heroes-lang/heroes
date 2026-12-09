@@ -1,0 +1,23 @@
+# fixedbugs, defect 3213, lane c-windows, 2026-12-09.
+#
+# SYMPTOM: on Windows, a POSIX header a group's header includes is found
+# nowhere, and the door's `sigset_t pending;` was told a header only C++
+# reads, *clang reading it as C says there: use of undeclared identifier
+# 'sigset_t'*, its route the C API, where the header is C and the header it
+# needs is missing; nine cases that the CI's Windows leg had passed over as a
+# missing header went red.
+#
+# CAUSE: a type a body declares a local of is an undeclared identifier to
+# clang reading C and an unknown type name to clang reading C++, so the C
+# reading stood it in for as an `int` and stopped where the C++ reading, which
+# stood it in for as a type, went on.
+#
+# FIX: a name the C++ reading stood in for as a type is stood in for as a type
+# in the C reading too, so the two read the same header and stop at the same
+# call; the header found nowhere is what is told, here with three shapes of a
+# local, a plain one, a pointer and two declarators.
+extern "fixedbugs-3213-local.h"
+    function fixedbugs_3213_pending(sig: i32) -> i32  #~ ffi_missing_header
+
+function main()
+    print(fixedbugs_3213_pending(sig: 2))
