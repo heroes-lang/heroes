@@ -175,7 +175,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_20, " ");
 
@@ -234,9 +236,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 240 "lentarecordholdingalockisreadinplace.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 242 "lentarecordholdingalockisreadinplace.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_lentarecordholdingalockisreadinplace_0Counter_eq(const struct counter *hero_a, const struct counter *hero_b);
@@ -312,7 +314,7 @@ __attribute__((__constructor__)) static void hero_pad_init(void) {
 #line 19 "tests/golden/run/lent-a-record-holding-a-lock-is-read-in-place.hero"
 int64_t h_lentarecordholdingalockisreadinplace_doubled(struct counter *ph0_c) { HERO_NODEBUG int64_t t1, t2, t3; HERO_ENTRY_STOP; goto hero_bb0; hero_bb0:
     { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"lent-a-record-holding-a-lock-is-read-in-place.hero", "lent-a-record-holding-a-lock-is-read-in-place.doubled", 20, 12}; hero_lend_local_name(ph0_c, "counter_value", "c"); hero_pad_fill(&(*ph0_c), sizeof(struct counter), 1, hero_pad_g_0, hero_pad_n_0); t1 = counter_value(&(*ph0_c)); if (hero_c_watched != 0) hero_c_returned(&hero_here, "counter_value"); } t2 = ((__INT64_TYPE__)2); if (__builtin_mul_overflow(t1, t2, &t3)) hero_panic_overflow_at("lent-a-record-holding-a-lock-is-read-in-place.hero", "lent-a-record-holding-a-lock-is-read-in-place.doubled", 20, 12); return t3;
-#line 316 "lentarecordholdingalockisreadinplace.c"
+#line 318 "lentarecordholdingalockisreadinplace.c"
 }
 
 #line 22 "tests/golden/run/lent-a-record-holding-a-lock-is-read-in-place.hero"
@@ -333,7 +335,7 @@ __attribute__((__noinline__)) void h_lentarecordholdingalockisreadinplace_main(v
     t8 = ((__INT64_TYPE__)3); h0_s.f_first.n = t8;
     t9 = ((__INT64_TYPE__)2); h0_s.f_second.n = t9;
     t10 = h_lentarecordholdingalockisreadinplace_doubled(&h0_s.f_first); t11 = HERO_STR_LIT(hero_str_20); t12 = h_lentarecordholdingalockisreadinplace_doubled(&h0_s.f_second); t13 = HERO_STR_LIT(hero_str_20); t14 = h0_s.f_first.n; t15 = h0_s.f_second.n; if (__builtin_add_overflow(t14, t15, &t16)) hero_panic_overflow_at("lent-a-record-holding-a-lock-is-read-in-place.hero", "lent-a-record-holding-a-lock-is-read-in-place.main", 28, 58); hero_print_int(t10); hero_print_str(t11); hero_print_int(t12); hero_print_str(t13); hero_print_int(t16); hero_print_end(); hero_frame_give(hero_big_t5); hero_frame_give(hero_big_t4); hero_frame_give(hero_big_t2); hero_frame_give(hero_big_h0_s); return;
-#line 337 "lentarecordholdingalockisreadinplace.c"
+#line 339 "lentarecordholdingalockisreadinplace.c"
 }
 #undef h0_s
 #undef t2

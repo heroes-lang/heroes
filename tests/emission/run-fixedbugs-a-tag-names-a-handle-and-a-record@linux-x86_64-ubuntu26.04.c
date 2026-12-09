@@ -187,7 +187,9 @@ _Static_assert(HERO_RET_CSTR(hero_args_raw((int64_t)0)), "heroes-ffi-return hero
 _Static_assert(HERO_RET_UNIT(hero_exit((int64_t)0)), "heroes-ffi-return hero_exit ()");
 _Static_assert(HERO_RET_INT(HERO_STR_OK), "heroes-ffi-return HERO_STR_OK i64");
 _Static_assert(__builtin_constant_p(HERO_STR_OK), "heroes-ffi-const HERO_STR_OK");
-_Static_assert(HERO_RET_STR(hero_str_try_from_cstr(0, 0)), "heroes-ffi-return hero_str_try_from_cstr str");
+_Static_assert(HERO_RET_INT(HERO_STR_NULL), "heroes-ffi-return HERO_STR_NULL i64");
+_Static_assert(__builtin_constant_p(HERO_STR_NULL), "heroes-ffi-const HERO_STR_NULL");
+_Static_assert(HERO_RET_STR(hero_str_try_from_cstr_cell(0, 0)), "heroes-ffi-return hero_str_try_from_cstr_cell str");
 
 HERO_STR_STATIC(hero_str_69fd5e8e, "127.0.0.1");
 
@@ -241,9 +243,9 @@ __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_file_write
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_at(int64_t hero_a0) { (void)(hero_args_at)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_args_raw(int64_t hero_a0) { (void)(hero_args_raw)(hero_a0); }
 __attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_exit(int64_t hero_a0) { (void)(hero_exit)(hero_a0); }
-#line 123
-__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr(const char * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr)(hero_a0, (void *)hero_a1); }
-#line 247 "fixedbugsatagnamesahandleandarecord.c"
+#line 125
+__attribute__((__unused__)) static void hero_ffi_probe_h_library_hero_str_try_from_cstr_cell(const char * * hero_a0, int64_t * hero_a1) { (void)(hero_str_try_from_cstr_cell)(hero_a0, (void *)hero_a1); }
+#line 249 "fixedbugsatagnamesahandleandarecord.c"
 #pragma clang diagnostic pop
 
 HERO_TU_LOCAL _Bool h_fixedbugsatagnamesahandleandarecord_0AI_eq(struct addrinfo * const *hero_a, struct addrinfo * const *hero_b);
@@ -312,7 +314,7 @@ __attribute__((__noinline__)) void h_fixedbugsatagnamesahandleandarecord_main(vo
     t5 = HERO_STR_LIT(hero_str_69fd5e8e); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-tag-names-a-handle-and-a-record.hero", "fixedbugs-a-tag-names-a-handle-and-a-record.main", 38, 28}; t6 = hero_str_lend_at(t5, &hero_here); } t7 = ((void *)0); { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-tag-names-a-handle-and-a-record.hero", "fixedbugs-a-tag-names-a-handle-and-a-record.main", 38, 10}; hero_lend_local_name(hero_lend_h0_h, "getaddrinfo", "hints"); hero_lend_local_name(hero_lend_h1_r, "getaddrinfo", "res"); hero_pad_fill(&h0_h, sizeof(struct addrinfo), 1, hero_pad_g_1, hero_pad_n_1); t8 = getaddrinfo(hero_cstr_nonnull_at(t6, &hero_here), t7, &h0_h, &h1_r); if (hero_c_watched != 0) hero_c_returned(&hero_here, "getaddrinfo"); hero_handle_acquired_at(h1_r, "freeaddrinfo", &hero_here); } h2_rc = t8;
     t9 = h2_rc; hero_print_int(t9); hero_print_end();
     t10 = h1_r; { HERO_NODEBUG __attribute__((__unused__)) static const HeroPlace hero_here = {"fixedbugs-a-tag-names-a-handle-and-a-record.hero", "fixedbugs-a-tag-names-a-handle-and-a-record.main", 40, 5}; { hero_handle_alive_at(t10, "the argument `ai` of `freeaddrinfo`", &hero_here); HERO_NODEBUG uint64_t hero_life_0_0 = hero_handle_ending_at(t10, "freeaddrinfo", ((void *)0), &hero_here); (void)freeaddrinfo(t10); if (hero_c_watched != 0) hero_c_returned(&hero_here, "freeaddrinfo"); if (hero_handle_ended(t10, hero_life_0_0) && h1_r == t10) h1_r = hero_handle_dead(); } } hero_lend_local_give(hero_lend_h1_r); hero_lend_local_give(hero_lend_h0_h); hero_frame_give(hero_big_t3); return;
-#line 316 "fixedbugsatagnamesahandleandarecord.c"
+#line 318 "fixedbugsatagnamesahandleandarecord.c"
 }
 #undef h0_h
 #undef h1_r
