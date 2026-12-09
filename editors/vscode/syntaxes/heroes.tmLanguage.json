@@ -248,9 +248,9 @@
       "name": "invalid.illegal.backtick.hero"
     },
     "char": {
-      "comment": "one ASCII character or one escape; its value is an int (§4.3). The escape class carried `[nt\\\\']` until 2026-09-13 and so painted `'\\r'` as `invalid.illegal.char-literal.hero` by falling through to the third pattern — the same missing `r` as in the string rule above, in the second of the two places it had to be written by hand. The second pattern took every printable character until 2026-10-12, the quote and the backslash with them, so `'''` and `'\\'`, both refused by the lexer, were painted as characters; it leaves both out now. The third pattern is written as it always was, and the check splits the file on its text.",
+      "comment": "one ASCII character or one escape; its value is an int (§4.3). The escape class carried `[nt\\\\']` until 2026-09-13 and so painted `'\\r'` as `invalid.illegal.char-literal.hero` by falling through to the third pattern — the same missing `r` as in the string rule above, in the second of the two places it had to be written by hand. The second pattern took every printable character until 2026-10-12, the quote and the backslash with them, so `'''` and `'\\'`, both refused by the lexer, were painted as characters; it leaves both out now. The third pattern is written as it always was, and the check splits the file on its text. Since 2026-12-09 the escape of the first is scoped as the escape it is, as a string's is and as the site paints it: until then `'\\n'` was a literal with no escape in it, 239 escapes in the corpus measured that day.",
       "patterns": [
-        { "match": "'\\\\[ntr\\\\']'", "name": "constant.character.hero" },
+        { "match": "'(\\\\[ntr\\\\'])'", "name": "constant.character.hero", "captures": { "1": { "name": "constant.character.escape.hero" } } },
         { "match": "'[\\x20-\\x26\\x28-\\x5b\\x5d-\\x7e]'", "name": "constant.character.hero" },
         { "match": "'[^']*'", "name": "invalid.illegal.char-literal.hero" }
       ]
