@@ -48,7 +48,17 @@
 # (`cli/hook_offered.hero`, round 268's gate): AddressSanitizer's
 # `__asan_default_options`, which six `run` cases define, was refused at
 # `--sanitize`; such a definition is the library's contract and is not
-# refused, where a strong one anywhere on the link still is.
+# refused, where a strong one anywhere on the link still is. **But not one
+# that takes nothing of it** (defect 3205): a door's `static` or `hidden`
+# `__asan_default_options` built on this Mac and the sanitizer never read
+# it, since no use of another file reaches internal linkage and a loader
+# binds a library's uses to an export alone. So a header's `static`
+# definitions are asked of the link too, for this question alone, and a
+# hook defined `static`, or `hidden` beside a library loaded at run time, is
+# told in `replaced_words.hook_ending`'s words, each list's linkage and
+# visibility read from its LLVM text (`cli/hook_taken.hero`) only where such
+# a hook is defined. A hidden one beside an archive, ELF's
+# AddressSanitizer's, is read, and builds.
 
 use ast
 use cli/compile
@@ -57,23 +67,19 @@ use cli/defined_twice
 use cli/defined_weak
 use cli/digest
 use cli/dump_tops
-use cli/hook_offered
+use cli/hook_taken
 use cli/io
 use cli/kept
 use cli/libraries
-use cli/link
-use cli/link_flags
 use cli/probing
 use cli/process
-use cli/publish
+use cli/replaced_asked as asking
 use cli/replaced_told
 use cli/runtime_refers
 use cli/settled
 use cli/stood
 use cli/strings
 use cli/supplied_names
-use cli/supplied_probe
-use cli/supplied_read
 use cli/toolchain
 use cli/two_ways
 use cli/value_run
@@ -101,19 +107,34 @@ function judged(t: toolchain.Toolchain, options: compile.Options, art: compile.A
     return ok()
 
 # One diagnostic per name a header of the program's own defines that the
-# link finds elsewhere, in the order of the names.
+# link finds elsewhere, in the order of the names: an external definition of
+# a name the link supplies (defect 3178), and a definition of a hook the
+# link's libraries offer that takes nothing of it, a `static` one or a
+# `hidden` one beside a library loaded at run time (defect 3205).
 function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source, decls: [ast.Decl], site: settled.Site, probings: [probing.Probing], units: [value_run.Unit], objects: [str]) -> [diag.Diagnostic]?
     out: [diag.Diagnostic] @= []
     lists = two_ways.own_headers(probings)
     first: {str: i64} @= {}
+    own: {str: i64} @= {}
     names: [str] @= []
     at: i64 @= 0
 
     for one in lists
-        for name in externals(t, probe: one.probe.must())
-            if first[name].is_err() && name != "main" && name != PROBE
-                first[name] @ at
+        found = defined(t, probe: one.probe.must())
+
+        for name in found.external
+            if first[name].is_err() && own[name].is_err() && name != "main" && name != asking.PROBE
                 names @ names.push(name)
+
+            if first[name].is_err()
+                first[name] @ at
+
+        for name in found.internal
+            if first[name].is_err() && own[name].is_err() && name != "main" && name != asking.PROBE
+                names @ names.push(name)
+
+            if own[name].is_err()
+                own[name] @ at
 
         at @ at + 1
 
@@ -123,16 +144,39 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
     # ORDER: by name, as `sort` orders a `str`, so a program's refusals read
     # alike on every run.
     names @ sort(names)
-    suppliers = asked(t, options, site, names: names, units: units, objects: objects)?
+    suppliers = asking.asked(t, options, site, names: names, units: units, objects: objects)?
     linkage: [{str: defined_weak.Linkage}] @= []
+    closed: [{str: hook_taken.Closed}] @= []
     refs: {str: bool} @= {}
     refs_read: str @= ""
 
     for name in names
-        supplied = suppliers[name].default(Supplied(file: "", offered: false))
+        supplied = suppliers[name].default(asking.Supplied(file: "", offered: false))
         supplier = supplied.file
 
-        if supplier != "" && supplier != SYNTHESIZED && !supplied.offered
+        # A hook its libraries offer, defined where no use of the library's
+        # reaches it (defect 3205): the first external definition asked, else
+        # the first `static` one, each list's closed names read once and only
+        # where such a hook is defined.
+        if supplier != "" && supplier != asking.SYNTHESIZED && supplied.offered
+            if closed.len() == 0
+                closed @ hook_taken.closed_of(t, lists)
+            list_at = first[name].default(own[name].default(0))
+            missed = closed[list_at][name]
+
+            if !missed.is_err() && hook_taken.misses(missed.must(), supplier: supplier)
+                out @ out.push(
+                    replaced_told.hook_diagnostic(
+                        t,
+                        list: lists[list_at],
+                        name: name,
+                        supplier: supplier,
+                        closed: missed.must(),
+                        s: s,
+                        decls: decls
+                    )
+                )
+        else if supplier != "" && supplier != asking.SYNTHESIZED && !first[name].is_err()
             # The runtime's object's references, listed once and only where
             # a library's name is refused (defect 3197).
             if refs_read == "" && !replaced_told.runtime_file(supplied_names.base_of(supplier))
@@ -169,26 +213,18 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
 
     return ok(out)
 
-# What Apple's map names as the file of a name nothing supplied, which
-# `-undefined dynamic_lookup` leaves to the loader.
-constant SYNTHESIZED: str
-    "linker synthesized"
+# The names a unit of these headers alone defines: with external linkage,
+# and `static` ones, which only a hook's question asks (defect 3205).
+record Defined
+    external: [str]
+    internal: [str]
 
-# The probe's own function, which references every name asked.
-constant PROBE: str
-    "hero_replaced_probe"
-
-# What the link said of one name: the file it took it from, "" where none,
-# and whether every file it read defines it weak (`hook_offered.offered`).
-record Supplied
-    file: str
-    offered: bool
-
-# Every name a unit of these headers alone defines with external linkage,
-# kept under the words, the unit's text and what the headers resolve to and
-# hold, as `held_twice.stateful` keeps its facts.
-function externals(t: toolchain.Toolchain, probe: compiling.Probe) -> [str]
-    none: [str] = []
+# Every name a unit of these headers alone defines, kept under the words, the
+# unit's text and what the headers resolve to and hold, as
+# `held_twice.stateful` keeps its facts: a row `external <name>` or
+# `static <name>`, by name.
+function defined(t: toolchain.Toolchain, probe: compiling.Probe) -> Defined
+    none = Defined(external: [], internal: [])
     text = compiling.include_lines(probe.headers)
     key = digest.digest(
         t.fingerprint + "|replaced|" + t.compiler_key + "|" + text + "|words:" + libraries.key_text(probe.words) + "|reads:" + probe.read.must() + "|" + t.runtime_key
@@ -198,156 +234,53 @@ function externals(t: toolchain.Toolchain, probe: compiling.Probe) -> [str]
     known = kept.read(path)
 
     if !known.is_err()
-        return rows_of(known.must())
+        return defined_of(known.must())
     by = stood.Vouched(rows: probe.read.must(), since: stood.now(), memo: probe.digests)
     dumped = defined_twice.dump_of(t, probe)
 
     if dumped.is_err()
         return none
-    defined = dump_tops.merged(dump_tops.tops_of(dumped.must()), comdat_inline: dump_tops.microsoft(t.target)).external
+    merged = dump_tops.merged(dump_tops.tops_of(dumped.must()), comdat_inline: dump_tops.microsoft(t.target))
+    rows: [str] @= []
 
     # ORDER: by name, so the kept text is one text for one answer.
-    said = sort(keys(defined))
+    for name in sort(keys(merged.external))
+        rows @ rows.push(EXTERNAL + name)
+
+    for name in sort(keys(merged.internal))
+        rows @ rows.push(STATIC + name)
+
+    said = rows.join("\n")
 
     if !process.mkdir_all(dir).is_err()
         # Kept only where the files the key names stood still (defect 3129).
-        _ = stood.kept_if_held(path: path, text: said.join("\n"), by: by).is_err()
-    return said
+        _ = stood.kept_if_held(path: path, text: said, by: by).is_err()
+    return defined_of(said)
 
-function rows_of(text: str) -> [str]
-    out: [str] @= []
+# The kept rows' two lists; a row of neither shape is none, the loud way
+# being a name not asked rather than one asked as the wrong kind.
+function defined_of(text: str) -> Defined
+    external: [str] @= []
+    internal: [str] @= []
 
-    for row in supplied_names.byte_lines(text: text, needles: [], stops: [])
-        if row != ""
-            out @ out.push(row)
+    for row in asking.rows_of(text)
+        if strings.starts_with(text: row, prefix: EXTERNAL)
+            external @ external.push(row.slice(from: EXTERNAL.len(), to: row.len()))
+        else if strings.starts_with(text: row, prefix: STATIC)
+            internal @ internal.push(row.slice(from: STATIC.len(), to: row.len()))
 
-    return out
+    return Defined(external: external, internal: internal)
 
-# The supplier the link names for each of `names`, where the program's units
-# are a probe object referencing each: the round's own link line, made of the
-# runtime, the platform layer and every other object but the units',
-# without the program's libraries and with unresolved names allowed; and
-# whether each is a hook every file that link read offers. Kept by the names
-# and that line.
-function asked(t: toolchain.Toolchain, options: compile.Options, site: settled.Site, names: [str], units: [value_run.Unit], objects: [str]) -> {str: Supplied}?
-    mine: {str: bool} @= {}
+# The two kinds of a kept row.
+constant EXTERNAL: str
+    "external "
 
-    for one in units
-        mine[one.reads] @ true
-
-    others: [str] @= []
-
-    for object in objects
-        if mine[object].is_err()
-            others @ others.push(object)
-
-    dir = t.build + "/replaced"
-    process.mkdir_all(dir)?
-    source_text = probe_text(names)
-    c_file = dir + "/probe-" + digest.digest(source_text) + ".c"
-    object = dir + "/probe-" + digest.digest(source_text) + ".o"
-    line = link.link_line(
-        objects: others.push(object),
-        level: options.level,
-        sanitize: options.sanitize,
-        target: t.target,
-        search_library: options.library,
-        pkgconfig_flags: site.pkgconfig_flags,
-        link_names: site.link_names,
-        layer: site.layer
-    )
-    kept_path = dir + "/said-" + digest.digest(t.fingerprint + "|" + t.compiler_key + "|" + t.runtime_key + "|" + names.join(" ") + "|" + line.join(" ")) + ".txt"
-    known = kept.read(kept_path)
-
-    if !known.is_err()
-        return ok(suppliers_of(known.must()))
-    publish.write_whole(path: c_file, text: source_text, keyed: true)?
-    made = process.run(
-        program: "clang",
-        words: strings.with_all(
-            list: strings.with_all(list: ["clang", "-c", "-w"], more: link_flags.target_words(t.target)),
-            more: [c_file, "-o", object]
-        ),
-        out: process.discard(),
-        err: process.discard()
-    )
-
-    if !made.started || made.code != 0
-        return fail(code: "failed", msg: "clang did not compile the object that asks the link for " + names.join(", "))
-    heard = supplied_probe.platform_heard(t, line: line, names: names)
-    publish.discard(object)
-
-    if heard.is_err()
-        return fail(code: "failed", msg: "the link that asks who supplies " + names.join(", ") + " was refused")
-    apple = link_flags.apple(t.target)
-    answered = supplied_read.taken(
-        said: heard.must().said,
-        listing: heard.must().listing,
-        apple: apple,
-        msvc: link_flags.msvc(t.target),
-        names: names
-    )
-    files = hook_offered.files_read(printed: heard.must().printed, listing: heard.must().listing, apple: apple)
-    rows: [str] @= []
-
-    for name in names
-        file = answered[name].default("")
-        offered: str @= ""
-
-        if file != "" && file != SYNTHESIZED && hook_offered.offered(t, name: name, supplier: file, files: files)
-            offered @ OFFERED
-        rows @ rows.push(name + "\t" + file + "\t" + offered)
-
-    kept.write(path: kept_path, text: rows.join("\n"))?
-    return ok(suppliers_of(rows.join("\n")))
-
-# The probe's C: each name declared as a function and called, which makes
-# every linker resolve it, an object's name included, and a `main`, the one
-# name a link of a program needs before any.
-function probe_text(names: [str]) -> str
-    lines: [str] @= []
-
-    for name in names
-        lines @ lines.push("extern void " + name + "(void);")
-
-    calls: [str] @= []
-
-    for name in names
-        calls @ calls.push(name + "();")
-
-    lines @ lines.push("void " + PROBE + "(void) { " + calls.join(" ") + " }")
-    lines @ lines.push("int main(void) { return 0; }")
-    return lines.join("\n") + "\n"
-
-# The kept rows, `name`, its supplier and `offered` or "", by a tab.
-function suppliers_of(text: str) -> {str: Supplied}
-    out: {str: Supplied} @= {}
-
-    for row in rows_of(text)
-        cut = supplied_names.split_on(field: row, separator: "\t")
-
-        # A row without its third field is no hook, the loud way.
-        if cut.len() >= 2
-            out[cut[0]] @ Supplied(file: cut[1], offered: cut.len() == 3 && cut[2] == OFFERED)
-
-    return out
-
-# The third field of a kept row whose name is a hook (`hook_offered`).
-constant OFFERED: str
-    "offered"
+constant STATIC: str
+    "static "
 
 ## Tests
 
-test "the probe references every name asked and gives the link a main"
-    text = probe_text(["putchar", "environ"])
-    assert strings.holds(text: text, needle: "extern void putchar(void);\nextern void environ(void);\n")
-    assert strings.holds(text: text, needle: "void hero_replaced_probe(void) { putchar(); environ(); }")
-    assert strings.ends_with(text: text, suffix: "int main(void) { return 0; }\n")
-    none = Supplied(file: "", offered: false)
-    said = suppliers_of(
-        "putchar\tlibsystem_c.tbd\t\ndoor_one\t\t\n__asan_default_options\tlibclang_rt.asan_osx_dynamic.dylib\toffered"
-    )
-    assert said["putchar"].default(none).file == "libsystem_c.tbd" && !said["putchar"].default(none).offered
-    assert said["door_one"].default(none).file == ""
-    assert said["__asan_default_options"].default(none).offered
-    assert suppliers_of("putchar\tlibsystem_c.tbd")["putchar"].default(none).file == "libsystem_c.tbd"
+test "the kept names read back as the two lists they were written as (defect 3205)"
+    got = defined_of("external putchar\nexternal environ\nstatic __asan_default_options\nother x\n")
+    assert got.external == ["putchar", "environ"] && got.internal == ["__asan_default_options"]
+    assert defined_of("").external.len() == 0

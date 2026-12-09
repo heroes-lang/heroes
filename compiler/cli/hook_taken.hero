@@ -1,0 +1,104 @@
+# Whether a header's definition of a hook a library offers takes the
+# library's place (design.md §4.19, §1.12; defect 3205, 2026-12-09).
+#
+# **A hook is replaced by a definition another file's use can reach.** Since
+# round 268's gate a name every file of the probe link defines weak is a hook
+# the link's libraries offer, and a header's definition of it is not refused
+# (`cli/hook_offered.hero`): AddressSanitizer's `__asan_default_options` sets
+# the sanitizer's options. Two definitions take nothing, measured on this Mac
+# by a door built `--sanitize`, where the sanitizer is
+# `libclang_rt.asan_osx_dynamic.dylib`: one marked `hidden` (`weak` and
+# `hidden`, `__private_extern__` and `visibility("internal")` alike) and one
+# declared `static` ran with one line of output, the program's own, where the
+# definition without either gave 36, AddressSanitizer's verbose start. A
+# `hidden` one is no export, and a loader binds a library's uses to an export
+# alone; in the `heroes-linux-arm64` image, where the sanitizer is an archive
+# the link puts in the program's own file, a hidden one was read, and from a
+# shared library it was not (C, Debian clang 22.1.8, the same day). A
+# `static` one has internal linkage, which neither a link nor a loader binds
+# another file's use to: beside the archive there it was not read either (1
+# line against 259), nor a library's own weak `hook` from an archive.
+#
+# **Read from the value**: the list's LLVM text, compiled with
+# `-femit-all-decls` so that a `static` definition nobody in the unit calls is
+# emitted at all (`defined_weak.compiled_with`), `internal` or `private`
+# among the words before a name's `@name` for internal linkage and `hidden`
+# for the visibility, beside the kind of an object format's linkage
+# (`defined_weak.kind_of`). Asked only where a header defines a hook a
+# library offers, once per list; told by `cli/replaced_told.hero`.
+
+use cli/defined_weak
+use cli/held_text
+use cli/hook_offered
+use cli/probing
+use cli/toolchain
+
+# What keeps a definition from another file's uses: internal linkage, hidden
+# visibility, and the kind of its linkage where it is the object format's
+# (`weak`, `selectany`, `common`; "" for none).
+record Closed
+    internal: bool
+    hidden: bool
+    kind: str
+
+# The names LLVM's text defines with internal linkage or hidden visibility.
+function closed_in(ir: str) -> {str: Closed}
+    out: {str: Closed} @= {}
+
+    for one in defined_weak.rows_in(ir)
+        name = held_text.name_at(one.word, from: 1)
+        internal = defined_weak.holds(one.linkage, word: "internal") || defined_weak.holds(one.linkage, word: "private")
+        hidden = defined_weak.holds(one.linkage, word: "hidden")
+
+        if name.len() > 0 && (internal || hidden)
+            out[name] @ Closed(internal: internal, hidden: hidden, kind: defined_weak.kind_of(one.linkage))
+
+    return out
+
+# Each list's closed definitions (`closed_in`); none for a list clang could
+# not compile.
+function closed_of(t: toolchain.Toolchain, lists: [probing.Probing]) -> [{str: Closed}]
+    out: [{str: Closed}] @= []
+
+    for one in lists
+        none: {str: Closed} = {}
+        ir: str? @= fail(code: "unread", msg: "no probe")
+
+        if !one.probe.is_err()
+            ir @ defined_weak.compiled_with(t, probe: one.probe.must(), words: ["-femit-all-decls"])
+
+        if ir.is_err()
+            out @ out.push(none)
+        else
+            out @ out.push(closed_in(ir.must()))
+
+    return out
+
+# Whether a definition `closed` describes takes nothing of the hook the file
+# `supplier` offers: an internal one on every platform, a hidden one where
+# that file is a library the loader binds at run time (`hook_offered.loaded`).
+function misses(closed: Closed, supplier: str) -> bool
+    return closed.internal || closed.hidden && hook_offered.loaded(supplier)
+
+## Tests
+
+# The rows this Mac's clang 21 wrote, `-femit-all-decls`, for a hook defined
+# `hidden`, `weak` and `hidden`, `static`, a `static` object, a hidden
+# object, and a plain one; a declaration names nothing.
+test "a definition is closed by its internal linkage or its hidden visibility, read from LLVM's text (defect 3205)"
+    got = closed_in(
+        "define hidden ptr @__asan_default_options() #0 {\ndefine weak hidden i32 @putchar(i32 noundef %0) #0 {\ndefine internal ptr @hook() #0 {\n@obj = internal global i32 3, align 4\n@hid = common hidden global i32 0, align 4\ndefine ptr @plain() #0 {\n@shown = global i32 2, align 4\ndeclare hidden ptr @declared()\n"
+    )
+    assert sort(keys(got)) == ["__asan_default_options", "hid", "hook", "obj", "putchar"]
+    assert got["hook"].must().internal && !got["hook"].must().hidden
+    assert got["putchar"].must().hidden && got["putchar"].must().kind == "weak" && got["hid"].must().kind == "common"
+    assert !got["__asan_default_options"].must().internal && got["__asan_default_options"].must().kind == ""
+
+# A `static` one misses a hook wherever it is offered; a hidden one where the
+# library is loaded at run time, never where the link takes it from an
+# archive.
+test "a static definition misses a hook everywhere, and a hidden one beside a library loaded at run time (defect 3205)"
+    internal = Closed(internal: true, hidden: false, kind: "")
+    hidden = Closed(internal: false, hidden: true, kind: "")
+    assert misses(internal, supplier: "/x/libclang_rt.asan-aarch64.a") && misses(internal, supplier: "/x/libclang_rt.asan_osx_dynamic.dylib")
+    assert misses(hidden, supplier: "/x/libclang_rt.asan_osx_dynamic.dylib") && !misses(hidden, supplier: "/x/libclang_rt.asan-aarch64.a")

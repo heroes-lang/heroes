@@ -3262,6 +3262,20 @@ weak (`cli/hook_offered.hero`). A strong definition anywhere on the link is refu
 `--sanitize` on Linux among them, which the sanitizer's archive defines weak beside glibc's. On Windows, whose map
 names a library and not a file, every name is told as before; unrun on the box.
 
+**Corrected 2026-12-09, defect 3205**: *is not refused* is false of a definition that takes nothing of the hook: one
+declared `static`, whose internal linkage no use of another file reaches on any platform, and one clang makes `hidden`
+where the library the link took the name from is one the loader binds at run time, a Mach-O library or its stub, an
+ELF shared file, a DLL (`hook_offered.loaded`), since the loader binds the library's own uses of the name to a
+definition the program exports. A door's `static` or `hidden` `__asan_default_options` built `--sanitize` on this Mac
+and the sanitizer's dylib read none of its options (lane b-fix3, 2026-12-08; one line of output against 36 without
+either, 2026-12-09), while in the `heroes-linux-arm64` image, the sanitizer an archive the link puts in the program's
+own file, the hidden one was read, and from a shared library it was not (C, Debian clang 22.1.8). Such a definition is
+told `ffi_defined_twice`, the library named, its linkage and visibility read from the list's LLVM text compiled with
+`-femit-all-decls` (`cli/hook_taken.hero`), a header's `static` definitions asked of the probe link for this question
+alone; an archive's hook builds where it is defined `hidden`. An ELF shared file offers no hook (its definitions count as
+strong, above), so a hidden definition of its name is refused in defect 3178's words, which are true of it: the
+program's link puts it in the place of every use it resolves.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes

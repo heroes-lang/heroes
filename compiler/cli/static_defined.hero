@@ -139,9 +139,20 @@ function questions(names: [str]) -> [str]
 # The file of each name's definition: the note under its line 2's warning,
 # for a name its line 1 answers `static` under its own name.
 function defined(said: str) -> {str: str}
+    out: {str: str} @= {}
+    places = places_of(said)
+
+    # ORDER: none, a map is built.
+    for name in keys(places)
+        out[name] @ places[name].must().path
+
+    return out
+
+# The file and line of each such definition, as `defined` reads them.
+function places_of(said: str) -> {str: clang_place.Place}
     statics = static_ask.read(said)
     rows = static_ask.rows_of(said)
-    out: {str: str} @= {}
+    out: {str: clang_place.Place} @= {}
     index: i64 @= 0
 
     while index < rows.len()
@@ -157,9 +168,25 @@ function defined(said: str) -> {str: str}
 
     return out
 
-# The file of the note under the warning at `after` that names the
+# **Where a header's `static` definition of a hook stands** (defect 3205,
+# `cli/replaced_told.hero`), asked as `homed` asks it, on the failure path
+# alone: each of `names` its file and line; none where clang could not be
+# asked or named no definition.
+function placed(t: toolchain.Toolchain, words: [str], headers: [str], names: [str]) -> {str: clang_place.Place}
+    none: {str: clang_place.Place} = {}
+    ran = order_trial.compiled(
+        t,
+        words: static_ask.words_of(words),
+        text: order_trial.opening(headers, question: questions(names).join("\n"))
+    )
+
+    if !ran.asked
+        return none
+    return places_of(ran.said)
+
+# The place of the note under the warning at `after` that names the
 # definition, before the next warning or error.
-function noted(rows: [str], after: i64) -> str?
+function noted(rows: [str], after: i64) -> clang_place.Place?
     at: i64 @= after + 1
 
     while at < rows.len()
@@ -169,7 +196,7 @@ function noted(rows: [str], after: i64) -> str?
             break
 
         if !place.is_err() && strings.holds(text: rows[at], needle: DEFINED)
-            return ok(place.must().path)
+            return ok(place.must())
         at @ at + 1
 
     return fail(code: "none", msg: "clang named no definition")
@@ -184,7 +211,7 @@ test "a definition is placed by the note under its redeclaration's warning, for 
     said = "hero-linkage extra:1:44: warning: static function 'extra' is used in an inline function with external linkage [-Wstatic-in-inline]\nhero-linkage extra:1:1: note: use 'static' to give inline function 'hero_linkage_0' internal linkage\n./switch.h:6:25: note: 'extra' declared here\nhero-linkage extra:2:47: warning: attribute declaration must precede definition [-Wignored-attributes]\n./sub/../lib.h:5:25: note: previous definition is here\nhero-linkage nope:1:44: error: use of undeclared identifier 'nope'\nhero-linkage nope:2:19: error: use of undeclared identifier 'nope'\nhero-linkage fabs:1:44: warning: static function 'my_fabs' is used in an inline function with external linkage [-Wstatic-in-inline]\nhero-linkage fabs:2:47: warning: attribute declaration must precede definition [-Wignored-attributes]\n./door.h:3:20: note: previous definition is here\nhero-linkage tent:1:44: warning: static variable 'tent' is used in an inline function with external linkage [-Wstatic-in-inline]\n./objs.h:2:18: note: 'tent' declared here\n"
     got = defined(said)
     assert got.len() == 1
-    assert got["extra"].must() == "./sub/../lib.h"
+    assert got["extra"].must() == "./sub/../lib.h" && places_of(said)["extra"].must().row == 5
     assert got["nope"].is_err() && got["fabs"].is_err() && got["tent"].is_err()
 
     # Clang on Windows ends its lines `\r\n`, and `-Werror` makes the warning an error.

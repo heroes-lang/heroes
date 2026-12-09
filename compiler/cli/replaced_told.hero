@@ -4,14 +4,19 @@
 # definition's file and line, its linkage where it is the object format's
 # (defects 3193, 3195), the modules whose units compile it, the file the
 # link named, and which of the runtime's uses it takes (defect 3197), in
-# `cli/replaced_words.hero`'s words. Split from `cli/replaced.hero`, which
-# finds the names and asks the link, at defect 3197.
+# `cli/replaced_words.hero`'s words; and a definition of a hook the link's
+# libraries offer that takes nothing of it, `static`, or `hidden` beside a
+# library loaded at run time (defect 3205). Split from
+# `cli/replaced.hero`, which finds the names and asks the link, at defect
+# 3197.
 
 use ast
 use cli/defined_twice
 use cli/defined_weak
+use cli/hook_taken
 use cli/probing
 use cli/replaced_words
+use cli/static_defined
 use cli/strings
 use cli/supplied_names
 use cli/toolchain
@@ -27,13 +32,8 @@ use source
 # file, and whether the runtime's object refers to the name (`refers`,
 # `replaced_words.library_ending`'s).
 function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, linkage: {str: defined_weak.Linkage}, refers: str, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
-    answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
-    answer = answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
-    side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
-    compiled: str @= ", which the unit of " + defined_twice.named(s, modules: list.modules) + " compiles"
-
-    if list.modules.len() > 1
-        compiled @ ", which the units of " + defined_twice.named(s, modules: list.modules) + " each compile"
+    side = side_of(t, list: list, name: name, s: s, decls: decls)
+    compiled: str @= compiled_by(s, list: list)
     file = supplied_names.base_of(supplier)
     runtime = runtime_file(file)
     found: str @= ", and the link finds `" + name + "` in `" + file + "` as well: "
@@ -61,6 +61,60 @@ function diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, su
     d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_defined_twice", message: message, span: side.span)
     d.notes @ d.notes.push(note)
     return d
+
+# **A definition of a hook its libraries offer that takes nothing of it**
+# (defect 3205): the definition's file and line, `static` or marked `hidden`
+# (with its linkage where it is the object format's, `closed.kind`), the
+# modules whose units compile it, and the library the link took the name
+# from, in `replaced_words.hook_ending`'s words, on the list's binding or
+# group.
+function hook_diagnostic(t: toolchain.Toolchain, list: probing.Probing, name: str, supplier: str, closed: hook_taken.Closed, s: source.Source, decls: [ast.Decl]) -> diag.Diagnostic
+    answer: two_ways_ask.Answer @= answer_of(t, list: list, name: name)
+
+    # A `static` definition's place is no `static` redeclaration's refusal,
+    # which places an external one: it is asked as defect 3177's narrowing
+    # asks it (`static_defined.placed`).
+    if closed.internal
+        placed = static_defined.placed(t, words: list.probe.must().words, headers: list.probe.must().headers, names: [name])[name]
+
+        if !placed.is_err()
+            answer @ two_ways_ask.Answer(
+                type: answer.type,
+                external: false,
+                path: placed.must().path,
+                row: placed.must().row
+            )
+    side = two_ways.side_of(list, name: name, answer: answer, s: s, decls: decls)
+    marked: str @= ", marked `hidden`"
+    note: str @= replaced_words.HOOK_NOTE
+
+    if closed.internal
+        marked @ ", declared `static`"
+        note @ replaced_words.STATIC_HOOK_NOTE
+    else if closed.kind != ""
+        marked @ ", " + defined_weak.mark_of(closed.kind) + " and `hidden`"
+    file = supplied_names.base_of(supplier)
+    message = "`" + name + "` is defined " + two_ways.where(side) + marked + compiled_by(s, list: list) + ", " + replaced_words.hook_ending(file: file, internal: closed.internal)
+    d: diag.Diagnostic @= diag.new_diagnostic(code: "ffi_defined_twice", message: message, span: side.span)
+    d.notes @ d.notes.push(note)
+    return d
+
+# Where the list's header defines `name`, as clang answers, on its binding or
+# group (`two_ways.side_of`).
+function side_of(t: toolchain.Toolchain, list: probing.Probing, name: str, s: source.Source, decls: [ast.Decl]) -> two_ways.Side
+    return two_ways.side_of(list, name: name, answer: answer_of(t, list: list, name: name), s: s, decls: decls)
+
+# What clang answers of `name` in the list (`two_ways_ask.answers`), its
+# place where it is external; no place where it answered nothing.
+function answer_of(t: toolchain.Toolchain, list: probing.Probing, name: str) -> two_ways_ask.Answer
+    answered = two_ways_ask.answers(t, list.probe.must(), names: [name])
+    return answered[name].default(two_ways_ask.Answer(type: "", external: true, path: "", row: 0))
+
+# The modules whose units compile the list, after the definition's place.
+function compiled_by(s: source.Source, list: probing.Probing) -> str
+    if list.modules.len() > 1
+        return ", which the units of " + defined_twice.named(s, modules: list.modules) + " each compile"
+    return ", which the unit of " + defined_twice.named(s, modules: list.modules) + " compiles"
 
 # Whether the link took the name from the runtime's object or its platform
 # layer, both this compiler's (`toolchain.runtime_object`, `cli/layer.hero`).

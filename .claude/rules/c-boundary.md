@@ -223,7 +223,12 @@ its R4, the same day, both ratified 2026-11-09; the fifteenth by panel 245's R3,
   every file the probe link read defines weak, the sanitizer's
   `__asan_default_options` among them, is the library's offer, not refused;
   an ELF shared file's definition counts as strong, since glibc's loader
-  reads no weakness (`cli/hook_offered.hero`).
+  reads no weakness (`cli/hook_offered.hero`). **But not one that takes
+  nothing of the hook, since defect 3205** (2026-12-09): a `static` one,
+  which no other file's use reaches, and a `hidden` one beside a library the
+  loader binds at run time, which binds the library's uses to an export
+  alone, this Mac's sanitizer dylib; a hidden one beside an archive, ELF's
+  sanitizer, is read and builds (`cli/hook_taken.hero`).
 - **the one file `--emit-c` writes, where it cannot mean the program the
   units build**: added 2026-10-10 (panel 202's R3, defect 453). Told
   `ffi_one_file` at exit 1, nothing written, where a module's unit reads
