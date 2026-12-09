@@ -1380,30 +1380,58 @@ jobs:
           # 23, 115.1; and the last part, 23 suites, 25.5. Each part adds its
           # own build, 8.2 minutes on those runners, so the longest is about
           # 132 of the 360 at the slower of the two rates the run measured.
+          #
+          # **RE-CUT 2026-12-09, the author's 2c**: `run` in more shards on
+          # every leg, the coordinator having recommended against it. Read
+          # from run 48180538197 (ad2e6d570), every part ending inside the
+          # ceiling, each suite's minutes its count line's time less the line's
+          # before it (the step's start, for a part's first), summed over its
+          # shards: run 238.4 (its eight shards 23.2 to 35.9), warnings 133.2,
+          # determinism 94.4, emission 51.6, probe 50.8, lines 36.2,
+          # unsupported 27.6, corpus 21.2, generated 19.0, rebel 14.2, surface
+          # 5.1, canonical 3.8, annotations 3.3, control 2.8, cache 1.6,
+          # special 1.4, and the other 23 suites 18.9 together. The longest
+          # part was not `run`'s but probe and corpus, 80.1 minutes of the
+          # job, where `run:2/8` and `lines:2/4` read 53.5. Probe takes no
+          # shard, so it is a part alone and the floor under the longest;
+          # `run` in twelve shards, determinism in three, warnings and emission
+          # in four put every other part below it. The parts by that sum: 1 to
+          # 4, 28.9; 5 and 6, 33.7; 7, 34.1; 8, 38.8; 9 to 12, 32.8; 13 to 15,
+          # 31.5; 16 to 19, 33.3; 20, probe, 50.8; 21, 39.2; and the last part,
+          # 23 suites, 18.9. Each part adds its own build, 5.0 to 7.9 minutes
+          # on that run (median 6.8), and a harness build per word, half a
+          # minute there, so the longest is about 58 where it read 80.1, in 22
+          # parts where there were 24. The coordinator's reservation, measured
+          # on the same run: it stood 454 minutes against a longest job of
+          # 119, the organisation's 20 jobs at once were all running for 381
+          # of the 384 minutes from 23:15 to 05:39 UTC, this run's and Rebel's
+          # (run 48180538323, 66 jobs, 6169 of the 8968 job-minutes the two
+          # read), Windows held 2.0 parts at once on average, and the run's
+          # last job was this table's longest part, started at 05:04 when a
+          # machine came free. So the queue, not `run`, set the run's length,
+          # and each part added puts its build into that queue.
           plan windows \
-            "run:1/8 lines:1/4" \
-            "run:2/8 lines:2/4" \
-            "run:3/8 lines:3/4" \
-            "run:4/8 lines:4/4" \
-            "run:5/8 unsupported:1/2" \
-            "run:6/8 unsupported:2/2" \
-            "run:7/8 control annotations" \
-            "run:8/8 surface special cache" \
-            "determinism:1/5" \
-            "determinism:2/5" \
-            "determinism:3/5" \
-            "determinism:4/5" \
-            "determinism:5/5" \
-            "warnings:1/6" \
-            "warnings:2/6" \
-            "warnings:3/6" \
-            "warnings:4/6" \
-            "warnings:5/6" \
-            "warnings:6/6" \
-            "emission:1/2" \
-            "emission:2/2" \
-            "probe corpus" \
-            "generated rebel canonical"
+            "run:1/12 lines:1/4" \
+            "run:2/12 lines:2/4" \
+            "run:3/12 lines:3/4" \
+            "run:4/12 lines:4/4" \
+            "run:5/12 unsupported:1/2" \
+            "run:6/12 unsupported:2/2" \
+            "run:7/12 control annotations cache surface special" \
+            "run:8/12 generated" \
+            "run:9/12 emission:1/4" \
+            "run:10/12 emission:2/4" \
+            "run:11/12 emission:3/4" \
+            "run:12/12 emission:4/4" \
+            "determinism:1/3" \
+            "determinism:2/3" \
+            "determinism:3/3" \
+            "warnings:1/4" \
+            "warnings:2/4" \
+            "warnings:3/4" \
+            "warnings:4/4" \
+            "probe" \
+            "corpus canonical rebel"
 
           # THE DARWIN TABLE, a part fewer: the matrix's Darwin leg is a macOS
           # job as well, and GitHub's Free plan, this organisation's, runs five
@@ -1433,15 +1461,43 @@ jobs:
           # runners, so the longest is about 128 of the 360. Nine parts and the
           # matrix's leg are ten macOS jobs, which the Free plan's five at once
           # run in two waves.
+          #
+          # **RE-CUT 2026-12-09, the author's 2c**, read from run 48180538197
+          # as Windows' table is: run 259.5 (its four shards 59.6 to 74.5),
+          # determinism 84.7, warnings 79.0, emission 57.9, probe 41.4, lines
+          # 35.2, unsupported 19.8, generated 17.0, rebel 12.3, corpus 10.6,
+          # surface 6.9, canonical 5.0, and the other 27 suites 26.0 together.
+          # The longest parts were `run`'s, `run:3/4` and probe 107.2 minutes
+          # of the job and `run:1/4` and `lines:1/2` 102.3. `run` in eight
+          # shards, in fourteen parts, which with the matrix's leg are fifteen
+          # macOS jobs, three waves of five where there were two. The parts by
+          # that sum: 1 to 4, 46.9; 5 to 7, 44.2; 8, 49.5; 9, 49.2; 10, 47.3;
+          # 11, 50.1; 12, 51.8; 13, probe, 41.4; and the last part, 28 suites,
+          # unsupported and lldb among them, 45.8. Each part adds its own
+          # build, 4.8 to 9.2 minutes there (median 6.7), and a harness build
+          # per word, so the longest is about 59 where it read 107.2. On five
+          # machines of their own, longest first, the old parts as they read
+          # and the leg's 36.9 end at 159.6 minutes and these as summed at
+          # 160.6: the cut shortens the longest part and not the leg, and costs
+          # five builds, about 34 macOS minutes; it buys parts that end sooner
+          # where the five are shared, as Rebel's Darwin jobs shared them on
+          # that run (the coordinator's reservation is Windows' paragraph).
+          # Nine parts with `run` in eight shards would have ended at 158.8
+          # with no build added and a longest part of about 84.
           plan darwin \
-            "run:1/4 lines:1/2" \
-            "run:2/4 lines:2/2" \
-            "run:3/4 probe" \
-            "run:4/4 generated" \
-            "determinism:1/2 unsupported" \
-            "determinism:2/2 corpus" \
-            "warnings:1/2 emission:1/2" \
-            "warnings:2/2 emission:2/2"
+            "run:1/8 emission:1/4" \
+            "run:2/8 emission:2/4" \
+            "run:3/8 emission:3/4" \
+            "run:4/8 emission:4/4" \
+            "run:5/8 lines:1/3" \
+            "run:6/8 lines:2/3" \
+            "run:7/8 lines:3/3" \
+            "run:8/8 generated" \
+            "determinism:1/2 surface" \
+            "determinism:2/2 canonical" \
+            "warnings:1/2 corpus" \
+            "warnings:2/2 rebel" \
+            "probe"
 
           # THE LINUX TABLE, one for both Linux legs (2026-11-25), from run
           # 45493660465 (fc19cb341), whose two Linux legs were cancelled at six
@@ -1465,13 +1521,39 @@ jobs:
           # 90.0. Each part adds its own build, 6.7 minutes on the arm64 runner
           # (checkout, apt, SDL3, stage 1 and stage 2), so the longest is about
           # 116 of the 360.
+          #
+          # **RE-CUT 2026-12-09, the author's 2c**, read from run 48180538197
+          # as Windows' table is, and sized this time at the arm64 leg's
+          # minutes, the slower on every suite past ten minutes but rebel, its
+          # third part the run's longest job (119.0: `run:3/3` 64.0, emission
+          # 34.8, generated 12.6). Measured on arm64, then on x86-64: run 179.4
+          # and 161.7 (shards 55.4 to 64.0 on arm64), warnings 75.9 and 72.8,
+          # determinism 70.5 and 41.6, probe 52.0 and 23.3, emission 34.8 and
+          # 29.4, lines 27.3 and 23.7, rebel 16.6 and 17.0, unsupported 14.5
+          # and 10.3, generated 12.6 and 10.6, corpus 10.0 and 9.2, surface 5.3
+          # and 5.6, canonical 5.3 and 5.0, and the other 27 suites 24.4 and
+          # 13.1 together. Probe, past fifty minutes on arm64 and taking no
+          # shard, is a part alone and the floor under the longest; `run` in
+          # six shards, each beside a third of determinism or of warnings,
+          # reads about it. The parts by that sum, arm64's and x86-64's: 1 to
+          # 3, 53.4 and 40.8; 4 to 6, 55.2 and 51.2; 7, 51.3 and 46.4; 8, 51.8
+          # and 43.2; 9, probe, 52.0 and 23.3; and the last part, 30 suites,
+          # generated and lldb among them, 47.6 and 34.3. Each part adds its
+          # own build, 7.3 to 8.2 minutes on arm64 (median 7.5) and 5.0 to 8.1
+          # on x86-64 (median 6.4), and a harness build per word, so the
+          # longest is about 63 where it read 119.0, in ten parts on each leg
+          # where there were seven: six builds more, about 42 minutes, in the
+          # queue the coordinator measured (Windows' paragraph).
           plan linux \
-            "run:1/3 lines" \
-            "run:2/3 corpus" \
-            "run:3/3 emission generated" \
-            "determinism unsupported" \
-            "warnings:1/2 surface canonical rebel records" \
-            "warnings:2/2"
+            "run:1/6 determinism:1/3" \
+            "run:2/6 determinism:2/3" \
+            "run:3/6 determinism:3/3" \
+            "run:4/6 warnings:1/3" \
+            "run:5/6 warnings:2/3" \
+            "run:6/6 warnings:3/3" \
+            "emission rebel" \
+            "lines unsupported corpus" \
+            "probe"
 
   # The parts, as `net-plan` gives them. Each is the matrix leg's own
   # ground for the net, step for step, the comments of those steps above saying
@@ -1604,8 +1686,8 @@ jobs:
   # line, stage 2 built by it from this commit's source, and the part's suites,
   # each its own harness process, the step ending with the worst exit. The
   # checks only Darwin makes live in suites and so in their parts: Guard Malloc
-  # in `run`'s two shards, the leak oracle's `leaks --atExit` in `generated`,
-  # and the `lldb` suite's seventeen cases in the last part.
+  # in every shard of `run`, the leak oracle's `leaks --atExit` in
+  # `generated`, and the `lldb` suite's seventeen cases in the last part.
   darwin-net:
     name: Darwin arm64, the net ${{ matrix.part }} (${{ matrix.label }})
     needs: net-plan
@@ -1696,8 +1778,8 @@ jobs:
   # the step ending with the worst exit. Bubblewrap is not installed, since the
   # matrix's legs ran the net before the step that installs it. The checks only
   # Linux makes live in suites and so in their parts: LeakSanitizer under
-  # `--sanitize` in `run`'s four shards and in `generated`, the `lldb` suite in
-  # the last part.
+  # `--sanitize` in every shard of `run` and in `generated`, the `lldb` suite
+  # in the last part.
   #
   # **The legs are written here as the matrix's literal writes them**, the two
   # Linux entries of its list, with the same dispatch narrowing (`only:
