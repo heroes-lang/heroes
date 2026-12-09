@@ -19,7 +19,10 @@
 # **And a header's `static main` since defect 2253** (defect 2280,
 # 2026-10-30): the runtime's `main` declared before any group's header, a
 # header's `static` one follows it, and the Windows target tells it in the
-# same extension's words, which the CI's Windows leg read first.
+# same extension's words, which the CI's Windows leg read first. **And two
+# headers read together since defect 3210** (2026-12-09): defect 3177's
+# door defining `static` a name an earlier group's header declares, told in
+# that extension's words on Windows, so its twin holds them there.
 #
 # **And a program the Windows target cannot BUILD is skipped by every suite
 # that builds it** (defect 2523, 2026-11-14). `windows()` names a case whose
@@ -88,6 +91,12 @@ constant STATIC_ON_WINDOWS: str
 
 constant STATIC_ELSEWHERE: str
     "its words are the Windows target's, Microsoft's extension refused in a header's region (clang 23.1.1 on the Windows box, 2026-10-13), where this Mac's clang and Linux's say `static declaration of 'hero_str_len' follows non-static declaration`, which defect 2045's case judges on them; its mark is judged on every platform (defect 2053)"
+
+constant STATIC_3177_ON_WINDOWS: str
+    "the Windows target reads a `static` definition after a function's external declaration as Microsoft's extension, as `STATIC_ON_WINDOWS` says of defect 2053's: two headers read together are refused in clang's words for it, `redeclaring non-static 'root3177' as static is a Microsoft extension` (the CI's Windows x86-64 leg, run 48180538197, and the box, 2026-12-09), where this Mac's clang and Linux's say `static declaration of 'root3177' follows non-static declaration`; so each platform's words are judged where they are said, these on this Mac and Linux, the case's `-on-windows` twin on Windows, and the mark on all three (defect 3210)"
+
+constant STATIC_3177_ELSEWHERE: str
+    "its words are the Windows target's, Microsoft's extension refused where two headers are read together (the CI's Windows x86-64 leg, run 48180538197, and the box, 2026-12-09), where this Mac's clang and Linux's say `static declaration of 'root3177' follows non-static declaration`, which `fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-modules` judges on them; its mark is judged on every platform (defect 3210)"
 
 constant STATIC_MAIN_ON_WINDOWS: str
     "the Windows target reads a header's `static int main` after the runtime's own declaration of `main` as Microsoft's extension, refused in a header's region in clang's words for it, `redeclaring non-static 'main' as static is a Microsoft extension [-Werror,-Wmicrosoft-redeclare-static]` (the CI's Windows x86-64 leg, run 41045262788, 2026-10-30), where this Mac's clang and Linux's say `static declaration of 'main' follows non-static declaration`; the runtime's `main` is declared before any group's header since defect 2253, and defect 2280's case judges the Windows words there"
@@ -302,6 +311,7 @@ function windows() -> [Skip]
         )
         Skip(name: "fixedbugs-3187-a-sigsegv-the-program-sends-itself-is-told-as-sent", why: SENT_IS_POSIXS)
         Skip(name: "fixedbugs-3180-a-c-write-past-a-local-array-is-told", why: GS_ENDS_UNHEARD)
+        Skip(name: "fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-modules", why: STATIC_3177_ON_WINDOWS)
     ]
 
 # The programs every other platform builds and the Windows target's C refuses,
@@ -1635,6 +1645,10 @@ function elsewhere() -> [Skip]
             name: "fixedbugs-3191-a-fetched-packages-header-needing-c-plus-plus-is-told-on-windows",
             why: CPP_LIBRARY_AMONG_C
         )
+        Skip(
+            name: "fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-modules-on-windows",
+            why: STATIC_3177_ELSEWHERE
+        )
     ]
 
 # `list` and then `more`.
@@ -1925,7 +1939,7 @@ test "every name skipped on Windows is a case or a surface row that exists"
     surface = read_file("tests/harness/suite_surface.hero")
     assert !surface.is_err()
     assert strings.contains(s: surface.must(), substr: "row(name: \"" + windows()[1].name + "\"")
-    assert windows().len() == 33
+    assert windows().len() == 34
 
     for one in windows().slice(from: 5, to: 17)
         assert shell.exists("tests/golden/run/" + one.name + ".hero")
@@ -1979,6 +1993,11 @@ test "every name skipped on Windows is a case or a surface row that exists"
     # A frame `/GS` guards, whose end no handler sees (defects 3180, 3188).
     assert shell.exists("tests/golden/run/" + windows()[32].name + ".hero")
 
+    # Defect 3177's groups the other way round, whose words are this Mac's
+    # and Linux's, its Windows twin `elsewhere()`'s (defect 3210).
+    assert shell.exists("tests/golden/unsupported/" + windows()[33].name + ".hero")
+    assert shell.exists("tests/golden/unsupported/" + windows()[33].name + "-on-windows.hero")
+
     # Each case named for one platform's words is a case that exists, so a
     # renamed one is judged rather than skipped in silence (defect 2053).
     for one in [windows()[2], windows()[3], windows()[4], elsewhere()[0], elsewhere()[1], elsewhere()[2]]
@@ -1990,7 +2009,10 @@ test "every name skipped on Windows is a case or a surface row that exists"
         assert shell.exists("tests/golden/unsupported/" + one.name + ".hero")
 
     assert shell.exists("tests/golden/unsupported/" + elsewhere()[6].name + ".case/main.hero")
-    assert elsewhere().len() == 7
+
+    # And defect 3177's Windows twin (defect 3210).
+    assert shell.exists("tests/golden/unsupported/" + elsewhere()[7].name + ".hero")
+    assert elsewhere().len() == 8
 
     # And each case judged on Darwin alone is a folder case that exists, or
     # a row the surface table names (panel 245's R3), or, since defect 3196,

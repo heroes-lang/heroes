@@ -1,0 +1,23 @@
+# fixedbugs, defect 3177, lane blk-names, 2026-12-08 (panel 268's critic,
+# `k-sqrt2`), its Windows twin since defect 3210 (lane c-windows,
+# 2026-12-09).
+#
+# The case `fixedbugs-3177-the-groups-the-other-way-round-are-told-as-two-
+# modules` in the words of the Windows target, whose clang reads a `static`
+# definition after a function's external declaration as Microsoft's
+# extension, *redeclaring non-static 'root3177' as static is a Microsoft
+# extension*, which a header's region refuses, where this Mac's clang and
+# Linux's say *static declaration of 'root3177' follows non-static
+# declaration*. The refusal and its route are one on the three; each
+# platform's words are judged where they are said, these on Windows alone
+# (`platform_skips.hero`, defect 2053's way), the mark on all three.
+
+extern "fixedbugs-3177-root.h"
+    function root3177(x: f64) -> f64
+
+extern "fixedbugs-3177-root-door.h"  #~ ffi_header_refused
+    function door_half(x: f64) -> f64
+
+function main()
+    print(root3177(x: 4.0))
+    print(door_half(x: 9.0))
