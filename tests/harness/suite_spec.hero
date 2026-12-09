@@ -428,7 +428,7 @@ function run_all(scratch: str, compiler: str) -> report.Report?
     shape(@r, spec: text.must())
     anchors(@r)
     colouring(@r)
-    words_painted(@r, refused: refused)
+    words_painted(@r, refused: refused, spec: text.must())
     braces(@r, scratch: scratch, compiler: compiler)
     escapes_painted(@r, scratch: scratch, compiler: compiler, spec: text.must())
     literals_painted(@r, scratch: scratch, compiler: compiler)
@@ -3169,7 +3169,19 @@ constant FOREIGN_SCOPE: str
 constant CONTEXTUAL_SCOPE: str
     "keyword.other.contextual.hero"
 
-function words_painted(@r: report.Report, refused: [str])
+# And the type words, the first column of spec § 3's table, which the site
+# reads at its build (`site/src/lib/tables.ts`) and the grammar held as a copy
+# nothing judged until 2026-12-09: a type the table gains would have been
+# painted by the site and left plain by the editor.
+constant TYPE_SCOPE: str
+    "support.type.hero"
+
+# 14 words on 2026-12-09: the eight integers, the two floats, `bool`, `str`,
+# `ptr` and `cstr`.
+constant LEAST_TYPE_WORDS: i64
+    14
+
+function words_painted(@r: report.Report, refused: [str], spec: str)
     text = read_file(GRAMMAR)
 
     if text.is_err()
@@ -3196,6 +3208,62 @@ function words_painted(@r: report.Report, refused: [str])
             source: "the `WORD_` constants of " + KEYWORD_SOURCE + " declare",
             lesson: "A contextual word the grammar never paints is a mark of the language shown\n  as a name; one it paints that the parser does not read is a name shown as\n  a mark. Where each is painted is the grammar's rules: only where the parser\n  reads it."
         )
+    types = type_words(spec)
+
+    if floors.sound(@r, label: "spec/colouring", found: types.len(), floor: LEAST_TYPE_WORDS, what: "type words read out of " + SPEC + "'s § 3 table")
+        words_agree(
+            @r,
+            want: types,
+            got: textmate.scoped_words(grammar: text.must(), scope: TYPE_SCOPE),
+            scope: TYPE_SCOPE,
+            source: "the first column of " + SPEC + "'s § 3 table names",
+            lesson: "A type the table names and the grammar leaves plain is painted by the site and\n  not by the editor; one the grammar paints that the table does not name is a\n  name shown as a type."
+        )
+
+# The words of the first column of spec § 3's table, `i64` and `cstr`, and
+# none of its shapes, `[T]` or `(thread T)`: a word is lowercase letters and
+# digits and nothing else, the rule `site/src/lib/tables.ts` reads it by.
+function type_words(spec: str) -> [str]
+    out: [str] @= []
+    at = spec_text.section_named(text: spec, name: "Types")
+
+    if at.is_err()
+        return out
+    rows = strings.lines(spec.slice(from: at.must(), to: spec.len()))
+    k: i64 @= 1
+
+    while k < rows.len() && !strings.has_prefix(s: rows[k], prefix: "## ")
+        row = rows[k]
+        k @ k + 1
+
+        if !strings.has_prefix(s: row, prefix: "| `")
+            continue
+        cell = row.slice(from: 1, to: row.len())
+        bar = strings.index_of(text: cell, needle: "|")
+
+        if bar.is_err()
+            continue
+
+        for fragment in strings.split_text(text: cell.slice(from: 0, to: bar.must()), separator: "`")
+            if is_type_word(fragment)
+                out @ out.push(fragment)
+
+    return out
+
+test "the type words are the first column of § 3's table, its shapes and its other sections left out"
+    spec = "## 2. Literals\n| `x1` | before |\n## 3. Types\n| Type | Meaning |\n|---|---|\n| `i8` `i16` | ints |\n| `[T]` | an array |\n| `(thread T)` | a thread |\n| `ptr` `cstr` | pointers; `nullptr` |\n## 4. Top-level declarations\n| `zz` | after |\n"
+    assert type_words(spec) == ["i8", "i16", "ptr", "cstr"]
+    assert type_words("## 1. Files\n| `i64` | no table of types |\n").len() == 0
+
+function is_type_word(text: str) -> bool
+    if text.len() == 0 || !strings.contains(s: LOWER, substr: text.slice(from: 0, to: 1))
+        return false
+
+    for c in text.chars()
+        if !strings.contains(s: LOWER, substr: c) && !strings.contains(s: "0123456789", substr: c)
+            return false
+
+    return true
 
 # One set of words against another, said in both directions.
 function words_agree(@r: report.Report, want: [str], got: [str]?, scope: str, source: str, lesson: str)

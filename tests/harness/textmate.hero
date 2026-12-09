@@ -383,17 +383,25 @@ function capture_group(pattern: str, n: i64) -> str?
     return fail(code: "unread", msg: "`" + pattern + "` has no group " + n.to_str())
 
 # The words of a group that is a list of them, `tag|partial`: each an ASCII
-# letter or `_` throughout, none empty.
+# letter or `_` and then letters, digits or `_`, a name as the lexer reads
+# one, none empty. Digits joined on 2026-12-09, for the type words, `i64` and
+# `u8`, which `suite_spec` holds to spec § 3's table: a digit in a pattern is
+# the digit, so the list is still exactly the words the editor paints.
 function group_words(group: str) -> [str]?
     out: [str] @= []
 
     for word in strings.split_text(text: group, separator: "|")
         if word.len() == 0
             return fail(code: "unread", msg: "the group `" + group + "` has an empty alternative")
+        first: bool @= true
 
         for c in word.chars()
-            if c.len() != 1 || !(c[0] >= 'a' && c[0] <= 'z' || c[0] >= 'A' && c[0] <= 'Z' || c == "_")
+            letter = c.len() == 1 && (c[0] >= 'a' && c[0] <= 'z' || c[0] >= 'A' && c[0] <= 'Z' || c == "_")
+            digit = c.len() == 1 && c[0] >= '0' && c[0] <= '9'
+
+            if !letter && (first || !digit)
                 return fail(code: "unread", msg: "the group `" + group + "` is not a list of words")
+            first @ false
 
         out @ out.push(word)
 
@@ -920,3 +928,6 @@ test "a capturing group is counted as the engine counts it"
     assert group_words("null|nil|None|counted_by").must() == ["null", "nil", "None", "counted_by"]
     assert group_words("a||b").is_err()
     assert group_words("a\\b").is_err()
+    assert group_words("i8|u64|f32|bool").must() == ["i8", "u64", "f32", "bool"]
+    assert group_words("8i").is_err()
+    assert group_words("i[0-9]").is_err()
