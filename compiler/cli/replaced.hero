@@ -59,6 +59,13 @@
 # visibility read from its LLVM text (`cli/hook_taken.hero`) only where such
 # a hook is defined. A hidden one beside an archive, ELF's
 # AddressSanitizer's, is read, and builds.
+# **And a definition the C library's own header makes is no program's**
+# (defect 3212): the Windows SDK's `wchar.h` defines
+# `_Avx2WmemEnabledWeakValue` `selectany`, which the runtime's unit holds too,
+# and 21 correct programs were refused on Windows. A name is told at the
+# first list whose definition stands in no system header, where clang's debug
+# information puts it (`cli/library_defined.hero`), and not at all where
+# every list's does.
 
 use ast
 use cli/compile
@@ -71,6 +78,7 @@ use cli/hook_taken
 use cli/io
 use cli/kept
 use cli/libraries
+use cli/library_defined
 use cli/probing
 use cli/process
 use cli/replaced_asked as asking
@@ -116,6 +124,8 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
     lists = two_ways.own_headers(probings)
     first: {str: i64} @= {}
     own: {str: i64} @= {}
+    externals: {str: [i64]} @= {}
+    statics: {str: [i64]} @= {}
     names: [str] @= []
     at: i64 @= 0
 
@@ -128,6 +138,7 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
 
             if first[name].is_err()
                 first[name] @ at
+            externals[name] @ externals[name].default([]).push(at)
 
         for name in found.internal
             if first[name].is_err() && own[name].is_err() && name != "main" && name != asking.PROBE
@@ -135,6 +146,7 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
 
             if own[name].is_err()
                 own[name] @ at
+            statics[name] @ statics[name].default([]).push(at)
 
         at @ at + 1
 
@@ -149,10 +161,18 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
     closed: [{str: hook_taken.Closed}] @= []
     refs: {str: bool} @= {}
     refs_read: str @= ""
+    library: [{str: bool}] @= []
 
     for name in names
         supplied = suppliers[name].default(asking.Supplied(file: "", offered: false))
         supplier = supplied.file
+
+        # A definition the C library's own header makes is no program's
+        # (defect 3212): each list's names whose definition stands in a
+        # system header, read once and only where a name would be told.
+        if supplier != "" && supplier != asking.SYNTHESIZED && library.len() == 0
+            library @ library_defined.of_lists(t, lists)
+        none: [i64] = []
 
         # A hook its libraries offer, defined where no use of the library's
         # reaches it (defect 3205): the first external definition asked, else
@@ -161,8 +181,15 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
         if supplier != "" && supplier != asking.SYNTHESIZED && supplied.offered
             if closed.len() == 0
                 closed @ hook_taken.closed_of(t, lists)
-            list_at = first[name].default(own[name].default(0))
-            missed = closed[list_at][name]
+            list_at = library_defined.first_program(
+                with_lists(list: externals[name].default(none), more: statics[name].default(none)),
+                library: library,
+                name: name
+            )
+            missed: hook_taken.Closed? @= fail(code: "library", msg: "every definition is a C library header's")
+
+            if list_at >= 0
+                missed @ closed[list_at][name]
 
             if !missed.is_err() && hook_taken.misses(missed.must(), supplier: supplier)
                 out @ out.push(
@@ -176,7 +203,7 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
                         decls: decls
                     )
                 )
-        else if supplier != "" && supplier != asking.SYNTHESIZED && !first[name].is_err()
+        else if supplier != "" && supplier != asking.SYNTHESIZED && library_defined.first_program(externals[name].default(none), library: library, name: name) >= 0
             # The runtime's object's references, listed once and only where
             # a library's name is refused (defect 3197).
             if refs_read == "" && !replaced_told.runtime_file(supplied_names.base_of(supplier))
@@ -197,7 +224,7 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
             # once and only where a name is refused (defects 3193, 3195).
             if linkage.len() == 0
                 linkage @ defined_weak.linkages_of(t, lists)
-            list_at = first[name].must()
+            list_at = library_defined.first_program(externals[name].default(none), library: library, name: name)
             out @ out.push(
                 replaced_told.diagnostic(
                     t,
@@ -212,6 +239,14 @@ function told(t: toolchain.Toolchain, options: compile.Options, s: source.Source
             )
 
     return ok(out)
+
+function with_lists(list: [i64], more: [i64]) -> [i64]
+    out: [i64] @= list
+
+    for one in more
+        out @ out.push(one)
+
+    return out
 
 # The names a unit of these headers alone defines: with external linkage,
 # and `static` ones, which only a hook's question asks (defect 3205).

@@ -3276,6 +3276,18 @@ alone; an archive's hook builds where it is defined `hidden`. An ELF shared file
 strong, above), so a hidden definition of its name is refused in defect 3178's words, which are true of it: the
 program's link puts it in the place of every use it resolves.
 
+**Corrected 2026-12-09, defect 3212**: defect 3175's *a declaration ... that the code of two units holds ... is refused*
+was false of one the C library's own header makes, and defect 3178's refusal and panel 202's C2 read such a definition as
+the program's. The Windows SDK's `ucrt/wchar.h` defines `_Avx2WmemEnabledWeakValue` `__declspec(selectany)` at its line
+209, which every unit reaching it holds, the runtime's too, and `corecrt_stdio_config.h` gives
+`__local_stdio_printf_options` a `static unsigned __int64 _OptionsStorage;` at its line 91, which every unit calling
+`printf` holds by the SDK's design: 21 runs of round 268's CI on Windows refused correct programs, two modules
+reaching `wchar.h` were refused on the box, and so were two calling `printf` once `held_text` read the SDK's paths
+whole, which until then decoded LLVM's `\\` before two hex digits as one byte. A definition stands where clang's debug information puts it, its expansion
+site, and one in a file clang enters as a system header (the line marker entering it carries the flag `3`) is the C
+library's, refused by none of the three (`cli/library_defined.hero`). A header of the program's own is entered without
+that flag, and stays refused past its own `#pragma GCC system_header`, whose markers carry it only after the pragma.
+
 ```c
 /* sql_quote.h, beside the module whose group names it. sqlite3_mprintf is
  * variadic, so no group binds it: this door fixes its prototype and writes

@@ -1,0 +1,14 @@
+# fixedbugs, defect 3212, lane c-windows, 2026-12-09: the line the repair
+# draws, held from the other side.
+#
+# Since defect 3212 a definition the C library's own header makes is no
+# program's: one standing in a file clang enters as a system header, as the
+# Windows SDK's `wchar.h` defines `_Avx2WmemEnabledWeakValue`. A header of
+# the program's own that says `#pragma GCC system_header` is entered without
+# that flag, which its markers carry only past the pragma, so its definition
+# of the runtime's own name is told as defect 3178's is, on every platform.
+extern "fixedbugs-3212-door.h"  #~ ffi_defined_twice
+    function door_one() -> i64
+
+function main()
+    print(door_one())

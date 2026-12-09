@@ -28,6 +28,14 @@
 # under everything it depends on as `cli/two_ways_ask.hero` keeps a list;
 # the compiler's own build reads no such header and pays nothing
 # (`holds_state`).
+#
+# **And never an object the C library's own header defines** (defect 3212):
+# the Windows SDK's `__local_stdio_printf_options` holds `static unsigned
+# __int64 _OptionsStorage;` (`corecrt_stdio_config.h` line 91), which every
+# unit calling `printf` holds by the SDK's design, and two modules doing so
+# were refused on the box once `held_text` read the SDK's paths whole. A
+# declaration whose file the units enter as a system header is passed over
+# (`cli/library_defined.hero`); one of the program's own headers stays told.
 
 use bytes
 use cli/compile
@@ -40,6 +48,7 @@ use cli/held_told
 use cli/io
 use cli/kept
 use cli/libraries
+use cli/library_defined
 use cli/probing
 use cli/process
 use cli/settled
@@ -100,13 +109,23 @@ function told(t: toolchain.Toolchain, options: compile.Options, art: compile.Art
                         holders[key] @ holders[key].default([]).push(one.module)
                     mine[key] @ true
 
+    system: {str: bool} @= {}
+    asked: bool @= false
+
     # ORDER: by key, as `sort` orders a `str`, so a program's refusals read
     # alike on every run.
     for key in sort(keys(holders))
         modules = holders[key].must()
 
         if modules.len() >= 2
-            out @ out.push(held_told.diagnostic(s, decls: art.decls, one: first[key].must(), modules: modules))
+            # The files the units enter as the C library's headers, read once
+            # and only where a declaration would be told (defect 3212).
+            if !asked
+                system @ library_defined.files_of_lists(t, two_ways.own_headers(planned.probings))
+                asked @ true
+
+            if system[first[key].must().path].is_err()
+                out @ out.push(held_told.diagnostic(s, decls: art.decls, one: first[key].must(), modules: modules))
 
     return ok(out)
 

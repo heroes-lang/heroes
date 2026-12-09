@@ -1,0 +1,6 @@
+extern "fixedbugs-3212-wide.h"
+    function fixedbugs_3212_width() -> i32
+
+# The width through this module's unit, which reads `wchar.h` too.
+function width() -> i32
+    return fixedbugs_3212_width()

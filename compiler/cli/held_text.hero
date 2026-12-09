@@ -91,13 +91,20 @@ function field(node: str, name: str) -> str
 
     return node.slice(from: start, to: stop)
 
-# LLVM's quoted text, each `\XX` the byte it writes.
+# LLVM's quoted text, each `\\` the backslash it writes and each `\XX` the
+# byte. A Windows path's `\` is written `\\` (clang 21 on this Mac and 23.1.1
+# on the Windows box, 2026-12-09), so `Kits\\10\\Include` was read with the
+# byte 0x10 where its second `\` stood, and the path matched no other
+# spelling of it (defect 3212).
 function unescaped(text: str) -> str
     out: [u8] @= []
     at: i64 @= 0
 
     while at < text.len()
-        if text[at] == '\\' && at + 2 < text.len() && hex(text[at + 1]) && hex(text[at + 2])
+        if text[at] == '\\' && at + 1 < text.len() && text[at + 1] == '\\'
+            out @ out.push(text[at])
+            at @ at + 2
+        else if text[at] == '\\' && at + 2 < text.len() && hex(text[at + 1]) && hex(text[at + 2])
             out @ out.push((hex_value(text[at + 1]) * 16 + hex_value(text[at + 2])).to_u8().must())
             at @ at + 3
         else
@@ -230,5 +237,10 @@ test "a metadata node's fields are read, a quoted one unescaped"
     assert field(node: node, name: "line") == "9"
     assert field(node: node, name: "type") == ""
     assert field(node: "!DIFile(filename: \"C:\\5Cw\\5Cst.h\", directory: \"\")", name: "filename") == "C:\\w\\st.h"
+
+    # Defect 3212: a backslash LLVM writes `\\`, before two hex digits too.
+    kits = "!DIFile(filename: \"C:\\\\Windows Kits\\\\10\\\\Include\\\\ucrt\\\\wchar.h\", directory: \"\")"
+    assert field(node: kits, name: "filename") == "C:\\Windows Kits\\10\\Include\\ucrt\\wchar.h"
+    assert unescaped("a\\\\b\\41\\22q") == "a\\bA\"q"
     assert dbg_of("@counter = internal global i64 0, align 8, !dbg !33") == "!33"
     assert name_at("ptr @st_init, ptr null", from: 5) == "st_init"
