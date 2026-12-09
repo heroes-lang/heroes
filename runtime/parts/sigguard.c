@@ -1388,8 +1388,7 @@ __attribute__((unused)) static bool hero_stack_anchor_find(uintptr_t fp, uintptr
     for (int step = 0; step < 4096; step += 1) {
         if ((fp & 15) != 0 || fp < lo || hi - fp < 16) return false;
         if (fp >= range_lo && fp < range_hi) return false;
-        const volatile uintptr_t *rec = (const volatile uintptr_t *)fp;
-        uintptr_t next = rec[0], ret = rec[1];
+        uintptr_t next = hero_stack_word(fp), ret = hero_stack_word(fp + sizeof(uintptr_t));
         if (!hero_stack_called(ret)) return false;
         if (fp >= range_hi) {
             *at = fp;
@@ -1416,8 +1415,7 @@ __attribute__((unused)) static bool hero_stack_anchor_find(uintptr_t fp, uintptr
 __attribute__((unused)) static bool hero_stack_anchor_moved(const HeroSignalStack *own, uintptr_t at, uintptr_t w0,
                                                             uintptr_t w1) {
     if (own != NULL && own->hi > own->lo && at >= own->lo && own->hi - at >= 16) {
-        const volatile uintptr_t *rec = (const volatile uintptr_t *)at;
-        return rec[0] != w0 || rec[1] != w1;
+        return hero_stack_word(at) != w0 || hero_stack_word(at + sizeof(uintptr_t)) != w1;
     }
     uintptr_t a = 0, b = 0;
     if (hero_signal_word(at, &a) && hero_signal_word(at + sizeof(uintptr_t), &b)) return a != w0 || b != w1;
@@ -1808,13 +1806,13 @@ static inline __attribute__((always_inline)) void hero_callback_asked(const char
     /* The first record C's own may be the one at its stack pointer, so the
      * climb starts one byte below it; a thunk's names the next above it. */
     uintptr_t fp = direct ? at - 1 : at;
-    uintptr_t next = direct ? link : ((const uintptr_t *)at)[0];
+    uintptr_t next = direct ? link : hero_stack_word(at);
     for (int up = 0; up < HERO_SIGNAL_WALK; up += 1) {
         if (next <= fp || next > top || (next & (sizeof(uintptr_t) - 1)) != 0) return;
-        uintptr_t above = ((const uintptr_t *)next)[1] ^ HERO_SIGNAL_MASK;
+        uintptr_t above = hero_stack_word(next + sizeof(uintptr_t)) ^ HERO_SIGNAL_MASK;
         if (above == plain || above == info) hero_signal_refuse(what, HERO_SIGNAL_CALLED);
         fp = next;
-        next = ((const uintptr_t *)fp)[0];
+        next = hero_stack_word(fp);
     }
 }
 

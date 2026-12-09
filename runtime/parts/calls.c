@@ -484,8 +484,8 @@ static void hero_calls_walk(uintptr_t fp, uintptr_t lo, uintptr_t hi, uintptr_t 
             return;
         }
         if (fp < lo || fp >= hi || hi - fp < 2 * sizeof(uintptr_t) || (fp & (sizeof(uintptr_t) - 1)) != 0) return;
-        uintptr_t next = ((const uintptr_t *)fp)[0];
-        uintptr_t ret = hero_calls_plain(((const uintptr_t *)fp)[1]);
+        uintptr_t next = hero_stack_word(fp);
+        uintptr_t ret = hero_calls_plain(hero_stack_word(fp + sizeof(uintptr_t)));
         if (ret == 0) return;
         uintptr_t file = 0;
         const char *sym = hero_calls_symbol(ret - 1, &file);

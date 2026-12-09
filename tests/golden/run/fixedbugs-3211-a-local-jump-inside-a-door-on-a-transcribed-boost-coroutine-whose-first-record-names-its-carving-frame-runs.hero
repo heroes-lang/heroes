@@ -1,0 +1,26 @@
+# Added 2026-12-09, defect 3211, lane c-runtime: a callback calls a door that
+# switches into a coroutine Boost.Context's own switch made (transcribed) on a
+# stack carved from a frame of C's, and the coroutine recovers by a local jump
+# of C's own. Symptom: under `--sanitize` on Linux arm64 and this Mac,
+# AddressSanitizer's *stack-buffer-overflow*, a read of 8 bytes in
+# `hero_cb_from` from the jump's hook. Cause: the hook's walk of frame records
+# read, instrumented, the word the coroutine's first record names, which
+# `make_fcontext` left as the stack's bytes held it, an address in the carving
+# array's right redzone (`fixedbugs-3211-a-transcribed-boost-coroutine-whose-first-record-names-its-carving-frame.h`);
+# the walk reads its words uninstrumented now
+# (`runtime/parts/stack.c`, `hero_stack_word`). The deterministic twin of
+# `run/fixedbugs-2919-a-timer-whose-handler-switches-into-its-own-transcribed-boost-coroutine-carved-from-the-runners-frame-that-recovers-by-a-local-jump-runs`,
+# which met the word by chance. Windows by name (`sys/mman.h`).
+extern "fixedbugs-3211-a-transcribed-boost-coroutine-whose-first-record-names-its-carving-frame.h"
+    function cf_run(shape: i32, cb: (function(i64) -> i64)) -> i64
+    function cf_door() -> i64
+
+# 0 enters the coroutine through the door: its one recovery, and 100.
+function answer(n: i64) -> i64
+    if n == 0
+        return cf_door() + 100
+
+    return n * 10
+
+function main()
+    print("carved: ", cf_run(shape: 1, cb: answer))

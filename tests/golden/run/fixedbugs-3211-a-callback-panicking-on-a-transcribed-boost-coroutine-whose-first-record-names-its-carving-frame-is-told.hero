@@ -1,0 +1,27 @@
+# Added 2026-12-09, defect 3211, lane c-runtime: the program's function, called
+# by C from a coroutine Boost.Context's own switch made (transcribed) on a
+# stack carved from a frame of C's, indexes past its array. Symptom: under
+# `--sanitize`, the panic told and then AddressSanitizer's
+# *stack-buffer-overflow* in `hero_calls_walk`, the panic's walk of the calls
+# that led to it (this Mac), or before it in `hero_callback_asked` (Linux
+# arm64). Cause: both walks of frame records read, instrumented, the word the
+# coroutine's first record names, which `make_fcontext` left as the stack's
+# bytes held it, an address in the carving array's right redzone
+# (`fixedbugs-3211-a-transcribed-boost-coroutine-whose-first-record-names-its-carving-frame.h`);
+# the walks read their words uninstrumented now
+# (`runtime/parts/stack.c`, `hero_stack_word`). Windows by name
+# (`sys/mman.h`).
+extern "fixedbugs-3211-a-transcribed-boost-coroutine-whose-first-record-names-its-carving-frame.h"
+    function cf_run(shape: i32, cb: (function(i64) -> i64)) -> i64
+    function cf_door() -> i64
+
+# -1 reads past the two values.
+function answer(n: i64) -> i64
+    if n == 0
+        return cf_door() + 100
+
+    xs = [5, 6]
+    return xs[1 - n] * 10 + n
+
+function main()
+    print("carved: ", cf_run(shape: 4, cb: answer))

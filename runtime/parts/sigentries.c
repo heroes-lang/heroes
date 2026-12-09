@@ -381,8 +381,7 @@ static void hero_sig_range_leaving(const HeroSignalStack *own, uintptr_t here) {
     uintptr_t fp = here;
     for (int step = 0; step < 4096; step += 1) {
         if ((fp & 15) != 0 || fp < lo || hi - fp < 16) return;
-        const volatile uintptr_t *rec = (const volatile uintptr_t *)fp;
-        uintptr_t next = rec[0], ret = rec[1];
+        uintptr_t next = hero_stack_word(fp), ret = hero_stack_word(fp + sizeof(uintptr_t));
         if (hero_sig_base_return(ret)) {
             atomic_store(&hero_sig_stack_base_w0[i], next);
             atomic_store(&hero_sig_stack_base_w1[i], ret);
@@ -433,7 +432,7 @@ static void hero_sig_ranges_seen(const HeroSignalStack *own, uintptr_t sp, uintp
         uintptr_t at = fp;
         for (int step = 0; step < 4096 && at >= l && at < h; step += 1) {
             if ((at & 15) != 0 || h - at < 16) break;
-            uintptr_t next = ((const volatile uintptr_t *)at)[0];
+            uintptr_t next = hero_stack_word(at);
             if (next >= h && next < own->hi && (next & 15) == 0) {
                 atomic_store_explicit(&hero_sig_stack_gone[i], 1, memory_order_relaxed);
                 break;

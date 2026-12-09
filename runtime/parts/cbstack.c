@@ -1863,14 +1863,14 @@ __attribute__((unused, noinline)) static HeroCbDoor *hero_cb_reached_from(HeroCb
         if (next <= fp) return NULL;
         fp = next;
         if (fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) return NULL;
-        next = ((const uintptr_t *)fp)[0];
+        next = hero_stack_word(fp);
     }
 }
 
 /* From the frame record at `fp`, itself inside the range. */
 __attribute__((unused)) static HeroCbDoor *hero_cb_reached_in(HeroCbThread *t, uintptr_t fp, uintptr_t lo, uintptr_t hi) {
     if (fp < lo || fp + 2 * sizeof(uintptr_t) > hi || (fp & (sizeof(uintptr_t) - 1)) != 0) return NULL;
-    return hero_cb_reached_from(t, ((const uintptr_t *)fp)[0], fp, lo, hi);
+    return hero_cb_reached_from(t, hero_stack_word(fp), fp, lo, hi);
 }
 
 /* From a callback's own entry: its record's first word, above C's stack
@@ -4619,7 +4619,7 @@ static HeroCbFrom hero_cb_from(HeroCbThread *t, uintptr_t fp) {
     for (int step = 0; step < HERO_CB_WALK_STEPS; step += 1) {
         if ((fp < lo || fp >= hi) && !hero_cb_walk_stack(t, who, n, fp, &lo, &hi)) return f;
         if ((fp & (sizeof(uintptr_t) - 1)) != 0 || fp + 2 * sizeof(uintptr_t) > hi) return f;
-        uintptr_t next = ((const uintptr_t *)fp)[0];
+        uintptr_t next = hero_stack_word(fp);
         for (int i = 0; i < doors; i += 1) {
             if (*asked[i]->rec_at == next) {
                 f.kind = HERO_CB_FROM_DOOR;

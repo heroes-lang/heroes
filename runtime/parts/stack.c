@@ -117,6 +117,29 @@
 #  define HERO_STACK_GUARD_YIELDS_TO_ASAN 1
 #endif
 
+/* ONE WORD OF A FRAME RECORD A WALK CLIMBS (defect 3211), read the one way
+ * every walk of frame records outside the few never instrumented whole reads
+ * one (this file's, `parts/calls.c`'s, `parts/sigguard.c`'s,
+ * `parts/sigentries.c`'s, `parts/rebind_entries.c`'s and `parts/cbstack.c`'s).
+ * Each walk bounds what it reads by a stack's own range, so the word is
+ * mapped; but a chain may name any word of that range, a record whose frame
+ * is gone or one no frame wrote, and AddressSanitizer holds the words between
+ * another frame's locals poisoned. Boost.Context's `make_fcontext` leaves the
+ * frame pointer its first jump loads unwritten on arm64, so a coroutine's
+ * first record names whatever its stack's bytes held; on a stack carved from
+ * a frame's own array that was an address in the array's right redzone, and
+ * the instrumented read stopped a correct program under `--sanitize`, a jump's
+ * hook (`hero_cb_from`), a callback's entry (`hero_callback_asked`), its
+ * decision under a door (`hero_cb_reached_from`) and a panic's calls
+ * (`hero_calls_walk`), each where the C library's own switch left the word
+ * (`run/fixedbugs-3211-*`, this Mac and Linux arm64). Not instrumented, the
+ * read is a load and nothing more; clang inlines no function whose sanitizers
+ * differ from its caller's, so a walk's reads of the runtime's own records stay
+ * checked. Volatile, as the walks made inside a signal read their words. */
+__attribute__((unused, no_sanitize("address"))) static uintptr_t hero_stack_word(uintptr_t at) {
+    return *(const volatile uintptr_t *)at;
+}
+
 /* The low addresses this platform will not map, so a fault in them is a
  * dereference of a null pointer plus an offset and never a wild address.
  *
@@ -717,8 +740,8 @@ static const char *hero_stack_blame_in(uintptr_t pc, uintptr_t fp, uintptr_t lr,
     }
     for (int i = 0; i < 64; i++) {
         if (fp < lo - HERO_STACK_WINDOW || fp + 16 > hi || (fp & 7) != 0) break;
-        uintptr_t next_fp = *(uintptr_t *)fp;
-        uintptr_t ret = *(uintptr_t *)(fp + 8);
+        uintptr_t next_fp = hero_stack_word(fp);
+        uintptr_t ret = hero_stack_word(fp + 8);
         if (ret == 0) break;
         const char *caller = hero_stack_symbol(ret - 1);
         if (hero_stack_is_heroes(caller)) return caller;
@@ -1284,15 +1307,15 @@ static int hero_stack_names(uintptr_t pc, uintptr_t fp, uintptr_t lr, uintptr_t 
     uintptr_t first_ret = 0;
     const char *own = hero_stack_symbol(pc);
     if (hero_stack_is_heroes(own)) out[n++] = own;
-    if (fp >= lo - HERO_STACK_WINDOW && fp + 16 <= hi && (fp & 7) == 0) first_ret = *(uintptr_t *)(fp + 8);
+    if (fp >= lo - HERO_STACK_WINDOW && fp + 16 <= hi && (fp & 7) == 0) first_ret = hero_stack_word(fp + 8);
     if (lr != 0 && lr != first_ret) {
         const char *caller = hero_stack_symbol(lr - 1);
         if (hero_stack_is_heroes(caller)) out[n++] = caller;
     }
     for (int i = 0; i < 64 && n < HERO_STACK_SEEN; i++) {
         if (fp < lo - HERO_STACK_WINDOW || fp + 16 > hi || (fp & 7) != 0) break;
-        uintptr_t next_fp = *(uintptr_t *)fp;
-        uintptr_t ret = *(uintptr_t *)(fp + 8);
+        uintptr_t next_fp = hero_stack_word(fp);
+        uintptr_t ret = hero_stack_word(fp + 8);
         if (ret == 0) break;
         const char *caller = hero_stack_symbol(ret - 1);
         if (hero_stack_is_heroes(caller)) out[n++] = caller;
@@ -1475,7 +1498,7 @@ static int hero_stack_climbs(uintptr_t fp, uintptr_t lo, uintptr_t hi) {
     for (long i = 0; i < HERO_STACK_CLIMB; i++) {
         if (fp >= lo) return fp + 16 <= hi;
         if ((fp & 7) != 0) return 0;
-        uintptr_t next = *(uintptr_t *)fp;
+        uintptr_t next = hero_stack_word(fp);
         if (next <= fp || next - fp >= HERO_STACK_WINDOW) return 0;
         fp = next;
     }

@@ -1580,6 +1580,22 @@ function unbuildable_on_windows() -> [Skip]
             name: "tests/golden/run/fixedbugs-3044-a-sender-paced-by-its-handler-never-nests-handlers-inside-the-runtimes-return.hero",
             why: PACED_SIGNALS_ON_WINDOWS
         )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3211-a-callback-c-calls-on-a-transcribed-boost-coroutine-whose-first-record-names-its-carving-frame-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3211-a-callback-c-calls-under-a-door-on-a-transcribed-boost-coroutine-whose-first-record-names-its-carving-frame-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3211-a-callback-panicking-on-a-transcribed-boost-coroutine-whose-first-record-names-its-carving-frame-is-told.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
+        Skip(
+            name: "tests/golden/run/fixedbugs-3211-a-local-jump-inside-a-door-on-a-transcribed-boost-coroutine-whose-first-record-names-its-carving-frame-runs.hero",
+            why: POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS
+        )
     ]
 
 # Why the program at `source` is not built on this machine: one of
@@ -2220,7 +2236,12 @@ test "every program Windows cannot build is a file that exists, skipped there al
     # system call installed dropping an array inside a drop: its unit refused
     # at defect 2522's raw install's `sys/syscall.h` not found by `zig cc`
     # 0.15.2 for both Windows targets, on 2026-12-05 (`RAW_SYSCALL_ON_WINDOWS`).
-    assert unbuildable_on_windows().len() == 318
+    # Then the 4 of lane c-runtime (defect 3211), a coroutine Boost.Context's
+    # switch made, transcribed, on a stack carved from a frame of C's: their
+    # one header refused at the transcription's `sys/mman.h` not found by `zig
+    # cc` 0.15.2 for both Windows targets, the header alone, on 2026-12-09
+    # (`POSIX_PAGES_AND_CONTEXTS_ON_WINDOWS`).
+    assert unbuildable_on_windows().len() == 322
 
     for one in unbuildable_on_windows()
         assert strings.has_prefix(s: one.name, prefix: "tests/golden/run/")
