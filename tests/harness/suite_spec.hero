@@ -439,7 +439,8 @@ function run_all(scratch: str, compiler: str) -> report.Report?
 # The grammar's `use` rule run on the lines the parser reads `as` on, a
 # package's mark among them (panel 235's R1), and on two it refuses, where
 # `as` is no mark: a rule that stopped at the `<` would show a renamed
-# package's `as` as a name.
+# package's `as` as a name. And on three lines without `as`, whose path it
+# paints whole as well.
 function use_painted(@r: report.Report)
     grammar = read_file(GRAMMAR)
 
@@ -470,6 +471,17 @@ function use_painted(@r: report.Report)
     for line in ["use < json >/parse as p", "use <json/parse> as p"]
         if paints_as(rules, line: line)
             wrong @ wrong.push("the parser refuses `" + line + "`, and the grammar paints its `as` as a mark")
+
+    # A line without `as` is the same rule's, its path painted whole as on a
+    # line with it: until 2026-12-09 only a line renaming its module matched,
+    # so one form was painted two ways.
+    for line in ["use geom", "use syntax/decl", "use <json>/parse"]
+        got = textmate.painted(rules: rules, text: line)
+
+        if got.is_err() || got.must().reach != line.len()
+            wrong @ wrong.push(
+                "the grammar's `use` rule does not paint the path of `" + line + "` whole, as it does on a line with `as`"
+            )
 
     if wrong.len() == 0
         report.keep_pass(@r)

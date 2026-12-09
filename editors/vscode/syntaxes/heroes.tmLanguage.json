@@ -66,8 +66,8 @@
       "name": "keyword.control.hero"
     },
     "use": {
-      "comment": "`as` is a contextual word (`compiler/keywords.hero`'s `contextual()`), read by the parser only after a `use` line's path (spec § 1, `Use`), so it is painted only there: a column-0 `use`, its path, a space, then `as`. The path may open with a package's mark, `<json>/`, every part touching (panel 235's R1), and is painted whole with it. Anywhere else `as` is a name. A `use` line without `as` is painted by #keyword.",
-      "match": "^(use)\\s+((?:<[A-Za-z_][A-Za-z0-9_]*>/)?[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)\\s+(as)\\b",
+      "comment": "A column-0 `use` and its path (spec § 1, `Use`), the path painted whole as a module's name, a package's mark `<json>/` with it, every part touching (panel 235's R1). `as` is a contextual word (`compiler/keywords.hero`'s `contextual()`), read by the parser only after that path, so it is painted only there: the path, a space, then `as`. Anywhere else `as` is a name. Until 2026-12-09 the rule matched only a line with `as`, so a path was painted a module's name on the lines that renamed it and as nothing on the others, one form two ways.",
+      "match": "^(use)\\s+((?:<[A-Za-z_][A-Za-z0-9_]*>/)?[A-Za-z_][A-Za-z0-9_]*(?:/[A-Za-z_][A-Za-z0-9_]*)*)(?:\\s+(as)\\b)?",
       "captures": {
         "1": { "name": "keyword.control.use.hero" },
         "2": { "name": "entity.name.namespace.hero" },
