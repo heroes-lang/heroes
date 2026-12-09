@@ -287,6 +287,47 @@ function kinds_told(w: Watch, ms: i64) -> [i64]
 
     return told
 
+# The kinds of the first `most` events the watch holds, each taken without
+# waiting, fewer where it holds fewer; a failure ends the list with -1 and its
+# kind. It takes no more than `most`, so a change told while it takes stays
+# for the next read (defect 3207).
+#
+# - `w`: the watch read; it stays open.
+# - `most`: the events taken at most.
+function kinds_taken(w: Watch, most: i64) -> [i64]
+    numbers: [i64] @= [0, 0, 0, 0]
+    text: [u8] @= []
+    taken: [i64] @= []
+
+    for _ in range(from: 0, to: 4096)
+        text @ text.push(0)
+
+    while taken.len() < most
+        got = next(w, limit_ns: 0, @numbers, numbers_count: 4, @text, text_count: 4096)
+
+        if got == 0
+            break
+
+        if got < 0
+            taken @ taken.push(-1)
+            taken @ taken.push(last_error())
+            break
+        taken @ taken.push(numbers[0])
+
+    return taken
+
+# Whether two overflows stand side by side in `kinds`, which the watch never
+# tells: a full room with an overflow at its end takes nothing more, and an
+# emptied one takes an event before it can be full again.
+#
+# - `kinds`: the kinds told, in their order.
+function overflows_side_by_side(kinds: [i64]) -> bool
+    for at in range(from: 1, to: kinds.len())
+        if kinds[at] == HERO_WATCH_OVERFLOW && kinds[at - 1] == HERO_WATCH_OVERFLOW
+            return true
+
+    return false
+
 # What a read with a buffer of four bytes answers of the first event naming a
 # path `want` bytes long, which that read leaves first, telling its lengths
 # in `numbers`: every event before it naming a path of another length is
@@ -461,7 +502,7 @@ test "hero_watch next: a write, a rename and a removal, each told within two sec
     _ = close(@w)
     _ = fs.remove_all(root).is_err()
 
-test "hero_watch next: room for 4 and 40 files made, nothing taken: four events and one overflow stand where the rest were lost"
+test "hero_watch next: room for 4 and 40 files made: four events and one overflow stand where the rest were lost, and a place a take frees takes what is told after it (defect 3207)"
     root = scratch("overflow")
     w @= open(root, flags: 0, most: 4)
 
@@ -470,7 +511,9 @@ test "hero_watch next: room for 4 and 40 files made, nothing taken: four events 
 
     # The system tells the changes when it tells them: the test waits until
     # the room and its overflow stand, or a deadline on the monotonic clock
-    # passes, never a guessed time nor a count of asks (defect 2926).
+    # passes, never a guessed time nor a count of asks (defect 2926). A full
+    # room with an overflow at its end takes nothing more until an event is
+    # taken, so the five stand however late the rest are told.
     standing @= count(w)
     deadline = fixture.wait_deadline()
 
@@ -478,15 +521,30 @@ test "hero_watch next: room for 4 and 40 files made, nothing taken: four events 
         standing @ count(w)
 
     assert count(w) == 5
-    told = kinds_told(w, ms: 0)
-    assert told.len() == 5
-    assert told[4] == HERO_WATCH_OVERFLOW
-    assert told.filter(is_overflow).len() == 1
+
+    # Each take frees a place, and a change told after it stands behind the
+    # overflow: reading until none waited read seven under load where five
+    # stood, and reads seven each time a file is made between two takes
+    # (defect 3207). So the test takes two, makes a file, waits until a freed
+    # place holds an event, and reads the room by what it holds: the two left
+    # of the four it took, the overflow where the rest were lost, then one told
+    # after.
+    first = kinds_taken(w, most: 2)
+    fs.touch(root + "/late").must()
+    refilled = fixture.wait_deadline()
+    standing @ count(w)
+
+    while standing < 4 && fixture.patient(refilled)
+        standing @ count(w)
+
+    rest = kinds_taken(w, most: 4)
+    assert first.len() == 2 && !holds(first, x: HERO_WATCH_OVERFLOW) && !holds(first, x: -1)
+    assert rest.len() == 4 && rest[0] != HERO_WATCH_OVERFLOW && rest[1] != HERO_WATCH_OVERFLOW
+    assert rest[2] == HERO_WATCH_OVERFLOW && rest[3] != HERO_WATCH_OVERFLOW && !holds(rest, x: -1)
+    later = kinds_told(w, ms: 0)
+    assert !holds(later, x: -1) && !overflows_side_by_side(later)
     _ = close(@w)
     _ = fs.remove_all(root).is_err()
-
-function is_overflow(kind: i64) -> bool
-    return kind == HERO_WATCH_OVERFLOW
 
 test "hero_watch next: the watched folder removed is told gone, and then the watch has ended"
     root = scratch("gone")
