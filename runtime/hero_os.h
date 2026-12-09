@@ -631,6 +631,17 @@ void hero_write_out(HeroStr text);
 #define HERO_STR_NOT_TEXT 2
 HeroStr hero_str_try_from_cstr(const char *p, int64_t *status);
 
+/* The same conversion, the C string read through the cell that holds it, so
+ * the null test is this door's (panel 269, the author's *1b* of 2026-12-09).
+ * The Tier-2 library's `validated` hands its `cstr` here as `@cell`: what
+ * crosses is the cell's address, never null, which the emitter's guard
+ * leaves alone (`guard_arguments` passes an `@` argument as it is), where a
+ * `cstr` handed by value is guarded and aborts on NULL before any C could
+ * ask. Until that day `validated` asked `c == nullptr` in Heroes, and
+ * `nullptr` is no `cstr`'s null since panel 269, in the library as in every
+ * program. The door reads the cell and never writes it. */
+HeroStr hero_str_try_from_cstr_cell(const char *const *cell, int64_t *status);
+
 /* -- what the program was compiled from (panel 222's R1) ------------------
  * Sixteen characters, the key of the modules a program's root reaches, the
  * library compiled into it and the runtime it links, which the emitter writes

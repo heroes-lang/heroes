@@ -645,6 +645,7 @@
 #pragma push_macro("hero_str_try_from_array")
 #pragma push_macro("hero_str_try_from_bytes")
 #pragma push_macro("hero_str_try_from_cstr")
+#pragma push_macro("hero_str_try_from_cstr_cell")
 #pragma push_macro("hero_test_index")
 #pragma push_macro("hero_thread_begin")
 #pragma push_macro("hero_thread_box_free")

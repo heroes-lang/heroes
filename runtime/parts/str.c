@@ -469,6 +469,16 @@ HeroStr hero_str_try_from_cstr(const char *p, int64_t *status) {
     return r;
 }
 
+/* The conversion above, the C string read through its cell (panel 269, the
+   author's 1b of 2026-12-09): the library's `validated` hands its `cstr` as
+   `@cell`, an address never null and never guarded, so the NULL it holds
+   reaches the test above instead of the runtime's guard on a `cstr` handed by
+   value. A cell that is itself NULL came from no Heroes call, and is told. */
+HeroStr hero_str_try_from_cstr_cell(const char *const *cell, int64_t *status) {
+    if (cell == NULL) hero_panic("hero_str_try_from_cstr_cell: NULL cell from C");
+    return hero_str_try_from_cstr(*cell, status);
+}
+
 /* **A FIXED RUN OF BYTES, whose end the caller states** (panel 162,
    M-readable-bytes). `hero_str_try_from_cstr` above is this function with one
    line different — its line 304 is `size_t n = strlen(p);` — and that one line

@@ -136,29 +136,6 @@ function adopts(c: state.Checker, a: ast.Ast, decls: [ast.Decl], id: i64, offere
             .case_ty | .failure | .generic | .error             => false
     return true
 
-# `adopts`, asked where the expression stands. Inside the Heroes library, and
-# only there, a `cstr` adopts `nullptr` as well: the library's `validated` is
-# where the language asks whether a `cstr` C handed back is null, the question
-# `null_cstr` answers (panel 089), in Heroes because the runtime's guard aborts
-# on a null `cstr` before any C could ask it. No program reaches that text, and
-# keeping it byte for byte keeps the library every program compiles in
-# unchanged (panel 269). The route not taken, a runtime door reading the
-# `cstr` through its place, rewrites the library's text, which 1,511 of the
-# 1,512 blessed emissions and every `emit` golden carry (`git grep -l`,
-# 2026-12-08).
-function adopts_in(c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], id: i64, offered: i64) -> bool
-    if adopts(c, a, decls, id: id, offered: offered)
-        return true
-
-    if !source.is_library(s, a.exprs[id].span.start) || table.get(c.out.types, offered) != .cstr
-        return false
-
-    return match a.exprs[id].kind
-        .null_ptr                                                                   => true
-        .int_lit | .char_lit | .float_lit | .str_lit | .interp | .bool_lit | .name  => false
-        .hole | .unary | .binary | .field | .field_name | .index | .call | .method  => false
-        .variant_case | .array | .map | .try_expr | .if_expr | .match_expr | .error => false
-
 ## The value a literal denotes
 
 # A sign and a u64 magnitude — wide enough for every width's top and

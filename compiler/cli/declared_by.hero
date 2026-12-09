@@ -300,7 +300,11 @@ test "the Heroes library binds only names its group's header declares, asked of 
     s = source.with_library(name: "t.hero", user: text, library: library_source.text())
     parsed = parse.parse_source(s)
     bound = bindings_of(s, parsed.decls, modules: [source.LIBRARY_MODULE], library: true)
-    assert bound.len() == 12
+
+    # Thirteen since panel 269's *1b* (2026-12-09): `validated` binds
+    # `HERO_STR_NULL` and `hero_str_try_from_cstr_cell` where it bound
+    # `hero_str_try_from_cstr`.
+    assert bound.len() == 13
     assert bindings_of(s, parsed.decls, modules: [source.LIBRARY_MODULE], library: false).len() == 0
     asked: [ladder.Asked] @= []
 
