@@ -75,7 +75,7 @@
       }
     },
     "extern": {
-      "comment": "An `extern` group (spec § 13, `Extern`): a column-0 `extern` line and the lines below it, up to the first line whose first character is neither a space nor `#`, so a blank line or a column-0 comment does not end it, the same rule `site/src/lib/highlight.ts` follows. `layer` is painted only right after the header's string on the `extern` line, and `link` and `pkgconfig` only after that string or that `layer` (panel 260); the group's other contextual words only on its indented lines (#extern-member).",
+      "comment": "An `extern` group (spec § 13, `Extern`): a column-0 `extern` line and the lines below it, up to the first line whose first character is neither a space nor `#`, so a blank line or a column-0 comment does not end it, the same rule `site/src/lib/highlight.ts` follows. `layer` is painted only right after the header's string on the `extern` line, and `link` and `pkgconfig` only after that string or that `layer` (panel 260); the group's other contextual words only on its indented lines (#extern-member, #extern-function, #extern-mark).",
       "begin": "^(extern)\\b(?:\\s+(\"(?:[^\"\\\\]|\\\\.)*\")(?:\\s+(layer)\\b)?(?:\\s+(link|pkgconfig)\\b)?)?",
       "beginCaptures": {
         "1": { "name": "keyword.control.extern.hero" },
@@ -90,16 +90,32 @@
       ]
     },
     "extern-member": {
-      "comment": "One indented line of an `extern` group, where the parser reads the marks of `Member` and `CParam` (spec § 13): each painted unless the next character that is not a space is `:`, so a parameter or a field named `owned` stays a name. These are the eleven contextual words besides `as`, `layer`, `link` and `pkgconfig`.",
+      "comment": "One indented line of an `extern` group, where the parser reads the marks of `Member` and `CParam` (spec § 13), painted by #extern-mark. A member function's line is #extern-function's, tried before `$self`: until 2026-12-09 `$self` came first on that line, #declaration's function region took it whole, and that region knows `lent` alone, so every `owned`, `consumes`, `acquires`, `borrows`, `transfers`, `retains`, `when` and `counted_by` a group's function wrote was painted as a name: 117 of them that day over `examples/`, `rebel/examples/` and a fifth of `tests/golden/run/`, each a mark by the parser (renamed, its file no longer parses), and the site painted every one.",
       "begin": "^(?=[ ]+\\S)",
       "end": "$",
       "patterns": [
-        {
-          "match": "\\b(tag|partial|owned|counted_by|lent|consumes|acquires|borrows|transfers|retains|when)\\b(?!\\s*:)",
-          "name": "keyword.other.contextual.hero"
-        },
+        { "include": "#extern-function" },
+        { "include": "#extern-mark" },
         { "include": "$self" }
       ]
+    },
+    "extern-function": {
+      "comment": "A function of an `extern` group: the kind and the name painted as #declaration paints them, and the rest of the line, the parameters' and the result's marks, by #extern-mark.",
+      "begin": "^\\s*(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "beginCaptures": {
+        "1": { "name": "storage.type.declaration.hero" },
+        "2": { "name": "entity.name.function.hero" }
+      },
+      "end": "$",
+      "patterns": [
+        { "include": "#extern-mark" },
+        { "include": "$self" }
+      ]
+    },
+    "extern-mark": {
+      "comment": "The eleven contextual words of a group's members besides `as`, `layer`, `link` and `pkgconfig`, each painted unless the next character that is not a space is `:`, so a parameter or a field named `owned` stays a name.",
+      "match": "\\b(tag|partial|owned|counted_by|lent|consumes|acquires|borrows|transfers|retains|when)\\b(?!\\s*:)",
+      "name": "keyword.other.contextual.hero"
     },
     "rest-zero": {
       "comment": "`rest` and `zero` are contextual words (`compiler/keywords.hero`'s `contextual()`), read by the parser together and in one place: a labelled argument whose label is `rest` and whose value is the bare name `zero`, ending a call's list, is the words that end a construction of a group's record (spec § 13, `compiler/parse/rest_words.hero`). So both are painted only there: after a `(` or a `,`, or opening a line of a broken list, and before a `,`, a `)`, a comment or the line's end, which is where an argument whose value is a bare name ends. Anywhere else each is a name, `zero` a binding like any other (defect 401). A field or a parameter named `rest` whose type is called `zero` would be painted too, which a line alone cannot tell apart; no program in the repository has one.",
