@@ -1,0 +1,191 @@
+# Which modules of the compiler hand clang a word, read from what each
+# module does, never from a list of their names (design.md §4.19, §1.12;
+# defect 3204, 2026-12-09): the modules `cli/clang_jobs.hero`'s test holds to
+# `WORDS`, every flag literal of their code a word the line the edits of
+# `CCC_OVERRIDE_OPTIONS` are asked of holds (defect 2355).
+#
+# **A module hands clang its words where it runs clang, or hands them to one
+# that does.** Until defect 3204 the test read a module only where its code
+# held `"clang"` or `mode: ["-`: `cli/static_ask.hero` builds its words in
+# `words_of` and hands them to `order_trial.compiled`, holding neither, so
+# its `-Wstatic-in-inline` (defect 3177) stood on no line the edits were
+# asked of, and the test could not have said so. So a module is read where
+# its code holds either (`runs_clang`), and where it calls, handing `words:`,
+# a function or a record's constructor of a module that is read, through the
+# name its `use` line gives that module (`hands_words`), until no module more
+# is read. Read the day it was written by the same walk written apart, a
+# script of the lane's scratch: 73 modules of `compiler/cli` and
+# `compiler/emit` the two needles read, 107 this walk reads,
+# `static_ask` and `static_defined` among the 34 more, and of their flag
+# literals three no list held, two a `#pragma`'s warning group and one a
+# folder's suffix (`clang_jobs.NOT_WORDS`), beside `clang_jobs.hero`'s own
+# `SWIFT_WORDS`; this module's test ran red on the third, which the script
+# had missed by reading a function's name alone.
+#
+# **What it reads too much, said**: a call handing `words:` to a function of
+# a module that is read but that runs no clang with them, and a `words:`
+# inside a string of a call's arguments, read a module that hands clang
+# nothing, whose flag literals are then held to `WORDS` too; a word that is
+# no job's is named in `NOT_WORDS`. The safe direction: a module too many,
+# never one too few. **What it cannot see**: words handed under another
+# label than `words:` to a module that hands them to clang, as `mode:` is
+# for a runner; `mode: ["-` is the one such needle, kept.
+
+use bytes
+use cli/deps
+use cli/strings
+
+# Every module of `codes` (a path and its code, `code_of`'s) that hands clang
+# a word: the ones that run clang, then the ones that hand `words:` to a
+# function of one that is read, until none is added.
+function reaching(codes: {str: str}) -> {str: bool}
+    read: {str: bool} @= {}
+
+    # ORDER: by path, so the walk reads alike on every run.
+    paths = sort(keys(codes))
+
+    for path in paths
+        if runs_clang(codes[path].must())
+            read[path] @ true
+
+    grown: bool @= true
+
+    while grown
+        grown @ false
+
+        for path in paths
+            if read[path].is_err() && hands_words(code: codes[path].must(), read: read)
+                read[path] @ true
+                grown @ true
+
+    return read
+
+# Whether a module's code runs clang itself, or hands a runner a `mode:`
+# list of flags: the two needles the test read alone until defect 3204.
+function runs_clang(code: str) -> bool
+    return strings.holds(text: code, needle: "\"clang\"") || strings.holds(text: code, needle: "mode: [\"-")
+
+# Whether `code` calls a function of a module `read` holds, handing it
+# `words:`, through the name its `use` line gives that module: the last part
+# of its path, or the name after `as`.
+function hands_words(code: str, read: {str: bool}) -> bool
+    for line in deps.lines(code)
+        if strings.starts_with(text: line, prefix: "use ")
+            named = used(line)
+
+            if named.path != "" && !read["compiler/" + named.path + ".hero"].is_err() && called_with_words(code: code, alias: named.alias)
+                return true
+
+    return false
+
+# A `use` line's module path and the name the module is called by.
+record Used
+    path: str
+    alias: str
+
+function used(line: str) -> Used
+    rest = line.slice(from: 4, to: line.len())
+    path: str @= rest
+    alias: str @= ""
+    cut = locate(text: rest, needle: " as ", from: 0)
+
+    if cut >= 0
+        path @ rest.slice(from: 0, to: cut)
+        alias @ rest.slice(from: cut + 4, to: rest.len())
+    else
+        at: i64 @= rest.len()
+
+        while at > 0 && rest[at - 1] != '/'
+            at @ at - 1
+
+        alias @ rest.slice(from: at, to: rest.len())
+
+    if path.len() == 0 || alias.len() == 0
+        return Used(path: "", alias: "")
+    return Used(path: path, alias: alias)
+
+# Whether `code` calls `<alias>.<function>(` with `words:` among the
+# arguments between that parenthesis and the one closing it.
+function called_with_words(code: str, alias: str) -> bool
+    head = alias + "."
+    at: i64 @= locate(text: code, needle: head, from: 0)
+
+    while at >= 0
+        open: i64 @= at + head.len()
+
+        while open < code.len() && named_byte(code[open])
+            open @ open + 1
+
+        if (at == 0 || !named_byte(code[at - 1])) && open > at + head.len() && open < code.len() && code[open] == '('
+            close = closing(code, open: open)
+
+            if labelled(text: code.slice(from: open, to: close), label: "words:")
+                return true
+        at @ locate(text: code, needle: head, from: at + 1)
+
+    return false
+
+# Where the parenthesis opened at `open` closes, strings passed over; the
+# code's end where it does not.
+function closing(code: str, open: i64) -> i64
+    depth: i64 @= 0
+    at: i64 @= open
+    quoted: bool @= false
+
+    while at < code.len()
+        b = code[at]
+
+        if quoted && b == '\\'
+            at @ at + 1
+        else if b == '"'
+            quoted @ !quoted
+        else if !quoted && b == '('
+            depth @ depth + 1
+        else if !quoted && b == ')'
+            depth @ depth - 1
+
+            if depth == 0
+                return at + 1
+        at @ at + 1
+
+    return code.len()
+
+# Whether `text` holds `label` not as the end of a longer name.
+function labelled(text: str, label: str) -> bool
+    at: i64 @= locate(text: text, needle: label, from: 0)
+
+    while at >= 0
+        if at == 0 || !named_byte(text[at - 1])
+            return true
+        at @ locate(text: text, needle: label, from: at + 1)
+
+    return false
+
+# Whether a byte can stand in a name.
+function named_byte(b: u8) -> bool
+    return b >= 'a' && b <= 'z' || b >= 'A' && b <= 'Z' || b >= '0' && b <= '9' || b == '_'
+
+# The offset of `needle` in `text` at or after `from`, -1 for none
+# (`bytes.locate`, which asks a needle's first byte before the rest).
+function locate(text: str, needle: str, from: i64) -> i64
+    return bytes.locate(text: text, needle: needle, from: from).default(-1)
+
+## Tests
+
+# A runner, a module handing it `words:` by its path's name and one by an
+# alias across lines, one handing words to that one, read as the walk
+# reaches it, one calling the runner with other labels or another name
+# ending in its own, and one handing `words:` to a module that is not read.
+test "a module that hands words to a runner is read, by its use line's name, and one that hands it other things is not (defect 3204)"
+    codes: {str: str} = {
+        "compiler/cli/runner.hero": "use cli/process\n\nfunction run(words: [str])\n    process.run(program: \"clang\", words: words)\n"
+        "compiler/cli/hander.hero": "use cli/runner\n\nfunction ask()\n    runner.run(words: [\"-Wnew\"])\n"
+        "compiler/cli/aside.hero": "use cli/runner as r\n\nfunction ask(w: [str])\n    r.run(\n        words: w\n    )\n"
+        "compiler/cli/second.hero": "use cli/aside\n\nfunction ask()\n    aside.ask(words: [\"-Wother\"])\n"
+        "compiler/cli/other.hero": "use cli/runner\n\nfunction ask()\n    runner.text(of: \"x\")\n    myrunner.run(words: [])\n"
+        "compiler/cli/away.hero": "use cli/elsewhere\n\nfunction ask()\n    elsewhere.run(words: [\"-Wno\"])\n"
+    }
+    got = reaching(codes)
+    assert sort(keys(got)) == ["compiler/cli/aside.hero", "compiler/cli/hander.hero", "compiler/cli/runner.hero", "compiler/cli/second.hero"]
+    assert used("use cli/declared_ladder as ladder").alias == "ladder" && used("use emit/clang_place").alias == "clang_place"
+    assert closing("f(a, \"(\", g(b)) + 1", open: 1) == 15
