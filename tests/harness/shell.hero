@@ -1946,7 +1946,9 @@ test "fixedbugs: a HEROES_COMPILER or HEROES_RUNTIME that is not UTF-8 is named,
         substr: "env not_text: `HEROES_RUNTIME` is set, and its value is not UTF-8"
     )
 
-    # The same readers over values that are text, and over none.
+    # The same readers over values that are text, and over none. Over none the
+    # probe starts in `stub_folder`, so what it answers is the reading of the
+    # variables alone, whichever compilers the tree running this holds.
     good = run(
         scratch: scratch,
         program: "/bin/sh",
@@ -1955,14 +1957,20 @@ test "fixedbugs: a HEROES_COMPILER or HEROES_RUNTIME that is not UTF-8 is named,
     assert !good.is_err()
     assert strings.contains(s: good.must().out, substr: "compiler ok " + compiler + "\n")
     assert strings.contains(s: good.must().out, substr: "runtime ok rt\n")
+    here = stub_folder(scratch).must()
     unset = run(
         scratch: scratch,
         program: "/bin/sh",
-        words: ["/bin/sh", "-c", "unset HEROES_COMPILER HEROES_RUNTIME; exec \"$0\"", probe]
+        words: [
+            "/bin/sh"
+            "-c"
+            "p=\"$PWD/$0\"; cd \"$1\" && unset HEROES_COMPILER HEROES_RUNTIME && exec \"$p\""
+            probe
+            here
+        ]
     )
     assert !unset.is_err()
-    assert strings.contains(s: unset.must().out, substr: "compiler ok ")
-    assert strings.contains(s: unset.must().out, substr: "runtime ok \n")
+    assert unset.must().out == "compiler ok ./heroes\nruntime ok \nenv ok \n"
     assert !remove_tree(scratch).is_err()
 
 # DEFECT 316, held as a test (2026-10-04): a `HEROES_COMPILER` that is UTF-8
@@ -1988,10 +1996,37 @@ test "fixedbugs: a HEROES_COMPILER that names nothing is refused, never passed o
             substr: "compiler absent: HEROES_COMPILER is set to `" + value + "`, and no file is there, so it names no compiler"
         )
 
-    empty = run(scratch: scratch, program: "/bin/sh", words: ["/bin/sh", "-c", "HEROES_COMPILER= exec \"$0\"", probe])
+    here = stub_folder(scratch).must()
+    empty = run(
+        scratch: scratch,
+        program: "/bin/sh",
+        words: ["/bin/sh", "-c", "p=\"$PWD/$0\"; cd \"$1\" && HEROES_COMPILER= exec \"$p\"", probe, here]
+    )
     assert !empty.is_err()
-    assert strings.contains(s: empty.must().out, substr: "compiler ok ")
+    assert strings.contains(s: empty.must().out, substr: "compiler ok ./heroes\n")
     assert !remove_tree(scratch).is_err()
+
+# A folder under `scratch` where no tree of the compiler's sources stands and
+# the first place `some_compiler` looks holds a stub, so a probe started there
+# with no compiler named answers `./heroes`, the candidates asked and the
+# first that holds a compiler chosen, whatever the tree running it holds.
+#
+# **DEFECT 3209** (2026-12-09): the two tests above started their probe with
+# no compiler named from the tree itself, and asserted `compiler ok`. There
+# the answer is the first candidate built from the tree's sources, and the
+# CI's stage 2 is not one wherever the library differs from the seed's: a
+# compiler compiles in its own library, so stage 2 carries the seed's and
+# says another key (`sources_key.hero`). Round 268's 0baca4205 was the first
+# change to `compiler/library_source.hero` after the seed refresh
+# 604f28486, and from that push the probe refused `not_this_tree` on every
+# Unix leg of the CI, which names `HEROES_COMPILER` to the net's own tests,
+# while a tree holding a stage 3, built by stage 2, read them green. The
+# refusal was right, and the tests judged which compilers stood in the tree.
+function stub_folder(scratch: str) -> str?
+    here = scratch + "/no-tree"
+    mkdir_all(here)?
+    stub_named(path: here + "/heroes", says: "a stub standing for a compiler", scratch: scratch)?
+    return ok(here)
 
 # DEFECT 332, held as a test (2026-10-07): a compiler path naming a directory,
 # a file this machine will not start or a link to nothing is refused, saying
