@@ -8,7 +8,7 @@
  * the round trip (`assertRoundTrip`), which proves the colours changed no byte
  * and says nothing about whether they are right. The author's request of
  * 2026-10-21, meant as: *do for the site's highlighter what was done for the
- * editor's plugin*. So this asks the lexer itself, three ways.
+ * editor's plugin*. So this asks the lexer itself, four ways.
  *
  * - **Every program the site colours**, the `.hero` files under `examples/`
  *   and those of `rebel/examples/` that are no package's driver,
@@ -30,6 +30,10 @@
  *   `e` where the lexer reads it and `x` where it refuses it. This is where the
  *   editor's grammar is looser than the lexer (measured 2026-10-24, `\u{e9}`
  *   painted an escape and refused), and the site is not.
+ * - **Every word of the four tables where a name stands**, since 2026-12-09:
+ *   each keyword, word of another language, type word and contextual word
+ *   written after a dot, after `::` and before `(`, lexed, and painted as the
+ *   lexer reads it there, a keyword `k`, a refusal `x` and a name plain.
  *
  * WHAT IT CANNOT SEE: where a contextual word is a mark and where a name. The
  * lexer reads `lent`, `owned` or `as` as a word in either place and the parser
@@ -49,7 +53,7 @@ import { existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { absolute, readText, recordRead, repoRoot, walk } from './repo.ts';
 import { tokenize, type Token, type TokenKind } from './highlight.ts';
-import { bidiControls, contextual, typeWords } from './tables.ts';
+import { bidiControls, contextual, foreignWords, keywords, typeWords } from './tables.ts';
 
 const COMPILER = 'heroes';
 const SPEC_SUITE = 'tests/harness/suite_spec.hero';
@@ -348,9 +352,52 @@ function escapeParting(escape: Escape, code: number, program: string, at: number
   return '';
 }
 
+/* -- The words where a name stands ----------------------------------------- */
+
+interface Placed {
+  word: string;
+  /** After a dot, after `::`, or called, the word before `(`. */
+  place: '.' | '::' | '(';
+}
+
+/**
+ * Every word of the four tables written where only a name can stand, as a
+ * member after a dot and after `::` and as a function's name before `(`,
+ * generated rather than listed: the site leaves a member and a callee plain,
+ * and that holds only of a word the lexer reads as a name. Until 2026-12-09 it
+ * painted `x.match` and `x.null` plain, a keyword and a refusal to the lexer,
+ * and `u16(n)` as a type, and no program it colours holds the first two, so
+ * nothing could see them.
+ */
+function placedWords(): Placed[] {
+  const words = new Set([...keywords(), ...foreignWords(), ...typeWords(), ...contextual()]);
+  const out: Placed[] = [];
+  for (const word of [...words].sort()) for (const place of ['.', '::', '('] as const) out.push({ word, place });
+  return out;
+}
+
+/** The program a placed word is lexed in, and where the word stands in it. */
+function placedProgram(placed: Placed): { program: string; at: number } {
+  const head = `function main()\n    print(${placed.place === '.' ? 'x.' : placed.place === '::' ? 'P::' : ''}`;
+  return { program: `${head}${placed.word}${placed.place === '(' ? '(1)' : ''})\n`, at: head.length };
+}
+
+function placedParting(placed: Placed, asked: Asked, program: string, at: number): string {
+  const { token, start } = paintedAt(tokenize(program), at);
+  const what = placed.place === '(' ? `\`${placed.word}(\`` : `\`${placed.place}${placed.word}\``;
+  if (asked.code !== 0) {
+    return refusedAt(token, start, at) ? '' : `${what}: the lexer refuses it, and the site paints ${said(token)}`;
+  }
+  const lexed = (JSON.parse(asked.out) as LexToken[]).find((one) => one.line === 2 && one.text === placed.word);
+  if (lexed === undefined) return `${what}: the lexer reads no token \`${placed.word}\` there`;
+  if (lexed.kind !== 'ident' && !lexed.kind.startsWith('kw_')) return `${what}: the lexer reads ${lexed.kind}, which this check does not know`;
+  const want: TokenKind = lexed.kind === 'ident' ? 'ident' : 'k';
+  return start === at && token.text === placed.word && token.kind === want ? '' : `${what}: the lexer reads ${lexed.kind}, and the site paints ${said(token)}`;
+}
+
 /* -- The check ------------------------------------------------------------- */
 
-/** Ask all three questions; throws with every disagreement, and says what was held. */
+/** Ask all four questions; throws with every disagreement, and says what was held. */
 export function assertColouringLexed(): string {
   const heroes = compiler();
   const problems: string[] = [];
@@ -377,6 +424,7 @@ export function assertColouringLexed(): string {
   mkdirSync(dirname(scratch), { recursive: true });
   const forms = literalForms();
   const asked = escapes();
+  const placed = placedWords();
   try {
     for (const form of forms) {
       writeFileSync(scratch, formProgram(form).program);
@@ -388,6 +436,12 @@ export function assertColouringLexed(): string {
       const program = `${head}${escape.written}z")\n`;
       writeFileSync(scratch, program);
       const parting = escapeParting(escape, ask(heroes, ['lex', scratch]).code, program, head.length);
+      if (parting !== '') problems.push(parting);
+    }
+    for (const one of placed) {
+      const { program, at } = placedProgram(one);
+      writeFileSync(scratch, program);
+      const parting = placedParting(one, ask(heroes, ['lex', scratch, '--dump-tokens', '--json']), program, at);
       if (parting !== '') problems.push(parting);
     }
   } finally {
@@ -403,5 +457,5 @@ export function assertColouringLexed(): string {
         `  by the \`spec\` suite too, and both are wrong together.\n`
     );
   }
-  return `lexed: ${programs.length} programs, ${tokens} tokens as the lexer reads them; ${forms.length} literal forms and ${asked.length} escapes painted as it rules`;
+  return `lexed: ${programs.length} programs, ${tokens} tokens as the lexer reads them; ${forms.length} literal forms, ${asked.length} escapes and ${placed.length} words where a name stands painted as it rules`;
 }

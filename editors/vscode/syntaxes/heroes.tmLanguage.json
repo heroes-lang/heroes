@@ -113,8 +113,8 @@
       ]
     },
     "extern-mark": {
-      "comment": "The eleven contextual words of a group's members besides `as`, `layer`, `link` and `pkgconfig`, each painted unless the next character that is not a space is `:`, so a parameter or a field named `owned` stays a name.",
-      "match": "\\b(tag|partial|owned|counted_by|lent|consumes|acquires|borrows|transfers|retains|when)\\b(?!\\s*:)",
+      "comment": "The eleven contextual words of a group's members besides `as`, `layer`, `link` and `pkgconfig`, each painted unless the next character that is not a space is `:`, so a parameter or a field named `owned` stays a name, or the character before it is a dot or `::`, where it is a member's name, `m.tag`, as `site/src/lib/highlight.ts` reads it.",
+      "match": "(?<!\\.)(?<!::)\\b(tag|partial|owned|counted_by|lent|consumes|acquires|borrows|transfers|retains|when)\\b(?!\\s*:)",
       "name": "keyword.other.contextual.hero"
     },
     "rest-zero": {
@@ -157,8 +157,8 @@
       ]
     },
     "builtin-type": {
-      "comment": "spec/heroes-spec.md § Types, the whole table. This read `int|f64|bool|str|ptr|cstr` and so coloured a word the language does not have while leaving every sized integer plain: `i64` is what a program actually writes, and it was the one type never highlighted. `[T]`, `{K: V}` and `T?` are shapes rather than words and are built out of these. Since 2026-10-12 not after `.` or `::`, where the word is a field's name.",
-      "match": "(?<!\\.)(?<!::)\\b(i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|str|ptr|cstr)\\b",
+      "comment": "spec/heroes-spec.md § Types, the whole table. This read `int|f64|bool|str|ptr|cstr` and so coloured a word the language does not have while leaving every sized integer plain: `i64` is what a program actually writes, and it was the one type never highlighted. `[T]`, `{K: V}` and `T?` are shapes rather than words and are built out of these. Since 2026-10-12 not after `.` or `::`, where the word is a field's name, and since 2026-12-09 not before `(`, where it is a function's name: no type is ever followed by `(` (spec § 3, `Type`), so `u16(n)` calls a program's own function `u16`, which `rebel/examples/certs/challenges/tsig.hero` declares, and this painted all twelve such calls of the corpus measured that day as types, as `site/src/lib/highlight.ts` did.",
+      "match": "(?<!\\.)(?<!::)\\b(i8|i16|i32|i64|u8|u16|u32|u64|f32|f64|bool|str|ptr|cstr)\\b(?!\\()",
       "name": "support.type.hero"
     },
     "thread-type": {

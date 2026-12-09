@@ -499,7 +499,17 @@ U+00A0 and each end of the bidirectional ranges. Run against the highlighter
 of the day before, it found 337 places where the two parted, the hole of
 `examples/gallery/09-holes.hero` and 336 forms and escapes; it finds none
 now. What it cannot see is where a contextual word is a mark, which the
-parser decides and the lexer does not.
+parser decides and the lexer does not. **Since 2026-12-09 it asks a fourth
+question**: every word of the four tables, keywords, words of another
+language, type words and contextual words, written where only a name can
+stand, after a dot, after `::` and before `(`, and painted as the lexer reads
+it there. A member or a callee stays plain only where the lexer reads a name:
+`x.match` is a keyword and `x.null` a refusal, and `u16(n)` calls a
+program's own function, since no type is ever followed by `(`. Against the
+highlighter of the day before it found 102 places, 88 words after a dot or
+`::` painted plain and 14 type words before `(` painted as types; the
+programs on the site held 11 of the last kind, all in
+`rebel/examples/certs/challenges/tsig.hero`.
 
 ## What a machine that is not a browser gets
 
