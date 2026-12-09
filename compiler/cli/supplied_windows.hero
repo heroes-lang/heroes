@@ -19,6 +19,21 @@
 # `duplicate symbol: pick` over `>>> defined at a.lib(pick_a.obj)` lines, or
 # link.exe's `b.lib(pick_b.obj) : error LNK2005: pick already defined in
 # a.lib(pick_a.obj)`.
+#
+# **A name no file defines is no file's** (defect 3215, 2026-12-09): a probe
+# links with `/FORCE:UNRESOLVED`, and lld-link writes such a name among the
+# publics at address 0 with `<absolute>` where a file stands,
+#
+#      0000:00000000       door_twice        0000000000000000     <absolute>
+#
+# (lld-link 23.1.1 on the Windows box, 22.1.8 and zig's 20.1.2 on this Mac,
+# each linking one object that calls a function nothing defines), where
+# link.exe 14.44 writes no line for it. Read as its supplier, every name a
+# header of the program's own defines was refused `ffi_defined_twice` on the
+# box, *the link finds door_twice in <absolute>*. The word is the map's own
+# for no file, as `linker synthesized` is Apple's (`replaced_asked`), so such
+# a line supplies nothing; the linker's own absolute symbols, `__AbsoluteZero`
+# and the `__guard_` tables, are names no program asks.
 
 use cli/process
 use cli/strings
@@ -51,7 +66,7 @@ function publics(map_text: str, names: [str]) -> {str: str}
             break
         words = words_of(line)
 
-        if words.len() < 4 || wanted[words[1]].is_err()
+        if words.len() < 4 || wanted[words[1]].is_err() || words[words.len() - 1] == ABSOLUTE
             continue
         file = windows_file(words[words.len() - 1])
 
@@ -68,6 +83,10 @@ function publics(map_text: str, names: [str]) -> {str: str}
             out[name] @ imported[name].must()
 
     return out
+
+# What a Windows map writes where a name has no file (defect 3215).
+constant ABSOLUTE: str
+    "<absolute>"
 
 # A Windows map's file, `a:pick_a.obj` written `a.lib(pick_a.obj)`, an
 # object of the program's own as it stands.
@@ -148,3 +167,12 @@ test "a Windows map's word is read as a library's file, and its line by its word
     assert !windows_object("pick_a.c") && !windows_object("C:\\w\\runtime\\parts\\panic.c:124")
     none: [str] = []
     assert resolved(line: ["clang", "-L", "build/no-such-folder-2376", "-la"], named: ["a"]) == none
+
+# Defect 3215: lld-link's line for a name `/FORCE:UNRESOLVED` left with no
+# file supplies nothing, as the box's map wrote it, and a library's line
+# beside it still does.
+test "a name a Windows map writes absolute has no supplier (defect 3215)"
+    map_text = "  Address         Publics by Value              Rva+Base               Lib:Object\r\n\r\n 0000:00000000       door_twice                 0000000000000000     <absolute>\r\n 0000:00000000       __AbsoluteZero             0000000000000000     <absolute>\r\n 0001:00000150       pick                       0000000140001150 f   a:pick_a.obj\r\n entry point at        0001:00000000\r\n"
+    got = publics(map_text, names: ["door_twice", "pick"])
+    assert got["door_twice"].is_err()
+    assert got["pick"].must() == "a.lib(pick_a.obj)"
