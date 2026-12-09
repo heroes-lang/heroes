@@ -80,8 +80,10 @@ function told(@c: state.Checker, a: ast.Ast, r: resolved.Resolved, s: source.Sou
 # literal as every other position tells it, where the operator would tell the
 # two types at the whole comparison and say nothing of the routes; true where
 # told, so the operator says nothing more. `left` and `right` are the operand
-# types the walk gave, and a literal a `cstr` adopted (the library's, in
-# `contextual.adopts_in`) holds the other's type and is no mismatch.
+# types the walk gave: a `cstr` adopts no literal, so beside one the literal
+# holds `ptr` and the two differ. The Heroes library is held to this as every
+# program is (panel 269, the author's *1b* of 2026-12-09): its `validated`
+# hands its `cstr` to C in a cell instead of asking `c == nullptr`.
 function compared(@c: state.Checker, a: ast.Ast, s: source.Source, decls: [ast.Decl], id: i64, left: i64, right: i64) -> bool
     if left == right
         return false

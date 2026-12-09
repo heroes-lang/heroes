@@ -638,6 +638,7 @@
 #pragma pop_macro("hero_str_try_from_array")
 #pragma pop_macro("hero_str_try_from_bytes")
 #pragma pop_macro("hero_str_try_from_cstr")
+#pragma pop_macro("hero_str_try_from_cstr_cell")
 #pragma pop_macro("hero_test_index")
 #pragma pop_macro("hero_thread_begin")
 #pragma pop_macro("hero_thread_box_free")

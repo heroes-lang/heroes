@@ -47,6 +47,7 @@ use check/sized
 use check/state
 use check/type_labels
 use diag
+use library_source
 use parse
 use resolve
 use resolved
@@ -221,6 +222,28 @@ test "a literal past a library parameter's width is told the width is the librar
     assert out.diagnostics[0].code == "int_out_of_range"
     assert out.diagnostics[0].message == "`300` does not fit a `u8`"
     assert out.diagnostics[0].notes == ["a `u8` holds 0 through 255, and this one is the library's: `narrow` takes its `n` at that width, which no program changes. Write a number in range — this language never truncates one silently"]
+
+# Panel 269, the author's *1b* of 2026-12-09: the Heroes library is held to the
+# rule every program is. A library asking `c == nullptr` of a `cstr`, as
+# `validated` did until that day under an allowance keyed by the library's
+# file, is refused there, at each literal, and `heroes check` and `build` tell a
+# diagnostic inside the library as the compiler's own bug; the library this
+# compiler carries hands its `cstr` to C in a cell instead, and checks clean.
+test "a cstr compared with nullptr is refused inside the library as in a program, and the library carried checks clean (panel 269)"
+    asked = "function asked(c: cstr) -> bool\n    d: cstr = nullptr\n    return c == nullptr || nullptr != d\n"
+    user = "function main()\n    print(1)\n"
+    refused = checked_beside(library: asked, user: user)
+    s = source.with_library(name: "t.hero", user: user, library: asked)
+    assert refused.diagnostics.len() == 3
+
+    for d in refused.diagnostics
+        assert d.code == "type_mismatch"
+        assert d.message == "expected `cstr`, found `ptr`"
+        assert source.is_library(s, d.span.start)
+        assert source.span_text(s, d.span) == "nullptr"
+
+    assert checked(user + "\n" + asked).diagnostics.len() == 3
+    assert checked_beside(library: library_source.text(), user: user).diagnostics.len() == 0
 
 function checked(text: str) -> state.Checked
     p = parse.parse(text)

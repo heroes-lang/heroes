@@ -8,7 +8,7 @@
 # puts the caret here.
 
 extern "heroes_runtime.h"  #~ ffi_runtime_header
-    function hero_str_try_from_cstr(p: cstr lent, @status: i64) -> str  #~ contract_differs
+    function hero_str_try_from_cstr_cell(@cell: cstr lent, @status: i64) -> str  #~ contract_differs
 
 function main()
     print("hello")
@@ -17,3 +17,9 @@ function main()
 # `heroes_runtime.h` since, and the library binds `hero_str_try_from_cstr` from
 # `hero_os.h`, so the group above is refused at its string as well; the
 # contract this case holds to the library's stands as it did.
+
+# Corrected 2026-12-09, panel 269 (the author's *1b*, round 269): the library
+# binds `hero_str_try_from_cstr` no longer, its `validated` handing the `cstr`
+# in its cell to `hero_str_try_from_cstr_cell(@cell: cstr, @status: i64)`, so
+# the mark the author adds where the library writes none is the `lent` on
+# `cell` above, beside the `@` both write.

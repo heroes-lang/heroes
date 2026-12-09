@@ -80,6 +80,19 @@ through its place, rewrites the library's text, and the library is in every bles
 `hero_str_try_from_cstr` (`git grep -l`, 2026-12-08), so it would move about 1,524 blessed files for no
 change any program can see.
 
+**Corrected 2026-12-09, by the author's answer *1b*** (round 269, lane b-null2): *no exception*. The
+library's allowance is gone, `contextual.adopts_in` with it, and a `cstr` adopts `nullptr` nowhere, the
+library included: a library asking `c == nullptr` is refused at each literal, `type_mismatch`, which
+`heroes check` and `build` tell as a diagnostic inside the library (`compiler/checker.hero`'s test naming
+this sitting). `validated` takes the route the paragraph above did not: it hands its `cstr` to C in a
+cell, `hero_str_try_from_cstr_cell(@cell, @status)`, a door of `hero_os.h` beside
+`hero_str_try_from_cstr`, whose own null test it reaches, since an `@` argument is the cell's address,
+never null and never guarded (`guard_arguments`), where a `cstr` handed by value is guarded and aborts on
+NULL first. Not the spec's `ptr` route: a `cstr` is no `ptr` argument (`expected ptr, found cstr`, run that
+day), and Heroes has no conversion between the two. The library's text moved, so every blessed emission
+does, owed a blessing at round 269's gate; what a program sees does not (`null_cstr` and `not_text` as
+before, the lane's report). The paragraph above stands as the landing of 2026-12-08.
+
 ### R3. Two earlier verdicts reversed in their `cstr` half
 
 - **Panel 053** (`docs/panel/053-a-null-from-c.md`, 2026-08-14) made `nullptr` contextual between `ptr` and `cstr`, so that
@@ -153,6 +166,7 @@ copies it, where `== nullptr` copied nothing.
   out; whether a `cstr` field may be among them is the same question one form over. A question, not filed.
 - The library's adoption (R2) is the one place a `cstr` meets `nullptr`; the coordinator may put it to the
   author beside this file.
+  **Put, and answered *1b* on 2026-12-09**: no exception, R2's dated correction of that day.
 
 ## What is open and unrun
 
