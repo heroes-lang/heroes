@@ -1,0 +1,227 @@
+# Where a reading's letters above ASCII stand in their words, and where each
+# language writes them: the letter before each one, a word's start, or the
+# letter alone as a word, against `letters_table.NEIGHBOURS`, which CLDR 49's
+# own text of each language gives. `judge.hero` charges a language one for
+# each letter of a reading that it writes, though never where the reading puts
+# it, as it charges a letter no language uses (defect 3079): Czech writes `ě`
+# after n, v, m, t, p, d and b alone, so Italian's `sì` read in windows-1250 as
+# `sě` costs Czech one, and the reading of the Italian that wrote it wins.
+#
+# A word is a run of letters, its combining marks part of the letter before
+# them, and a capital after a small letter begins the next, as a compound's
+# does (`iCloud`), as the generator counted CLDR's text. The context of the
+# text's first letter is unknown, the bytes read being maybe cut inside a
+# word, and so is whether a word the text ends in is a letter alone; neither
+# is charged.
+
+use unicode/encodings/internal/letters_table
+
+# The context of a letter at a word's start; 0 to 25 are the ASCII letters `a`
+# to `z` before it.
+constant START: i64
+    26
+
+# The context of a letter standing alone as a word.
+constant ALONE: i64
+    27
+
+# The context of a letter after a letter above ASCII, or of a script whose
+# letters are not counted.
+constant ABOVE: i64
+    28
+
+# A context the text does not tell, never charged.
+constant UNKNOWN: i64
+    31
+
+# The letters of a reading read so far, and where each stands.
+record Places
+    # How often each letter above ASCII stands in each context, `letter << 8 |
+    # context`.
+    pairs: {i64: i64}
+    # Whether a letter is open: begun, and its word not yet known to go on or
+    # end after it.
+    open: bool
+    # The open letter's context, as far as it is known.
+    context: i64
+
+# No letter read yet.
+function empty() -> Places
+    return Places(pairs: {}, open: false, context: UNKNOWN)
+
+# The context of a letter after the letter counted as `before`: an ASCII
+# letter's small form, a letter above ASCII's, or -1 for one of a script
+# whose letters are not counted.
+function context_after(before: i64) -> i64
+    if before >= 'a' && before <= 'z'
+        return before - 'a'
+    return ABOVE
+
+# Counts the letter `letter`, as the judge counted it, in `context`: only a
+# letter above ASCII, in a context the text tells.
+function settle(@places: Places, letter: i64, context: i64)
+    if letter >= 0x80 && context != UNKNOWN
+        key = letter << 8 | context
+        places.pairs[key] @ places.pairs[key].default(0) + 1
+
+# A letter begins, not a combining mark: the open letter, counted as
+# `previous`, is settled, and the new one opened.
+#
+# - `previous`: the open letter as the judge counted it, its marks composed.
+# - `capital`: whether the new letter is a capital and `previous` a small
+#   letter, so that the new one begins a word.
+# - `first`: whether the new letter is the text's first character.
+function begin(@places: Places, previous: i64, capital: bool, first: bool)
+    context @= START
+
+    if places.open && capital
+        settle(places: @places, letter: previous, context: alone_of(places.context))
+    else if places.open
+        settle(places: @places, letter: previous, context: places.context)
+        context @ context_after(previous)
+
+    if first
+        context @ UNKNOWN
+    places.open @ true
+    places.context @ context
+
+# A character that is no letter and no mark: the open letter's word ends.
+function end(@places: Places, previous: i64)
+    if places.open
+        settle(places: @places, letter: previous, context: alone_of(places.context))
+        places.open @ false
+
+# The text ends: the open letter is settled, alone or not being unknown where
+# it began its word.
+function finish(@places: Places, previous: i64)
+    if places.open
+        context @= places.context
+
+        if context == START
+            context @ UNKNOWN
+        settle(places: @places, letter: previous, context: context)
+        places.open @ false
+
+# A letter's context once its word has ended after it: alone where it began
+# the word.
+function alone_of(context: i64) -> i64
+    if context == START
+        return ALONE
+    return context
+
+# How many of the letters in `pairs` each language writes, though never
+# where they stand, one entry for each language of
+# `letters_table.LANGUAGES`: only a letter the language counts its own, a bit
+# of `covers` for each letter, and one its text writes often enough for its
+# contexts to be told.
+function misplaced(pairs: {i64: i64} lent, covers: {i64: i64} lent) -> [i64]
+    out: [i64] @= []
+
+    for _ in letters_table.LANGUAGES
+        out @ out.push(0)
+
+    for key in keys(pairs)
+        letter = key >> 8
+        context = key & 0xff
+        mine = covers[letter].default(0)
+        at: i64 @= first_entry_at(letter)
+
+        while at < letters_table.NEIGHBOURS.len() && letters_table.NEIGHBOURS[at] >> 40 == letter
+            entry = letters_table.NEIGHBOURS[at]
+            language = entry & 0xff
+
+            if mine >> language & 1 == 1 && entry >> 8 + context & 1 == 0
+                out[language] @ out[language] + pairs[key].must()
+            at @ at + 1
+
+    return out
+
+# The index of the first entry of `letters_table.NEIGHBOURS` for `letter`, or
+# where one would go.
+function first_entry_at(letter: i64) -> i64
+    low: i64 @= 0
+    high: i64 @= letters_table.NEIGHBOURS.len()
+
+    while low < high
+        middle = (low + high) / 2
+
+        if letters_table.NEIGHBOURS[middle] >> 40 < letter
+            low @ middle + 1
+        else
+            high @ middle
+
+    return low
+
+## Tests
+
+# The index of `name` in `letters_table.LANGUAGES`, -1 where it is absent.
+function language_of(name: str) -> i64
+    for at in range(from: 0, to: letters_table.LANGUAGES.len())
+        if letters_table.LANGUAGES[at] == name
+            return at
+
+    return -1
+
+# The places of `letters`, each a letter as the judge counts it or -1 for a
+# character that is no letter, no capital after a small letter among them,
+# read as the rest of a text whose first character came before them.
+function read(letters: [i64]) -> Places
+    p @= empty()
+    previous @= -1
+
+    for letter in letters
+        if letter == -1
+            end(places: @p, previous: previous)
+        else
+            begin(places: @p, previous: previous, capital: false, first: false)
+        previous @ letter
+
+    finish(places: @p, previous: previous)
+    return p
+
+test "begin, end and finish: after a letter, a word's start, alone, and the text's edges unknown"
+    p = read([-1, 's', 0x11b, -1, 0xe8, -1, 0x10d, 'a', -1, 0xe8])
+    assert p.pairs[0x11b << 8 | 's' - 'a'].must() == 1
+    assert p.pairs[0xe8 << 8 | ALONE].must() == 1
+    assert p.pairs[0x10d << 8 | START].must() == 1
+    assert keys(p.pairs).len() == 3
+    first @= empty()
+    begin(places: @first, previous: -1, capital: false, first: true)
+    finish(places: @first, previous: 0xe8)
+    assert keys(first.pairs).len() == 0
+
+test "begin: a capital after a small letter begins a word, the small letter alone before it"
+    p @= empty()
+    end(places: @p, previous: -1)
+    begin(places: @p, previous: -1, capital: false, first: false)
+    begin(places: @p, previous: 0xe5, capital: true, first: false)
+    end(places: @p, previous: 'c')
+    assert p.pairs[0xe5 << 8 | ALONE].must() == 1
+    assert keys(p.pairs).len() == 1
+
+test "context_after and alone_of: an ASCII letter, one above ASCII, one of no counted script, and a word's start"
+    assert context_after('a') == 0 && context_after('z') == 25
+    assert context_after(0xe9) == ABOVE && context_after(-1) == ABOVE
+    assert alone_of(START) == ALONE && alone_of(3) == 3 && alone_of(UNKNOWN) == UNKNOWN
+
+# CLDR 49's Czech writes ě after n and never after s, and č at a word's
+# start; Italian's text writes ě too seldom to have its contexts told, and a
+# language that does not count a letter its own is not charged for where it
+# stands.
+test "misplaced: a letter where its language never writes it, one where it does, and a language that does not count it"
+    czech = language_of("cs")
+    italian = language_of("it")
+    assert czech >= 0 && italian >= 0
+    pairs: {i64: i64} = {0x11b << 8 | 's' - 'a': 2, 0x11b << 8 | 'n' - 'a': 5, 0x10d << 8 | START: 1}
+    both: {i64: i64} = {0x11b: 1 << czech | 1 << italian, 0x10d: 1 << czech}
+    wrong = misplaced(pairs: pairs, covers: both)
+    assert wrong.len() == letters_table.LANGUAGES.len()
+    assert wrong[czech] == 2
+    assert wrong[italian] == 0
+    none: {i64: i64} = {}
+    assert misplaced(pairs: pairs, covers: none)[czech] == 0
+
+test "first_entry_at: a letter's first entry, and past the last"
+    at = first_entry_at(0x11b)
+    assert letters_table.NEIGHBOURS[at] >> 40 == 0x11b && (at == 0 || letters_table.NEIGHBOURS[at - 1] >> 40 < 0x11b)
+    assert first_entry_at(0x10ffff) == letters_table.NEIGHBOURS.len()

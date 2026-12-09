@@ -1,0 +1,164 @@
+# Where each language writes its letters above ASCII, read from its own text
+# in CLDR 49: the letter before each one, a word's start, or the letter
+# standing alone as a word. `unicode/encodings`' judge charges a reading's
+# letter standing where its language never writes it (defect 3079).
+#
+# A language's text is every text of every element of its files in
+# `FOLDERS`, for each locale of its chain, but `<identity>`'s, which names
+# the file, and `<exemplarCharacters>`', which lists letters and no words. A
+# word is a run of letters, its combining marks left in place; a capital after
+# a small letter begins a word, as a compound's next word does (`iCloud`).
+# Letters are counted lower case after NFC, as the judge counts a reading's.
+
+use <cldrkit>/cldrkit
+use <rebel>/unicode
+use <rebel>/unicode/normalize
+use <rebel>/xml
+
+use exemplars
+
+# The folders of CLDR's core data whose files hold a language's own text:
+# its names of things, its emoji's names and keywords, and its names of
+# regions' subdivisions.
+constant FOLDERS: [str]
+    ["common/main/", "common/annotations/", "common/annotationsDerived/", "common/subdivisions/"]
+
+# The context of a letter at a word's start, after no letter; 0 to 25 are
+# the ASCII letters `a` to `z` before it.
+constant START: i64
+    26
+
+# The context of a letter standing alone as a word.
+constant ALONE: i64
+    27
+
+# The context of a letter after a letter above ASCII, or of another script.
+constant ABOVE: i64
+    28
+
+# The fewest times a letter is written for its contexts to be told: fewer, and
+# a context it was never seen in says too little to charge.
+constant FEWEST: i64
+    100
+
+# The context a letter after the letter `before`, lower case, stands in.
+function context_after(before: i64) -> i64
+    if before >= 'a' && before <= 'z'
+        return before - 'a'
+    return ABOVE
+
+# Adds each letter above ASCII of `word`, its letters lower case, to
+# `counts` under its context: `letter << 8 | context`.
+function count_word(word: [i64] lent, @counts: {i64: i64})
+    for at in range(from: 0, to: word.len())
+        letter = word[at]
+
+        if letter >= 0x80
+            context @= START
+
+            if at > 0
+                context @ context_after(word[at - 1])
+            else if word.len() == 1
+                context @ ALONE
+            key = letter << 8 | context
+            counts[key] @ counts[key].default(0) + 1
+
+# Adds the words of `text` to `counts`, as `count_word` does.
+function count_text(text: str, @counts: {i64: i64})
+    word: [i64] @= []
+    small @= false
+
+    for c in normalize.to_nfc(text).chars()
+        kind = unicode.letter_of(unicode.category(c))
+        major = kind.slice(from: 0, to: 1)
+
+        if major == "L"
+            capital = kind == "Lu" || kind == "Lt"
+
+            if small && capital
+                count_word(word, counts: @counts)
+                word @ []
+            word @ word.push(unicode.simple_lower(unicode.code_point(c)))
+            small @ kind == "Ll"
+        else if major != "M"
+            count_word(word, counts: @counts)
+            word @ []
+            small @ false
+
+    count_word(word, counts: @counts)
+
+# Adds the texts `element` holds, and the elements inside it hold, to
+# `counts`, but `<identity>`'s and `<exemplarCharacters>`'.
+function count_element(element: xml.Element lent, @counts: {i64: i64})
+    name = xml.format_name(element.name)
+
+    if name == "identity" || name == "exemplarCharacters"
+        return
+
+    for node in element.children
+        match node
+            .element e => count_element(e.v, counts: @counts)
+            .text t    => count_text(t.v, counts: @counts)
+            .comment _ =>
+                continue
+            .instruction _ =>
+                continue
+
+# How often each letter above ASCII of `language`'s text stands in each
+# context, `letter << 8 | context`, the text being that of each locale of
+# its chain in each folder of `FOLDERS` that has a file of it.
+#
+# Fails as reading a file and its XML fail.
+function counts_of(release: cldrkit.Release lent, language: str) -> {i64: i64}?
+    counts: {i64: i64} @= {}
+
+    for locale in exemplars.chain(language)
+        for folder in FOLDERS
+            match cldrkit.text_member(release, name: folder + locale + ".xml")
+                .ok text =>
+                    doc = xml.parse(text)?
+                    count_element(doc.root, counts: @counts)
+                .err e =>
+                    if e.code != "not_found"
+                        return fail(code: e.code, msg: e.msg)
+
+    return ok(counts)
+
+# The entries of each letter of `counts` written `FEWEST` times or more,
+# ascending: `letter << 40 | contexts << 8 | language`, `contexts` a bit for
+# each context it stands in at least once.
+function entries_of(counts: {i64: i64} lent, language: i64) -> [i64]
+    totals: {i64: i64} @= {}
+    masks: {i64: i64} @= {}
+
+    for key in keys(counts)
+        letter = key >> 8
+        totals[letter] @ totals[letter].default(0) + counts[key].must()
+        masks[letter] @ masks[letter].default(0) | 1 << (key & 0xff)
+
+    out: [i64] @= []
+
+    for letter in sort(keys(totals))
+        if totals[letter].must() >= FEWEST
+            out @ out.push(letter << 40 | masks[letter].must() << 8 | language)
+
+    return out
+
+## Tests
+
+test "context_after: an ASCII letter, and one above ASCII"
+    assert context_after('a') == 0 && context_after('z') == 25 && context_after(0xe9) == ABOVE
+
+test "count_text: a word's start, after a letter, alone, a capital after a small letter, marks left in place"
+    counts: {i64: i64} @= {}
+    count_text("Città è più, åCapture ét", counts: @counts)
+    assert counts[0xe0 << 8 | 't' - 'a'].must() == 1
+    assert counts[0xe8 << 8 | ALONE].must() == 1
+    assert counts[0xf9 << 8 | 'i' - 'a'].must() == 1
+    assert counts[0xe5 << 8 | ALONE].must() == 1
+    assert counts[0xe9 << 8 | START].must() == 1
+    assert keys(counts).len() == 5
+
+test "entries_of: a letter written often enough, with its contexts; one written too seldom left out"
+    counts: {i64: i64} = {0xe8 << 8 | ALONE: 60, 0xe8 << 8 | 'i' - 'a': 40, 0xec << 8 | 's' - 'a': 99}
+    assert entries_of(counts, language: 3) == [0xe8 << 40 | (1 << ALONE | 1 << 'i' - 'a') << 8 | 3]

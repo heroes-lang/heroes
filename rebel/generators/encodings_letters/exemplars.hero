@@ -1,0 +1,126 @@
+# The letters CLDR 49 names as each language's own, its main exemplar
+# characters, as `unicode/encodings`' judge reads them: a letter above ASCII,
+# lower case, one code point, that the language writes though its text in
+# `alphabets_table` may hold too few of it to count (defect 3079).
+
+use <cldrkit>/cldrkit
+use <rebel>/unicode
+use <rebel>/unicode/normalize
+use <rebel>/xml
+
+# The locales whose files hold `language`'s data, the nearest first: the
+# language, then each parent its name's last `_` part cut off gives, as CLDR
+# inherits them: `pt_PT`, then `pt`.
+function chain(language: str) -> [str]
+    out: [str] @= [language]
+    name @= language
+    at @= name.len() - 1
+
+    while at > 0
+        if name[at] == '_'
+            name @ name.slice(from: 0, to: at)
+            out @ out.push(name)
+        at @ at - 1
+
+    return out
+
+# The text of the main exemplar set in the main file of `locale`, the
+# `<exemplarCharacters>` with no `type` and no `alt`; empty where the file
+# names none, or the zip holds no file of the locale.
+#
+# Fails as reading the file and its XML fail.
+function main_set(release: cldrkit.Release lent, locale: str) -> str?
+    match cldrkit.text_member(release, name: "common/main/" + locale + ".xml")
+        .ok text =>
+            doc = xml.parse(text)?
+
+            for one in xml.elements_named(doc.root, "exemplarCharacters")
+                if !xml.has_attribute(one, "type") && !xml.has_attribute(one, "alt")
+                    return ok(xml.text_of(one))
+
+            return ok("")
+        .err e =>
+            if e.code == "not_found"
+                return ok("")
+            return fail(code: e.code, msg: e.msg)
+
+# The code points a set of CLDR's exemplar characters holds alone, in the
+# order written: `[aá b {ch} c]` holds a, á, b and c, a string in braces
+# being more than one character, which no letter of the judge's is.
+#
+# Fails `invalid` where the set is not bracketed, or writes a range, an
+# escape or a property, which the 28 sets of CLDR 49 do not and this reader
+# does not read.
+function points_of(set: str) -> [i64]?
+    if set.len() < 2 || set[0] != '[' || set[set.len() - 1] != ']'
+        return fail(code: "invalid", msg: f"the exemplar set {set} is not one bracketed set")
+    out: [i64] @= []
+    inner = set.slice(from: 1, to: set.len() - 1)
+    braced @= false
+
+    for c in inner.chars()
+        point = unicode.code_point(c)
+
+        if braced
+            braced @ point != '}'
+        else if point == '{'
+            braced @ true
+        else if point == '\\' || point == '-' || point == '[' || point == ']' || point == '$' || point == '^' || point == ':' || point == '&'
+            return fail(code: "invalid", msg: f"the exemplar set {set} writes {c}, which this reader does not read")
+        else if point != ' ' && point != '\n' && point != '\t'
+            out @ out.push(point)
+
+    if braced
+        return fail(code: "invalid", msg: f"the exemplar set {set} leaves a brace open")
+    return ok(out)
+
+# The letters above ASCII of `points`, each made lower case by
+# `unicode.simple_lower` after NFC, as the judge counts a reading's letters,
+# each once, in ascending order. A code point that is no letter, as Thai's
+# marks, or whose small form is ASCII, as Turkish's capital I with a dot, is
+# left out.
+function letters_of(points: [i64]) -> [i64]
+    seen: {i64: bool} @= {}
+
+    for point in points
+        c = unicode.from_code_points([point]).must()
+        whole = normalize.to_nfc(c)
+
+        if unicode.char_count(whole) == 1 && unicode.is_letter(whole)
+            small = unicode.simple_lower(unicode.code_point(whole))
+
+            if small >= 0x80
+                seen[small] @ true
+
+    return sort(keys(seen))
+
+# The main exemplar letters above ASCII of `language`, from the nearest locale
+# of its `chain` that names a main set.
+#
+# Fails as `main_set` and `points_of` fail, and `invalid` where no locale of
+# the chain names one.
+function exemplars_of(release: cldrkit.Release lent, language: str) -> [i64]?
+    for locale in chain(language)
+        set = main_set(release, locale: locale)?
+
+        if set != ""
+            return ok(letters_of(points_of(set)?))
+
+    return fail(code: "invalid", msg: f"no locale of {language} names a main exemplar set")
+
+## Tests
+
+test "chain: a language alone, and one with a region"
+    assert chain("it") == ["it"]
+    assert chain("pt_PT") == ["pt_PT", "pt"]
+
+test "points_of: letters, spaces, a string in braces, and what it refuses"
+    assert points_of("[aá b {ch} c]").must() == ['a', 0xe1, 'b', 'c']
+    assert points_of("[]").must() == []
+    assert points_of("[a-z]").is_err()
+    assert points_of("[\\u00e1]").is_err()
+    assert points_of("a b").is_err()
+    assert points_of("[a {b]").is_err()
+
+test "letters_of: lower case above ASCII, once each, ascending; ASCII, marks and a capital I with a dot left out"
+    assert letters_of(['a', 0xc1, 0xe1, 0xe8, 0xe49, 0x130]) == [0xe1, 0xe8]
